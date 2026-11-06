@@ -85,11 +85,19 @@ def load_manifest(path: Path) -> tuple[dict[str, Any], str]:
     return manifest, hashlib.sha256(payload).hexdigest()
 
 
-def manifest_cases(manifest: Mapping[str, Any], limit: int | None = None) -> list[dict[str, str]]:
-    """Pary ``case_id`` / ``parcel_identifier`` w kolejności manifestu."""
-    cases: list[dict[str, str]] = []
+def manifest_cases(manifest: Mapping[str, Any], limit: int | None = None) -> list[dict[str, Any]]:
+    """Pary ``case_id`` / ``parcel_identifier`` w kolejności manifestu; przypadek z ``payload`` (parcels/polygon) niesie żądanie."""
+    cases: list[dict[str, Any]] = []
     for index, case in enumerate(manifest["cases"]):
-        if not isinstance(case, Mapping) or not case.get("parcel_identifier"):
+        if not isinstance(case, Mapping):
+            raise SmokeError(f"Przypadek #{index} manifestu nie jest obiektem.")
+        payload = case.get("payload")
+        if isinstance(payload, Mapping) and payload.get("method") in {"parcels", "polygon"}:
+            # AU-211: teren z kilku działek albo wielokąta; identyfikatorem przypadku jest ``case_id``.
+            case_id = str(case.get("case_id") or f"area-{index}")
+            cases.append({"case_id": case_id, "parcel_identifier": case_id, "payload": dict(payload)})
+            continue
+        if not case.get("parcel_identifier"):
             raise SmokeError(f"Przypadek #{index} manifestu nie ma pola 'parcel_identifier'.")
         cases.append(
             {
@@ -210,6 +218,34 @@ def _summarize_risk(summary: dict[str, Any], risk_sections: object) -> None:
             summary["worp_reason"] = worp_reason if isinstance(worp_reason, str) else None
 
 
+def _number(value: object) -> float | int | None:
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else None
+
+
+def _summarize_geometry(summary: dict[str, Any], parcel: object, composition: object, egib: object) -> None:
+    """Parametry geometrii i tabela wierzchołków (AU-210), skład terenu (AU-211) i EGiB (AU-212); null ≠ 0."""
+    if isinstance(parcel, dict):
+        metrics = parcel.get("metrics")
+        if isinstance(metrics, dict):
+            summary["parcel_area_sqm"] = _number(metrics.get("area_sqm"))
+            summary["parcel_perimeter_m"] = _number(metrics.get("perimeter_m"))
+            summary["parcel_length_m"] = _number(metrics.get("length_m"))
+            summary["parcel_width_m"] = _number(metrics.get("width_m"))
+            summary["parcel_shape_factor"] = _number(metrics.get("shape_factor"))
+        boundary = parcel.get("boundary")
+        summary["boundary_points"] = boundary.get("point_count") if isinstance(boundary, dict) else None
+    if isinstance(composition, dict):
+        parts = composition.get("parts")
+        kind = composition.get("kind")
+        summary["area_kind"] = kind if isinstance(kind, str) else None
+        summary["area_parts"] = len(parts) if isinstance(parts, list) else None
+        summary["area_overlap_sqm"] = _number(composition.get("overlap_area_sqm"))
+    if isinstance(egib, dict):
+        status, reason = egib.get("status"), egib.get("reason_code")
+        summary["egib_status"] = status if isinstance(status, str) else None
+        summary["egib_reason"] = reason if isinstance(reason, str) else None
+
+
 def summarize_response(status_code: int, body: object) -> dict[str, Any]:
     """Pola pochodne odpowiedzi: nigdy ``access_token`` ani pełna treść."""
     summary: dict[str, Any] = {
@@ -245,6 +281,17 @@ def summarize_response(status_code: int, body: object) -> dict[str, Any]:
         "nature_reason": None,
         "nature_relation": None,
         "nature_nearest_distance_m": None,
+        "parcel_area_sqm": None,
+        "parcel_perimeter_m": None,
+        "parcel_length_m": None,
+        "parcel_width_m": None,
+        "parcel_shape_factor": None,
+        "boundary_points": None,
+        "area_kind": None,
+        "area_parts": None,
+        "area_overlap_sqm": None,
+        "egib_status": None,
+        "egib_reason": None,
         "body_valid": isinstance(body, dict),
     }
     if not isinstance(body, dict):
@@ -272,6 +319,7 @@ def summarize_response(status_code: int, body: object) -> dict[str, Any]:
     _summarize_completeness(summary, body.get("completeness"))
     _summarize_bdot(summary, body.get("road_context"), body.get("neighbour_buildings"))
     _summarize_risk(summary, body.get("risk_sections"))
+    _summarize_geometry(summary, body.get("parcel"), body.get("area_composition"), body.get("egib"))
     cover = body.get("land_cover")
     if isinstance(cover, dict):
         summary["land_cover_status"] = cover.get("status")
@@ -290,7 +338,7 @@ def summarize_response(status_code: int, body: object) -> dict[str, Any]:
 
 async def run_case(
     client: httpx.AsyncClient,
-    case: Mapping[str, str],
+    case: Mapping[str, Any],
     *,
     request_id: str,
     force_refresh: bool,
@@ -301,7 +349,7 @@ async def run_case(
     clock: Callable[[], float] = time.perf_counter,
 ) -> dict[str, Any]:
     """Jedno ``POST /analyze``; 429 ponawia po ``Retry-After`` (do ``max_retries`` razy)."""
-    payload = {"method": "parcel_id", "parcel_identifier": case["parcel_identifier"]}
+    payload = case.get("payload") or {"method": "parcel_id", "parcel_identifier": case["parcel_identifier"]}
     params = {"force_refresh": "true"} if force_refresh else None
     attempts = 0
     waited = 0.0
@@ -471,7 +519,9 @@ def build_summary(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     flood_hist: Counter[str] = Counter()
     nature_hist: Counter[str] = Counter()
     worp_hist: Counter[str] = Counter()
+    egib_hist: Counter[str] = Counter()
     for result in ok:
+        egib_hist[_bdot_label(result.get("egib_status"), result.get("egib_reason"))] += 1
         road_hist[_bdot_label(result.get("road_status"), result.get("road_reason"))] += 1
         buildings_hist[_bdot_label(result.get("buildings_status"), result.get("buildings_reason"))] += 1
         flood_hist[_risk_label(result.get("flood_status"), result.get("flood_reason"), result.get("flood_relation"))] += 1
@@ -496,6 +546,9 @@ def build_summary(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "flood_status_histogram": _sorted_counts(flood_hist),
         "nature_status_histogram": _sorted_counts(nature_hist),
         "worp_status_histogram": _sorted_counts(worp_hist),
+        "egib_status_histogram": _sorted_counts(egib_hist),
+        "geometry_params_present": sum(1 for result in ok if result.get("parcel_length_m") is not None),
+        "area_cases": sum(1 for result in ok if result.get("area_kind")),
         "five_xx": five_xx,
         "transport_errors": transport,
         "client_errors": sum(1 for result in results if result["http_class"] == "4xx"),
@@ -626,6 +679,7 @@ def compare_runs(previous: Mapping[str, Any] | None, current: Mapping[str, Any])
                 "flood_status_histogram",
                 "nature_status_histogram",
                 "worp_status_histogram",
+                "egib_status_histogram",
             )
         },
     }
@@ -730,6 +784,7 @@ _HISTOGRAM_DELTA_TITLES: dict[str, str] = {
     "flood_status_histogram": "Zagrożenie powodziowe (`risk_sections[flood]`: status i relacja)",
     "nature_status_histogram": "Formy ochrony przyrody (`risk_sections[nature]`: status i relacja)",
     "worp_status_histogram": "Wstępna ocena WORP (`preliminary_assessment.status`)",
+    "egib_status_histogram": "Dane ewidencyjne EGiB (`egib.status`: status i powód)",
 }
 
 
@@ -856,6 +911,12 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "Wstępna ocena WORP (`risk_sections[flood].preliminary_assessment`; `contract_required` do potwierdzenia kontraktu):",
         "",
         *_histogram_table(("status", "Przypadki"), summary.get("worp_status_histogram", {})),
+        "Dane ewidencyjne EGiB (`egib`; `contract_required` do potwierdzenia kontraktu powiatu — AU-212):",
+        "",
+        *_histogram_table(("status", "Przypadki"), summary.get("egib_status_histogram", {})),
+        f"Parametry geometrii (długość, szerokość, współczynnik kształtu) obecne w {summary.get('geometry_params_present', 0)} "
+        f"z {summary.get('successful', 0)} odpowiedzi; przypadki terenu złożonego (parcels/polygon): {summary.get('area_cases', 0)}.",
+        "",
         "### Ostrzeżenia (`warnings[].code`, HTTP 2xx)",
         "",
         *_histogram_table(("kod", "Przypadki"), summary["warning_code_histogram"]),
