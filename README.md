@@ -394,6 +394,59 @@ Decyzje: `docs/adr/ADR-020-mpzp-acts-ru-channel-precedence-and-state.md`, `docs/
 
 Decyzje i pozycje do potwierdzenia przez właściciela: [ADR-025](docs/adr/ADR-025-bdot10k-droga-i-zabudowa-sasiednia.md); odbiór: [bdot10k-road-buildings-verification.md](docs/evaluation/bdot10k-road-buildings-verification.md).
 
+### Parametry geometrii, pliki z obrysem, teren złożony i dane ewidencyjne (AU-210–AU-212)
+
+Szczegóły i decyzje: [ADR-031](docs/adr/ADR-031-teren-zlozony-pliki-obrysu-i-egib-nieosobowe.md); odbiór:
+[`docs/evaluation/au210-212-verification.md`](docs/evaluation/au210-212-verification.md).
+
+- **Parametry geometrii (AU-210).** `parcel.metrics` ma `length_m` i `width_m` (boki minimalnego prostokąta obrysu) oraz
+  `shape_factor = 4·π·P / O²` (1 dla koła; O obejmuje otwory). `parcel.boundary` to numerowana tabela wierzchołków obrysu
+  (EPSG:2180: x — wschód, y — północ; WGS84; długość odcinka do następnego) z adnotacją, że to wierzchołki obrysu ze źródła,
+  a nie punkty graniczne z rejestru EGiB. Raport PDF: Tabela 1.2–1.3.
+- **Pliki do pobrania (AU-210).** `GET /analyze/{id}/export/{gpx|csv|txt|kml|geojson}?crs=4326|2180` (token jak do raportu:
+  nagłówek `X-Analysis-Token` albo `access_token`). GPX 1.1 i KML 2.2 są zdefiniowane tylko w WGS84, więc `crs=2180` dla nich to
+  `422`; CSV, TXT i GeoJSON mają obie wersje. Pliki powstają ze snapshotu (bez odpytywania źródeł), są deterministyczne i trafiają
+  do katalogu `exports/` pakietu audytowego razem z `exports/SHA256SUMS` — podlegają tej samej regule `redistribution` co
+  `parcel.geojson`.
+
+  ```bash
+  curl -s -H "X-Analysis-Token: $TOKEN" -o obrys.gpx "http://localhost:8000/analyze/$ID/export/gpx"
+  curl -s -H "X-Analysis-Token: $TOKEN" -o punkty_2180.csv "http://localhost:8000/analyze/$ID/export/csv?crs=2180"
+  ```
+
+- **Teren z kilku działek albo wielokąt (AU-211).** `POST /analyze` przyjmuje też `{"method": "parcels", "parcel_identifiers": [...]}`
+  (2–20 działek) i `{"method": "polygon", "geometry": <GeoJSON Polygon/MultiPolygon w WGS84>, "label": "..."}` (≤ 500 wierzchołków).
+  Teren ma do 100 ha; naruszenie limitu albo nieprawidłowy (np. samoprzecinający się) wielokąt to `422` z komunikatem, a nieznana
+  działka w zestawie to `404` z jej identyfikatorem. Analiza liczy się na sumie geometrii, a `area_composition` rozbija wynik na
+  działki składowe (pole, obwód, nakładanie, strefy MPZP i POG w każdej części). Klucz terenu to `MULTI-`/`POLY-` + SHA-256
+  znormalizowanej geometrii w EPSG:2180 (migracja `041_area_analysis`). W interfejsie: zakładka „Teren” (lista działek albo
+  rysowanie wielokąta na mapie). Raport PDF: Tabela 1.4.
+- **Nieosobowe dane EGiB (AU-212).** Sekcja `egib` (powierzchnia urzędowa, użytki, klasy gleby per działka) czyta wyłącznie atrybuty
+  z listy dozwolonej z powiatowych usług WFS; grupa rejestrowa, właściciele i inne dane osobowe nie są pobierane, zapisywane ani
+  udostępniane. **Źródło ma status `contract_required`**: zbadane powiaty (Warszawa, Legnica) publikują kolumny bez wartości,
+  więc sekcja zwraca `no_coverage` (`EGIB_CONTRACT_REQUIRED`) bez żadnego żądania do usług powiatów. Kontrakt kontroluje
+  `python backend/scripts/probe_egib_contract.py`; opis: [`docs/data_sources/egib_contracts.md`](docs/data_sources/egib_contracts.md).
+
+### Zakres P2: widok 3D, kontekst rynku, dostępność, pozwolenia, dodatkowe uwarunkowania i harmonogram importu (BK-801–BK-806)
+
+Funkcje opcjonalne, poza rdzeniem oceny; nie zmieniają statusu analizy ani kompletności (decyzje: [ADR-032](docs/adr/ADR-032-widok-3d-i-konteksty-opcjonalne-p2.md),
+[ADR-033](docs/adr/ADR-033-harmonogram-importu-krajowego.md)). Status źródła w katalogu decyduje o uruchomieniu: `production` — działa,
+`research` — runtime odmawia, a sekcja pokazuje powód.
+
+- **Widok 3D (BK-801)** — przełącznik 2D/3D w panelu mapy: ekstruzja stref wg `max_building_height_m` (od terenu, skala 1:1) na terenie
+  NMT (`GET /api/v1/map/terrain/{z}/{x}/{y}.png`, kodowanie Terrarium, tylko gminy korpusu, z9–z13). Brak WebGL, NMT albo obszar
+  poza korpusem zostawia mapę w 2D. Kontrakt NMT: [nmt_contracts.md](docs/data_sources/nmt_contracts.md), sekcja 4.
+- **Rynek nieruchomości (BK-802)** — statystyki cen jednostkowych transakcji z RCN w jawnym oknie, promieniu i rodzaju (próba < 5
+  ukrywa statystyki); to obserwacje, nie wycena. Kontrakt: [rcn_contracts.md](docs/data_sources/rcn_contracts.md).
+- **Dostępność (BK-803)** — port `RouteProvider` i silnik grafowy; dostawca niepotwierdzony (`research`), więc w runtime sekcja jest
+  niedostępna: [accessibility_research.md](docs/data_sources/accessibility_research.md).
+- **Pozwolenia na budowę (BK-804)** — brak publicznego API (`research`): [building_permits.md](docs/data_sources/building_permits.md).
+- **Dodatkowe uwarunkowania (BK-805)** — macierz ośmiu klas (włączone: hydrogeologia GZWP, lasy, nasłonecznienie):
+  [additional_constraints.md](docs/data_sources/additional_constraints.md).
+- **Harmonogram importu krajowego (BK-806)** — `docker compose --profile scheduler up -d import-scheduler`, panel `/operations`
+  (klucz `ADMIN_API_KEYS`), wydania z wycofaniem i alerty: [operations/imports.md](docs/operations/imports.md). Odbiór:
+  [bk-801-806-verification.md](docs/evaluation/bk-801-806-verification.md).
+
 ### Lokalny indeks podpowiedzi adresowych
 
 Autocomplete korzysta z lokalnego PostgreSQL/PostGIS zasilanego oficjalnymi,
