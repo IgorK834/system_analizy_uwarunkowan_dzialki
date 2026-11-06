@@ -127,6 +127,8 @@ class SourceResource(BaseModel):
     count_default: int | None = Field(default=None, gt=0)
     output_formats: list[str] = Field(default_factory=list)
     field_mapping: dict[str, str] = Field(default_factory=dict)
+    # Jednostki atrybutów liczbowych potwierdzone w kontrakcie (np. ``POLE_EWIDENCYJNE: m2``); brak = jednostka nieustalona.
+    field_units: dict[str, str] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def _validate_resource(self) -> SourceResource:

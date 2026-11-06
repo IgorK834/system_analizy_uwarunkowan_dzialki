@@ -83,6 +83,60 @@ class Settings(BaseSettings):
     terrain_raster_max_pixels: int = 1_000_000
     terrain_raster_max_bytes: int = 8 * 1024 * 1024
     terrain_raster_timeout_seconds: float = 20.0
+    # Widok 3D (BK-801): kafle wysokościowe Terrarium budowane z REST NMT GUGiK (``GetHByPointList``) wyłącznie dla gmin
+    # korpusu (``app/data/terrain_demo_region.json``) i powiększeń 9–13. ``terrain_tiles_release`` przypina magazyn kafli do
+    # wydania danych: zmiana wartości zakłada nowy, pusty magazyn (stare kafle nie są serwowane jako nowe wydanie).
+    terrain_tiles_enabled: bool = True
+    terrain_tiles_release: str = "gugik-nmt-rest-2026-11"
+    terrain_tiles_cache_dir: str = ""
+    terrain_tiles_timeout_seconds: float = 15.0
+    terrain_tiles_fetch_budget_per_minute: int = 30
+    # Kontekst rynku nieruchomości z RCN (BK-802): jawne okno czasu, promień i rodzaj nieruchomości. Źródło ``rcn_wfs`` musi być
+    # ``production`` w katalogu — bez tego sekcja nie wykonuje żadnego żądania. ``market_max_features`` chroni usługę publiczną:
+    # przekroczenie limitu to ``unavailable`` (a nie statystyka z uciętej próby).
+    market_context_enabled: bool = True
+    market_radius_m: float = 1000.0
+    market_window_months: int = 24
+    market_property_kinds: tuple[str, ...] = ("land_unbuilt",)
+    market_timeout_seconds: float = 30.0
+    market_max_features: int = 3000
+    market_max_response_bytes: int = 2 * 1024 * 1024
+    # Dodatkowe uwarunkowania (BK-805): hydrogeologia (przecięcie z GZWP, źródło ``gzwp_wfs``), lasy (z sekcji land_cover) i model
+    # nasłonecznienia. Klasy bez potwierdzonego kontraktu są ``research`` niezależnie od tych przełączników.
+    additional_constraints_enabled: bool = True
+    permits_context_enabled: bool = True  # BK-804: pozwolenia z zaimportowanych plików GUNB
+    accessibility_context_enabled: bool = True  # BK-803: izochrony i trasy po sieci BDOT10k (lokalne wydania, bez pobierania)
+    additional_hydrogeology_timeout_seconds: float = 30.0
+    additional_hydrogeology_max_response_bytes: int = 4 * 1024 * 1024
+    # Hałas (mapy akustyczne 2017, Ekoportal WFS — wolna usługa: pojedyncza warstwa 1–35 s, poligony do kilku MB), geologia (atlas PIG-PIB, REST)
+    # i jakość powietrza (API GIOŚ). Przekroczenie limitu czasu warstwy to ``unavailable`` dla tej warstwy, nigdy „brak przecięcia”.
+    additional_noise_timeout_seconds: float = 45.0
+    additional_noise_deadline_seconds: float = 40.0  # wspólny termin obu faz (Lden 75%, potem Lnight); po nim warstwa jest „nie sprawdzona”
+    additional_noise_max_response_bytes: int = 8 * 1024 * 1024
+    additional_geology_timeout_seconds: float = 30.0
+    additional_geology_max_response_bytes: int = 4 * 1024 * 1024
+    additional_air_timeout_seconds: float = 20.0
+    additional_air_max_response_bytes: int = 1024 * 1024
+    # Harmonogram importu krajowego (BK-806, ADR-033): dzierżawa partycji, backoff, limity na host i budżet pobierania; alerty tylko
+    # przy zmianie stanu/progu. ``import_alert_webhook_url`` (opcjonalny kanał) nigdy nie trafia do logów — loguje się wyłącznie host.
+    import_scheduler_lease_seconds: int = 900
+    import_scheduler_refresh_hours: int = 24  # domyślnie (POG); pozostałe źródła mają własne okresy poniżej
+    # Okres odświeżania per źródło (BK-806, rekomendacja): pliki GUNB zmieniają się codziennie, ale przebieg bez zmian to tylko HEAD (0 B);
+    # paczki BDOT10k zmieniają się rzadko, a każdy przebieg je pobiera — stąd miesiąc.
+    import_refresh_hours_gunb: int = 24
+    import_refresh_hours_bdot: int = 720
+    import_scheduler_cycle_partitions: int = 10
+    import_scheduler_backoff_base_seconds: float = 60.0
+    import_scheduler_backoff_max_seconds: float = 6 * 3600.0
+    import_budget_bytes_per_window: int = 8 * 1024**3
+    import_budget_window_seconds: float = 3600.0
+    import_budget_requests_per_host_per_minute: int = 60
+    import_alert_webhook_url: str = ""
+    import_alert_reminder_hours: int = 24
+    import_alert_failing_partitions: int = 3
+    import_alert_consecutive_failures: int = 3
+    import_alert_stale_hours: int = 48
+    import_alert_min_coverage_pct: float = 90.0
     # Oficjalny endpoint prezentacyjny WMS Krajowej Integracji MPZP. Discovery
     # używa queryable warstwy ``plany_granice`` i kontraktu GetFeatureInfo
     # opublikowanego w bieżącym GetCapabilities usługi.
