@@ -142,7 +142,7 @@
   <h1>{{ title }}</h1>
   <div class="subtitle">{{ system_name }} — układ raportu {{ layout_version }}</div>
   <table class="kv meta">
-    <tr><th>Działka</th><td><span class="parcel-id">{{ parcel_identifier if parcel_identifier else "działka nieustalona" }}</span></td></tr>
+    <tr><th>{{ subject_label }}</th><td><span class="parcel-id">{{ parcel_identifier if parcel_identifier else "działka nieustalona" }}</span></td></tr>
     <tr><th>Identyfikator analizy</th><td>{{ analysis_id if analysis_id is not none else not_specified }}</td></tr>
     <tr><th>Data analizy (stan danych)</th><td>{{ analyzed_at or not_specified }}</td></tr>
     <tr><th>Status analizy</th><td><span class="status-badge">{{ status }}</span> — {{ status_label }}</td></tr>
@@ -186,7 +186,9 @@
   {% if parcel %}
   <h3>Tabela 1.1. Identyfikacja</h3>
   <table class="kv">
-    <tr><th>Identyfikator działki</th><td>{{ parcel.identifier }} {{ kind("source_fact") }}</td></tr>
+    {% if parcel.area %}<tr><th>Teren ({{ parcel.area.kind_label }})</th><td>{{ parcel.area.display_name }} {{ kind("computed") }}</td></tr>
+    <tr><th>Klucz tożsamości terenu</th><td class="mono">{{ parcel.identifier }}</td></tr>
+    {% else %}<tr><th>Identyfikator działki</th><td>{{ parcel.identifier }} {{ kind("source_fact") }}</td></tr>{% endif %}
     <tr><th>Identyfikator i status analizy</th><td>{% if analysis_id is not none %}#{{ analysis_id }}{% else %}identyfikator {{ not_specified }}{% endif %} — {{ status }} ({{ status_label }})</td></tr>
     <tr><th>Data analizy</th><td>{{ analyzed_at or not_specified }}</td></tr>
     <tr><th>Źródło geometrii</th><td>{{ source_line(parcel.source) }}</td></tr>
@@ -195,6 +197,120 @@
   <table class="kv">
     {% for label, value, k in parcel.rows %}<tr><th>{{ label }}</th><td>{{ value }} {{ kind(k) }}</td></tr>{% endfor %}
   </table>
+  {% for definition in parcel.definitions %}<p class="note">{{ definition }}</p>{% endfor %}
+  {% if parcel.boundary %}
+  <h3>Tabela 1.3. Wierzchołki obrysu ({{ parcel.boundary.total }} w {{ parcel.boundary.ring_count }} {{ "pierścieniu" if parcel.boundary.ring_count == 1 else "pierścieniach" }})</h3>
+  <table class="data">
+    <thead><tr><th>Nr</th><th>Część</th><th>Kontur</th><th>X [m] (wschód, EPSG:2180)</th><th>Y [m] (północ, EPSG:2180)</th><th>Długość WGS84 [°]</th><th>Szerokość WGS84 [°]</th><th>Odcinek do następnego [m]</th></tr></thead>
+    <tbody>
+    {% for number, part, ring, x, y, lon, lat, segment in parcel.boundary.rows %}
+    <tr><td>{{ number }}</td><td>{{ part }}</td><td>{{ ring }}</td><td>{{ x }}</td><td>{{ y }}</td><td>{{ lon }}</td><td>{{ lat }}</td><td>{{ segment }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Źródło: {{ parcel.boundary.source }}; stan: {{ parcel.boundary.state }}. {{ parcel.boundary.annotation }}{% if parcel.boundary.omitted > 0 %} Pokazano pierwsze {{ parcel.boundary.rows|length }} z {{ parcel.boundary.total }} wierzchołków — pełna lista jest w plikach CSV, TXT, GPX, KML i GeoJSON (katalog exports/ pakietu audytowego).{% endif %}</p>
+  {% endif %}
+  {% if parcel.area %}
+  <h3>Tabela 1.4. Skład terenu — działki składowe</h3>
+  <table class="kv">
+    {% for label, value in parcel.area.rows %}<tr><th>{{ label }}</th><td>{{ value }}</td></tr>{% endfor %}
+  </table>
+  <table class="data">
+    <thead><tr><th>Nr</th><th>Część</th><th>Pole</th><th>Obwód</th><th>Udział w sumie pól</th><th>Strefy MPZP w części</th><th>Strefy POG w części</th></tr></thead>
+    <tbody>
+    {% for part in parcel.area.parts %}
+    <tr><td>{{ part.index }}</td><td>{{ part.label }}</td><td>{{ part.area }}</td><td>{{ part.perimeter }}</td><td>{{ part.share }}</td><td>{{ part.mpzp }}</td><td>{{ part.pog }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% for warning in parcel.area.warnings %}<p class="note">{{ warning }}</p>{% endfor %}
+  <p class="note">{{ parcel.area.limits }} Rozbicie stref na części jest wyliczone z przecięć w EPSG:2180 w chwili analizy; brak rozbicia (nie ustalono) nie oznacza braku stref.</p>
+  {% endif %}
+  {% if egib %}
+  <h3>Tabela 1.5. Dane ewidencyjne (EGiB) — wyłącznie atrybuty nieosobowe</h3>
+  <p class="note"><strong>Stan sekcji:</strong> {{ egib.status }}{% if egib.reason %} — {{ egib.reason }}{% endif %}.</p>
+  {% if egib.rows %}
+  <table class="data">
+    <thead><tr><th>Działka</th><th>Stan</th><th>Powierzchnia urzędowa</th><th>Pole geometrii</th><th>Różnica</th><th>Użytki i klasy gleby</th></tr></thead>
+    <tbody>
+    {% for row in egib.rows %}
+    <tr><td>{{ row.identifier }}</td><td>{{ row.status }}{% if row.reason %}<br/><small>{{ row.reason }}</small>{% endif %}</td><td>{{ row.official_area }}</td><td>{{ row.geometric_area }}</td><td>{{ row.difference }}</td><td>{{ row.land_use }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% for warning in egib.warnings %}<p class="note">{{ warning }}</p>{% endfor %}
+  <p class="note">{{ egib.policy }} {{ egib.note }}</p>
+  {% endif %}
+  {% if market %}
+  <h3>Tabela 1.6. Kontekst rynku nieruchomości (RCN) — obserwacje, nie wycena</h3>
+  <p class="note"><strong>Stan sekcji:</strong> {{ market.status }}{% if market.reason %} — {{ market.reason }}{% endif %}.</p>
+  {% if market.query %}<p class="note"><strong>Zakres:</strong> {{ market.query }}.</p>{% endif %}
+  {% if market.rows %}
+  <table class="data">
+    <thead><tr><th>Rodzaj</th><th>Mianownik ceny</th><th>Transakcje</th><th>Próba cen</th><th>Okres</th><th>Mediana</th><th>Mediana powierzchni</th><th>Kwartyle Q1–Q3</th><th>Zakres</th></tr></thead>
+    <tbody>
+    {% for row in market.rows %}
+    <tr><td>{{ row.kind }}</td><td>{{ row.denominator }}</td><td>{{ row.transactions }}</td><td>{{ row.sample }}</td><td>{{ row.period }}</td>
+    {% if row.median %}<td>{{ row.median }}</td><td>{{ row.median_area or not_specified }}</td><td>{{ row.quartiles }}</td><td>{{ row.range }}</td>{% else %}<td colspan="4">statystyki ukryte: {{ row.hidden or "brak powodu" }}</td>{% endif %}</tr>
+    {% if row.excluded or row.non_market %}<tr><td colspan="9"><small>Wykluczenia z cen jednostkowych: {{ (row.excluded + row.non_market) | join("; ") }}</small></td></tr>{% endif %}
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if market.dedup %}<p class="note">{{ market.dedup }}</p>{% endif %}
+  {% for warning in market.warnings %}<p class="note">{{ warning }}</p>{% endfor %}
+  {% if market.source %}<p class="note">Źródło: {{ market.source }}.</p>{% endif %}
+  <p class="note">{{ market.policy }} {{ market.note }}</p>
+  {% endif %}
+  {% if accessibility %}
+  <h3>Tabela 1.7. Dostępność usług i transportu (opcjonalnie) — czas trasy po sieci, nie odległość w linii prostej</h3>
+  <p class="note"><strong>Stan sekcji:</strong> {{ accessibility.status }}{% if accessibility.reason %} — {{ accessibility.reason }}{% endif %}.{% if accessibility.versions %} Wersje: {{ accessibility.versions }}.{% endif %}</p>
+  {% for mode in accessibility.modes %}
+  <p class="note"><strong>Tryb {{ mode.label }}:</strong> punkt startu — {{ mode.snap }}. Izochrony: {{ mode.isochrones | join("; ") if mode.isochrones else "nie określono" }}.</p>
+  {% if mode.routes %}
+  <table class="data">
+    <thead><tr><th>Cel</th><th>Kategoria</th><th>W linii prostej</th><th>Czas trasy</th><th>Długość trasy</th></tr></thead>
+    <tbody>{% for route in mode.routes %}<tr><td>{{ route.name }}</td><td>{{ route.category }}</td><td>{{ route.straight }}</td><td>{{ route.duration }}</td><td>{{ route.distance }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  <p class="note"><small>Założenia: {{ mode.assumptions | join("; ") }}.</small></p>
+  {% endfor %}
+  {% for warning in accessibility.warnings %}<p class="note">{{ warning }}</p>{% endfor %}
+  <p class="note">{{ accessibility.note }} Raport rozpoznania źródeł: {{ accessibility.report }}.</p>
+  {% endif %}
+  {% if permits %}
+  <h3>Tabela 1.8. Pozwolenia na budowę (opcjonalnie) — kontekst informacyjny</h3>
+  <p class="note"><strong>Stan sekcji:</strong> {{ permits.status }}{% if permits.reason %} — {{ permits.reason }}{% endif %}. Urzędowa wyszukiwarka: {{ permits.url }}.</p>
+  {% if permits.documents %}
+  <table class="data">
+    <thead><tr><th>Dokument</th><th>Organ</th><th>Rodzaj</th><th>Status</th><th>Data</th><th>Dopasowanie</th><th>Link urzędowy</th></tr></thead>
+    <tbody>{% for item in permits.documents %}<tr><td>{{ item.id }}</td><td>{{ item.authority }}</td><td>{{ item.kind }}</td><td>{{ item.status }}</td><td>{{ item.date }}</td><td>{{ item.match }}</td><td>{{ item.link }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+  <p class="note">Ograniczenia: {{ permits.limitations | join(" ") }}</p>
+  {% for warning in permits.warnings %}<p class="note">{{ warning }}</p>{% endfor %}
+  <p class="note">{{ permits.note }} Raport rozpoznania źródeł: {{ permits.report }}.</p>
+  {% endif %}
+  {% if additional %}
+  <h3>Tabela 1.9. Dodatkowe uwarunkowania środowiskowe i terenowe (macierz ośmiu klas)</h3>
+  <table class="data">
+    <thead><tr><th>Klasa</th><th>Stan</th><th>Wynik</th><th>Źródło, jednostka, skala/czas</th><th>Kontrakt i licencja</th><th>Ograniczenia</th></tr></thead>
+    <tbody>
+    {% for row in additional.rows %}
+    <tr><td>{{ row.label }}</td>
+    <td>{{ row.status }}{% if row.reason %}<br/><small>{{ row.reason }}</small>{% endif %}</td>
+    <td>{% for line in row.summary %}{{ line }}<br/>{% else %}{{ "nie określono" }}{% endfor %}{% for warning in row.warnings %}<small>{{ warning }}</small><br/>{% endfor %}</td>
+    <td>{{ row.source }}<br/><small>jednostka: {{ row.unit }}; skala/czas: {{ row.scale }}</small></td>
+    <td>{{ row.contract }}<br/><small>licencja: {{ row.license }}</small></td>
+    <td>{{ row.limits }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% for row in additional.rows %}{% if row.assumptions %}<p class="note"><strong>Założenia modelu nasłonecznienia:</strong> {{ row.assumptions | join("; ") }}.</p>{% endif %}{% endfor %}
+  {% for warning in additional.warnings %}<p class="note">{{ warning }}</p>{% endfor %}
+  <p class="note">{{ additional.note }} Wersja macierzy: {{ additional.matrix_version }}.</p>
+  {% endif %}
   {% else %}
   <p class="empty">Nie ustalono geometrii działki — identyfikacja jest niepełna, a obliczenia przestrzenne nie były możliwe.</p>
   {% endif %}

@@ -94,6 +94,7 @@ QUALITY_SECTIONS: Final[tuple[QualitySection, ...]] = (
     QualitySection("utilities", "infrastructure", "Uzbrojenie terenu (KIUT)"),
     QualitySection("transport", "infrastructure", "Transport i dostęp do drogi"),
     QualitySection("land_cover", "environment", "Pokrycie terenu i lasy"),
+    QualitySection("egib", "parcel", "Dane ewidencyjne (EGiB, nieosobowe)"),
     QualitySection("buildings", "infrastructure", "Zabudowa sąsiednia"),
     QualitySection("mpzp_pog_relation", "pog", "Relacja MPZP–POG"),
 )

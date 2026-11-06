@@ -38,7 +38,10 @@ AUDIT_PACKAGE_SCHEMA_VERSION: Final[str] = "audit-package/1"
 # ``layers/neighbour_buildings.geojson`` (obrysy budynków na działce i w najbliższym buforze) oraz sekcje
 # ``road_context`` i ``neighbour_buildings`` w ``analysis.json``; warstwy trafiają do pakietu wyłącznie, gdy
 # ``redistribution`` źródła ``bdot10k`` w katalogu pozwala na dane pochodne (``allowed`` albo ``derived_only``).
-AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.7.0"
+# 1.8.0 (AU-210, AU-211): katalog ``exports/`` z plikami GPX, CSV, TXT, KML i GeoJSON (EPSG:4326 i 2180 tam, gdzie format na to
+# pozwala) oraz ``exports/SHA256SUMS``; ``analysis.json`` niesie ``parcel.metrics`` z długością, szerokością i współczynnikiem
+# kształtu, ``parcel.boundary`` (tabela wierzchołków) i ``area_composition``; warstwa ``layers/area_parts.geojson``.
+AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.8.0"
 MANIFEST_NAME: Final[str] = "manifest.json"
 README_NAME: Final[str] = "README.md"
 

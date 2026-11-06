@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Final, Literal
 
+from app.modules.reporting.application.exports import ExportFile
 from app.modules.reporting.domain.audit_package import (
     AUDIT_EXPORTER_VERSION,
     AUDIT_PACKAGE_SCHEMA_VERSION,
@@ -76,6 +77,8 @@ QUOTE_FIELDS: Final[tuple[str, ...]] = ("evidence_text", "raw_value")
 SOURCES_SCHEMA_VERSION: Final[str] = "audit-sources/1"
 PARCEL_FILE: Final[str] = "parcel.geojson"
 ANALYSIS_FILE: Final[str] = "analysis.json"
+EXPORTS_DIR: Final[str] = "exports"
+EXPORTS_CHECKSUMS_FILE: Final[str] = f"{EXPORTS_DIR}/SHA256SUMS"
 SOURCES_FILE: Final[str] = "sources.json"
 GEOJSON_MEDIA: Final[str] = "application/geo+json"
 UNRESOLVED_SOURCE: Final[str] = "(nieustalone)"
@@ -132,6 +135,8 @@ class AuditInput:
     # Identyfikatory źródeł stref w kolejności ``analysis["mpzp_zones"]`` (PV3-18); puste = nieustalone.
     zone_source_ids: tuple[str | None, ...] = ()
     extra_context: Mapping[str, Any] = field(default_factory=dict)
+    # AU-210: pliki do pobrania (GPX, CSV, TXT, KML, GeoJSON) wygenerowane ze snapshotu; trafiają do ``exports/``.
+    exports: tuple[ExportFile, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -689,6 +694,7 @@ def _readme(
                 )
             )
 
+    lines += _exports_readme(files)
     lines += ["", "## Pominięte artefakty (redystrybucja)", ""]
     if omitted:
         lines += [
@@ -728,6 +734,58 @@ def _readme(
     return "\n".join(lines)
 
 
+def _export_files(source: AuditInput) -> tuple[list[PackageFile], list[OmittedArtifact]]:
+    """Pliki do pobrania w ``exports/`` i ``SHA256SUMS`` (format ``sha256sum -c``, uruchamiany w katalogu ``exports``).
+
+    Pliki są pochodne od geometrii działki, więc obowiązuje je ta sama reguła redystrybucji co warstwę ``parcel``: gdy
+    katalog źródeł nie zezwala na dane pochodne źródła geometrii, w paczce zostaje tylko referencja, SHA-256 i powód.
+    """
+    if not source.exports:
+        return [], []
+    ordered = sorted(source.exports, key=lambda item: item.name)
+    decision = _decide(source.parcel_source_ids, source.redistribution, raw=False)
+    if not decision.include:
+        assert decision.reason is not None
+        return [], [
+            OmittedArtifact(
+                name=f"{EXPORTS_DIR}/{item.name}",
+                kind="derived_export",
+                source_ids=decision.source_ids,
+                reason=decision.reason,
+                policy=decision.policy,
+                sha256=sha256_hex(item.data),
+                bytes=len(item.data),
+            )
+            for item in ordered
+        ]
+    files = [PackageFile(f"{EXPORTS_DIR}/{item.name}", item.data, item.media_type) for item in ordered]
+    sums = "".join(f"{sha256_hex(item.data)}  {item.name}\n" for item in ordered)
+    files.append(PackageFile(EXPORTS_CHECKSUMS_FILE, sums.encode("utf-8"), "text/plain; charset=utf-8"))
+    return files, []
+
+
+def _exports_readme(files: Sequence[PackageFile]) -> list[str]:
+    exported = [item for item in files if item.name.startswith(f"{EXPORTS_DIR}/") and item.name != EXPORTS_CHECKSUMS_FILE]
+    if not exported:
+        return []
+    lines = [
+        "",
+        "## Pliki do pobrania (`exports/`)",
+        "",
+        "Obrys i numerowane wierzchołki w formatach GPX, CSV, TXT, KML i GeoJSON, wygenerowane z zapisanej geometrii "
+        "(EPSG:2180 → WGS84). GPX i KML są zdefiniowane tylko w WGS84; CSV, TXT i GeoJSON mają wersje 4326 i 2180 "
+        "(GeoJSON w 2180 ma jawny element `crs`). Wierzchołki są numerowane kolejno i nie są punktami granicznymi "
+        "z rejestru EGiB. Sumy kontrolne: `exports/SHA256SUMS` (`cd exports && sha256sum -c SHA256SUMS`) oraz "
+        "`manifest.json`.",
+        "",
+        "| Plik | Typ | Bajty | SHA-256 |",
+        "| --- | --- | --- | --- |",
+    ]
+    for item in sorted(exported, key=lambda entry: entry.name):
+        lines.append(f"| `{item.name}` | {item.media_type} | {len(item.data)} | `{item.sha256}` |")
+    return lines
+
+
 # --- Przypadek użycia ---------------------------------------------------------------------
 
 
@@ -735,12 +793,14 @@ def build_audit_package(source: AuditInput, limits: AuditLimits) -> AuditPackage
     """Składa pakiet audytowy albo zgłasza ``AuditExportLimitError``."""
     layer_files, layer_omitted, layer_index = _layer_files(source)
     analysis_document, analysis_omitted = _analysis_document(source, layer_index)
-    omitted = [*layer_omitted, *analysis_omitted]
+    export_files, export_omitted = _export_files(source)
+    omitted = [*layer_omitted, *analysis_omitted, *export_omitted]
 
     files = [
         PackageFile(ANALYSIS_FILE, render_json(analysis_document), "application/json"),
         PackageFile(SOURCES_FILE, render_json(_sources_document(source)), "application/json"),
         *layer_files,
+        *export_files,
     ]
     files.append(
         PackageFile(

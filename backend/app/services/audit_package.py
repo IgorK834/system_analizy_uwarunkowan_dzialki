@@ -36,6 +36,7 @@ from app.modules.reporting.domain.audit_package import AuditLimits
 from app.modules.reporting.infrastructure.archive import ArchiveResult, write_deterministic_zip
 from app.schemas.analyze import AnalyzeResponse
 from app.schemas.source import SourceMetadata
+from app.services.exports import export_source_from, generate_all_exports
 from app.services.persistence import build_analyze_response_from_analysis
 from app.services.section_quality import quality_to_snapshot, resolve_source_id
 
@@ -126,6 +127,7 @@ def build_audit_input(
     payload.pop("access_token", None)  # sekret dostępu nie jest częścią pakietu
     payload.pop("sources", None)  # rejestr źródeł jest w sources.json
     _strip_ui_fields(payload)
+    _move_boundary_points(payload)
     quality_payload = payload.pop("section_quality", None)
     quality = quality_to_snapshot(response.section_quality) if response.section_quality else quality_payload
     _replace_geometries(payload)
@@ -156,6 +158,7 @@ def build_audit_input(
         parcel_source_ids=parcel_ids,
         # Źródło każdej strefy (po kolei jak ``result.mpzp_zones``): reguła redystrybucji cytatów z modelu.
         zone_source_ids=tuple(resolve_source_id(zone.source, catalog)[0] for zone in response.mpzp_zones),
+        exports=generate_all_exports(export_source_from(analysis, response)) if response.parcel is not None else (),
         extra_context={
             "result_contract_version": analysis.result_contract_version,
             "data_release_ids": list(analysis.data_release_ids or []),
@@ -175,6 +178,18 @@ def _strip_ui_fields(payload: dict[str, Any]) -> None:
             document.pop("preview_path", None)
 
 
+def _move_boundary_points(payload: dict[str, Any]) -> None:
+    """Wierzchołki obrysu są geometrią: w ``analysis.json`` zostaje liczność, a współrzędne są w ``exports/``.
+
+    Dzięki temu reguła redystrybucji źródła geometrii obejmuje je tak samo jak ``parcel.geojson`` — pominięta geometria
+    nie wycieka przez tabelę wierzchołków.
+    """
+    parcel = payload.get("parcel")
+    boundary = parcel.get("boundary") if isinstance(parcel, dict) else None
+    if isinstance(boundary, dict) and boundary.get("points"):
+        boundary["points"] = {"moved_to_exports": True, "listed_points": len(boundary["points"])}
+
+
 def _replace_geometries(node: Any) -> None:
     """Zastępuje pola geometrii znacznikiem (geometrie są w plikach GeoJSON)."""
     if isinstance(node, dict):
@@ -188,15 +203,30 @@ def _replace_geometries(node: Any) -> None:
             _replace_geometries(item)
 
 
+# AU-211: geometria wielokąta narysowanego przez użytkownika nie ma źródła w katalogu — to jego własne dane wejściowe,
+# więc jej pochodne (warstwy, pliki do pobrania) wolno umieścić w paczce także bez katalogu źródeł.
+USER_GEOMETRY_SOURCE_ID: Final[str] = "user_polygon"
+
+
+def _is_user_geometry(source: SourceMetadata) -> bool:
+    return source.source_name.casefold() == USER_GEOMETRY_SOURCE_ID
+
+
+def _source_id(source: SourceMetadata, catalog: DataSourceCatalog | None) -> str | None:
+    return USER_GEOMETRY_SOURCE_ID if _is_user_geometry(source) else resolve_source_id(source, catalog)[0]
+
+
 def _ids(sources: Iterable[SourceMetadata | None], catalog: DataSourceCatalog | None) -> tuple[str | None, ...]:
-    return tuple(resolve_source_id(source, catalog)[0] for source in sources if source is not None)
+    return tuple(_source_id(source, catalog) for source in sources if source is not None)
 
 
 def _redistribution_map(response: AnalyzeResponse, catalog: DataSourceCatalog | None) -> dict[str, str]:
+    sources = _all_sources(response)
+    own = {USER_GEOMETRY_SOURCE_ID: "allowed"} if any(_is_user_geometry(source) for source in sources) else {}
     if catalog is None:
-        return {}
-    ids = {resolve_source_id(source, catalog)[0] for source in _all_sources(response)}
-    return {sid: catalog.redistribution_of(sid) for sid in ids if sid}
+        return own
+    ids = {resolve_source_id(source, catalog)[0] for source in sources if not _is_user_geometry(source)}
+    return {**{sid: catalog.redistribution_of(sid) for sid in ids if sid}, **own}
 
 
 def _all_sources(response: AnalyzeResponse) -> list[SourceMetadata]:
@@ -225,7 +255,7 @@ def _all_sources(response: AnalyzeResponse) -> list[SourceMetadata]:
             found.append(response.terrain.relief.source)
     found.extend(
         section.source
-        for section in (response.road_context, response.neighbour_buildings, response.land_cover)
+        for section in (response.road_context, response.neighbour_buildings, response.land_cover, response.egib)
         if section is not None and section.source is not None
     )
     return found
@@ -236,6 +266,12 @@ def _raw_blocks(response: AnalyzeResponse, catalog: DataSourceCatalog | None) ->
     if response.pog is not None and response.pog.raw_attributes:
         source_id = resolve_source_id(response.pog.source, catalog)[0] if response.pog.source else None
         blocks.append(AuditRawBlock(("pog", "raw_attributes"), source_id, "surowe atrybuty rekordu POG ze źródła"))
+    if response.egib is not None and any(item.status == "available" for item in response.egib.parcels):
+        # AU-212: rekordy ewidencyjne zostają w paczce tylko, gdy katalog zezwala na surowe dane źródła; w przeciwnym razie
+        # pozostaje status sekcji, referencja, SHA-256 i powód pominięcia.
+        blocks.append(
+            AuditRawBlock(("egib", "parcels"), resolve_source_id(response.egib.source, catalog)[0], "rekordy EGiB ze źródła")
+        )
     return blocks
 
 
@@ -390,6 +426,31 @@ def _layers(response: AnalyzeResponse, catalog: DataSourceCatalog | None) -> lis
             "Przybliżenie techniczne (bufor ujemny) — nie jest linią zabudowy z MPZP.",
             _features(parcel.buildable_area_geojson, {"layer": "buildable_area", "is_technical_approximation": True}),
             [parcel.source],
+        )
+
+    if response.area_composition is not None:
+        composition = response.area_composition
+        add(
+            "area_parts",
+            "Części terenu",
+            "Obrysy działek składowych albo części wielokąta (AU-211), przeliczone z EPSG:2180 do EPSG:4326.",
+            [
+                {
+                    **feature,
+                    "properties": {
+                        "layer": "area_part",
+                        "index": part.index,
+                        "label": part.label,
+                        "parcel_identifier": part.parcel_identifier,
+                        "area_sqm": round(part.area_sqm, 4),
+                        "perimeter_m": round(part.perimeter_m, 4),
+                    },
+                }
+                for part in composition.parts
+                for feature in _features(part.geometry_geojson, {})
+            ],
+            [response.parcel.source] if response.parcel else [],
+            kind="derived",
         )
 
     mpzp: list[dict[str, Any]] = []
