@@ -45,7 +45,7 @@ def test_cover_lists_every_section_with_its_state_basis_and_source_status() -> N
     table = _cover(response).select_one('table[data-table="completeness"]')
 
     rows = [[_text(cell) for cell in tr.find_all("td")] for tr in table.select("tbody tr")]
-    assert len(rows) == 12  # także sekcje poza zakresem są wymienione
+    assert len(rows) == 13  # także sekcje poza zakresem są wymienione
     by_label = {row[0]: row for row in rows}
     assert by_label["MPZP"][1].startswith("sprawdzono") and "lokalnym wektorem" in by_label["MPZP"][2]
     assert by_label["Uzbrojenie terenu (KIUT)"][1] == "poza zakresem"

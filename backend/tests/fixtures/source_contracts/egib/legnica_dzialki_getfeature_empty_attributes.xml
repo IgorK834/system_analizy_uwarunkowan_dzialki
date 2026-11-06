@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding="UTF-8" ?>
+<wfs:FeatureCollection
+   xmlns:ms="http://mapserver.gis.umn.edu/mapserver"
+   xmlns:gml="http://www.opengis.net/gml/3.2"
+   xmlns:wfs="http://www.opengis.net/wfs/2.0"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation="http://mapserver.gis.umn.edu/mapserver https://wms.legnica.eu/iip/ows?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=DescribeFeatureType&amp;TYPENAME=ms:dzialki&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B%20version%3D3.2 http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 http://schemas.opengis.net/gml/3.2.1/gml.xsd"
+   timeStamp="2026-10-28T12:01:57" numberMatched="1" numberReturned="1">
+      <wfs:boundedBy>
+      	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2176">
+      		<gml:lowerCorner>5676965.080000 5581029.310000</gml:lowerCorner>
+      		<gml:upperCorner>5676982.980000 5581050.930000</gml:upperCorner>
+      	</gml:Envelope>
+      </wfs:boundedBy>
+    <wfs:member>
+      <ms:dzialki gml:id="dzialki.500018394">
+        <ms:ID_DZIALKI>026201_1.0004.473</ms:ID_DZIALKI>
+        <ms:NUMER_DZIALKI>473</ms:NUMER_DZIALKI>
+        <ms:NAZWA_OBREBU>Czarny Dwór</ms:NAZWA_OBREBU>
+        <ms:NUMER_OBREBU>0004</ms:NUMER_OBREBU>
+        <ms:NAZWA_GMINY>Legnica</ms:NAZWA_GMINY>
+        <ms:POLE_EWIDENCYJNE></ms:POLE_EWIDENCYJNE>
+        <ms:KLASOUZYTKI_EGIB></ms:KLASOUZYTKI_EGIB>
+        <ms:DATA>2026-10-27 21:34:22</ms:DATA>
+      </ms:dzialki>
+    </wfs:member>
+</wfs:FeatureCollection>
+

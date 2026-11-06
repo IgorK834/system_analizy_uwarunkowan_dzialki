@@ -213,7 +213,7 @@ def test_analysis_json_is_the_snapshot_without_secrets_geometry_and_source_regis
     # Macierz jakości jest zapisana w całości (bez legendy, która jest wyliczana).
     matrix = document["section_quality"]
     assert "legend" not in matrix and matrix["matrix_sha256"] == response.section_quality.matrix_sha256  # type: ignore[union-attr]
-    assert len(matrix["sections"]) == 12
+    assert len(matrix["sections"]) == 13  # AU-212: dołączona sekcja egib
     assert matrix["policy_version"].startswith("quality-policy/1+")
     assert document["sources_file"] == "sources.json"
     assert {item["path"] for item in document["geometry_files"]} >= {"parcel.geojson", "layers/flood_risk.geojson"}
@@ -474,7 +474,11 @@ def test_empty_layers_are_not_written_and_missing_geometry_is_not_a_finding() ->
         AuditLayer("flood_risk", "ISOK", "opis", (), ("isok",)),
     ), "raw_blocks": (AuditRawBlock(("pog", "raw_attributes"), "pog_app", "x"),)})
     package = build_audit_package(empty, LIMITS)
-    assert {file.name for file in package.files} == {"analysis.json", "sources.json", "README.md", "manifest.json"}
+    names = {file.name for file in package.files}
+    assert {name for name in names if not name.startswith("exports/")} == {
+        "analysis.json", "sources.json", "README.md", "manifest.json"
+    }
+    assert "exports/obrys_punkty_4326.gpx" in names  # AU-210: pliki do pobrania nie zależą od warstw GeoJSON
 
 
 # --- Determinizm ---------------------------------------------------------------------------
@@ -554,7 +558,7 @@ def test_offline_verifier_accepts_unpacked_and_zipped_package_and_detects_change
     archive_path.write_bytes(data)
 
     assert verifier.main([str(archive_path)]) == 0
-    assert "OK: 13 plików" in capsys.readouterr().out
+    assert f"OK: {len(package.files)} plików" in capsys.readouterr().out
     assert verifier.main([str(archive_path), "--package-sha256", sha256_hex(data)]) == 0
     assert verifier.main([str(archive_path), "--package-sha256", "0" * 64]) == 1
     assert "zła suma SHA-256 całej paczki" in capsys.readouterr().out
@@ -764,6 +768,6 @@ def test_package_carries_value_conditions_and_documents_them() -> None:
     assert plain["value_kind"] == "unconditional" and plain["conditions"] == []
     readme = package.by_name("README.md").data.decode("utf-8")
     assert "wartości warunkowe i sprzeczności" in readme and "`value_kind`" in readme and "`conditions[]`" in readme
-    assert AUDIT_EXPORTER_VERSION == "audit-exporter/1.7.0" and AUDIT_EXPORTER_VERSION in readme
+    assert AUDIT_EXPORTER_VERSION == "audit-exporter/1.8.0" and AUDIT_EXPORTER_VERSION in readme
     manifest = json.loads(package.by_name("manifest.json").data)
     assert manifest["exporter_version"] == AUDIT_EXPORTER_VERSION

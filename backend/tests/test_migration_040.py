@@ -12,7 +12,7 @@ pytestmark = pytest.mark.integration
 def test_migration_appends_after_land_cover_and_is_reversible():
     config = Config("alembic.ini")
     script = ScriptDirectory.from_config(config)
-    assert script.get_heads() == ["040_bdot_powerlines"]
+    assert len(script.get_heads()) == 1  # kolejne migracje (AU-211+) dopisane po 040
     assert script.get_revision("040_bdot_powerlines").down_revision == "039_land_cover"
     command.upgrade(config, "head")
     assert "bdot_powerlines" in inspect(engine).get_table_names()

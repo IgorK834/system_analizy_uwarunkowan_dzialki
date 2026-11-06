@@ -302,10 +302,12 @@ def test_control_measurement_survives_api_db_cache_and_pdf(
     assert cover_section["state"] == "missing"
     terrain_section = next(item for item in body["completeness"]["sections"] if item["section"] == "terrain")
     assert terrain_section["state"] == "checked"
-    # Poza zakresem: uzbrojenie (tylko podgląd KIUT) i relacja MPZP–POG (MPZP `no_match` — nie ma strefy do porównania
-    # z POG). Transport i zabudowa sąsiednia mają kontrakt źródła (BDOT10k, Task 23.2–23.3) i są sprawdzone.
+    # Poza zakresem: uzbrojenie (tylko podgląd KIUT), EGiB (AU-212: brak potwierdzonego kontraktu powiatu) i relacja
+    # MPZP–POG (MPZP `no_match` — nie ma strefy do porównania z POG). Transport i zabudowa sąsiednia mają kontrakt źródła
+    # (BDOT10k, Task 23.2–23.3) i są sprawdzone.
     assert [item["section"] for item in body["completeness"]["sections"] if item["state"] == "out_of_scope"] == [
         "utilities",
+        "egib",
         "mpzp_pog_relation",
     ]
     assert (body["completeness"]["checked"], body["completeness"]["total"]) == (9, 10)

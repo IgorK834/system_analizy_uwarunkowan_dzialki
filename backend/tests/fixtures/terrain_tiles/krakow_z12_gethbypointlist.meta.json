@@ -1,0 +1,15 @@
+{
+  "captured_at": "2026-11-04T18:20:15.521419+00:00",
+  "operation": "GetHByPointList",
+  "tile": {
+    "z": 12,
+    "x": 2274,
+    "y": 1388
+  },
+  "points": 441,
+  "coordinate_order": "northing easting height",
+  "requests": 2,
+  "sha256": "0bf452ad1d5a8354a9c3018c11ac35240d4123b748f13acb827fa203c1505274",
+  "source": "https://services.gugik.gov.pl/nmt/",
+  "note": "Odpowiedź usługi sklejona z żądań dzielonych adresem do 7000 znaków (współrzędne zaokrąglone do 1 m)."
+}

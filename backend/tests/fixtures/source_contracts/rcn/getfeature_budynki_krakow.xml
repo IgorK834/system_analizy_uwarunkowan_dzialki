@@ -1,0 +1,421 @@
+<?xml version='1.0' encoding="UTF-8" ?>
+<wfs:FeatureCollection
+   xmlns:ms="http://mapserver.gis.umn.edu/mapserver"
+   xmlns:gml="http://www.opengis.net/gml/3.2"
+   xmlns:wfs="http://www.opengis.net/wfs/2.0"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation="http://mapserver.gis.umn.edu/mapserver https://mapy.geoportal.gov.pl/wss/service/rcn?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=DescribeFeatureType&amp;TYPENAME=ms:budynki&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B%20version%3D3.2 http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 http://schemas.opengis.net/gml/3.2.1/gml.xsd"
+   timeStamp="2026-11-05T00:04:38" numberMatched="9" numberReturned="9">
+      <wfs:boundedBy>
+      	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+      		<gml:lowerCorner>238617.276545 572205.759989</gml:lowerCorner>
+      		<gml:upperCorner>239383.337756 572541.233273</gml:upperCorner>
+      	</gml:Envelope>
+      </wfs:boundedBy>
+    <wfs:member>
+      <ms:budynki gml:id="budynki.128393611">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+        		<gml:lowerCorner>238628.063354 572462.690787</gml:lowerCorner>
+        		<gml:upperCorner>238685.708626 572503.091596</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <ms:GEOMETRIA>
+          <gml:MultiSurface gml:id="budynki.128393611.1" srsName="urn:ogc:def:crs:EPSG::2180">
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="budynki.128393611.2">
+                <gml:exterior>
+                  <gml:LinearRing>
+                    <gml:posList srsDimension="2">238682.088971 572503.091596 238649.575160 572480.207634 238648.368876 572481.829487 238628.063354 572467.596573 238631.691129 572462.690787 238652.006641 572476.923433 238653.164577 572475.362858 238685.708626 572498.256008 238682.088971 572503.091596 </gml:posList>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </ms:GEOMETRIA>
+        <ms:gid>128393611</ms:gid>
+        <ms:SERWIS_RCN></ms:SERWIS_RCN>
+        <ms:TERYT>1261</ms:TERYT>
+        <ms:TRAN_PRZESTRZEN_NAZW>PL.PZGiK.4094.RCN</ms:TRAN_PRZESTRZEN_NAZW>
+        <ms:TRAN_LOKALNY_ID_IIP>1280943A-BFB7-CACA-E063-0C0A1EACF23A</ms:TRAN_LOKALNY_ID_IIP>
+        <ms:TRAN_WERSJA_ID gml:id="budynki.128393611.TRAN_WERSJA_ID"><gml:timePosition>2024-02-29T13:11:08Z</gml:timePosition></ms:TRAN_WERSJA_ID>
+        <ms:TRAN_RODZAJ_TRANS>wolnyRynek</ms:TRAN_RODZAJ_TRANS>
+        <ms:TRAN_RODZAJ_RYNKU>rynekWtorny</ms:TRAN_RODZAJ_RYNKU>
+        <ms:TRAN_CENA_BRUTTO>87000</ms:TRAN_CENA_BRUTTO>
+        <ms:TRAN_VAT></ms:TRAN_VAT>
+        <ms:DOK_DATA gml:id="budynki.128393611.DOK_DATA"><gml:timePosition>2024-01-29</gml:timePosition></ms:DOK_DATA>
+        <ms:NIER_RODZAJ>nieruchomoscBudynkowa</ms:NIER_RODZAJ>
+        <ms:NIER_PRAWO>uzytkowanieWieczyste</ms:NIER_PRAWO>
+        <ms:NIER_UDZIAL>1/1</ms:NIER_UDZIAL>
+        <ms:NIER_POW_GRUNTU>0.0036</ms:NIER_POW_GRUNTU>
+        <ms:NIER_CENA_BRUTTO>87000</ms:NIER_CENA_BRUTTO>
+        <ms:NIER_VAT></ms:NIER_VAT>
+        <ms:BUD_ID_BUDYNKU>126104_9.0055.351/89.1_BUD</ms:BUD_ID_BUDYNKU>
+        <ms:BUD_RODZAJ>gospodarczy</ms:BUD_RODZAJ>
+        <ms:BUD_POW_UZYT></ms:BUD_POW_UZYT>
+        <ms:BUD_CENA_BRUTTO></ms:BUD_CENA_BRUTTO>
+        <ms:BUD_VAT></ms:BUD_VAT>
+      </ms:budynki>
+    </wfs:member>
+    <wfs:member>
+      <ms:budynki gml:id="budynki.128453790">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+        		<gml:lowerCorner>238696.678714 572451.823509</gml:lowerCorner>
+        		<gml:upperCorner>238748.336239 572522.232547</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <ms:GEOMETRIA>
+          <gml:MultiSurface gml:id="budynki.128453790.1" srsName="urn:ogc:def:crs:EPSG::2180">
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="budynki.128453790.2">
+                <gml:exterior>
+                  <gml:LinearRing>
+                    <gml:posList srsDimension="2">238743.490118 572462.629190 238702.045923 572522.232547 238696.678714 572518.547135 238743.061081 572451.823509 238748.336239 572455.431403 238743.490118 572462.629190 </gml:posList>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </ms:GEOMETRIA>
+        <ms:gid>128453790</ms:gid>
+        <ms:SERWIS_RCN></ms:SERWIS_RCN>
+        <ms:TERYT>1261</ms:TERYT>
+        <ms:TRAN_PRZESTRZEN_NAZW>PL.PZGiK.4094.RCN</ms:TRAN_PRZESTRZEN_NAZW>
+        <ms:TRAN_LOKALNY_ID_IIP>2F6B0636-3408-3C08-E063-0C0A1EACEAF4</ms:TRAN_LOKALNY_ID_IIP>
+        <ms:TRAN_WERSJA_ID gml:id="budynki.128453790.TRAN_WERSJA_ID"><gml:timePosition>2025-03-03T10:31:11Z</gml:timePosition></ms:TRAN_WERSJA_ID>
+        <ms:TRAN_RODZAJ_TRANS>wolnyRynek</ms:TRAN_RODZAJ_TRANS>
+        <ms:TRAN_RODZAJ_RYNKU>rynekWtorny</ms:TRAN_RODZAJ_RYNKU>
+        <ms:TRAN_CENA_BRUTTO>95000</ms:TRAN_CENA_BRUTTO>
+        <ms:TRAN_VAT></ms:TRAN_VAT>
+        <ms:DOK_DATA gml:id="budynki.128453790.DOK_DATA"><gml:timePosition>2025-02-04</gml:timePosition></ms:DOK_DATA>
+        <ms:NIER_RODZAJ>nieruchomoscBudynkowa</ms:NIER_RODZAJ>
+        <ms:NIER_PRAWO>uzytkowanieWieczyste</ms:NIER_PRAWO>
+        <ms:NIER_UDZIAL>1/1</ms:NIER_UDZIAL>
+        <ms:NIER_POW_GRUNTU>0.003</ms:NIER_POW_GRUNTU>
+        <ms:NIER_CENA_BRUTTO>95000</ms:NIER_CENA_BRUTTO>
+        <ms:NIER_VAT></ms:NIER_VAT>
+        <ms:BUD_ID_BUDYNKU>126104_9.0055.351/139.1_BUD</ms:BUD_ID_BUDYNKU>
+        <ms:BUD_RODZAJ>transportuILacznosci</ms:BUD_RODZAJ>
+        <ms:BUD_POW_UZYT></ms:BUD_POW_UZYT>
+        <ms:BUD_CENA_BRUTTO></ms:BUD_CENA_BRUTTO>
+        <ms:BUD_VAT></ms:BUD_VAT>
+      </ms:budynki>
+    </wfs:member>
+    <wfs:member>
+      <ms:budynki gml:id="budynki.128478633">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+        		<gml:lowerCorner>238794.551783 572516.393732</gml:lowerCorner>
+        		<gml:upperCorner>238801.183893 572521.144954</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <ms:GEOMETRIA>
+          <gml:MultiSurface gml:id="budynki.128478633.1" srsName="urn:ogc:def:crs:EPSG::2180">
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="budynki.128478633.2">
+                <gml:exterior>
+                  <gml:LinearRing>
+                    <gml:posList srsDimension="2">238801.183893 572518.270746 238800.251049 572521.144954 238794.551783 572519.247960 238795.485161 572516.393732 238798.349646 572517.336833 238801.183893 572518.270746 </gml:posList>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </ms:GEOMETRIA>
+        <ms:gid>128478633</ms:gid>
+        <ms:SERWIS_RCN></ms:SERWIS_RCN>
+        <ms:TERYT>1261</ms:TERYT>
+        <ms:TRAN_PRZESTRZEN_NAZW>PL.PZGiK.4094.RCN</ms:TRAN_PRZESTRZEN_NAZW>
+        <ms:TRAN_LOKALNY_ID_IIP>3A7F15BB-3209-2C67-E063-0C0A1EAC4100</ms:TRAN_LOKALNY_ID_IIP>
+        <ms:TRAN_WERSJA_ID gml:id="budynki.128478633.TRAN_WERSJA_ID"><gml:timePosition>2025-07-22T12:31:02Z</gml:timePosition></ms:TRAN_WERSJA_ID>
+        <ms:TRAN_RODZAJ_TRANS>wolnyRynek</ms:TRAN_RODZAJ_TRANS>
+        <ms:TRAN_RODZAJ_RYNKU>rynekWtorny</ms:TRAN_RODZAJ_RYNKU>
+        <ms:TRAN_CENA_BRUTTO>150000</ms:TRAN_CENA_BRUTTO>
+        <ms:TRAN_VAT></ms:TRAN_VAT>
+        <ms:DOK_DATA gml:id="budynki.128478633.DOK_DATA"><gml:timePosition>2025-06-16</gml:timePosition></ms:DOK_DATA>
+        <ms:NIER_RODZAJ>nieruchomoscBudynkowa</ms:NIER_RODZAJ>
+        <ms:NIER_PRAWO>uzytkowanieWieczyste</ms:NIER_PRAWO>
+        <ms:NIER_UDZIAL>1/1</ms:NIER_UDZIAL>
+        <ms:NIER_POW_GRUNTU>0.0018</ms:NIER_POW_GRUNTU>
+        <ms:NIER_CENA_BRUTTO>145000</ms:NIER_CENA_BRUTTO>
+        <ms:NIER_VAT></ms:NIER_VAT>
+        <ms:BUD_ID_BUDYNKU>126104_9.0055.351/441.3_BUD</ms:BUD_ID_BUDYNKU>
+        <ms:BUD_RODZAJ>transportuILacznosci</ms:BUD_RODZAJ>
+        <ms:BUD_POW_UZYT></ms:BUD_POW_UZYT>
+        <ms:BUD_CENA_BRUTTO></ms:BUD_CENA_BRUTTO>
+        <ms:BUD_VAT></ms:BUD_VAT>
+      </ms:budynki>
+    </wfs:member>
+    <wfs:member>
+      <ms:budynki gml:id="budynki.128510145">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+        		<gml:lowerCorner>238919.085650 572205.759989</gml:lowerCorner>
+        		<gml:upperCorner>238925.784375 572210.665066</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <ms:GEOMETRIA>
+          <gml:MultiSurface gml:id="budynki.128510145.1" srsName="urn:ogc:def:crs:EPSG::2180">
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="budynki.128510145.2">
+                <gml:exterior>
+                  <gml:LinearRing>
+                    <gml:posList srsDimension="2">238925.784375 572207.848129 238924.750028 572210.665066 238919.085650 572208.577193 238920.129987 572205.759989 238925.784375 572207.848129 </gml:posList>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </ms:GEOMETRIA>
+        <ms:gid>128510145</ms:gid>
+        <ms:SERWIS_RCN></ms:SERWIS_RCN>
+        <ms:TERYT>1261</ms:TERYT>
+        <ms:TRAN_PRZESTRZEN_NAZW>PL.PZGiK.4094.RCN</ms:TRAN_PRZESTRZEN_NAZW>
+        <ms:TRAN_LOKALNY_ID_IIP>45BC84C7-E5EC-8F59-E063-0C0A1EAC2559</ms:TRAN_LOKALNY_ID_IIP>
+        <ms:TRAN_WERSJA_ID gml:id="budynki.128510145.TRAN_WERSJA_ID"><gml:timePosition>2025-12-12T15:03:39Z</gml:timePosition></ms:TRAN_WERSJA_ID>
+        <ms:TRAN_RODZAJ_TRANS>wolnyRynek</ms:TRAN_RODZAJ_TRANS>
+        <ms:TRAN_RODZAJ_RYNKU>rynekWtorny</ms:TRAN_RODZAJ_RYNKU>
+        <ms:TRAN_CENA_BRUTTO>130000</ms:TRAN_CENA_BRUTTO>
+        <ms:TRAN_VAT></ms:TRAN_VAT>
+        <ms:DOK_DATA gml:id="budynki.128510145.DOK_DATA"><gml:timePosition>2025-10-14</gml:timePosition></ms:DOK_DATA>
+        <ms:NIER_RODZAJ>nieruchomoscBudynkowa</ms:NIER_RODZAJ>
+        <ms:NIER_PRAWO>uzytkowanieWieczyste</ms:NIER_PRAWO>
+        <ms:NIER_UDZIAL>1/1</ms:NIER_UDZIAL>
+        <ms:NIER_POW_GRUNTU>0.0055</ms:NIER_POW_GRUNTU>
+        <ms:NIER_CENA_BRUTTO>130000</ms:NIER_CENA_BRUTTO>
+        <ms:NIER_VAT></ms:NIER_VAT>
+        <ms:BUD_ID_BUDYNKU>126104_9.0055.347/12.3_BUD</ms:BUD_ID_BUDYNKU>
+        <ms:BUD_RODZAJ>transportuILacznosci</ms:BUD_RODZAJ>
+        <ms:BUD_POW_UZYT></ms:BUD_POW_UZYT>
+        <ms:BUD_CENA_BRUTTO></ms:BUD_CENA_BRUTTO>
+        <ms:BUD_VAT></ms:BUD_VAT>
+      </ms:budynki>
+    </wfs:member>
+    <wfs:member>
+      <ms:budynki gml:id="budynki.128928194">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+        		<gml:lowerCorner>238617.276545 572479.647827</gml:lowerCorner>
+        		<gml:upperCorner>238701.666808 572541.233273</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <ms:GEOMETRIA>
+          <gml:MultiSurface gml:id="budynki.128928194.1" srsName="urn:ogc:def:crs:EPSG::2180">
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="budynki.128928194.2">
+                <gml:exterior>
+                  <gml:LinearRing>
+                    <gml:posList srsDimension="2">238647.882792 572498.788041 238649.424303 572496.617362 238679.433317 572517.428895 238678.047374 572519.435455 238701.666808 572536.089056 238698.095398 572541.233273 238674.494876 572524.539176 238676.015872 572522.349051 238645.889113 572501.620646 238644.280343 572503.893098 238617.276545 572484.800696 238620.797737 572479.647827 238647.882792 572498.788041 </gml:posList>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </ms:GEOMETRIA>
+        <ms:gid>128928194</ms:gid>
+        <ms:SERWIS_RCN></ms:SERWIS_RCN>
+        <ms:TERYT>1261</ms:TERYT>
+        <ms:TRAN_PRZESTRZEN_NAZW>PL.PZGiK.4094.RCN</ms:TRAN_PRZESTRZEN_NAZW>
+        <ms:TRAN_LOKALNY_ID_IIP>E1DCDDF5-170C-8DEB-E053-0C0A1EACC0A8</ms:TRAN_LOKALNY_ID_IIP>
+        <ms:TRAN_WERSJA_ID gml:id="budynki.128928194.TRAN_WERSJA_ID"><gml:timePosition>2022-06-20T13:06:43Z</gml:timePosition></ms:TRAN_WERSJA_ID>
+        <ms:TRAN_RODZAJ_TRANS>wolnyRynek</ms:TRAN_RODZAJ_TRANS>
+        <ms:TRAN_RODZAJ_RYNKU>rynekWtorny</ms:TRAN_RODZAJ_RYNKU>
+        <ms:TRAN_CENA_BRUTTO>90000</ms:TRAN_CENA_BRUTTO>
+        <ms:TRAN_VAT></ms:TRAN_VAT>
+        <ms:DOK_DATA gml:id="budynki.128928194.DOK_DATA"><gml:timePosition>2021-11-19</gml:timePosition></ms:DOK_DATA>
+        <ms:NIER_RODZAJ>nieruchomoscBudynkowa</ms:NIER_RODZAJ>
+        <ms:NIER_PRAWO>uzytkowanieWieczyste</ms:NIER_PRAWO>
+        <ms:NIER_UDZIAL>1/1</ms:NIER_UDZIAL>
+        <ms:NIER_POW_GRUNTU>0.0032</ms:NIER_POW_GRUNTU>
+        <ms:NIER_CENA_BRUTTO></ms:NIER_CENA_BRUTTO>
+        <ms:NIER_VAT></ms:NIER_VAT>
+        <ms:BUD_ID_BUDYNKU>126104_9.0055.351/207.1_BUD</ms:BUD_ID_BUDYNKU>
+        <ms:BUD_RODZAJ></ms:BUD_RODZAJ>
+        <ms:BUD_POW_UZYT></ms:BUD_POW_UZYT>
+        <ms:BUD_CENA_BRUTTO></ms:BUD_CENA_BRUTTO>
+        <ms:BUD_VAT></ms:BUD_VAT>
+      </ms:budynki>
+    </wfs:member>
+    <wfs:member>
+      <ms:budynki gml:id="budynki.128939995">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+        		<gml:lowerCorner>239369.544372 572397.716272</gml:lowerCorner>
+        		<gml:upperCorner>239383.337756 572420.084310</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <ms:GEOMETRIA>
+          <gml:MultiSurface gml:id="budynki.128939995.1" srsName="urn:ogc:def:crs:EPSG::2180">
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="budynki.128939995.2">
+                <gml:exterior>
+                  <gml:LinearRing>
+                    <gml:posList srsDimension="2">239383.337756 572400.063182 239375.625574 572420.084310 239369.544372 572417.737667 239377.266545 572397.716272 239383.337756 572400.063182 </gml:posList>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </ms:GEOMETRIA>
+        <ms:gid>128939995</ms:gid>
+        <ms:SERWIS_RCN></ms:SERWIS_RCN>
+        <ms:TERYT>1261</ms:TERYT>
+        <ms:TRAN_PRZESTRZEN_NAZW>PL.PZGiK.4094.RCN</ms:TRAN_PRZESTRZEN_NAZW>
+        <ms:TRAN_LOKALNY_ID_IIP>E810A560-E668-A31D-E053-0C0A1EAC730C</ms:TRAN_LOKALNY_ID_IIP>
+        <ms:TRAN_WERSJA_ID gml:id="budynki.128939995.TRAN_WERSJA_ID"><gml:timePosition>2022-09-07T14:24:24Z</gml:timePosition></ms:TRAN_WERSJA_ID>
+        <ms:TRAN_RODZAJ_TRANS>wolnyRynek</ms:TRAN_RODZAJ_TRANS>
+        <ms:TRAN_RODZAJ_RYNKU>rynekWtorny</ms:TRAN_RODZAJ_RYNKU>
+        <ms:TRAN_CENA_BRUTTO>8000</ms:TRAN_CENA_BRUTTO>
+        <ms:TRAN_VAT></ms:TRAN_VAT>
+        <ms:DOK_DATA gml:id="budynki.128939995.DOK_DATA"><gml:timePosition>2022-06-27</gml:timePosition></ms:DOK_DATA>
+        <ms:NIER_RODZAJ>nieruchomoscBudynkowa</ms:NIER_RODZAJ>
+        <ms:NIER_PRAWO>uzytkowanieWieczyste</ms:NIER_PRAWO>
+        <ms:NIER_UDZIAL>1/1</ms:NIER_UDZIAL>
+        <ms:NIER_POW_GRUNTU>0.003</ms:NIER_POW_GRUNTU>
+        <ms:NIER_CENA_BRUTTO></ms:NIER_CENA_BRUTTO>
+        <ms:NIER_VAT></ms:NIER_VAT>
+        <ms:BUD_ID_BUDYNKU>126104_9.0055.213/33.1_BUD</ms:BUD_ID_BUDYNKU>
+        <ms:BUD_RODZAJ></ms:BUD_RODZAJ>
+        <ms:BUD_POW_UZYT></ms:BUD_POW_UZYT>
+        <ms:BUD_CENA_BRUTTO></ms:BUD_CENA_BRUTTO>
+        <ms:BUD_VAT></ms:BUD_VAT>
+      </ms:budynki>
+    </wfs:member>
+    <wfs:member>
+      <ms:budynki gml:id="budynki.128959926">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+        		<gml:lowerCorner>238774.130229 572531.230655</gml:lowerCorner>
+        		<gml:upperCorner>238779.961058 572537.884109</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <ms:GEOMETRIA>
+          <gml:MultiSurface gml:id="budynki.128959926.1" srsName="urn:ogc:def:crs:EPSG::2180">
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="budynki.128959926.2">
+                <gml:exterior>
+                  <gml:LinearRing>
+                    <gml:posList srsDimension="2">238777.516900 572531.230655 238778.392897 572531.837055 238779.961058 572532.904812 238776.575188 572537.884109 238774.996235 572536.786648 238774.130229 572536.179981 238777.516900 572531.230655 </gml:posList>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </ms:GEOMETRIA>
+        <ms:gid>128959926</ms:gid>
+        <ms:SERWIS_RCN></ms:SERWIS_RCN>
+        <ms:TERYT>1261</ms:TERYT>
+        <ms:TRAN_PRZESTRZEN_NAZW>PL.PZGiK.4094.RCN</ms:TRAN_PRZESTRZEN_NAZW>
+        <ms:TRAN_LOKALNY_ID_IIP>F0E30EAE-2BED-D8D1-E053-0C0A1EAC62F0</ms:TRAN_LOKALNY_ID_IIP>
+        <ms:TRAN_WERSJA_ID gml:id="budynki.128959926.TRAN_WERSJA_ID"><gml:timePosition>2022-12-28T14:30:29Z</gml:timePosition></ms:TRAN_WERSJA_ID>
+        <ms:TRAN_RODZAJ_TRANS>wolnyRynek</ms:TRAN_RODZAJ_TRANS>
+        <ms:TRAN_RODZAJ_RYNKU>rynekWtorny</ms:TRAN_RODZAJ_RYNKU>
+        <ms:TRAN_CENA_BRUTTO>110000</ms:TRAN_CENA_BRUTTO>
+        <ms:TRAN_VAT></ms:TRAN_VAT>
+        <ms:DOK_DATA gml:id="budynki.128959926.DOK_DATA"><gml:timePosition>2022-11-24</gml:timePosition></ms:DOK_DATA>
+        <ms:NIER_RODZAJ>nieruchomoscBudynkowa</ms:NIER_RODZAJ>
+        <ms:NIER_PRAWO>uzytkowanieWieczyste</ms:NIER_PRAWO>
+        <ms:NIER_UDZIAL>1/1</ms:NIER_UDZIAL>
+        <ms:NIER_POW_GRUNTU>0.0018</ms:NIER_POW_GRUNTU>
+        <ms:NIER_CENA_BRUTTO></ms:NIER_CENA_BRUTTO>
+        <ms:NIER_VAT></ms:NIER_VAT>
+        <ms:BUD_ID_BUDYNKU>126104_9.0055.351/441.17_BUD</ms:BUD_ID_BUDYNKU>
+        <ms:BUD_RODZAJ>transportuILacznosci</ms:BUD_RODZAJ>
+        <ms:BUD_POW_UZYT></ms:BUD_POW_UZYT>
+        <ms:BUD_CENA_BRUTTO></ms:BUD_CENA_BRUTTO>
+        <ms:BUD_VAT></ms:BUD_VAT>
+      </ms:budynki>
+    </wfs:member>
+    <wfs:member>
+      <ms:budynki gml:id="budynki.128967879">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+        		<gml:lowerCorner>238628.063354 572462.690787</gml:lowerCorner>
+        		<gml:upperCorner>238685.708626 572503.091596</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <ms:GEOMETRIA>
+          <gml:MultiSurface gml:id="budynki.128967879.1" srsName="urn:ogc:def:crs:EPSG::2180">
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="budynki.128967879.2">
+                <gml:exterior>
+                  <gml:LinearRing>
+                    <gml:posList srsDimension="2">238682.088971 572503.091596 238649.575160 572480.207634 238648.368876 572481.829487 238628.063354 572467.596573 238631.691129 572462.690787 238652.006641 572476.923433 238653.164577 572475.362858 238685.708626 572498.256008 238682.088971 572503.091596 </gml:posList>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </ms:GEOMETRIA>
+        <ms:gid>128967879</ms:gid>
+        <ms:SERWIS_RCN></ms:SERWIS_RCN>
+        <ms:TERYT>1261</ms:TERYT>
+        <ms:TRAN_PRZESTRZEN_NAZW>PL.PZGiK.4094.RCN</ms:TRAN_PRZESTRZEN_NAZW>
+        <ms:TRAN_LOKALNY_ID_IIP>F4B9123E-C76A-8884-E053-0C0A1EAC0AEE</ms:TRAN_LOKALNY_ID_IIP>
+        <ms:TRAN_WERSJA_ID gml:id="budynki.128967879.TRAN_WERSJA_ID"><gml:timePosition>2023-02-15T12:37:45Z</gml:timePosition></ms:TRAN_WERSJA_ID>
+        <ms:TRAN_RODZAJ_TRANS>wolnyRynek</ms:TRAN_RODZAJ_TRANS>
+        <ms:TRAN_RODZAJ_RYNKU>rynekWtorny</ms:TRAN_RODZAJ_RYNKU>
+        <ms:TRAN_CENA_BRUTTO>78000</ms:TRAN_CENA_BRUTTO>
+        <ms:TRAN_VAT></ms:TRAN_VAT>
+        <ms:DOK_DATA gml:id="budynki.128967879.DOK_DATA"><gml:timePosition>2023-01-16</gml:timePosition></ms:DOK_DATA>
+        <ms:NIER_RODZAJ>nieruchomoscBudynkowa</ms:NIER_RODZAJ>
+        <ms:NIER_PRAWO>uzytkowanieWieczyste</ms:NIER_PRAWO>
+        <ms:NIER_UDZIAL>1/1</ms:NIER_UDZIAL>
+        <ms:NIER_POW_GRUNTU>0.003</ms:NIER_POW_GRUNTU>
+        <ms:NIER_CENA_BRUTTO></ms:NIER_CENA_BRUTTO>
+        <ms:NIER_VAT></ms:NIER_VAT>
+        <ms:BUD_ID_BUDYNKU>126104_9.0055.351/89.1_BUD</ms:BUD_ID_BUDYNKU>
+        <ms:BUD_RODZAJ></ms:BUD_RODZAJ>
+        <ms:BUD_POW_UZYT></ms:BUD_POW_UZYT>
+        <ms:BUD_CENA_BRUTTO></ms:BUD_CENA_BRUTTO>
+        <ms:BUD_VAT></ms:BUD_VAT>
+      </ms:budynki>
+    </wfs:member>
+    <wfs:member>
+      <ms:budynki gml:id="budynki.128970312">
+        <gml:boundedBy>
+        	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+        		<gml:lowerCorner>238685.334101 572438.214029</gml:lowerCorner>
+        		<gml:upperCorner>238733.571343 572503.799933</gml:upperCorner>
+        	</gml:Envelope>
+        </gml:boundedBy>
+        <ms:GEOMETRIA>
+          <gml:MultiSurface gml:id="budynki.128970312.1" srsName="urn:ogc:def:crs:EPSG::2180">
+            <gml:surfaceMember>
+              <gml:Polygon gml:id="budynki.128970312.2">
+                <gml:exterior>
+                  <gml:LinearRing>
+                    <gml:posList srsDimension="2">238733.571343 572441.650117 238690.365753 572503.799933 238685.374864 572500.354388 238685.334101 572500.325486 238728.600703 572438.214029 238733.571343 572441.650117 </gml:posList>
+                  </gml:LinearRing>
+                </gml:exterior>
+              </gml:Polygon>
+            </gml:surfaceMember>
+          </gml:MultiSurface>
+        </ms:GEOMETRIA>
+        <ms:gid>128970312</ms:gid>
+        <ms:SERWIS_RCN></ms:SERWIS_RCN>
+        <ms:TERYT>1261</ms:TERYT>
+        <ms:TRAN_PRZESTRZEN_NAZW>PL.PZGiK.4094.RCN</ms:TRAN_PRZESTRZEN_NAZW>
+        <ms:TRAN_LOKALNY_ID_IIP>F56E4B5D-B668-5992-E053-0C0A1EAC375C</ms:TRAN_LOKALNY_ID_IIP>
+        <ms:TRAN_WERSJA_ID gml:id="budynki.128970312.TRAN_WERSJA_ID"><gml:timePosition>2023-02-24T12:16:10Z</gml:timePosition></ms:TRAN_WERSJA_ID>
+        <ms:TRAN_RODZAJ_TRANS>wolnyRynek</ms:TRAN_RODZAJ_TRANS>
+        <ms:TRAN_RODZAJ_RYNKU>rynekWtorny</ms:TRAN_RODZAJ_RYNKU>
+        <ms:TRAN_CENA_BRUTTO>85000</ms:TRAN_CENA_BRUTTO>
+        <ms:TRAN_VAT></ms:TRAN_VAT>
+        <ms:DOK_DATA gml:id="budynki.128970312.DOK_DATA"><gml:timePosition>2023-02-08</gml:timePosition></ms:DOK_DATA>
+        <ms:NIER_RODZAJ>nieruchomoscBudynkowa</ms:NIER_RODZAJ>
+        <ms:NIER_PRAWO>uzytkowanieWieczyste</ms:NIER_PRAWO>
+        <ms:NIER_UDZIAL>1/1</ms:NIER_UDZIAL>
+        <ms:NIER_POW_GRUNTU>0.0031</ms:NIER_POW_GRUNTU>
+        <ms:NIER_CENA_BRUTTO></ms:NIER_CENA_BRUTTO>
+        <ms:NIER_VAT></ms:NIER_VAT>
+        <ms:BUD_ID_BUDYNKU>126104_9.0055.351/52.1_BUD</ms:BUD_ID_BUDYNKU>
+        <ms:BUD_RODZAJ></ms:BUD_RODZAJ>
+        <ms:BUD_POW_UZYT></ms:BUD_POW_UZYT>
+        <ms:BUD_CENA_BRUTTO></ms:BUD_CENA_BRUTTO>
+        <ms:BUD_VAT></ms:BUD_VAT>
+      </ms:budynki>
+    </wfs:member>
+</wfs:FeatureCollection>
+

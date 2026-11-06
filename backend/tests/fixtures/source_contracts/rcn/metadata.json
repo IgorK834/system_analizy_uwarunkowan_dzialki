@@ -1,0 +1,72 @@
+{
+  "captured_at": "2026-11-04T23:04:34.105091+00:00",
+  "base": "https://mapy.geoportal.gov.pl/wss/service/rcn",
+  "files": {
+    "capabilities_wfs.xml": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&request=GetCapabilities&version=2.0.0",
+      "sha256_raw": "5261171a81d964391782900232a48b6a345458b973be97868d7ee5c4b00eaa4e",
+      "bytes_raw": 19587,
+      "personal_attributes_removed": false
+    },
+    "describe_dzialki.xsd": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=ms:dzialki",
+      "sha256_raw": "22cc9201ff08ffb402bc0cd31c20a3de789c002627b7cbebbc403f900153420b",
+      "bytes_raw": 2851,
+      "personal_attributes_removed": false
+    },
+    "describe_budynki.xsd": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=ms:budynki",
+      "sha256_raw": "8dc5bab3334641246b426a4d08988907c9966c0e0da20955246d14f807b3de2d",
+      "bytes_raw": 2749,
+      "personal_attributes_removed": false
+    },
+    "describe_lokale.xsd": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=ms:lokale",
+      "sha256_raw": "aabe8f3ea276460cad964c06c5ab6b62d5d35bf774ee77e19867929448d419f9",
+      "bytes_raw": 2936,
+      "personal_attributes_removed": false
+    },
+    "describe_powiaty.xsd": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=ms:powiaty",
+      "sha256_raw": "82a88ef29a5f1fa11697274355943e77e59461710c9942ce022584585c298833",
+      "bytes_raw": 909,
+      "personal_attributes_removed": false
+    },
+    "hits_teryt_1261_krakow.xml": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&resultType=hits&FILTER=…",
+      "sha256_raw": "fc82a27af8268bb729633834eff0d8c95e8efbba54076c562fdb3be154f1cf39",
+      "bytes_raw": 774,
+      "personal_attributes_removed": false
+    },
+    "hits_teryt_9999_none.xml": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&resultType=hits&FILTER=…",
+      "sha256_raw": "e15e13398f84e42c72ec8331a17e7dab381c9cf0519d11fb662685ae25da0b9f",
+      "bytes_raw": 769,
+      "personal_attributes_removed": false
+    },
+    "getfeature_dzialki_land_unbuilt_krakow.xml": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&count=100&srsName=urn:ogc:def:crs:EPSG::2180&sortBy=gid&FILTER=…",
+      "sha256_raw": "60e4c80edb30d13632915d9e8394264a99b5a2db27a2a54afa6d1c1339732b2f",
+      "bytes_raw": 303691,
+      "personal_attributes_removed": true
+    },
+    "getfeature_dzialki_land_unbuilt_legnica.xml": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:dzialki&count=100&srsName=urn:ogc:def:crs:EPSG::2180&sortBy=gid&FILTER=…",
+      "sha256_raw": "3c315f72f95fc455136144b9dde1cc9e6609d4e0e82dba62bbfddf3b36141957",
+      "bytes_raw": 80121,
+      "personal_attributes_removed": true
+    },
+    "getfeature_lokale_krakow.xml": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:lokale&count=100&srsName=urn:ogc:def:crs:EPSG::2180&sortBy=gid&FILTER=…",
+      "sha256_raw": "85e57985ed18586696a2d8d7af32fd8183e569ceffea468a209f8c7c66b16275",
+      "bytes_raw": 259806,
+      "personal_attributes_removed": true
+    },
+    "getfeature_budynki_krakow.xml": {
+      "url": "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&version=2.0.0&request=GetFeature&typeNames=ms:budynki&count=100&srsName=urn:ogc:def:crs:EPSG::2180&sortBy=gid&FILTER=…",
+      "sha256_raw": "50c140e78b02a92d64a6b53a9269177e278fea29f2821fe845a470b6c08a7f8d",
+      "bytes_raw": 27364,
+      "personal_attributes_removed": true
+    }
+  }
+}

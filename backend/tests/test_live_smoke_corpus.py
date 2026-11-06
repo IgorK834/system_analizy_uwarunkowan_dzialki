@@ -891,3 +891,79 @@ def test_land_cover_and_forest_are_visible_in_smoke_summary():
         "forest":{"status":"available", "distance_m":0.0}}))
     assert summary['land_cover_status'] == 'available'
     assert summary['forest_status'] == 'available' and summary['forest_distance_m'] == 0.0
+
+
+# --- AU-210/211/212 -----------------------------------------------------------------------------------------------
+
+
+def test_summary_carries_geometry_parameters_area_composition_and_egib_without_inventing_zeros() -> None:
+    body = _ok(
+        parcel={
+            "metrics": {"area_sqm": 2398.1, "perimeter_m": 197.7, "length_m": 63.0, "width_m": None, "shape_factor": 0.77},
+            "boundary": {"point_count": 7},
+        },
+        area_composition={"kind": "parcels", "parts": [{}, {}], "overlap_area_sqm": 0.0},
+        egib={"status": "no_coverage", "reason_code": "EGIB_CONTRACT_REQUIRED"},
+    )
+    summary = smoke.summarize_response(200, body)
+    assert (summary["parcel_area_sqm"], summary["parcel_length_m"], summary["parcel_shape_factor"]) == (2398.1, 63.0, 0.77)
+    assert summary["parcel_width_m"] is None  # brak wymiaru to null, nie 0
+    assert (summary["boundary_points"], summary["area_kind"], summary["area_parts"], summary["area_overlap_sqm"]) == (7, "parcels", 2, 0.0)
+    assert (summary["egib_status"], summary["egib_reason"]) == ("no_coverage", "EGIB_CONTRACT_REQUIRED")
+    empty = smoke.summarize_response(200, _ok())
+    assert empty["parcel_length_m"] is None and empty["area_kind"] is None and empty["egib_status"] is None
+    assert "TAJNYTOKEN" not in json.dumps(summary)
+
+
+def test_egib_histogram_separates_contract_required_from_outages_and_counts_geometry_parameters() -> None:
+    def result(egib_status, egib_reason, length=None, kind=None):
+        return {
+            "http_class": "2xx", "http_status": 200, "analysis_status": "partial", "duration_ms": 10.0, "error_code": None,
+            "egib_status": egib_status, "egib_reason": egib_reason, "parcel_length_m": length, "area_kind": kind,
+        }
+
+    results = [
+        result("no_coverage", "EGIB_CONTRACT_REQUIRED", 10.0),
+        result("no_coverage", "EGIB_CONTRACT_REQUIRED", 11.0, "parcels"),
+        result("unavailable", "EGIB_SERVICE_TIMEOUT"),
+        result("unknown", "EGIB_ATTRIBUTES_EMPTY"),
+        result(None, None),
+    ]
+    summary = smoke.build_summary(results)
+    assert summary["egib_status_histogram"] == {
+        "no_coverage (EGIB_CONTRACT_REQUIRED)": 2,
+        "unavailable (EGIB_SERVICE_TIMEOUT)": 1,
+        "unknown (EGIB_ATTRIBUTES_EMPTY)": 1,
+        "brak sekcji": 1,
+    }
+    assert (summary["geometry_params_present"], summary["area_cases"]) == (2, 1)
+
+
+def test_manifest_accepts_area_cases_with_a_ready_payload() -> None:
+    manifest = {
+        "cases": [
+            {"case_id": "parcel", "parcel_identifier": "141801_4.0701.23/8"},
+            {"case_id": "area", "payload": {"method": "parcels", "parcel_identifiers": ["141801_4.0701.23/7", "141801_4.0701.23/8"]}},
+            {"payload": {"method": "polygon", "geometry": {"type": "Polygon", "coordinates": []}}},
+        ]
+    }
+    cases = smoke.manifest_cases(manifest)
+    assert cases[0] == {"case_id": "parcel", "parcel_identifier": "141801_4.0701.23/8"}
+    assert cases[1]["payload"]["method"] == "parcels" and cases[1]["case_id"] == "area"
+    assert cases[2]["case_id"] == "area-2" and cases[2]["payload"]["method"] == "polygon"
+    with pytest.raises(smoke.SmokeError):
+        smoke.manifest_cases({"cases": [{"payload": {"method": "map"}}]})  # payload spoza AU-211 nie zastępuje identyfikatora
+    with pytest.raises(smoke.SmokeError):
+        smoke.manifest_cases({"cases": ["nie-obiekt"]})
+
+
+def test_area_case_posts_its_own_payload_instead_of_a_parcel_id() -> None:
+    seen: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, json=_ok())
+
+    payload = {"method": "parcels", "parcel_identifiers": ["a" * 6, "b" * 6]}
+    _run(handler, cases=[{"case_id": "area", "parcel_identifier": "area", "payload": payload}])
+    assert seen == [payload]

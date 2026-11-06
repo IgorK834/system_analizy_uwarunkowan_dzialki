@@ -169,6 +169,13 @@ COLUMN_POLICY: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "kind": (CLIPPED, "rodzaj linii energetycznej ze słownika BDOT10k"),
         "existence_category": (CLIPPED, "kategoria istnienia obiektu ze słownika BDOT10k"),
     },
+    "bdot_network_features": {
+        "local_id": (STRICT, _KEY),
+        "class_code": (STRICT, _ENUM),
+        "kind": (CLIPPED, "rodzaj ścieżki albo przystanku ze słownika BDOT10k"),
+        "position": (CLIPPED, "położenie obiektu ze słownika BDOT10k"),
+        "existence_category": (CLIPPED, "kategoria istnienia obiektu ze słownika BDOT10k"),
+    },
     "bdot_landcover": {
         "local_id": (STRICT, _KEY),
         "class_code": (STRICT, _ENUM),

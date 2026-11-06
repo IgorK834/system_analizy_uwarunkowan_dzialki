@@ -1,0 +1,71 @@
+{
+  "captured_at": "2026-11-04T18:45:32.515952+00:00",
+  "base": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer",
+  "files": {
+    "capabilities_wfs.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&request=GetCapabilities&version=2.0.0",
+      "sha256": "a5a570b477cc10cc964e870710aaf598a83e21f12eedbc24ff52500eb47b16f5",
+      "bytes": 14784
+    },
+    "describe_GZWP_udokumentowane.xsd": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=hydrogeologia_gzwp:GZWP_udokumentowane",
+      "sha256": "1a15387efc0db733ff0e9eb31554d119cee0c2e31099604c9986a8064aabef54",
+      "bytes": 4114
+    },
+    "getfeature_pisz_GZWP_udokumentowane.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=hydrogeologia_gzwp:GZWP_udokumentowane&srsName=urn:ogc:def:crs:EPSG::2180&bbox=643726,685821,643786,685881,urn:ogc:def:crs:EPSG::2180",
+      "sha256": "4fcdd3b7dbe76fdfbc7576c9bbb4e9841b31ebef5af1fe2269270b9827093b28",
+      "bytes": 15628
+    },
+    "getfeature_warszawa_GZWP_udokumentowane.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=hydrogeologia_gzwp:GZWP_udokumentowane&srsName=urn:ogc:def:crs:EPSG::2180&bbox=486727,637352,486787,637412,urn:ogc:def:crs:EPSG::2180",
+      "sha256": "08c6ce017b324ca44eae26339d9790ad1bb0141c82bf0a81014e1660caed9623",
+      "bytes": 892
+    },
+    "getfeature_krakow_GZWP_udokumentowane.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=hydrogeologia_gzwp:GZWP_udokumentowane&srsName=urn:ogc:def:crs:EPSG::2180&bbox=244216,567015,244276,567075,urn:ogc:def:crs:EPSG::2180",
+      "sha256": "08c6ce017b324ca44eae26339d9790ad1bb0141c82bf0a81014e1660caed9623",
+      "bytes": 892
+    },
+    "describe_GZWP_nieudokumentowane.xsd": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=hydrogeologia_gzwp:GZWP_nieudokumentowane",
+      "sha256": "1b94c2e0311b0d34b27eaa40f2ff1ca97d65cdff5e7f1a9661f60250e09bdec8",
+      "bytes": 4123
+    },
+    "getfeature_pisz_GZWP_nieudokumentowane.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=hydrogeologia_gzwp:GZWP_nieudokumentowane&srsName=urn:ogc:def:crs:EPSG::2180&bbox=643726,685821,643786,685881,urn:ogc:def:crs:EPSG::2180",
+      "sha256": "0de65692432ff9fa09361e55b4ab51685095b741d65c6b85e22e35a5873065c2",
+      "bytes": 16374
+    },
+    "getfeature_warszawa_GZWP_nieudokumentowane.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=hydrogeologia_gzwp:GZWP_nieudokumentowane&srsName=urn:ogc:def:crs:EPSG::2180&bbox=486727,637352,486787,637412,urn:ogc:def:crs:EPSG::2180",
+      "sha256": "a8d8d87e59cdc1223eca233f6d5575eb744385a4252419fe05b2e664f6dd289b",
+      "bytes": 28482
+    },
+    "getfeature_krakow_GZWP_nieudokumentowane.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=hydrogeologia_gzwp:GZWP_nieudokumentowane&srsName=urn:ogc:def:crs:EPSG::2180&bbox=244216,567015,244276,567075,urn:ogc:def:crs:EPSG::2180",
+      "sha256": "ac80d8070c70abecba0b69d466a57d5de357df69261b663c67370a8c244cec32",
+      "bytes": 892
+    },
+    "describe_LZWP.xsd": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=DescribeFeatureType&typeNames=hydrogeologia_gzwp:LZWP",
+      "sha256": "d78e3bc82dd41c1bc38ef305868c223c25e78adfc134e00688184a02d8f232f5",
+      "bytes": 4069
+    },
+    "getfeature_pisz_LZWP.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=hydrogeologia_gzwp:LZWP&srsName=urn:ogc:def:crs:EPSG::2180&bbox=643726,685821,643786,685881,urn:ogc:def:crs:EPSG::2180",
+      "sha256": "ac80d8070c70abecba0b69d466a57d5de357df69261b663c67370a8c244cec32",
+      "bytes": 892
+    },
+    "getfeature_warszawa_LZWP.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=hydrogeologia_gzwp:LZWP&srsName=urn:ogc:def:crs:EPSG::2180&bbox=486727,637352,486787,637412,urn:ogc:def:crs:EPSG::2180",
+      "sha256": "ac80d8070c70abecba0b69d466a57d5de357df69261b663c67370a8c244cec32",
+      "bytes": 892
+    },
+    "getfeature_krakow_LZWP.xml": {
+      "url": "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&version=2.0.0&request=GetFeature&typeNames=hydrogeologia_gzwp:LZWP&srsName=urn:ogc:def:crs:EPSG::2180&bbox=244216,567015,244276,567075,urn:ogc:def:crs:EPSG::2180",
+      "sha256": "60c2c6db859fc14ae68b544a5e04812558cf54d5dbdf50a804857dfa2f674dc8",
+      "bytes": 892
+    }
+  }
+}

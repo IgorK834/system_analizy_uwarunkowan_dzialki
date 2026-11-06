@@ -97,12 +97,13 @@ def _unavailable_source(section: str) -> RiskSectionResult:
 def test_all_sections_in_scope_checked_gives_complete_with_the_scope_listed() -> None:
     completeness = build_completeness(_base())
 
-    assert completeness.complete and completeness.rule_version == RULE_VERSION == "completeness/1.2"
+    assert completeness.complete and completeness.rule_version == RULE_VERSION == "completeness/1.3"
     assert (completeness.checked, completeness.total) == (11, 11)
-    # Od Task 23.2–23.3 droga i zabudowa sąsiednia mają kontrakt źródła (BDOT10k) i wchodzą do zakresu.
-    assert {item.section for item in completeness.sections if item.state == "out_of_scope"} == {"utilities"}
+    # Od Task 23.2–23.3 droga i zabudowa sąsiednia mają kontrakt źródła (BDOT10k) i wchodzą do zakresu. Od AU-212 sekcja EGiB
+    # jest poza zakresem, dopóki nie ma potwierdzonego kontraktu powiatu (tu: odpowiedź bez sekcji = zapis sprzed AU-212).
+    assert {item.section for item in completeness.sections if item.state == "out_of_scope"} == {"utilities", "egib"}
     assert completeness.headline.startswith("Sprawdzono wszystkie 11 sekcji w zakresie analizy.")
-    assert "Poza zakresem: uzbrojenie terenu." in completeness.headline
+    assert "Poza zakresem: uzbrojenie terenu, dane ewidencyjne (EGiB)." in completeness.headline
 
 
 def test_header_status_is_derived_from_completeness_and_never_set_by_hand() -> None:
@@ -447,8 +448,8 @@ def test_out_of_scope_sections_are_listed_not_silently_dropped() -> None:
     completeness = build_completeness(_base())
 
     assert [item.section for item in completeness.sections] == [
-        "parcel", "mpzp", "pog", "pog_overlays", "flood", "nature", "terrain", "utilities", "transport", "land_cover", "buildings",
-        "mpzp_pog_relation",
+        "parcel", "mpzp", "pog", "pog_overlays", "flood", "nature", "terrain", "utilities", "transport", "land_cover", "egib",
+        "buildings", "mpzp_pog_relation",
     ]
     assert all(item.label and item.short_label for item in completeness.sections)
 
@@ -495,9 +496,12 @@ def test_record_from_before_au104_is_reconstructed_and_labelled() -> None:
 
 
 def test_result_contract_version_changes_the_cache_signature() -> None:
-    assert "+completeness-v1.2" in RESULT_CONTRACT_VERSION and "+road-v1.0" in RESULT_CONTRACT_VERSION
-    assert "+buildings-v1.1" in RESULT_CONTRACT_VERSION and "+quality-v1.3" in RESULT_CONTRACT_VERSION
-    assert RESULT_CONTRACT_VERSION.endswith("completeness-v1.2")
+    assert "+completeness-v1.3" in RESULT_CONTRACT_VERSION and "+road-v1.0" in RESULT_CONTRACT_VERSION
+    assert "+buildings-v1.1" in RESULT_CONTRACT_VERSION and "+quality-v1.4" in RESULT_CONTRACT_VERSION
+    # AU-210/211/212: geometria, skład terenu i EGiB są częścią kontraktu wyniku, więc zmieniają sygnaturę cache.
+    assert all(part in RESULT_CONTRACT_VERSION for part in ("+geometry-v1.1", "+area-v1.0", "+egib-v1.0"))
+    assert RESULT_CONTRACT_VERSION.endswith("completeness-v1.3")
+    assert len(RESULT_CONTRACT_VERSION) <= 256  # kolumna analyses.result_contract_version
 
 
 def test_matrix_from_the_response_is_reused_instead_of_being_assessed_twice() -> None:

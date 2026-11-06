@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session
 from app.core.data_sources import get_catalog
 from app.db.session import SessionLocal
 from app.models.bdot10k import BdotBuilding, BdotRelease, BdotRoad, BdotLandCover
+from app.models.bdot_network import BdotNetworkFeature
 from app.models.bdot_powerline import BdotPowerline
 from app.models.versioned import DataRelease, DataSource, ImportRun, SourceArtifact
 from app.modules.imports.application.bdot10k_import import run_bdot10k_import
@@ -96,6 +97,7 @@ def purge_bdot(session: Session) -> None:
     if source_row is None:
         return
     release_ids = select(DataRelease.id).where(DataRelease.data_source_id == source_row)
+    session.execute(delete(BdotNetworkFeature).where(BdotNetworkFeature.data_release_id.in_(release_ids)))
     session.execute(delete(BdotPowerline).where(BdotPowerline.data_release_id.in_(release_ids)))
     session.execute(delete(BdotLandCover).where(BdotLandCover.data_release_id.in_(release_ids)))
     session.execute(delete(BdotBuilding).where(BdotBuilding.data_release_id.in_(release_ids)))

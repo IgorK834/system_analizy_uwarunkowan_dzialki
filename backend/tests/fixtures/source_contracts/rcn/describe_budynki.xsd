@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding="UTF-8" ?>
+<schema
+   targetNamespace="http://mapserver.gis.umn.edu/mapserver" 
+   xmlns:ms="http://mapserver.gis.umn.edu/mapserver" 
+   xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+   xmlns="http://www.w3.org/2001/XMLSchema"
+   xmlns:gml="http://www.opengis.net/gml/3.2"
+   elementFormDefault="qualified" version="0.1" >
+
+  <import namespace="http://www.opengis.net/gml/3.2"
+          schemaLocation="http://schemas.opengis.net/gml/3.2.1/gml.xsd" />
+
+  <element name="budynki" 
+           type="ms:budynkiType" 
+           substitutionGroup="gml:AbstractFeature" />
+
+  <complexType name="budynkiType">
+    <complexContent>
+      <extension base="gml:AbstractFeatureType">
+        <sequence>
+          <element name="GEOMETRIA" type="gml:MultiSurfacePropertyType" minOccurs="0" maxOccurs="1"/>
+          <element name="gid" type="integer"/>
+          <element name="SERWIS_RCN" type="string"/>
+          <element name="TERYT" type="string"/>
+          <element name="TRAN_PRZESTRZEN_NAZW" type="string"/>
+          <element name="TRAN_LOKALNY_ID_IIP" type="string"/>
+          <element name="TRAN_WERSJA_ID" type="gml:TimeInstantType"/>
+          <element name="TRAN_OZNACZENIE_TRANS" type="string"/>
+          <element name="TRAN_RODZAJ_TRANS" type="string"/>
+          <element name="TRAN_RODZAJ_RYNKU" minOccurs="0" type="string"/>
+          <element name="TRAN_SPRZEDAJACY" type="string"/>
+          <element name="TRAN_KUPUJACY" type="string"/>
+          <element name="TRAN_CENA_BRUTTO" type="double"/>
+          <element name="TRAN_VAT" minOccurs="0" type="double"/>
+          <element name="DOK_OZNACZENIE" type="string"/>
+          <element name="DOK_DATA" type="gml:TimeInstantType"/>
+          <element name="DOK_TWORCA" type="string"/>
+          <element name="NIER_RODZAJ" type="string"/>
+          <element name="NIER_PRAWO" type="string"/>
+          <element name="NIER_UDZIAL" type="string"/>
+          <element name="NIER_POW_GRUNTU" minOccurs="0" type="double"/>
+          <element name="NIER_OPIS" minOccurs="0" type="string"/>
+          <element name="NIER_CENA_BRUTTO" minOccurs="0" type="double"/>
+          <element name="NIER_VAT" minOccurs="0" type="double"/>
+          <element name="BUD_ID_BUDYNKU" type="string"/>
+          <element name="BUD_RODZAJ" type="string"/>
+          <element name="BUD_POW_UZYT" minOccurs="0" type="double"/>
+          <element name="BUD_CENA_BRUTTO" minOccurs="0" type="double"/>
+          <element name="BUD_VAT" minOccurs="0" type="double"/>
+          <element name="BUD_INFO" minOccurs="0" type="string"/>
+          <element name="BUD_ADRES" minOccurs="0" type="string"/>
+        </sequence>
+      </extension>
+    </complexContent>
+  </complexType>
+
+</schema>

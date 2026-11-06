@@ -35,6 +35,14 @@ def terrain_relief_offline(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def market_context_offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Testy nie odpytują usługi RCN (BK-802): kontekst rynku jest wyłączony, dopóki test nie włączy go jawnie i nie
+    wstrzyknie zamrożonych odpowiedzi (``tests/fixtures/source_contracts/rcn``)."""
+    monkeypatch.setattr(settings, "market_context_enabled", False)
+    monkeypatch.setattr(settings, "additional_constraints_enabled", False)
+
+
+@pytest.fixture(autouse=True)
 def ru_mpzp_acts_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie odpytują Rejestru Urbanistycznego (AU-101) — kanał ``mpzp_ru`` jest wyłączony, dopóki test
     nie wstrzyknie źródła (``fetch_ru_channel(source=...)``) albo nie włączy go jawnie."""

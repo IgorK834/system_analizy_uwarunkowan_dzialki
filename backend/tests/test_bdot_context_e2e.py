@@ -128,10 +128,10 @@ def test_road_and_buildings_survive_api_db_reread_cache_pdf_and_zip(
         assert item["union_area_in_ring_sqm"] == pytest.approx(target["union_area_in_ring_sqm"], abs=0.05)
     assert buildings["buildings"] and "owner" not in json.dumps(buildings["buildings"][0])
 
-    # Kompletność: transport i zabudowa są w zakresie i sprawdzone; status wynika z reguły completeness/1.2.
+    # Kompletność: transport i zabudowa są w zakresie i sprawdzone; status wynika z reguły completeness/1.3.
     completeness = body["completeness"]
     states = {item["section"]: item["state"] for item in completeness["sections"]}
-    assert completeness["rule_version"] == "completeness/1.2"
+    assert completeness["rule_version"] == "completeness/1.3"
     assert states["transport"] == states["buildings"] == "checked"
     assert body["status"] == "complete" and completeness["complete"] is True, (states, completeness["headline"])
     quality = {item["section"]: item for item in body["section_quality"]["sections"]}

@@ -1,0 +1,24 @@
+{
+  "teryt_powiat": "1261",
+  "window_epsg2180": [
+    565902.84,
+    242449.84,
+    568315.61,
+    245730.39
+  ],
+  "source_package": "1261_GML.zip",
+  "classes": {
+    "OT_SKRP_L": {
+      "features": 1413,
+      "of": 21893,
+      "sha256": "451a296fbd9ddf8a15bb9cae8365326027a975158c481e7e42e7e7cc6a9cb97f",
+      "bytes": 1798622
+    },
+    "OT_OIKM_P": {
+      "features": 122,
+      "of": 1769,
+      "sha256": "df541f072a330e52dcd31e38485b5c32fa81e143d14af8074b3b8a95c4729445",
+      "bytes": 119324
+    }
+  }
+}
