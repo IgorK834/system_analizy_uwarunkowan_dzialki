@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import logging
 import shutil
 import tempfile
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -29,6 +30,15 @@ from app.core.data_sources import (
 from app.core.settings import settings
 from app.db.session import SessionLocal
 from app.modules.imports.application.bdot10k_import import run_bdot10k_import
+from app.modules.imports.application.gunb_import import (
+    PermitFileSource,
+    PermitImportError,
+    PermitImportResult,
+    PermitRepository,
+    import_partition,
+)
+from app.modules.imports.domain.gunb_permits import GUNB_SOURCE_ID, partition_by_key
+from app.modules.imports.infrastructure.gunb_files import HttpPermitFileSource, SqlPermitRepository
 from app.modules.imports.infrastructure.bdot_jobs import enqueue_county_import
 from app.modules.imports.application.common import ImportOutcome, ImportRelease
 from app.modules.imports.application.mpzp_import import (
@@ -110,6 +120,8 @@ from app.modules.imports.infrastructure.job_queue import (
 from app.modules.imports.infrastructure.pog_map_tables import rebuild_missing_map_tables
 from app.modules.imports.infrastructure.repository import SqlAlchemyImportRepository
 from app.modules.imports.infrastructure.sync_status import pog_sync_status
+from app.modules.imports.infrastructure.alert_sinks import build_alert_sinks
+from app.modules.imports.infrastructure.scheduler_repository import PostgresSchedulerRepository
 from app.modules.imports.infrastructure.national_runtime import (
     HttpActsGateway,
     NationalRunRecorder,
@@ -151,9 +163,26 @@ def pog_resume_key(*parts: object) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+PERMITS_FILES_ROLE = "permits_files"
+
 # Kompozycja jest fasadą dla innych modułów (analysis/terrain, testy): te nazwy
 # są celowym re-eksportem, nie nieużywanymi importami.
 __all__ = [
+    "BDOT_SOURCE",
+    "BdotPartitionRunner",
+    "GunbPartitionRunner",
+    "list_bdot_powiat_codes",
+    "run_bdot10k_command",
+    "HttpPermitFileSource",
+    "PermitImportError",
+    "PermitImportResult",
+    "SqlPermitRepository",
+    "build_permit_file_source",
+    "run_permits_command",
+    "POG_SOURCE",
+    "PogPartitionRunner",
+    "PostgresSchedulerRepository",
+    "build_alert_sinks",
     "enqueue_county_import",
     "ClaimedJob",
     "claim_next_job",
@@ -849,3 +878,79 @@ def run_pog_national_command(
         runtime.client.close()
     result.catalog.setdefault("ru_requests", runtime.client.stats)
     return result
+
+_POWIAT_TERYT = re.compile(r"<ms:TERYT>(\d{4})</ms:TERYT>")
+
+
+def list_bdot_powiat_codes(client: OgcClient | None = None) -> list[str]:
+    """Kody TERYT powiatów z katalogu paczek BDOT10k (WFS ``PobieranieBDOT10k``, warstwa ``ms:BDOT10k_powiaty``, bez geometrii).
+
+    Zmierzone 2026-11-05: 380 powiatów, 48 KB, ok. 10 s. Pusta albo niepełna odpowiedź to błąd (nie zgadujemy listy).
+    """
+    entry = ensure_source_runnable("bdot10k")
+    base = (entry.capabilities_url or "").split("?", 1)[0]
+    if not base:
+        raise Bdot10kValidationError("Katalog źródeł nie podaje adresu usługi katalogu paczek BDOT10k.")
+    owns = client is None
+    ogc = client or OgcClient.for_urls(
+        source_id="bdot10k", urls=[base],
+        config_overrides={"total_timeout_seconds": 60.0, "read_timeout_seconds": 30.0, "max_response_bytes": 2 * 1024 * 1024, "max_total_bytes": 4 * 1024 * 1024, "retries": 1},
+    )
+    try:
+        result = ogc.fetch_resource(
+            base,
+            params={"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": "ms:BDOT10k_powiaty", "PROPERTYNAME": "TERYT", "count": "1000"},
+            operation="WFS:GetFeature(BDOT10k_powiaty)",
+        )
+    finally:
+        if owns:
+            ogc.close()
+    codes = sorted(set(_POWIAT_TERYT.findall(result.content.decode("utf-8", errors="replace"))))
+    if len(codes) < 300:
+        raise Bdot10kValidationError(f"Katalog paczek BDOT10k zwrócił tylko {len(codes)} powiatów (oczekiwano ok. 380).")
+    return codes
+
+
+def build_permit_file_source(catalog_entry: DataSourceEntry | None = None) -> HttpPermitFileSource:
+    """Źródło plików pozwoleń z zasobu ``permits_files`` wpisu ``gunb_rwdz``; odmawia, gdy wpis nie jest ``production``."""
+    entry = catalog_entry or ensure_source_runnable(GUNB_SOURCE_ID)
+    resources = [item for item in entry.resources if item.role == PERMITS_FILES_ROLE]
+    if len(resources) != 1:
+        raise ValueError("Katalog źródeł musi mieć dokładnie jeden zasób permits_files.")
+    return HttpPermitFileSource(resources[0].url)
+
+
+def run_permits_command(
+    partition_keys: Sequence[str],
+    *,
+    force: bool = False,
+    source: PermitFileSource | None = None,
+    repository: PermitRepository | None = None,
+    workdir: Path | None = None,
+) -> list[PermitImportResult]:
+    """Importuje wskazane partycje pozwoleń (po kolei); błąd jednej partycji nie przerywa pozostałych, wynik niesie kod przyczyny."""
+    active_source = source or build_permit_file_source()
+    active_repository = repository or SqlPermitRepository(SessionLocal)
+    results: list[PermitImportResult] = []
+    owned = workdir is None
+    directory = workdir or Path(tempfile.mkdtemp(prefix="gunb-permits-"))
+    try:
+        for key in partition_keys:
+            try:
+                results.append(import_partition(partition_by_key(key), active_source, active_repository, directory, force=force))
+            except PermitImportError as exc:
+                results.append(PermitImportResult(key, "failed", exc.code))
+    finally:
+        if owned:
+            shutil.rmtree(directory, ignore_errors=True)
+    return results
+
+
+# Runner partycji harmonogramu korzysta z ``run_pog_national_command`` zdefiniowanego powyżej — import na końcu unika cyklu.
+from app.modules.imports.infrastructure.scheduler_runners import (  # noqa: E402
+    BDOT_SOURCE,
+    POG_SOURCE,
+    BdotPartitionRunner,
+    GunbPartitionRunner,
+    PogPartitionRunner,
+)

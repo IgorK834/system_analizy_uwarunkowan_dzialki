@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from app.core.data_sources import DataSourceEntry
 from app.models.bdot10k import BdotBuilding, BdotRelease, BdotRoad, BdotLandCover
+from app.models.bdot_network import BdotNetworkFeature
 from app.models.bdot_powerline import BdotPowerline
 from app.models.versioned import DataRelease, DataSource, ImportRun
 from app.modules.imports.application.bdot10k_import import (
@@ -88,6 +89,7 @@ class SqlAlchemyBdot10kRepository(SqlAlchemyImportRepository):
                 )
             ).scalar_one_or_none()
             created = data_release is None
+            backfilled = False
             run = ImportRun(
                 data_source_id=source.id,
                 data_release_id=None,
@@ -110,6 +112,11 @@ class SqlAlchemyBdot10kRepository(SqlAlchemyImportRepository):
                 self.session.add(data_release)
                 self.session.flush()
                 self._insert_objects(data_release.id, teryt, publication)
+            elif publication.network and not self._has_network(data_release.id):
+                # Wydanie sprzed BK-803 (ta sama paczka, bez ścieżek i przystanków): uzupełnienie w miejscu zamiast nowej etykiety wydania.
+                self._insert_network(data_release.id, publication)
+                self._merge_class_stats(data_release.id, publication)
+                backfilled = True
             run.data_release_id = data_release.id
             was_active = bool(data_release.is_active)
             self._activate_scoped(source.id, scope, data_release)
@@ -119,6 +126,7 @@ class SqlAlchemyBdot10kRepository(SqlAlchemyImportRepository):
                 "roads": len(publication.roads),
                 "buildings": len(publication.buildings),
                 "classes": dict(publication.class_stats),
+                "network_backfilled": backfilled,
             }
             run.finished_at = datetime.now(timezone.utc)
             self.session.flush()
@@ -127,6 +135,7 @@ class SqlAlchemyBdot10kRepository(SqlAlchemyImportRepository):
                 import_run_id=run.id,
                 created=created,
                 activated=not was_active,
+                network_backfilled=backfilled,
             )
 
     def _insert_objects(self, release_id: int, teryt: str, publication: Bdot10kPublication) -> None:
@@ -134,6 +143,7 @@ class SqlAlchemyBdot10kRepository(SqlAlchemyImportRepository):
         powerline_stmt = insert(cast(Table, BdotPowerline.__table__)).values(
             geometry=func.ST_SetSRID(func.ST_GeomFromWKB(bindparam("geometry_wkb", type_=LargeBinary)), 2180)
         )
+        self._insert_network(release_id, publication)
         for chunk in _batches(publication.powerlines, BATCH_SIZE):
             self.session.execute(powerline_stmt, [
                 {"data_release_id": release_id, "local_id": row.local_id,
@@ -210,6 +220,32 @@ class SqlAlchemyBdot10kRepository(SqlAlchemyImportRepository):
                     for row in building_chunk
                 ],
             )
+
+    def _has_network(self, release_id: int) -> bool:
+        return bool(self.session.execute(
+            select(func.count()).select_from(BdotNetworkFeature).where(BdotNetworkFeature.data_release_id == release_id)
+        ).scalar_one())
+
+    def _insert_network(self, release_id: int, publication: Bdot10kPublication) -> None:
+        network_stmt = insert(cast(Table, BdotNetworkFeature.__table__)).values(
+            geometry=func.ST_SetSRID(func.ST_GeomFromWKB(bindparam("geometry_wkb", type_=LargeBinary)), 2180)
+        )
+        for chunk in _batches(publication.network, BATCH_SIZE):
+            self.session.execute(network_stmt, [
+                {"data_release_id": release_id, "class_code": row.class_code, "local_id": row.local_id, "kind": row.kind,
+                 "position": row.position, "existence_category": row.existence_category,
+                 "feature_version_at": row.feature_version_at, "geometry_wkb": row.geometry_wkb}
+                for row in chunk
+            ])
+
+    def _merge_class_stats(self, release_id: int, publication: Bdot10kPublication) -> None:
+        row = self.session.execute(select(BdotRelease).where(BdotRelease.data_release_id == release_id)).scalar_one()
+        merged = dict(row.class_stats or {})
+        for key in ("paths", "stops"):
+            if key in publication.class_stats:
+                merged[key] = dict(publication.class_stats[key])
+        row.class_stats = merged  # nowy obiekt: JSONB nie śledzi mutacji w miejscu
+        self.session.flush()
 
     def _activate_scoped(self, source_row_id: int, scope: str, data_release: DataRelease) -> None:
         """Aktywuje wydanie, wyłączając poprzednie wydanie tego samego zakresu (powiatu)."""

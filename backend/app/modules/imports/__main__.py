@@ -356,6 +356,15 @@ def _run_sync(command: CliCommand) -> int:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] == "scheduler":  # BK-806: harmonogram importu (api/scheduler_cli.py)
+        from app.modules.imports.api.scheduler_cli import main as scheduler_main
+
+        return scheduler_main(arguments[1:])
+    if arguments and arguments[0] == "permits":  # BK-804: pliki zbiorcze pozwoleń GUNB (api/permits_cli.py)
+        from app.modules.imports.api.permits_cli import main as permits_main
+
+        return permits_main(arguments[1:])
     command = parse_args(argv)
     if command.name == "pog":
         return _run_pog(command)
