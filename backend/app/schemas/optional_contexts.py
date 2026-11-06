@@ -1,0 +1,14 @@
+"""Wersja pakietu opcjonalnych kontekstów P2 (BK-802…BK-805) w snapshocie analizy i kluczu cache.
+
+Pakiet łączy kontrakty ``market`` (RCN), ``accessibility``, ``permits`` i ``additional_constraints``. Zmiana któregokolwiek z nich
+podnosi tę wersję, więc zapis ze starym kształtem nie jest serwowany jako trafienie cache.
+"""
+
+from __future__ import annotations
+
+from typing import Final
+
+# 1.0 (BK-802): sekcja ``market``. 1.1 (BK-805): ``additional_constraints`` (macierz ośmiu klas). 1.2 (BK-803, BK-804):
+# ``accessibility`` i ``permits`` (domyślnie research/unavailable do czasu potwierdzenia kanałów).
+OPTIONAL_CONTEXTS_SCHEMA_VERSION: Final[str] = "1.2"
+OPTIONAL_CONTEXT_KEYS: Final[tuple[str, ...]] = ("market", "accessibility", "permits", "additional_constraints")

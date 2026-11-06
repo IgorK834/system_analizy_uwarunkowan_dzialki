@@ -8,10 +8,25 @@ from pydantic import (
     Field,
     SerializerFunctionWrapHandler,
     computed_field,
+    field_validator,
     model_serializer,
     model_validator,
 )
 
+from app.schemas.area import (
+    AREA_LABEL_MAX_LENGTH,
+    AREA_MAX_HECTARES,
+    AREA_MAX_PARCELS,
+    AREA_MAX_VERTICES,
+    AREA_MIN_PARCELS,
+    AreaComposition,
+    normalize_polygon_geojson,
+)
+from app.schemas.egib import EgibResult
+from app.schemas.accessibility import AccessibilityResult
+from app.schemas.additional import AdditionalConstraintsResult
+from app.schemas.permits import PermitsResult
+from app.schemas.market import MarketResult
 from app.schemas.land_cover import LandCoverResult
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
 from app.schemas.mpzp import LLM_PROVENANCE_FIELDS
@@ -135,8 +150,99 @@ class ParcelIdAnalyzeRequest(BaseModel):
     )
 
 
+def _clean_label(value: str | None) -> str | None:
+    """Etykieta terenu: zwinięte białe znaki, bez znaków sterujących; pusta po przycięciu → ``None``."""
+    if value is None:
+        return None
+    if any(ord(char) < 32 or ord(char) == 127 for char in value):
+        raise ValueError("Etykieta terenu nie może zawierać znaków sterujących.")
+    collapsed = " ".join(value.split())
+    return collapsed or None
+
+
+class ParcelsAnalyzeRequest(BaseModel):
+    method: Literal["parcels"] = Field(
+        description="Metoda wejścia: teren złożony z kilku działek ewidencyjnych (AU-211).",
+        json_schema_extra={"example": "parcels"},
+    )
+    parcel_identifiers: list[str] = Field(
+        description=(
+            f"Identyfikatory działek ULDK ({AREA_MIN_PARCELS}–{AREA_MAX_PARCELS}, bez powtórzeń). Analiza obejmuje sumę ich "
+            f"geometrii (do {AREA_MAX_HECTARES:.0f} ha) i rozbija wynik na działki składowe."
+        ),
+        json_schema_extra={"example": ["141801_4.0701.23/7", "141801_4.0701.23/8"]},
+    )
+    label: str | None = Field(
+        default=None,
+        max_length=AREA_LABEL_MAX_LENGTH,
+        description="Opcjonalna nazwa terenu do raportu i plików do pobrania.",
+    )
+
+    @field_validator("parcel_identifiers")
+    @classmethod
+    def validate_parcel_identifiers(cls, value: list[str]) -> list[str]:
+        cleaned = [item.strip() for item in value]
+        if len(cleaned) < AREA_MIN_PARCELS:
+            raise ValueError(
+                f"Podaj co najmniej {AREA_MIN_PARCELS} działki albo użyj metody parcel_id dla pojedynczej działki."
+            )
+        if len(cleaned) > AREA_MAX_PARCELS:
+            raise ValueError(f"Podano {len(cleaned)} działek; limit to {AREA_MAX_PARCELS}.")
+        for item in cleaned:
+            if not 5 <= len(item) <= 50:
+                raise ValueError("Identyfikator działki ma od 5 do 50 znaków.")
+        duplicates = sorted({item for item in cleaned if cleaned.count(item) > 1})
+        if duplicates:
+            raise ValueError("Identyfikatory działek nie mogą się powtarzać: " + ", ".join(duplicates) + ".")
+        return cleaned
+
+    @field_validator("label")
+    @classmethod
+    def validate_label(cls, value: str | None) -> str | None:
+        return _clean_label(value)
+
+
+class PolygonAnalyzeRequest(BaseModel):
+    method: Literal["polygon"] = Field(
+        description="Metoda wejścia: wielokąt narysowany przez użytkownika (AU-211).",
+        json_schema_extra={"example": "polygon"},
+    )
+    geometry: dict[str, Any] = Field(
+        description=(
+            f"Geometria GeoJSON typu Polygon albo MultiPolygon w WGS84 (lon, lat): do {AREA_MAX_VERTICES} wierzchołków "
+            f"i {AREA_MAX_HECTARES:.0f} ha. Pierścienie muszą być zamknięte. Wielokąt nieprawidłowy (np. samoprzecinający "
+            "się) jest odrzucany z kodem 422, a nie naprawiany po cichu."
+        ),
+        json_schema_extra={
+            "example": {
+                "type": "Polygon",
+                "coordinates": [[[21.0, 52.2], [21.001, 52.2], [21.001, 52.201], [21.0, 52.201], [21.0, 52.2]]],
+            }
+        },
+    )
+    label: str | None = Field(
+        default=None,
+        max_length=AREA_LABEL_MAX_LENGTH,
+        description="Opcjonalna nazwa terenu do raportu i plików do pobrania.",
+    )
+
+    @field_validator("geometry")
+    @classmethod
+    def validate_geometry(cls, value: dict[str, Any]) -> dict[str, Any]:
+        return normalize_polygon_geojson(value)
+
+    @field_validator("label")
+    @classmethod
+    def validate_label(cls, value: str | None) -> str | None:
+        return _clean_label(value)
+
+
+AnalyzeInputRequest = Union[
+    MapAnalyzeRequest, AddressAnalyzeRequest, ParcelIdAnalyzeRequest, ParcelsAnalyzeRequest, PolygonAnalyzeRequest
+]
+
 AnalyzeRequest = Annotated[
-    Union[MapAnalyzeRequest, AddressAnalyzeRequest, ParcelIdAnalyzeRequest],
+    AnalyzeInputRequest,
     Field(discriminator="method"),
 ]
 
@@ -172,6 +278,14 @@ class AnalyzeResumeRequest(BaseModel):
     )
 
 
+# 1.1 (AU-210): ``metrics`` niesie długość, szerokość (minimalny prostokąt obrysu) i współczynnik kształtu, a ``boundary`` —
+# numerowaną tabelę wierzchołków obrysu w EPSG:2180 i WGS84 z długościami odcinków. Wartości wynikają z geometrii zapisanej
+# z analizą, więc starsze snapshoty odczytane po zmianie je mają, ale cache sprzed zmiany nie jest trafieniem.
+GEOMETRY_RESULT_SCHEMA_VERSION = "1.1"
+# Tabela w odpowiedzi API jest ograniczona (obrys z ULDK bywa bardzo długi); pełna lista jest w plikach do pobrania.
+BOUNDARY_POINTS_API_LIMIT = 2000
+
+
 class GeometryMetrics(BaseModel):
     area_sqm: float = Field(
         ge=0.0,
@@ -196,6 +310,70 @@ class GeometryMetrics(BaseModel):
         description="Czy geometria była naprawiana przed obliczeniami.",
         json_schema_extra={"example": False},
     )
+    length_m: float | None = Field(
+        default=None,
+        ge=0.0,
+        description=(
+            "Długość: dłuższy bok minimalnego prostokąta obrysu (EPSG:2180), w metrach. null — geometria zdegenerowana "
+            "(brak wymiaru to nie 0 m)."
+        ),
+        json_schema_extra={"example": 47.3},
+    )
+    width_m: float | None = Field(
+        default=None,
+        ge=0.0,
+        description="Szerokość: krótszy bok minimalnego prostokąta obrysu (EPSG:2180), w metrach. null — jak wyżej.",
+        json_schema_extra={"example": 25.4},
+    )
+    shape_factor: float | None = Field(
+        default=None,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "Współczynnik kształtu 4·π·P / O² (P — pole, O — obwód w EPSG:2180, z otworami): 1 dla koła, im mniej, "
+            "tym bardziej wydłużony albo powycinany obrys. null — geometria zdegenerowana."
+        ),
+        json_schema_extra={"example": 0.81},
+    )
+
+
+class BoundaryPoint(BaseModel):
+    """Wierzchołek obrysu geometrii (AU-210): numer, współrzędne w EPSG:2180 i WGS84, długość odcinka do następnego."""
+
+    number: int = Field(ge=1, description="Numer ciągły wierzchołka w obrysie, od 1.")
+    part: int = Field(ge=1, description="Numer części obrysu (wielokąta w MultiPolygon), od 1.")
+    ring: int = Field(ge=0, description="0 — kontur zewnętrzny, ≥1 — kolejny otwór.")
+    x_2180_m: float = Field(description="Współrzędna wschodnia (easting) w EPSG:2180, w metrach.")
+    y_2180_m: float = Field(description="Współrzędna północna (northing) w EPSG:2180, w metrach.")
+    lon: float = Field(description="Długość geograficzna WGS84 (EPSG:4326).")
+    lat: float = Field(description="Szerokość geograficzna WGS84 (EPSG:4326).")
+    segment_length_m: float = Field(
+        ge=0.0, description="Długość odcinka do następnego wierzchołka pierścienia (ostatni łączy się z pierwszym), w m."
+    )
+
+
+class BoundaryPointsTable(BaseModel):
+    """Tabela wierzchołków obrysu z adnotacją o źródle i stanie geometrii (AU-210)."""
+
+    schema_version: str = GEOMETRY_RESULT_SCHEMA_VERSION
+    point_count: int = Field(ge=0, description="Liczba wszystkich wierzchołków obrysu (bez powtórzenia zamykającego).")
+    ring_count: int = Field(ge=0, description="Liczba pierścieni (konturów zewnętrznych i otworów).")
+    truncated: bool = Field(
+        default=False,
+        description=f"Prawda, gdy ``points`` zawiera tylko pierwsze {BOUNDARY_POINTS_API_LIMIT} wierzchołków; pełną listę niosą pliki do pobrania.",
+    )
+    geometry_state: Literal["valid", "repaired"] = Field(
+        description="Stan geometrii: valid — przeszła walidację OGC; repaired — naprawiona ``make_valid`` przed obliczeniami."
+    )
+    source_name: str = Field(description="Nazwa źródła geometrii (np. ULDK).")
+    fetched_at: datetime | None = Field(default=None, description="Czas pobrania geometrii ze źródła.")
+    annotation: str = Field(
+        description=(
+            "Adnotacja o pochodzeniu: wierzchołki obrysu geometrii ze źródła, a nie numerowane punkty graniczne "
+            "z rejestru EGiB; układ EPSG:2180 (x — wschód, y — północ) i WGS84."
+        )
+    )
+    points: list[BoundaryPoint] = Field(default_factory=list)
 
 
 class ParcelGeometryResponse(BaseModel):
@@ -260,6 +438,13 @@ class ParcelGeometryResponse(BaseModel):
                 },
             }
         },
+    )
+    boundary: BoundaryPointsTable | None = Field(
+        default=None,
+        description=(
+            "Numerowana tabela wierzchołków obrysu (AU-210) z długościami odcinków, w EPSG:2180 i WGS84, z adnotacją "
+            "o źródle i stanie geometrii. null — odpowiedź sprzed tej sekcji."
+        ),
     )
 
 
@@ -2178,6 +2363,59 @@ class AnalyzeResponse(BaseModel):
             "Kontekst istniejącej zabudowy z obrysów BDOT10k (Task 23.3): budynki na działce i w buforach 50/100/200 m "
             "(pierścień buffer(działka, r) − działka), bez danych osobowych. To opis otoczenia, nie ocena możliwości "
             "zabudowy. null — odpowiedź sprzed tej sekcji."
+        ),
+    )
+    egib: EgibResult | None = Field(
+        default=None,
+        description=(
+            "Nieosobowe dane ewidencyjne działek (AU-212): powierzchnia urzędowa, użytki i klasy gleby z powiatowych usług "
+            "WFS, per działka i z rozłącznym statusem. Bez grupy rejestrowej, właścicieli i innych danych osobowych. "
+            "Brak potwierdzonego kontraktu powiatu to no_coverage (EGIB_CONTRACT_REQUIRED), nie brak użytku. null — "
+            "odpowiedź sprzed AU-212."
+        ),
+    )
+    market: MarketResult | None = Field(
+        default=None,
+        description=(
+            "Opcjonalny kontekst rynku nieruchomości (BK-802): statystyki cen jednostkowych transakcji z RCN w jawnym oknie "
+            "czasu, promieniu i rodzaju nieruchomości, z liczebnością próby i okresem. To obserwacje próby, nie wycena "
+            "działki; próba mniejsza niż 5 ukrywa statystyki z kodem powodu. Brak pokrycia, awaria usługi i brak transakcji "
+            "to rozłączne statusy — żaden nie oznacza ceny 0. null — odpowiedź sprzed BK-802."
+        ),
+    )
+    accessibility: AccessibilityResult | None = Field(
+        default=None,
+        description=(
+            "Opcjonalna dostępność usług i transportu (BK-803): izochrony 5/10/15 min i trasy do punktów usług po sieci, osobno "
+            "pieszo i samochodem, z wersją silnika, sieci i profilu. Bez potwierdzonego dostawcy routingu: unavailable z kodem "
+            "ACCESSIBILITY_CONTRACT_NOT_CONFIRMED (research) — nie uruchamia się model zastępczy. Odległość w linii prostej, czas "
+            "trasy i izochrona są rozdzielone; brak połączenia nie ma czasu 0. null — odpowiedź sprzed BK-803."
+        ),
+    )
+    permits: PermitsResult | None = Field(
+        default=None,
+        description=(
+            "Opcjonalny kontekst pozwoleń na budowę (BK-804). Bez potwierdzonego publicznego API (status research): unavailable z "
+            "kodem PERMITS_CONTRACT_NOT_CONFIRMED, urzędowym linkiem do wyszukiwarki GUNB i ograniczeniami. Niedostępność nie "
+            "oznacza braku pozwoleń; wniosek, decyzja i uchylenie są odrębne, a adres i geometria dają tylko kandydata. "
+            "null — odpowiedź sprzed BK-804."
+        ),
+    )
+    additional_constraints: AdditionalConstraintsResult | None = Field(
+        default=None,
+        description=(
+            "Dodatkowe uwarunkowania (BK-805): macierz ośmiu klas (hałas, jakość powietrza, geologia, hydrogeologia, gleby, lasy, "
+            "nasłonecznienie, osuwiska). Klasa bez potwierdzonego kontraktu ma status research i jest wyłączona z wniosków; "
+            "włączone: przecięcie z GZWP, lasy (z land_cover) i model nasłonecznienia o jawnych założeniach. Brak danych i "
+            "awaria usługi nie oznaczają braku ograniczenia. null — odpowiedź sprzed BK-805."
+        ),
+    )
+    area_composition: AreaComposition | None = Field(
+        default=None,
+        description=(
+            "Skład terenu (AU-211) dla analizy kilku działek albo narysowanego wielokąta: działki składowe z polem, "
+            "obwodem i rozbiciem stref MPZP oraz POG, pole sumy i nakładanie, klucz SHA-256 znormalizowanej "
+            "geometrii. null — analiza pojedynczej działki (metody map, address, parcel_id) albo odpowiedź sprzed AU-211."
         ),
     )
     section_quality: SectionQualityMatrix | None = Field(

@@ -221,7 +221,8 @@ def warnings_from_domain_messages(
 # --- Macierz kompletności i świeżości sekcji (BK-504, ADR-011) ---------------------
 
 # 1.1 (Task 23.3): nowa sekcja ``buildings`` (zabudowa sąsiednia) w macierzy; ``transport`` ma teraz źródło (BDOT10k).
-QUALITY_RESULT_SCHEMA_VERSION = "1.3"
+# 1.4 (AU-212): sekcja ``egib`` (nieosobowe dane ewidencyjne) w macierzy; źródło ``egib_powiat_wfs``.
+QUALITY_RESULT_SCHEMA_VERSION = "1.4"
 
 SectionKey = Literal[
     "parcel",
@@ -235,6 +236,7 @@ SectionKey = Literal[
     "transport",
     "buildings",
     "land_cover",
+    "egib",
     "mpzp_pog_relation",
 ]
 
@@ -445,7 +447,8 @@ class SectionQualityMatrix(BaseModel):
 # --- Kompletność analizy i status nagłówkowy (AU-104, ADR-022) -----------------------------
 
 # 1.1: transport i zabudowa sąsiednia wchodzą do zakresu kompletności (``completeness/1.1``).
-COMPLETENESS_RESULT_SCHEMA_VERSION = "1.2"
+# 1.3 (AU-212): sekcja ``egib`` w zakresie kompletności; bez potwierdzonego kontraktu powiatu jest poza zakresem.
+COMPLETENESS_RESULT_SCHEMA_VERSION = "1.3"
 
 # ``checked`` — sekcja sprawdzona w źródle (``available`` albo potwierdzone ``no_match``); ``missing`` — brak
 # wiarygodnego wyniku (częściowy, niedostępny, brak pokrycia, nieustalony…); ``out_of_scope`` — sekcja poza zakresem
