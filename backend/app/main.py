@@ -11,13 +11,16 @@ from app.modules.location.api.router import router as address_search_router
 from app.modules.documents.api.router import router as documents_router
 from app.routers.analyze import router as analyze_router
 from app.routers.coverage import router as coverage_router
+from app.routers.exports import router as exports_router
 from app.routers.error_handlers import EXPOSED_RESPONSE_HEADERS, register_error_handlers
 from app.routers.geocode import router as geocode_router
 from app.routers.health import router as health_router
 from app.routers.map_tiles import router as map_tiles_router
+from app.routers.operations import router as operations_router
 from app.routers.pog_coverage import router as pog_coverage_router
 from app.routers.raster_admin import router as raster_admin_router
 from app.routers.report import router as report_router
+from app.routers.terrain_tiles import router as terrain_tiles_router
 from app.services.wms_tiles import wms_tile_registry
 
 configure_logging()
@@ -52,6 +55,9 @@ app.add_middleware(
         # BK-505: front pokazuje hash paczki podawany poza archiwum.
         "X-Audit-Package-SHA256",
         "X-Audit-Exporter-Version",
+        # AU-210: front sprawdza sumę pliku z obrysem i bierze jego nazwę z nagłówka.
+        "X-Export-SHA256",
+        "Content-Disposition",
         # AU-003: front odczytuje identyfikator zgłoszenia i czas oczekiwania po 429.
         *EXPOSED_RESPONSE_HEADERS,
     ],
@@ -68,11 +74,14 @@ register_error_handlers(app)
 
 
 app.include_router(analyze_router)
+app.include_router(exports_router)
 app.include_router(coverage_router)
 app.include_router(pog_coverage_router)
 app.include_router(health_router)
 app.include_router(geocode_router)
 app.include_router(map_tiles_router)
+app.include_router(terrain_tiles_router)
+app.include_router(operations_router)
 app.include_router(raster_admin_router)
 app.include_router(report_router)
 app.include_router(address_search_router)

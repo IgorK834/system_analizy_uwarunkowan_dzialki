@@ -21,14 +21,12 @@ from app.models.analysis import Analysis
 from app.models.analysis_pending_document import AnalysisPendingDocument
 from app.core.response_headers import SENSITIVE_RESPONSE_HEADERS
 from app.schemas.analyze import (
-    AddressAnalyzeRequest,
     AnalysisLinksRequest,
     AnalysisLinksResponse,
+    AnalyzeInputRequest,
     AnalyzeResponse,
     AnalyzeResumeRequest,
     ErrorResponse,
-    MapAnalyzeRequest,
-    ParcelIdAnalyzeRequest,
 )
 from app.services.analysis_resume import (
     AnalysisResumeDocumentError,
@@ -84,8 +82,11 @@ def authorized_resume_request(
     },
     dependencies=[Depends(_analyze_limit), Depends(_refresh_limit)],
     description=(
-        "Uruchamia analizę uwarunkowań przestrzennych działki. Obsługuje trzy "
-        "metody wejścia: kliknięcie w mapę, adres lub identyfikator działki ULDK. "
+        "Uruchamia analizę uwarunkowań przestrzennych działki albo terenu. Obsługuje pięć "
+        "metod wejścia: kliknięcie w mapę, adres, identyfikator działki ULDK oraz — dla terenu "
+        "złożonego — listę 2–20 działek (``parcels``) albo wielokąt GeoJSON do 500 wierzchołków "
+        "(``polygon``); teren ma do 100 ha, wynik dotyczy sumy geometrii i zawiera ``area_composition`` "
+        "z rozbiciem na części. Naruszenie limitów albo niepoprawny wielokąt to 422 z komunikatem. "
         "Jeżeli gmina nie udostępnia wektorowych danych MPZP, analiza jest "
         "zapisywana ze statusem oczekującym i wymaga wznowienia przez "
         "POST /analyze/resume z symbolem strefy odczytanym z mapy rastrowej. "
@@ -97,7 +98,7 @@ def authorized_resume_request(
 )
 async def analyze(
     request: Annotated[
-        MapAnalyzeRequest | AddressAnalyzeRequest | ParcelIdAnalyzeRequest,
+        AnalyzeInputRequest,
         Body(discriminator="method", title="AnalyzeRequest"),
     ],
     force_refresh: bool = Query(

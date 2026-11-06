@@ -40,6 +40,7 @@ from app.services.geometry import (
     CoordinatesOutsidePolandError,
     InvalidParcelGeometryError,
 )
+from app.services.area_geometry import AreaLimitExceededError, InvalidAreaGeometryError
 from app.services.initiation import AddressNotFoundError
 from app.services.mpzp_zones import InvalidZoneSymbolError
 from app.services.singleflight import SingleFlightTimeoutError
@@ -100,6 +101,8 @@ DOMAIN_ERRORS: Final[tuple[DomainErrorRule, ...]] = (
     DomainErrorRule(CoordinatesOutsidePolandError, 422, "COORDINATES_OUTSIDE_POLAND"),
     DomainErrorRule(InvalidParcelGeometryError, 422, "INVALID_PARCEL_GEOMETRY"),
     DomainErrorRule(InvalidParcelIdentifierError, 422, "INVALID_PARCEL_IDENTIFIER"),
+    DomainErrorRule(InvalidAreaGeometryError, 422, "INVALID_AREA_GEOMETRY"),
+    DomainErrorRule(AreaLimitExceededError, 422, "AREA_LIMIT_EXCEEDED"),
     DomainErrorRule(InvalidZoneSymbolError, 422, "INVALID_ZONE_SYMBOL"),
     DomainErrorRule(AddressNotFoundError, 404, "ADDRESS_NOT_FOUND"),
     DomainErrorRule(ParcelNotFoundError, 404, "PARCEL_NOT_FOUND"),
