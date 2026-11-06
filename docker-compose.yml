@@ -58,6 +58,13 @@ x-backend-environment: &backend-environment
     ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS: ${ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS:-90}
     ANALYSIS_SINGLEFLIGHT_CROSS_PROCESS: ${ANALYSIS_SINGLEFLIGHT_CROSS_PROCESS:-true}
     MAP_TILE_CACHE_DIR: /var/cache/dzialki/map-tiles
+    # BK-801: kafle wysokościowe widoku 3D (Terrarium z NMT) — w tym samym wolumenie, w osobnym katalogu przypiętym do wydania.
+    TERRAIN_TILES_CACHE_DIR: /var/cache/dzialki/map-tiles/terrain
+    TERRAIN_TILES_ENABLED: ${TERRAIN_TILES_ENABLED:-true}
+    MARKET_CONTEXT_ENABLED: ${MARKET_CONTEXT_ENABLED:-true}
+    ADDITIONAL_CONSTRAINTS_ENABLED: ${ADDITIONAL_CONSTRAINTS_ENABLED:-true}
+    PERMITS_CONTEXT_ENABLED: ${PERMITS_CONTEXT_ENABLED:-true}
+    ACCESSIBILITY_CONTEXT_ENABLED: ${ACCESSIBILITY_CONTEXT_ENABLED:-true}
     MAP_TILE_CACHE_TTL_SECONDS: ${MAP_TILE_CACHE_TTL_SECONDS:-86400}
     MAP_TILE_STALE_TTL_SECONDS: ${MAP_TILE_STALE_TTL_SECONDS:-604800}
     MAP_TILE_BROWSER_TTL_SECONDS: ${MAP_TILE_BROWSER_TTL_SECONDS:-3600}
@@ -184,6 +191,57 @@ services:
     command: ["python", "-m", "app.modules.imports", "pog-sync"]
     restart: unless-stopped
     stop_grace_period: 120s
+
+  # BK-806 (ADR-033): harmonogram importu krajowego jako osobny proces tego samego monolitu. Trwała kolejka w PostgreSQL:
+  # partycje źródło+TERYT z dzierżawą i blokadą doradczą (wiele instancji dzieli partycje bez dublowania), checkpointy, backoff,
+  # limity na host i budżet pobierania. Alerty tylko przy zmianie stanu/progu; adres webhooka (sekret) nie trafia do logów.
+  # Uruchomienie: `docker compose --profile scheduler up -d import-scheduler`; panel: /operations (klucz z ADMIN_API_KEYS).
+  import-scheduler:
+    profiles: ["scheduler"]
+    image: dzialki-backend-runtime
+    build:
+      context: ./backend
+      target: runtime
+      additional_contexts:
+        shared: ./shared
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://app:app@db:5432/dzialki}
+      IMPORT_ARTIFACT_STORAGE_DIR: /var/lib/dzialki/import-artifacts
+      IMPORT_WFS_CONCURRENCY: ${IMPORT_WFS_CONCURRENCY:-4}
+      IMPORT_PROGRESS_INTERVAL_SECONDS: ${IMPORT_PROGRESS_INTERVAL_SECONDS:-10}
+      RU_PUBLISHED_MIN_INTERVAL_SECONDS: ${RU_PUBLISHED_MIN_INTERVAL_SECONDS:-1.2}
+      POG_NATIONAL_CONCURRENCY: ${POG_NATIONAL_CONCURRENCY:-3}
+      IMPORT_SCHEDULER_LEASE_SECONDS: ${IMPORT_SCHEDULER_LEASE_SECONDS:-900}
+      IMPORT_SCHEDULER_REFRESH_HOURS: ${IMPORT_SCHEDULER_REFRESH_HOURS:-24}
+      IMPORT_REFRESH_HOURS_GUNB: ${IMPORT_REFRESH_HOURS_GUNB:-24}
+      IMPORT_REFRESH_HOURS_BDOT: ${IMPORT_REFRESH_HOURS_BDOT:-720}
+      IMPORT_SCHEDULER_CYCLE_PARTITIONS: ${IMPORT_SCHEDULER_CYCLE_PARTITIONS:-10}
+      IMPORT_BUDGET_BYTES_PER_WINDOW: ${IMPORT_BUDGET_BYTES_PER_WINDOW:-8589934592}
+      IMPORT_BUDGET_WINDOW_SECONDS: ${IMPORT_BUDGET_WINDOW_SECONDS:-3600}
+      IMPORT_BUDGET_REQUESTS_PER_HOST_PER_MINUTE: ${IMPORT_BUDGET_REQUESTS_PER_HOST_PER_MINUTE:-60}
+      IMPORT_ALERT_WEBHOOK_URL: ${IMPORT_ALERT_WEBHOOK_URL:-}
+      IMPORT_ALERT_REMINDER_HOURS: ${IMPORT_ALERT_REMINDER_HOURS:-24}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - import_artifacts:/var/lib/dzialki/import-artifacts
+      - ./docs:/app/docs:ro
+    command: ["python", "-m", "app.modules.imports", "scheduler", "run", "--source", "pog_app"]
+    restart: unless-stopped
+    stop_grace_period: 120s
+
+  # Pozostałe źródła harmonogramu (BK-803/804): każde ma własny proces i własną kolejkę partycji; wcześniej: `scheduler seed --source <źródło>`.
+  # Pliki GUNB (18 partycji): codziennie tylko HEAD (0 B), pełny import przy zmianie pliku; BDOT10k (380 powiatów): odświeżanie co 30 dni.
+  import-scheduler-gunb:
+    extends:
+      service: import-scheduler
+    command: ["python", "-m", "app.modules.imports", "scheduler", "run", "--source", "gunb_rwdz"]
+
+  import-scheduler-bdot:
+    extends:
+      service: import-scheduler
+    command: ["python", "-m", "app.modules.imports", "scheduler", "run", "--source", "bdot10k"]
 
   address-index-sync:
     profiles: ["maintenance"]

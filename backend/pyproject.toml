@@ -10,6 +10,7 @@ asyncio_mode = "auto"
 markers = [
     "integration: testy wymagające uruchomionego Dockera",
     "docker_cli: testy wymagające docker CLI na hoście (subprocess)",
+    "load: próba obciążeniowa harmonogramu importu na zamrożonych danych lokalnych (BK-806)",
 ]
 
 [tool.coverage.run]
