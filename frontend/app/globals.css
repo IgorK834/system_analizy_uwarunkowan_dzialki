@@ -237,6 +237,53 @@ input:disabled {
   z-index: 8;
 }
 
+/* AU-211: formularz terenu (lista działek, rysowanie) jest wyższy niż miejsce zarezerwowane nad panelem warstw
+   (`.map-controls` zostawia 340 px na panel wyszukiwania). Zakładka „Teren” leży więc nad panelem warstw, a przy małej
+   wysokości okna przewija się wewnątrz, zamiast być przez niego zasłonięta. */
+.search-panel-area {
+  z-index: 8;
+  max-height: calc(100% - 40px);
+  overflow-y: auto;
+}
+
+.area-add-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.area-parcel-list {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.area-parcel-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid rgba(33, 53, 43, 0.15);
+  border-radius: 8px;
+  background: #f8f9fb;
+}
+
+.export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.boundary-points summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
 .suggestions {
   position: absolute;
   z-index: 1;
@@ -1733,4 +1780,102 @@ input:disabled {
 .pog-coverage-chip-unknown {
   border-style: dotted;
   background: #eceff1;
+}
+
+/* BK-801: opcjonalny widok 3D stref planu i terenu NMT. */
+.terrain-3d-panel {
+  padding: 13px;
+  border: 1px solid rgba(33, 53, 43, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px rgba(22, 41, 31, 0.13);
+  font-size: 0.82rem;
+}
+
+.terrain-3d-panel fieldset {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(33, 53, 43, 0.18);
+  border-radius: 8px;
+}
+
+.terrain-3d-mode {
+  display: grid;
+  gap: 4px;
+}
+
+.terrain-3d-mode label {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.terrain-3d-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+.terrain-3d-warning {
+  color: var(--danger);
+}
+
+.terrain-3d-label {
+  margin: 10px 0 4px;
+  font-weight: 650;
+}
+
+.terrain-3d-scale {
+  margin: 0 0 6px;
+  color: var(--muted);
+}
+
+.terrain-3d-slider {
+  display: grid;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.terrain-3d-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.terrain-3d-legend {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.terrain-3d-dashed {
+  display: inline-block;
+  width: 22px;
+  height: 0;
+  margin-right: 4px;
+  vertical-align: middle;
+  border-top: 2px dashed #1f2933;
+}
+
+.terrain-3d-sources {
+  margin-top: 10px;
+}
+
+.terrain-3d-sources summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.terrain-3d-sources dl {
+  margin: 6px 0 0;
+}
+
+.terrain-3d-sources dt {
+  margin-top: 6px;
+  font-weight: 650;
+}
+
+.terrain-3d-sources dd {
+  margin: 0;
+  color: var(--muted);
 }

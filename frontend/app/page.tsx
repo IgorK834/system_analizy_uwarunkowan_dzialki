@@ -11,10 +11,12 @@ import { PogMapPanel, STATUS_FILTER_LABELS } from "@/components/PogMapPanel";
 import { PreviewOverlays } from "@/components/PreviewOverlays";
 import { ResultPanel } from "@/components/ResultPanel";
 import { SearchPanel } from "@/components/SearchPanel";
+import { Terrain3DControls } from "@/components/Terrain3DControls";
 import { useAnalyzeParcel } from "@/hooks/useAnalyzeParcel";
 import { usePogTileActivity } from "@/hooks/usePogTileActivity";
 import { usePogMapPreferences, usePogTileState } from "@/hooks/usePogTileState";
 import { useResumeAnalysis } from "@/hooks/useResumeAnalysis";
+import { useTerrain3d } from "@/hooks/useTerrain3d";
 import { derivePogLayerStatus } from "@/lib/pogLayerState";
 import type { PogPointQuery } from "@/lib/types";
 
@@ -36,8 +38,17 @@ export default function HomePage() {
       }),
     [pogState, pogTiles.tiles, pogTiles.viewport],
   );
+  // BK-801: opcjonalny widok 3D. Przełączenie nie dotyka wyniku analizy, edycji danych ani trybu mapy.
+  const terrain3d = useTerrain3d({
+    map,
+    pogState: pogState.state,
+    theme: pogPreferences.theme,
+    statusFilter: pogPreferences.statusFilter,
+  });
   // BK-404: kliknięcie mapy otwiera inspektor obiektu — nie uruchamia analizy.
   const [inspection, setInspection] = useState<PogPointQuery | null>(null);
+  // AU-211: podczas rysowania wielokąta kliknięcia mapy dodają wierzchołki i nie otwierają inspektora.
+  const [drawing, setDrawing] = useState(false);
 
   const { retry: retryState } = pogState;
   const { retry: retryTiles } = pogTiles;
@@ -86,11 +97,12 @@ export default function HomePage() {
         <MapViewLoader
           onMapReady={handleMapReady}
           onPogInspect={setInspection}
+          inspectDisabled={drawing}
           pogState={pogState.state}
           pogTheme={pogPreferences.theme}
           pogStatusFilter={pogPreferences.statusFilter}
         />
-        <SearchPanel loading={loading} onAnalyze={run} map={map} />
+        <SearchPanel loading={loading} onAnalyze={run} map={map} onDrawingChange={setDrawing} />
         <div className="map-controls">
           <PogMapPanel
             map={map}
@@ -102,6 +114,7 @@ export default function HomePage() {
             onRetry={handlePogRetry}
             retrying={pogState.retrying}
           />
+          <Terrain3DControls controller={terrain3d} pogState={pogState.state} />
           <PogCoveragePanel />
           <PreviewOverlays result={result} map={map} />
         </div>

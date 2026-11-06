@@ -51,6 +51,15 @@ describe("układ listy podpowiedzi adresowych", () => {
     expect(list["max-height"]).toMatch(/dvh/);
   });
 
+  it("AU-211: zakładka Teren leży nad panelem warstw i przewija się wewnątrz zamiast być zasłonięta", () => {
+    const area = declarations(".search-panel-area");
+
+    expect(zIndex(".search-panel-area")).toBeGreaterThan(zIndex(".map-controls"));
+    expect(zIndex(".search-panel-area")).toBeGreaterThan(zIndex(".result-stack"));
+    expect(area["overflow-y"]).toBe("auto");
+    expect(area["max-height"]).toMatch(/100%/);
+  });
+
   it("panel z otwartą listą leży nad kontrolkami mapy i stosem wyników", () => {
     const open = zIndex(".search-panel-suggesting");
 

@@ -11,7 +11,7 @@
  */
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import HomePage from "@/app/page";
 import { MapView, type MapViewProps } from "@/components/MapView";
@@ -24,7 +24,16 @@ import {
   getPogFeatureDetails,
   getPreviewSources,
 } from "@/lib/api";
-import { POG_LAYER_IDS, POG_PROJECT_SOURCE_ID, POG_SOURCE_ID, pogLayerId } from "@/lib/pogLayers";
+import {
+  POG_EXTRUSION_LAYER_IDS,
+  POG_LAYER_IDS,
+  POG_PROJECT_SOURCE_ID,
+  POG_SOURCE_ID,
+  pogLayerId,
+} from "@/lib/pogLayers";
+import { TERRAIN_SOURCE_ID } from "@/lib/terrain3d";
+import { buildAnalyzeResponse } from "@/test/fixtures";
+import { buildTerrainMetadata } from "@/test/terrain3dFixtures";
 import { POG_THEMES, themeById, themeFillColorExpression } from "@/lib/pogThemes";
 import {
   buildPogAreaSummary,
@@ -49,6 +58,9 @@ const mapState = vi.hoisted(() => {
     images,
     handlers,
     instances: 0,
+    center: { lng: 18.55, lat: 54.44 },
+    setTerrain: vi.fn(),
+    easeTo: vi.fn(),
     addSource: vi.fn((id: string, source: Record<string, unknown>) => {
       sources.set(id, source);
     }),
@@ -88,6 +100,11 @@ vi.mock("maplibre-gl", () => {
     setFilter = mapState.setFilter;
     queryRenderedFeatures = mapState.queryRenderedFeatures;
     getZoom = () => 14;
+    getCenter = () => mapState.center;
+    getPitch = () => 0;
+    setTerrain = mapState.setTerrain;
+    easeTo = mapState.easeTo;
+    setPitch = vi.fn();
     getBounds = () => ({
       getWest: () => 18.52,
       getSouth: () => 54.42,
@@ -134,6 +151,9 @@ describe("Mapa analityczna POG — scenariusz końcowy", () => {
     mapState.images.clear();
     mapState.handlers.length = 0;
     mapState.instances = 0;
+    mapState.center = { lng: 18.55, lat: 54.44 };
+    mapState.setTerrain.mockClear();
+    mapState.easeTo.mockClear();
     mapState.addSource.mockClear();
     mapState.setPaintProperty.mockClear();
     mapState.setLayoutProperty.mockClear();
@@ -356,5 +376,171 @@ describe("Mapa analityczna POG — scenariusz końcowy", () => {
     expect(getPogCommuneState).toHaveBeenCalledWith("246101");
     expect(document.body.textContent).not.toMatch(/(^|[^a-ząćęłńóśźż])(?<!≠ )brak planu(?! ogólnego| w gminie| —| w RU)/i);
     expect(analyzeParcel).not.toHaveBeenCalled();
+  });
+});
+
+describe("Widok 3D — scenariusz końcowy BK-801 na prawdziwej stronie", () => {
+  const PARCEL = "126104_9.0009.191";
+
+  function stubTerrainApi(status = 200) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        String(url).endsWith("/api/v1/map/terrain/metadata") && status === 200
+          ? new Response(JSON.stringify(buildTerrainMetadata()), { status: 200 })
+          : new Response("", { status: status === 200 ? 404 : status }),
+      ),
+    );
+  }
+
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "http://api.example.test");
+    mapState.sources.clear();
+    mapState.layers.clear();
+    mapState.images.clear();
+    mapState.handlers.length = 0;
+    mapState.setTerrain.mockClear();
+    mapState.easeTo.mockClear();
+    mapState.setPaintProperty.mockClear();
+    mapState.center = { lng: 19.94, lat: 50.06 };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as never);
+    vi.mocked(getCurrentPogTileState).mockReset().mockResolvedValue(buildPogState());
+    vi.mocked(getPogFeatureDetails).mockReset().mockResolvedValue(buildPogFeatureDetails());
+    vi.mocked(getPogAreaSummary).mockReset().mockResolvedValue(buildPogAreaSummary());
+    vi.mocked(getPogCoverage).mockReset().mockResolvedValue(buildPogCoverage());
+    vi.mocked(getPreviewSources).mockReset().mockResolvedValue([]);
+    vi.mocked(analyzeParcel)
+      .mockReset()
+      .mockResolvedValue(
+        buildAnalyzeResponse({
+          parcel: {
+            parcel_identifier: PARCEL,
+            geometry_geojson: { type: "Polygon", coordinates: [] },
+            metrics: { area_sqm: 1000, area_ha: 0.1, perimeter_m: 140, is_valid: true, geometry_repaired: false },
+            source: {
+              source_name: "ULDK",
+              source_url: null,
+              fetched_at: null,
+              response_status: null,
+              confidence: 1,
+              manual_review_required: false,
+            },
+            buildable_area_geojson: null,
+          } as never,
+        }),
+      );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  async function analyzeFromInspector(user: ReturnType<typeof userEvent.setup>) {
+    mapState.queryRenderedFeatures.mockReturnValueOnce([
+      { id: 1, layer: { id: BINDING(POG_LAYER_IDS.zonesFill) }, properties: buildPogZoneProperties() },
+    ]);
+    fire("click", { point: { x: 5, y: 5 }, lngLat: { lng: 19.94, lat: 50.06 } });
+    await user.click(await screen.findByRole("button", { name: "Analizuj działkę w tym punkcie" }));
+    await screen.findByRole("heading", { name: PARCEL });
+  }
+
+  it("3D ↔ 2D zachowuje działkę, edycję danych i tryb; ekstruzja i teren znikają po powrocie do 2D", async () => {
+    stubTerrainApi();
+    const user = userEvent.setup();
+    render(<HomePage />);
+    fire("load");
+    await screen.findByText(/Stan krajowy #42/);
+
+    const themes = screen.getByRole("group", { name: "Tryb mapy planu ogólnego" });
+    await user.click(within(themes).getByRole("radio", { name: new RegExp(themeById("height").label) }));
+    await user.click(screen.getByRole("radio", { name: "Tylko akty obowiązujące" }));
+    await analyzeFromInspector(user);
+
+    const view = await screen.findByRole("group", { name: "Widok mapy" });
+    await waitFor(() => expect(within(view).getByRole("radio", { name: /3D/ })).toBeEnabled());
+    await user.click(within(view).getByRole("radio", { name: /3D/ }));
+
+    // teren NMT jako raster-dem Terrarium i ekstruzja obu edycji z kolorem wybranego trybu
+    expect(mapState.sources.get(TERRAIN_SOURCE_ID)).toMatchObject({
+      type: "raster-dem",
+      encoding: "terrarium",
+      tiles: ["http://api.example.test/api/v1/map/terrain/{z}/{x}/{y}.png"],
+    });
+    expect(mapState.setTerrain).toHaveBeenCalledWith({ source: TERRAIN_SOURCE_ID, exaggeration: 1 });
+    const extrusion = mapState.layers.get(pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, "binding")) as {
+      paint: Record<string, unknown>;
+      layout: Record<string, unknown>;
+    };
+    expect(extrusion.paint["fill-extrusion-color"]).toEqual(themeFillColorExpression(themeById("height")));
+    expect(extrusion.layout.visibility).toBe("visible");
+    expect((mapState.layers.get(pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, "project")) as { layout: Record<string, unknown> }).layout.visibility).toBe("none");
+    expect(screen.getByText(/Wizualizacja parametrów planu/)).toBeInTheDocument();
+    expect(screen.getByText(/Skala pionowa terenu: ×1/)).toBeInTheDocument();
+
+    // przełączenie na 3D nie zmieniło działki, edycji danych ani trybu
+    expect(screen.getByRole("heading", { name: PARCEL })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Tylko akty obowiązujące" })).toBeChecked();
+    expect(within(themes).getByRole("radio", { name: new RegExp(themeById("height").label) })).toBeChecked();
+    expect(analyzeParcel).toHaveBeenCalledOnce();
+
+    // zmiana trybu w 3D przemalowuje także ekstruzję
+    await user.click(within(themes).getByRole("radio", { name: /Strefy planistyczne/ }));
+    expect(mapState.setPaintProperty).toHaveBeenCalledWith(
+      pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, "binding"),
+      "fill-extrusion-color",
+      themeFillColorExpression(themeById("zones")),
+    );
+
+    await user.click(within(view).getByRole("radio", { name: /2D/ }));
+    expect(mapState.layers.has(pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, "binding"))).toBe(false);
+    expect(mapState.layers.has(pogLayerId(POG_LAYER_IDS.zonesFill, "binding"))).toBe(true);
+    expect(mapState.sources.has(TERRAIN_SOURCE_ID)).toBe(false);
+    expect(mapState.setTerrain).toHaveBeenLastCalledWith(null);
+    expect(screen.getByRole("heading", { name: PARCEL })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Tylko akty obowiązujące" })).toBeChecked();
+    expect(analyzeParcel).toHaveBeenCalledOnce();
+  });
+
+  it("brak NMT (metadane 503): 3D niedostępne, mapa 2D, tryby i analiza działają", async () => {
+    stubTerrainApi(503);
+    const user = userEvent.setup();
+    render(<HomePage />);
+    fire("load");
+    await screen.findByText(/Stan krajowy #42/);
+    expect(await screen.findByText(/Nie udało się pobrać opisu danych NMT/)).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Widok mapy" })).toBeDisabled();
+
+    const themes = screen.getByRole("group", { name: "Tryb mapy planu ogólnego" });
+    await user.click(within(themes).getByRole("radio", { name: new RegExp(themeById("height").label) }));
+    expect(mapState.setPaintProperty).toHaveBeenCalled();
+    await analyzeFromInspector(user);
+    expect(mapState.sources.has(TERRAIN_SOURCE_ID)).toBe(false);
+  });
+
+  it("brak WebGL: 3D zablokowane z komunikatem, 2D bez zmian", async () => {
+    stubTerrainApi();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    render(<HomePage />);
+    fire("load");
+    await screen.findByText(/Stan krajowy #42/);
+    expect(screen.getByText(/nie obsługuje WebGL/)).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Widok mapy" })).toBeDisabled();
+    expect(mapState.layers.has(pogLayerId(POG_LAYER_IDS.zonesFill, "binding"))).toBe(true);
+  });
+
+  it("środek mapy poza gminami korpusu: przełączenie na 3D zostaje w 2D z wyjaśnieniem", async () => {
+    stubTerrainApi();
+    mapState.center = { lng: 18.55, lat: 54.44 };
+    const user = userEvent.setup();
+    render(<HomePage />);
+    fire("load");
+    await screen.findByText(/Stan krajowy #42/);
+    await screen.findByText(/przesuń mapę/);
+    const view = screen.getByRole("group", { name: "Widok mapy" });
+    await user.click(within(view).getByRole("radio", { name: /3D/ }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("ograniczony do gmin korpusu");
+    expect(within(view).getByRole("radio", { name: /2D/ })).toBeChecked();
+    expect(mapState.sources.has(TERRAIN_SOURCE_ID)).toBe(false);
   });
 });
