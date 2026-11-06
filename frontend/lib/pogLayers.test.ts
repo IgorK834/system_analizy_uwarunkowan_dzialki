@@ -1,7 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as maplibregl from "maplibre-gl";
+import { expression, featureFilter } from "@maplibre/maplibre-gl-style-spec";
 
 import {
+  POG_EXTRUSION_LAYER_IDS,
+  POG_EXTRUSION_LAYER_ORDER,
+  POG_EXTRUSION_OPACITY,
+  addPogExtrusionLayers,
+  extrusionEligibleFilter,
+  extrusionHeightExpression,
+  extrusionMissingFilter,
+  removePogExtrusionLayers,
   POG_ACT_FILL_MAX_ZOOM,
   POG_LABEL_FONT,
   POG_LAYER_IDS,
@@ -277,5 +286,120 @@ describe("pogPatterns", () => {
     expect(image.data).toHaveLength(PATTERN_SIZE * PATTERN_SIZE * 4);
     expect(Array.from(image.data.slice(0, 4))).toEqual([0x7a, 0x7a, 0x7a, PATTERN_ALPHA]);
     expect(image.data[7]).toBe(0);
+  });
+});
+
+describe("pogLayers — ekstruzja 3D (BK-801)", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "http://api.example.test/");
+  });
+
+  const feature = (properties: Record<string, unknown>) => ({ type: 3, properties, geometry: [] });
+  // Pakiet style-spec jest zależnością przechodnią maplibre-gl i zmienia sygnatury między wersjami (od 25 wymaga `rootKey`),
+  // a lokalne node_modules mogą być starsze od lockfile'a — wywołanie dobiera sygnaturę po arności funkcji.
+  type AnyFn = (...args: unknown[]) => any;
+  const featureFilterFn = featureFilter as unknown as AnyFn;
+  const createExpressionFn = expression.createExpression as unknown as AnyFn;
+  const filterMatches = (filter: unknown[], properties: Record<string, unknown>): boolean => {
+    const built = featureFilterFn.length >= 3 ? featureFilterFn(filter, "filter") : featureFilterFn(filter);
+    return built.filter({ zoom: 14 }, feature(properties), undefined) as boolean;
+  };
+  const heightOf = (properties: Record<string, unknown>) => {
+    const spec = {
+      type: "number",
+      "property-type": "data-driven",
+      expression: { interpolated: true, parameters: ["zoom", "feature"] },
+    };
+    const created =
+      createExpressionFn.length >= 4
+        ? createExpressionFn(extrusionHeightExpression(), "fill-extrusion-height", spec)
+        : createExpressionFn(extrusionHeightExpression(), spec);
+    if (created.result !== "success") throw new Error("Niepoprawne wyrażenie wysokości.");
+    return created.value.evaluate({ zoom: 14 }, feature(properties));
+  };
+
+  it("znana wysokość 10 m daje ekstruzję 10 m względem terenu", () => {
+    expect(filterMatches(extrusionEligibleFilter(), { max_building_height_m: 10 })).toBe(true);
+    expect(filterMatches(extrusionMissingFilter(), { max_building_height_m: 10 })).toBe(false);
+    expect(heightOf({ max_building_height_m: 10 })).toBe(10);
+  });
+
+  it("brak wartości, null, tekst i wartość ujemna nie dają ekstruzji i nie są wysokością 0 m", () => {
+    for (const properties of [{}, { max_building_height_m: null }, { max_building_height_m: "abc" }, { max_building_height_m: -2 }]) {
+      expect(filterMatches(extrusionEligibleFilter(), properties)).toBe(false);
+      expect(filterMatches(extrusionMissingFilter(), properties)).toBe(true);
+    }
+  });
+
+  it("prawdziwe 0 z planu pozostaje zerem (kwalifikuje się), a nie brakiem", () => {
+    expect(filterMatches(extrusionEligibleFilter(), { max_building_height_m: 0 })).toBe(true);
+    expect(heightOf({ max_building_height_m: 0 })).toBe(0);
+  });
+
+  it("dodaje warstwy ekstruzji i obrysu bez wysokości dla obu edycji, idempotentnie, z kolorem trybu", () => {
+    const { map, layers } = createPogMapMock();
+    const state = buildPogState();
+    addPogLayers(map as unknown as maplibregl.Map, state, "height", "all");
+    addPogExtrusionLayers(map as unknown as maplibregl.Map, state, "height", "all");
+    addPogExtrusionLayers(map as unknown as maplibregl.Map, state, "height", "all");
+
+    for (const edition of ["binding", "project"] as const) {
+      const extrusion = layers.get(pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, edition)) as Layer;
+      expect(extrusion).toMatchObject({
+        type: "fill-extrusion",
+        "source-layer": "zones",
+        source: edition === "binding" ? POG_SOURCE_ID : POG_PROJECT_SOURCE_ID,
+        minzoom: 11,
+        filter: extrusionEligibleFilter(),
+      });
+      expect(extrusion.paint).toMatchObject({
+        "fill-extrusion-color": themeFillColorExpression(themeById("height")),
+        "fill-extrusion-height": extrusionHeightExpression(),
+        "fill-extrusion-base": 0,
+        "fill-extrusion-opacity": POG_EXTRUSION_OPACITY[edition],
+      });
+      expect(layers.get(pogLayerId(POG_EXTRUSION_LAYER_IDS.noHeightOutline, edition))).toMatchObject({
+        type: "line",
+        filter: extrusionMissingFilter(),
+        paint: { "line-dasharray": [2, 2] },
+      });
+    }
+    expect(POG_EXTRUSION_OPACITY.binding).toBeGreaterThan(POG_EXTRUSION_OPACITY.project);
+    expect([...layers.keys()].filter((id) => POG_EXTRUSION_LAYER_ORDER.includes(id))).toHaveLength(4);
+  });
+
+  it("filtr „tylko projekty” ukrywa ekstruzję obowiązujących, a motyw przemalowuje ekstruzję", () => {
+    const { map, layers } = createPogMapMock();
+    const state = buildPogState();
+    addPogLayers(map as unknown as maplibregl.Map, state, "zones", "non_binding");
+    addPogExtrusionLayers(map as unknown as maplibregl.Map, state, "zones", "non_binding");
+    expect((layers.get(pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, "binding")) as Layer).layout).toMatchObject({ visibility: "none" });
+    expect((layers.get(pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, "project")) as Layer).layout).toMatchObject({ visibility: "visible" });
+
+    applyPogStatusFilter(map as unknown as maplibregl.Map, "binding");
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, "binding"), "visibility", "visible");
+    expect(map.setLayoutProperty).toHaveBeenCalledWith(pogLayerId(POG_EXTRUSION_LAYER_IDS.noHeightOutline, "project"), "visibility", "none");
+
+    applyPogTheme(map as unknown as maplibregl.Map, "intensity");
+    expect(map.setPaintProperty).toHaveBeenCalledWith(
+      pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, "binding"),
+      "fill-extrusion-color",
+      themeFillColorExpression(themeById("intensity")),
+    );
+  });
+
+  it("nie dodaje ekstruzji bez źródeł POG, a removePogLayers sprząta ją przed źródłami", () => {
+    const empty = createPogMapMock();
+    addPogExtrusionLayers(empty.map as unknown as maplibregl.Map, buildPogState(), "zones", "all");
+    expect(empty.layers.size).toBe(0);
+
+    const { map, layers, sources } = createPogMapMock();
+    const state = buildPogState();
+    addPogLayers(map as unknown as maplibregl.Map, state, "zones", "all");
+    addPogExtrusionLayers(map as unknown as maplibregl.Map, state, "zones", "all");
+    removePogLayers(map as unknown as maplibregl.Map);
+    expect(layers.size).toBe(0);
+    expect(sources.size).toBe(0);
+    removePogExtrusionLayers(map as unknown as maplibregl.Map); // idempotentne
   });
 });

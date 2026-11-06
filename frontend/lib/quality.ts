@@ -27,6 +27,7 @@ export const QUALITY_SECTION_LABELS: Record<SectionQualityKey, string> = {
   transport: "Transport i dostęp do drogi",
   buildings: "Zabudowa sąsiednia",
   land_cover: "Pokrycie terenu i lasy",
+  egib: "Dane ewidencyjne (EGiB, nieosobowe)",
   mpzp_pog_relation: "Relacja MPZP–POG",
 };
 

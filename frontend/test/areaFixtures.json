@@ -1,0 +1,796 @@
+{
+ "_provenance": "Wycinki rzeczywistych odpowiedzi POST /analyze z testów e2e backendu (tests/test_area_analysis.py, tests/test_no_personal_data.py) z 2026-10-28; źródła zewnętrzne zamrożone. Bez access_token.",
+ "parcels": {
+  "analysis_id": 681,
+  "status": "partial",
+  "parcel": {
+   "parcel_identifier": "MULTI-7e233b2b419e1c6e122cc5aa33b58c25fd72e3e94a49825a9d41330d5121266a",
+   "geometry_geojson": {
+    "type": "Feature",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        21.21585420950171,
+        51.98888475282597
+       ],
+       [
+        21.21572545138671,
+        51.98923516456488
+       ],
+       [
+        21.216150990980253,
+        51.98929541352937
+       ],
+       [
+        21.216526854226533,
+        51.98934874157537
+       ],
+       [
+        21.21673505180096,
+        51.98904977443528
+       ],
+       [
+        21.216695225836222,
+        51.98900266026534
+       ],
+       [
+        21.216280034518803,
+        51.98894446152102
+       ],
+       [
+        21.21585420950171,
+        51.98888475282597
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "parcel_identifier": "MULTI-7e233b2b419e1c6e122cc5aa33b58c25fd72e3e94a49825a9d41330d5121266a",
+     "layer": "parcel"
+    }
+   },
+   "metrics": {
+    "area_sqm": 2398.1160452422687,
+    "area_ha": 0.23981160452422687,
+    "perimeter_m": 197.74854110718215,
+    "is_valid": true,
+    "geometry_repaired": false,
+    "length_m": 63.04691834405368,
+    "width_m": 40.09603532920538,
+    "shape_factor": 0.7706434340642244
+   },
+   "source": {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "source_id": "uldk",
+    "source_version": null,
+    "artifact_sha256": null,
+    "data_release_id": null,
+    "act_version": null,
+    "source_name": "ULDK",
+    "source_url": "https://uldk.gugik.gov.pl/",
+    "fetched_at": "2026-10-28T11:24:10.150347Z",
+    "response_status": null,
+    "confidence": 1.0,
+    "manual_review_required": false,
+    "data_as_of_status": "unknown"
+   },
+   "buildable_area_geojson": {
+    "type": "Feature",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        21.21589812794364,
+        51.9889277914859
+       ],
+       [
+        21.215795118369222,
+        51.98920813023505
+       ],
+       [
+        21.216164011808146,
+        51.9892603589978
+       ],
+       [
+        21.216492534431968,
+        51.98930697035556
+       ],
+       [
+        21.21667060432108,
+        51.98905126627841
+       ],
+       [
+        21.21665605020111,
+        51.989034048711595
+       ],
+       [
+        21.21626713673977,
+        51.98897953337523
+       ],
+       [
+        21.21589812794364,
+        51.9889277914859
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "layer": "buildable_area",
+     "setback_m": 4.0,
+     "is_technical_approximation": true
+    }
+   },
+   "boundary": {
+    "schema_version": "1.1",
+    "point_count": 7,
+    "ring_count": 1,
+    "truncated": false,
+    "geometry_state": "valid",
+    "source_name": "ULDK",
+    "fetched_at": "2026-10-28T11:24:10.150347Z",
+    "annotation": "Wierzchołki obrysu sumy geometrii działek z ULDK (stan na dzień pobrania), po scaleniu granic wspólnych. To nie są numerowane punkty graniczne z rejestru EGiB. Układ EPSG:2180 (x — wschód, y — północ) i WGS84.",
+    "points": [
+     {
+      "number": 1,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652102.475224,
+      "y_2180_m": 460391.169525,
+      "lon": 21.21585420950171,
+      "lat": 51.98888475282597,
+      "segment_length_m": 39.963376164414306
+     },
+     {
+      "number": 2,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652092.450446,
+      "y_2180_m": 460429.85512,
+      "lon": 21.21572545138671,
+      "lat": 51.98923516456488,
+      "segment_length_m": 29.978556239308087
+     },
+     {
+      "number": 3,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652121.452724,
+      "y_2180_m": 460437.443381,
+      "lon": 21.216150990980253,
+      "lat": 51.98929541352937,
+      "segment_length_m": 26.481707863206807
+     },
+     {
+      "number": 4,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652147.068906,
+      "y_2180_m": 460444.158444,
+      "lon": 21.216526854226533,
+      "lat": 51.98934874157537,
+      "segment_length_m": 36.19438297148512
+     },
+     {
+      "number": 5,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652162.371949,
+      "y_2180_m": 460411.358288,
+      "lon": 21.21673505180096,
+      "lat": 51.98904977443528,
+      "segment_length_m": 5.910754786118333
+     },
+     {
+      "number": 6,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652159.798258,
+      "y_2180_m": 460406.037279,
+      "lon": 21.216695225836222,
+      "lat": 51.98900266026534,
+      "segment_length_m": 29.235245455202808
+     },
+     {
+      "number": 7,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652131.49914,
+      "y_2180_m": 460398.698376,
+      "lon": 21.216280034518803,
+      "lat": 51.98894446152102,
+      "segment_length_m": 29.98451762744671
+     }
+    ]
+   }
+  },
+  "area_composition": {
+   "schema_version": "1.0",
+   "kind": "parcels",
+   "display_name": "Teren z 2 działek: 23/7 (obr. 0701) + 23/8 (obr. 0701)",
+   "geometry_sha256": "7e233b2b419e1c6e122cc5aa33b58c25fd72e3e94a49825a9d41330d5121266a",
+   "normalization": "EPSG:2180; sklejenie geometrii (unary_union), siatka 0,01 m (set_precision), kanoniczna kolejność wierzchołków (shapely.normalize), WKB little-endian 2D, SHA-256",
+   "parts": [
+    {
+     "index": 1,
+     "label": "141801_4.0701.23/7",
+     "parcel_identifier": "141801_4.0701.23/7",
+     "teryt": "141801_4.0701.23/7",
+     "area_sqm": 1199.1053762019299,
+     "perimeter_m": 139.9527649614449,
+     "share_of_sum_pct": 50.001974615902746,
+     "source_name": "ULDK",
+     "fetched_at": "2026-10-28T11:24:10.146986Z",
+     "geometry_geojson": {
+      "type": "Feature",
+      "geometry": {
+       "type": "Polygon",
+       "coordinates": [
+        [
+         [
+          21.21585420950171,
+          51.98888475282597
+         ],
+         [
+          21.216280034518803,
+          51.98894446152102
+         ],
+         [
+          21.216150990980253,
+          51.98929541352937
+         ],
+         [
+          21.21572545138671,
+          51.98923516456488
+         ],
+         [
+          21.21585420950171,
+          51.98888475282597
+         ]
+        ]
+       ]
+      },
+      "properties": {
+       "parcel_identifier": "141801_4.0701.23/7",
+       "layer": "parcel"
+      }
+     },
+     "mpzp": {
+      "status": "unknown",
+      "reason_code": "ZONES_NOT_ESTABLISHED",
+      "zones": []
+     },
+     "pog": {
+      "status": "no_match",
+      "reason_code": null,
+      "zones": []
+     }
+    },
+    {
+     "index": 2,
+     "label": "141801_4.0701.23/8",
+     "parcel_identifier": "141801_4.0701.23/8",
+     "teryt": "141801_4.0701.23/8",
+     "area_sqm": 1199.0106690403386,
+     "perimeter_m": 137.84840600628885,
+     "share_of_sum_pct": 49.99802538409726,
+     "source_name": "ULDK",
+     "fetched_at": "2026-10-28T11:24:10.150347Z",
+     "geometry_geojson": {
+      "type": "Feature",
+      "geometry": {
+       "type": "Polygon",
+       "coordinates": [
+        [
+         [
+          21.216280034518803,
+          51.98894446152102
+         ],
+         [
+          21.216695225836222,
+          51.98900266026534
+         ],
+         [
+          21.21673505180096,
+          51.98904977443528
+         ],
+         [
+          21.216526854226533,
+          51.98934874157537
+         ],
+         [
+          21.216150990980253,
+          51.98929541352937
+         ],
+         [
+          21.216280034518803,
+          51.98894446152102
+         ]
+        ]
+       ]
+      },
+      "properties": {
+       "parcel_identifier": "141801_4.0701.23/8",
+       "layer": "parcel"
+      }
+     },
+     "mpzp": {
+      "status": "unknown",
+      "reason_code": "ZONES_NOT_ESTABLISHED",
+      "zones": []
+     },
+     "pog": {
+      "status": "available",
+      "reason_code": null,
+      "zones": [
+       {
+        "symbol": "SJ",
+        "label": null,
+        "area_sqm": 1199.0106690403386,
+        "share_pct": 100.0
+       }
+      ]
+     }
+    }
+   ],
+   "parts_area_sum_sqm": 2398.1160452422682,
+   "union_area_sqm": 2398.1160452422687,
+   "overlap_area_sqm": 0.0,
+   "component_count": 1,
+   "limits": {
+    "max_parcels": 20,
+    "max_area_ha": 100.0,
+    "max_vertices": 500
+   },
+   "warnings": []
+  },
+  "egib": {
+   "schema_version": "1.0",
+   "status": "no_coverage",
+   "reason_code": "EGIB_CONTRACT_REQUIRED",
+   "parcels": [
+    {
+     "parcel_identifier": "141801_4.0701.23/7",
+     "status": "no_coverage",
+     "reason_code": "EGIB_CONTRACT_REQUIRED",
+     "official_area_sqm": null,
+     "official_area_raw": null,
+     "area_unit": null,
+     "geometric_area_sqm": 1199.1053762019299,
+     "area_difference_sqm": null,
+     "land_use_raw": null,
+     "land_use": [],
+     "updated_at_raw": null
+    },
+    {
+     "parcel_identifier": "141801_4.0701.23/8",
+     "status": "no_coverage",
+     "reason_code": "EGIB_CONTRACT_REQUIRED",
+     "official_area_sqm": null,
+     "official_area_raw": null,
+     "area_unit": null,
+     "geometric_area_sqm": 1199.0106690403386,
+     "area_difference_sqm": null,
+     "land_use_raw": null,
+     "land_use": [],
+     "updated_at_raw": null
+    }
+   ],
+   "source": {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "source_id": "egib_powiat_wfs",
+    "source_version": null,
+    "artifact_sha256": null,
+    "data_release_id": null,
+    "act_version": null,
+    "source_name": "EGiB (powiatowa usługa WFS)",
+    "source_url": null,
+    "fetched_at": null,
+    "response_status": null,
+    "confidence": 0.0,
+    "manual_review_required": true,
+    "data_as_of_status": "unknown"
+   },
+   "personal_data_policy": "System odczytuje wyłącznie atrybuty nieosobowe z listy dozwolonej. Grupa rejestrowa, właściciele, władający, użytkownicy wieczyści i numery ksiąg wieczystych nie są pobierane, zapisywane ani udostępniane.",
+   "interpretation_note": "Dane ewidencyjne (nieosobowe) z powiatowej usługi WFS: powierzchnia urzędowa, użytki i klasy gleby opisują stan ewidencji w dniu odczytu i nie są wypisem z rejestru gruntów. Brak danych albo niedostępność usługi nie oznacza braku użytku, klasy ani ograniczeń.",
+   "warnings": [
+    "Danych ewidencyjnych nie ustalono dla całego terenu. Brak danych nie oznacza braku użytku ani ograniczeń."
+   ]
+  }
+ },
+ "polygon": {
+  "analysis_id": 682,
+  "status": "partial",
+  "parcel": {
+   "parcel_identifier": "POLY-54ca7da629685c91c9e0e82ee981ea7c2a46ed54b16aed0b9ce3d1f184e7f963",
+   "geometry_geojson": {
+    "type": "Feature",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        21.216280034518803,
+        51.98894446152102
+       ],
+       [
+        21.216695225836222,
+        51.98900266026534
+       ],
+       [
+        21.21673505180096,
+        51.98904977443528
+       ],
+       [
+        21.216526854226533,
+        51.989348741575355
+       ],
+       [
+        21.216150990980253,
+        51.98929541352936
+       ],
+       [
+        21.216280034518803,
+        51.98894446152102
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "parcel_identifier": "POLY-54ca7da629685c91c9e0e82ee981ea7c2a46ed54b16aed0b9ce3d1f184e7f963",
+     "layer": "parcel"
+    }
+   },
+   "metrics": {
+    "area_sqm": 1199.0106690275998,
+    "area_ha": 0.11990106690275998,
+    "perimeter_m": 137.8484060055008,
+    "is_valid": true,
+    "geometry_repaired": false,
+    "length_m": 40.09594610753427,
+    "width_m": 33.062254685689574,
+    "shape_factor": 0.7929200769846553
+   },
+   "source": {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "source_id": null,
+    "source_version": null,
+    "artifact_sha256": null,
+    "data_release_id": null,
+    "act_version": null,
+    "source_name": "user_polygon",
+    "source_url": null,
+    "fetched_at": "2026-10-28T11:24:10.708916Z",
+    "response_status": null,
+    "confidence": 1.0,
+    "manual_review_required": false,
+    "data_as_of_status": "unknown"
+   },
+   "buildable_area_geojson": {
+    "type": "Feature",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        21.216323945672322,
+        51.988987496567304
+       ],
+       [
+        21.21622066035106,
+        51.98926839646032
+       ],
+       [
+        21.216492534431968,
+        51.98930697035555
+       ],
+       [
+        21.21667060432108,
+        51.98905126627841
+       ],
+       [
+        21.21665605020111,
+        51.989034048711595
+       ],
+       [
+        21.216323945672322,
+        51.988987496567304
+       ]
+      ]
+     ]
+    },
+    "properties": {
+     "layer": "buildable_area",
+     "setback_m": 4.0,
+     "is_technical_approximation": true
+    }
+   },
+   "boundary": {
+    "schema_version": "1.1",
+    "point_count": 5,
+    "ring_count": 1,
+    "truncated": false,
+    "geometry_state": "valid",
+    "source_name": "user_polygon",
+    "fetched_at": "2026-10-28T11:24:10.708916Z",
+    "annotation": "Wierzchołki obrysu wielokąta wskazanego przez użytkownika, przeliczone z WGS84 do EPSG:2180 i zaokrąglone do 1 cm. Obrys nie jest granicą działki ewidencyjnej. Układ EPSG:2180 (x — wschód, y — północ) i WGS84.",
+    "points": [
+     {
+      "number": 1,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652131.49914,
+      "y_2180_m": 460398.6983759999,
+      "lon": 21.216280034518803,
+      "lat": 51.98894446152102,
+      "segment_length_m": 29.23524545500245
+     },
+     {
+      "number": 2,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652159.7982579999,
+      "y_2180_m": 460406.0372789996,
+      "lon": 21.216695225836222,
+      "lat": 51.98900266026534,
+      "segment_length_m": 5.9107547860118235
+     },
+     {
+      "number": 3,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652162.371949,
+      "y_2180_m": 460411.3582879994,
+      "lon": 21.21673505180096,
+      "lat": 51.98904977443528,
+      "segment_length_m": 36.19438297153787
+     },
+     {
+      "number": 4,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652147.068906,
+      "y_2180_m": 460444.1584439995,
+      "lon": 21.216526854226533,
+      "lat": 51.989348741575355,
+      "segment_length_m": 26.481707863236327
+     },
+     {
+      "number": 5,
+      "part": 1,
+      "ring": 0,
+      "x_2180_m": 652121.452724,
+      "y_2180_m": 460437.4433809994,
+      "lon": 21.216150990980253,
+      "lat": 51.98929541352936,
+      "segment_length_m": 40.02631492971234
+     }
+    ]
+   }
+  },
+  "area_composition": {
+   "schema_version": "1.0",
+   "kind": "polygon",
+   "display_name": "Plac",
+   "geometry_sha256": "54ca7da629685c91c9e0e82ee981ea7c2a46ed54b16aed0b9ce3d1f184e7f963",
+   "normalization": "EPSG:2180; sklejenie geometrii (unary_union), siatka 0,01 m (set_precision), kanoniczna kolejność wierzchołków (shapely.normalize), WKB little-endian 2D, SHA-256",
+   "parts": [
+    {
+     "index": 1,
+     "label": "Wielokąt",
+     "parcel_identifier": null,
+     "teryt": null,
+     "area_sqm": 1199.0106690275998,
+     "perimeter_m": 137.8484060055008,
+     "share_of_sum_pct": 100.0,
+     "source_name": "user_polygon",
+     "fetched_at": "2026-10-28T11:24:10.708916Z",
+     "geometry_geojson": {
+      "type": "Feature",
+      "geometry": {
+       "type": "Polygon",
+       "coordinates": [
+        [
+         [
+          21.216280034518803,
+          51.98894446152102
+         ],
+         [
+          21.216695225836222,
+          51.98900266026534
+         ],
+         [
+          21.21673505180096,
+          51.98904977443528
+         ],
+         [
+          21.216526854226533,
+          51.989348741575355
+         ],
+         [
+          21.216150990980253,
+          51.98929541352936
+         ],
+         [
+          21.216280034518803,
+          51.98894446152102
+         ]
+        ]
+       ]
+      },
+      "properties": {
+       "parcel_identifier": "Wielokąt",
+       "layer": "parcel"
+      }
+     },
+     "mpzp": {
+      "status": "unknown",
+      "reason_code": "ZONES_NOT_ESTABLISHED",
+      "zones": []
+     },
+     "pog": {
+      "status": "available",
+      "reason_code": null,
+      "zones": [
+       {
+        "symbol": "SJ",
+        "label": null,
+        "area_sqm": 1199.0106690183716,
+        "share_pct": 99.99999999923035
+       }
+      ]
+     }
+    }
+   ],
+   "parts_area_sum_sqm": 1199.0106690275998,
+   "union_area_sqm": 1199.0106690275998,
+   "overlap_area_sqm": 0.0,
+   "component_count": 1,
+   "limits": {
+    "max_parcels": 20,
+    "max_area_ha": 100.0,
+    "max_vertices": 500
+   },
+   "warnings": [
+    "Obszar narysowany przez użytkownika nie jest działką ewidencyjną: jego granice nie są urzędowe, a wyniki dotyczą tej geometrii, nie granic własności."
+   ]
+  },
+  "egib": {
+   "schema_version": "1.0",
+   "status": "no_coverage",
+   "reason_code": "EGIB_POLYGON_NOT_A_PARCEL",
+   "parcels": [],
+   "source": {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "source_id": "egib_powiat_wfs",
+    "source_version": null,
+    "artifact_sha256": null,
+    "data_release_id": null,
+    "act_version": null,
+    "source_name": "EGiB (powiatowa usługa WFS)",
+    "source_url": null,
+    "fetched_at": null,
+    "response_status": null,
+    "confidence": 0.0,
+    "manual_review_required": true,
+    "data_as_of_status": "unknown"
+   },
+   "personal_data_policy": "System odczytuje wyłącznie atrybuty nieosobowe z listy dozwolonej. Grupa rejestrowa, właściciele, władający, użytkownicy wieczyści i numery ksiąg wieczystych nie są pobierane, zapisywane ani udostępniane.",
+   "interpretation_note": "Dane ewidencyjne (nieosobowe) z powiatowej usługi WFS: powierzchnia urzędowa, użytki i klasy gleby opisują stan ewidencji w dniu odczytu i nie są wypisem z rejestru gruntów. Brak danych albo niedostępność usługi nie oznacza braku użytku, klasy ani ograniczeń.",
+   "warnings": [
+    "Danych ewidencyjnych nie ustalono dla całego terenu. Brak danych nie oznacza braku użytku ani ograniczeń."
+   ]
+  }
+ },
+ "egib_available": {
+  "egib": {
+   "schema_version": "1.0",
+   "status": "available",
+   "reason_code": null,
+   "parcels": [
+    {
+     "parcel_identifier": "026201_1.0004.473",
+     "status": "available",
+     "reason_code": null,
+     "official_area_sqm": 1199.0,
+     "official_area_raw": "1199",
+     "area_unit": "m2",
+     "geometric_area_sqm": 10000.0,
+     "area_difference_sqm": 8801.0,
+     "land_use_raw": "R IVa 0.0800; B 0.0399",
+     "land_use": [
+      {
+       "raw": "R IVa 0.0800",
+       "use_code": "R",
+       "soil_class": "IVa",
+       "recognized": true
+      },
+      {
+       "raw": "B 0.0399",
+       "use_code": "B",
+       "soil_class": null,
+       "recognized": true
+      }
+     ],
+     "updated_at_raw": "2026-10-27 21:34:22"
+    }
+   ],
+   "source": {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "source_id": "egib_powiat_wfs",
+    "source_version": null,
+    "artifact_sha256": null,
+    "data_release_id": null,
+    "act_version": null,
+    "source_name": "EGiB (powiatowa usługa WFS)",
+    "source_url": "https://wms.legnica.eu/iip/ows",
+    "fetched_at": "2026-10-28T11:24:11.868558Z",
+    "response_status": null,
+    "confidence": 0.8,
+    "manual_review_required": false,
+    "data_as_of_status": "unknown"
+   },
+   "personal_data_policy": "System odczytuje wyłącznie atrybuty nieosobowe z listy dozwolonej. Grupa rejestrowa, właściciele, władający, użytkownicy wieczyści i numery ksiąg wieczystych nie są pobierane, zapisywane ani udostępniane.",
+   "interpretation_note": "Dane ewidencyjne (nieosobowe) z powiatowej usługi WFS: powierzchnia urzędowa, użytki i klasy gleby opisują stan ewidencji w dniu odczytu i nie są wypisem z rejestru gruntów. Brak danych albo niedostępność usługi nie oznacza braku użytku, klasy ani ograniczeń.",
+   "warnings": [
+    "Usługa zwróciła atrybuty spoza listy dozwolonej (GRUPA_REJESTROWA, UWAGI, WLASCICIEL); ich wartości odrzucono."
+   ]
+  }
+ },
+ "egib_no_coverage": {
+  "egib": {
+   "schema_version": "1.0",
+   "status": "no_coverage",
+   "reason_code": "EGIB_CONTRACT_REQUIRED",
+   "parcels": [
+    {
+     "parcel_identifier": "026201_1.0004.473",
+     "status": "no_coverage",
+     "reason_code": "EGIB_CONTRACT_REQUIRED",
+     "official_area_sqm": null,
+     "official_area_raw": null,
+     "area_unit": null,
+     "geometric_area_sqm": 10000.0,
+     "area_difference_sqm": null,
+     "land_use_raw": null,
+     "land_use": [],
+     "updated_at_raw": null
+    }
+   ],
+   "source": {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "source_id": "egib_powiat_wfs",
+    "source_version": null,
+    "artifact_sha256": null,
+    "data_release_id": null,
+    "act_version": null,
+    "source_name": "EGiB (powiatowa usługa WFS)",
+    "source_url": null,
+    "fetched_at": null,
+    "response_status": null,
+    "confidence": 0.0,
+    "manual_review_required": true,
+    "data_as_of_status": "unknown"
+   },
+   "personal_data_policy": "System odczytuje wyłącznie atrybuty nieosobowe z listy dozwolonej. Grupa rejestrowa, właściciele, władający, użytkownicy wieczyści i numery ksiąg wieczystych nie są pobierane, zapisywane ani udostępniane.",
+   "interpretation_note": "Dane ewidencyjne (nieosobowe) z powiatowej usługi WFS: powierzchnia urzędowa, użytki i klasy gleby opisują stan ewidencji w dniu odczytu i nie są wypisem z rejestru gruntów. Brak danych albo niedostępność usługi nie oznacza braku użytku, klasy ani ograniczeń.",
+   "warnings": [
+    "Danych ewidencyjnych nie ustalono dla całego terenu. Brak danych nie oznacza braku użytku ani ograniczeń."
+   ]
+  }
+ }
+}

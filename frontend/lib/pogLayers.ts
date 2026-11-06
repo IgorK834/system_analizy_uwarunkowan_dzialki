@@ -158,6 +158,108 @@ export const POG_LAYER_ORDER: readonly string[] = POG_EDITIONS.flatMap((edition)
 );
 
 /**
+ * Warstwy widoku 3D (BK-801): ekstruzja stref wg `max_building_height_m` i obrys stref bez tego parametru. Są dodawane
+ * osobno (`addPogExtrusionLayers`) tylko w trybie 3D, dlatego nie wchodzą do `POG_LAYER_ORDER`; `removePogLayers` i
+ * `applyPogStatusFilter` obsługują je, gdy istnieją.
+ */
+export const POG_EXTRUSION_LAYER_IDS = {
+  extrusion: "pog-zones-extrusion",
+  noHeightOutline: "pog-zones-no-height-outline",
+} as const;
+
+export const POG_EXTRUSION_LAYER_ORDER: readonly string[] = POG_EDITIONS.flatMap((edition) => [
+  pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, edition),
+  pogLayerId(POG_EXTRUSION_LAYER_IDS.noHeightOutline, edition),
+]);
+
+/** Pole kafla MVT z wysokością względną ekstruzji [m]; brak klucza = brak wartości w planie (NIE 0 m). */
+export const POG_HEIGHT_PROPERTY = "max_building_height_m";
+
+/**
+ * `fill-extrusion-opacity` nie jest zależne od danych, więc różnicę statusu prawnego niesie edycja (osobne źródło):
+ * akty obowiązujące są wyraźniejsze, projekty (niewiążące) bardziej przezroczyste.
+ */
+export const POG_EXTRUSION_OPACITY: Readonly<Record<PogEdition, number>> = { binding: 0.85, project: 0.55 };
+
+/**
+ * Strefa ma liczbową, nieujemną wysokość — tylko takie są wyciągane; brak klucza, `null`, tekst i wartości ujemne nie.
+ * Sprawdzenie `typeof` jest konieczne: `to-number(null)` w MapLibre daje 0, co zamieniłoby brak wartości w „0 m”.
+ */
+export function extrusionEligibleFilter(): unknown[] {
+  return [
+    "all",
+    ["==", ["typeof", ["get", POG_HEIGHT_PROPERTY]], "number"],
+    [">=", ["to-number", ["get", POG_HEIGHT_PROPERTY], -1], 0],
+  ];
+}
+
+/** Strefa bez użytecznej wysokości w planie: nie jest wyciągana i dostaje przerywany obrys. */
+export function extrusionMissingFilter(): unknown[] {
+  return ["!", extrusionEligibleFilter()];
+}
+
+/** Wysokość względna ekstruzji [m] od powierzchni terenu; nie jest mnożona przez przewyższenie terenu. */
+export function extrusionHeightExpression(): unknown[] {
+  return ["to-number", ["get", POG_HEIGHT_PROPERTY], 0];
+}
+
+/**
+ * Dodaje (idempotentnie) ekstruzję stref i przerywany obrys stref bez wysokości dla obu edycji; kolor ekstruzji pochodzi
+ * z bieżącego trybu tematycznego, więc przełączenie 3D nie zmienia wybranego trybu. Wymaga wcześniej dodanych źródeł POG.
+ */
+export function addPogExtrusionLayers(
+  map: maplibregl.Map,
+  state: PogTileState,
+  themeId: PogThemeId,
+  filter: PogStatusFilter,
+): void {
+  const visible = new Set(visibleEditions(filter));
+  const theme = themeById(themeId);
+  for (const edition of POG_EDITIONS) {
+    const source = pogSourceId(edition);
+    if (!map.getSource(source)) continue;
+    const visibility = visible.has(edition) ? "visible" : "none";
+    const extrusionId = pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, edition);
+    if (!map.getLayer(extrusionId)) {
+      map.addLayer({
+        id: extrusionId,
+        type: "fill-extrusion",
+        source,
+        "source-layer": "zones",
+        minzoom: minZoomOf(state, "zones"),
+        filter: extrusionEligibleFilter() as never,
+        layout: { visibility },
+        paint: {
+          "fill-extrusion-color": themeFillColorExpression(theme) as never,
+          "fill-extrusion-height": extrusionHeightExpression() as never,
+          "fill-extrusion-base": 0,
+          "fill-extrusion-opacity": POG_EXTRUSION_OPACITY[edition],
+        },
+      } as maplibregl.LayerSpecification);
+    }
+    const outlineId = pogLayerId(POG_EXTRUSION_LAYER_IDS.noHeightOutline, edition);
+    if (!map.getLayer(outlineId)) {
+      map.addLayer({
+        id: outlineId,
+        type: "line",
+        source,
+        "source-layer": "zones",
+        minzoom: minZoomOf(state, "zones"),
+        filter: extrusionMissingFilter() as never,
+        layout: { visibility },
+        paint: { "line-color": "#1f2933", "line-width": 1.5, "line-dasharray": [2, 2] },
+      } as maplibregl.LayerSpecification);
+    }
+  }
+}
+
+export function removePogExtrusionLayers(map: maplibregl.Map): void {
+  for (const layerId of [...POG_EXTRUSION_LAYER_ORDER].reverse()) {
+    if (map.getLayer(layerId)) map.removeLayer(layerId);
+  }
+}
+
+/**
  * Warstwy odpytywane przez inspektor (BK-404) → warstwa logiczna obiektu. Wypełnienia stref i nakładek oraz — przy
  * małym zoomie, gdy stref jeszcze nie ma w kaflach — wypełnienie granicy aktu (informacja o akcie i jego statusie).
  */
@@ -446,6 +548,10 @@ export function applyPogTheme(map: maplibregl.Map, themeId: PogThemeId): void {
     const pattern = pogLayerId(POG_LAYER_IDS.zonesPattern, edition);
     map.setPaintProperty(pattern, "fill-pattern", themePatternImage(theme));
     map.setPaintProperty(pattern, "fill-opacity", themePatternOpacityExpression(theme) as never);
+    const extrusion = pogLayerId(POG_EXTRUSION_LAYER_IDS.extrusion, edition);
+    if (map.getLayer(extrusion)) {
+      map.setPaintProperty(extrusion, "fill-extrusion-color", themeFillColorExpression(theme) as never);
+    }
   }
 }
 
@@ -459,10 +565,17 @@ export function applyPogStatusFilter(map: maplibregl.Map, filter: PogStatusFilte
         map.setLayoutProperty(layerId, "visibility", visible.has(edition) ? "visible" : "none");
       }
     }
+    for (const base of Object.values(POG_EXTRUSION_LAYER_IDS)) {
+      const layerId = pogLayerId(base, edition);
+      if (map.getLayer(layerId)) {
+        map.setLayoutProperty(layerId, "visibility", visible.has(edition) ? "visible" : "none");
+      }
+    }
   }
 }
 
 export function removePogLayers(map: maplibregl.Map): void {
+  removePogExtrusionLayers(map);
   for (const layerId of [...POG_LAYER_ORDER].reverse()) {
     if (map.getLayer(layerId)) map.removeLayer(layerId);
   }

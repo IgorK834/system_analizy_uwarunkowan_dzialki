@@ -87,6 +87,13 @@ export const ROAD_LINE_LAYER_ID = "road-context-line-layer";
 export const ROAD_LINK_LINE_COLOR = "#8a5a00";
 export const ROAD_LINK_LINE_WIDTH = 1.5;
 export const ROAD_LINK_LINE_DASH: [number, number] = [2, 2];
+
+/** Granice działek składowych terenu złożonego (AU-211): linia przerywana na tle obrysu sumy. */
+export const AREA_PARTS_SOURCE_ID = "area-parts-source";
+export const AREA_PARTS_LINE_LAYER_ID = "area-parts-line";
+export const AREA_PARTS_LINE_COLOR = "#5b3a9d";
+export const AREA_PARTS_LINE_WIDTH = 1.6;
+export const AREA_PARTS_LINE_DASH: [number, number] = [3, 2];
 export const ROAD_LINK_SOURCE_ID = "road-link-source";
 export const ROAD_LINK_FILL_LAYER_ID = "road-link-unused-fill";
 export const ROAD_LINK_LINE_LAYER_ID = "road-link-line-layer";

@@ -54,7 +54,8 @@ export class ApiError extends Error {
 
 function extractDetail(value: unknown): string | null {
   if (typeof value === "string" && value.trim()) {
-    return value.trim();
+    // Komunikaty walidatorów Pydantic (422) zaczynają się od „Value error, ” — to szum techniczny.
+    return value.trim().replace(/^Value error,\s*/i, "");
   }
 
   if (Array.isArray(value)) {
@@ -616,4 +617,96 @@ export function getAddressIndexStatus(signal?: AbortSignal): Promise<import("./t
 
 export function requestBdotImport(powiat: string): Promise<{ job_id: number; status: string; detail: string }> {
   return requestJson(`${getApiBaseUrl()}/api/v1/coverage/bdot10k/county/${encodeURIComponent(powiat)}/import`, { method: "POST" });
+}
+
+
+export type ExportDownload = {
+  blob: Blob;
+  filename: string;
+  /** SHA-256 bajtów pliku z nagłówka `X-Export-SHA256`; null, gdy serwer go nie podał. */
+  sha256: string | null;
+};
+
+const EXPORT_CONTENT_TYPES: Record<string, string> = {
+  gpx: "application/gpx+xml",
+  kml: "application/vnd.google-earth.kml+xml",
+  csv: "text/csv",
+  txt: "text/plain",
+  geojson: "application/geo+json",
+};
+
+/** Adres pliku do pobrania (bez tokenu — token idzie nagłówkiem `X-Analysis-Token`). */
+export function getAnalysisExportPath(
+  analysisId: number,
+  format: import("@/lib/types").ExportFormat,
+  crs: import("@/lib/types").ExportCrs,
+): string {
+  return `/analyze/${analysisId}/export/${format}?crs=${crs}`;
+}
+
+/**
+ * Pobiera plik z obrysem i numerowanymi wierzchołkami zapisanej analizy (AU-210): GPX, CSV, TXT, KML albo GeoJSON,
+ * w EPSG:4326 lub 2180 (GPX i KML tylko w 4326). Plik powstaje ze snapshotu — bez odpytywania źródeł.
+ */
+export async function getAnalysisExport(
+  analysisId: number,
+  format: import("@/lib/types").ExportFormat,
+  crs: import("@/lib/types").ExportCrs,
+  options: { accessToken?: string | null; signal?: AbortSignal } = {},
+): Promise<ExportDownload> {
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBaseUrl()}${getAnalysisExportPath(analysisId, format, crs)}`, {
+      method: "GET",
+      headers: { Accept: EXPORT_CONTENT_TYPES[format], ...analysisTokenHeader(options.accessToken) },
+      signal: options.signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiError(0, "Nie udało się połączyć z usługą plików. Spróbuj ponownie.");
+  }
+
+  if (!response.ok) {
+    let body: unknown = null;
+    try {
+      body = await response.json();
+    } catch {
+      // Błąd HTTP bez JSON mapujemy na bezpieczny komunikat poniżej.
+    }
+    const detail = extractDetail(body);
+    const failure = buildHttpError(response, body);
+    const message =
+      response.status === 404
+        ? "Nie znaleziono zapisanej analizy."
+        : response.status === 403
+          ? "Dostęp do plików tej analizy wygasł lub jest nieprawidłowy. Uruchom analizę ponownie."
+          : response.status === 422
+            ? `Ten format nie jest dostępny w wybranym układzie.${detail ? ` ${detail}` : ""}`
+            : response.status === 429
+              ? "Zbyt wiele żądań plików. Spróbuj ponownie za chwilę."
+              : response.status >= 500
+                ? withRequestId("Nie udało się przygotować pliku.", failure.requestId)
+                : `Nie udało się przygotować pliku.${detail ? ` ${detail}` : ""}`;
+    throw new ApiError(response.status, message, failure);
+  }
+
+  const blob = await response.blob();
+  if (blob.size === 0) {
+    throw new ApiError(response.status, "Serwer zwrócił pusty plik.");
+  }
+  const declared = response.headers.get("x-export-sha256")?.toLowerCase() ?? null;
+  const actual = await sha256Hex(blob);
+  if (declared && actual && declared !== actual) {
+    throw new ApiError(
+      response.status,
+      "Suma SHA-256 pobranego pliku różni się od sumy podanej przez serwer — pobierz plik ponownie.",
+    );
+  }
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const match = /filename="([^"]+)"/.exec(disposition);
+  return {
+    blob,
+    filename: match?.[1] ?? `analiza_${analysisId}_obrys_punkty_${crs}.${format}`,
+    sha256: declared ?? actual,
+  };
 }

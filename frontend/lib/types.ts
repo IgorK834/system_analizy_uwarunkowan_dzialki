@@ -21,10 +21,31 @@ export type ParcelIdAnalyzeRequest = {
   parcel_identifier: string;
 };
 
+/** Teren złożony z 2–20 działek ULDK (AU-211); analiza dotyczy sumy ich geometrii (do 100 ha). */
+export type ParcelsAnalyzeRequest = {
+  method: "parcels";
+  parcel_identifiers: string[];
+  label?: string | null;
+};
+
+/** Wielokąt GeoJSON (Polygon/MultiPolygon, WGS84, lon/lat) do 500 wierzchołków i 100 ha (AU-211). */
+export type PolygonGeometry = {
+  type: "Polygon";
+  coordinates: [number, number][][];
+};
+
+export type PolygonAnalyzeRequest = {
+  method: "polygon";
+  geometry: PolygonGeometry;
+  label?: string | null;
+};
+
 export type AnalyzeRequest =
   | MapAnalyzeRequest
   | AddressAnalyzeRequest
-  | ParcelIdAnalyzeRequest;
+  | ParcelIdAnalyzeRequest
+  | ParcelsAnalyzeRequest
+  | PolygonAnalyzeRequest;
 
 export type AnalyzeResumeRequest = {
   analysis_id: number;
@@ -81,6 +102,38 @@ export type GeometryMetrics = {
   perimeter_m: number;
   is_valid: boolean;
   geometry_repaired: boolean;
+  /** Dłuższy bok minimalnego prostokąta obrysu [m]; null — geometria zdegenerowana (brak wymiaru to nie 0 m). Brak pola = odpowiedź sprzed AU-210. */
+  length_m?: number | null;
+  /** Krótszy bok minimalnego prostokąta obrysu [m]. */
+  width_m?: number | null;
+  /** Współczynnik kształtu 4·π·P/O² (1 — koło); null — geometria zdegenerowana. */
+  shape_factor?: number | null;
+};
+
+/** Wierzchołek obrysu (AU-210): x — wschód, y — północ w EPSG:2180; długość odcinka do następnego wierzchołka. */
+export type BoundaryPoint = {
+  number: number;
+  part: number;
+  /** 0 — kontur zewnętrzny, ≥1 — otwór. */
+  ring: number;
+  x_2180_m: number;
+  y_2180_m: number;
+  lon: number;
+  lat: number;
+  segment_length_m: number;
+};
+
+export type BoundaryPointsTable = {
+  schema_version: string;
+  point_count: number;
+  ring_count: number;
+  /** Prawda, gdy `points` zawiera tylko początek listy; pełną niosą pliki do pobrania. */
+  truncated: boolean;
+  geometry_state: "valid" | "repaired";
+  source_name: string;
+  fetched_at: string | null;
+  annotation: string;
+  points: BoundaryPoint[];
 };
 
 export type ParcelGeometryResponse = {
@@ -96,6 +149,8 @@ export type ParcelGeometryResponse = {
    * null, gdy odsunięcie zredukowało obszar do zera.
    */
   buildable_area_geojson: Record<string, unknown> | null;
+  /** Tabela wierzchołków obrysu (AU-210); brak pola = odpowiedź sprzed tej sekcji. */
+  boundary?: BoundaryPointsTable | null;
 };
 
 export type MpzpAssignmentMethod =
@@ -1209,6 +1264,7 @@ export type SectionQualityKey =
   | "transport"
   | "buildings"
   | "land_cover"
+  | "egib"
   | "mpzp_pog_relation";
 
 export type FreshnessAssessment = {
@@ -1479,6 +1535,14 @@ export type AnalyzeResponse = {
   terrain?: TerrainResult | null;
   /** Najbliższa droga z BDOT10k; brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
   land_cover?: LandCoverResult | null;
+  /** Nieosobowe dane ewidencyjne (AU-212); brak pola = odpowiedź sprzed AU-212 (status nieustalony). */
+  egib?: EgibResult | null;
+  market?: MarketResult | null;
+  additional_constraints?: AdditionalConstraintsResult | null;
+  accessibility?: AccessibilityResult | null;
+  permits?: PermitsResult | null;
+  /** Skład terenu z kilku działek albo wielokąta (AU-211); null/brak — analiza pojedynczej działki. */
+  area_composition?: AreaComposition | null;
   road_context?: RoadContextResult | null;
   /** Zabudowa sąsiednia z BDOT10k; brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
   neighbour_buildings?: NeighbourBuildingsResult | null;
@@ -1683,3 +1747,397 @@ export interface LandCoverResult {
   features_geojson: Record<string, unknown>[];
   warnings: string[];
 }
+
+
+// --- Teren złożony (AU-211) ---
+
+export type PartLayerStatus = "available" | "no_match" | "no_coverage" | "unavailable" | "unknown";
+
+export interface AreaPartZoneShare {
+  symbol: string | null;
+  label: string | null;
+  area_sqm: number;
+  share_pct: number;
+}
+
+export interface AreaPartLayer {
+  status: PartLayerStatus;
+  reason_code: string | null;
+  zones: AreaPartZoneShare[];
+}
+
+export interface AreaPart {
+  index: number;
+  label: string;
+  parcel_identifier: string | null;
+  teryt: string | null;
+  area_sqm: number;
+  perimeter_m: number;
+  share_of_sum_pct: number;
+  source_name: string | null;
+  fetched_at: string | null;
+  geometry_geojson: Record<string, unknown> | null;
+  mpzp: AreaPartLayer;
+  pog: AreaPartLayer;
+}
+
+export interface AreaComposition {
+  schema_version: string;
+  kind: "parcels" | "polygon";
+  display_name: string;
+  geometry_sha256: string;
+  normalization: string;
+  parts: AreaPart[];
+  parts_area_sum_sqm: number;
+  union_area_sqm: number;
+  overlap_area_sqm: number;
+  component_count: number;
+  limits: { max_parcels: number; max_area_ha: number; max_vertices: number };
+  warnings: string[];
+}
+
+// --- Nieosobowe dane ewidencyjne EGiB (AU-212) ---
+
+export type EgibStatus = "available" | "no_match" | "no_coverage" | "unavailable" | "unknown";
+
+export interface EgibLandUse {
+  raw: string;
+  use_code: string | null;
+  soil_class: string | null;
+  recognized: boolean;
+}
+
+export interface EgibParcelRecord {
+  parcel_identifier: string;
+  status: EgibStatus;
+  reason_code: string | null;
+  official_area_sqm: number | null;
+  official_area_raw: string | null;
+  area_unit: "m2" | "ha" | null;
+  geometric_area_sqm: number | null;
+  area_difference_sqm: number | null;
+  land_use_raw: string | null;
+  land_use: EgibLandUse[];
+  updated_at_raw: string | null;
+}
+
+export interface EgibResult {
+  schema_version: string;
+  status: EgibStatus;
+  reason_code: string | null;
+  parcels: EgibParcelRecord[];
+  source: SourceMetadata | null;
+  personal_data_policy: string;
+  interpretation_note: string;
+  warnings: string[];
+}
+
+// --- Kontekst rynku nieruchomości z RCN (BK-802) ---
+
+export type MarketStatus = "available" | "no_match" | "no_coverage" | "unavailable" | "unknown";
+
+export interface MarketQueryInfo {
+  radius_m: number;
+  window_months: number;
+  window_start: string;
+  window_end: string;
+  kinds: string[];
+  currency: "PLN";
+  price_basis: "brutto";
+  price_unit: string;
+  quantile_method: string;
+  date_basis: string;
+}
+
+export interface MarketStatistics {
+  median: number;
+  q1: number;
+  q3: number;
+  minimum: number;
+  maximum: number;
+}
+
+export interface MarketGroup {
+  kind: string;
+  label: string;
+  denominator: string;
+  transaction_count: number;
+  free_market_count: number;
+  priced_count: number;
+  excluded: Record<string, number>;
+  non_market: Record<string, number>;
+  period_start: string | null;
+  period_end: string | null;
+  statistics: MarketStatistics | null;
+  /** Mediana powierzchni mianownika próby [m²]; ukryta razem ze statystykami. */
+  median_area_sqm: number | null;
+  hidden_reason: string | null;
+  min_sample_size: number;
+}
+
+export interface MarketResult {
+  schema_version: string;
+  status: MarketStatus;
+  reason_code: string | null;
+  query: MarketQueryInfo | null;
+  groups: MarketGroup[];
+  raw_rows: number;
+  duplicates_collapsed: number;
+  old_versions_dropped: number;
+  same_parcel_transactions: number;
+  /** Jedna jednostka wszystkich powierzchni w wyniku. */
+  area_unit: "m2";
+  /** Jednostka powierzchni gruntu w odpowiedzi usługi (ha/m2) — ślad pochodzenia przed przeliczeniem na m². */
+  source_area_units: Record<string, string>;
+  source: SourceMetadata | null;
+  personal_data_policy: string;
+  interpretation_note: string;
+  warnings: string[];
+}
+
+// --- Dodatkowe uwarunkowania środowiskowe i terenowe (BK-805) ---
+
+export type AdditionalStatus = "available" | "no_match" | "no_coverage" | "unavailable" | "unknown" | "research";
+
+export interface HydrogeologyValue {
+  layer: string;
+  layer_label: string;
+  number: string | null;
+  name: string | null;
+  rank: string | null;
+  documentation_state: string | null;
+  documentation_year: number | null;
+  depth_from_m: number | null;
+  depth_to_m: number | null;
+  medium_type: string | null;
+  overlap_sqm: number;
+  overlap_share_pct: number;
+}
+
+export interface ForestValue {
+  forest_on_parcel_sqm: number | null;
+  forest_on_parcel_share_pct: number | null;
+  nearest_forest_distance_m: number | null;
+  search_radius_m: number | null;
+  forest_context_status: string | null;
+  forest_context_reason: string | null;
+}
+
+export interface SunlightDayValue {
+  label: string;
+  date: string;
+  day_length_h: number;
+  solar_noon_altitude_deg: number;
+  declination_deg: number;
+  tilt_ratio: number | null;
+  polar: string | null;
+}
+
+export interface SunlightValue {
+  model_version: string;
+  latitude_deg: number;
+  year: number;
+  slope_deg: number | null;
+  aspect_deg: number | null;
+  days: SunlightDayValue[];
+  assumptions: string[];
+}
+
+export interface NoiseValue {
+  source_kind: string;
+  source_label: string;
+  indicator: "Lden" | "Lnight";
+  scope: "main" | "agglomeration";
+  db_low: number | null;
+  db_high: number | null;
+  map_year: number;
+  overlap_sqm: number;
+  overlap_share_pct: number;
+}
+
+export interface GeologyValue {
+  layer: string;
+  layer_label: string;
+  atlas: string | null;
+  attributes: Record<string, string | number | null>;
+  overlap_sqm: number;
+  overlap_share_pct: number;
+}
+
+export interface AirStationValue {
+  station_id: number;
+  name: string;
+  city: string | null;
+  distance_km: number;
+  index_category: string | null;
+  index_calculated_at: string | null;
+  pollutant_categories: Record<string, string | null>;
+}
+
+export interface AirQualityValue {
+  stations: AirStationValue[];
+  radius_km: number;
+  stations_in_radius: number;
+  note: string;
+}
+
+export interface AdditionalCategory {
+  key: string;
+  label: string;
+  enablement: "enabled" | "research";
+  value_kind: "vector_intersection" | "reference_section" | "model" | "point_context" | "none";
+  status: AdditionalStatus;
+  reason_code: string | null;
+  source_description: string;
+  source_id: string | null;
+  unit: string;
+  scale_time: string;
+  contract: string;
+  license: string;
+  computable: string;
+  limitations: string;
+  verified_on: string;
+  source: SourceMetadata | null;
+  hydrogeology: HydrogeologyValue[];
+  noise?: NoiseValue[];
+  geology?: GeologyValue[];
+  air_quality?: AirQualityValue | null;
+  forest: ForestValue | null;
+  sunlight: SunlightValue | null;
+  layers_checked: string[];
+  layers_failed: string[];
+  incomplete: boolean;
+  warnings: string[];
+}
+
+export interface AdditionalConstraintsResult {
+  schema_version: string;
+  matrix_version: string;
+  categories: AdditionalCategory[];
+  interpretation_note: string;
+  warnings: string[];
+}
+
+// --- Dostępność usług i transportu (BK-803) ---
+
+export type AccessibilityStatus = "available" | "no_match" | "no_coverage" | "unavailable" | "unknown";
+
+export interface AccessibilitySnap {
+  node_id: string;
+  distance_m: number;
+  longitude: number;
+  latitude: number;
+}
+
+export interface AccessibilityIsochrone {
+  minutes: number;
+  area_sqm: number;
+  reachable_nodes: number;
+  geometry_geojson: Record<string, unknown>;
+}
+
+export interface AccessibilityPoiRoute {
+  poi_id: string;
+  category: string;
+  name: string | null;
+  /** Podtyp ze źródła (np. „przedszkole”) — BDOT10k nie niesie nazw placówek. */
+  kind?: string | null;
+  straight_line_m: number;
+  duration_s: number | null;
+  distance_m: number | null;
+  reachable: boolean;
+  reason_code: string | null;
+  geometry_geojson: Record<string, unknown> | null;
+}
+
+export interface AccessibilityMode {
+  mode: "walk" | "car";
+  label: string;
+  snap: AccessibilitySnap | null;
+  isochrones: AccessibilityIsochrone[];
+  poi_routes: AccessibilityPoiRoute[];
+  reason_code: string | null;
+  assumptions: string[];
+  /** Progi [min], których izochrona sięga granicy pobranej sieci (zaniżona). */
+  truncated_minutes?: number[];
+}
+
+export interface AccessibilityResult {
+  schema_version: string;
+  status: AccessibilityStatus;
+  reason_code: string | null;
+  contract_status: "research" | "confirmed";
+  research_report: string;
+  engine_version: string | null;
+  network_version: string | null;
+  profile_version: string | null;
+  poi_version: string | null;
+  computed_at: string | null;
+  origin_longitude: number | null;
+  origin_latitude: number | null;
+  thresholds_min: number[];
+  modes: AccessibilityMode[];
+  source: SourceMetadata | null;
+  interpretation_note: string;
+  warnings: string[];
+}
+
+// --- Pozwolenia na budowę (BK-804) ---
+
+export type PermitsStatus = "available" | "no_match" | "no_coverage" | "unavailable" | "unknown";
+
+export interface PermitItem {
+  permit_id: string;
+  authority: string;
+  document_kind: "application" | "decision" | "notification";
+  document_kind_label: string;
+  status: string;
+  status_label: string;
+  document_date: string | null;
+  parcel_identifier: string | null;
+  location: string | null;
+  official_url: string | null;
+  match_method: "parcel_id" | "address_candidate" | "geometry_candidate";
+  confidence: "high" | "low";
+  match_note: string;
+  filed_date?: string | null;
+  decision_number?: string | null;
+  /** Kategoria obiektu budowlanego (liczba rzymska I–XXX wg załącznika do Prawa budowlanego). */
+  category?: string | null;
+  project_type?: string | null;
+  scope?: string | null;
+  /** Kubatura [m³]; brak wartości to null, nigdy 0. */
+  volume_m3?: number | null;
+}
+
+export interface PermitCoverageItem {
+  partition_key: string;
+  label: string;
+  source_file: string;
+  source_last_modified: string | null;
+  imported_at: string;
+  rows_stored: number;
+  latest_document_date: string | null;
+}
+
+export interface PermitsResult {
+  schema_version: string;
+  status: PermitsStatus;
+  reason_code: string | null;
+  contract_status: "research" | "confirmed";
+  research_report: string;
+  official_url: string;
+  items: PermitItem[];
+  documents_total?: number;
+  coverage?: PermitCoverageItem[];
+  missing_partitions?: string[];
+  limitations: string[];
+  source: SourceMetadata | null;
+  interpretation_note: string;
+  warnings: string[];
+}
+
+// --- Pliki do pobrania (AU-210) ---
+
+export type ExportFormat = "gpx" | "csv" | "txt" | "kml" | "geojson";
+export type ExportCrs = 4326 | 2180;

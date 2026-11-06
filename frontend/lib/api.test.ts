@@ -10,6 +10,8 @@ import {
   getAddressSuggestions,
   getCurrentPogTileState,
   getAnalysisAuditPackage,
+  getAnalysisExport,
+  getAnalysisExportPath,
   getAnalysisReport,
   getPogAreaSummary,
   getPogCommuneState,
@@ -701,6 +703,89 @@ describe("klient API", () => {
       ])("komunikat limitu dla %j", (seconds, expected) => {
         expect(rateLimitMessage(seconds)).toBe(expected);
       });
+    });
+  });
+
+  describe("pliki do pobrania z obrysem (AU-210)", () => {
+    const CSV = "nr,czesc\r\n1,1\r\n";
+    const CSV_SHA = createHash("sha256").update(CSV).digest("hex");
+
+    function exportResponse(headers: Record<string, string> = {}, body: BodyInit = CSV, status = 200) {
+      return new Response(body, { status, headers: { "Content-Type": "text/csv; charset=utf-8", ...headers } });
+    }
+
+    it("buduje ścieżkę bez tokenu w adresie", () => {
+      expect(getAnalysisExportPath(42, "csv", 2180)).toBe("/analyze/42/export/csv?crs=2180");
+    });
+
+    it("pobiera plik z tokenem w nagłówku, nazwą z Content-Disposition i weryfikuje sumę SHA-256", async () => {
+      fetchMock.mockResolvedValue(
+        exportResponse({
+          "Content-Disposition": 'attachment; filename="analiza_42_obrys_punkty_2180.csv"',
+          "X-Export-SHA256": CSV_SHA.toUpperCase(),
+        }),
+      );
+      const download = await getAnalysisExport(42, "csv", 2180, { accessToken: "tok/en+1" });
+      expect(fetchMock).toHaveBeenCalledWith(
+        "https://api.example.test/analyze/42/export/csv?crs=2180",
+        expect.objectContaining({ method: "GET", headers: { Accept: "text/csv", "X-Analysis-Token": "tok/en+1" } }),
+      );
+      expect(download.filename).toBe("analiza_42_obrys_punkty_2180.csv");
+      expect(download.sha256).toBe(CSV_SHA);
+      expect(await download.blob.text()).toBe(CSV);
+    });
+
+    it("bez nagłówków podaje nazwę zastępczą i liczy sumę lokalnie", async () => {
+      fetchMock.mockResolvedValue(exportResponse());
+      const download = await getAnalysisExport(7, "gpx", 4326);
+      expect(download.filename).toBe("analiza_7_obrys_punkty_4326.gpx");
+      expect(download.sha256).toBe(CSV_SHA);
+    });
+
+    it("odrzuca plik o innej sumie niż deklarowana i pusty plik", async () => {
+      fetchMock.mockResolvedValue(exportResponse({ "X-Export-SHA256": "0".repeat(64) }));
+      await expect(getAnalysisExport(42, "csv", 4326)).rejects.toThrow("różni się od sumy podanej");
+      fetchMock.mockResolvedValue(exportResponse({}, ""));
+      await expect(getAnalysisExport(42, "csv", 4326)).rejects.toThrow("pusty plik");
+    });
+
+    it.each([
+      [404, { detail: "x" }, /Nie znaleziono zapisanej analizy/],
+      [403, { detail: "x" }, /wygasł lub jest nieprawidłowy/],
+      [422, { detail: "Format GPX jest zdefiniowany wyłącznie w WGS84." }, /nie jest dostępny w wybranym układzie. Format GPX/],
+      [429, { detail: "x" }, /Zbyt wiele żądań plików/],
+      [500, { error: "INTERNAL_ERROR", detail: "x", request_id: "req-12345678" }, /Nie udało się przygotować pliku. Kod zgłoszenia: req-12345678/],
+      [400, { detail: "zły" }, /Nie udało się przygotować pliku. zły/],
+    ])("mapuje status %s na czytelny komunikat", async (status, body, message) => {
+      fetchMock.mockResolvedValue(jsonResponse(body, status));
+      await expect(getAnalysisExport(42, "gpx", 2180)).rejects.toMatchObject({ status, message: expect.stringMatching(message) });
+    });
+
+    it("błąd sieci to ApiError(0), a przerwanie przechodzi bez zmian", async () => {
+      fetchMock.mockRejectedValue(new TypeError("offline"));
+      await expect(getAnalysisExport(42, "csv", 4326)).rejects.toMatchObject({ status: 0 });
+      fetchMock.mockRejectedValue(new DOMException("przerwano", "AbortError"));
+      await expect(getAnalysisExport(42, "csv", 4326)).rejects.toMatchObject({ name: "AbortError" });
+    });
+
+    it("błąd HTTP bez ciała JSON też daje komunikat", async () => {
+      fetchMock.mockResolvedValue(new Response("<html>", { status: 502 }));
+      await expect(getAnalysisExport(42, "csv", 4326)).rejects.toMatchObject({ status: 502 });
+    });
+  });
+
+  describe("teren złożony (AU-211)", () => {
+    it("wysyła metodę parcels i polygon bez zmian oraz usuwa szum „Value error” z komunikatu 422", async () => {
+      fetchMock.mockResolvedValue(jsonResponse({ detail: [{ msg: "Value error, Podano 21 działek; limit to 20." }] }, 422));
+      await expect(
+        analyzeParcel({ method: "parcels", parcel_identifiers: ["a", "b"] }),
+      ).rejects.toMatchObject({ status: 422, message: "Nieprawidłowe dane wejściowe. Podano 21 działek; limit to 20." });
+      const body = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+      expect(body).toEqual({ method: "parcels", parcel_identifiers: ["a", "b"] });
+      fetchMock.mockResolvedValue(jsonResponse({ detail: "Wielokąt jest nieprawidłowy: obrys przecina sam siebie." }, 422));
+      await expect(
+        analyzeParcel({ method: "polygon", geometry: { type: "Polygon", coordinates: [[[21, 52], [21, 52.1], [21.1, 52], [21, 52]]] } }),
+      ).rejects.toMatchObject({ message: expect.stringContaining("przecina sam siebie") });
     });
   });
 
