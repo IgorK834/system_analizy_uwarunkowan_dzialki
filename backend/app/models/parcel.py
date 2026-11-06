@@ -18,7 +18,7 @@ class Parcel(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     parcel_identifier: Mapped[str] = mapped_column(
-        String(50),
+        String(80),
         nullable=False,
         unique=True,
         index=True,

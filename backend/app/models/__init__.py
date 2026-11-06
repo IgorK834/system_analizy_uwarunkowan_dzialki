@@ -1,6 +1,7 @@
 from app.models.analysis import Analysis
 from app.models.analysis_pending_document import AnalysisPendingDocument
 from app.models.bdot10k import BdotBuilding, BdotRelease, BdotRoad, BdotLandCover
+from app.models.bdot_network import BdotNetworkFeature
 from app.models.bdot_powerline import BdotPowerline
 from app.models.infrastructure import Infrastructure
 from app.models.mpzp_llm_extraction import MpzpLlmExtraction
@@ -52,6 +53,7 @@ __all__ = [
     "AnalysisPendingDocument",
     "BdotBuilding",
     "BdotLandCover",
+    "BdotNetworkFeature",
     "BdotPowerline",
     "BdotRelease",
     "BdotRoad",

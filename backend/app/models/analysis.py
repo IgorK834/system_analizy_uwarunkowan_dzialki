@@ -72,6 +72,13 @@ class Analysis(Base):
     # Kontekst drogowy i zabudowa sąsiednia z lokalnego wydania BDOT10k (migracja 036). NULL = zapis sprzed wydania
     # sekcji: odczyt zwraca status ``unknown`` (nie „brak drogi”, nie „brak budynków”).
     land_cover: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # Skład terenu z kilku działek albo wielokąta (AU-211, migracja 041). NULL = analiza pojedynczej działki.
+    area_composition: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # Nieosobowe dane ewidencyjne EGiB (AU-212, migracja 042). NULL = zapis sprzed sekcji: odczyt daje ``unknown``.
+    egib: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # Opcjonalne konteksty P2 (BK-802…BK-805, migracja 043): jeden słownik {market, accessibility, permits, additional_constraints}.
+    # NULL albo brak klucza = zapis sprzed sekcji: odczyt daje ``unknown`` (nie „brak transakcji”, nie „brak ograniczeń”).
+    optional_contexts: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     road_context: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     neighbour_buildings: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     data_release_ids: Mapped[list[int] | None] = mapped_column(JSONB, nullable=True)
