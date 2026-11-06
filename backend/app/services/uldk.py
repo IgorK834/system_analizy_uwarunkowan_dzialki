@@ -8,9 +8,11 @@ import re
 from typing import Final
 
 import httpx
+from shapely.geometry.base import BaseGeometry
 
 from app.core.metrics import upstream_metrics
 from app.schemas.analyze import SourceMetadata
+from app.schemas.area import AreaComposition
 
 logger = logging.getLogger(__name__)
 
@@ -70,12 +72,19 @@ class UldkParcelResult:
 
 @dataclass(frozen=True)
 class ParcelLookupResult:
-    """Publiczny wynik wyszukiwania działki po współrzędnych, z metadanymi źródła."""
+    """Publiczny wynik wyszukiwania działki po współrzędnych, z metadanymi źródła.
+
+    Dla terenu złożonego z kilku działek albo narysowanego wielokąta (AU-211) ``parcel_identifier`` jest kluczem
+    ``MULTI-<sha256>``/``POLY-<sha256>``, ``wkt`` to suma geometrii w EPSG:2180, a ``composition`` i
+    ``part_geometries`` opisują części (geometrie części są potrzebne do rozbicia stref po analizie).
+    """
 
     parcel_identifier: str
     wkt: str
-    teryt: str
+    teryt: str | None
     source_metadata: SourceMetadata
+    composition: AreaComposition | None = None
+    part_geometries: tuple[BaseGeometry, ...] = ()
 
 
 async def get_parcel_by_id(parcel_identifier: str) -> UldkParcelResult:

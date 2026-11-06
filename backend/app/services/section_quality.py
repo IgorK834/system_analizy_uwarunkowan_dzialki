@@ -41,6 +41,7 @@ from app.schemas.source import (
     SectionQualityMatrix,
     SourceMetadata,
 )
+from app.services.egib import egib_from_snapshot
 from app.services.land_cover import land_cover_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
 from app.services.risks import risk_sections_from_snapshot
@@ -75,7 +76,7 @@ _LEGACY_SOURCE_NAME_TO_ID: Final[dict[str, str]] = {
     "kiut (gugik)": "kiut_wms",
     "pog_app_vector": "pog_app",
 }
-_NON_CATALOG_SOURCE_NAMES: Final[frozenset[str]] = frozenset({"manual_user_input", "cache"})
+_NON_CATALOG_SOURCE_NAMES: Final[frozenset[str]] = frozenset({"manual_user_input", "cache", "user_polygon"})
 _REVIEW_CODES: Final[frozenset[str]] = frozenset(
     {
         "MPZP_REVIEW_REQUIRED",
@@ -291,6 +292,7 @@ def _drafts(response: AnalyzeResponse) -> dict[str, _Draft]:
         "transport": _transport(response),
         "buildings": _buildings(response),
         "land_cover": _land_cover(response),
+        "egib": _egib(response),
         "mpzp_pog_relation": _relation(response.pog),
     }
 
@@ -304,6 +306,9 @@ def _parcel(response: AnalyzeResponse) -> _Draft:
     if source.source_name.casefold() == "cache" and source.source_id is None:
         # Zastępczy wpis odczytu z bazy: nie jest źródłem geometrii.
         return _Draft("available", None, True, [*codes, "SOURCE_RECORD_MISSING"])
+    if source.source_name.casefold() == "user_polygon":
+        # AU-211: obrys narysowany przez użytkownika nie ma źródła z katalogu ani świeżości — to dane wejściowe.
+        return _Draft("available", None, False, [*codes, "USER_SUPPLIED_GEOMETRY"])
     return _Draft("available", source, False, codes)
 
 
@@ -510,3 +515,22 @@ def _land_cover(response: AnalyzeResponse) -> _Draft:
         result.manual = True
         result.codes.append(section.forest.reason_code or "FOREST_CONTEXT_UNAVAILABLE")
     return result
+
+
+def _egib(response: AnalyzeResponse) -> _Draft:
+    """Nieosobowe dane ewidencyjne (AU-212): ``available`` tylko, gdy KAŻDA działka ma dane; reszta to jawny brak."""
+    section = response.egib or egib_from_snapshot(None)
+    codes = [section.reason_code] if section.reason_code else []
+    if section.status == "unknown":
+        # Zapis sprzed AU-212 nie ma sekcji: w zakresie tamtej analizy jej nie było (patrz ``completeness``).
+        codes = ["EGIB_NOT_RECORDED"] if section.reason_code == "SECTION_NOT_RECORDED" else codes
+        return _Draft("unknown", section.source, False, list(dict.fromkeys(codes or ["EGIB_NOT_RECORDED"])))
+    if section.status == "available":
+        incomplete = any(item.status != "available" for item in section.parcels)
+        unparsed = any(not token.recognized for item in section.parcels for token in item.land_use)
+        if incomplete:
+            codes += [item.reason_code for item in section.parcels if item.reason_code]
+        if unparsed:
+            codes.append("EGIB_CLASSIFICATION_UNPARSED")
+        return _Draft("partial" if incomplete or unparsed else "available", section.source, incomplete or unparsed, list(dict.fromkeys(codes)))
+    return _Draft(section.status, section.source, section.status == "unavailable", list(dict.fromkeys(codes)))

@@ -28,16 +28,12 @@ from app.core.network_rules import load_network_rules
 from app.core.settings import settings
 from app.models.analysis import Analysis
 from app.schemas.analyze import (
-    AddressAnalyzeRequest,
+    AnalyzeInputRequest,
     AnalyzeResponse,
-    GeometryMetrics,
     InfrastructureResult,
-    MapAnalyzeRequest,
     MpzpActResult,
     MpzpStatus,
     MpzpZoneResult,
-    ParcelGeometryResponse,
-    ParcelIdAnalyzeRequest,
     PogActResult,
     PogPinnedActVersion,
     PogResult,
@@ -45,6 +41,8 @@ from app.schemas.analyze import (
     UtilitiesPreviewResult,
     WarningMessage,
 )
+from app.schemas.area import AreaComposition
+from app.schemas.egib import EgibResult
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
 from app.schemas.source import SourceMetadata, warnings_from_domain_messages
 from app.services.land_cover import build_land_cover, missing_land_cover
@@ -69,11 +67,7 @@ from app.services.context import (
     ContextSectionResult,
     analyze_context,
 )
-from app.services.geojson import (
-    analysis_layer_geometry_to_geojson,
-    buildable_area_geometry_to_geojson,
-    parcel_geometry_to_geojson,
-)
+from app.services.geojson import analysis_layer_geometry_to_geojson
 from app.services.geometry import (
     NetworkGeometryInput,
     calculate_geometry_metrics,
@@ -81,7 +75,11 @@ from app.services.geometry import (
     calculate_technical_setback,
     parse_parcel_geometry,
 )
+from app.services.area_composition import with_part_breakdown
+from app.services.egib import build_egib_result, egib_sources, egib_warnings, missing_egib, not_applicable_egib
+from app.services.optional_contexts import finalize_optional_contexts, start_network_contexts
 from app.services.initiation import resolve_parcel
+from app.services.parcel_response import build_parcel_geometry_response
 from app.services.kiut_coverage import (
     check_kiut_coverage_for_geometry,
     unknown_kiut_coverage_result,
@@ -149,9 +147,11 @@ from app.services.persistence import (
 )
 from app.services.completeness import with_completeness
 from app.services.section_quality import with_section_quality
+from app.modules.analysis.application.egib import ParcelRef
 from app.modules.analysis.application.terrain import ReliefOutcome
 from app.modules.analysis.composition import (
     analyze_building_context,
+    analyze_egib_section,
     analyze_road_context,
     analyze_terrain_relief,
 )
@@ -182,7 +182,7 @@ from app.shared.planning_status import (
 
 
 async def run_analysis(
-    request: MapAnalyzeRequest | AddressAnalyzeRequest | ParcelIdAnalyzeRequest,
+    request: AnalyzeInputRequest,
     db: Session,
     force_refresh: bool = False,
 ) -> AnalyzeResponse:
@@ -237,9 +237,7 @@ async def run_analysis(
     )
 
 
-async def _resolve_parcel_shared(
-    request: MapAnalyzeRequest | AddressAnalyzeRequest | ParcelIdAnalyzeRequest,
-) -> ParcelLookupResult:
+async def _resolve_parcel_shared(request: AnalyzeInputRequest) -> ParcelLookupResult:
     """Identyfikacja działki; identyczne równoległe żądania dzielą jedno zapytanie do ULDK."""
     if not settings.analysis_singleflight_enabled:
         return await resolve_parcel(request)
@@ -285,34 +283,17 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         parcel_geometry,
         settings.default_technical_setback_m,
     )
-    parcel_response = ParcelGeometryResponse(
-        parcel_identifier=parcel_identifier,
-        geometry_geojson=parcel_geometry_to_geojson(
-            parcel_geometry,
-            parcel_identifier,
-        ),
-        metrics=GeometryMetrics(
-            area_sqm=metrics.area_sqm,
-            area_ha=metrics.area_ha,
-            perimeter_m=metrics.perimeter_m,
-            is_valid=metrics.is_valid,
-            geometry_repaired=metrics.geometry_repaired,
-        ),
-        source=lookup.source_metadata,
-        # Techniczne odsunięcie od granicy, nie ostateczna linia zabudowy z
-        # MPZP. Gdy bufor ujemny zredukował obszar do zera, buildable_geometry
-        # jest pustą geometrią i nie ma sensu wysyłać jej jako warstwy mapowej.
-        buildable_area_geojson=(
-            buildable_area_geometry_to_geojson(
-                setback.buildable_geometry,
-                setback.setback_m,
-            )
-            if not setback.buildable_geometry.is_empty and setback.buildable_area_sqm > 0.0
-            else None
-        ),
+    parcel_response = build_parcel_geometry_response(
+        parcel_identifier,
+        parcel_geometry,
+        lookup.source_metadata,
+        metrics=metrics,
+        setback=setback,
+        kind=lookup.composition.kind if lookup.composition is not None else "parcel",
     )
 
     warnings = _geometry_warnings(metrics.repair_warning, setback.warning)
+    warnings.extend(_area_warnings(lookup))
     context, utilities_preview, relief = await asyncio.gather(
         _analyze_context_safely(parcel_geometry),
         _check_kiut_coverage_safely(parcel_geometry, lookup.teryt),
@@ -336,6 +317,14 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     warnings.extend(terrain_warnings(terrain))
     # Droga i zabudowa sąsiednia z lokalnego wydania BDOT10k (Task 23.2–23.3): zapytania PostGIS na sesji ``db`` biegną
     # sekwencyjnie w wątku roboczym (sesja nie jest bezpieczna współbieżnie), a ich porażka to jawne ``unavailable``.
+    # Opcjonalne konteksty P2 (BK-802…): zapytania sieciowe startują równolegle z lokalnymi zapytaniami PostGIS.
+    optional_task = asyncio.create_task(
+        start_network_contexts(
+            parcel_geometry,
+            lookup.parcel_identifier,
+            polygon=bool(lookup.composition is not None and lookup.composition.kind == "polygon"),
+        )
+    )
     road_context, neighbour_buildings = await asyncio.to_thread(_analyze_bdot_context_safely, db, parcel_geometry)
     warnings.extend(bdot_warnings(road_context, neighbour_buildings))
     land_cover = missing_land_cover("unavailable", "FEATURE_DISABLED")
@@ -354,6 +343,11 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         )
         for m in land_cover.warnings
     )
+    # Nieosobowe dane ewidencyjne (AU-212): zapytanie sieciowe tylko dla powiatu z potwierdzonym kontraktem w katalogu.
+    egib = await _analyze_egib_safely(lookup, metrics.area_sqm)
+    warnings.extend(egib_warnings(egib))
+    optional_contexts = finalize_optional_contexts(await optional_task, terrain=terrain, land_cover=land_cover)
+    warnings.extend(optional_contexts.warnings())
     # Status i provenance sekcji ryzyka niezależnie od listy obiektów (BK-303).
     risk_sections = [
         build_risk_section("flood", context.isok, parcel_geometry),
@@ -421,6 +415,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             analyzed_at=datetime.now(timezone.utc),
             parcel=parcel_response,
             mpzp_zones=[],
+            area_composition=_area_composition(lookup, [], pog),
             mpzp_discovery=mpzp_discovery,
             mpzp_acts=mpzp_acts,
             mpzp_status=_mpzp_status_safely(resolution, has_zones=False, manual_zone_required=True),
@@ -431,6 +426,8 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             risk_sections=risk_sections,
             terrain=terrain,
             land_cover=land_cover,
+            egib=egib,
+            **optional_contexts.fields(),
             road_context=road_context,
             neighbour_buildings=neighbour_buildings,
             buildable_area_sqm=buildable_area_sqm,
@@ -442,6 +439,8 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                     *terrain_sources(terrain),
                     *bdot_sources(road_context, neighbour_buildings),
                     *([land_cover.source] if land_cover.source else []),
+                    *egib_sources(egib),
+                    *optional_contexts.sources(),
                 ]
             ),
         )
@@ -524,6 +523,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         analyzed_at=datetime.now(timezone.utc),
         parcel=parcel_response,
         mpzp_zones=mpzp_zones,
+        area_composition=_area_composition(lookup, mpzp_zones, pog),
         mpzp_discovery=mpzp_discovery,
         mpzp_acts=mpzp_acts,
         mpzp_status=_mpzp_status_safely(
@@ -538,6 +538,8 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         risk_sections=risk_sections,
         terrain=terrain,
         land_cover=land_cover,
+        egib=egib,
+        **optional_contexts.fields(),
         road_context=road_context,
         neighbour_buildings=neighbour_buildings,
         buildable_area_sqm=buildable_area_sqm,
@@ -549,6 +551,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                 *terrain_sources(terrain),
                 *bdot_sources(road_context, neighbour_buildings),
                 *([land_cover.source] if land_cover.source else []),
+                *optional_contexts.sources(),
             ]
         ),
     )
@@ -570,6 +573,46 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         )
     _log_completion(started, parcel_identifier, response)
     return response
+
+
+async def _analyze_egib_safely(lookup: ParcelLookupResult, parcel_area_sqm: float) -> EgibResult:
+    """Sekcja EGiB per działka; wielokąt użytkownika nie jest działką, a błąd sekcji to ``unknown``, nie „brak danych”."""
+    try:
+        composition = lookup.composition
+        if composition is not None and composition.kind == "polygon":
+            return not_applicable_egib()
+        parcels = (
+            [ParcelRef(part.parcel_identifier or part.label, part.area_sqm) for part in composition.parts]
+            if composition is not None
+            else [ParcelRef(lookup.parcel_identifier, parcel_area_sqm)]
+        )
+        return build_egib_result(await asyncio.to_thread(analyze_egib_section, parcels))
+    except Exception as exc:  # noqa: BLE001 - sekcja pomocnicza nie może przerwać analizy
+        log_analysis_event("section_error", section="egib", status=type(exc).__name__)
+        return missing_egib("unknown", "UNEXPECTED_ERROR")
+
+
+def _area_warnings(lookup: ParcelLookupResult) -> list[WarningMessage]:
+    """Uwagi o składzie terenu (nakładanie, rozłączne płaty, wielokąt użytkownika) jako ostrzeżenia informacyjne."""
+    if lookup.composition is None:
+        return []
+    return [
+        WarningMessage(code="AREA_COMPOSITION", message=note, severity="info", source_name="area")
+        for note in lookup.composition.warnings
+    ]
+
+
+def _area_composition(
+    lookup: ParcelLookupResult, mpzp_zones: list[MpzpZoneResult], pog: PogResult | None
+) -> AreaComposition | None:
+    """Skład terenu z rozbiciem stref na części; błąd rozbicia zostawia skład bez rozbicia (warstwy ``unknown``)."""
+    if lookup.composition is None:
+        return None
+    try:
+        return with_part_breakdown(lookup.composition, lookup.part_geometries, mpzp_zones, pog)
+    except Exception as exc:  # noqa: BLE001 - rozbicie jest sekcją pomocniczą, nie może przerwać analizy
+        log_analysis_event("section_error", section="area_composition", status=type(exc).__name__)
+        return lookup.composition
 
 
 def _resolve_mpzp_acts_safely(

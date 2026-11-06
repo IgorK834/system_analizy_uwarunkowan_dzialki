@@ -17,11 +17,15 @@ from app.models.analysis import Analysis
 from app.models.parcel import Parcel
 from app.models.versioned import DataRelease, DataSource
 from app.schemas.analyze import (
+    GEOMETRY_RESULT_SCHEMA_VERSION,
     MPZP_RESULT_SCHEMA_VERSION,
     POG_RESULT_SCHEMA_VERSION,
     RISK_RESULT_SCHEMA_VERSION,
     TERRAIN_RESULT_SCHEMA_VERSION,
 )
+from app.schemas.area import AREA_RESULT_SCHEMA_VERSION
+from app.schemas.egib import EGIB_RESULT_SCHEMA_VERSION
+from app.schemas.optional_contexts import OPTIONAL_CONTEXTS_SCHEMA_VERSION
 from app.schemas.land_cover import LAND_COVER_RESULT_SCHEMA_VERSION
 from app.schemas.bdot_context import BUILDINGS_RESULT_SCHEMA_VERSION, ROAD_RESULT_SCHEMA_VERSION
 from app.schemas.source import COMPLETENESS_RESULT_SCHEMA_VERSION, QUALITY_RESULT_SCHEMA_VERSION
@@ -50,12 +54,18 @@ _CACHEABLE_STATUSES: Final[tuple[str, ...]] = ("complete", "partial")
 # ``MPZP_RESULT_SCHEMA_VERSION``; od PV3-14 sygnatura zawiera też tryb i wersję parsera
 # (``mpzp_parser_signature``), więc zmiana trybu albo wersji parsera sama w sobie jest chybieniem.
 # AU-109/AU-111: terrain 1.1 (WCS nadrzędny), quality 1.2 (stan danych + podstawa wieku).
+# AU-210/AU-211/AU-212: geometry 1.1 (długość, szerokość, współczynnik kształtu, tabela wierzchołków), area 1.0 (skład terenu)
+# i egib 1.0 (nieosobowe dane ewidencyjne). BK-802…BK-805: ctx 1.0 (opcjonalne konteksty P2 w jednym wersjonowanym pakiecie).
 RESULT_CONTRACT_VERSION: Final[str] = (
     f"pog-v{POG_RESULT_SCHEMA_VERSION}+mpzp-v{MPZP_RESULT_SCHEMA_VERSION}"
     f"+terrain-v{TERRAIN_RESULT_SCHEMA_VERSION}"
     f"+road-v{ROAD_RESULT_SCHEMA_VERSION}"
     f"+buildings-v{BUILDINGS_RESULT_SCHEMA_VERSION}"
     f"+landcover-v{LAND_COVER_RESULT_SCHEMA_VERSION}"
+    f"+geometry-v{GEOMETRY_RESULT_SCHEMA_VERSION}"
+    f"+area-v{AREA_RESULT_SCHEMA_VERSION}"
+    f"+egib-v{EGIB_RESULT_SCHEMA_VERSION}"
+    f"+ctx-v{OPTIONAL_CONTEXTS_SCHEMA_VERSION}"
     f"+risk-v{RISK_RESULT_SCHEMA_VERSION}"
     f"+quality-v{QUALITY_RESULT_SCHEMA_VERSION}"
     f"+completeness-v{COMPLETENESS_RESULT_SCHEMA_VERSION}"

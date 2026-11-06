@@ -41,7 +41,6 @@ from app.models.risk import Risk
 from app.models.source_record import SourceRecord
 from app.schemas.analyze import (
     AnalyzeResponse,
-    GeometryMetrics,
     InfrastructureResult,
     ManualZoneContext,
     ManualZoneSourceDocument,
@@ -49,20 +48,22 @@ from app.schemas.analyze import (
     MpzpDiscoverySection,
     MpzpStatus,
     MpzpZoneResult,
-    ParcelGeometryResponse,
     PogResult,
     RiskResult,
     UtilitiesPreviewResult,
     WarningMessage,
 )
 from app.schemas.source import SourceMetadata
+from app.services.area_composition import area_composition_from_snapshot
+from app.services.egib import egib_from_snapshot
+from app.services.accessibility import accessibility_from_snapshot
+from app.services.additional_constraints import additional_from_snapshot
+from app.services.permits import permits_from_snapshot
+from app.services.market import market_from_snapshot, market_sources
 from app.services.land_cover import land_cover_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
 from app.services.context import ContextResult
-from app.services.geojson import (
-    buildable_area_geometry_to_geojson,
-    parcel_geometry_to_geojson,
-)
+from app.services.parcel_response import build_parcel_geometry_response
 from app.services.geometry import calculate_geometry_metrics, calculate_technical_setback
 from app.services.cache import RESULT_CONTRACT_VERSION, current_cache_signature
 from app.services.mpzp_fetch import DocumentBlob
@@ -186,6 +187,9 @@ _NUMERIC_ZONE_PARAMETERS: tuple[str, ...] = (
     "min_floor_area_ratio",
     "max_building_coverage_pct",
 )
+
+
+_PARCEL_SOURCE_NAMES = frozenset({"uldk", "user_polygon"})
 
 
 def get_or_create_parcel(
@@ -366,6 +370,12 @@ def save_analysis(
             risk_sections=([section.model_dump(mode="json") for section in result.risk_sections] or None),
             # ``None`` tylko, gdy wynik nie zawiera sekcji (wywołanie bezpośrednie): odczyt da ``unknown``.
             land_cover=result.land_cover.model_dump(mode="json") if result.land_cover else None,
+            egib=result.egib.model_dump(mode="json") if result.egib else None,
+            optional_contexts=_optional_contexts_snapshot(result),
+            # AU-211: ``None`` = analiza pojedynczej działki.
+            area_composition=(
+                result.area_composition.model_dump(mode="json") if result.area_composition is not None else None
+            ),
             road_context=(result.road_context.model_dump(mode="json") if result.road_context is not None else None),
             neighbour_buildings=(
                 result.neighbour_buildings.model_dump(mode="json") if result.neighbour_buildings is not None else None
@@ -769,8 +779,9 @@ def build_analyze_response_from_analysis(
     metrics = calculate_geometry_metrics(parcel_geometry)
     setback = calculate_technical_setback(parcel_geometry)
     sources = [_source_metadata_from_record(record) for record in loaded.source_records]
+    # Geometria pochodzi z ULDK (działka, suma działek) albo od użytkownika (wielokąt, AU-211).
     parcel_source_record = next(
-        (record for record in loaded.source_records if record.source_name.casefold() == "uldk"),
+        (record for record in loaded.source_records if record.source_name.casefold() in _PARCEL_SOURCE_NAMES),
         None,
     )
     parcel_source = (
@@ -784,28 +795,15 @@ def build_analyze_response_from_analysis(
             manual_review_required=True,
         )
     )
-    parcel_response = ParcelGeometryResponse(
-        parcel_identifier=loaded.parcel.parcel_identifier,
-        geometry_geojson=parcel_geometry_to_geojson(
-            parcel_geometry,
-            loaded.parcel.parcel_identifier,
-        ),
-        metrics=GeometryMetrics(
-            area_sqm=metrics.area_sqm,
-            area_ha=metrics.area_ha,
-            perimeter_m=metrics.perimeter_m,
-            is_valid=metrics.is_valid,
-            geometry_repaired=metrics.geometry_repaired,
-        ),
-        source=parcel_source,
-        buildable_area_geojson=(
-            buildable_area_geometry_to_geojson(
-                setback.buildable_geometry,
-                setback.setback_m,
-            )
-            if not setback.buildable_geometry.is_empty and setback.buildable_area_sqm > 0.0
-            else None
-        ),
+    area_composition = area_composition_from_snapshot(loaded.area_composition)
+    area_kind = area_composition.kind if area_composition is not None else "parcel"
+    parcel_response = build_parcel_geometry_response(
+        loaded.parcel.parcel_identifier,
+        parcel_geometry,
+        parcel_source,
+        metrics=metrics,
+        setback=setback,
+        kind=area_kind,
     )
 
     zones = [_mpzp_zone_response(zone, loaded.source_records) for zone in loaded.mpzp_zones]
@@ -867,6 +865,12 @@ def build_analyze_response_from_analysis(
         risk_sections=risk_sections_from_snapshot(loaded.risk_sections),
         terrain=terrain_from_snapshot(loaded.terrain),
         land_cover=land_cover_from_snapshot(loaded.land_cover),
+        area_composition=area_composition,
+        egib=egib_from_snapshot(loaded.egib),
+        market=market_from_snapshot((loaded.optional_contexts or {}).get("market")),
+        accessibility=accessibility_from_snapshot((loaded.optional_contexts or {}).get("accessibility")),
+        permits=permits_from_snapshot((loaded.optional_contexts or {}).get("permits")),
+        additional_constraints=additional_from_snapshot((loaded.optional_contexts or {}).get("additional_constraints")),
         road_context=road_context_from_snapshot(loaded.road_context),
         neighbour_buildings=neighbour_buildings_from_snapshot(loaded.neighbour_buildings),
         buildable_area_sqm=loaded.buildable_area_sqm,
@@ -1006,12 +1010,26 @@ def _terrain_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
     return records
 
 
+def _optional_contexts_snapshot(result: AnalyzeResponse) -> dict[str, Any] | None:
+    """Sekcje opcjonalne P2 obecne w wyniku; ``None``, gdy żadnej nie obliczono (odczyt zwróci ``unknown``, nie „brak danych”)."""
+    sections = {
+        "market": result.market,
+        "accessibility": result.accessibility,
+        "permits": result.permits,
+        "additional_constraints": result.additional_constraints,
+    }
+    present = {key: value.model_dump(mode="json") for key, value in sections.items() if value is not None}
+    return present or None
+
+
 def _bdot_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
     """Źródła sekcji drogi i zabudowy (BDOT10k) z jawnym statusem — także brak pokrycia i porażka."""
     records: list[SourceRecordData] = []
-    for section in (result.road_context, result.neighbour_buildings, result.land_cover):
+    for section in (result.road_context, result.neighbour_buildings, result.land_cover, result.egib, result.market):
         if section is None or section.source is None:
             continue
+        if section is result.market and not market_sources(result.market):
+            continue  # usługa RCN nie była odpytana (sekcja wyłączona/bez kontraktu) — nie zapisujemy jej jako użytego źródła
         record = _source_record_data(section.source, result)
         if section.status != "available":
             record = replace(record, response_status=section.status)

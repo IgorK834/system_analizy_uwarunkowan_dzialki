@@ -1,9 +1,12 @@
+import math
 from dataclasses import dataclass
 
 from pyproj import Transformer
 import shapely
+import shapely.affinity
 from shapely import wkt as shapely_wkt
 from shapely.geometry.base import BaseGeometry
+from shapely.ops import transform as shapely_transform
 from shapely.ops import unary_union
 from shapely.validation import explain_validity, make_valid
 
@@ -43,6 +46,18 @@ def to_puwg1992(lon: float, lat: float) -> tuple[float, float]:
     _validate_poland_bounds(lon, lat)
     x, y = _TO_PUWG.transform(lon, lat)
     return x, y
+
+
+def transform_wgs84_geometry_to_puwg1992(geometry: BaseGeometry) -> BaseGeometry:
+    """Transformuje całą geometrię z WGS84 (lon, lat) do PUWG 1992 po sprawdzeniu, że obejmuje wyłącznie Polskę.
+
+    Granice Polski są sprawdzane na obwiedni geometrii, więc wielokąt choć jednym wierzchołkiem poza krajem zgłasza
+    ``CoordinatesOutsidePolandError`` (HTTP 422) zamiast dawać współrzędne z obcych stref PROJ.
+    """
+    min_lon, min_lat, max_lon, max_lat = geometry.bounds
+    _validate_poland_bounds(min_lon, min_lat)
+    _validate_poland_bounds(max_lon, max_lat)
+    return shapely_transform(_TO_PUWG.transform, geometry)
 
 
 def to_wgs84(x: float, y: float) -> tuple[float, float]:
@@ -95,6 +110,24 @@ class ParcelGeometryMetrics:
     is_valid: bool
     geometry_repaired: bool
     repair_warning: str | None
+    # AU-210: wymiary minimalnego prostokąta obrysu i współczynnik kształtu. ``None`` oznacza geometrię zdegenerowaną
+    # (prostokąt bez pola), a nie wymiar zerowy.
+    length_m: float | None = None
+    width_m: float | None = None
+    shape_factor: float | None = None
+
+
+# Jawna definicja współczynnika kształtu (AU-210) — ten sam tekst trafia do API, raportu PDF i pakietu audytowego.
+SHAPE_FACTOR_FORMULA = "4·π·P / O²"
+SHAPE_FACTOR_DEFINITION = (
+    f"Współczynnik kształtu = {SHAPE_FACTOR_FORMULA}, gdzie P to pole, a O obwód w EPSG:2180 "
+    "(obwód obejmuje granice otworów). Wartość 1 ma koło; im bliżej 0, tym bardziej wydłużony albo "
+    "powycinany jest obrys."
+)
+RECTANGLE_DEFINITION = (
+    "Długość i szerokość to dłuższy i krótszy bok minimalnego prostokąta obrysu (obróconego tak, "
+    "by miał najmniejsze pole i obejmował całą geometrię)."
+)
 
 
 def parse_parcel_geometry(wkt: str) -> BaseGeometry:
@@ -150,6 +183,7 @@ def calculate_geometry_metrics(geometry: BaseGeometry) -> ParcelGeometryMetrics:
     area_sqm = working_geometry.area
     perimeter_m = working_geometry.length
     centroid = working_geometry.centroid
+    dimensions = calculate_rectangle_dimensions(working_geometry)
     return ParcelGeometryMetrics(
         area_sqm=area_sqm,
         area_are=area_sqm / 100.0,
@@ -160,7 +194,118 @@ def calculate_geometry_metrics(geometry: BaseGeometry) -> ParcelGeometryMetrics:
         is_valid=original_is_valid,
         geometry_repaired=geometry_repaired,
         repair_warning=repair_warning,
+        length_m=dimensions[0] if dimensions else None,
+        width_m=dimensions[1] if dimensions else None,
+        shape_factor=calculate_shape_factor(area_sqm, perimeter_m),
     )
+
+
+def calculate_rectangle_dimensions(geometry: BaseGeometry) -> tuple[float, float] | None:
+    """Długość i szerokość z minimalnego prostokąta obrysu (``minimum_rotated_rectangle``), w metrach EPSG:2180.
+
+    Zwraca ``(dłuższy bok, krótszy bok)`` albo ``None`` dla geometrii zdegenerowanej (punkt, odcinek, pusta), której
+    wymiarów nie da się ustalić — brak wymiaru to nie 0 m.
+    """
+    if geometry.is_empty:
+        return None
+    # Współrzędne EPSG:2180 mają rząd 10⁵–10⁶ m: obrót wokół odległego początku układu gubi ok. 10⁻⁵ m, więc liczymy
+    # na geometrii przesuniętej do jej środka (wymiary są niezmiennicze względem przesunięcia).
+    center = geometry.centroid
+    rectangle = shapely.affinity.translate(geometry, -center.x, -center.y).minimum_rotated_rectangle
+    if rectangle.geom_type != "Polygon" or rectangle.area <= 0.0:
+        return None
+    corners = list(rectangle.exterior.coords)
+    first_side = math.dist(corners[0], corners[1])
+    second_side = math.dist(corners[1], corners[2])
+    return max(first_side, second_side), min(first_side, second_side)
+
+
+def calculate_shape_factor(area_sqm: float, perimeter_m: float) -> float | None:
+    """Współczynnik kształtu ``4·π·P / O²`` (patrz ``SHAPE_FACTOR_DEFINITION``); ``None`` gdy pole lub obwód ≤ 0."""
+    if area_sqm <= 0.0 or perimeter_m <= 0.0:
+        return None
+    return 4.0 * math.pi * area_sqm / (perimeter_m * perimeter_m)
+
+
+@dataclass(frozen=True)
+class BoundaryPointData:
+    """Wierzchołek obrysu z numerem, współrzędnymi w obu układach i długością odcinka do następnego wierzchołka."""
+
+    number: int
+    part: int
+    ring: int
+    x_m: float
+    y_m: float
+    lon: float
+    lat: float
+    segment_length_m: float
+
+
+def boundary_points(geometry: BaseGeometry) -> list[BoundaryPointData]:
+    """Numerowane wierzchołki obrysu geometrii w EPSG:2180 (AU-210).
+
+    Numeracja jest ciągła w kolejności części (``part``, od 1) i pierścieni (``ring`` 0 — kontur zewnętrzny, ≥1 —
+    otwory). Wierzchołek zamykający pierścień (powtórzenie pierwszego) nie jest osobnym punktem. Długość odcinka
+    dotyczy krawędzi do następnego punktu pierścienia, a ostatni punkt łączy się z pierwszym, więc suma długości
+    równa się obwodowi geometrii. Długość wylicza się na płaszczyźnie EPSG:2180, a ``lon``/``lat`` służą wyłącznie do
+    prezentacji (WGS84, ``always_xy``).
+    """
+    points: list[BoundaryPointData] = []
+    number = 0
+    polygons = [part for part in shapely.get_parts(geometry) if part.geom_type == "Polygon" and not part.is_empty]
+    for part_no, polygon in enumerate(polygons, start=1):
+        for ring_no, ring in enumerate([polygon.exterior, *polygon.interiors]):
+            vertices = list(ring.coords)[:-1]
+            if len(vertices) < 3:
+                continue
+            lons, lats = _TO_WGS84.transform([v[0] for v in vertices], [v[1] for v in vertices])
+            for index, (x, y) in enumerate(vertices):
+                number += 1
+                following = vertices[(index + 1) % len(vertices)]
+                points.append(
+                    BoundaryPointData(
+                        number=number,
+                        part=part_no,
+                        ring=ring_no,
+                        x_m=x,
+                        y_m=y,
+                        lon=float(lons[index]),
+                        lat=float(lats[index]),
+                        segment_length_m=math.dist((x, y), following),
+                    )
+                )
+    return points
+
+
+@dataclass(frozen=True)
+class BoundaryRingData:
+    """Zamknięty pierścień obrysu (pierwszy i ostatni punkt się powtarzają) w EPSG:2180 i WGS84."""
+
+    part: int
+    ring: int
+    coords_2180: tuple[tuple[float, float], ...]
+    coords_4326: tuple[tuple[float, float], ...]
+
+
+def boundary_rings(geometry: BaseGeometry) -> list[BoundaryRingData]:
+    """Pierścienie obrysu w kolejności ``boundary_points`` i z tym samym pomijaniem pierścieni zdegenerowanych."""
+    rings: list[BoundaryRingData] = []
+    polygons = [part for part in shapely.get_parts(geometry) if part.geom_type == "Polygon" and not part.is_empty]
+    for part_no, polygon in enumerate(polygons, start=1):
+        for ring_no, ring in enumerate([polygon.exterior, *polygon.interiors]):
+            coords = [(x, y) for x, y, *_ in ring.coords]
+            if len(coords) - 1 < 3:
+                continue
+            lons, lats = _TO_WGS84.transform([c[0] for c in coords], [c[1] for c in coords])
+            rings.append(
+                BoundaryRingData(
+                    part=part_no,
+                    ring=ring_no,
+                    coords_2180=tuple(coords),
+                    coords_4326=tuple((float(lon), float(lat)) for lon, lat in zip(lons, lats, strict=True)),
+                )
+            )
+    return rings
 
 
 def _ensure_supported_parcel_geometry_type(geometry: BaseGeometry) -> None:

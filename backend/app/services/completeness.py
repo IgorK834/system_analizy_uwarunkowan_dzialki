@@ -37,7 +37,8 @@ from app.services.mpzp_parser_hybrid import WARNING_LLM_CANDIDATES_REJECTED, WAR
 from app.services.section_quality import build_section_quality
 
 # 1.1 (Task 23.2–23.3): transport (droga) i zabudowa sąsiednia mają kontrakt źródła (BDOT10k), więc wchodzą do zakresu.
-RULE_VERSION: Final[str] = "completeness/1.2"
+# 1.3 (AU-212): sekcja ``egib`` jest w zakresie dopiero z potwierdzonym kontraktem powiatu; wcześniej jest poza zakresem.
+RULE_VERSION: Final[str] = "completeness/1.3"
 
 SHORT_LABELS: Final[dict[str, str]] = {
     "parcel": "geometria działki",
@@ -51,6 +52,7 @@ SHORT_LABELS: Final[dict[str, str]] = {
     "transport": "droga i dostęp",
     "buildings": "zabudowa sąsiednia",
     "land_cover": "pokrycie terenu i lasy",
+    "egib": "dane ewidencyjne (EGiB)",
     "mpzp_pog_relation": "relacja MPZP–POG",
 }
 
@@ -67,6 +69,11 @@ _LLM_DEGRADATION_WARNINGS: Final[frozenset[str]] = frozenset(
 # Powody, dla których sekcja jest poza zakresem (stałe kody, jak w macierzy jakości).
 REASON_PREVIEW_ONLY: Final[str] = "KIUT_PREVIEW_ONLY"
 REASON_NO_SOURCE_CONTRACT: Final[str] = "NO_SOURCE_CONTRACT"
+# Powody, dla których EGiB nie ma jak zostać sprawdzone: brak kontraktu powiatu, atrybuty nieopublikowane, wielokąt,
+# zapis sprzed sekcji (nie była w zakresie tamtej analizy).
+EGIB_OUT_OF_SCOPE_REASONS: Final[frozenset[str]] = frozenset(
+    {"EGIB_CONTRACT_REQUIRED", "EGIB_ATTRIBUTES_EMPTY", "EGIB_POLYGON_NOT_A_PARCEL", "EGIB_NOT_RECORDED"}
+)
 REASON_NO_MPZP_TO_COMPARE: Final[str] = "NO_MPZP_ZONE_TO_COMPARE"
 REASON_MPZP_WITHOUT_GEOMETRY: Final[str] = "MPZP_WITHOUT_GEOMETRY"
 
@@ -89,6 +96,8 @@ def build_completeness(
             state, basis, extra = states["mpzp"]
         elif spec.key == "utilities":
             state, basis, extra = "out_of_scope", None, [REASON_PREVIEW_ONLY]
+        elif spec.key == "egib" and EGIB_OUT_OF_SCOPE_REASONS & set(item.reason_codes):
+            state, basis, extra = "out_of_scope", None, [REASON_NO_SOURCE_CONTRACT]
         elif spec.key == "mpzp_pog_relation":
             state, basis, extra = _relation(item, mpzp_state, mpzp_basis, pog_state=states["pog"][0])
         else:
