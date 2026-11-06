@@ -17,9 +17,22 @@ import { ReportDownloadButton } from "@/components/ReportDownloadButton";
 import { RoadContextCard } from "@/components/RoadContextCard";
 import { SectionQualityMatrix } from "@/components/SectionQualityMatrix";
 import { ImportRequestButton } from "@/components/CoverageLayer";
+import { AreaCompositionCard } from "@/components/AreaCompositionCard";
+import { BoundaryPointsTable } from "@/components/BoundaryPointsTable";
+import { EgibCard } from "@/components/EgibCard";
+import { AccessibilityContext } from "@/components/AccessibilityContext";
+import { AdditionalConstraints } from "@/components/AdditionalConstraints";
+import { MarketContext } from "@/components/MarketContext";
+import { PermitContext } from "@/components/PermitContext";
+import { ExportDownloads } from "@/components/ExportDownloads";
 import { LandCoverCard } from "@/components/LandCoverCard";
 import { TerrainCard } from "@/components/TerrainCard";
 import {
+  AREA_PARTS_LINE_COLOR,
+  AREA_PARTS_LINE_DASH,
+  AREA_PARTS_LINE_LAYER_ID,
+  AREA_PARTS_LINE_WIDTH,
+  AREA_PARTS_SOURCE_ID,
   BUILDINGS_FILL_COLOR,
   BUILDINGS_FILL_LAYER_ID,
   BUILDINGS_FILL_OPACITY,
@@ -177,6 +190,14 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
     ...(result.land_cover?.features_geojson ?? []),
     ...(result.land_cover?.forest.buffers.map(b => b.geometry_geojson) ?? []),
   ]), [result.land_cover]);
+  // Granice działek składowych terenu (AU-211): linie na tle obrysu sumy; null dla pojedynczej działki.
+  const areaPartsGeojson = useMemo(
+    () =>
+      result.area_composition
+        ? toFeatureCollection(result.area_composition.parts.map((part) => part.geometry_geojson))
+        : null,
+    [result.area_composition],
+  );
   const roadLayers = useMemo(() => roadMapLayers(result.road_context), [result.road_context]);
   const roadAxisGeojson = useMemo(() => toFeatureCollection(roadLayers.axes), [roadLayers]);
   const roadLinkGeojson = useMemo(() => toFeatureCollection(roadLayers.links), [roadLayers]);
@@ -297,9 +318,23 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
       lineColor: PARCEL_LINE_COLOR,
       lineWidth: PARCEL_LINE_WIDTH,
     });
+    addOrUpdateGeojsonLayer(map, {
+      sourceId: AREA_PARTS_SOURCE_ID,
+      fillLayerId: `${AREA_PARTS_LINE_LAYER_ID}-unused-fill`,
+      lineLayerId: AREA_PARTS_LINE_LAYER_ID,
+      geojson: areaPartsGeojson,
+      lineColor: AREA_PARTS_LINE_COLOR,
+      lineWidth: AREA_PARTS_LINE_WIDTH,
+      lineDasharray: AREA_PARTS_LINE_DASH,
+    });
     layersReadyRef.current = true;
 
     return () => {
+      removeGeojsonLayer(map, {
+        sourceId: AREA_PARTS_SOURCE_ID,
+        fillLayerId: `${AREA_PARTS_LINE_LAYER_ID}-unused-fill`,
+        lineLayerId: AREA_PARTS_LINE_LAYER_ID,
+      });
       removeGeojsonLayer(map, {
         sourceId: PARCEL_SOURCE_ID,
         fillLayerId: PARCEL_FILL_LAYER_ID,
@@ -367,6 +402,7 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
     roadLinkGeojson,
     buildingsGeojson,
     coverGeojson,
+    areaPartsGeojson,
   ]);
 
   useEffect(() => {
@@ -544,7 +580,7 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
       <div className="result-heading">
         <div>
           <span className="eyebrow">Wynik analizy</span>
-          <h2>{result.parcel?.parcel_identifier ?? "Działka"}</h2>
+          <h2>{result.area_composition?.display_name ?? result.parcel?.parcel_identifier ?? "Działka"}</h2>
         </div>
       </div>
 
@@ -566,11 +602,13 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
         analysisId={result.analysis_id}
         accessToken={result.access_token}
         parcelIdentifier={result.parcel?.parcel_identifier ?? null}
+        areaName={result.area_composition?.display_name ?? null}
       />
 
       <LayerToggle items={toggleItems} onChange={handleToggleChange} legendLabel="Warstwy na mapie" />
 
       <GeometrySection result={result} />
+      <AreaCompositionCard composition={result.area_composition} />
       <MpzpSection
         zones={result.mpzp_zones}
         discovery={result.mpzp_discovery ?? null}
@@ -587,6 +625,11 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
       <RoadContextCard road={result.road_context} />
       <BuildingsCard buildings={result.neighbour_buildings} />
       <LandCoverCard value={result.land_cover} />
+      <EgibCard value={result.egib} />
+      <MarketContext value={result.market} />
+      <AccessibilityContext value={result.accessibility} />
+      <PermitContext value={result.permits} />
+      <AdditionalConstraints value={result.additional_constraints} />
       <SectionQualityMatrix matrix={result.section_quality} />
       <SourcesSection sources={result.sources} />
       <WarningsSection warnings={result.warnings} />
@@ -604,6 +647,13 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
     if (id === "land_cover") setCoverVisible(checked);
     if (id === "neighbour_buildings") setBuildingsVisible(checked);
   }
+}
+
+/** Wymiar z brakiem wartości jako „—” (null/brak ≠ 0): geometria zdegenerowana albo odpowiedź sprzed AU-210. */
+function formatMetric(value: number | null | undefined, unit: string, digits = 2): string {
+  if (value == null) return "—";
+  const text = value.toLocaleString("pl-PL", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return unit ? `${text} ${unit}` : text;
 }
 
 function GeometrySection({ result }: { result: AnalyzeResponse }) {
@@ -633,11 +683,25 @@ function GeometrySection({ result }: { result: AnalyzeResponse }) {
             <dd>{parcel.metrics.perimeter_m.toLocaleString("pl-PL")} m</dd>
           </div>
           <div>
+            <dt>Długość (dłuższy bok prostokąta obrysu)</dt>
+            <dd data-testid="metric-length">{formatMetric(parcel.metrics.length_m, "m")}</dd>
+          </div>
+          <div>
+            <dt>Szerokość (krótszy bok prostokąta obrysu)</dt>
+            <dd data-testid="metric-width">{formatMetric(parcel.metrics.width_m, "m")}</dd>
+          </div>
+          <div>
+            <dt title="4·π·P / O², gdzie P to pole, a O obwód w EPSG:2180; 1 ma koło">Współczynnik kształtu (4·π·P / O²)</dt>
+            <dd data-testid="metric-shape-factor">{formatMetric(parcel.metrics.shape_factor, "", 3)}</dd>
+          </div>
+          <div>
             <dt>Geometria naprawiana</dt>
             <dd>{parcel.metrics.geometry_repaired ? "Tak" : "Nie"}</dd>
           </div>
         </dl>
       )}
+      {parcel && <BoundaryPointsTable table={parcel.boundary} />}
+      {parcel && <ExportDownloads analysisId={result.analysis_id} accessToken={result.access_token} />}
       {result.buildable_area_sqm != null && (
         <p className="result-preview">
           Szacowana powierzchnia zabudowy (przybliżenie techniczne):{" "}
@@ -683,6 +747,13 @@ function MpzpSection({
   );
 }
 
+/** Kod gminy (6 cyfr) do zlecenia importu POG; dla terenu z działek — pierwszej działki, dla wielokąta — brak. */
+function pogImportTerc(result: AnalyzeResponse): string {
+  const composition = result.area_composition;
+  if (composition) return composition.parts.find((part) => part.parcel_identifier)?.parcel_identifier?.slice(0, 6) ?? "";
+  return result.parcel?.parcel_identifier.slice(0, 6) ?? "";
+}
+
 function PogSection({ result }: { result: AnalyzeResponse }) {
   const pog = result.pog;
   const legalDisclaimer =
@@ -696,7 +767,7 @@ function PogSection({ result }: { result: AnalyzeResponse }) {
       <h3>Plan Ogólny Gminy (POG)</h3>
       {result.warnings.some((warning) => warning.code === "NO_LOCAL_RELEASE") && <p className="manual-review">
         Brak lokalnych danych (≠ brak planu). <a href="#coverage-panel">Sprawdź pokrycie</a>{" "}
-        <ImportRequestButton terc={result.parcel?.parcel_identifier.slice(0, 6) ?? ""} />
+        {pogImportTerc(result) && <ImportRequestButton terc={pogImportTerc(result)} />}
       </p>}
       {!pog && (
         <p className="section-empty">

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as maplibregl from "maplibre-gl";
@@ -343,5 +343,101 @@ describe("SearchPanel", () => {
       await user.click(document.body);
       expect(screen.queryByRole("listbox")).toBeNull();
     });
+  });
+});
+
+
+describe("SearchPanel — teren złożony (AU-211)", () => {
+  beforeEach(() => {
+    vi.mocked(getAddressIndexStatus).mockReset().mockResolvedValue({ ready: true, entry_count: 100, release_id: 1 });
+  });
+
+  async function openArea(onAnalyze = vi.fn(), props: Partial<React.ComponentProps<typeof SearchPanel>> = {}) {
+    const user = userEvent.setup();
+    render(<SearchPanel loading={false} onAnalyze={onAnalyze} {...props} />);
+    await user.click(screen.getByRole("tab", { name: "Teren" }));
+    return { user, onAnalyze };
+  }
+
+  it("buduje listę działek i wysyła metodę parcels z nazwą", async () => {
+    const { user, onAnalyze } = await openArea();
+    const input = screen.getByLabelText("Identyfikator kolejnej działki");
+    await user.type(input, "141801_4.0701.23/7{Enter}");
+    await user.type(input, "141801_4.0701.23/8");
+    await user.click(screen.getByRole("button", { name: "Dodaj działkę" }));
+    expect(screen.getByTestId("area-count")).toHaveTextContent("Działek: 2 / 20");
+    expect(within(screen.getByRole("list", { name: "Działki terenu" })).getAllByRole("listitem")).toHaveLength(2);
+    await user.type(screen.getByLabelText(/Nazwa terenu/), " Dwie ");
+    await user.click(screen.getByRole("button", { name: "Analizuj teren" }));
+    expect(onAnalyze).toHaveBeenCalledWith({
+      method: "parcels",
+      parcel_identifiers: ["141801_4.0701.23/7", "141801_4.0701.23/8"],
+      label: "Dwie",
+    });
+  });
+
+  it("wymaga co najmniej dwóch działek, odrzuca duplikat i zły format, pozwala usunąć działkę", async () => {
+    const { user, onAnalyze } = await openArea();
+    const input = screen.getByLabelText("Identyfikator kolejnej działki");
+    expect(screen.getByRole("button", { name: "Analizuj teren" })).toBeDisabled();
+    await user.type(input, "zły id");
+    await user.click(screen.getByRole("button", { name: "Dodaj działkę" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Dozwolone są cyfry");
+    await user.clear(input);
+    await user.type(input, "141801_4.0701.23/7");
+    await user.click(screen.getByRole("button", { name: "Dodaj działkę" }));
+    await user.type(input, "141801_4.0701.23/7");
+    await user.click(screen.getByRole("button", { name: "Dodaj działkę" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Ta działka jest już na liście.");
+    expect(screen.getByRole("button", { name: "Analizuj teren" })).toBeDisabled(); // tylko jedna działka
+    await user.click(screen.getByRole("button", { name: "Usuń działkę 141801_4.0701.23/7" }));
+    expect(screen.queryByRole("list", { name: "Działki terenu" })).not.toBeInTheDocument();
+    expect(onAnalyze).not.toHaveBeenCalled();
+  });
+
+  it("nie pozwala dodać 21. działki", async () => {
+    const { user } = await openArea();
+    const input = screen.getByLabelText("Identyfikator kolejnej działki");
+    for (let n = 1; n <= 20; n += 1) {
+      await user.clear(input);
+      await user.type(input, `141801_4.0701.${n}`);
+      await user.click(screen.getByRole("button", { name: "Dodaj działkę" }));
+    }
+    expect(screen.getByTestId("area-count")).toHaveTextContent("Działek: 20 / 20");
+    await user.type(input, "141801_4.0701.99");
+    await user.click(screen.getByRole("button", { name: "Dodaj działkę" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("najwyżej 20");
+  });
+
+  it("z zakładki pojedynczej działki przenosi wpisany identyfikator na listę terenu", async () => {
+    const user = userEvent.setup();
+    render(<SearchPanel loading={false} onAnalyze={vi.fn()} />);
+    await user.click(screen.getByRole("tab", { name: "Identyfikator działki" }));
+    await user.type(screen.getByLabelText("Identyfikator działki"), "x");
+    await user.click(screen.getByRole("button", { name: "Dodaj do terenu" }));
+    expect(screen.getByText(/Wpisz co najmniej 5 znaków/)).toBeVisible(); // zły identyfikator zostaje w zakładce
+    await user.clear(screen.getByLabelText("Identyfikator działki"));
+    await user.type(screen.getByLabelText("Identyfikator działki"), "141801_4.0701.23/7");
+    await user.click(screen.getByRole("button", { name: "Dodaj do terenu" }));
+    expect(screen.getByRole("tab", { name: "Teren" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("list", { name: "Działki terenu" })).toHaveTextContent("141801_4.0701.23/7");
+    await user.click(screen.getByRole("tab", { name: "Identyfikator działki" }));
+    expect(screen.getByRole("button", { name: "Dodaj do terenu (1)" })).toBeVisible();
+  });
+
+  it("panel zakładki Teren dostaje klasę wynoszącą go nad panel warstw (nie jest zasłaniany)", async () => {
+    const { user } = await openArea();
+    const panel = screen.getByRole("region", { name: "Wybór działki do analizy" });
+    expect(panel).toHaveClass("search-panel-area");
+    await user.click(screen.getByRole("tab", { name: "Mapa" }));
+    expect(panel).not.toHaveClass("search-panel-area");
+  });
+
+  it("przełącza na rysowanie wielokąta i informuje o rysowaniu", async () => {
+    const { user } = await openArea();
+    await user.click(screen.getByRole("radio", { name: "Rysuj wielokąt" }));
+    expect(screen.getByRole("button", { name: "Rysuj wielokąt" })).toBeVisible();
+    await user.click(screen.getByRole("radio", { name: "Kilka działek" }));
+    expect(screen.getByLabelText("Identyfikator kolejnej działki")).toBeVisible();
   });
 });

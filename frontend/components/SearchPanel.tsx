@@ -3,21 +3,27 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type * as maplibregl from "maplibre-gl";
 
+import { DrawPolygonControl } from "@/components/DrawPolygonControl";
 import { ApiError, getAddressIndexStatus, searchAddresses } from "@/lib/api";
+import { AREA_LIMITS, validateNewParcel } from "@/lib/area";
 import type { AddressSearchResult, AnalyzeRequest } from "@/lib/types";
 
-type Tab = "map" | "address" | "parcel";
+type Tab = "map" | "address" | "parcel" | "area";
+type AreaMode = "parcels" | "polygon";
 
 type SearchPanelProps = {
   loading: boolean;
   onAnalyze: (payload: AnalyzeRequest) => void | Promise<void>;
   map?: maplibregl.Map | null;
+  /** Rysowanie wielokąta trwa — rodzic wyłącza inspektor POG, by kliknięcia mapy nie otwierały go (AU-211). */
+  onDrawingChange?: (active: boolean) => void;
 };
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: "map", label: "Mapa" },
   { id: "address", label: "Adres" },
   { id: "parcel", label: "Identyfikator działki" },
+  { id: "area", label: "Teren" },
 ];
 
 const PARCEL_IDENTIFIER_PATTERN = /^[0-9._/]+$/;
@@ -28,7 +34,7 @@ const RESULT_TYPE_LABELS: Record<string, string> = {
   house_number: "Adres",
 };
 
-export function SearchPanel({ loading, onAnalyze, map = null }: SearchPanelProps) {
+export function SearchPanel({ loading, onAnalyze, map = null, onDrawingChange }: SearchPanelProps) {
   const [activeTab, setActiveTab] = useState<Tab>("map");
   const [addressQuery, setAddressQuery] = useState("");
   const [suggestions, setSuggestions] = useState<AddressSearchResult[]>([]);
@@ -41,6 +47,12 @@ export function SearchPanel({ loading, onAnalyze, map = null }: SearchPanelProps
   >(null);
   const [parcelIdentifier, setParcelIdentifier] = useState("");
   const [parcelError, setParcelError] = useState<string | null>(null);
+  // Teren z kilku działek (AU-211): lista identyfikatorów budowana z zakładki „Identyfikator działki” albo tutaj.
+  const [areaMode, setAreaMode] = useState<AreaMode>("parcels");
+  const [areaIds, setAreaIds] = useState<string[]>([]);
+  const [areaInput, setAreaInput] = useState("");
+  const [areaLabel, setAreaLabel] = useState("");
+  const [areaError, setAreaError] = useState<string | null>(null);
   const committedAddressRef = useRef<string | null>(null);
   const addressInputRef = useRef<HTMLInputElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
@@ -210,10 +222,49 @@ export function SearchPanel({ loading, onAnalyze, map = null }: SearchPanelProps
     void onAnalyze({ method: "parcel_id", parcel_identifier: value });
   };
 
+  const addAreaParcel = (value: string): boolean => {
+    const error = validateNewParcel(value, areaIds);
+    if (error) {
+      setAreaError(error);
+      return false;
+    }
+    setAreaIds((current) => [...current, value.trim()]);
+    setAreaInput("");
+    setAreaError(null);
+    return true;
+  };
+
+  const submitArea = () => {
+    if (areaIds.length < AREA_LIMITS.minParcels) {
+      setAreaError(`Dodaj co najmniej ${AREA_LIMITS.minParcels} działki albo użyj zakładki „Identyfikator działki”.`);
+      return;
+    }
+    setAreaError(null);
+    void onAnalyze({ method: "parcels", parcel_identifiers: areaIds, label: areaLabel.trim() || null });
+  };
+
+  // Z zakładki pojedynczej działki: wpisany identyfikator trafia na listę terenu i panel przechodzi na listę.
+  const moveParcelToArea = () => {
+    if (!addAreaParcel(parcelIdentifier)) {
+      setParcelError(validateNewParcel(parcelIdentifier, areaIds));
+      return;
+    }
+    setParcelIdentifier("");
+    setParcelError(null);
+    setAreaMode("parcels");
+    setActiveTab("area");
+  };
+
   return (
     <section
       ref={panelRef}
-      className={suggestionsOpen ? "search-panel search-panel-suggesting" : "search-panel"}
+      className={
+        suggestionsOpen
+          ? "search-panel search-panel-suggesting"
+          : activeTab === "area"
+            ? "search-panel search-panel-area"
+            : "search-panel"
+      }
       aria-label="Wybór działki do analizy"
     >
       <h2>Znajdź działkę</h2>
@@ -340,7 +391,112 @@ export function SearchPanel({ loading, onAnalyze, map = null }: SearchPanelProps
           <button className="primary-button" type="submit" disabled={loading}>
             {loading ? "Analizuję…" : "Analizuj działkę"}
           </button>
+          <button className="secondary-button" type="button" disabled={loading} onClick={moveParcelToArea}>
+            Dodaj do terenu{areaIds.length > 0 ? ` (${areaIds.length})` : ""}
+          </button>
         </form>
+      )}
+
+      {activeTab === "area" && (
+        <div id="search-area" role="tabpanel" className="panel-content">
+          <div className="tabs" role="radiogroup" aria-label="Sposób wskazania terenu">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={areaMode === "parcels"}
+              className={areaMode === "parcels" ? "tab tab-active" : "tab"}
+              onClick={() => setAreaMode("parcels")}
+            >
+              Kilka działek
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={areaMode === "polygon"}
+              className={areaMode === "polygon" ? "tab tab-active" : "tab"}
+              onClick={() => setAreaMode("polygon")}
+            >
+              Rysuj wielokąt
+            </button>
+          </div>
+
+          {areaMode === "parcels" && (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                submitArea();
+              }}
+            >
+              <p className="instruction">
+                Dodaj {AREA_LIMITS.minParcels}–{AREA_LIMITS.maxParcels} działek (do {AREA_LIMITS.maxAreaHa} ha). Analiza
+                obejmie sumę ich geometrii, a wynik zostanie rozbity na działki składowe.
+              </p>
+              <label htmlFor="area-parcel-identifier">Identyfikator kolejnej działki</label>
+              <div className="area-add-row">
+                <input
+                  id="area-parcel-identifier"
+                  value={areaInput}
+                  disabled={loading}
+                  placeholder="Np. 141801_4.0701.23/7"
+                  onChange={(event) => {
+                    setAreaInput(event.target.value);
+                    setAreaError(null);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      addAreaParcel(areaInput);
+                    }
+                  }}
+                />
+                <button type="button" className="secondary-button" disabled={loading} onClick={() => addAreaParcel(areaInput)}>
+                  Dodaj działkę
+                </button>
+              </div>
+              {areaIds.length > 0 && (
+                <ul className="area-parcel-list" aria-label="Działki terenu">
+                  {areaIds.map((identifier) => (
+                    <li key={identifier}>
+                      <span>{identifier}</span>
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        disabled={loading}
+                        aria-label={`Usuń działkę ${identifier}`}
+                        onClick={() => setAreaIds((current) => current.filter((item) => item !== identifier))}
+                      >
+                        Usuń
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="field-hint" data-testid="area-count">
+                Działek: {areaIds.length} / {AREA_LIMITS.maxParcels}
+              </p>
+              <label htmlFor="area-label">Nazwa terenu (opcjonalnie)</label>
+              <input
+                id="area-label"
+                value={areaLabel}
+                maxLength={120}
+                disabled={loading}
+                onChange={(event) => setAreaLabel(event.target.value)}
+              />
+              {areaError && (
+                <p className="field-error" role="alert">
+                  {areaError}
+                </p>
+              )}
+              <button className="primary-button" type="submit" disabled={loading || areaIds.length < AREA_LIMITS.minParcels}>
+                {loading ? "Analizuję…" : "Analizuj teren"}
+              </button>
+            </form>
+          )}
+
+          {areaMode === "polygon" && (
+            <DrawPolygonControl map={map} loading={loading} onAnalyze={onAnalyze} onActiveChange={onDrawingChange} />
+          )}
+        </div>
       )}
     </section>
   );

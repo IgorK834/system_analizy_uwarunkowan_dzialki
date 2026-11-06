@@ -18,6 +18,14 @@ vi.mock("@/lib/api", () => ({
   getAnalysisAuditPackage: getAnalysisAuditPackageMock,
 }));
 
+describe("ReportDownloadButton — teren złożony (AU-211)", () => {
+  it("opisuje raport nazwą terenu, a nie surowym kluczem geometrii", () => {
+    render(<ReportDownloadButton analysisId={9} parcelIdentifier={"MULTI-" + "a".repeat(64)} areaName="Teren z 2 działek: 23/7 + 23/8" />);
+    expect(screen.getByText("Raport dla terenu: Teren z 2 działek: 23/7 + 23/8, analiza #9.")).toBeVisible();
+    expect(screen.queryByText(/MULTI-/)).not.toBeInTheDocument();
+  });
+});
+
 describe("ReportDownloadButton", () => {
   const createObjectUrlMock = vi.fn(() => "blob:report-test");
   const revokeObjectUrlMock = vi.fn();

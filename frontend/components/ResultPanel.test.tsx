@@ -2,8 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as maplibregl from "maplibre-gl";
 
+import areaFixtures from "@/test/areaFixtures.json";
 import realCover from "@/test/landCoverFixture.json";
-import type { LandCoverResult } from "@/lib/types";
+import type { AnalyzeResponse, LandCoverResult } from "@/lib/types";
 import { ResultPanel } from "@/components/ResultPanel";
 import { BUILDINGS_CASES, ROAD_CASES } from "@/test/bdotFixtures";
 import { COMPLETENESS_CASES } from "@/test/completenessFixtures";
@@ -1000,3 +1001,82 @@ describe("ResultPanel", () => {
     expect(map.addSource).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("ResultPanel — parametry geometryczne, pliki, skład terenu i EGiB (AU-210/211/212)", () => {
+  const withArea = (extra: Partial<AnalyzeResponse> = {}): AnalyzeResponse =>
+    buildAnalyzeResponse({
+      parcel: areaFixtures.parcels.parcel as unknown as AnalyzeResponse["parcel"],
+      area_composition: areaFixtures.parcels.area_composition as unknown as AnalyzeResponse["area_composition"],
+      egib: areaFixtures.parcels.egib as unknown as AnalyzeResponse["egib"],
+      ...extra,
+    });
+
+  it("pokazuje długość, szerokość i współczynnik kształtu z rzeczywistej odpowiedzi oraz tabelę wierzchołków", () => {
+    render(<ResultPanel result={withArea()} map={null} />);
+    expect(screen.getByTestId("metric-length")).toHaveTextContent("63,05 m");
+    expect(screen.getByTestId("metric-width")).toHaveTextContent("40,10 m");
+    expect(screen.getByTestId("metric-shape-factor")).toHaveTextContent("0,771");
+    expect(screen.getByText("Współczynnik kształtu (4·π·P / O²)")).toHaveAttribute("title", expect.stringContaining("koło"));
+    expect(screen.getByTestId("boundary-points")).toBeInTheDocument();
+  });
+
+  it("brak wymiaru (null albo odpowiedź sprzed AU-210) to „—”, nie zero", () => {
+    const parcel = areaFixtures.parcels.parcel as unknown as NonNullable<AnalyzeResponse["parcel"]>;
+    const legacy = { ...parcel, boundary: undefined, metrics: { ...parcel.metrics, length_m: undefined, width_m: null, shape_factor: null } };
+    render(<ResultPanel result={buildAnalyzeResponse({ parcel: legacy })} map={null} />);
+    expect(screen.getByTestId("metric-length")).toHaveTextContent("—");
+    expect(screen.getByTestId("metric-width")).toHaveTextContent("—");
+    expect(screen.getByTestId("metric-shape-factor")).toHaveTextContent("—");
+    expect(screen.queryByTestId("boundary-points")).not.toBeInTheDocument();
+  });
+
+  it("oferuje pliki do pobrania tylko dla zapisanej analizy", () => {
+    const { rerender } = render(<ResultPanel result={withArea()} map={null} />);
+    expect(screen.getByRole("group", { name: "Pliki do pobrania z obrysem" })).toBeVisible();
+    rerender(<ResultPanel result={withArea({ analysis_id: null, access_token: null })} map={null} />);
+    expect(screen.queryByRole("group", { name: "Pliki do pobrania z obrysem" })).not.toBeInTheDocument();
+  });
+
+  it("nagłówek i karta składu terenu pochodzą z area_composition", () => {
+    render(<ResultPanel result={withArea()} map={null} />);
+    expect(screen.getByRole("heading", { level: 2, name: /Teren z 2 działek/ })).toBeVisible();
+    expect(screen.getByTestId("area-composition")).toBeVisible();
+  });
+
+  it("karta EGiB pokazuje stan sekcji także dla odpowiedzi bez niej (nie ustalono)", () => {
+    const { rerender } = render(<ResultPanel result={withArea()} map={null} />);
+    expect(screen.getByTestId("egib-status")).toHaveTextContent("brak pokrycia — brak potwierdzonego kontraktu usługi WFS powiatu");
+    rerender(<ResultPanel result={buildAnalyzeResponse()} map={null} />);
+    expect(screen.getByTestId("egib-status")).toHaveTextContent("nie ustalono");
+    expect(screen.queryByTestId("area-composition")).not.toBeInTheDocument();
+  });
+
+  it("dodaje warstwę granic działek składowych tylko dla terenu złożonego", () => {
+    const map = createMapMock();
+    const { rerender, unmount } = render(<ResultPanel result={withArea()} map={map} />);
+    expect(map.addLayer.mock.calls.some(([layer]) => layer.id === "area-parts-line")).toBe(true);
+    rerender(<ResultPanel result={buildAnalyzeResponse({ parcel: areaFixtures.parcels.parcel as unknown as AnalyzeResponse["parcel"] })} map={map} />);
+    expect(map.removeLayer).toHaveBeenCalledWith("area-parts-line");
+    unmount();
+    const single = createMapMock();
+    render(<ResultPanel result={buildAnalyzeResponse({ parcel: areaFixtures.parcels.parcel as unknown as AnalyzeResponse["parcel"] })} map={single} />);
+    expect(single.addLayer.mock.calls.some(([layer]) => layer.id === "area-parts-line")).toBe(false);
+  });
+
+  it("wielokąt: nazwa z wielokąta i brak identyfikatora gminy do importu POG", () => {
+    const polygon = areaFixtures.polygon;
+    const result = buildAnalyzeResponse({
+      parcel: polygon.parcel as unknown as AnalyzeResponse["parcel"],
+      area_composition: polygon.area_composition as unknown as AnalyzeResponse["area_composition"],
+      warnings: [{ code: "NO_LOCAL_RELEASE", message: "x", severity: "warning", source_name: "pog" }],
+    });
+    render(<ResultPanel result={result} map={null} />);
+    expect(screen.getByRole("heading", { level: 2, name: /Wielokąt użytkownika|Plac/ })).toBeVisible();
+    expect(screen.getByText(/wielokąt narysowany przez użytkownika/)).toBeInTheDocument();
+    // Wielokąt nie ma kodu gminy, więc nie oferujemy importu POG (brak przycisku zamiast przycisku z pustym kodem).
+    expect(screen.getByText(/Brak lokalnych danych/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /import/i })).not.toBeInTheDocument();
+    expect(screen.getByText(/Raport dla terenu:/)).toBeVisible();
+  });
+});
+

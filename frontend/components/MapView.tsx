@@ -48,6 +48,8 @@ export type MapViewProps = {
    * każdym kliknięciu — także bez warstw POG (`queried = false`).
    */
   onPogInspect?: (query: PogPointQuery) => void;
+  /** Rysowanie wielokąta (AU-211): kliknięcia mapy nie otwierają wtedy inspektora POG ani nie uruchamiają analizy. */
+  inspectDisabled?: boolean;
 };
 
 export function MapView({
@@ -57,11 +59,13 @@ export function MapView({
   pogTheme = DEFAULT_POG_THEME,
   pogStatusFilter = "all",
   onPogInspect,
+  inspectDisabled = false,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const onMapClickRef = useRef(onMapClick);
   const onMapReadyRef = useRef(onMapReady);
   const onPogInspectRef = useRef(onPogInspect);
+  const inspectDisabledRef = useRef(inspectDisabled);
   const pogThemeRef = useRef(pogTheme);
   const pogStatusFilterRef = useRef(pogStatusFilter);
   const pogStateIdRef = useRef<number | null>(pogState?.state_id ?? null);
@@ -81,6 +85,10 @@ export function MapView({
   }, [onPogInspect]);
 
   useEffect(() => {
+    inspectDisabledRef.current = inspectDisabled;
+  }, [inspectDisabled]);
+
+  useEffect(() => {
     if (!containerRef.current) return;
 
     mapRemovedRef.current = false;
@@ -98,6 +106,7 @@ export function MapView({
     map.addControl(new maplibregl.NavigationControl(), "top-right");
 
     const handleClick = (event: MapMouseEvent) => {
+      if (inspectDisabledRef.current) return;
       const { lng: lon, lat } = event.lngLat;
       const inspect = onPogInspectRef.current;
       if (inspect) {

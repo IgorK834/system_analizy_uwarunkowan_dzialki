@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { getAnalysisAuditPackage, getAnalysisReport } from "@/lib/api";
+import { saveBlob } from "@/lib/download";
 
 // Raport v2 (BK-501–503) powstaje wyłącznie z zapisanego snapshotu analizy;
 // mapy są renderowane z zamrożonych danych, bez pobierania WMS.
@@ -23,25 +24,17 @@ type ReportDownloadButtonProps = {
   analysisId: number | null;
   accessToken?: string | null;
   parcelIdentifier: string | null;
+  /** Nazwa terenu złożonego (AU-211) — zamiast surowego klucza `MULTI-…`/`POLY-…` w opisie raportu. */
+  areaName?: string | null;
 };
 
 type DownloadState = { loading: boolean; error: string | null };
-
-function saveBlob(blob: Blob, filename: string) {
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(objectUrl);
-}
 
 export function ReportDownloadButton({
   analysisId,
   accessToken = null,
   parcelIdentifier,
+  areaName = null,
 }: ReportDownloadButtonProps) {
   const [report, setReport] = useState<DownloadState>({ loading: false, error: null });
   const [audit, setAudit] = useState<DownloadState>({ loading: false, error: null });
@@ -133,7 +126,9 @@ export function ReportDownloadButton({
       ) : (
         <>
           <p className="report-download-note">
-            Raport dla działki {parcelIdentifier ?? "aktualnie zaznaczonej"}, analiza #{analysisId}.
+            {areaName
+              ? `Raport dla terenu: ${areaName}, analiza #${analysisId}.`
+              : `Raport dla działki ${parcelIdentifier ?? "aktualnie zaznaczonej"}, analiza #${analysisId}.`}
           </p>
           <p className="report-download-note" data-testid="report-scope-note">
             {REPORT_SCOPE_NOTE}

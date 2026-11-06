@@ -319,4 +319,20 @@ describe("MapView", () => {
     expect(mapState.queryRenderedFeatures).not.toHaveBeenCalled();
     expect(onPogInspect).toHaveBeenCalledWith({ lon: 21, lat: 52, queried: false, hits: [], stateId: null, zoom: 13.5 });
   });
+
+  it("AU-211: podczas rysowania wielokąta kliknięcie nie otwiera inspektora POG ani nie wywołuje onMapClick", () => {
+    const onPogInspect = vi.fn();
+    const onMapClick = vi.fn();
+    const { rerender } = render(<MapView onPogInspect={onPogInspect} onMapClick={onMapClick} inspectDisabled />);
+    act(() => lastHandler("load")());
+    act(() => lastHandler("click")({ point: { x: 3, y: 4 }, lngLat: { lng: 21, lat: 52 } }));
+    expect(onPogInspect).not.toHaveBeenCalled();
+    expect(onMapClick).not.toHaveBeenCalled();
+    // Po zakończeniu rysowania kliknięcia znów działają (ta sama instancja mapy, bez ponownego tworzenia).
+    rerender(<MapView onPogInspect={onPogInspect} onMapClick={onMapClick} inspectDisabled={false} />);
+    act(() => lastHandler("click")({ point: { x: 3, y: 4 }, lngLat: { lng: 21, lat: 52 } }));
+    expect(onPogInspect).toHaveBeenCalledOnce();
+    expect(onMapClick).toHaveBeenCalledWith(21, 52);
+    expect(mapState.constructor).toHaveBeenCalledOnce();
+  });
 });
