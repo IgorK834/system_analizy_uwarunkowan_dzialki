@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Obszar demonstracyjny widoku 3D (BK-801): kafle wysokościowe NMT są budowane wyłącznie dla gmin korpusu referencyjnego, nie dla całego kraju.",
+  "derivation": "Obwiednie geometrii gmin z backend/app/data/commune_boundaries.geojson (PRG, EPSG:4326) powiększone o 0,01°; kody TERYT gmin korpusu z backend/tests/fixtures/reference_corpus/manifest.json (miasta na prawach powiatu mają w PRG kody ...011).",
+  "communes": [
+    {
+      "teryt": "0221042",
+      "name": "Czarny Bór",
+      "bbox_wgs84": [
+        16.0576,
+        50.6928,
+        16.2171,
+        50.8373
+      ]
+    },
+    {
+      "teryt": "0262011",
+      "name": "Legnica",
+      "bbox_wgs84": [
+        16.0733,
+        51.1506,
+        16.2432,
+        51.2588
+      ]
+    },
+    {
+      "teryt": "1261011",
+      "name": "Kraków",
+      "bbox_wgs84": [
+        19.7818,
+        49.9577,
+        20.2273,
+        50.1361
+      ]
+    },
+    {
+      "teryt": "1465011",
+      "name": "Warszawa",
+      "bbox_wgs84": [
+        20.8419,
+        52.0879,
+        21.2812,
+        52.3782
+      ]
+    },
+    {
+      "teryt": "2461011",
+      "name": "Bielsko-Biała",
+      "bbox_wgs84": [
+        18.9354,
+        49.7267,
+        19.1421,
+        49.8974
+      ]
+    },
+    {
+      "teryt": "2816033",
+      "name": "Pisz",
+      "bbox_wgs84": [
+        21.4394,
+        53.4491,
+        21.9871,
+        53.8203
+      ]
+    },
+    {
+      "teryt": "2816043",
+      "name": "Ruciane-Nida",
+      "bbox_wgs84": [
+        21.3988,
+        53.5156,
+        21.7572,
+        53.7753
+      ]
+    }
+  ]
+}
