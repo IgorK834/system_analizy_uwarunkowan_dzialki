@@ -11,7 +11,10 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import datetime, timezone
+import tempfile
+from collections.abc import Sequence
+from datetime import date, datetime, timezone
+from pathlib import Path
 
 from shapely.geometry.base import BaseGeometry
 from sqlalchemy.orm import Session
@@ -23,6 +26,7 @@ from app.core.data_sources import (
     ensure_source_runnable,
 )
 from app.core.settings import settings
+from app.modules.analysis.application.egib import EgibOutcome, ParcelRef, analyze_egib
 from app.modules.analysis.application.buildings import BuildingContextOutcome, find_building_context
 from app.modules.analysis.application.roads import RoadContextOutcome, find_road_context
 from app.modules.analysis.application.terrain import (
@@ -39,8 +43,34 @@ from app.modules.analysis.domain.bdot import (
     REASON_UNEXPECTED_ERROR as BDOT_REASON_UNEXPECTED_ERROR,
 )
 from app.modules.analysis.domain.buildings import BuildingSearchPlan
+from app.modules.analysis.domain.egib import EGIB_SOURCE_ID, REASON_UNEXPECTED_ERROR as EGIB_UNEXPECTED_ERROR
+from app.modules.analysis.infrastructure.egib_wfs import PowiatWfsEgibService
+from app.modules.analysis.application.market import MarketOutcome, analyze_market
+from app.modules.analysis.domain.market import MARKET_SOURCE_ID, REASON_UNEXPECTED_ERROR as MARKET_UNEXPECTED_ERROR
+from app.modules.analysis.infrastructure.market import RcnWfsMarketSource
+from app.modules.analysis.application.additional import (
+    AirQualityOutcome,
+    OverlayOutcome,
+    analyze_air_quality,
+    analyze_overlay,
+)
+from app.modules.analysis.domain.additional import AIR_QUALITY_SOURCE_ID, GEOLOGY_SOURCE_ID, NOISE_SOURCE_ID
+from app.modules.analysis.infrastructure.additional.air_quality import GiosAirQualitySource
+from app.modules.analysis.infrastructure.additional.geology import AtlasRestSource
+from app.modules.analysis.infrastructure.additional.noise import NoiseWfsSource
+from app.modules.analysis.application.additional import HydrogeologyOutcome, analyze_hydrogeology
+from app.modules.analysis.domain.additional import HYDROGEOLOGY_SOURCE_ID, REASON_UNEXPECTED_ERROR as ADDITIONAL_UNEXPECTED_ERROR
+from app.modules.analysis.infrastructure.additional.hydrogeology import GzwpWfsSource
 from app.modules.analysis.domain.roads import RoadSearchPlan
+from app.modules.analysis.application.terrain_tiles import FetchBudget, TerrainTileService
 from app.modules.analysis.infrastructure.bdot_repository import PostgisBdotIndex
+from app.modules.analysis.infrastructure.terrain_tiles import (
+    DiskTileStore,
+    GugikRestElevationSource,
+    MemoryTileStore,
+    encode_png,
+    load_demo_region,
+)
 from app.modules.analysis.infrastructure.terrain_raster import (
     WCS_SOURCE_ID,
     ShapelyParcelFootprint,
@@ -56,6 +86,8 @@ from app.modules.imports.composition import (
 from app.shared.provenance import Provenance
 
 logger = logging.getLogger(__name__)
+
+SOURCE_ID_NMT = "nmt"
 
 _ELEVATION_ROLE = "elevation"
 # Margines ponad limit klienta OGC i GDAL na koszt obliczeń w wątku.
@@ -266,3 +298,264 @@ def analyze_land_cover(session: Session, parcel_geometry: BaseGeometry):
     except Exception:
         logger.exception("Nieoczekiwany błąd pokrycia terenu")
         return LandCoverOutcome("unavailable", "UNEXPECTED_ERROR")
+
+
+EGIB_TIMEOUT_SECONDS = 20.0
+EGIB_MAX_RESPONSE_BYTES = 1024 * 1024
+
+
+def analyze_egib_section(
+    parcels: Sequence[ParcelRef],
+    *,
+    catalog: DataSourceCatalog | None = None,
+    client: OgcClient | None = None,
+):
+    """Sekcja EGiB (AU-212): bez potwierdzonego kontraktu źródła nie wykonuje żadnego żądania (``no_coverage``).
+
+    Katalog źródeł jest jedynym przełącznikiem: ``egib_powiat_wfs`` w statusie ``contract_required`` zamyka sekcję
+    produkcyjnie, a powiat bez zasobu ``parcels_<kod>`` daje ``no_coverage`` także po potwierdzeniu innych powiatów.
+    Błąd budowy klienta jest ``unknown``, nigdy brakiem danych ewidencyjnych.
+    """
+    now = datetime.now(timezone.utc)
+    try:
+        entry = ensure_source_runnable(EGIB_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_egib(None, parcels, now=now)
+    owns_client = client is None
+    try:
+        ogc = client or build_ogc_client(
+            source_id=EGIB_SOURCE_ID,
+            urls=PowiatWfsEgibService.urls(entry),
+            total_timeout_seconds=EGIB_TIMEOUT_SECONDS,
+            max_response_bytes=EGIB_MAX_RESPONSE_BYTES,
+            retries=1,
+        )
+        try:
+            return analyze_egib(PowiatWfsEgibService(entry, ogc), parcels, now=now)
+        finally:
+            if owns_client:
+                ogc.close()
+    except Exception:
+        logger.exception("Nieoczekiwany błąd sekcji EGiB")
+        return EgibOutcome("unknown", EGIB_UNEXPECTED_ERROR, ())
+
+
+# --- Kafle wysokościowe widoku 3D (BK-801) ---------------------------------------------------------------------------
+
+_TERRAIN_TILE_SERVICE: TerrainTileService | None = None
+
+
+def build_terrain_tile_service(*, catalog: DataSourceCatalog | None = None) -> TerrainTileService:
+    """Serwis kafli Terrarium; wymaga uruchamialnego źródła ``nmt`` w katalogu (brak kontraktu = odmowa)."""
+    ensure_source_runnable(SOURCE_ID_NMT, catalog)
+    cache_dir = settings.terrain_tiles_cache_dir or str(Path(tempfile.gettempdir()) / "dzialki-terrain-tiles")
+    try:
+        store: DiskTileStore | MemoryTileStore = DiskTileStore(Path(cache_dir), settings.terrain_tiles_release)
+    except OSError:  # pragma: no cover - konstruktor nie dotyka dysku; zabezpieczenie na przyszłość
+        store = MemoryTileStore()
+    return TerrainTileService(
+        GugikRestElevationSource(settings.nmt_base_url, timeout_seconds=settings.terrain_tiles_timeout_seconds),
+        store,
+        load_demo_region(),
+        encode_png,
+        release=settings.terrain_tiles_release,
+        budget=FetchBudget(settings.terrain_tiles_fetch_budget_per_minute, 60.0),
+    )
+
+
+def get_terrain_tile_service() -> TerrainTileService:
+    """Jeden serwis na proces (wspólny budżet pobrań i magazyn)."""
+    global _TERRAIN_TILE_SERVICE
+    if _TERRAIN_TILE_SERVICE is None:
+        _TERRAIN_TILE_SERVICE = build_terrain_tile_service()
+    return _TERRAIN_TILE_SERVICE
+
+
+def reset_terrain_tile_service() -> None:
+    """Zerowanie singletona (testy)."""
+    global _TERRAIN_TILE_SERVICE
+    _TERRAIN_TILE_SERVICE = None
+
+
+# --- Kontekst rynku nieruchomości z RCN (BK-802) ------------------------------------------------------------------------
+
+
+def analyze_market_section(
+    *,
+    parcel_wkt: str | None,
+    parcel_identifier: str | None,
+    powiat_code: str | None,
+    reference_date: date,
+    catalog: DataSourceCatalog | None = None,
+    client: OgcClient | None = None,
+    kinds: Sequence[str] | None = None,
+    radius_m: float | None = None,
+    window_months: int | None = None,
+) -> MarketOutcome:
+    """Sekcja rynku: bez potwierdzonego kontraktu ``rcn_wfs`` w katalogu nie wykonuje żadnego żądania (``unavailable``).
+
+    Parametry zapytania (rodzaj, promień, okno) pochodzą z ustawień i są zapisywane w wyniku. Błąd budowy klienta jest
+    ``unknown`` — nigdy „pustym rynkiem”.
+    """
+    selected_kinds = tuple(kinds or settings.market_property_kinds)
+    options = {
+        "parcel_wkt": parcel_wkt,
+        "parcel_identifier": parcel_identifier,
+        "powiat_code": powiat_code,
+        "kinds": selected_kinds,
+        "radius_m": radius_m or settings.market_radius_m,
+        "window_months": window_months or settings.market_window_months,
+        "reference_date": reference_date,
+    }
+    try:
+        entry = ensure_source_runnable(MARKET_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_market(None, **options)  # type: ignore[arg-type]
+    owns_client = client is None
+    try:
+        ogc = client or OgcClient.for_urls(
+            source_id=MARKET_SOURCE_ID,
+            urls=RcnWfsMarketSource.urls(entry),
+            config_overrides={
+                "total_timeout_seconds": settings.market_timeout_seconds,
+                "read_timeout_seconds": min(30.0, settings.market_timeout_seconds),
+                "max_response_bytes": settings.market_max_response_bytes,
+                "max_total_bytes": settings.market_max_response_bytes * 12,
+                "max_features": settings.market_max_features,
+                "retries": 1,
+            },
+        )
+        try:
+            return analyze_market(RcnWfsMarketSource(entry, ogc), **options)  # type: ignore[arg-type]
+        finally:
+            if owns_client:
+                ogc.close()
+    except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
+        logger.exception("Nieoczekiwany błąd kontekstu rynku")
+        return MarketOutcome("unknown", MARKET_UNEXPECTED_ERROR)
+
+
+# --- Dodatkowe uwarunkowania: hydrogeologia (GZWP) (BK-805) --------------------------------------------------------------
+
+
+def analyze_hydrogeology_section(
+    parcel_wkt: str | None,
+    *,
+    catalog: DataSourceCatalog | None = None,
+    client: OgcClient | None = None,
+) -> HydrogeologyOutcome:
+    """Przecięcie działki z GZWP; bez potwierdzonego kontraktu ``gzwp_wfs`` w katalogu nie wykonuje żadnego żądania."""
+    try:
+        entry = ensure_source_runnable(HYDROGEOLOGY_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_hydrogeology(None, parcel_wkt)
+    owns_client = client is None
+    try:
+        ogc = client or OgcClient.for_urls(
+            source_id=HYDROGEOLOGY_SOURCE_ID,
+            urls=GzwpWfsSource.urls(entry),
+            config_overrides={
+                "total_timeout_seconds": settings.additional_hydrogeology_timeout_seconds,
+                "read_timeout_seconds": min(30.0, settings.additional_hydrogeology_timeout_seconds),
+                "max_response_bytes": settings.additional_hydrogeology_max_response_bytes,
+                "max_total_bytes": settings.additional_hydrogeology_max_response_bytes * 4,
+                "retries": 1,
+            },
+        )
+        try:
+            return analyze_hydrogeology(GzwpWfsSource(entry, ogc), parcel_wkt)
+        finally:
+            if owns_client:
+                ogc.close()
+    except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
+        logger.exception("Nieoczekiwany błąd hydrogeologii (GZWP)")
+        return HydrogeologyOutcome("unknown", ADDITIONAL_UNEXPECTED_ERROR)
+
+
+# --- Dodatkowe uwarunkowania: hałas, geologia, jakość powietrza (BK-805) ----------------------------------------------------
+
+
+def _with_ogc(source_id: str, urls: list[str], overrides: dict[str, object], client: OgcClient | None, action):  # type: ignore[no-untyped-def]
+    """Klient OGC z allowlistą hostów źródła (zamykany, gdy powstał tutaj) i wywołanie ``action(client)``."""
+    owns = client is None
+    ogc = client or OgcClient.for_urls(source_id=source_id, urls=urls, config_overrides=overrides)
+    try:
+        return action(ogc)
+    finally:
+        if owns:
+            ogc.close()
+
+
+def analyze_noise_section(
+    parcel_wkt: str | None, *, catalog: DataSourceCatalog | None = None, client: OgcClient | None = None
+) -> OverlayOutcome:
+    """Przecięcie działki z mapami akustycznymi 2017 (Ekoportal WFS); bez potwierdzonego kontraktu nie wykonuje żądania."""
+    try:
+        entry = ensure_source_runnable(NOISE_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_overlay(None, parcel_wkt)
+    try:
+        return _with_ogc(
+            NOISE_SOURCE_ID, NoiseWfsSource.urls(entry),
+            {
+                "total_timeout_seconds": settings.additional_noise_timeout_seconds,
+                "read_timeout_seconds": min(40.0, settings.additional_noise_timeout_seconds),
+                "max_response_bytes": settings.additional_noise_max_response_bytes,
+                "max_total_bytes": settings.additional_noise_max_response_bytes * 16,
+                "retries": 0,
+            },
+            client, lambda ogc: analyze_overlay(NoiseWfsSource(entry, ogc, deadline_seconds=settings.additional_noise_deadline_seconds), parcel_wkt),
+        )
+    except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
+        logger.exception("Nieoczekiwany błąd hałasu (Ekoportal)")
+        return OverlayOutcome("unknown", ADDITIONAL_UNEXPECTED_ERROR)
+
+
+def analyze_geology_section(
+    parcel_wkt: str | None, *, catalog: DataSourceCatalog | None = None, client: OgcClient | None = None
+) -> OverlayOutcome:
+    """Przecięcie działki z atlasem geologiczno-inżynierskim PIG-PIB (REST); poza zasięgiem atlasu — ``no_coverage``."""
+    try:
+        entry = ensure_source_runnable(GEOLOGY_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_overlay(None, parcel_wkt)
+    try:
+        return _with_ogc(
+            GEOLOGY_SOURCE_ID, AtlasRestSource.urls(entry),
+            {
+                "total_timeout_seconds": settings.additional_geology_timeout_seconds,
+                "read_timeout_seconds": min(30.0, settings.additional_geology_timeout_seconds),
+                "max_response_bytes": settings.additional_geology_max_response_bytes,
+                "max_total_bytes": settings.additional_geology_max_response_bytes * 8,
+                "retries": 1,
+            },
+            client, lambda ogc: analyze_overlay(AtlasRestSource(entry, ogc), parcel_wkt),
+        )
+    except Exception:  # noqa: BLE001
+        logger.exception("Nieoczekiwany błąd geologii (atlas PIG-PIB)")
+        return OverlayOutcome("unknown", ADDITIONAL_UNEXPECTED_ERROR)
+
+
+def analyze_air_quality_section(
+    latitude: float | None, longitude: float | None, *, catalog: DataSourceCatalog | None = None, client: OgcClient | None = None
+) -> AirQualityOutcome:
+    """Najbliższe stacje GIOŚ i ich bieżący indeks (kontekst punktowy, nie wartość dla działki)."""
+    try:
+        entry = ensure_source_runnable(AIR_QUALITY_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_air_quality(None, latitude, longitude)
+    try:
+        return _with_ogc(
+            AIR_QUALITY_SOURCE_ID, GiosAirQualitySource.urls(entry),
+            {
+                "total_timeout_seconds": settings.additional_air_timeout_seconds,
+                "read_timeout_seconds": min(20.0, settings.additional_air_timeout_seconds),
+                "max_response_bytes": settings.additional_air_max_response_bytes,
+                "max_total_bytes": settings.additional_air_max_response_bytes * 6,
+                "retries": 1,
+            },
+            client, lambda ogc: analyze_air_quality(GiosAirQualitySource(entry, ogc), latitude, longitude),
+        )
+    except Exception:  # noqa: BLE001
+        logger.exception("Nieoczekiwany błąd jakości powietrza (GIOŚ)")
+        return AirQualityOutcome("unknown", ADDITIONAL_UNEXPECTED_ERROR)
