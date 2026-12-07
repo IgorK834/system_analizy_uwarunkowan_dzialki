@@ -967,3 +967,24 @@ def test_area_case_posts_its_own_payload_instead_of_a_parcel_id() -> None:
     payload = {"method": "parcels", "parcel_identifiers": ["a" * 6, "b" * 6]}
     _run(handler, cases=[{"case_id": "area", "parcel_identifier": "area", "payload": payload}])
     assert seen == [payload]
+
+
+def test_summary_counts_mpzp_channel_reason_codes_outside_warnings() -> None:
+    """Kody kanałów (np. ``MPZP_RU_RECORD_UNREADABLE``) są w ``mpzp_status.channels``, nie w ``warnings``."""
+    body = {
+        "status": "partial",
+        "warnings": [],
+        "mpzp_status": {
+            "channels": [
+                {"channel": "kimpzp", "reason_codes": ["KIMPZP_SERVICE_ERROR"]},
+                {"channel": "mpzp_ru", "reason_codes": ["MPZP_RU_PARTIAL_RESPONSE", "MPZP_RU_RECORD_UNREADABLE"]},
+            ]
+        },
+    }
+    summary = smoke.summarize_response(200, body)
+    assert summary["mpzp_channel_codes"] == [
+        "kimpzp:KIMPZP_SERVICE_ERROR",
+        "mpzp_ru:MPZP_RU_PARTIAL_RESPONSE",
+        "mpzp_ru:MPZP_RU_RECORD_UNREADABLE",
+    ]
+    assert smoke.summarize_response(200, {"status": "partial"})["mpzp_channel_codes"] == []

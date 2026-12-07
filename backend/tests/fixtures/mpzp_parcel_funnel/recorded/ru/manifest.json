@@ -1,0 +1,833 @@
+{
+  "files": {
+    "bielsko_biala_246101_1.0001.1043__acts.xml": {
+      "case": "bielsko_biala_246101_1.0001.1043",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=216704.188%2C501558.310%2C216869.380%2C501609.625%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:56+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "eb7556d05b44ac2cd43aca06fa3feb7f48ca834e1d3d051e3c9f6f843d3fc479"
+    },
+    "bielsko_biala_246101_1.0004.737_26__acts.xml": {
+      "case": "bielsko_biala_246101_1.0004.737_26",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=217791.478%2C501876.559%2C217840.628%2C501920.178%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:37:01+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "02d3197b66e2a0b3795ce1330210e8d42cbe3efcb8d4a94dfe679fe7e1875740"
+    },
+    "bielsko_biala_246101_1.0004.741_132__acts.xml": {
+      "case": "bielsko_biala_246101_1.0004.741_132",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=217895.849%2C502111.472%2C217965.849%2C502231.470%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:37:05+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "bf5438fe1c6546c6a009543d748fa6b1355debde9e3f9750c683d5953354324a"
+    },
+    "bielsko_biala_246101_1.0055.68_13__acts.xml": {
+      "case": "bielsko_biala_246101_1.0055.68_13",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=217485.298%2C503411.353%2C217563.199%2C503492.538%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:26+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 8044,
+      "sha256": "4ef8b0b7641e099d26d7bcd350e371853e18c0b54e0d971162f128d35dd9dec4"
+    },
+    "bielsko_biala_246101_1.0055.68_13__documents.xml": {
+      "case": "bielsko_biala_246101_1.0055.68_13",
+      "kind": "documents",
+      "resource_ids": [
+        "PL.ZIPPZP.2617_246101-MPZP_134_P_1",
+        "PL.ZIPPZP.2617_246101-MPZP_134_U"
+      ],
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3ADokumentFormalny&resourceId=PL.ZIPPZP.2617_246101-MPZP_134_P_1%2CPL.ZIPPZP.2617_246101-MPZP_134_U",
+      "fetched_at": "2026-11-25T16:35:28+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 4810,
+      "sha256": "39d1bd25d499f1567c066038e525470526b83d393784c065cab986091f6a9fed"
+    },
+    "bielsko_biala_246101_1.0055.68_13__drawings.xml": {
+      "case": "bielsko_biala_246101_1.0055.68_13",
+      "kind": "drawings",
+      "resource_ids": [
+        "PL.ZIPPZP.2617_246101-MPZP_134_R_4_20260108T000000"
+      ],
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3ARysunekAktuPlanowaniaPrzestrzennego&resourceId=PL.ZIPPZP.2617_246101-MPZP_134_R_4_20260108T000000",
+      "fetched_at": "2026-11-25T16:35:30+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 2505,
+      "sha256": "e5f28dcbf765c78711abc823fa73e29bb4a086465d4367425fd2ccd8e84c0d69"
+    },
+    "bielsko_biala_246101_1.0056.110_1__acts.xml": {
+      "case": "bielsko_biala_246101_1.0056.110_1",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=217716.482%2C502795.145%2C217882.737%2C502972.165%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:44+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "5ec53a2a24cc75daa0bb057821c6038f110d49ee29754bc0d1434b658319836d"
+    },
+    "bielsko_biala_246101_1.0081.7__acts.xml": {
+      "case": "bielsko_biala_246101_1.0081.7",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=216830.607%2C503370.930%2C216853.105%2C503407.377%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:35+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 8044,
+      "sha256": "d1ff044f3657b093a5d8b39c2b35e65c5aeae99b33043517f0386cfd3240bab4"
+    },
+    "bielsko_biala_246101_1.0081.7__documents.xml": {
+      "case": "bielsko_biala_246101_1.0081.7",
+      "kind": "documents",
+      "resource_ids": [
+        "PL.ZIPPZP.2617_246101-MPZP_134_P_1",
+        "PL.ZIPPZP.2617_246101-MPZP_134_U"
+      ],
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3ADokumentFormalny&resourceId=PL.ZIPPZP.2617_246101-MPZP_134_P_1%2CPL.ZIPPZP.2617_246101-MPZP_134_U",
+      "fetched_at": "2026-11-25T16:35:37+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 4810,
+      "sha256": "e697d6e6ba21c73ebe46d157cb2b3a055221aa52f5591aa1cb238e70fb8d72be"
+    },
+    "bielsko_biala_246101_1.0081.7__drawings.xml": {
+      "case": "bielsko_biala_246101_1.0081.7",
+      "kind": "drawings",
+      "resource_ids": [
+        "PL.ZIPPZP.2617_246101-MPZP_134_R_4_20260108T000000"
+      ],
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3ARysunekAktuPlanowaniaPrzestrzennego&resourceId=PL.ZIPPZP.2617_246101-MPZP_134_R_4_20260108T000000",
+      "fetched_at": "2026-11-25T16:35:39+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 2505,
+      "sha256": "357b74d575464fcd25d29ecb9da840c65e6057e1dd433067101929d1db940965"
+    },
+    "czarny_bor_022104_2.0002.230_2__acts.xml": {
+      "case": "czarny_bor_022104_2.0002.230_2",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=326988.883%2C297449.482%2C327077.825%2C297529.951%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:45+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "c27e9dfc86c7f562b738127164ac189d152c61b60747ae530940516e3f34d898"
+    },
+    "czarny_bor_022104_2.0002.288_20__acts.xml": {
+      "case": "czarny_bor_022104_2.0002.288_20",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=326565.320%2C297905.418%2C326799.918%2C298162.509%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:33+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "9a675dd0a521047c2f1085d68b77a7b9ba21f36209345f64010f4673cae07d6a"
+    },
+    "czarny_bor_022104_2.0002.352__acts.xml": {
+      "case": "czarny_bor_022104_2.0002.352",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=326467.092%2C297685.110%2C326500.161%2C297726.571%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:27+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "ea309f27c5662ad4ec811027fae8b0843e6abf98e67f71165a12c0e825afd08d"
+    },
+    "czarny_bor_022104_2.0002.776__acts.xml": {
+      "case": "czarny_bor_022104_2.0002.776",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=326073.062%2C297809.055%2C326116.486%2C297850.689%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:40+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "ae19e3bd177199e6ae2356f47e7093a23863719ca0efa88bc70cfd9eb62d17af"
+    },
+    "krakow_126105_9.0001.49_2__acts.xml": {
+      "case": "krakow_126105_9.0001.49_2",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=244509.389%2C567347.593%2C244529.695%2C567370.872%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:15+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "51031be5c2b1f309de7b77571fdcebd08996374d531f2aa48d88284f69050ba6"
+    },
+    "krakow_126105_9.0001.580_4__acts.xml": {
+      "case": "krakow_126105_9.0001.580_4",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=244120.283%2C566948.549%2C244360.520%2C567191.429%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:10+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "e9d73b524adcd2bf948757d64ebc9a9264f7db372b545ae3b5ec31494a047794"
+    },
+    "krakow_126105_9.0119.181_10__acts.xml": {
+      "case": "krakow_126105_9.0119.181_10",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=244713.040%2C566854.810%2C244759.347%2C566879.263%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:21+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "d79ab160e5c662b0c42f6106b83b684b25d53bd66e9acf2a8f0365c5114201da"
+    },
+    "legnica_026201_1.0009.1319_4__acts.xml": {
+      "case": "legnica_026201_1.0009.1319_4",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=374971.772%2C301138.356%2C375000.344%2C301353.121%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:46+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "8338b15f66d8af8140d995e8ee75ca04acbe1a1924419f86f2cfb862f6a92419"
+    },
+    "legnica_026201_1.0009.578_2__acts.xml": {
+      "case": "legnica_026201_1.0009.578_2",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=375527.594%2C300945.490%2C375563.099%2C301370.886%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:37:10+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "d4982661d52127ab05fd7f0d9018055a3111f37b6469e0864371c0093b2bd1fa"
+    },
+    "legnica_026201_1.0009.579_9__acts.xml": {
+      "case": "legnica_026201_1.0009.579_9",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=375421.646%2C301029.312%2C375541.605%2C301108.099%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:00+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "615f33b55790c45546d0057c6e2cc353f167c226660f75a4ad0ab6ad551d893a"
+    },
+    "legnica_026201_1.0010.410_1__acts.xml": {
+      "case": "legnica_026201_1.0010.410_1",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=375235.691%2C301485.441%2C375314.561%2C301584.894%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:50+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "db2fe84efcc1758a355d289d2e577315caecd43653bff3f61728d71c9c479467"
+    },
+    "legnica_026201_1.0015.530__acts.xml": {
+      "case": "legnica_026201_1.0015.530",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=374489.417%2C301440.173%2C374621.594%2C301500.076%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:55+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "39c9c43c41989371bdde6cd737f0f891d5cfce9d8807e526607ce4c50d086379"
+    },
+    "pisz_281603_4.0001.358__acts.xml": {
+      "case": "pisz_281603_4.0001.358",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=644254.263%2C686093.565%2C644286.119%2C686131.762%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:08+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "45ea199a133793e83d116ac0f8a62ef4558913159ab91bdfb9132a9f5098eecc"
+    },
+    "pisz_281603_4.0001.431_66__acts.xml": {
+      "case": "pisz_281603_4.0001.431_66",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=642633.211%2C685373.379%2C643552.138%2C685834.339%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:50+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "f73cc735826051ba131a34a8ae7ab1dc97ca8846ecd40d969e38ac80d3ddc4df"
+    },
+    "pisz_281603_4.0001.496_5__acts.xml": {
+      "case": "pisz_281603_4.0001.496_5",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=643340.033%2C685900.079%2C644100.521%2C686149.810%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:02+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "3d85cfab17e40cab3eb0b69cbfb2407409bb2d875457e379cfc0997a1a021157"
+    },
+    "pisz_281603_4.0001.740__acts.xml": {
+      "case": "pisz_281603_4.0001.740",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=643577.564%2C686073.187%2C643595.936%2C686092.330%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:14+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "8e1b0feb326d1d9b0024b28857eebeb9bd833a3184fb5d678d6604a0b548bf67"
+    },
+    "pisz_281603_4.0002.130__acts.xml": {
+      "case": "pisz_281603_4.0002.130",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=644464.585%2C685559.314%2C644574.374%2C685715.961%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:21+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "7d7eae6ed5cfaa0f3c99e455616de2fcf430f5ed560d0d3637e7f885cb3a4ed9"
+    },
+    "ruciane_nida_281604_5.0011.107__acts.xml": {
+      "case": "ruciane_nida_281604_5.0011.107",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=639476.479%2C673916.604%2C640128.818%2C674509.620%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:36:52+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 885,
+      "sha256": "731ae9ef3f5f071039b5fb85d0863705d96b2cdda89f6d31a8d28b33c064abfb"
+    },
+    "warszawa_146510_8.0309.1_4__acts.xml": {
+      "case": "warszawa_146510_8.0309.1_4",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=487114.969%2C637100.067%2C487326.769%2C637208.718%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:35:08+00:00",
+      "http_status": 400,
+      "content_type": "application/xml",
+      "status": "http_error",
+      "attempts": 1,
+      "size_bytes": 271,
+      "sha256": "1c13914d3a83de56954db3c58d32b0faace014b8ec7213f996c704dca17cdfbe"
+    },
+    "warszawa_146510_8.0310.82_2__acts.xml": {
+      "case": "warszawa_146510_8.0310.82_2",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=487027.863%2C637541.396%2C487078.219%2C637627.113%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:34:51+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 6798,
+      "sha256": "08e6c33f68e0f4fcd528fefb63eb6c3dc605c369773e65e3b9b9c4f8991cbf7b"
+    },
+    "warszawa_146510_8.0310.82_2__documents.xml": {
+      "case": "warszawa_146510_8.0310.82_2",
+      "kind": "documents",
+      "resource_ids": [
+        "PL.ZIPPZP.4021_146501-MPZP_33671423013_tz1",
+        "PL.ZIPPZP.4021_146501-MPZP_33671423013_uz2",
+        "PL.ZIPPZP.4021_146501-MPZP_33671423013_uz1",
+        "PL.ZIPPZP.4021_146501-MPZP_33671423013_up"
+      ],
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3ADokumentFormalny&resourceId=PL.ZIPPZP.4021_146501-MPZP_33671423013_tz1%2CPL.ZIPPZP.4021_146501-MPZP_33671423013_uz2%2CPL.ZIPPZP.4021_146501-MPZP_33671423013_uz1%2CPL.ZIPPZP.4021_146501-MPZP_33671423013_up",
+      "fetched_at": "2026-11-25T16:34:54+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 7277,
+      "sha256": "b1b089f8f0478045c9ccce24c55e2ef31356b5479b6d26ec7c02032737e49d71"
+    },
+    "warszawa_146510_8.0504.1__acts.xml": {
+      "case": "warszawa_146510_8.0504.1",
+      "kind": "acts",
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3AAktPlanowaniaPrzestrzennego&bbox=486371.226%2C637536.997%2C486472.232%2C637790.262%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "fetched_at": "2026-11-25T16:34:58+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 38086,
+      "sha256": "e75cb30d6ef9bc495762bc76b6dd8c2d7edbba946ae63b40aebed920c7aa61c6"
+    },
+    "warszawa_146510_8.0504.1__documents.xml": {
+      "case": "warszawa_146510_8.0504.1",
+      "kind": "documents",
+      "resource_ids": [
+        "PL.ZIPPZP.4021_146501-MPZP_3035037505_uz1",
+        "PL.ZIPPZP.4021_146501-MPZP_3035037505_up",
+        "PL.ZIPPZP.4021_146501-MPZP_3035037505_u",
+        "PL.ZIPPZP.4021_146501-MPZP_3035037505_w2",
+        "PL.ZIPPZP.4021_146501-MPZP_3035037505_rn",
+        "PL.ZIPPZP.4021_146501-MPZP_3035037505_w1",
+        "PL.ZIPPZP.4021_146501-MPZP_33671423015_uz2",
+        "PL.ZIPPZP.4021_146501-MPZP_33671423015_uz1",
+        "PL.ZIPPZP.4021_146501-MPZP_33671423015_up",
+        "PL.ZIPPZP.4021_146501-MPZP_42232000000_up"
+      ],
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3ADokumentFormalny&resourceId=PL.ZIPPZP.4021_146501-MPZP_3035037505_uz1%2CPL.ZIPPZP.4021_146501-MPZP_3035037505_up%2CPL.ZIPPZP.4021_146501-MPZP_3035037505_u%2CPL.ZIPPZP.4021_146501-MPZP_3035037505_w2%2CPL.ZIPPZP.4021_146501-MPZP_3035037505_rn%2CPL.ZIPPZP.4021_146501-MPZP_3035037505_w1%2CPL.ZIPPZP.4021_146501-MPZP_33671423015_uz2%2CPL.ZIPPZP.4021_146501-MPZP_33671423015_uz1%2CPL.ZIPPZP.4021_146501-MPZP_33671423015_up%2CPL.ZIPPZP.4021_146501-MPZP_42232000000_up",
+      "fetched_at": "2026-11-25T16:35:01+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 17866,
+      "sha256": "05a8ca8c11f62351d60f62b1380935f4687cf69152e24b32320e1ec7a3495d39"
+    },
+    "warszawa_146510_8.0504.1__drawings.xml": {
+      "case": "warszawa_146510_8.0504.1",
+      "kind": "drawings",
+      "resource_ids": [
+        "PL.ZIPPZP.4021_146501-MPZP_3035037505_rys_20180111T000000"
+      ],
+      "request_url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetFeature&outputFormat=application%2Fgml%2Bxml%3B+version%3D3.2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&count=100&startIndex=0&typeNames=app-mpzp%3ARysunekAktuPlanowaniaPrzestrzennego&resourceId=PL.ZIPPZP.4021_146501-MPZP_3035037505_rys_20180111T000000",
+      "fetched_at": "2026-11-25T16:35:03+00:00",
+      "http_status": 200,
+      "content_type": "application/gml+xml; version=3.2",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 2469,
+      "sha256": "ec4eba5259aa98a9c403a87dfc7dd828b194aeddff7ea2d092c8407928f475d7"
+    }
+  },
+  "cases": {
+    "bielsko_biala_246101_1.0001.1043": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0001.1043",
+      "corpus_case": "real-027-246101-1-0001-1043",
+      "parcel_wkt_epsg2180": "POLYGON ((501609.625128999 216849.979435843, 501608.609949494 216846.027250293, 501596.750121548 216799.766340311, 501590.902690232 216778.698411121, 501588.074155725 216767.433660425, 501584.190731366 216752.0057604, 501580.673548139 216736.409751174, 501575.731553607 216713.994486534, 501575.434998042 216707.918582557, 501574.895552234 216704.188271199, 501558.309562758 216721.831006069, 501560.199118773 216733.269029893, 501560.577753415 216735.432534563, 501577.871172282 216804.155448126, 501588.135451999 216844.539460816, 501591.651252495 216846.631289375, 501596.74174634 216869.379692612, 501609.625128999 216849.979435843))",
+      "bbox_epsg2180": [
+        501558.31,
+        216704.188,
+        501609.625,
+        216869.38
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "bielsko_biala_246101_1.0004.737_26": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0004.737/26",
+      "corpus_case": "real-028-246101-1-0004-737-26",
+      "parcel_wkt_epsg2180": "POLYGON ((501876.558923233 217829.708304496, 501889.5468486 217840.62840508, 501895.597165849 217832.682438201, 501902.248078831 217824.058863676, 501920.178158428 217805.390802969, 501900.216190874 217791.605498021, 501900.034598525 217791.477998157, 501900.581641193 217792.03036536, 501891.396726243 217806.234401274, 501881.256163867 217822.220119927, 501876.558923233 217829.708304496))",
+      "bbox_epsg2180": [
+        501876.559,
+        217791.478,
+        501920.178,
+        217840.628
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "bielsko_biala_246101_1.0004.741_132": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0004.741/132",
+      "corpus_case": "real-029-246101-1-0004-741-132",
+      "parcel_wkt_epsg2180": "POLYGON ((502199.321637482 217965.848878197, 502204.991692324 217953.370717215, 502196.51162034 217949.236379784, 502200.528716889 217940.957751241, 502209.06874199 217945.091289119, 502216.961848111 217929.19551732, 502226.430994645 217928.809376059, 502231.469968477 217922.21609576, 502226.34089467 217920.5555471, 502221.803893205 217919.076987163, 502219.153453064 217924.918842901, 502174.32180269 217907.037920705, 502171.088745542 217911.908137167, 502143.241189738 217895.849449784, 502129.751002491 217916.956784354, 502119.959505141 217932.138323831, 502111.471649584 217945.403618747, 502189.528598165 217963.680880081, 502199.321637482 217965.848878197))",
+      "bbox_epsg2180": [
+        502111.472,
+        217895.849,
+        502231.47,
+        217965.849
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "bielsko_biala_246101_1.0055.68_13": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0055.68/13",
+      "corpus_case": "real-010-246101-1-0055-68-13",
+      "parcel_wkt_epsg2180": "POLYGON ((503470.89938199 217563.199053369, 503482.628919333 217554.758020904, 503481.893096641 217552.039651102, 503487.825874478 217552.54009342, 503492.538071768 217552.936903278, 503488.559179247 217537.100547231, 503478.182530397 217489.670591247, 503474.616970512 217489.078598762, 503461.779558676 217487.890818212, 503455.4537934 217488.644791773, 503445.533941905 217487.418076498, 503428.416899101 217485.298064173, 503428.62011921 217489.292699938, 503411.35338014 217490.182688996, 503412.534383882 217518.018443033, 503412.590518642 217521.475398593, 503419.722620264 217526.47683706, 503432.409058569 217535.071718808, 503432.883066779 217535.395173666, 503430.388431711 217540.914823538, 503428.459451668 217546.137116308, 503433.08806489 217552.251247744, 503461.594365429 217563.113367932, 503470.89938199 217563.199053369))",
+      "bbox_epsg2180": [
+        503411.353,
+        217485.298,
+        503492.538,
+        217563.199
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 2,
+      "documents_status": "ok",
+      "drawings_status": "ok"
+    },
+    "bielsko_biala_246101_1.0056.110_1": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0056.110/1",
+      "corpus_case": "real-012-246101-1-0056-110-1",
+      "parcel_wkt_epsg2180": "POLYGON ((502920.061383965 217881.480833606, 502972.164948441 217759.857977051, 502971.056665474 217756.416042238, 502862.224256455 217716.482226819, 502797.366679216 217820.135281362, 502795.145362507 217823.682787242, 502797.114774216 217827.474217921, 502820.827113319 217840.709779025, 502916.520288943 217882.737334395, 502920.061383965 217881.480833606))",
+      "bbox_epsg2180": [
+        502795.145,
+        217716.482,
+        502972.165,
+        217882.737
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "bielsko_biala_246101_1.0081.7": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0081.7",
+      "corpus_case": "real-011-246101-1-0081-7",
+      "parcel_wkt_epsg2180": "POLYGON ((503383.393582697 216849.621235535, 503398.311181379 216853.104913821, 503407.377279959 216837.598929239, 503385.007675608 216832.780816967, 503374.165790842 216830.607025691, 503370.92985286 216847.229245247, 503383.393582697 216849.621235535))",
+      "bbox_epsg2180": [
+        503370.93,
+        216830.607,
+        503407.377,
+        216853.105
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 2,
+      "documents_status": "ok",
+      "drawings_status": "ok"
+    },
+    "czarny_bor_022104_2.0002.230_2": {
+      "municipality": "Czarny Bór",
+      "parcel_identifier": "022104_2.0002.230/2",
+      "corpus_case": "real-024-022104-2-0002-230-2",
+      "parcel_wkt_epsg2180": "POLYGON ((297529.950554082 327058.351082781, 297524.05622164 327077.824505414, 297449.482365422 327030.868016643, 297458.756898067 327012.613328994, 297470.598555084 326988.88287943, 297522.804998122 327020.139136889, 297529.950554082 327058.351082781))",
+      "bbox_epsg2180": [
+        297449.482,
+        326988.883,
+        297529.951,
+        327077.825
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "czarny_bor_022104_2.0002.288_20": {
+      "municipality": "Czarny Bór",
+      "parcel_identifier": "022104_2.0002.288/20",
+      "corpus_case": "real-022-022104-2-0002-288-20",
+      "parcel_wkt_epsg2180": "POLYGON ((297919.009727743 326788.880179159, 297916.279756545 326789.869061511, 297905.417930395 326771.042670562, 297931.281972918 326755.904860243, 297949.832898985 326745.318284452, 297961.523301482 326734.512439751, 298005.91475042 326696.704088867, 298050.351095851 326660.09484661, 298067.179582492 326641.921861775, 298118.022825715 326599.188455394, 298151.413440182 326565.320050548, 298162.508942354 326572.929635772, 298130.434380815 326611.132339767, 298059.986170182 326671.798575241, 298039.205318968 326689.835128481, 297998.800248433 326724.894421633, 297979.166586392 326741.927684922, 297963.980047979 326755.10559023, 297952.972991567 326764.662905321, 297950.521577123 326766.72808245, 297934.001950392 326772.298475224, 297924.08849552 326787.814179703, 297922.080520817 326799.918058046, 297919.009727743 326788.880179159))",
+      "bbox_epsg2180": [
+        297905.418,
+        326565.32,
+        298162.509,
+        326799.918
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "czarny_bor_022104_2.0002.352": {
+      "municipality": "Czarny Bór",
+      "parcel_identifier": "022104_2.0002.352",
+      "corpus_case": "real-021-022104-2-0002-352",
+      "parcel_wkt_epsg2180": "POLYGON ((297726.571286061 326486.624781198, 297722.336262921 326493.84292325, 297719.19394049 326500.16083793, 297685.110271008 326486.096177357, 297685.485789043 326485.264819257, 297692.141481873 326467.091920713, 297726.571286061 326486.624781198))",
+      "bbox_epsg2180": [
+        297685.11,
+        326467.092,
+        297726.571,
+        326500.161
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "czarny_bor_022104_2.0002.776": {
+      "municipality": "Czarny Bór",
+      "parcel_identifier": "022104_2.0002.776",
+      "corpus_case": "real-023-022104-2-0002-776",
+      "parcel_wkt_epsg2180": "POLYGON ((297850.689208085 326097.371109645, 297837.820020328 326112.666320914, 297834.592469808 326116.485672992, 297825.989889908 326109.241695369, 297811.071915326 326096.682497991, 297809.365798015 326093.280455233, 297809.054652413 326089.752822326, 297810.547289441 326086.43792096, 297821.808238661 326073.062098076, 297850.689208085 326097.371109645))",
+      "bbox_epsg2180": [
+        297809.055,
+        326073.062,
+        297850.689,
+        326116.486
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "krakow_126105_9.0001.49_2": {
+      "municipality": "Kraków",
+      "parcel_identifier": "126105_9.0001.49/2",
+      "corpus_case": "real-006-126105-9-0001-49-2",
+      "parcel_wkt_epsg2180": "POLYGON ((567370.871795546 244518.259894949, 567362.182230329 244523.935599656, 567353.270477189 244529.695330274, 567351.266273313 244526.512547915, 567347.862096941 244521.102897248, 567347.593341608 244520.685816651, 567347.948074816 244520.50536694, 567365.500873601 244509.388542802, 567368.932439985 244515.268795509, 567370.871795546 244518.259894949))",
+      "bbox_epsg2180": [
+        567347.593,
+        244509.389,
+        567370.872,
+        244529.695
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "krakow_126105_9.0001.580_4": {
+      "municipality": "Kraków",
+      "parcel_identifier": "126105_9.0001.580/4",
+      "corpus_case": "real-005-126105-9-0001-580-4",
+      "parcel_wkt_epsg2180": "POLYGON ((566948.548880134 244208.747074719, 566959.576454969 244203.493860295, 567017.441234474 244175.821200816, 567026.888703271 244171.335454557, 567044.751191512 244162.466284508, 567057.048524834 244153.848014288, 567067.124845745 244144.170564646, 567075.688014462 244133.132975871, 567082.047129944 244121.896420507, 567103.204383461 244120.283438159, 567105.862821017 244127.782522681, 567108.69999308 244134.206695377, 567140.254846878 244196.804132174, 567145.161874777 244206.572796774, 567174.043682619 244263.710199217, 567176.14608943 244266.585693648, 567179.144751895 244269.965047888, 567182.641484565 244273.037826125, 567191.429363649 244288.70876513, 567188.350748858 244289.436117955, 567179.262096234 244292.841774887, 567165.960448568 244298.643938137, 567121.436068319 244320.185558156, 567111.854711751 244324.817674664, 567046.466301388 244356.437726011, 567037.999362489 244360.519838164, 567031.496328552 244349.498785797, 566994.957486642 244287.477724173, 566989.163223688 244277.615329918, 566956.907341331 244222.906924503, 566948.548880134 244208.747074719), (567030.97238269 244208.124474604, 567051.154041387 244247.433878833, 567050.951833701 244247.51844012, 567051.688531639 244249.127716277, 567058.555789017 244262.227936625, 567059.335121526 244263.738382344, 567059.517616609 244263.643296132, 567073.533738605 244290.900983318, 567074.284705617 244292.350686646, 567078.233551624 244300.194231832, 567079.6131038 244302.810440804, 567079.223948597 244303.529817478, 567080.071590984 244303.982389754, 567080.597302913 244303.016739132, 567081.196610571 244302.66288758, 567083.793374416 244301.262820422, 567091.354965094 244297.01650727, 567099.498384912 244292.695795779, 567107.413733158 244288.678891154, 567107.757594741 244289.2779314, 567111.185041948 244287.470223541, 567109.437006804 244284.054371084, 567109.193501674 244284.187812727, 567109.04168467 244283.883832491, 567087.896845993 244242.089322179, 567088.495618689 244241.755450555, 567087.507738141 244239.819539459, 567085.464186381 244235.865924896, 567084.476305804 244233.930013842, 567083.909642821 244234.184767563, 567062.069335283 244192.601581547, 567061.745988516 244191.98309635, 567061.929018471 244191.868030026, 567060.149675163 244188.501326577, 567056.762189341 244190.31010508, 567057.115773651 244190.919402573, 567039.029696084 244201.792020937, 567039.24930377 244202.177793443, 567034.753034944 244205.446469326, 567035.0477488 244206.014201979, 567030.97238269 244208.124474604), (567092.735109378 244158.082471746, 567092.930363448 244158.257651248, 567092.883733197 244159.626018367, 567092.690713203 244159.740817276, 567092.708380746 244160.20116115, 567092.855556777 244160.305073186, 567092.749096852 244163.161420374, 567101.096753123 244163.534856568, 567101.308604945 244164.210340101, 567101.479867246 244164.534835224, 567101.85744344 244164.994817171, 567102.102915128 244165.161343887, 567102.269803782 244165.275780856, 567102.615175807 244165.444982043, 567102.90247976 244165.542648311, 567103.180863467 244165.600086998, 567103.439267108 244165.65699079, 567103.699007984 244165.663944414, 567103.938768793 244165.670363145, 567104.149361842 244165.646009431, 567104.369944925 244165.621923167, 567104.651270552 244165.569471483, 567104.873458318 244165.485445015, 567105.085923497 244165.391161066, 567105.502735952 244165.132395484, 567105.934085041 244164.704066776, 567106.248228195 244164.172628361, 567106.401193572 244163.686860964, 567106.459702046 244163.368517118, 567106.500197075 244163.349606838, 567106.476565455 244157.510613054, 567106.566743206 244157.50303004, 567106.551732094 244149.474881621, 567106.554674005 244149.36499125, 567106.215185789 244148.976009338, 567106.035097734 244148.981185335, 567098.725696966 244149.035432787, 567098.555598949 244149.040876229, 567098.187666901 244149.340939196, 567098.193645237 244149.491057144, 567098.30655792 244154.982539156, 567093.053137573 244154.791912025, 567092.949084724 244157.558348917, 567092.837054784 244157.635327267, 567092.735109378 244158.082471746), (566995.654699868 244221.105051318, 566999.451383617 244229.404390421, 567004.965486826 244226.952742428, 567005.859980054 244229.016116269, 567010.745073326 244226.907527456, 567009.912392393 244224.775828067, 567010.448550232 244224.540252112, 567010.533646421 244224.7224797, 567012.020902331 244224.062492589, 567009.379884027 244218.153429113, 567007.796770712 244214.552046912, 567007.182721976 244213.215978745, 566996.679975654 244218.283300446, 566997.636816138 244220.258368623, 566996.309935688 244220.902654844, 566996.272382609 244220.811674778, 566995.654699868 244221.105051318))",
+      "bbox_epsg2180": [
+        566948.549,
+        244120.283,
+        567191.429,
+        244360.52
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "krakow_126105_9.0119.181_10": {
+      "municipality": "Kraków",
+      "parcel_identifier": "126105_9.0119.181/10",
+      "corpus_case": "real-008-126105-9-0119-181-10",
+      "parcel_wkt_epsg2180": "POLYGON ((566874.639507461 244715.475216296, 566877.576467321 244714.064267725, 566879.263430449 244713.039734388, 566868.974554176 244731.02912609, 566867.907057685 244746.256251681, 566867.326637059 244759.347022887, 566854.809750819 244758.242118848, 566868.380217847 244722.235684235, 566871.322673039 244718.005676369, 566874.639507461 244715.475216296))",
+      "bbox_epsg2180": [
+        566854.81,
+        244713.04,
+        566879.263,
+        244759.347
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "legnica_026201_1.0009.1319_4": {
+      "municipality": "Legnica",
+      "parcel_identifier": "026201_1.0009.1319/4",
+      "corpus_case": "real-013-026201-1-0009-1319-4",
+      "parcel_wkt_epsg2180": "POLYGON ((301143.528166305 374999.58796966, 301139.764529614 375000.343711389, 301138.356104282 374993.421595323, 301148.823668751 374991.479581555, 301148.804983619 374991.320397015, 301152.140244598 374990.788246874, 301152.176720256 374990.906411543, 301163.296987585 374988.998927012, 301163.134961691 374988.046539264, 301182.489856089 374984.37876978, 301200.255744468 374981.868925008, 301206.091848044 374981.110413971, 301218.170095111 374979.511194834, 301229.461542988 374977.253955519, 301234.913045003 374976.236043799, 301241.471767471 374974.957557159, 301253.875872964 374972.539573771, 301267.781674251 374971.771965886, 301282.179025668 374973.41065166, 301291.824144776 374974.56730528, 301306.409153171 374976.526184025, 301321.115359161 374979.239420424, 301325.845605132 374980.053066962, 301326.256733526 374979.880478771, 301326.775306388 374979.842213979, 301327.415657772 374980.017592813, 301328.038025479 374980.414229598, 301345.618335708 374984.422715496, 301353.120620534 374995.868956234, 301325.067600636 374994.994269323, 301255.260838154 374980.133810089, 301234.180858076 374981.542588434, 301206.386595924 374987.071910043, 301157.187614781 374996.871300065, 301143.528166305 374999.58796966))",
+      "bbox_epsg2180": [
+        301138.356,
+        374971.772,
+        301353.121,
+        375000.344
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "legnica_026201_1.0009.578_2": {
+      "municipality": "Legnica",
+      "parcel_identifier": "026201_1.0009.578/2",
+      "corpus_case": "real-030-026201-1-0009-578-2",
+      "parcel_wkt_epsg2180": "POLYGON ((301123.696847321 375555.950521561, 301093.958495808 375557.590826775, 301093.622244265 375556.197361667, 301079.041582446 375556.891655365, 301054.62328225 375558.041846819, 300999.753460531 375560.791099343, 300951.517987502 375563.098781594, 300945.489621266 375546.545865894, 300974.941022238 375545.151489184, 300998.160827713 375544.056586822, 301011.72214033 375543.397807905, 301048.481107407 375541.605283079, 301053.484238023 375541.362728453, 301093.090533483 375539.455119588, 301108.098832387 375538.70749007, 301116.657006508 375538.291266422, 301122.278538528 375538.00500597, 301147.360058497 375536.898783777, 301147.659147056 375543.490843817, 301157.891747342 375542.933326381, 301339.257044896 375533.121833953, 301343.216334194 375532.46555806, 301346.597027233 375530.929655824, 301349.73707365 375528.836144296, 301370.886177606 375527.593735238, 301365.854580435 375539.44249633, 301318.728664838 375549.799965807, 301307.342472941 375546.275099984, 301286.842255882 375547.482157392, 301263.487437013 375548.854759102, 301241.109510938 375549.96386975, 301214.527098137 375551.272021871, 301194.924988548 375552.239906418, 301171.178289921 375553.403568952, 301123.696847321 375555.950521561))",
+      "bbox_epsg2180": [
+        300945.49,
+        375527.594,
+        301370.886,
+        375563.099
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "legnica_026201_1.0009.579_9": {
+      "municipality": "Legnica",
+      "parcel_identifier": "026201_1.0009.579/9",
+      "corpus_case": "real-016-026201-1-0009-579-9",
+      "parcel_wkt_epsg2180": "POLYGON ((301033.783337412 375456.717671703, 301029.31230464 375431.80944914, 301034.030505925 375430.931598915, 301083.718092439 375421.64611799, 301108.098832387 375538.70749007, 301093.090533483 375539.455119588, 301053.484238023 375541.362728453, 301048.481107407 375541.605283079, 301033.783337412 375456.717671703))",
+      "bbox_epsg2180": [
+        301029.312,
+        375421.646,
+        301108.099,
+        375541.605
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "legnica_026201_1.0010.410_1": {
+      "municipality": "Legnica",
+      "parcel_identifier": "026201_1.0010.410/1",
+      "corpus_case": "real-014-026201-1-0010-410-1",
+      "parcel_wkt_epsg2180": "POLYGON ((301497.105484 375297.324849065, 301485.441303342 375284.10285816, 301487.625701474 375282.111483428, 301497.593413262 375273.568320595, 301500.618049693 375271.010510813, 301504.151468082 375268.234741328, 301520.178366007 375255.676811623, 301527.817457062 375245.007679044, 301534.528955201 375235.690727226, 301537.030742169 375237.687114578, 301549.320401891 375247.871236938, 301559.837577201 375256.029249303, 301571.689457894 375265.896790398, 301584.893552258 375276.141225995, 301579.019260717 375284.10090908, 301574.518918866 375290.263563959, 301569.313757171 375302.602361996, 301565.76308729 375299.731947644, 301557.878529652 375294.133916698, 301542.486364865 375283.608187265, 301537.26608924 375290.89143183, 301533.341283441 375294.569636844, 301522.964554709 375304.426713367, 301518.610486143 375299.307176403, 301513.58460332 375303.72623098, 301518.165912831 375308.973564141, 301512.282511336 375314.560754194, 301497.105484 375297.324849065))",
+      "bbox_epsg2180": [
+        301485.441,
+        375235.691,
+        301584.894,
+        375314.561
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "legnica_026201_1.0015.530": {
+      "municipality": "Legnica",
+      "parcel_identifier": "026201_1.0015.530",
+      "corpus_case": "real-015-026201-1-0015-530",
+      "parcel_wkt_epsg2180": "POLYGON ((301477.811147085 374611.259003818, 301450.29902453 374505.993087538, 301440.17274078 374499.495845347, 301467.679049216 374489.416549887, 301465.630095392 374493.342984467, 301472.79765502 374520.517293842, 301480.318006886 374548.653619586, 301484.688865566 374565.477030997, 301488.979355301 374581.744112458, 301492.472129227 374595.130962487, 301497.091175715 374613.753137001, 301500.07578915 374615.42285257, 301471.895997876 374621.593883104, 301477.811147085 374611.259003818))",
+      "bbox_epsg2180": [
+        301440.173,
+        374489.417,
+        301500.076,
+        374621.594
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "pisz_281603_4.0001.358": {
+      "municipality": "Pisz",
+      "parcel_identifier": "281603_4.0001.358",
+      "corpus_case": "real-018-281603-4-0001-358",
+      "parcel_wkt_epsg2180": "POLYGON ((686123.022978591 644286.118528782, 686093.564549675 644267.757161173, 686101.30527848 644254.262653803, 686131.761956007 644272.692103183, 686123.567105444 644285.263691759, 686123.022978591 644286.118528782))",
+      "bbox_epsg2180": [
+        686093.565,
+        644254.263,
+        686131.762,
+        644286.119
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "pisz_281603_4.0001.431_66": {
+      "municipality": "Pisz",
+      "parcel_identifier": "281603_4.0001.431/66",
+      "corpus_case": "real-025-281603-4-0001-431-66",
+      "parcel_wkt_epsg2180": "POLYGON ((685816.806383553 642975.506662253, 685775.222976134 643056.480484733, 685638.071731779 643107.312357266, 685636.666869426 643107.832940021, 685607.699904632 643094.756379263, 685607.110905857 643096.140039897, 685609.269675827 643125.715473843, 685611.428161925 643155.300901873, 685613.587207273 643184.866342887, 685615.745406665 643214.461765381, 685629.419376812 643267.034664368, 685752.131458867 643324.564274041, 685663.039582473 643346.172670732, 685664.936277725 643352.346991604, 685719.169651662 643377.075888374, 685708.234977736 643400.65221059, 685740.240370938 643415.224479411, 685611.569947536 643552.138439128, 685535.302010738 643544.162620424, 685527.07463754 643543.311142732, 685518.024389729 643532.955007763, 685510.849309259 643525.982140932, 685499.239989347 643515.934099161, 685490.305332529 643509.29180948, 685483.458331774 643504.878577764, 685461.637013124 643491.642884034, 685457.011017851 643487.562157185, 685453.57274263 643483.924897953, 685449.834897849 643476.358588238, 685446.60588809 643468.836593348, 685444.556414932 643461.337768831, 685443.995936069 643452.460592311, 685446.026246681 643438.235410566, 685451.7818009 643411.753018963, 685454.767619694 643392.713935177, 685460.168538481 643373.862788754, 685466.650626436 643346.440673361, 685467.644630528 643337.057124336, 685463.184866989 643296.835303608, 685461.608861567 643285.65920564, 685458.899371001 643281.002277594, 685456.506825709 643272.543654506, 685456.583589521 643261.634071377, 685456.062708051 643253.838180961, 685450.781822828 643232.856346239, 685449.106968995 643220.92734955, 685447.125692553 643212.070227453, 685439.790821193 643201.532307994, 685433.231884396 643186.875549111, 685425.315658612 643175.671178287, 685418.04369311 643167.875466591, 685411.943338402 643162.16303002, 685402.821078065 643156.145577311, 685398.554547888 643154.57536379, 685391.801893644 643151.07493961, 685382.672865659 643147.787732497, 685376.789281026 643142.191410454, 685374.134220511 643136.665876977, 685373.378805734 643122.272343117, 685374.949716398 643111.934865268, 685376.108558006 643105.936492633, 685379.403238935 643100.098199045, 685381.679945861 643096.671667281, 685391.932495643 643076.366702071, 685404.595514173 643062.460530852, 685482.049360403 643015.460791462, 685486.224069914 643007.136841477, 685489.576643426 642999.239843676, 685492.119514303 642992.750304335, 685492.107865875 642984.628679512, 685491.278476127 642974.643764897, 685488.588427526 642967.516991377, 685485.129417178 642966.039499624, 685482.982051313 642957.397742778, 685477.04829761 642941.848422723, 685461.361826105 642911.402512865, 685453.606505138 642889.140907562, 685441.248339865 642867.309957054, 685442.477627219 642845.291006609, 685484.627243126 642808.910285818, 685503.326431243 642791.973328819, 685514.742951125 642779.002243832, 685526.388872691 642762.497042867, 685529.859827031 642746.122014686, 685532.933808441 642728.925693623, 685529.671292566 642712.991418168, 685535.206181455 642694.354056745, 685537.943584849 642682.369104912, 685554.684331138 642649.004447334, 685568.903382837 642640.582877487, 685574.20150456 642633.210657838, 685589.371249642 642639.708203499, 685775.923963347 642679.799680338, 685781.79961083 642681.055079966, 685830.925121696 642867.866321943, 685831.966481813 642871.736223551, 685834.338785701 642883.404800789, 685816.806383553 642975.506662253))",
+      "bbox_epsg2180": [
+        685373.379,
+        642633.211,
+        685834.339,
+        643552.138
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "pisz_281603_4.0001.496_5": {
+      "municipality": "Pisz",
+      "parcel_identifier": "281603_4.0001.496/5",
+      "corpus_case": "real-017-281603-4-0001-496-5",
+      "parcel_wkt_epsg2180": "POLYGON ((685910.950884035 643864.636946321, 685909.104386453 643860.234314232, 685908.129842032 643858.256591828, 685901.539042252 643845.089140274, 685900.07878183 643821.974354589, 685900.10541877 643819.604721845, 685900.776516503 643809.611982808, 685901.827961599 643793.919020489, 685908.340170098 643765.427548488, 685911.610970972 643754.0376855, 685912.096820096 643753.121199498, 685920.542324965 643737.326134506, 685929.686200138 643720.170486863, 685939.062837284 643705.051711648, 685942.274121153 643700.401259988, 685947.978547066 643691.030151645, 685953.033570733 643682.700950479, 685962.640029741 643666.87852183, 685988.646360865 643618.792030777, 686013.29469889 643571.337448876, 686028.488986388 643542.10997023, 686029.186232489 643540.789362445, 686038.004118142 643523.844570784, 686062.15285837 643478.506268039, 686064.002936539 643474.957715538, 686107.344254875 643390.872796877, 686109.205450226 643387.284549513, 686132.248932461 643341.415062386, 686132.887901939 643340.032805122, 686149.810039361 643351.790522278, 686147.902719319 643356.307623768, 686121.68852991 643410.719340292, 686108.544483435 643436.393908407, 686101.597742811 643442.639589157, 686096.023495217 643454.49476881, 686088.799160368 643466.343549457, 686078.146845511 643487.347420726, 686063.304124978 643518.655128451, 686056.099716989 643532.284754454, 686053.938075132 643531.263807452, 686029.545046994 643578.175490054, 686016.191122735 643603.844141054, 686004.29483552 643625.693160202, 685998.566958514 643636.253804048, 686001.684217753 643637.791705875, 685987.624952255 643663.290491205, 685969.399156515 643691.84260828, 685960.515956718 643705.775069025, 685950.451190497 643721.534599064, 685932.319788092 643764.511688953, 685929.742535719 643764.399200508, 685926.046269169 643764.24523958, 685924.162806531 643770.403270644, 685922.608011887 643776.610551472, 685921.154559506 643782.77067431, 685920.134426097 643787.392733829, 685919.136155017 643793.01556936, 685918.989729209 643804.623322733, 685918.727003742 643818.588185713, 685917.550008286 643831.277134293, 685922.023264078 643841.144510099, 685925.723411041 643849.339877255, 685932.125924385 643863.5121974, 685940.958411906 643883.03371051, 685936.872037871 643953.650188781, 685936.42291883 643960.728700902, 685932.793296967 644019.016033569, 685932.666735012 644059.789048172, 685932.542228676 644099.421936814, 685920.2778262 644098.796957365, 685911.517936441 644100.520904452, 685911.420995979 644091.8767854, 685911.618150903 644081.310626644, 685911.612367444 644058.756829339, 685911.616302424 644058.616917445, 685912.114107295 644038.427662178, 685913.324524255 644017.438316607, 685914.570385946 643995.899879107, 685914.836903151 643991.046591397, 685915.730831485 643974.909127832, 685916.900614161 643955.008814723, 685917.977485138 643934.855848109, 685919.113598493 643914.374494326, 685920.337686405 643893.96562591, 685920.699421935 643887.504756446, 685914.703279156 643873.463884454, 685910.950884035 643864.636946321))",
+      "bbox_epsg2180": [
+        685900.079,
+        643340.033,
+        686149.81,
+        644100.521
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "pisz_281603_4.0001.740": {
+      "municipality": "Pisz",
+      "parcel_identifier": "281603_4.0001.740",
+      "corpus_case": "real-019-281603-4-0001-740",
+      "parcel_wkt_epsg2180": "POLYGON ((686086.374820316 643595.936335746, 686073.187323623 643589.014402058, 686079.280281594 643577.563876474, 686092.330115263 643584.401925341, 686086.374820316 643595.936335746))",
+      "bbox_epsg2180": [
+        686073.187,
+        643577.564,
+        686092.33,
+        643595.936
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "pisz_281603_4.0002.130": {
+      "municipality": "Pisz",
+      "parcel_identifier": "281603_4.0002.130",
+      "corpus_case": "real-020-281603-4-0002-130",
+      "parcel_wkt_epsg2180": "POLYGON ((685657.851903201 644574.373716299, 685559.313559576 644464.585064474, 685594.779091758 644466.012637328, 685642.767042376 644468.492528491, 685663.610086294 644468.858725212, 685679.174897443 644468.776418099, 685677.897227023 644504.24617809, 685681.169656468 644510.579220157, 685715.961434877 644516.048500444, 685714.041675909 644516.384567574, 685657.851903201 644574.373716299))",
+      "bbox_epsg2180": [
+        685559.314,
+        644464.585,
+        685715.961,
+        644574.374
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "ruciane_nida_281604_5.0011.107": {
+      "municipality": "Ruciane-Nida",
+      "parcel_identifier": "281604_5.0011.107",
+      "corpus_case": "real-026-281604-5-0011-107",
+      "parcel_wkt_epsg2180": "POLYGON ((674509.619727486 639584.982517334, 674381.48819324 640128.818349658, 673916.604233805 640017.707804571, 674047.422459997 639476.478586167, 674509.619727486 639584.982517334))",
+      "bbox_epsg2180": [
+        673916.604,
+        639476.479,
+        674509.62,
+        640128.818
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 0
+    },
+    "warszawa_146510_8.0309.1_4": {
+      "municipality": "Warszawa",
+      "parcel_identifier": "146510_8.0309.1/4",
+      "corpus_case": "real-004-146510-8-0309-1-4",
+      "parcel_wkt_epsg2180": "POLYGON ((637100.06726095 487316.808338936, 637132.752155228 487234.751572241, 637139.854943146 487216.897852734, 637141.628072956 487212.436851831, 637147.613600206 487197.382256908, 637154.362367216 487180.398752881, 637170.382965547 487140.161463516, 637180.418312041 487114.968776391, 637208.718046682 487125.109893412, 637128.331977231 487326.768508106, 637100.06726095 487316.808338936))",
+      "bbox_epsg2180": [
+        637100.067,
+        487114.969,
+        637208.718,
+        487326.769
+      ],
+      "acts_status": "http_error"
+    },
+    "warszawa_146510_8.0310.82_2": {
+      "municipality": "Warszawa",
+      "parcel_identifier": "146510_8.0310.82/2",
+      "corpus_case": "real-002-146510-8-0310-82-2",
+      "parcel_wkt_epsg2180": "POLYGON ((637541.396163482 487067.454228158, 637555.830021844 487054.992803046, 637563.279675458 487057.538427795, 637566.322909537 487057.782434787, 637568.078731515 487057.570906872, 637583.754124645 487048.31372161, 637616.678355996 487027.862802173, 637627.112555066 487033.140789309, 637609.418872923 487056.102128192, 637559.328815926 487078.219158661, 637541.396163482 487067.454228158))",
+      "bbox_epsg2180": [
+        637541.396,
+        487027.863,
+        637627.113,
+        487078.219
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 4,
+      "documents_status": "ok"
+    },
+    "warszawa_146510_8.0504.1": {
+      "municipality": "Warszawa",
+      "parcel_identifier": "146510_8.0504.1",
+      "corpus_case": "real-003-146510-8-0504-1",
+      "parcel_wkt_epsg2180": "POLYGON ((637536.997121127 486379.119669543, 637539.754986056 486371.225874029, 637551.910562614 486376.091355899, 637596.514830848 486393.672395498, 637596.6862917 486393.257132424, 637620.130263578 486402.524167729, 637647.556660661 486413.151118723, 637647.667742036 486413.474181799, 637666.076541402 486420.032259469, 637688.69909348 486428.62663151, 637701.673767298 486433.524727409, 637732.764985703 486445.062836364, 637744.599925209 486449.589476751, 637790.261896401 486466.529740016, 637788.52451853 486472.231730355, 637536.997121127 486379.119669543))",
+      "bbox_epsg2180": [
+        637536.997,
+        486371.226,
+        637790.262,
+        486472.232
+      ],
+      "acts_status": "ok",
+      "acts_with_documents": 10,
+      "documents_status": "ok",
+      "drawings_status": "ok"
+    }
+  }
+}

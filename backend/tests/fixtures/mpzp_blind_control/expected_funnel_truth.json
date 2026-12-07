@@ -1,0 +1,249 @@
+{
+  "schema": "mpzp-parcel-funnel-truth/1",
+  "description": "Prawda lejka ze zbioru ślepego v2 (MP-01), zbudowana z arkusza działek i rozstrzygniętego manifestu przez mpzp_blind_parcels_to_funnel_truth.py.",
+  "documents": {
+    "blind-ctl-a": {
+      "directory": "mpzp_blind_control/documents/blind-ctl-a"
+    },
+    "blind-ctl-b": {
+      "directory": "mpzp_blind_control/documents/blind-ctl-b"
+    }
+  },
+  "document_urls": {
+    "https://bip.alfa.example.test/mpzp/uchwala-1.pdf": {
+      "document": "blind-ctl-a"
+    },
+    "https://bip.beta.example.test/mpzp/uchwala-5.pdf": {
+      "document": "blind-ctl-b"
+    }
+  },
+  "cases": [
+    {
+      "case_id": "blind-141801_4.0001.10/1",
+      "parcel_identifier": "141801_4.0001.10/1",
+      "municipality": "Gmina Alfa",
+      "annotation": {
+        "annotator": "A+B",
+        "independent_human_review": "completed",
+        "basis": "Zbiór ślepy v2 (MP-01): akt i symbole z arkusza działek, wartości z rozstrzygniętej anotacji dwóch osób."
+      },
+      "frozen": {
+        "as_of": "2026-11-25",
+        "gap": "Arkusz działek nie zawiera zamrożonych odpowiedzi usług (KIMPZP, RU); nagranie nie zostało dołączone."
+      },
+      "truth": {
+        "status": "complete",
+        "plan_exists": true,
+        "resolution_number": "I/1/2026",
+        "document": "blind-ctl-a",
+        "act_choice_rationale": "jedyny obowiązujący akt na działce",
+        "zones": [
+          {
+            "symbol": "1MN",
+            "section": {
+              "first_page": 1,
+              "last_page": 1
+            },
+            "expected_reason": null,
+            "symbol_source": "kimpzp_map",
+            "expected": [
+              {
+                "name": "max_building_height_m",
+                "normalized_value": 10.0,
+                "page": 1,
+                "quote": "Maksymalna wysokość zabudowy - 10,0 m"
+              },
+              {
+                "name": "max_building_coverage_percent",
+                "normalized_value": 30.0,
+                "page": 1,
+                "quote": "Maksymalna powierzchnia zabudowy - 30% powierzchni działki"
+              },
+              {
+                "name": "min_biologically_active_percent",
+                "normalized_value": 40.0,
+                "page": 1,
+                "quote": "Minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki"
+              },
+              {
+                "name": "roof_angle_min_deg",
+                "normalized_value": 30.0,
+                "page": 1,
+                "quote": "dla dachu stromego od 30 do 45 stopni"
+              },
+              {
+                "name": "roof_angle_max_deg",
+                "normalized_value": 5.0,
+                "page": 1,
+                "quote": "dla dachu płaskiego do 5 stopni"
+              },
+              {
+                "name": "roof_angle_max_deg",
+                "normalized_value": 45.0,
+                "page": 1,
+                "quote": "dla dachu stromego od 30 do 45 stopni"
+              },
+              {
+                "name": "primary_use",
+                "normalized_value": null,
+                "page": 1,
+                "quote": "przeznaczenie podstawowe - zabudowa mieszkaniowa jednorodzinna"
+              },
+              {
+                "name": "prohibition",
+                "normalized_value": null,
+                "page": 1,
+                "quote": "Zakaz lokalizacji obiektów handlowych o powierzchni sprzedaży powyżej 400 m2"
+              }
+            ]
+          },
+          {
+            "symbol": "2U",
+            "section": {
+              "first_page": 2,
+              "last_page": 2
+            },
+            "expected_reason": null,
+            "symbol_source": "ru_drawing",
+            "expected": [
+              {
+                "name": "max_intensity",
+                "normalized_value": 1.2,
+                "page": 2,
+                "quote": "Maksymalna intensywność zabudowy - 1,2"
+              },
+              {
+                "name": "max_storeys",
+                "normalized_value": 3.0,
+                "page": 2,
+                "quote": "Maksymalna liczba kondygnacji nadziemnych - 3 w części południowej terenu"
+              },
+              {
+                "name": "primary_use",
+                "normalized_value": null,
+                "page": 2,
+                "quote": "przeznaczenie podstawowe - usługi"
+              },
+              {
+                "name": "permission",
+                "normalized_value": null,
+                "page": 2,
+                "quote": "Dopuszcza się lokalizację garaży wolnostojących"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "blind-221501_2.0002.5",
+      "parcel_identifier": "221501_2.0002.5",
+      "municipality": "Gmina Beta",
+      "annotation": {
+        "annotator": "A+B",
+        "independent_human_review": "completed",
+        "basis": "Zbiór ślepy v2 (MP-01): akt i symbole z arkusza działek, wartości z rozstrzygniętej anotacji dwóch osób."
+      },
+      "frozen": {
+        "as_of": "2026-11-25",
+        "gap": "Arkusz działek nie zawiera zamrożonych odpowiedzi usług (KIMPZP, RU); nagranie nie zostało dołączone."
+      },
+      "truth": {
+        "status": "complete",
+        "plan_exists": true,
+        "resolution_number": "II/5/2026",
+        "document": "blind-ctl-b",
+        "act_choice_rationale": null,
+        "zones": [
+          {
+            "symbol": "3ZP",
+            "section": {
+              "first_page": 1,
+              "last_page": 1
+            },
+            "expected_reason": null,
+            "symbol_source": "text",
+            "expected": [
+              {
+                "name": "max_building_height_m",
+                "normalized_value": 8.0,
+                "page": 1,
+                "quote": "Maksymalna wysokość zabudowy - 8 m"
+              },
+              {
+                "name": "primary_use",
+                "normalized_value": null,
+                "page": 1,
+                "quote": "zieleń urządzona"
+              },
+              {
+                "name": "prohibition",
+                "normalized_value": null,
+                "page": 1,
+                "quote": "Zakazuje się zabudowy kubaturowej"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "blind-221501_2.0002.6",
+      "parcel_identifier": "221501_2.0002.6",
+      "municipality": "Gmina Beta",
+      "annotation": {
+        "annotator": "A+B",
+        "independent_human_review": "completed",
+        "basis": "Zbiór ślepy v2 (MP-01): akt i symbole z arkusza działek, wartości z rozstrzygniętej anotacji dwóch osób."
+      },
+      "frozen": {
+        "as_of": "2026-11-25",
+        "gap": "Arkusz działek nie zawiera zamrożonych odpowiedzi usług (KIMPZP, RU); nagranie nie zostało dołączone."
+      },
+      "truth": {
+        "status": "complete",
+        "plan_exists": true,
+        "resolution_number": "II/5/2026",
+        "document": "blind-ctl-b",
+        "act_choice_rationale": null,
+        "zones": [
+          {
+            "symbol": "4ZP",
+            "section": {
+              "first_page": 1,
+              "last_page": 1
+            },
+            "expected_reason": null,
+            "symbol_source": "kimpzp_map",
+            "expected": [
+              {
+                "name": "prohibition",
+                "normalized_value": null,
+                "page": 1,
+                "quote": "Zakazuje się wszelkiej zabudowy"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "blind-221501_2.0002.9",
+      "parcel_identifier": "221501_2.0002.9",
+      "municipality": "Gmina Beta",
+      "annotation": {
+        "annotator": "A",
+        "independent_human_review": "pending",
+        "basis": "Działka bez planu według koordynatora (BRAK_PLANU)."
+      },
+      "frozen": {
+        "as_of": "2026-11-25",
+        "gap": "Arkusz działek nie zawiera zamrożonych odpowiedzi usług (KIMPZP, RU); nagranie nie zostało dołączone."
+      },
+      "truth": {
+        "status": "complete",
+        "plan_exists": false
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
@@ -19,6 +19,7 @@ from app.models.parcel import Parcel
 from app.models.pog_data import PogData
 from app.models.risk import Risk
 from app.models.source_record import SourceRecord
+from app.modules.planning.domain.kimpzp_discovery import KimpzpAct
 from app.schemas.analyze import ParcelIdAnalyzeRequest, UtilitiesPreviewResult
 from app.schemas.mpzp import MpzpParameter as ParserParameter
 from app.schemas.mpzp import MpzpParseResult
@@ -149,6 +150,8 @@ def mock_pog_discovery(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def _found_discovery() -> MpzpDiscoveryResult:
+    # Odkrycie z listą aktów, jak zwraca ``discover_mpzp``: jeden obowiązujący akt z linkiem do tekstu (MP-05 wybiera
+    # akt i adres z listy aktów); symbole stref zostają w ``candidate_zone_symbols``.
     return MpzpDiscoveryResult(
         plan_id="MPZP/1",
         candidate_zone_symbols=["MN"],
@@ -163,6 +166,15 @@ def _found_discovery() -> MpzpDiscoveryResult:
             manual=True,
         ),
         warnings=["Discovery punktowe wymaga weryfikacji."],
+        acts=[
+            KimpzpAct(
+                resolution_number="MPZP/1",
+                name="Plan",
+                valid_from=date(2020, 1, 1),
+                legal_status="binding",
+                text_url="https://bip.example.test/uchwala.pdf",
+            )
+        ],
     )
 
 
@@ -1068,3 +1080,67 @@ async def test_single_act_without_zone_symbol_names_the_plan_in_the_warning() ->
     assert "XXIII/322/2012" in warning.message
     fetch.assert_not_called()
     assert _quality(response, "mpzp").reason_codes[0] == "MPZP_ACT_WITHOUT_ZONE"
+
+
+# --- MP-03 (ADR-035): plan opisowy „Stare Miasto” — ustalenia z cytatami i jawny powód braku wskaźników -----------
+
+_STARE_MIASTO = "krakow_stare_miasto_xii_131_11"
+_STARE_MIASTO_ZONES = ["MW/U.4", "KP.1", "ZP.4", "U.9"]
+
+
+async def _run_stare_miasto(identifier: str, mode: str):
+    from dataclasses import replace as _replace
+
+    from scripts import evaluate_mpzp_live as live
+
+    document = next(item for item in live.load_manifest()["documents"] if item["slug"] == _STARE_MIASTO)
+    extraction, _source_json = live.build_extraction(document)
+    discovery = _replace(_found_discovery(), candidate_zone_symbols=list(_STARE_MIASTO_ZONES))
+    request = ParcelIdAnalyzeRequest(method="parcel_id", parcel_identifier=identifier)
+    with (
+        patch("app.services.analysis_orchestrator.resolve_parcel", new=AsyncMock(return_value=_lookup(identifier))),
+        patch("app.services.analysis_orchestrator.analyze_context", new=AsyncMock(return_value=_empty_context())),
+        patch("app.services.analysis_orchestrator.discover_mpzp", new=AsyncMock(return_value=discovery)),
+        patch("app.services.analysis_orchestrator.fetch_mpzp_document", new=AsyncMock(return_value=_document())),
+        patch("app.services.mpzp_parser.extract_document_text", new=AsyncMock(return_value=extraction)),
+        patch(
+            "app.services.analysis_orchestrator.build_mpzp_parser_options",
+            new=lambda **_kwargs: MpzpParserOptions(mode=mode),  # type: ignore[arg-type]
+        ),
+        SessionLocal() as db,
+    ):
+        return await run_analysis(request, db)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["v3", "legacy"])
+async def test_descriptive_plan_returns_provisions_and_explicit_reasons_instead_of_the_flat_warning(mode: str) -> None:
+    response = await _run_stare_miasto(f"{_PREFIX}STARE_MIASTO_{mode.upper()}", mode)
+
+    assert "MPZP_PARAMETERS_NOT_IN_FLAT_CONTRACT" not in {warning.code for warning in response.warnings}
+    zones = {zone.zone_symbol: zone for zone in response.mpzp_zones}
+    assert set(zones) == set(_STARE_MIASTO_ZONES)
+    for symbol, zone in zones.items():
+        assert zone.contract_version == "1.0"
+        assert zone.max_building_height_m is None and zone.max_floor_area_ratio is None  # pola płaskie bez zmian
+        kinds = {item.kind for item in zone.descriptive_provisions or []}
+        assert "primary_use" in kinds, symbol
+        assert all(item.quote and item.page_number for item in zone.descriptive_provisions or []), symbol
+        statuses = {item.parameter: item for item in zone.parameter_statuses or []}
+        assert {"max_building_height_m", "max_intensity", "min_biologically_active_percent"} <= set(statuses)
+        for name in ("max_building_height_m", "max_intensity", "min_biologically_active_percent"):
+            status = statuses[name]
+            assert status.status != "stated" and status.reason and status.reason_code, (symbol, name)
+            assert status.values == []
+    if mode == "v3":
+        # Sekcja każdej strefy i przepisy, do których odsyła, zostały przeczytane (MP-11): brak wskaźników to
+        # „nie podano w sekcji ani w przepisach, do których odsyła”; linia zabudowy wyznaczona na rysunku → on_drawing.
+        for zone in zones.values():
+            for item in zone.parameter_statuses or []:
+                if item.status == "on_drawing":
+                    assert item.parameter == "setback_m" and item.reason_code == "ON_DRAWING_REFERENCE"
+                    continue
+                assert item.status == "not_stated_in_text", (zone.zone_symbol, item.parameter)
+                assert item.reason_code == "NOT_IN_SECTION_OR_REFERENCED_TEXT"
+                assert item.basis_quote and item.basis_page_number
+                assert item.references_followed is True

@@ -1,5 +1,5 @@
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from unittest.mock import AsyncMock, patch
 
 from fastapi.testclient import TestClient
@@ -11,6 +11,7 @@ from app.core.settings import settings
 from app.db.session import SessionLocal
 from app.main import app
 from app.models.analysis import Analysis
+from app.modules.planning.domain.kimpzp_discovery import KimpzpAct
 from app.models.analysis_pending_document import AnalysisPendingDocument
 from app.models.infrastructure import Infrastructure
 from app.models.mpzp_parameter import MpzpParameter as MpzpParameterRecord
@@ -89,6 +90,15 @@ def _found_discovery() -> MpzpDiscoveryResult:
             manual_review_required=True,
         ),
         warnings=[],
+        acts=[
+            KimpzpAct(
+                resolution_number="MPZP/2020/1",
+                name="Plan",
+                valid_from=date(2020, 1, 1),
+                legal_status="binding",
+                text_url="https://bip.example.test/uchwala.pdf",
+            )
+        ],
     )
 
 
@@ -1038,7 +1048,7 @@ def test_resume_keeps_partial_status_when_parser_result_is_not_complete() -> Non
     assert response.json()["status"] == "partial"
 
 
-def test_resume_warns_about_parameters_not_in_flat_contract() -> None:
+def test_resume_returns_descriptive_provisions_instead_of_the_flat_contract_warning() -> None:
     analysis_id = _create_waiting_analysis("122101_1.0001.9017")
 
     response, _ = _resume(
@@ -1047,6 +1057,8 @@ def test_resume_warns_about_parameters_not_in_flat_contract() -> None:
             MpzpParameter(
                 name="prohibition",
                 normalized_value="zakaz zabudowy",
+                source_text="zakaz zabudowy",
+                page_number=7,
                 confidence=0.6,
                 manual_review_required=True,
             )
@@ -1054,10 +1066,28 @@ def test_resume_warns_about_parameters_not_in_flat_contract() -> None:
     )
 
     body = response.json()
-    assert any(
-        warning["code"] == "MPZP_PARAMETERS_NOT_IN_FLAT_CONTRACT"
-        for warning in body["warnings"]
-    )
+    assert all(warning["code"] != "MPZP_PARAMETERS_NOT_IN_FLAT_CONTRACT" for warning in body["warnings"])
+    zone = body["mpzp_zones"][0]
+    assert zone["contract_version"] == "1.0"
+    assert [(item["kind"], item["quote"], item["page_number"]) for item in zone["descriptive_provisions"]] == [
+        ("prohibition", "zakaz zabudowy", 7)
+    ]
+    statuses = {item["parameter"]: item for item in zone["parameter_statuses"]}
+    # Zakaz został odczytany z sekcji strefy, ale symbol ręczny nie ma wektorowego potwierdzenia: stan wymaga weryfikacji.
+    assert statuses["max_building_height_m"]["status"] == "not_stated_in_text"
+    assert statuses["max_building_height_m"]["manual_review_required"] is True
+
+
+def test_resume_without_a_parsed_document_states_why_parameters_are_missing() -> None:
+    analysis_id = _create_waiting_analysis("122101_1.0001.9046")
+
+    response, _ = _resume(analysis_id, parser_result=_parser_result())
+
+    zone = response.json()["mpzp_zones"][0]
+    statuses = zone["parameter_statuses"]
+    assert {item["status"] for item in statuses} == {"not_checked"}
+    assert {item["reason_code"] for item in statuses} == {"SECTION_NOT_READ"}
+    assert zone["descriptive_provisions"] == []
 
 
 def test_resume_reports_document_audit_persistence_failure() -> None:

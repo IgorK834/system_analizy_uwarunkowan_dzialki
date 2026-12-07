@@ -1,0 +1,1199 @@
+{
+ "schema": "mpzp-parcel-funnel-truth/1",
+ "description": "Wpisy z działek zbioru mpzp_live (pole corpus_parcel) na zamrożonych odpowiedziach KIMPZP i RU (w tym nagraniach z 2026-11-25, `recorded/`). Prawda podstawowa: annotator pending_human, independent_human_review pending — NIE jest zweryfikowana przez człowieka; wyniki nie są pomiarem jakości. Przypadki obs-* (29, w tym 21 nagranych 2026-11-25 dla pozostałych działek korpusu referencyjnego) nie mają prawdy i służą wyłącznie do obserwacji toru.",
+ "documents": {
+  "bielsko_biala_liii_749_1998": {
+   "directory": "mpzp_live/bielsko_biala_liii_749_1998"
+  },
+  "gora_kalwaria_iv_30_2024": {
+   "directory": "mpzp_live/gora_kalwaria_iv_30_2024"
+  },
+  "krakow_kleparz_liii_1464_21": {
+   "directory": "mpzp_live/krakow_kleparz_liii_1464_21"
+  },
+  "krakow_stare_miasto_xii_131_11": {
+   "directory": "mpzp_live/krakow_stare_miasto_xii_131_11"
+  },
+  "pisz_xxi_232_20": {
+   "directory": "mpzp_live/pisz_xxi_232_20"
+  }
+ },
+ "document_urls": {
+  "http://mpzp.gorakalwaria.pl/portal/mpzp/uch/IV_30_2024.pdf": {
+   "document": "gora_kalwaria_iv_30_2024"
+  },
+  "http://www.bip.krakow.pl/?bip_id=1&dok_id=45241&sub_dok_id=45241": {
+   "document": "krakow_stare_miasto_xii_131_11"
+  },
+  "http://www.bip.krakow.pl/plik.php?zid=258989&wer=0&new=t&mode=shw": {
+   "document": "krakow_stare_miasto_xii_131_11"
+  },
+  "https://bip.pisz.hi.pl/download.php?id=21957": {
+   "document": "pisz_xxi_232_20"
+  },
+  "https://brm.bielsko-biala.pl/wp-content/uploads/2021/01/006_uchwala.pdf": {
+   "document": "bielsko_biala_liii_749_1998"
+  },
+  "https://www.bip.krakow.pl/?dok_id=137657": {
+   "document": "krakow_kleparz_liii_1464_21"
+  },
+  "https://www.bip.krakow.pl/plik.php?zid=258989&wer=0&new=t&mode=shw": {
+   "document": "krakow_stare_miasto_xii_131_11"
+  },
+  "https://www.bip.krakow.pl/plik.php?zid=298025&wer=0&new=t&mode=shw": {
+   "document": "krakow_kleparz_liii_1464_21"
+  }
+ },
+ "cases": [
+  {
+   "case_id": "live-krakow-580-4",
+   "parcel_identifier": "126105_9.0001.580/4",
+   "municipality": "Kraków",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Adnotacja strefy z zbioru mpzp_live (mpzp_live/manifest.json, pole corpus_parcel), przygotowana przez asystenta AI; brak niezależnego przeglądu człowieka. Numer uchwały i dokument wynikają z adnotacji dokumentu."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "krakow_126105_9.0001.580_4",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/krakow_126105_9.0001.580_4.html"
+    },
+    "ru": {
+     "case": "krakow_126105_9.0001.580_4",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "XII/131/11",
+    "document": "krakow_stare_miasto_xii_131_11",
+    "zones": [
+     {
+      "symbol": "KP.1",
+      "section": {
+       "first_page": 87,
+       "last_page": 89
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "primary_use",
+        "normalized_value": null,
+        "page": 87,
+        "quote": "z podstawowym przeznaczeniem na plac miejski"
+       },
+       {
+        "name": "prohibition",
+        "normalized_value": null,
+        "page": 88,
+        "quote": "zakaz lokalizacji nowej zabudowy"
+       },
+       {
+        "name": "permission",
+        "normalized_value": null,
+        "page": 88,
+        "quote": "możliwość lokalizacji: ogródków gastronomicznych, zgodnie z rejonami"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "live-pisz-496-5",
+   "parcel_identifier": "281603_4.0001.496/5",
+   "municipality": "Pisz",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Adnotacja strefy z zbioru mpzp_live (mpzp_live/manifest.json, pole corpus_parcel), przygotowana przez asystenta AI; brak niezależnego przeglądu człowieka. Numer uchwały i dokument wynikają z adnotacji dokumentu."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "pisz_281603_4.0001.496_5",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/pisz_281603_4.0001.496_5.html"
+    },
+    "ru": {
+     "case": "pisz_281603_4.0001.496_5",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "XXI/232/20",
+    "document": "pisz_xxi_232_20",
+    "zones": [
+     {
+      "symbol": "2KDZ",
+      "section": {
+       "first_page": 26,
+       "last_page": 26
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "primary_use",
+        "normalized_value": null,
+        "page": 26,
+        "quote": "przeznaczenie: droga publiczna - zbiorcza"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "live-krakow-540-15",
+   "parcel_identifier": "126105_9.0001.540/15",
+   "municipality": "Kraków",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Adnotacja strefy z zbioru mpzp_live (mpzp_live/manifest.json, pole corpus_parcel), przygotowana przez asystenta AI; brak niezależnego przeglądu człowieka. Numer uchwały i dokument wynikają z adnotacji dokumentu."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "krakow_126105_9.0001.540_15",
+     "ru_dir": "source_contracts/ru_mpzp_acts"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/krakow_126105_9.0001.540_15.html"
+    },
+    "ru": {
+     "case": "krakow_126105_9.0001.540_15",
+     "dir": "source_contracts/ru_mpzp_acts"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "XII/131/11",
+    "document": "krakow_stare_miasto_xii_131_11",
+    "zones": [
+     {
+      "symbol": "ZP.4",
+      "section": {
+       "first_page": 93,
+       "last_page": 94
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "primary_use",
+        "normalized_value": null,
+        "page": 93,
+        "quote": "z podstawowym przeznaczeniem na ogólnodostępną zieleń urządzoną"
+       },
+       {
+        "name": "prohibition",
+        "normalized_value": null,
+        "page": 94,
+        "quote": "zakaz zabudowy"
+       }
+      ]
+     },
+     {
+      "symbol": "U.9",
+      "section": {
+       "first_page": 20,
+       "last_page": 20
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "primary_use",
+        "normalized_value": null,
+        "page": 20,
+        "quote": "z podstawowym przeznaczeniem na obiekty użyteczności publicznej z zakresu szkolnictwa wyższego i nauki"
+       },
+       {
+        "name": "permission",
+        "normalized_value": null,
+        "page": 20,
+        "quote": "ustala się możliwość lokalizacji innych usług"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "live-krakow-49-2",
+   "parcel_identifier": "126105_9.0001.49/2",
+   "municipality": "Kraków",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Adnotacja strefy z zbioru mpzp_live (mpzp_live/manifest.json, pole corpus_parcel), przygotowana przez asystenta AI; brak niezależnego przeglądu człowieka. Numer uchwały i dokument wynikają z adnotacji dokumentu."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "krakow_126105_9.0001.49_2",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/krakow_126105_9.0001.49_2.html"
+    },
+    "ru": {
+     "case": "krakow_126105_9.0001.49_2",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "XII/131/11",
+    "document": "krakow_stare_miasto_xii_131_11",
+    "zones": [
+     {
+      "symbol": "MW/U.4",
+      "section": {
+       "first_page": 42,
+       "last_page": 44
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "primary_use",
+        "normalized_value": null,
+        "page": 42,
+        "quote": "z podstawowym przeznaczeniem na: 1) zabudowę mieszkaniową wielorodzinną z usługami"
+       },
+       {
+        "name": "prohibition",
+        "normalized_value": null,
+        "page": 43,
+        "quote": "zakaz lokalizacji lokali mieszkalnych na pierwszej kondygnacji nadziemnej budynków frontowych"
+       },
+       {
+        "name": "permission",
+        "normalized_value": null,
+        "page": 43,
+        "quote": "możliwość lokalizacji lokali usługowych na dwóch pierwszych kondygnacjach nadziemnych budynków"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "live-krakow-181-10",
+   "parcel_identifier": "126105_9.0119.181/10",
+   "municipality": "Kraków",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Adnotacja strefy z zbioru mpzp_live (mpzp_live/manifest.json, pole corpus_parcel), przygotowana przez asystenta AI; brak niezależnego przeglądu człowieka. Numer uchwały i dokument wynikają z adnotacji dokumentu."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "krakow_126105_9.0119.181_10",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/krakow_126105_9.0119.181_10.html"
+    },
+    "ru": {
+     "case": "krakow_126105_9.0119.181_10",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "LIII/1464/21",
+    "document": "krakow_kleparz_liii_1464_21",
+    "zones": [
+     {
+      "symbol": "ZPb.9",
+      "section": {
+       "first_page": 90,
+       "last_page": 91
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "primary_use",
+        "normalized_value": null,
+        "page": 90,
+        "quote": "o podstawowym przeznaczeniu pod zieleń towarzyszącą obiektom budowlanym"
+       },
+       {
+        "name": "min_biologically_active_percent",
+        "normalized_value": 80,
+        "page": 90,
+        "quote": "80% w terenach ZPb.1-ZPb.11, ZPb.14, ZPb.16, ZPb.17"
+       },
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 11,
+        "page": 91,
+        "quote": "11 m w terenach ZPb.1-ZPb.14, ZPb.16, ZPb.17"
+       },
+       {
+        "name": "prohibition",
+        "normalized_value": null,
+        "page": 90,
+        "quote": "budynków w terenach ZPb.1-ZPb.5, ZPb.7-ZPb.16, ZPb.17"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "obs-gora-kalwaria",
+   "parcel_identifier": "141801_4.0701.23/8",
+   "municipality": "Góra Kalwaria",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-10-10",
+    "parcel": {
+     "ru_case": "gora_kalwaria_141801_4.0701.23_8",
+     "ru_dir": "source_contracts/ru_mpzp_acts"
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/gora_kalwaria_141801_4.0701.23_8.html"
+    },
+    "ru": {
+     "case": "gora_kalwaria_141801_4.0701.23_8",
+     "dir": "source_contracts/ru_mpzp_acts"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Numer aktu IV/30/2024 wynika z raportu OnGeo opisanego w source_contracts/ru_mpzp_acts/manifest.json; brak symbolu strefy działki w prawdzie."
+   }
+  },
+  {
+   "case_id": "obs-bielsko-biala",
+   "parcel_identifier": "246101_1.0056.155/3",
+   "municipality": "Bielsko-Biała",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-10-10",
+    "parcel": {
+     "ru_case": "bielsko_biala_246101_1.0056.155_3",
+     "ru_dir": "source_contracts/ru_mpzp_acts"
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/bielsko_biala_246101_1.0056.155_3.html"
+    },
+    "ru": {
+     "case": "bielsko_biala_246101_1.0056.155_3",
+     "dir": "source_contracts/ru_mpzp_acts"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Brak adnotacji strefy działki; zamrożony dokument LIII/749/1998 to skan bez warstwy tekstowej."
+   }
+  },
+  {
+   "case_id": "obs-legnica",
+   "parcel_identifier": "026201_1.0009.1319/4",
+   "municipality": "Legnica",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "legnica_026201_1.0009.1319_4",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/legnica_026201_1.0009.1319_4.html"
+    },
+    "ru": {
+     "case": "legnica_026201_1.0009.1319_4",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Akt wskazany przez KIMPZP (XXVI/277/04) nie ma zamrożonego dokumentu; korpus ma inną uchwałę Legnicy."
+   }
+  },
+  {
+   "case_id": "obs-dygowo",
+   "parcel_identifier": "321606_2.0029.362",
+   "municipality": "Dygowo",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-10-10",
+    "parcel": {
+     "ru_case": "dygowo_321606_2.0029.362",
+     "ru_dir": "source_contracts/ru_mpzp_acts"
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/dygowo_321606_2.0029.362.html"
+    },
+    "ru": {
+     "case": "dygowo_321606_2.0029.362",
+     "dir": "source_contracts/ru_mpzp_acts"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Brak serwisu KIMPZP nie rozstrzyga, czy działka ma plan."
+   }
+  },
+  {
+   "case_id": "obs-ruciane-nida",
+   "parcel_identifier": "281604_5.0011.107",
+   "municipality": "Ruciane-Nida",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "ruciane_nida_281604_5.0011.107",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/ruciane_nida_281604_5.0011.107.html"
+    },
+    "ru": {
+     "case": "ruciane_nida_281604_5.0011.107",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Brak wyniku KIMPZP nie rozstrzyga, czy działka ma plan (brak niezależnego źródła)."
+   }
+  },
+  {
+   "case_id": "obs-warszawa",
+   "parcel_identifier": "146510_8.0502.1/3",
+   "municipality": "Warszawa",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-10-10",
+    "parcel": {
+     "ru_case": "warszawa_146510_8.0502.1_3",
+     "ru_dir": "source_contracts/ru_mpzp_acts"
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/warszawa_146510_8.0502.1_3.html"
+    },
+    "ru": {
+     "case": "warszawa_146510_8.0502.1_3",
+     "dir": "source_contracts/ru_mpzp_acts"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Błąd usługi KIMPZP; brak niezależnego źródła o planie."
+   }
+  },
+  {
+   "case_id": "obs-inowroclaw",
+   "parcel_identifier": "punkt EPSG:2180",
+   "municipality": "Inowrocław",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      450000.0,
+      550000.0
+     ],
+     "buffer_m": 5
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/inowroclaw_punkt_450000_550000.html"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Punkt testowy, nie działka; brak prawdy."
+   }
+  },
+  {
+   "case_id": "obs-kalety",
+   "parcel_identifier": "punkt EPSG:2180",
+   "municipality": "Kalety",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/kalety_punkt_500000_300000.html"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Punkt testowy, nie działka; brak prawdy."
+   }
+  },
+  {
+   "case_id": "obs-warszawa-8-0310-82-2",
+   "parcel_identifier": "146510_8.0310.82/2",
+   "municipality": "Warszawa",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "warszawa_146510_8.0310.82_2",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/warszawa_146510_8.0310.82_2.html"
+    },
+    "ru": {
+     "case": "warszawa_146510_8.0310.82_2",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-warszawa-8-0504-1",
+   "parcel_identifier": "146510_8.0504.1",
+   "municipality": "Warszawa",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "warszawa_146510_8.0504.1",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/warszawa_146510_8.0504.1.html"
+    },
+    "ru": {
+     "case": "warszawa_146510_8.0504.1",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-warszawa-8-0309-1-4",
+   "parcel_identifier": "146510_8.0309.1/4",
+   "municipality": "Warszawa",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "warszawa_146510_8.0309.1_4",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/warszawa_146510_8.0309.1_4.html"
+    },
+    "ru": {
+     "case": "warszawa_146510_8.0309.1_4",
+     "dir": "mpzp_parcel_funnel/recorded/ru",
+     "acts_http_status": 400
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-bielsko-biala-1-0055-68-13",
+   "parcel_identifier": "246101_1.0055.68/13",
+   "municipality": "Bielsko-Biała",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "bielsko_biala_246101_1.0055.68_13",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/bielsko_biala_246101_1.0055.68_13.html"
+    },
+    "ru": {
+     "case": "bielsko_biala_246101_1.0055.68_13",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-bielsko-biala-1-0081-7",
+   "parcel_identifier": "246101_1.0081.7",
+   "municipality": "Bielsko-Biała",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "bielsko_biala_246101_1.0081.7",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/bielsko_biala_246101_1.0081.7.html"
+    },
+    "ru": {
+     "case": "bielsko_biala_246101_1.0081.7",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-bielsko-biala-1-0056-110-1",
+   "parcel_identifier": "246101_1.0056.110/1",
+   "municipality": "Bielsko-Biała",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "bielsko_biala_246101_1.0056.110_1",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/bielsko_biala_246101_1.0056.110_1.html"
+    },
+    "ru": {
+     "case": "bielsko_biala_246101_1.0056.110_1",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-legnica-1-0010-410-1",
+   "parcel_identifier": "026201_1.0010.410/1",
+   "municipality": "Legnica",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "legnica_026201_1.0010.410_1",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/legnica_026201_1.0010.410_1.html"
+    },
+    "ru": {
+     "case": "legnica_026201_1.0010.410_1",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-legnica-1-0015-530",
+   "parcel_identifier": "026201_1.0015.530",
+   "municipality": "Legnica",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "legnica_026201_1.0015.530",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/legnica_026201_1.0015.530.html"
+    },
+    "ru": {
+     "case": "legnica_026201_1.0015.530",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-legnica-1-0009-579-9",
+   "parcel_identifier": "026201_1.0009.579/9",
+   "municipality": "Legnica",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "legnica_026201_1.0009.579_9",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/legnica_026201_1.0009.579_9.html"
+    },
+    "ru": {
+     "case": "legnica_026201_1.0009.579_9",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-pisz-4-0001-358",
+   "parcel_identifier": "281603_4.0001.358",
+   "municipality": "Pisz",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "pisz_281603_4.0001.358",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/pisz_281603_4.0001.358.html"
+    },
+    "ru": {
+     "case": "pisz_281603_4.0001.358",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-pisz-4-0001-740",
+   "parcel_identifier": "281603_4.0001.740",
+   "municipality": "Pisz",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "pisz_281603_4.0001.740",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/pisz_281603_4.0001.740.html"
+    },
+    "ru": {
+     "case": "pisz_281603_4.0001.740",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-pisz-4-0002-130",
+   "parcel_identifier": "281603_4.0002.130",
+   "municipality": "Pisz",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "pisz_281603_4.0002.130",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/pisz_281603_4.0002.130.html"
+    },
+    "ru": {
+     "case": "pisz_281603_4.0002.130",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-czarny-bor-2-0002-352",
+   "parcel_identifier": "022104_2.0002.352",
+   "municipality": "Czarny Bór",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "czarny_bor_022104_2.0002.352",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/czarny_bor_022104_2.0002.352.html"
+    },
+    "ru": {
+     "case": "czarny_bor_022104_2.0002.352",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-czarny-bor-2-0002-288-20",
+   "parcel_identifier": "022104_2.0002.288/20",
+   "municipality": "Czarny Bór",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "czarny_bor_022104_2.0002.288_20",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/czarny_bor_022104_2.0002.288_20.html"
+    },
+    "ru": {
+     "case": "czarny_bor_022104_2.0002.288_20",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-czarny-bor-2-0002-776",
+   "parcel_identifier": "022104_2.0002.776",
+   "municipality": "Czarny Bór",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "czarny_bor_022104_2.0002.776",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/czarny_bor_022104_2.0002.776.html"
+    },
+    "ru": {
+     "case": "czarny_bor_022104_2.0002.776",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-czarny-bor-2-0002-230-2",
+   "parcel_identifier": "022104_2.0002.230/2",
+   "municipality": "Czarny Bór",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "czarny_bor_022104_2.0002.230_2",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/czarny_bor_022104_2.0002.230_2.html"
+    },
+    "ru": {
+     "case": "czarny_bor_022104_2.0002.230_2",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-pisz-4-0001-431-66",
+   "parcel_identifier": "281603_4.0001.431/66",
+   "municipality": "Pisz",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "pisz_281603_4.0001.431_66",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/pisz_281603_4.0001.431_66.html"
+    },
+    "ru": {
+     "case": "pisz_281603_4.0001.431_66",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-bielsko-biala-1-0001-1043",
+   "parcel_identifier": "246101_1.0001.1043",
+   "municipality": "Bielsko-Biała",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "bielsko_biala_246101_1.0001.1043",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/bielsko_biala_246101_1.0001.1043.html"
+    },
+    "ru": {
+     "case": "bielsko_biala_246101_1.0001.1043",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-bielsko-biala-1-0004-737-26",
+   "parcel_identifier": "246101_1.0004.737/26",
+   "municipality": "Bielsko-Biała",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "bielsko_biala_246101_1.0004.737_26",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/bielsko_biala_246101_1.0004.737_26.html"
+    },
+    "ru": {
+     "case": "bielsko_biala_246101_1.0004.737_26",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-bielsko-biala-1-0004-741-132",
+   "parcel_identifier": "246101_1.0004.741/132",
+   "municipality": "Bielsko-Biała",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "bielsko_biala_246101_1.0004.741_132",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/bielsko_biala_246101_1.0004.741_132.html"
+    },
+    "ru": {
+     "case": "bielsko_biala_246101_1.0004.741_132",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  },
+  {
+   "case_id": "obs-legnica-1-0009-578-2",
+   "parcel_identifier": "026201_1.0009.578/2",
+   "municipality": "Legnica",
+   "annotation": {
+    "annotator": "pending_human",
+    "independent_human_review": "pending",
+    "basis": "Brak prawdy podstawowej dla symbolu strefy i dokumentu; wpis służy tylko do obserwacji toru."
+   },
+   "frozen": {
+    "as_of": "2026-11-25",
+    "parcel": {
+     "ru_case": "legnica_026201_1.0009.578_2",
+     "ru_dir": "mpzp_parcel_funnel/recorded/ru"
+    },
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/recorded/kimpzp/legnica_026201_1.0009.578_2.html"
+    },
+    "ru": {
+     "case": "legnica_026201_1.0009.578_2",
+     "dir": "mpzp_parcel_funnel/recorded/ru"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Działka korpusu referencyjnego bez prawdy podstawowej o planie (zbiór ślepy MP-01 nie istnieje); nagrane odpowiedzi KIMPZP i RU (2026-11-25) służą tylko do obserwacji toru."
+   }
+  }
+ ]
+}

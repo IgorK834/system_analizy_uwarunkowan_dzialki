@@ -50,7 +50,8 @@ def test_ocr_document_values_carry_ocr_features_and_lower_confidence() -> None:
     assert ocr_values and all(p.confidence_features["extraction_method"] == "ocr" for p in ocr_values)
     best_text = max(p.confidence for z in text.zones for p in z.parameters if isinstance(p.normalized_value, (int, float)))
     assert max(p.confidence for p in ocr_values) < best_text
-    assert all(p.manual_review_required for p in ocr_values)  # skan: ręczna weryfikacja (próg z pomiaru)
+    # Skan: każda wartość z OCR wymaga ręcznej weryfikacji, także powyżej progu artefaktu (reguła z 2026-11-25, ADR-013).
+    assert all(p.manual_review_required for p in ocr_values)
 
 
 def test_band_and_calibration_flow_to_the_api_evidence() -> None:

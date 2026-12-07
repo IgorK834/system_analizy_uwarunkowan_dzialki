@@ -30,7 +30,11 @@ def results(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def synthetic_hybrid(results: Path, target: Path, *, forge_quote: bool = False, cost: float = 0.03) -> Path:
-    """Kopia ``v3`` jako ``hybrid``: co trzecia wartość oznaczona jako ``ai_candidate``, koszt i opóźnienie."""
+    """Kopia ``v3`` jako ``hybrid``: co druga wartość oznaczona jako ``ai_candidate``, koszt i opóźnienie.
+
+    Co druga (a nie co trzecia), bo liczba wartości w korpusie spada, gdy parser przestaje zwracać cudze wartości
+    (MP-04); arkusz przeglądu potrzebuje ≥ 100 kandydatów niezależnie od drobnych zmian wyniku.
+    """
     shutil.copytree(results, target, dirs_exist_ok=True)
     hybrid = target / "hybrid"
     shutil.rmtree(hybrid, ignore_errors=True)
@@ -39,7 +43,7 @@ def synthetic_hybrid(results: Path, target: Path, *, forge_quote: bool = False, 
     marked = 0
     for index, row in enumerate(data["rows"]):
         for output in row.get("parser_outputs") or []:
-            if index % 3 == 0:
+            if index % 2 == 0:
                 output["review_status"] = "ai_candidate"
                 marked += 1
                 if forge_quote and marked == 1:

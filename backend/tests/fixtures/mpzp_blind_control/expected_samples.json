@@ -1,0 +1,588 @@
+[
+  {
+    "sample_id": "blind-ctl-01",
+    "document_id": "blind-ctl-a",
+    "split": "final",
+    "format": "pdf_text",
+    "zones": [
+      {
+        "symbol": "1MN",
+        "scope_strategy": 1,
+        "annotations": [
+          {
+            "parameter": "max_building_height_m",
+            "operator": "max",
+            "raw_value": "10,0 m",
+            "normalized_value": 10.0,
+            "unit": "m",
+            "normalization": "identity",
+            "evidence": "Maksymalna wysokość zabudowy - 10,0 m",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "status": "required",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section"
+          },
+          {
+            "parameter": "max_building_coverage_percent",
+            "operator": "max",
+            "raw_value": "30%",
+            "normalized_value": 30.0,
+            "unit": "percent",
+            "normalization": "identity",
+            "evidence": "Maksymalna powierzchnia zabudowy - 30% powierzchni działki",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "status": "required",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section"
+          },
+          {
+            "parameter": "min_biologically_active_percent",
+            "operator": "min",
+            "raw_value": "40%",
+            "normalized_value": 40.0,
+            "unit": "percent",
+            "normalization": "identity",
+            "evidence": "Minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "status": "required",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section"
+          },
+          {
+            "parameter": "roof_angle_min_deg",
+            "operator": "range_lower",
+            "raw_value": "od 30 do 45",
+            "normalized_value": 30.0,
+            "unit": "deg",
+            "normalization": "range_lower",
+            "evidence": "dla dachu stromego od 30 do 45 stopni",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "status": "required",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section",
+            "condition": {
+              "type": "roof_type",
+              "text": "dla dachu stromego"
+            }
+          },
+          {
+            "parameter": "roof_angle_max_deg",
+            "operator": "max",
+            "raw_value": "do 5 stopni",
+            "normalized_value": 5.0,
+            "unit": "deg",
+            "normalization": "identity",
+            "evidence": "dla dachu płaskiego do 5 stopni",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "status": "required",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section",
+            "condition": {
+              "type": "roof_type",
+              "text": "dla dachu płaskiego"
+            }
+          },
+          {
+            "parameter": "roof_angle_max_deg",
+            "operator": "range_upper",
+            "raw_value": "od 30 do 45",
+            "normalized_value": 45.0,
+            "unit": "deg",
+            "normalization": "range_upper",
+            "evidence": "dla dachu stromego od 30 do 45 stopni",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "status": "required",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section",
+            "condition": {
+              "type": "roof_type",
+              "text": "dla dachu stromego"
+            }
+          }
+        ],
+        "absences": [
+          {
+            "parameter": "min_intensity",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "max_intensity",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "max_storeys",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "setback_m",
+            "status": "on_drawing",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "evidence": "Linię zabudowy ustala się zgodnie z rysunkiem planu",
+            "page": 1
+          }
+        ],
+        "descriptive": [
+          {
+            "kind": "primary_use",
+            "evidence": "przeznaczenie podstawowe - zabudowa mieszkaniowa jednorodzinna",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "scope_kind": "zone_section",
+            "found_by": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "kind": "prohibition",
+            "evidence": "Zakaz lokalizacji obiektów handlowych o powierzchni sprzedaży powyżej 400 m2",
+            "anchor": "Ustalenia dla terenu 1MN:",
+            "page": 1,
+            "scope_kind": "zone_section",
+            "found_by": [
+              "A"
+            ]
+          }
+        ],
+        "parcel_ids": [
+          "141801_4.0001.10/1"
+        ]
+      },
+      {
+        "symbol": "2U",
+        "scope_strategy": 1,
+        "annotations": [
+          {
+            "parameter": "max_intensity",
+            "operator": "max",
+            "raw_value": "1,2",
+            "normalized_value": 1.2,
+            "unit": "ratio",
+            "normalization": "identity",
+            "evidence": "Maksymalna intensywność zabudowy - 1,2",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "status": "required",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section"
+          },
+          {
+            "parameter": "max_storeys",
+            "operator": "max",
+            "raw_value": "3",
+            "normalized_value": 3.0,
+            "unit": "count",
+            "normalization": "identity",
+            "evidence": "Maksymalna liczba kondygnacji nadziemnych - 3 w części południowej terenu",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "status": "required",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section",
+            "condition": {
+              "type": "part_of_zone",
+              "text": "w części południowej terenu"
+            }
+          }
+        ],
+        "absences": [
+          {
+            "parameter": "max_building_height_m",
+            "status": "unresolved",
+            "scope_kind": "residual_clause",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "evidence": "Dla pozostałych terenów usługowych maksymalna wysokość zabudowy wynosi 12 m",
+            "raw_value": "12 m",
+            "page": 2,
+            "ambiguity": {
+              "kind": "residual_clause",
+              "note": "C: klauzula resztowa nie nazywa symbolu 2U; zakres niejednoznaczny"
+            },
+            "note": "C: klauzula resztowa nie nazywa symbolu 2U; zakres niejednoznaczny"
+          },
+          {
+            "parameter": "min_intensity",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "max_building_coverage_percent",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "min_biologically_active_percent",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "roof_angle_min_deg",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "roof_angle_max_deg",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "setback_m",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          }
+        ],
+        "descriptive": [
+          {
+            "kind": "primary_use",
+            "evidence": "przeznaczenie podstawowe - usługi",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "scope_kind": "zone_section",
+            "found_by": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "kind": "permission",
+            "evidence": "Dopuszcza się lokalizację garaży wolnostojących",
+            "anchor": "Ustalenia dla terenu 2U:",
+            "page": 2,
+            "scope_kind": "zone_section",
+            "found_by": [
+              "A",
+              "B"
+            ]
+          }
+        ],
+        "parcel_ids": [
+          "141801_4.0001.10/1"
+        ]
+      }
+    ],
+    "multi_zone": true,
+    "annotator": {
+      "id": "ann-a",
+      "kind": "human",
+      "independent_human_review": "done"
+    },
+    "annotated_at": "2026-12-02",
+    "annotation_meta": {
+      "annotators": {
+        "first": {
+          "id": "ann-a",
+          "kind": "human",
+          "annotated_at": "2026-12-02"
+        },
+        "second": {
+          "id": "ann-b",
+          "kind": "human",
+          "annotated_at": "2026-12-03"
+        }
+      },
+      "adjudicated_by": [
+        "ann-c"
+      ],
+      "adjudicated_at": "2026-12-11",
+      "pending_reasons": [],
+      "complete": true
+    }
+  },
+  {
+    "sample_id": "blind-ctl-02",
+    "document_id": "blind-ctl-b",
+    "split": "final",
+    "format": "html",
+    "zones": [
+      {
+        "symbol": "3ZP",
+        "scope_strategy": 4,
+        "annotations": [
+          {
+            "parameter": "max_building_height_m",
+            "operator": "max",
+            "raw_value": "6 m",
+            "normalized_value": 6.0,
+            "unit": "m",
+            "normalization": "identity",
+            "evidence": "dla budynków gospodarczych - 6 m",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "status": "acceptable",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section",
+            "condition": {
+              "type": "building_type",
+              "text": "dla budynków gospodarczych"
+            }
+          },
+          {
+            "parameter": "max_building_height_m",
+            "operator": "max",
+            "raw_value": "8 m",
+            "normalized_value": 8.0,
+            "unit": "m",
+            "normalization": "identity",
+            "evidence": "Maksymalna wysokość zabudowy - 8 m",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "status": "required",
+            "applicability": "zone_section",
+            "scope_kind": "zone_section"
+          }
+        ],
+        "absences": [
+          {
+            "parameter": "min_intensity",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "max_intensity",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "max_building_coverage_percent",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "min_biologically_active_percent",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "roof_angle_min_deg",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "roof_angle_max_deg",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "max_storeys",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "setback_m",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          }
+        ],
+        "descriptive": [
+          {
+            "kind": "primary_use",
+            "evidence": "zieleń urządzona",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "scope_kind": "zone_section",
+            "found_by": [
+              "A"
+            ]
+          },
+          {
+            "kind": "prohibition",
+            "evidence": "Zakazuje się zabudowy kubaturowej",
+            "anchor": "Ustalenia dla terenu 3ZP:",
+            "page": 1,
+            "scope_kind": "zone_section",
+            "found_by": [
+              "A",
+              "B"
+            ]
+          }
+        ],
+        "parcel_ids": [
+          "221501_2.0002.5"
+        ]
+      },
+      {
+        "symbol": "4ZP",
+        "scope_strategy": 4,
+        "annotations": [],
+        "absences": [
+          {
+            "parameter": "max_building_height_m",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "min_intensity",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "max_intensity",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "max_building_coverage_percent",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "min_biologically_active_percent",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "roof_angle_min_deg",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "roof_angle_max_deg",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "max_storeys",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          },
+          {
+            "parameter": "setback_m",
+            "status": "not_stated_in_text",
+            "scope_kind": "zone_section",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "note": "sekcja strefy i odesłania przeczytane; wartości nie ma"
+          }
+        ],
+        "descriptive": [
+          {
+            "kind": "prohibition",
+            "evidence": "Zakazuje się wszelkiej zabudowy",
+            "anchor": "Ustalenia dla terenu 4ZP:",
+            "page": 1,
+            "scope_kind": "zone_section",
+            "found_by": [
+              "A",
+              "B"
+            ]
+          }
+        ],
+        "parcel_ids": [
+          "221501_2.0002.6"
+        ]
+      }
+    ],
+    "multi_zone": true,
+    "annotator": {
+      "id": "ann-a",
+      "kind": "human",
+      "independent_human_review": "done"
+    },
+    "annotated_at": "2026-12-02",
+    "annotation_meta": {
+      "annotators": {
+        "first": {
+          "id": "ann-a",
+          "kind": "human",
+          "annotated_at": "2026-12-02"
+        },
+        "second": {
+          "id": "ann-b",
+          "kind": "human",
+          "annotated_at": "2026-12-03"
+        }
+      },
+      "adjudicated_by": [
+        "ann-c"
+      ],
+      "adjudicated_at": "2026-12-11",
+      "pending_reasons": [],
+      "complete": true
+    }
+  }
+]

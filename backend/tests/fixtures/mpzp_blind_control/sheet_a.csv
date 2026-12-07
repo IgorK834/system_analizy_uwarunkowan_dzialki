@@ -1,0 +1,45 @@
+annotator_id,document_id,sample_id,parcel_id,zone_symbol,scope_strategy,parameter,value_status,operator,raw_value,normalized_value,unit,normalization,condition_type,condition_text,status,applicability,evidence,anchor,page,ambiguity_kind,note
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,max_building_height_m,stated,max,"10,0 m",10,m,identity,,,required,zone_section,"Maksymalna wysokość zabudowy - 10,0 m",Ustalenia dla terenu 1MN:,1,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,min_intensity,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 1MN:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,max_intensity,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 1MN:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,max_building_coverage_percent,stated,max,30%,30,percent,identity,,,required,zone_section,Maksymalna powierzchnia zabudowy - 30% powierzchni działki,Ustalenia dla terenu 1MN:,1,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,min_biologically_active_percent,stated,min,40%,40,percent,identity,,,required,zone_section,Minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki,Ustalenia dla terenu 1MN:,1,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,roof_angle_min_deg,stated,range_lower,od 30 do 45,30,deg,range_lower,roof_type,dla dachu stromego,required,zone_section,dla dachu stromego od 30 do 45 stopni,Ustalenia dla terenu 1MN:,1,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,roof_angle_max_deg,stated,range_upper,od 30 do 45,45,deg,range_upper,roof_type,dla dachu stromego,required,zone_section,dla dachu stromego od 30 do 45 stopni,Ustalenia dla terenu 1MN:,1,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,roof_angle_max_deg,stated,max,do 5 stopni,5,deg,identity,roof_type,dla dachu płaskiego,required,zone_section,dla dachu płaskiego do 5 stopni,Ustalenia dla terenu 1MN:,1,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,max_storeys,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 1MN:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,setback_m,on_drawing,,,,,,,,,,Linię zabudowy ustala się zgodnie z rysunkiem planu,Ustalenia dla terenu 1MN:,1,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,descriptive:primary_use,stated,,,,,,,,,,przeznaczenie podstawowe - zabudowa mieszkaniowa jednorodzinna,Ustalenia dla terenu 1MN:,1,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,1MN,1,descriptive:prohibition,stated,,,,,,,,,,Zakaz lokalizacji obiektów handlowych o powierzchni sprzedaży powyżej 400 m2,Ustalenia dla terenu 1MN:,1,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,max_building_height_m,unresolved,,12 m,,,,,,,,Dla pozostałych terenów usługowych maksymalna wysokość zabudowy wynosi 12 m,Ustalenia dla terenu 2U:,2,residual_clause,klauzula resztowa; nie nazywa symbolu 2U
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,min_intensity,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 2U:,2,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,max_intensity,stated,max,"1,2","1,2",ratio,identity,,,required,zone_section,"Maksymalna intensywność zabudowy - 1,2",Ustalenia dla terenu 2U:,2,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,max_building_coverage_percent,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 2U:,2,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,min_biologically_active_percent,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 2U:,2,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,roof_angle_min_deg,not_checked,,,,,,,,,,,,2,,strona nieczytelna w kopii anotatora A
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,roof_angle_max_deg,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 2U:,2,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,max_storeys,stated,max,3,3,count,identity,part_of_zone,w części południowej terenu,required,zone_section,Maksymalna liczba kondygnacji nadziemnych - 3 w części południowej terenu,Ustalenia dla terenu 2U:,2,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,setback_m,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 2U:,2,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,descriptive:primary_use,stated,,,,,,,,,,przeznaczenie podstawowe - usługi,Ustalenia dla terenu 2U:,2,,
+A,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,descriptive:permission,stated,,,,,,,,,,Dopuszcza się lokalizację garaży wolnostojących,Ustalenia dla terenu 2U:,2,,
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,max_building_height_m,stated,max,8 m,8,m,identity,,,required,zone_section,Maksymalna wysokość zabudowy - 8 m,Ustalenia dla terenu 3ZP:,1,,
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,min_intensity,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 3ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,max_intensity,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 3ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,max_building_coverage_percent,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 3ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,min_biologically_active_percent,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 3ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,roof_angle_min_deg,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 3ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,roof_angle_max_deg,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 3ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,max_storeys,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 3ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,setback_m,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 3ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,descriptive:primary_use,stated,,,,,,,,,,zieleń urządzona,Ustalenia dla terenu 3ZP:,1,,
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.5,3ZP,4,descriptive:prohibition,stated,,,,,,,,,,Zakazuje się zabudowy kubaturowej,Ustalenia dla terenu 3ZP:,1,,
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,max_building_height_m,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 4ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,min_intensity,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 4ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,max_intensity,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 4ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,max_building_coverage_percent,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 4ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,min_biologically_active_percent,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 4ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,roof_angle_min_deg,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 4ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,roof_angle_max_deg,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 4ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,max_storeys,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 4ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,setback_m,not_stated_in_text,,,,,,,,,,,Ustalenia dla terenu 4ZP:,1,,sekcja strefy i odesłania przeczytane; wartości nie ma
+A,blind-ctl-b,blind-ctl-02,221501_2.0002.6,4ZP,4,descriptive:prohibition,stated,,,,,,,,,,Zakazuje się wszelkiej zabudowy,Ustalenia dla terenu 4ZP:,1,,

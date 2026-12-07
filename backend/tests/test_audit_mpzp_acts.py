@@ -69,7 +69,7 @@ def test_analysis_json_has_acts_and_state_without_embedded_geometry() -> None:
     result = json.loads(package.by_name("analysis.json").data)["result"]
     assert result["mpzp_status"]["status"] == "available"
     assert result["mpzp_status"]["reason_code"] == "MPZP_ACT_FOUND"
-    assert result["mpzp_status"]["precedence_rule_version"] == "mpzp-act-precedence/1.0"
+    assert result["mpzp_status"]["precedence_rule_version"] == "mpzp-act-precedence/1.1"
     assert {c["channel"]: c["status"] for c in result["mpzp_status"]["channels"]} == {
         "kimpzp": "unavailable",
         "mpzp_ru": "available",

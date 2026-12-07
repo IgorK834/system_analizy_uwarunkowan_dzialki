@@ -342,6 +342,30 @@ def test_heights_of_things_other_than_buildings_are_never_returned(text: str) ->
     assert values(text, "max_building_height_m") == []
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        # MP-16, Legnica XXIV/220/16 (mpzp_live)
+        ("5) maksymalna wysokość elewacji lub attyki budynku: 13,9 m;", [13.9]),
+        ("4) maksymalna wysokość okapu / elewacji lub attyki budynku: 4,5 m;", [4.5]),
+        ("maksymalna wysokość kalenicy budynku mieszkalnego: 9 m", [9.0]),
+        # MP-16, Czarny Bór LXXXI/420/2024 (mpzp_live)
+        (
+            "1) maksymalna wysokość zabudowy, liczona do wysokości kalenicy lub najwyższego punktu obiektu\n"
+            "budowlanego - 9,00 m;",
+            [9.0],
+        ),
+        # minimum nie jest maksymalną wysokością budynku (katalog nie zna minimalnej wysokości)
+        ("6) minimalna wysokość elewacji lub attyki budynku: 6,30 m;", []),
+        # elewacja obiektów innych niż budynek i sam okap zostają poza wysokością budynku
+        ("7) maksymalna wysokość elewacji obiektów małej architektury: 4,5 m;", []),
+        ("maksymalna wysokość okapu budynku: 4,5 m", []),
+    ],
+)
+def test_facade_parapet_and_ridge_heights_of_a_building(text: str, expected: list[float]) -> None:
+    assert values(text, "max_building_height_m") == expected
+
+
 def test_excluded_noun_swallows_the_number_instead_of_handing_it_to_the_previous_noun() -> None:
     table = (
         "maksymalna wysokość budynku funkcji usługowej 16 m\n"

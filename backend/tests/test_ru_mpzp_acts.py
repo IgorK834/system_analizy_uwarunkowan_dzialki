@@ -28,6 +28,7 @@ from app.modules.planning.infrastructure.ru_mpzp_acts import (
     RU_CONTRACT_ERROR,
     RU_GEOMETRY_AXIS_SUSPECT,
     RU_LIMIT_EXCEEDED,
+    RU_RECORD_UNREADABLE,
     RU_SERVICE_EXCEPTION,
     RU_TRANSPORT_ERROR,
     gml_id_for,
@@ -473,3 +474,48 @@ def test_frozen_fixture_directory_has_only_expected_files() -> None:
     assert "manifest.json" in names
     assert {name for name in names if name != "manifest.json"} == set(manifest()["files"])
     _ = RuActRecord  # typ domenowy dostarczany adapterem
+
+
+@pytest.mark.parametrize(
+    ("title", "number", "expected"),
+    [
+        # Obcięte pole numeru w RU (Bielsko-Biała, 2026-11-25): numer z tytułu jest pełny.
+        (
+            "Uchwała nr XXIII/594/2020 Rady Miejskiej w Bielsku-Białej z dnia 20 października 2020 r.",
+            "XXIII/594/202",
+            ("XXIII/594/2020", "document_title"),
+        ),
+        # Pole numeru pełne: ma pierwszeństwo, nawet gdy tytuł podaje inny numer.
+        ("Uchwała nr LIII/749/1998 w sprawie planu", "LIII/749/1998", ("LIII/749/1998", "document_number")),
+        ("Uchwała nr XXIV/302/2026 zmieniająca uchwałę nr XII/10/2020", "XXIV/302/2026", ("XXIV/302/2026", "document_number")),
+        # Brak pola numeru: numer z tytułu.
+        ("Uchwała nr XXIV/302/2026 w sprawie planu", None, ("XXIV/302/2026", "document_title")),
+    ],
+)
+def test_document_number_prefers_title_when_number_field_is_truncated(
+    title: str, number: str | None, expected: tuple[str, str]
+) -> None:
+    from app.modules.planning.domain.mpzp_acts import document_number
+
+    assert document_number(title, number) == expected
+
+
+def test_unreadable_record_is_skipped_by_reading_records_one_by_one() -> None:
+    """RU odrzuca stronę z uszkodzonym obiektem („Invalid request”, Warszawa 146510, 2026-11-25), a pozostałe rekordy
+    są czytelne pojedynczo: wynik ma czytelne akty, ale jest jawnie niepełny (nie „brak aktów” i nie „pełna lista”)."""
+    error = raw("ows_exception_unknown_type.xml")
+    good = raw(f"{GORA_KALWARIA}__acts.xml")
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        params = request.url.params
+        if params.get("count") == "1" and params.get("startIndex") != "0":
+            return httpx.Response(200, content=good, headers={"content-type": "application/gml+xml"})
+        return httpx.Response(400, content=error, headers={"content-type": "application/xml"})
+
+    with respx.mock(assert_all_called=False) as router:
+        router.get(WFS_URL).mock(side_effect=respond)
+        response = adapter(retries=0).fetch_acts(_bbox(GORA_KALWARIA))
+    assert response.error_code is None
+    assert response.complete is False
+    assert [act.identifier for act in response.acts] == ["PL.ZIPPZP.6728/141801-MPZP/XXIV_302_2026_P1"]
+    assert RU_RECORD_UNREADABLE in response.issues

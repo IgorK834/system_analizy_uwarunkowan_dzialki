@@ -18,7 +18,7 @@ from tests.report_map_reference import load_fixture
 
 
 def test_contract_versions_follow_the_three_tasks() -> None:
-    assert schemas.MPZP_RESULT_SCHEMA_VERSION == "3.0"
+    assert schemas.MPZP_RESULT_SCHEMA_VERSION == "3.5"  # 3.5 — MP-08/12/16/18 (ADR-038): evidence_region, tabele, leksykon 1.1, MPZP_RU_FEED_ABSENT; 3.4 — MP-06 przyrost 2: stan „niezweryfikowana od” i odnośnik przeniesionego przeglądu w index_ref; 3.3 — MP-06 (ADR-037): index_ref z indeksu aktów (i odwołania MP-11); 3.2 — MP-05 (ADR-036); 3.1 — MP-03 (ADR-035)
     assert f"mpzp-v{schemas.MPZP_RESULT_SCHEMA_VERSION}" in cache.RESULT_CONTRACT_VERSION
     assert len(cache.RESULT_CONTRACT_VERSION) <= 224  # analyses.result_contract_version (String(256) od migracji 036)
     assert schemas.MPZP_ACTS_SCHEMA_VERSION == acts_domain.MPZP_ACTS_SCHEMA_VERSION

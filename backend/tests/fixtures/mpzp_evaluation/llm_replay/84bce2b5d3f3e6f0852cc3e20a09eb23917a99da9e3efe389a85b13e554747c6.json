@@ -6,12 +6,12 @@
       "6.6.MW/U"
     ]
   },
-  "cache_key": "4931848331268a14afca1fcb2f8c531b2faddd616af6683e05fbf26c7865e2e2",
+  "cache_key": "84bce2b5d3f3e6f0852cc3e20a09eb23917a99da9e3efe389a85b13e554747c6",
   "case": "L4",
   "origin": "golden_fixture",
   "recorded_at": "2026-10-03T00:00:00Z",
   "request": {
-    "input_sha256": "a2bae6edebfdc7dcd94219c1f89d79174c7cc27bc9c490050af197c323867efa",
+    "input_sha256": "cc522e3023f4f5ecaeb3e051e198878d146522228e0a9168e0c3fc1406f09143",
     "model": "gemini-3.8-flash",
     "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
     "prompt_version": "mpzp-extraction/1",

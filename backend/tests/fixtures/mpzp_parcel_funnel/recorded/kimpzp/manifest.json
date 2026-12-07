@@ -1,0 +1,413 @@
+{
+  "files": {
+    "bielsko_biala_246101_1.0001.1043.html": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0001.1043",
+      "corpus_case": "real-027-246101-1-0001-1043",
+      "point_epsg2180": [
+        501583.971,
+        216789.232
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=501583.471%2C216788.732%2C501584.471%2C216789.732&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:54+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "service_exception",
+      "attempts": 1,
+      "size_bytes": 421,
+      "sha256": "732bb228d6888d0c9c06f6f542102e76822bfa4cfb376c621f09575141bb5824"
+    },
+    "bielsko_biala_246101_1.0004.737_26.html": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0004.737/26",
+      "corpus_case": "real-028-246101-1-0004-737-26",
+      "point_epsg2180": [
+        501899.009,
+        217814.227
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=501898.509%2C217813.727%2C501899.509%2C217814.727&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:58+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "service_exception",
+      "attempts": 1,
+      "size_bytes": 421,
+      "sha256": "732bb228d6888d0c9c06f6f542102e76822bfa4cfb376c621f09575141bb5824"
+    },
+    "bielsko_biala_246101_1.0004.741_132.html": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0004.741/132",
+      "corpus_case": "real-029-246101-1-0004-741-132",
+      "point_epsg2180": [
+        502168.57,
+        217930.667
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=502168.07%2C217930.167%2C502169.07%2C217931.167&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:37:03+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "service_exception",
+      "attempts": 1,
+      "size_bytes": 421,
+      "sha256": "732bb228d6888d0c9c06f6f542102e76822bfa4cfb376c621f09575141bb5824"
+    },
+    "bielsko_biala_246101_1.0055.68_13.html": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0055.68/13",
+      "corpus_case": "real-010-246101-1-0055-68-13",
+      "point_epsg2180": [
+        503450.922,
+        217523.976
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=503450.422%2C217523.476%2C503451.422%2C217524.476&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:24+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "service_exception",
+      "attempts": 1,
+      "size_bytes": 421,
+      "sha256": "732bb228d6888d0c9c06f6f542102e76822bfa4cfb376c621f09575141bb5824"
+    },
+    "bielsko_biala_246101_1.0056.110_1.html": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0056.110/1",
+      "corpus_case": "real-012-246101-1-0056-110-1",
+      "point_epsg2180": [
+        502887.739,
+        217789.997
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=502887.239%2C217789.497%2C502888.239%2C217790.497&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:41+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "service_exception",
+      "attempts": 1,
+      "size_bytes": 421,
+      "sha256": "732bb228d6888d0c9c06f6f542102e76822bfa4cfb376c621f09575141bb5824"
+    },
+    "bielsko_biala_246101_1.0081.7.html": {
+      "municipality": "Bielsko-Biała",
+      "parcel_identifier": "246101_1.0081.7",
+      "corpus_case": "real-011-246101-1-0081-7",
+      "point_epsg2180": [
+        503388.215,
+        216842.414
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=503387.715%2C216841.914%2C503388.715%2C216842.914&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:32+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "service_exception",
+      "attempts": 1,
+      "size_bytes": 421,
+      "sha256": "732bb228d6888d0c9c06f6f542102e76822bfa4cfb376c621f09575141bb5824"
+    },
+    "czarny_bor_022104_2.0002.230_2.html": {
+      "municipality": "Czarny Bór",
+      "parcel_identifier": "022104_2.0002.230/2",
+      "corpus_case": "real-024-022104-2-0002-230-2",
+      "point_epsg2180": [
+        297499.343,
+        327044.61
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=297498.843%2C327044.11%2C297499.843%2C327045.11&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:42+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 3719,
+      "sha256": "b2963e9ab1b0e2997d524f6e0231ccea872d3b03c79e763998e642ac630136e1"
+    },
+    "czarny_bor_022104_2.0002.288_20.html": {
+      "municipality": "Czarny Bór",
+      "parcel_identifier": "022104_2.0002.288/20",
+      "corpus_case": "real-022-022104-2-0002-288-20",
+      "point_epsg2180": [
+        298037.397,
+        326680.817
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=298036.897%2C326680.317%2C298037.897%2C326681.317&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:29+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 3706,
+      "sha256": "8d32ec5aab2dccb63ed48060eedd9a4722f89585a3809dccade725ce457ccfad"
+    },
+    "czarny_bor_022104_2.0002.352.html": {
+      "municipality": "Czarny Bór",
+      "parcel_identifier": "022104_2.0002.352",
+      "corpus_case": "real-021-022104-2-0002-352",
+      "point_epsg2180": [
+        297698.486,
+        326476.178
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=297697.986%2C326475.678%2C297698.986%2C326476.678&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:23+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 3790,
+      "sha256": "0c96c6e710d1997a9520e0ad307068064ad805ed3445a988852a192b5d8b75b7"
+    },
+    "czarny_bor_022104_2.0002.776.html": {
+      "municipality": "Czarny Bór",
+      "parcel_identifier": "022104_2.0002.776",
+      "corpus_case": "real-023-022104-2-0002-776",
+      "point_epsg2180": [
+        297829.034,
+        326094.981
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=297828.534%2C326094.481%2C297829.534%2C326095.481&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:35+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 3729,
+      "sha256": "44fd598f35e8a2e2502bf5d78f1eeb03d53d43d236c15875cce5d20cf20f327c"
+    },
+    "krakow_126105_9.0001.49_2.html": {
+      "municipality": "Kraków",
+      "parcel_identifier": "126105_9.0001.49/2",
+      "corpus_case": "real-006-126105-9-0001-49-2",
+      "point_epsg2180": [
+        567359.437,
+        244519.383
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=567358.937%2C244518.883%2C567359.937%2C244519.883&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:12+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 3404,
+      "sha256": "d28c514bfb3ded26d6ab69b5d64a92177217ab5c94bb644fb3a73e5206530fbc"
+    },
+    "krakow_126105_9.0001.540_15.html": {
+      "municipality": "Kraków",
+      "parcel_identifier": "126105_9.0001.540/15",
+      "corpus_case": "real-007-126105-9-0001-540-15",
+      "point_epsg2180": [
+        567266.519,
+        243690.254
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=567266.019%2C243689.754%2C567267.019%2C243690.754&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:17+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 3302,
+      "sha256": "ab6110948c55b26cde26fb4d463bd4dc8e2bfd132088208c774341767d1a16cb"
+    },
+    "krakow_126105_9.0119.181_10.html": {
+      "municipality": "Kraków",
+      "parcel_identifier": "126105_9.0119.181/10",
+      "corpus_case": "real-008-126105-9-0119-181-10",
+      "point_epsg2180": [
+        566865.319,
+        244738.643
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=566864.819%2C244738.143%2C566865.819%2C244739.143&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:19+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 3194,
+      "sha256": "40922778d208dc797ab3fd9a9aeb7600c08887f28a08038a95b93686d4adb59d"
+    },
+    "legnica_026201_1.0009.578_2.html": {
+      "municipality": "Legnica",
+      "parcel_identifier": "026201_1.0009.578/2",
+      "corpus_case": "real-030-026201-1-0009-578-2",
+      "point_epsg2180": [
+        301150.199,
+        375545.713
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=301149.699%2C375545.213%2C301150.699%2C375546.213&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:37:07+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 1107,
+      "sha256": "977c8d3b114af12d5bc4e5dbde26a40e1a3b1c201a0ebe70d2ce717db1e8a439"
+    },
+    "legnica_026201_1.0009.579_9.html": {
+      "municipality": "Legnica",
+      "parcel_identifier": "026201_1.0009.579/9",
+      "corpus_case": "real-016-026201-1-0009-579-9",
+      "point_epsg2180": [
+        301070.221,
+        375497.713
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=301069.721%2C375497.213%2C301070.721%2C375498.213&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:57+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 1108,
+      "sha256": "fb5944d627afd636be7d8fbabdb20fe4736dc1116ab90c40974306ce1c04ce01"
+    },
+    "legnica_026201_1.0010.410_1.html": {
+      "municipality": "Legnica",
+      "parcel_identifier": "026201_1.0010.410/1",
+      "corpus_case": "real-014-026201-1-0010-410-1",
+      "point_epsg2180": [
+        301539.664,
+        375274.855
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=301539.164%2C375274.355%2C301540.164%2C375275.355&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:48+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 1109,
+      "sha256": "ac6d9197273a12203deea5eb30826ccf373d513bf10fbe92022bc18706c6b4c8"
+    },
+    "legnica_026201_1.0015.530.html": {
+      "municipality": "Legnica",
+      "parcel_identifier": "026201_1.0015.530",
+      "corpus_case": "real-015-026201-1-0015-530",
+      "point_epsg2180": [
+        301473.075,
+        374557.065
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=301472.575%2C374556.565%2C301473.575%2C374557.565&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:53+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 1109,
+      "sha256": "59515a8396ea3991d3afc72970bdd9cb86fe6c4ecfdb06956a8aa48ea763364e"
+    },
+    "pisz_281603_4.0001.358.html": {
+      "municipality": "Pisz",
+      "parcel_identifier": "281603_4.0001.358",
+      "corpus_case": "real-018-281603-4-0001-358",
+      "point_epsg2180": [
+        686112.604,
+        644270.225
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=686112.104%2C644269.725%2C686113.104%2C644270.725&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:04+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 3153,
+      "sha256": "7db4735ef5e99a6767214bb6be1aa26d0e5ccb407e21b9c5014e4dc83da3ea6b"
+    },
+    "pisz_281603_4.0001.431_66.html": {
+      "municipality": "Pisz",
+      "parcel_identifier": "281603_4.0001.431/66",
+      "corpus_case": "real-025-281603-4-0001-431-66",
+      "point_epsg2180": [
+        685542.024,
+        643085.562
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=685541.524%2C643085.062%2C685542.524%2C643086.062&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:47+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 2653,
+      "sha256": "15676bc4a363e7b6d4d35bc35981f8318f691d9d0fdb66ed232e8c879b80fee5"
+    },
+    "pisz_281603_4.0001.740.html": {
+      "municipality": "Pisz",
+      "parcel_identifier": "281603_4.0001.740",
+      "corpus_case": "real-019-281603-4-0001-740",
+      "point_epsg2180": [
+        686082.777,
+        643586.708
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=686082.277%2C643586.208%2C686083.277%2C643587.208&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:10+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 3130,
+      "sha256": "39d48385e228dec2b06ec3b224f7e4890ddefe2464cfc063be8626c335712879"
+    },
+    "pisz_281603_4.0002.130.html": {
+      "municipality": "Pisz",
+      "parcel_identifier": "281603_4.0002.130",
+      "corpus_case": "real-020-281603-4-0002-130",
+      "point_epsg2180": [
+        685658.888,
+        644545.379
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=685658.388%2C644544.879%2C685659.388%2C644545.879&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:36:18+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "ok",
+      "attempts": 1,
+      "size_bytes": 2534,
+      "sha256": "baa44dd30c09af371250f9929eebac70992fa9f348edaa303648ad24990410e5"
+    },
+    "warszawa_146510_8.0309.1_4.html": {
+      "municipality": "Warszawa",
+      "parcel_identifier": "146510_8.0309.1/4",
+      "corpus_case": "real-004-146510-8-0309-1-4",
+      "point_epsg2180": [
+        637152.437,
+        487225.825
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=637151.937%2C487225.325%2C637152.937%2C487226.325&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:35:05+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "service_exception",
+      "attempts": 1,
+      "size_bytes": 125,
+      "sha256": "886e62a9233b637425bb5f60feb7761e64291678fc876d018e82039574b11f3b"
+    },
+    "warszawa_146510_8.0310.82_2.html": {
+      "municipality": "Warszawa",
+      "parcel_identifier": "146510_8.0310.82/2",
+      "corpus_case": "real-002-146510-8-0310-82-2",
+      "point_epsg2180": [
+        637595.473,
+        487051.653
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=637594.973%2C487051.153%2C637595.973%2C487052.153&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:34:49+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "service_exception",
+      "attempts": 1,
+      "size_bytes": 125,
+      "sha256": "886e62a9233b637425bb5f60feb7761e64291678fc876d018e82039574b11f3b"
+    },
+    "warszawa_146510_8.0504.1.html": {
+      "municipality": "Warszawa",
+      "parcel_identifier": "146510_8.0504.1",
+      "corpus_case": "real-003-146510-8-0504-1",
+      "point_epsg2180": [
+        637668.256,
+        486424.329
+      ],
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=637667.756%2C486423.829%2C637668.756%2C486424.829&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-11-25T16:34:56+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "status": "service_exception",
+      "attempts": 1,
+      "size_bytes": 125,
+      "sha256": "886e62a9233b637425bb5f60feb7761e64291678fc876d018e82039574b11f3b"
+    }
+  },
+  "cases": {}
+}

@@ -1,0 +1,15 @@
+{
+ "url": "https://bip.beta.example.test/mpzp/doc-b.pdf",
+ "media_type": "application/pdf",
+ "filename": "ctl-doc-b.pdf",
+ "quality_score": 1.0,
+ "needs_ocr": false,
+ "extraction_method": "pdf_text",
+ "ocr_used": false,
+ "manual_review_required": false,
+ "synthetic": true,
+ "note": "Syntetyczna uchwała II/2/2021 (zestaw kontrolny MP-02) — nie jest aktem prawa.",
+ "source_page_numbers": [
+  1
+ ]
+}

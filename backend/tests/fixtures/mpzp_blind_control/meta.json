@@ -1,0 +1,14 @@
+{
+  "annotators": {
+    "A": {
+      "id": "ann-a",
+      "kind": "human",
+      "annotated_at": "2026-12-02"
+    },
+    "B": {
+      "id": "ann-b",
+      "kind": "human",
+      "annotated_at": "2026-12-03"
+    }
+  }
+}

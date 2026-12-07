@@ -1,0 +1,804 @@
+{
+ "schema": "mpzp-parcel-funnel-truth/1",
+ "description": "Zestaw kontrolny MP-02 (analogiczny do mpzp_evaluation/control.json): dokumenty i odpowiedzi KIMPZP są syntetyczne albo rzeczywiste z source_contracts; przypadki celowo kończą lejek na różnych etapach. Przypadki ctl-12 i ctl-13 (MP-05) używają zamrożonych odpowiedzi RU Bielska-Białej. Oczekiwany lejek policzono ręcznie (expected_funnel).",
+ "documents": {
+  "ctl-doc-a": {
+   "directory": "mpzp_parcel_funnel/control/documents/ctl-doc-a"
+  },
+  "ctl-doc-b": {
+   "directory": "mpzp_parcel_funnel/control/documents/ctl-doc-b"
+  }
+ },
+ "document_urls": {
+  "https://bip.alfa.example.test/mpzp/doc-a.pdf": {
+   "document": "ctl-doc-a"
+  },
+  "https://bip.beta.example.test/mpzp/doc-b.pdf": {
+   "document": "ctl-doc-b"
+  },
+  "https://brm.bielsko-biala.pl/wp-content/uploads/2021/01/006_uchwala.pdf": {
+   "document": "ctl-doc-a"
+  }
+ },
+ "cases": [
+  {
+   "case_id": "ctl-01-pelny-tor",
+   "parcel_identifier": "KONTROLA/ctl-01-pelny-tor",
+   "municipality": "Gmina Alfa",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Wszystkie pięć etapów poprawnie."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/control/kimpzp/ok_1mn.html"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "I/1/2020",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "1MN",
+      "section": {
+       "first_page": 1,
+       "last_page": 1
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 10.0,
+        "page": 1,
+        "quote": "maksymalna wysokość zabudowy - 10,00 m"
+       },
+       {
+        "name": "max_building_coverage_percent",
+        "normalized_value": 30.0,
+        "page": 1,
+        "quote": "maksymalna powierzchnia zabudowy - 30% powierzchni działki"
+       },
+       {
+        "name": "min_biologically_active_percent",
+        "normalized_value": 40.0,
+        "page": 1,
+        "quote": "minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "ctl-02-wartosc-bledna",
+   "parcel_identifier": "KONTROLA/ctl-02-wartosc-bledna",
+   "municipality": "Gmina Alfa",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Celowo błędna wartość w prawdzie (15 m, dokument ma 12 m): etap wartości kończy się VALUE_WRONG."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/control/kimpzp/ok_2mw.html"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "I/1/2020",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "2MW",
+      "section": {
+       "first_page": 2,
+       "last_page": 2
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 15.0,
+        "page": 2,
+        "quote": "maksymalna wysokość zabudowy - 12,00 m"
+       },
+       {
+        "name": "max_building_coverage_percent",
+        "normalized_value": 40.0,
+        "page": 2,
+        "quote": "maksymalna powierzchnia zabudowy - 40% powierzchni działki"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "ctl-03-dokument-zly",
+   "parcel_identifier": "KONTROLA/ctl-03-dokument-zly",
+   "municipality": "Gmina Beta",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Adres prowadzi do uchwały II/2/2021, a prawda wskazuje I/1/2020: DOCUMENT_WRONG."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/control/kimpzp/link_doc_b.html"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "I/1/2020",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "1MN",
+      "section": {
+       "first_page": 1,
+       "last_page": 1
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 10.0,
+        "page": 1,
+        "quote": "maksymalna wysokość zabudowy - 10,00 m"
+       },
+       {
+        "name": "max_building_coverage_percent",
+        "normalized_value": 30.0,
+        "page": 1,
+        "quote": "maksymalna powierzchnia zabudowy - 30% powierzchni działki"
+       },
+       {
+        "name": "min_biologically_active_percent",
+        "normalized_value": 40.0,
+        "page": 1,
+        "quote": "minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "ctl-04-brak-linku",
+   "parcel_identifier": "KONTROLA/ctl-04-brak-linku",
+   "municipality": "Gmina Beta",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Odkrycie wskazuje akt bez linku do tekstu: DOCUMENT_URL_MISSING."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/control/kimpzp/no_link.html"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "I/1/2020",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "1MN",
+      "section": {
+       "first_page": 1,
+       "last_page": 1
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 10.0,
+        "page": 1,
+        "quote": "maksymalna wysokość zabudowy - 10,00 m"
+       },
+       {
+        "name": "max_building_coverage_percent",
+        "normalized_value": 30.0,
+        "page": 1,
+        "quote": "maksymalna powierzchnia zabudowy - 30% powierzchni działki"
+       },
+       {
+        "name": "min_biologically_active_percent",
+        "normalized_value": 40.0,
+        "page": 1,
+        "quote": "minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "ctl-05-usluga-niedostepna",
+   "parcel_identifier": "KONTROLA/ctl-05-usluga-niedostepna",
+   "municipality": "Gmina Gamma",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Odpowiedź usługi gminnej to błąd (zamrożona odpowiedź rzeczywista): DISCOVERY_UNAVAILABLE."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/bielsko_biala_246101_1.0056.155_3.html"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "I/1/2020",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "1MN",
+      "section": {
+       "first_page": 1,
+       "last_page": 1
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 10.0,
+        "page": 1,
+        "quote": "maksymalna wysokość zabudowy - 10,00 m"
+       },
+       {
+        "name": "max_building_coverage_percent",
+        "normalized_value": 30.0,
+        "page": 1,
+        "quote": "maksymalna powierzchnia zabudowy - 30% powierzchni działki"
+       },
+       {
+        "name": "min_biologically_active_percent",
+        "normalized_value": 40.0,
+        "page": 1,
+        "quote": "minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "ctl-06-symbol-bledny",
+   "parcel_identifier": "KONTROLA/ctl-06-symbol-bledny",
+   "municipality": "Gmina Gamma",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Odkrycie zwraca symbol 3MN, a prawda 1MN: SYMBOL_MISMATCH."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/control/kimpzp/symbol_3mn.html"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "I/1/2020",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "1MN",
+      "section": {
+       "first_page": 1,
+       "last_page": 1
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 10.0,
+        "page": 1,
+        "quote": "maksymalna wysokość zabudowy - 10,00 m"
+       },
+       {
+        "name": "max_building_coverage_percent",
+        "normalized_value": 30.0,
+        "page": 1,
+        "quote": "maksymalna powierzchnia zabudowy - 30% powierzchni działki"
+       },
+       {
+        "name": "min_biologically_active_percent",
+        "normalized_value": 40.0,
+        "page": 1,
+        "quote": "minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "ctl-07-sekcja",
+   "parcel_identifier": "KONTROLA/ctl-07-sekcja",
+   "municipality": "Gmina Delta",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Strefa 3U jest w wykazie symboli (§ 1, str. 1) i ma sekcję na str. 2 (§ 7) bez wyznaczenia „symbolem”. Tryb legacy bierze wzmiankę z § 1 (etap sekcji kończy się ZONE_EVIDENCE_OUTSIDE_SECTION), tryb v3 znajduje sekcję (wartość 9 m poprawna)."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/control/kimpzp/symbol_3u.html"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "I/1/2020",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "3U",
+      "section": {
+       "first_page": 2,
+       "last_page": 2
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 9.0,
+        "page": 2,
+        "quote": "maksymalna wysokość zabudowy 9 m"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "ctl-08-luka-fixtures",
+   "parcel_identifier": "KONTROLA/ctl-08-luka-fixtures",
+   "municipality": "Gmina Delta",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Luka danych: przypadek nie jest oceniany (FROZEN_RESPONSE_MISSING), nie liczy się jako porażka."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "channels_complete": true,
+    "gap": "Brak zamrożonej odpowiedzi usługi dla tej działki."
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "I/1/2020",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "1MN",
+      "section": {
+       "first_page": 1,
+       "last_page": 1
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 10.0,
+        "page": 1,
+        "quote": "maksymalna wysokość zabudowy - 10,00 m"
+       },
+       {
+        "name": "max_building_coverage_percent",
+        "normalized_value": 30.0,
+        "page": 1,
+        "quote": "maksymalna powierzchnia zabudowy - 30% powierzchni działki"
+       },
+       {
+        "name": "min_biologically_active_percent",
+        "normalized_value": 40.0,
+        "page": 1,
+        "quote": "minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "ctl-09-brak-planu-poprawnie",
+   "parcel_identifier": "KONTROLA/ctl-09",
+   "municipality": "Gmina Epsilon",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Brak planu: usługa odpowiada „brak wyniku” (zamrożona odpowiedź rzeczywista Ruciane-Nida)."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/ruciane_nida_281604_5.0011.107.html"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": false
+   }
+  },
+  {
+   "case_id": "ctl-10-brak-planu-falszywy-akt",
+   "parcel_identifier": "KONTROLA/ctl-10",
+   "municipality": "Gmina Epsilon",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Prawda: brak planu, a usługa wskazuje akt: ACT_CLAIMED_WITHOUT_PLAN."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/control/kimpzp/ok_1mn.html"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": false
+   }
+  },
+  {
+   "case_id": "ctl-11-prawda-niepelna",
+   "parcel_identifier": "KONTROLA/ctl-11",
+   "municipality": "Gmina Alfa",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "Prawda niepełna: wpis tylko do obserwacji, poza liczbami."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "point_epsg2180": [
+      500000.0,
+      300000.0
+     ],
+     "buffer_m": 5
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/control/kimpzp/ok_1mn.html"
+    }
+   },
+   "truth": {
+    "status": "partial",
+    "plan_exists": null,
+    "partial_reason": "Brak adnotacji strefy w prawdzie."
+   }
+  },
+  {
+   "case_id": "ctl-12-ru-adres-bez-symbolu",
+   "parcel_identifier": "KONTROLA/ctl-12",
+   "municipality": "Gmina Zeta",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "MP-05: KIMPZP zwraca błąd usługi (zamrożona odpowiedź rzeczywista Bielska-Białej), a RU wskazuje obowiązujący plan z łączem do tekstu: akt i dokument właściwe; symbolu strefy żaden kanał nie podaje (RU go nie zawiera)."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "ru_case": "bielsko_biala_246101_1.0056.155_3",
+     "ru_dir": "source_contracts/ru_mpzp_acts"
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "source_contracts/kimpzp/bielsko_biala_246101_1.0056.155_3.html"
+    },
+    "ru": {
+     "case": "bielsko_biala_246101_1.0056.155_3",
+     "dir": "source_contracts/ru_mpzp_acts"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "LIII/749/1998",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "1MN",
+      "section": {
+       "first_page": 1,
+       "last_page": 1
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 10.0,
+        "page": 1,
+        "quote": "maksymalna wysokość zabudowy - 10,00 m"
+       },
+       {
+        "name": "max_building_coverage_percent",
+        "normalized_value": 30.0,
+        "page": 1,
+        "quote": "maksymalna powierzchnia zabudowy - 30% powierzchni działki"
+       },
+       {
+        "name": "min_biologically_active_percent",
+        "normalized_value": 40.0,
+        "page": 1,
+        "quote": "minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "case_id": "ctl-13-ru-adres-przed-kimpzp",
+   "parcel_identifier": "KONTROLA/ctl-13",
+   "municipality": "Gmina Zeta",
+   "annotation": {
+    "annotator": "hand_computed_control",
+    "independent_human_review": "completed",
+    "basis": "MP-05: ten sam akt w obu kanałach; łącze do tekstu z RU (doc-a) ma pierwszeństwo przed błędnym adresem z KIMPZP (doc-b), symbol 1MN z KIMPZP — wszystkie pięć etapów poprawnie."
+   },
+   "frozen": {
+    "as_of": "2026-10-06",
+    "parcel": {
+     "ru_case": "bielsko_biala_246101_1.0056.155_3",
+     "ru_dir": "source_contracts/ru_mpzp_acts"
+    },
+    "channels_complete": true,
+    "kimpzp": {
+     "file": "mpzp_parcel_funnel/control/kimpzp/ru_act_kimpzp_text_doc_b.html"
+    },
+    "ru": {
+     "case": "bielsko_biala_246101_1.0056.155_3",
+     "dir": "source_contracts/ru_mpzp_acts"
+    }
+   },
+   "truth": {
+    "status": "complete",
+    "plan_exists": true,
+    "resolution_number": "LIII/749/1998",
+    "document": "ctl-doc-a",
+    "zones": [
+     {
+      "symbol": "1MN",
+      "section": {
+       "first_page": 1,
+       "last_page": 1
+      },
+      "expected_reason": null,
+      "expected": [
+       {
+        "name": "max_building_height_m",
+        "normalized_value": 10.0,
+        "page": 1,
+        "quote": "maksymalna wysokość zabudowy - 10,00 m"
+       },
+       {
+        "name": "max_building_coverage_percent",
+        "normalized_value": 30.0,
+        "page": 1,
+        "quote": "maksymalna powierzchnia zabudowy - 30% powierzchni działki"
+       },
+       {
+        "name": "min_biologically_active_percent",
+        "normalized_value": 40.0,
+        "page": 1,
+        "quote": "minimalny udział powierzchni biologicznie czynnej - 40% powierzchni działki"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "expected_funnel": {
+  "hand_computation": "N = 10 przypadków z kompletną prawdą i planem (ctl-01…ctl-08, ctl-12, ctl-13). Etap akt: ctl-08 nie do oceny (luka), ctl-05 porażka => 8/9 (ctl-12 i ctl-13: RU wskazuje akt LIII/749/1998). Dokument: wchodzi 8 (bez ctl-05), porażki ctl-03 i ctl-04 => 6/8 (ctl-12 i ctl-13: adres z RU prowadzi do ctl-doc-a; w ctl-13 KIMPZP podaje błędny adres ctl-doc-b, ale RU ma pierwszeństwo). Symbol: wchodzą ctl-01, 02, 06, 07, 12, 13; porażki ctl-06 (zły symbol) i ctl-12 (RU nie podaje symbolu, KIMPZP błąd usługi) => 4/6. Sekcja: wchodzą ctl-01, 02, 07, 13; legacy: porażka ctl-07 => 3/4, v3 => 4/4. Wartość: legacy wchodzą ctl-01, 02, 13; porażka ctl-02 => 2/3; v3 wchodzą ctl-01, 02, 07, 13; porażka ctl-02 => 3/4. Cały tor: legacy 2/10 (ctl-01, ctl-13), v3 3/10 (ctl-01, ctl-07, ctl-13); iloczyn odsetków: legacy 8/9*6/8*4/6*3/4*2/3 = 2/9, v3 8/9*6/8*4/6*4/4*3/4 = 3/9. Wartości oczekiwane na etapie wartości: legacy ctl-01 3/3 + ctl-02 1/2 + ctl-13 3/3 = 7/8; v3 + ctl-07 1/1 = 8/9. Przypadki bez planu: ctl-09 poprawnie, ctl-10 fałszywy akt => 1/2. Prawda niepełna: ctl-11 (poza liczbami).",
+  "legacy": {
+   "stages": {
+    "act": [
+     8,
+     9
+    ],
+    "document": [
+     6,
+     8
+    ],
+    "symbol": [
+     4,
+     6
+    ],
+    "section": [
+     3,
+     4
+    ],
+    "value": [
+     2,
+     3
+    ]
+   },
+   "not_evaluable": {
+    "act": 1
+   },
+   "end_to_end": [
+    2,
+    10
+   ],
+   "product_of_rates": 0.2222,
+   "values": [
+    7,
+    8
+   ],
+   "negatives": [
+    1,
+    2
+   ],
+   "reasons": {
+    "act": {
+     "DISCOVERY_UNAVAILABLE": 1
+    },
+    "document": {
+     "DOCUMENT_URL_MISSING": 1,
+     "DOCUMENT_WRONG": 1
+    },
+    "symbol": {
+     "SYMBOL_MISMATCH": 1,
+     "SYMBOL_NOT_PROVIDED": 1
+    },
+    "section": {
+     "ZONE_EVIDENCE_OUTSIDE_SECTION": 1
+    },
+    "value": {
+     "VALUE_WRONG": 1
+    }
+   }
+  },
+  "v3": {
+   "stages": {
+    "act": [
+     8,
+     9
+    ],
+    "document": [
+     6,
+     8
+    ],
+    "symbol": [
+     4,
+     6
+    ],
+    "section": [
+     4,
+     4
+    ],
+    "value": [
+     3,
+     4
+    ]
+   },
+   "not_evaluable": {
+    "act": 1
+   },
+   "end_to_end": [
+    3,
+    10
+   ],
+   "product_of_rates": 0.3333,
+   "values": [
+    8,
+    9
+   ],
+   "negatives": [
+    1,
+    2
+   ],
+   "reasons": {
+    "act": {
+     "DISCOVERY_UNAVAILABLE": 1
+    },
+    "document": {
+     "DOCUMENT_URL_MISSING": 1,
+     "DOCUMENT_WRONG": 1
+    },
+    "symbol": {
+     "SYMBOL_MISMATCH": 1,
+     "SYMBOL_NOT_PROVIDED": 1
+    },
+    "section": {},
+    "value": {
+     "VALUE_WRONG": 1
+    }
+   }
+  }
+ }
+}

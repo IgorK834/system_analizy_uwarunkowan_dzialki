@@ -1,0 +1,16 @@
+{
+ "url": "https://bip.alfa.example.test/mpzp/doc-a.pdf",
+ "media_type": "application/pdf",
+ "filename": "ctl-doc-a.pdf",
+ "quality_score": 1.0,
+ "needs_ocr": false,
+ "extraction_method": "pdf_text",
+ "ocr_used": false,
+ "manual_review_required": false,
+ "synthetic": true,
+ "note": "Syntetyczna uchwała I/1/2020 (zestaw kontrolny MP-02) — nie jest aktem prawa.",
+ "source_page_numbers": [
+  1,
+  2
+ ]
+}

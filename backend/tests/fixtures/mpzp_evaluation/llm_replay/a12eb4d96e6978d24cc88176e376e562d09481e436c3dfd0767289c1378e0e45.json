@@ -1,0 +1,73 @@
+{
+  "block": {
+    "scope_kind": "fallback",
+    "strategy": 4,
+    "symbols": [
+      "6.6.MW/U"
+    ]
+  },
+  "cache_key": "a12eb4d96e6978d24cc88176e376e562d09481e436c3dfd0767289c1378e0e45",
+  "case": "L4",
+  "origin": "golden_fixture",
+  "recorded_at": "2026-10-03T00:00:00Z",
+  "request": {
+    "input_sha256": "5efdd8e1bb0c91aba3d1f967ce7f821b6aa9f7ac7b43c059322caee92340752e",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "6.6.MW/U"
+        }
+      ]
+    },
+    "cost_usd": null,
+    "finish_reason": "STOP",
+    "input_tokens": null,
+    "latency_ms": null,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": null
+  },
+  "response_sha256": "35814249c843cc6efb5cf01b8786e914ad8c9523a028087515d7fb9ec7025abe",
+  "schema_version": "1.0.0"
+}

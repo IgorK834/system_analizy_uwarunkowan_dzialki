@@ -599,3 +599,13 @@ def test_diff_ratio_detects_changed_and_resized_images() -> None:
     small = io.BytesIO()
     Image.new("RGB", (10, 10)).save(small, format="PNG")
     assert diff_ratio(png, small.getvalue()) == 1.0
+
+
+def test_clip_keeps_only_parts_of_the_source_dimension_from_a_mixed_collection() -> None:
+    """Regresja (live smoke 2026-11-25, `246101_1.0056.155/3`): przycięcie mieszanej kolekcji nie może rzucać KeyError."""
+    from shapely.geometry import GeometryCollection, LineString, Polygon
+
+    mixed = GeometryCollection([Polygon([(0, 0), (10, 0), (10, 10), (0, 10)]), LineString([(10, 0), (20, 0)])])
+    clipped = report_map_snapshot._clip(mixed, (0.0, 0.0, 15.0, 15.0))
+    assert clipped is not None and clipped["type"] == "Polygon" and clipped["coordinates"]
+    assert report_map_snapshot._clip(Polygon([(0, 0), (1, 0), (1, 1)]), (5.0, 5.0, 6.0, 6.0)) is None

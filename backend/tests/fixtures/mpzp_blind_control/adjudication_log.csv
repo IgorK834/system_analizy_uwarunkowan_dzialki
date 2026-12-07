@@ -1,0 +1,6 @@
+document_id,zone_symbol,parameter,type,annotator_a,annotator_b,resolution,resolved_by,rationale,resolved_at
+blind-ctl-a,1MN,min_intensity,status,not_stated_in_text,on_drawing,a,ann-c,sekcja strefy nie odsyła do rysunku w sprawie wskaźnika intensywności,2026-12-10
+blind-ctl-a,2U,max_building_height_m,presence,unresolved,12,other,ann-c,"klauzula resztowa nie nazywa symbolu; ani wartość, ani brak — nierozstrzygnięte z opisem C",2026-12-10
+blind-ctl-a,2U,max_storeys,condition,3: part_of_zone,3: other,a,ann-c,warunek dotyczy części terenu,2026-12-10
+blind-ctl-a,2U,roof_angle_min_deg,status,not_checked,not_stated_in_text,b,ann-c,strona czytelna w źródle; w sekcji nie ma kąta nachylenia,2026-12-10
+blind-ctl-b,3ZP,max_building_height_m,value,8,6,both_acceptable,ann-c,"8 m dla zabudowy, 6 m dla budynków gospodarczych; oba zapisy są w tekście",2026-12-11

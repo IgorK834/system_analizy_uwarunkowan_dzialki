@@ -1,0 +1,2 @@
+annotator_id,document_id,sample_id,parcel_id,zone_symbol,scope_strategy,parameter,value_status,operator,raw_value,normalized_value,unit,normalization,condition_type,condition_text,status,applicability,evidence,anchor,page,ambiguity_kind,note
+C,blind-ctl-a,blind-ctl-01,141801_4.0001.10/1,2U,1,max_building_height_m,unresolved,,12 m,,,,,,,,Dla pozostałych terenów usługowych maksymalna wysokość zabudowy wynosi 12 m,Ustalenia dla terenu 2U:,2,residual_clause,C: klauzula resztowa nie nazywa symbolu 2U; zakres niejednoznaczny

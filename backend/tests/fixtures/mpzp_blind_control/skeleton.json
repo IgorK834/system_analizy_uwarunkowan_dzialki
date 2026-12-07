@@ -1,0 +1,140 @@
+{
+  "schema_version": "1.1.0",
+  "corpus_id": "CTL-blind-control-2026-11-25",
+  "created_at": "2026-11-25",
+  "catalog_version": "catalog/1",
+  "catalog": {
+    "max_building_height_m": {
+      "operators": [
+        "max"
+      ],
+      "unit": "m"
+    },
+    "min_intensity": {
+      "operators": [
+        "min",
+        "range_lower"
+      ],
+      "unit": "ratio"
+    },
+    "max_intensity": {
+      "operators": [
+        "max",
+        "range_upper"
+      ],
+      "unit": "ratio"
+    },
+    "max_building_coverage_percent": {
+      "operators": [
+        "max"
+      ],
+      "unit": "percent"
+    },
+    "min_biologically_active_percent": {
+      "operators": [
+        "min"
+      ],
+      "unit": "percent"
+    },
+    "roof_angle_min_deg": {
+      "operators": [
+        "min",
+        "range_lower"
+      ],
+      "unit": "deg"
+    },
+    "roof_angle_max_deg": {
+      "operators": [
+        "max",
+        "range_upper"
+      ],
+      "unit": "deg"
+    },
+    "max_storeys": {
+      "operators": [
+        "max"
+      ],
+      "unit": "count"
+    },
+    "setback_m": {
+      "operators": [
+        "exact"
+      ],
+      "unit": "m"
+    }
+  },
+  "normalization_rules": {
+    "identity": "pierwsza liczba fragmentu raw_value (przecinek dziesiętny → kropka)",
+    "ratio_to_percent": "pierwsza liczba × 100",
+    "range_lower": "pierwsza liczba zakresu",
+    "range_upper": "druga liczba zakresu",
+    "word_number": "liczba podana słownie",
+    "manual": "wartość ustalona przez anotatora; wymaga noty w ambiguity"
+  },
+  "documents": {
+    "blind-ctl-a": {
+      "path": "documents/blind-ctl-a",
+      "gmina": "Gmina Alfa",
+      "voivodeship": "mazowieckie",
+      "title": "Dokument syntetyczny blind-ctl-a",
+      "split": "final",
+      "format_family": "pdf_text",
+      "note": null,
+      "url": "https://bip.alfa.example.test/mpzp/uchwala-1.pdf",
+      "fetched_at": "2026-11-25T10:00:00+00:00",
+      "document_sha256": "4a27832076e65330a93f173de0dcb92275eae8daf0bb4c4914586f78ac8b79db",
+      "content_length": 1000,
+      "pages_sha256": "b4c70eb2e7d166c528c127d704f77399063326832aaf3eea5b1465e74a144653",
+      "page_count": 2,
+      "source_page_numbers": [
+        1,
+        2
+      ],
+      "legal_basis": "Dokument syntetyczny; brak podstawy prawnej (zestaw kontrolny).",
+      "tls_verification": "enabled",
+      "resolution_number": "I/1/2026"
+    },
+    "blind-ctl-b": {
+      "path": "documents/blind-ctl-b",
+      "gmina": "Gmina Beta",
+      "voivodeship": "pomorskie",
+      "title": "Dokument syntetyczny blind-ctl-b",
+      "split": "final",
+      "format_family": "pdf_text",
+      "note": null,
+      "url": "https://bip.beta.example.test/mpzp/uchwala-5.pdf",
+      "fetched_at": "2026-11-25T10:00:00+00:00",
+      "document_sha256": "f3d0c699441351ba02068d69cd17f83f3bdc69aeb6db4fb9371d701d04c45763",
+      "content_length": 1000,
+      "pages_sha256": "c3b92a234110904e0eb30a6caec0c37d070a361d50596e43035418298a5e8a30",
+      "page_count": 1,
+      "source_page_numbers": [
+        1
+      ],
+      "legal_basis": "Dokument syntetyczny; brak podstawy prawnej (zestaw kontrolny).",
+      "tls_verification": "enabled",
+      "resolution_number": "II/5/2026"
+    }
+  },
+  "samples": [
+    {
+      "sample_id": "blind-ctl-01",
+      "document_id": "blind-ctl-a",
+      "split": "final",
+      "format": "pdf_text"
+    },
+    {
+      "sample_id": "blind-ctl-02",
+      "document_id": "blind-ctl-b",
+      "split": "final",
+      "format": "html"
+    }
+  ],
+  "previous_corpus": {
+    "corpus_id": "BK-603-mpzp-parser-evaluation-2026-09-30",
+    "gminas": [
+      "Gmina Stara"
+    ],
+    "document_urls": []
+  }
+}

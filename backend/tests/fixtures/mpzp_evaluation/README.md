@@ -163,6 +163,35 @@ Zmiana anotacji wymaga nowej wersji korpusu (`corpus_id`), nowego skrótu w
 `freeze` i ponownej oceny wszystkich wyników; nie wolno jej robić po obejrzeniu
 wyników parsera.
 
+### Zbiór ślepy v2 z arkuszy dwóch anotatorów (MP-01)
+
+Protokół (część II) i szablony arkuszy: `docs/evaluation/mpzp_annotation_protocol.md`, `docs/evaluation/templates/`.
+Narzędzia zamieniają arkusze ludzi w manifest korpusu **bez utraty informacji** (statusy braku, warunki, ustalenia opisowe,
+cytaty i strony, `scope_kind`, metadane anotacji). Z katalogu `backend/` (w kontenerze `backend-test`, bez sieci):
+
+```bash
+# 1. zgodność A i B przed rozstrzyganiem; szkielet dziennika dla osoby C
+python3 scripts/mpzp_blind_agreement.py --first A.csv --second B.csv --report agreement.json --adjudication adjudication_log.csv --check
+# 2. rozstrzygnięty manifest (szkielet: mpzp_corpus_tools.py skeleton + documents ze zbioru ślepego; meta.json: kto, rodzaj, kiedy)
+python3 scripts/mpzp_blind_sheets_to_manifest.py --skeleton skeleton.json --first A.csv --second B.csv \
+  --adjudication adjudication_log.csv [--resolution-sheet C.csv] --meta meta.json --output <katalog korpusu>/manifest.json
+# 3. profil etapu (kryteria: protokół, pkt 16) i zamrożenie przed pierwszym uruchomieniem silnika
+python3 scripts/evaluate_mpzp_parser.py --corpus <katalog korpusu>/manifest.json --validate-only --profile blind-stage1
+python3 scripts/mpzp_corpus_tools.py freeze --corpus <katalog korpusu>/manifest.json --profile blind-stage1
+# 4. prawda lejka z arkusza działek (kod lejka bez zmian; format i różnice: tests/fixtures/mpzp_blind_control/README.md)
+python3 scripts/mpzp_blind_parcels_to_funnel_truth.py --parcels parcels_a.csv parcels_b.csv --manifest <manifest> \
+  --as-of <data> --act-numbers acts.json [--frozen frozen.json] --output tests/fixtures/mpzp_parcel_funnel/truth_blind.json
+```
+
+Konwerter odmawia (kod 1, lista problemów), gdy rozbieżność nie ma rozstrzygnięcia albo cytat nie występuje w tekście
+źródłowym. Ewaluator dla manifestu ze statusami braku dodaje do `metrics.json` miarę **„poprawny powód braku”**
+(`metrics.absence_reason`, kryterium MP-03: ≥ 0,90 i 0 błędnych `not_stated_in_text`; stan parametrów liczy ta sama
+warstwa mapowania co w produkcji, `app/services/mpzp_contract.py`); dla korpusu bez tych pól (BK-603) miara ma
+`status: no_eligible_cases`, a pozostałe metryki, wiersze i `annotations_sha256` są bez zmian (sprawdzono: `--engine legacy v3`
+przed i po zmianie daje identyczne `metrics.json`, `parameter_results`, `errors`, `scope_results`, `comparison.json`).
+Zestaw kontrolny z ręcznie policzonymi oczekiwaniami: `tests/fixtures/mpzp_blind_control/`, testy:
+`tests/test_mpzp_blind_sheets.py`.
+
 ### Silnik `hybrid`, bieg `--live` i przypięcie (PV3-14–19)
 
 `hybrid` uruchamia produkcyjny tryb `hybrid` parsera: rdzeń `v3` + kandydaci modelu po bramkach G1–G8 (zawsze

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from typing import Any
 
@@ -19,11 +20,13 @@ from app.modules.planning.domain.zone_blocks import (
 from app.modules.planning.domain.zone_scope import (
     ZONE_SCOPE_MULTIPLE_SECTIONS,
     ZONE_SECTION_NOT_FOUND,
+    ZONE_SYMBOL_AMBIGUOUS,
+    ZONE_SYMBOL_NEAR_MATCH,
     ZONE_SYMBOL_OCR_MATCH,
     ScopeResolution,
     resolve_zone_scope,
 )
-from app.services.mpzp_parser_structure import structure_view
+from app.services.mpzp_parser_structure import build_tree_from_extraction, structure_view
 from scripts import evaluate_mpzp_parser as ev
 from tests.parcel_fixtures_config import find_repo_root
 
@@ -309,12 +312,13 @@ def test_corpus_values_come_from_their_own_block_not_from_another_zones_section(
     counts = detection["source_status_counts"]
     assert counts.get("wrong_page", 0) == 0 and counts.get("unlocatable", 0) == 0
     # Od PV3-07 silnik zwraca także POWTÓRZENIA tej samej wartości w dalszych punktach sekcji strefy
-    # (np. „wiaty, altany: wysokość 6,0 m” po „budynki gospodarcze: 6,0 m”). Adnotacja wskazuje jedno
-    # miejsce, a blok źródła kończy się 300 znaków za nim, więc takie powtórzenie leży „poza blokiem
-    # adnotacji” choć jest w tej samej sekcji tej samej strefy. To artefakt miary, nie przeciek między
-    # strefami: przeciek mierzy ``cross_zone_errors`` i kontaminacja (testy wyżej), oba równe 0.
-    assert detection["source_consistent"]["value"] >= 0.95
-    assert counts.get("wrong_block", 0) <= 9 and counts.get("consistent", 0) >= 350
+    # (np. „wiaty, altany: wysokość 6,0 m” po „budynki gospodarcze: 6,0 m”). Od MP-10 blok adnotacji sięga
+    # do końca paragrafu z dowodem (nie tylko 300 znaków za pierwszym wystąpieniem), więc takie powtórzenie
+    # nie jest już „poza blokiem” (F13: 6 → 0). Zostają 3 wartości 21,0 m z Łodzi (D04): adnotacja bez kotwicy
+    # wskazuje jedno zdanie, a lista ma drugie, równoległe „dla pozostałej zabudowy – maksimum 21,0 m”.
+    # To luka adnotacji, nie przeciek między strefami: ten przeciek mierzy ``cross_zone_errors`` (0).
+    assert detection["source_consistent"]["value"] >= 0.98
+    assert counts.get("wrong_block", 0) <= 3 and counts.get("consistent", 0) >= 350
     # Blok zapasowy (strategia 0: skan bez struktury) czyta wartości z całego dokumentu: takie wartości
     # mają ``manual_review_required`` i ``scope_kind="fallback"``. Wartość z innej strony BEZ tej flagi
     # byłaby błędem zakresu.
@@ -324,7 +328,7 @@ def test_corpus_values_come_from_their_own_block_not_from_another_zones_section(
         for output in row["parser_outputs"]
         if output["source_check"]["status"] in {"wrong_page", "wrong_block"} and not output["manual_review_required"]
     ]
-    assert len(unflagged_wrong) <= 9
+    assert len(unflagged_wrong) <= 3
     assert detection["cross_zone_errors"] == 0
 
 
@@ -402,3 +406,95 @@ def test_a_leaf_item_inside_a_shared_paragraph_is_an_exception_but_an_item_with_
     ])
     kinds = {block.scope_kind for block in resolve_zone_scope(with_sublist, ["2Up"]).blocks}
     assert "general_clause" in kinds  # wspólny § to klauzula ogólna, a punkt z podpunktami — własna sekcja strefy
+
+
+# --- MP-04: słownik symboli, OCR tylko przy jednoznaczności, tekst ciągły ------------------------------------------------------------
+
+
+def _f12() -> tuple[dict[str, Any], DocumentStructureView]:
+    manifest = json.loads((FIXTURES / "manifest.json").read_text(encoding="utf-8"))
+    loaded = ev.load_document(FIXTURES, manifest["documents"]["falenica_sim_ocr"])
+    extraction, _ = ev.build_extraction(loaded)
+    return loaded, structure_view(build_tree_from_extraction(extraction))
+
+
+def test_f12_ocr_symbols_resolve_to_their_own_disjoint_sections() -> None:
+    """Regresja (korpus rozwojowy): OCR „AIMN”/„A1U-0”, „§” jako „$” — bez wartości z innych stref."""
+    _loaded, view = _f12()
+    resolution = resolve_zone_scope(view, ["A1MN", "A2MN", "A1U-O"], ocr_confusions=True)
+    blocks = {symbol: _only(resolution, symbol) for symbol in ("A1MN", "A2MN", "A1U-O")}
+    assert all(b.scope_kind == "zone_section" and b.strategy in (1, 2) for b in blocks.values())
+    spans = sorted(b.char_span for b in blocks.values())
+    assert all(low[1] <= high[0] for low, high in zip(spans, spans[1:]))  # rozłączne
+    assert "symbolem AIMN" in blocks["A1MN"].text and "A2MN" not in blocks["A1MN"].text and "A1U-0" not in blocks["A1MN"].text
+    assert "symbolem A2MN" in blocks["A2MN"].text and "AIMN" not in blocks["A2MN"].text and "A1U-0" not in blocks["A2MN"].text
+    assert "symbolem A1U-0" in blocks["A1U-O"].text and "A2MN" not in blocks["A1U-O"].text
+    assert ZONE_SYMBOL_OCR_MATCH in resolution.warnings_for("A1MN") and ZONE_SYMBOL_OCR_MATCH in resolution.warnings_for("A1U-O")
+    assert ZONE_SYMBOL_OCR_MATCH not in resolution.warnings_for("A2MN")
+    assert blocks["A1MN"].scope_confidence < blocks["A2MN"].scope_confidence  # kara za dopasowanie OCR
+
+
+def test_f12_parser_returns_only_the_values_of_the_requested_zone() -> None:
+    loaded, _view_ = _f12()
+    result = asyncio.run(ev.run_parser(loaded, ["A1MN", "A2MN", "A1U-O"], "blocks"))
+    values: dict[str, dict[str, list[float]]] = {}
+    for zone in result.zones:
+        by_name: dict[str, set[float]] = {}
+        for parameter in zone.parameters:
+            if isinstance(parameter.normalized_value, (int, float)):
+                by_name.setdefault(parameter.name, set()).add(float(parameter.normalized_value))
+        values[zone.zone_symbol] = {name: sorted(found) for name, found in by_name.items()}
+    assert values["A1MN"]["max_building_coverage_percent"] == [35.0] and values["A1MN"]["max_building_height_m"] == [6.0, 10.0]
+    assert values["A2MN"]["max_building_coverage_percent"] == [25.0] and values["A2MN"]["max_intensity"] == [0.8]
+    assert values["A1U-O"]["max_building_height_m"] == [11.0, 12.0] and values["A1U-O"]["min_biologically_active_percent"] == [80.0]
+    assert values["A1MN"]["max_intensity"] == [1.0] and values["A1MN"]["min_biologically_active_percent"] == [60.0]
+
+
+def test_without_ocr_the_confusion_classes_are_not_applied() -> None:
+    _loaded, view = _f12()
+    resolution = resolve_zone_scope(view, ["A1MN"], ocr_confusions=False)
+    assert resolution.blocks_for("A1MN") == () and resolution.warnings_for("A1MN") == (ZONE_SECTION_NOT_FOUND,)
+
+
+def test_an_ocr_symbol_matching_two_document_symbols_is_unresolved_and_gets_no_values() -> None:
+    view = _view([
+        "§ 1. Dla terenu oznaczonego symbolem AIMN, ustala się:\n1) wysokość 10 m.\n"
+        "§ 2. Dla terenu oznaczonego symbolem AlMN, ustala się:\n1) wysokość 12 m.\n"
+    ])
+    resolution = resolve_zone_scope(view, ["A1MN"])
+    assert resolution.blocks_for("A1MN") == ()
+    assert resolution.warnings_for("A1MN") == (ZONE_SECTION_NOT_FOUND, ZONE_SYMBOL_AMBIGUOUS)
+
+
+def test_a_symbol_present_exactly_is_not_taken_over_by_its_ocr_twin() -> None:
+    view = _view([
+        "§ 1. Dla terenu oznaczonego symbolem A1MN, ustala się:\n1) wysokość 10 m.\n"
+        "§ 2. Dla terenu oznaczonego symbolem AIMN, ustala się:\n1) wysokość 12 m.\n"
+    ])
+    resolution = resolve_zone_scope(view, ["A1MN"])
+    block = _only(resolution, "A1MN")
+    assert "10 m" in block.text and "12 m" not in block.text and resolution.warnings_for("A1MN") == ()
+
+
+def test_a_missing_dot_is_a_near_match_with_a_warning_and_a_smaller_penalty_than_ocr() -> None:
+    view = _view(["§ 1. Dla terenu oznaczonego symbolem 6.6MW/U ustala się:\n1) wysokość 10 m.\n"])
+    resolution = resolve_zone_scope(view, ["6.6.MW/U"], ocr_confusions=False)
+    block = _only(resolution, "6.6.MW/U")
+    assert ZONE_SYMBOL_NEAR_MATCH in resolution.warnings_for("6.6.MW/U") and ZONE_SYMBOL_NEAR_MATCH in block.warnings
+    assert block.scope_confidence == pytest.approx(0.9 * 0.9)
+
+
+def test_flat_text_without_structure_is_split_at_the_next_zone_heading() -> None:
+    view = _view([
+        "Ustalenia szczegółowe. Dla terenu zabudowy, oznaczonego symbolem A1MN, ustala się: wysokość 10 m. "
+        "Dla terenu usług, oznaczonego symbolem A2U, ustala się: wysokość 12 m."
+    ])
+    resolution = resolve_zone_scope(view, ["A1MN", "A2U"])
+    first, second = _only(resolution, "A1MN"), _only(resolution, "A2U")
+    assert first.strategy == 1 and first.scope_kind == "zone_section" and first.scope_confidence == pytest.approx(0.7)
+    assert "10 m" in first.text and "12 m" not in first.text and "12 m" in second.text and "10 m" not in second.text
+
+
+def test_references_without_an_introducing_sentence_stay_ambiguous_in_flat_text() -> None:
+    view = _view(["Zgodnie z rysunkiem planu teren A1MN jest położony przy drodze. Wysokość 10 m."])
+    assert _only(resolve_zone_scope(view, ["A1MN"]), "A1MN").strategy == 0

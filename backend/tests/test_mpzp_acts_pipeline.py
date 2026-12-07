@@ -163,7 +163,7 @@ async def test_audit_parcel_gora_kalwaria_names_iv_30_2024_and_describes_the_rej
     assert state is not None
     assert (state.status, state.reason_code) == ("ambiguous", "MPZP_ACTS_UNRESOLVED")
     assert state.label == "Wiele planów — brak rozstrzygnięcia"
-    assert state.precedence_rule_version == "mpzp-act-precedence/1.0"
+    assert state.precedence_rule_version == "mpzp-act-precedence/1.1"
     (rejected,) = state.rejected_acts
     assert rejected.reason == "no_overlap" and "cz. II" in (rejected.title or "")
     assert rejected.distance_m == pytest.approx(5.994, abs=0.01)

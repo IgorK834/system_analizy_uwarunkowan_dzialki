@@ -292,5 +292,5 @@ def test_the_live_provider_is_the_budgeted_production_adapter(tmp_path: Path, mo
 
 def test_the_canary_set_covers_all_golden_blocks() -> None:
     everything = script.canary_cases()
-    assert len(everything) == 13 and {case.case_id for case in everything} == {c.case_id for c in golden.CASES}
+    assert len(everything) == 14 and {case.case_id for case in everything} == {c.case_id for c in golden.CASES}
     assert all(len(case.document_sha256) == 64 for case in everything)

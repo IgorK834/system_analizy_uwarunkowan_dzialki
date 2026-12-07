@@ -1,0 +1,6 @@
+parcel_id,document_id,act_id,zone_symbol,symbol_source,act_choice_rationale,annotator_id,note
+141801_4.0001.10/1,blind-ctl-a,RU-ALFA-1,1MN,kimpzp_map,jedyny obowiązujący akt na działce,B,
+141801_4.0001.10/1,blind-ctl-a,RU-ALFA-1,2U,ru_drawing,jedyny obowiązujący akt na działce,B,
+221501_2.0002.5,blind-ctl-b,RU-BETA-1,3ZP,text,,B,
+221501_2.0002.6,blind-ctl-b,RU-BETA-1,4ZP,kimpzp_map,,B,
+221501_2.0002.9,blind-ctl-b,BRAK_PLANU,,,,B,poza obszarem planu
