@@ -1,0 +1,37 @@
+{
+  "note": "observations only; excluded from the determinism digest",
+  "summary": {
+    "hybrid": {
+      "calls": 69,
+      "cost_usd_per_document": 0.04483158823529411,
+      "cost_usd_per_sample": 0.036292238095238086,
+      "cost_usd_per_zone": 0.016215680851063827,
+      "cost_usd_total": 0.7621369999999998,
+      "documents": 17,
+      "input_tokens": 155383,
+      "model_latency_ms_p50": 24765.099999999977,
+      "model_latency_ms_p95": 58591.59999999998,
+      "output_tokens": 70541,
+      "samples": 21,
+      "wall_ms_p50": 24833.346,
+      "wall_ms_p95": 58726.328,
+      "zones": 47
+    },
+    "v3": {
+      "calls": 0,
+      "cost_usd_per_document": null,
+      "cost_usd_per_sample": null,
+      "cost_usd_per_zone": null,
+      "cost_usd_total": null,
+      "documents": 17,
+      "input_tokens": null,
+      "model_latency_ms_p50": null,
+      "model_latency_ms_p95": null,
+      "output_tokens": null,
+      "samples": 21,
+      "wall_ms_p50": 49.186,
+      "wall_ms_p95": 109.188,
+      "zones": 47
+    }
+  }
+}

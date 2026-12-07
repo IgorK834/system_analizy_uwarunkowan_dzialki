@@ -1,0 +1,87 @@
+{
+  "cache_key": "5277ce86589dba64efc1ad8c4c1179e914c77f82e76ab528c26568d650078f85",
+  "recorded_at": "2026-11-10T18:28:46.248039Z",
+  "request": {
+    "input_sha256": "74e19cdbec625e3bda08982f1932069b3558d94eba2eded961a5d9494637528e",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "location",
+              "label": "od granicy pasa drogowego drogi dojazdowej",
+              "quote": "od granicy pasa drogowego drogi dojazdowej"
+            }
+          ],
+          "evidence_quote": "Obowiązuje nieprzekraczalna linia zabudowy w odległości 6 m od granicy pasa drogowego drogi dojazdowej.",
+          "operator": "exact",
+          "parameter": "setback_m",
+          "raw_value": "6 m",
+          "scope_quote": "Na terenie oznaczonym w załączniku nr 1 i 1b do uchwały symbolem 146 MN",
+          "unit": "m",
+          "value": 6.0,
+          "zone_symbol": "146 MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "Wysokość budynków nie może przekraczać 2 kondygnacji.",
+          "operator": "max",
+          "parameter": "max_storeys",
+          "raw_value": "2",
+          "scope_quote": "Na terenie oznaczonym w załączniku nr 1 i 1b do uchwały symbolem 146 MN",
+          "unit": "count",
+          "value": 2.0,
+          "zone_symbol": "146 MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "146 MN"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "146 MN"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "146 MN"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "146 MN"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "146 MN"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "146 MN"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "146 MN"
+        }
+      ]
+    },
+    "cost_usd": 0.007493,
+    "finish_reason": "STOP",
+    "input_tokens": 1940,
+    "latency_ms": 6122.1,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 611
+  },
+  "response_sha256": "d7192e9ee386872e612a118c5d1789a339a39ce9249ca620346df61f0711cd3b",
+  "schema_version": "1.0.0"
+}

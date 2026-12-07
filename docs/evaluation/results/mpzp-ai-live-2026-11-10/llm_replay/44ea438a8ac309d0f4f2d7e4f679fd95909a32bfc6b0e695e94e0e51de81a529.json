@@ -1,0 +1,191 @@
+{
+  "cache_key": "44ea438a8ac309d0f4f2d7e4f679fd95909a32bfc6b0e695e94e0e51de81a529",
+  "recorded_at": "2026-11-10T18:28:10.900966Z",
+  "request": {
+    "input_sha256": "c718c961d90cb6841199c9f9c25a59cd8e59e54f6610212df4fe5c01523e8110",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "w terenach 6.5.MW/U i 6.8.MW/U - maksimum 40%,",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "40%",
+          "scope_quote": "w terenach 6.5.MW/U i 6.8.MW/U - maksimum 40%,",
+          "unit": "percent",
+          "value": 40.0,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "other",
+              "label": "w przypadku realizacji garażu o powierzchni zajmującej co najmniej 50% powierzchni zabudowy towarzyszącego zabudowie o funkcji określonej przeznaczeniem podstawowym terenu lub zielonego dachu o powierzchni zajmującej co najmniej połowę powierzchni dachu",
+              "quote": "w przypadku realizacji garażu o powierzchni zajmującej co najmniej 50% powierzchni zabudowy towarzyszącego zabudowie o funkcji określonej przeznaczeniem podstawowym terenu lub zielonego dachu o powierzchni zajmującej co najmniej połowę powierzchni dachu"
+            }
+          ],
+          "evidence_quote": "powierzchni zabudowy - do 100%,",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "100%",
+          "scope_quote": "§ 18. 1. Dla terenów oznaczonych na rysunku planu symbolami: 1.10.MW/U, 3.5.MW/U, 4.2.MW/U, 5.1.MW/U, 5.3.MW/U, 6.4.MW/U, 6.5.MW/U, 6.6.MW/U i 6.8.MW/U obowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "percent",
+          "value": 100.0,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "w terenach 6.5.MW/U i 6.8.MW/U - minimum 0,5, maksimum 1,7,",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,5",
+          "scope_quote": "w terenach 6.5.MW/U i 6.8.MW/U - minimum 0,5, maksimum 1,7,",
+          "unit": "ratio",
+          "value": 0.5,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "w terenach 6.5.MW/U i 6.8.MW/U - minimum 0,5, maksimum 1,7,",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "1,7",
+          "scope_quote": "w terenach 6.5.MW/U i 6.8.MW/U - minimum 0,5, maksimum 1,7,",
+          "unit": "ratio",
+          "value": 1.7,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "w terenach: 1.10.MW/U, 5.3.MW/U, 6.4.MW/U i 6.8MW/U - minimum 10%,",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "10%",
+          "scope_quote": "w terenach: 1.10.MW/U, 5.3.MW/U, 6.4.MW/U i 6.8MW/U - minimum 10%,",
+          "unit": "percent",
+          "value": 10.0,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "strefy zwiększonego udziału terenu biologicznie czynnego",
+              "quote": "wprowadza się strefy zwiększonego udziału terenu biologicznie czynnego oznaczone na rysunku planu, dla których ustala się:"
+            }
+          ],
+          "evidence_quote": "udział terenu biologicznie czynnego w powierzchni strefy - minimum 60%,",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "60%",
+          "scope_quote": "§ 18. 1. Dla terenów oznaczonych na rysunku planu symbolami: 1.10.MW/U, 3.5.MW/U, 4.2.MW/U, 5.1.MW/U, 5.3.MW/U, 6.4.MW/U, 6.5.MW/U, 6.6.MW/U i 6.8.MW/U obowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "percent",
+          "value": 60.0,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "residual_clause",
+          "conditions": [
+            {
+              "kind": "location",
+              "label": "dla zabudowy frontowej poza strefami oznaczonymi na rysunku planu w pozostałych terenach",
+              "quote": "dla zabudowy frontowej w pozostałych terenach - maksimum 21,0 m,"
+            }
+          ],
+          "evidence_quote": "dla zabudowy frontowej w pozostałych terenach - maksimum 21,0 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "21,0 m",
+          "scope_quote": "dla zabudowy frontowej w pozostałych terenach - maksimum 21,0 m,",
+          "unit": "m",
+          "value": 21.0,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "location",
+              "label": "dla pozostałej zabudowy poza strefami oznaczonymi na rysunku planu",
+              "quote": "dla pozostałej zabudowy - maksimum 21,0 m, z zastrzeżeniem budynku lub jego części położonej bezpośrednio przy granicy z sąsiednią działką budowlaną, dla których maksymalna wysokość zabudowy w odległości do 4,0 m od tej granicy wynosi 11,0 m, a w przypadku przylegania do budynku istniejącego położonego na sąsiedniej działce budowlanej o wysokości zabudowy większej niż 11,0 m - do wysokości tego budynku,"
+            }
+          ],
+          "evidence_quote": "dla pozostałej zabudowy - maksimum 21,0 m, z zastrzeżeniem budynku lub jego części położonej bezpośrednio przy granicy z sąsiednią działką budowlaną, dla których maksymalna wysokość zabudowy w odległości do 4,0 m od tej granicy wynosi 11,0 m, a w przypadku przylegania do budynku istniejącego położonego na sąsiedniej działce budowlanej o wysokości zabudowy większej niż 11,0 m - do wysokości tego budynku,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "21,0 m",
+          "scope_quote": "§ 18. 1. Dla terenów oznaczonych na rysunku planu symbolami: 1.10.MW/U, 3.5.MW/U, 4.2.MW/U, 5.1.MW/U, 5.3.MW/U, 6.4.MW/U, 6.5.MW/U, 6.6.MW/U i 6.8.MW/U obowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "m",
+          "value": 21.0,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "location",
+              "label": "dla budynku lub jego części położonej bezpośrednio przy granicy z sąsiednią działką budowlaną w odległości do 4,0 m od tej granicy",
+              "quote": "z zastrzeżeniem budynku lub jego części położonej bezpośrednio przy granicy z sąsiednią działką budowlaną, dla których maksymalna wysokość zabudowy w odległości do 4,0 m od tej granicy wynosi 11,0 m"
+            }
+          ],
+          "evidence_quote": "z zastrzeżeniem budynku lub jego części położonej bezpośrednio przy granicy z sąsiednią działką budowlaną, dla których maksymalna wysokość zabudowy w odległości do 4,0 m od tej granicy wynosi 11,0 m, a w przypadku przylegania do budynku istniejącego położonego na sąsiedniej działce budowlanej o wysokości zabudowy większej niż 11,0 m - do wysokości tego budynku,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "11,0 m",
+          "scope_quote": "§ 18. 1. Dla terenów oznaczonych na rysunku planu symbolami: 1.10.MW/U, 3.5.MW/U, 4.2.MW/U, 5.1.MW/U, 5.3.MW/U, 6.4.MW/U, 6.5.MW/U, 6.6.MW/U i 6.8.MW/U obowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "m",
+          "value": 11.0,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "o spadkach połaci do 30º, dla zabudowy frontowej - o kalenicy głównej położonej równolegle do linii zabudowy;",
+          "operator": "max",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "30º",
+          "scope_quote": "§ 18. 1. Dla terenów oznaczonych na rysunku planu symbolami: 1.10.MW/U, 3.5.MW/U, 4.2.MW/U, 5.1.MW/U, 5.3.MW/U, 6.4.MW/U, 6.5.MW/U, 6.6.MW/U i 6.8.MW/U obowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "deg",
+          "value": 30.0,
+          "zone_symbol": "6.8.MW/U"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "6.8.MW/U"
+        }
+      ]
+    },
+    "cost_usd": 0.023883,
+    "finish_reason": "STOP",
+    "input_tokens": 3902,
+    "latency_ms": 16784.1,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 2404
+  },
+  "response_sha256": "04cdce26c73fff625c0dd874fe0cd3b177c4d187f042dd4a9405577271509bea",
+  "schema_version": "1.0.0"
+}

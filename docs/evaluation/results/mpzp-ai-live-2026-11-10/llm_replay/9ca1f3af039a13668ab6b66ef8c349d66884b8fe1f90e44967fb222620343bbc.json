@@ -1,0 +1,73 @@
+{
+  "cache_key": "9ca1f3af039a13668ab6b66ef8c349d66884b8fe1f90e44967fb222620343bbc",
+  "recorded_at": "2026-11-10T18:31:57.207510Z",
+  "request": {
+    "input_sha256": "d890952ba1f648fd69324187ff6475316d7a1445422ef61baa3d51473ff67854",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "general_clause",
+          "conditions": [],
+          "evidence_quote": "b) US – 50 % powierzchni działki budowlanej,",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "50 %",
+          "scope_quote": "4) ustala się maksymalny wskaźnik powierzchni zabudowy, dla terenów oznaczonych na rysunku planu\nsymbolami:\n\nb) US",
+          "unit": "percent",
+          "value": 50,
+          "zone_symbol": "US"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "US"
+        }
+      ]
+    },
+    "cost_usd": 0.005724,
+    "finish_reason": "STOP",
+    "input_tokens": 1806,
+    "latency_ms": 4496.4,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 402
+  },
+  "response_sha256": "cb796ab44c1b2324e5e7513baec308e8dcbe3307d9d54d4b089875960d8cb9a2",
+  "schema_version": "1.0.0"
+}

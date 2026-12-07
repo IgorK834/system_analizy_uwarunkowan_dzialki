@@ -1,0 +1,95 @@
+{
+  "cache_key": "345212b2a4603b5bc03bc29e8fdac0884e32fbba243801225e1fa027831fabc9",
+  "recorded_at": "2026-11-10T18:32:44.113028Z",
+  "request": {
+    "input_sha256": "4c634f769096aba1027951e6b19d124b507ee77e55cb40f342b3a7f57c17713d",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynków mieszkalnych",
+              "quote": "wysokość budynków mieszkalnych"
+            }
+          ],
+          "evidence_quote": "wysokość budynków mieszkalnych nie może przekraczać 9,0 m;",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "9,0 m",
+          "scope_quote": "Dla terenów wyznaczonych liniami rozgraniczającymi oznaczonych na rysunku pianu symbolami MN ustala się :",
+          "unit": "m",
+          "value": 9.0,
+          "zone_symbol": "MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "dachy budynków dwuspadowe symetryczne lub wielospadowe o jednakowym kącie nachylenia połaci od 30” do 45*;",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 30” do 45*",
+          "scope_quote": "Dla terenów wyznaczonych liniami rozgraniczającymi oznaczonych na rysunku pianu symbolami MN ustala się :",
+          "unit": "deg",
+          "value": 30.0,
+          "zone_symbol": "MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "dachy budynków dwuspadowe symetryczne lub wielospadowe o jednakowym kącie nachylenia połaci od 30” do 45*;",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 30” do 45*",
+          "scope_quote": "Dla terenów wyznaczonych liniami rozgraniczającymi oznaczonych na rysunku pianu symbolami MN ustala się :",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MN"
+        }
+      ]
+    },
+    "cost_usd": 0.007483,
+    "finish_reason": "STOP",
+    "input_tokens": 2504,
+    "latency_ms": 7772.4,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 497
+  },
+  "response_sha256": "e4ec780a10cbc235221e35e4505d109ce09dd5892ad91765820f27513532c766",
+  "schema_version": "1.0.0"
+}

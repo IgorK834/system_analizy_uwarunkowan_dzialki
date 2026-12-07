@@ -1,0 +1,352 @@
+{
+  "krakow": {
+    "parcel_identifier": "126105_9.0001.311",
+    "area_sqm": 3823.1,
+    "market": {
+      "status": "available",
+      "reason_code": null,
+      "query": {
+        "radius_m": 1000.0,
+        "window_months": 24,
+        "window_start": "2024-11-04",
+        "window_end": "2026-11-04",
+        "kinds": [
+          "land_unbuilt"
+        ],
+        "currency": "PLN",
+        "price_basis": "brutto",
+        "price_unit": "PLN/m²",
+        "quantile_method": "interpolacja liniowa (typ 7, jak numpy.percentile)",
+        "date_basis": "data sporządzenia dokumentu (DOK_DATA)"
+      },
+      "groups": [
+        {
+          "kind": "land_unbuilt",
+          "label": "grunt niezabudowany",
+          "denominator": "powierzchnia gruntu nieruchomości",
+          "transaction_count": 4,
+          "free_market_count": 4,
+          "priced_count": 0,
+          "excluded": {
+            "MARKET_PARTIAL_SHARE": 4
+          },
+          "non_market": {},
+          "period_start": "2026-04-13",
+          "period_end": "2026-09-09",
+          "statistics": null,
+          "hidden_reason": "MARKET_SAMPLE_TOO_SMALL",
+          "min_sample_size": 5
+        }
+      ],
+      "raw_rows": 13,
+      "duplicates_collapsed": 0,
+      "same_parcel_transactions": 0,
+      "area_units": {
+        "land_unbuilt": "ha"
+      },
+      "warnings": [
+        "Przy małej próbie statystyki cen są ukryte — liczebność nie pozwala na rzetelną ocenę."
+      ]
+    },
+    "additional_constraints": [
+      {
+        "key": "noise",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "air_quality",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "geology",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "hydrogeology",
+        "enablement": "enabled",
+        "status": "no_match",
+        "reason_code": null
+      },
+      {
+        "key": "soils",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "forests",
+        "enablement": "enabled",
+        "status": "no_coverage",
+        "reason_code": "NO_ACTIVE_RELEASE"
+      },
+      {
+        "key": "sunlight",
+        "enablement": "enabled",
+        "status": "available",
+        "reason_code": null
+      },
+      {
+        "key": "landslides",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      }
+    ],
+    "accessibility": {
+      "status": "unavailable",
+      "reason_code": "ACCESSIBILITY_CONTRACT_NOT_CONFIRMED",
+      "contract_status": "research",
+      "research_report": "docs/data_sources/accessibility_research.md"
+    },
+    "permits": {
+      "status": "unavailable",
+      "reason_code": "PERMITS_CONTRACT_NOT_CONFIRMED",
+      "contract_status": "research",
+      "research_report": "docs/data_sources/building_permits.md",
+      "official_url": "https://wyszukiwarka.gunb.gov.pl/"
+    }
+  },
+  "pisz": {
+    "parcel_identifier": "281603_4.0001.443",
+    "area_sqm": 881.1,
+    "market": {
+      "status": "available",
+      "reason_code": null,
+      "query": {
+        "radius_m": 1000.0,
+        "window_months": 24,
+        "window_start": "2024-11-04",
+        "window_end": "2026-11-04",
+        "kinds": [
+          "land_unbuilt"
+        ],
+        "currency": "PLN",
+        "price_basis": "brutto",
+        "price_unit": "PLN/m²",
+        "quantile_method": "interpolacja liniowa (typ 7, jak numpy.percentile)",
+        "date_basis": "data sporządzenia dokumentu (DOK_DATA)"
+      },
+      "groups": [
+        {
+          "kind": "land_unbuilt",
+          "label": "grunt niezabudowany",
+          "denominator": "powierzchnia gruntu nieruchomości",
+          "transaction_count": 14,
+          "free_market_count": 5,
+          "priced_count": 0,
+          "excluded": {
+            "MARKET_NO_PROPERTY_PRICE": 2,
+            "MARKET_RIGHT_NOT_OWNERSHIP": 1,
+            "MARKET_PARTIAL_SHARE": 2
+          },
+          "non_market": {
+            "sprzedazBezprzetargowa": 7,
+            "sprzedazZBonifikata": 1,
+            "sprzedazPrzetargowa": 1
+          },
+          "period_start": "2025-03-05",
+          "period_end": "2026-08-14",
+          "statistics": null,
+          "hidden_reason": "MARKET_SAMPLE_TOO_SMALL",
+          "min_sample_size": 5
+        }
+      ],
+      "raw_rows": 24,
+      "duplicates_collapsed": 3,
+      "same_parcel_transactions": 0,
+      "area_units": {
+        "land_unbuilt": "ha"
+      },
+      "warnings": [
+        "Przy małej próbie statystyki cen są ukryte — liczebność nie pozwala na rzetelną ocenę."
+      ]
+    },
+    "additional_constraints": [
+      {
+        "key": "noise",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "air_quality",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "geology",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "hydrogeology",
+        "enablement": "enabled",
+        "status": "available",
+        "reason_code": null
+      },
+      {
+        "key": "soils",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "forests",
+        "enablement": "enabled",
+        "status": "no_coverage",
+        "reason_code": "NO_ACTIVE_RELEASE"
+      },
+      {
+        "key": "sunlight",
+        "enablement": "enabled",
+        "status": "available",
+        "reason_code": null
+      },
+      {
+        "key": "landslides",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      }
+    ],
+    "accessibility": {
+      "status": "unavailable",
+      "reason_code": "ACCESSIBILITY_CONTRACT_NOT_CONFIRMED",
+      "contract_status": "research",
+      "research_report": "docs/data_sources/accessibility_research.md"
+    },
+    "permits": {
+      "status": "unavailable",
+      "reason_code": "PERMITS_CONTRACT_NOT_CONFIRMED",
+      "contract_status": "research",
+      "research_report": "docs/data_sources/building_permits.md",
+      "official_url": "https://wyszukiwarka.gunb.gov.pl/"
+    }
+  },
+  "legnica": {
+    "parcel_identifier": "026201_1.0010.519",
+    "area_sqm": 2188.7,
+    "market": {
+      "status": "available",
+      "reason_code": null,
+      "query": {
+        "radius_m": 1000.0,
+        "window_months": 24,
+        "window_start": "2024-11-04",
+        "window_end": "2026-11-04",
+        "kinds": [
+          "land_unbuilt"
+        ],
+        "currency": "PLN",
+        "price_basis": "brutto",
+        "price_unit": "PLN/m²",
+        "quantile_method": "interpolacja liniowa (typ 7, jak numpy.percentile)",
+        "date_basis": "data sporządzenia dokumentu (DOK_DATA)"
+      },
+      "groups": [
+        {
+          "kind": "land_unbuilt",
+          "label": "grunt niezabudowany",
+          "denominator": "powierzchnia gruntu nieruchomości",
+          "transaction_count": 18,
+          "free_market_count": 17,
+          "priced_count": 0,
+          "excluded": {
+            "MARKET_RIGHT_NOT_OWNERSHIP": 11,
+            "MARKET_NO_PROPERTY_PRICE": 1,
+            "MARKET_PARTIAL_SHARE": 5
+          },
+          "non_market": {
+            "sprzedazBezprzetargowa": 1
+          },
+          "period_start": "2024-12-09",
+          "period_end": "2026-07-15",
+          "statistics": null,
+          "hidden_reason": "MARKET_SAMPLE_TOO_SMALL",
+          "min_sample_size": 5
+        }
+      ],
+      "raw_rows": 28,
+      "duplicates_collapsed": 2,
+      "same_parcel_transactions": 0,
+      "area_units": {
+        "land_unbuilt": "m2"
+      },
+      "warnings": [
+        "Jednostka powierzchni gruntu ustalona z geometrii odpowiedzi: m2 (katalog zakłada ha) — usługa RCN agreguje źródła powiatowe o różnych jednostkach.",
+        "Przy małej próbie statystyki cen są ukryte — liczebność nie pozwala na rzetelną ocenę."
+      ]
+    },
+    "additional_constraints": [
+      {
+        "key": "noise",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "air_quality",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "geology",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "hydrogeology",
+        "enablement": "enabled",
+        "status": "no_match",
+        "reason_code": null
+      },
+      {
+        "key": "soils",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      },
+      {
+        "key": "forests",
+        "enablement": "enabled",
+        "status": "no_coverage",
+        "reason_code": "NO_ACTIVE_RELEASE"
+      },
+      {
+        "key": "sunlight",
+        "enablement": "enabled",
+        "status": "available",
+        "reason_code": null
+      },
+      {
+        "key": "landslides",
+        "enablement": "research",
+        "status": "research",
+        "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY"
+      }
+    ],
+    "accessibility": {
+      "status": "unavailable",
+      "reason_code": "ACCESSIBILITY_CONTRACT_NOT_CONFIRMED",
+      "contract_status": "research",
+      "research_report": "docs/data_sources/accessibility_research.md"
+    },
+    "permits": {
+      "status": "unavailable",
+      "reason_code": "PERMITS_CONTRACT_NOT_CONFIRMED",
+      "contract_status": "research",
+      "research_report": "docs/data_sources/building_permits.md",
+      "official_url": "https://wyszukiwarka.gunb.gov.pl/"
+    }
+  }
+}

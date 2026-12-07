@@ -1,0 +1,13 @@
+Żywy przebieg harmonogramu (stos izolowany bk82live, 2026-11-06) — źródła gunb_rwdz i bdot10k
+=========================================================================================
+1. scheduler seed --source gunb_rwdz  -> {"source": "gunb_rwdz", "files": 18, "created": 18}
+2. scheduler seed --source bdot10k     -> {"source": "bdot10k", "powiats": 380, "created": 380}
+   (lista 380 powiatów z katalogu paczek GUGiK: WFS PobieranieBDOT10k, warstwa ms:BDOT10k_powiaty, 48 KB bez geometrii)
+3. scheduler run --source gunb_rwdz --once --max-partitions 1 (pierwsza próba, sieć niedostępna po uśpieniu maszyny):
+   partycja woj-02 -> failed, kod download_transport (ponawianie z backoffem, nie blokada); alerty otwarte:
+   import:gunb_rwdz:health (state=failing, coverage_pct=0.0, expected=18) i import:gunb_rwdz:freshness (state=failing)
+4. Po ręcznym zwolnieniu woj-02 i ponownym przebiegu: partycja woj-04 -> succeeded, item_count=230612, bytes_downloaded=15927303;
+   alert import:gunb_rwdz:freshness -> recovered (cykl życia alertu: otwarty przy awarii, zamknięty po sukcesie, bez powtórzeń)
+5. permits --partition woj-04 (ten sam plik) -> status=unchanged, reason=source_headers_match, bytes_downloaded=0, rows_stored=230612
+Uwaga: przebieg bdot10k nie był uruchamiany w harmonogramie (każdy przebieg pobiera paczkę powiatu); import powiatu 1261 wykonano poleceniem
+python -m app.modules.imports bdot10k --powiat 1261: paths_imported=21893, stops_imported=1754, created=1.

@@ -1,0 +1,169 @@
+{
+  "cache_key": "8eb3994d8aca7f10367e351235e61d3b304bf6498550bf1eef1606c0326f65b7",
+  "recorded_at": "2026-11-10T18:28:23.803956Z",
+  "request": {
+    "input_sha256": "85f31088ed6865d7409aa6caeb3d0870f286f2655733991ea200dd823c73ff7c",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalna wysokość zabudowy – 15 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "15 m",
+          "scope_quote": "§ 10. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_U ustala się:",
+          "unit": "m",
+          "value": 15.0,
+          "zone_symbol": "230_U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy dwuspadowe lub wielospadowe",
+              "quote": "dachy dwuspadowe lub wielospadowe"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe lub wielospadowe o jednakowym kącie nachylenia połaci dachowych od 30° do\n50°",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 30° do\n50°",
+          "scope_quote": "§ 10. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_U ustala się:",
+          "unit": "deg",
+          "value": 30.0,
+          "zone_symbol": "230_U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy dwuspadowe lub wielospadowe",
+              "quote": "dachy dwuspadowe lub wielospadowe"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe lub wielospadowe o jednakowym kącie nachylenia połaci dachowych od 30° do\n50°",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 30° do\n50°",
+          "scope_quote": "§ 10. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_U ustala się:",
+          "unit": "deg",
+          "value": 50.0,
+          "zone_symbol": "230_U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy płaskie",
+              "quote": "dachy płaskie"
+            }
+          ],
+          "evidence_quote": "dachy płaskie o kącie nachylenia połaci dachowych od 0° do 15°",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 0° do 15°",
+          "scope_quote": "§ 10. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_U ustala się:",
+          "unit": "deg",
+          "value": 0.0,
+          "zone_symbol": "230_U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy płaskie",
+              "quote": "dachy płaskie"
+            }
+          ],
+          "evidence_quote": "dachy płaskie o kącie nachylenia połaci dachowych od 0° do 15°",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 0° do 15°",
+          "scope_quote": "§ 10. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_U ustala się:",
+          "unit": "deg",
+          "value": 15.0,
+          "zone_symbol": "230_U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "minimalna – 0,1",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,1",
+          "scope_quote": "§ 10. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_U ustala się:",
+          "unit": "ratio",
+          "value": 0.1,
+          "zone_symbol": "230_U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalna – 3,0",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "3,0",
+          "scope_quote": "§ 10. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_U ustala się:",
+          "unit": "ratio",
+          "value": 3.0,
+          "zone_symbol": "230_U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalna powierzchnia zabudowy – 60% powierzchni działki budowlanej lub jej części położonej\nw terenie oznaczonym symbolem 230_U",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "60%",
+          "scope_quote": "§ 10. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_U ustala się:",
+          "unit": "percent",
+          "value": 60.0,
+          "zone_symbol": "230_U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "minimalna powierzchnia biologicznie czynna – 10% powierzchni działki budowlanej lub jej części\npołożonej w terenie oznaczonym symbolem 230_U",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "10%",
+          "scope_quote": "§ 10. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_U ustala się:",
+          "unit": "percent",
+          "value": 10.0,
+          "zone_symbol": "230_U"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "230_U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "230_U"
+        }
+      ]
+    },
+    "cost_usd": 0.017497,
+    "finish_reason": "STOP",
+    "input_tokens": 2410,
+    "latency_ms": 12842.1,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1851
+  },
+  "response_sha256": "608e8cd90ed59522b724a0b5b0c1d64822e112583f3c09c7586a91750f6450fe",
+  "schema_version": "1.0.0"
+}

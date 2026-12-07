@@ -1,0 +1,147 @@
+{
+  "cache_key": "2ffe80a5c047ee7fc901a95652582c8c6afd56962f244c5366c5ec185d0232b7",
+  "recorded_at": "2026-11-10T18:30:54.434840Z",
+  "request": {
+    "input_sha256": "89bcac2e82c7476c3ed0a6acecb36d904082f56a2d7e5640be2695e934465e8d",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy: nie mniejszą niż 0,1 i nie większą niż 2,8",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,1",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 1U-P, 2U-P:",
+          "unit": "ratio",
+          "value": 0.1,
+          "zone_symbol": "1U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy: nie mniejszą niż 0,1 i nie większą niż 2,8",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "2,8",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 1U-P, 2U-P:",
+          "unit": "ratio",
+          "value": 2.8,
+          "zone_symbol": "1U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni zabudowy: nie większy niż 70%",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "70%",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 1U-P, 2U-P:",
+          "unit": "percent",
+          "value": 70.0,
+          "zone_symbol": "1U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni biologicznie czynnej: nie mniejszy niż 20%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "20%",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 1U-P, 2U-P:",
+          "unit": "percent",
+          "value": 20.0,
+          "zone_symbol": "1U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wysokość zabudowy: nie większą niż 12,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "12,0 m",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 1U-P, 2U-P:",
+          "unit": "m",
+          "value": 12.0,
+          "zone_symbol": "1U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy strome",
+              "quote": "dachy strome o równym kącie nachylenia połaci w zakresie od 12° do 45°"
+            }
+          ],
+          "evidence_quote": "dachy płaskie lub dachy strome o równym kącie nachylenia połaci w zakresie od 12° do 45°",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 12° do 45°",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 1U-P, 2U-P:",
+          "unit": "deg",
+          "value": 12.0,
+          "zone_symbol": "1U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy strome",
+              "quote": "dachy strome o równym kącie nachylenia połaci w zakresie od 12° do 45°"
+            }
+          ],
+          "evidence_quote": "dachy płaskie lub dachy strome o równym kącie nachylenia połaci w zakresie od 12° do 45°",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 12° do 45°",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 1U-P, 2U-P:",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "1U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynku pomocniczego",
+              "quote": "sytuowanie budynku pomocniczego w odległości 1,5 m od granicy działki lub bezpośrednio przy\ngranicy działki"
+            }
+          ],
+          "evidence_quote": "sytuowanie budynku pomocniczego w odległości 1,5 m od granicy działki lub bezpośrednio przy\ngranicy działki",
+          "operator": "exact",
+          "parameter": "setback_m",
+          "raw_value": "1,5 m",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 1U-P, 2U-P:",
+          "unit": "m",
+          "value": 1.5,
+          "zone_symbol": "1U-P"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "1U-P"
+        }
+      ]
+    },
+    "cost_usd": 0.014703,
+    "finish_reason": "STOP",
+    "input_tokens": 2277,
+    "latency_ms": 10396.7,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1505
+  },
+  "response_sha256": "dab5ac455de47c58050e58736ca2930575061f8322fc324f87b6432d9159bc4b",
+  "schema_version": "1.0.0"
+}

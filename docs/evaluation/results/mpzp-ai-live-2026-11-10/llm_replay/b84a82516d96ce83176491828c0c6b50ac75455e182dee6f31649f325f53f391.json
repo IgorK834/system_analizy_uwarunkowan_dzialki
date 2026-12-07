@@ -1,0 +1,141 @@
+{
+  "cache_key": "b84a82516d96ce83176491828c0c6b50ac75455e182dee6f31649f325f53f391",
+  "recorded_at": "2026-11-10T18:32:55.071920Z",
+  "request": {
+    "input_sha256": "a8983d16cc936082c506a36f3490165a7b0aed396050bd43e2953521e61a76a5",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni zabudowy – maksimum 65%",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "65%",
+          "scope_quote": "Dla terenu, oznaczonego na rysunku planu symbolem\n10.1.MW/U,\nobowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "percent",
+          "value": 65.0,
+          "zone_symbol": "10.1.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy – minimum 1,0, maksimum 4,0",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "1,0",
+          "scope_quote": "Dla terenu, oznaczonego na rysunku planu symbolem\n10.1.MW/U,\nobowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "ratio",
+          "value": 1.0,
+          "zone_symbol": "10.1.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy – minimum 1,0, maksimum 4,0",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "4,0",
+          "scope_quote": "Dla terenu, oznaczonego na rysunku planu symbolem\n10.1.MW/U,\nobowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "ratio",
+          "value": 4.0,
+          "zone_symbol": "10.1.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni biologicznie czynnej – minimum 15%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "15%",
+          "scope_quote": "Dla terenu, oznaczonego na rysunku planu symbolem\n10.1.MW/U,\nobowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "percent",
+          "value": 15.0,
+          "zone_symbol": "10.1.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wysokość zabudowy – maksimum 25,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "25,0 m",
+          "scope_quote": "Dla terenu, oznaczonego na rysunku planu symbolem\n10.1.MW/U,\nobowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "m",
+          "value": 25.0,
+          "zone_symbol": "10.1.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "strefa C",
+              "quote": "strefy C oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "strefy C oznaczonej na rysunku planu – minimum 15,0 m, maksimum 20,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "20,0 m",
+          "scope_quote": "Dla terenu, oznaczonego na rysunku planu symbolem\n10.1.MW/U,\nobowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "m",
+          "value": 20.0,
+          "zone_symbol": "10.1.MW/U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "strefa B",
+              "quote": "strefy B oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "strefy B oznaczonej na rysunku planu – minimum 15,0 m, maksimum 30,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "30,0 m",
+          "scope_quote": "Dla terenu, oznaczonego na rysunku planu symbolem\n10.1.MW/U,\nobowiązują ustalenia zawarte w kolejnych ustępach niniejszego paragrafu.",
+          "unit": "m",
+          "value": 30.0,
+          "zone_symbol": "10.1.MW/U"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "10.1.MW/U"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "10.1.MW/U"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "10.1.MW/U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "10.1.MW/U"
+        }
+      ]
+    },
+    "cost_usd": 0.014967,
+    "finish_reason": "STOP",
+    "input_tokens": 2568,
+    "latency_ms": 10920.1,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1482
+  },
+  "response_sha256": "15e8ea3afb2dc7ea826dc536aea2cc96ca004a6721475f3b8f19ae3932df8589",
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,97 @@
+{
+  "cache_key": "6a34bb7c439ddb7e3dbd3c0742384250d5795b7c8e01818631292471e9fd394e",
+  "recorded_at": "2026-11-10T18:29:26.980429Z",
+  "request": {
+    "input_sha256": "5102fc3608fb4aa97e3b38b394877e834110a4d594f5f9836f3c23cfdd7c757e",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się maksymalną intensywność zabudowy: 0,05",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "0,05",
+          "scope_quote": "§20. Dla terenu zieleni urządzonej – parku, oznaczonego symbolem A1ZP, ustala się:",
+          "unit": "ratio",
+          "value": 0.05,
+          "zone_symbol": "A1ZP"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się minimalny udział procentowy powierzchni biologicznie czynnej w odniesieniu do\npowierzchni działki: 70%, z zachowaniem wymogu §6 ust. 7",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "70%",
+          "scope_quote": "§20. Dla terenu zieleni urządzonej – parku, oznaczonego symbolem A1ZP, ustala się:",
+          "unit": "percent",
+          "value": 70.0,
+          "zone_symbol": "A1ZP"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się maksymalną wysokość zabudowy: 10,0 m; z uwzględnieniem §9 ust. 3",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "10,0 m",
+          "scope_quote": "§20. Dla terenu zieleni urządzonej – parku, oznaczonego symbolem A1ZP, ustala się:",
+          "unit": "m",
+          "value": 10.0,
+          "zone_symbol": "A1ZP"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się geometrię dachów: dachy o nachyleniu połaci do 90°",
+          "operator": "max",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "90°",
+          "scope_quote": "§20. Dla terenu zieleni urządzonej – parku, oznaczonego symbolem A1ZP, ustala się:",
+          "unit": "deg",
+          "value": 90.0,
+          "zone_symbol": "A1ZP"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "A1ZP"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "A1ZP"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "A1ZP"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "A1ZP"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "A1ZP"
+        }
+      ]
+    },
+    "cost_usd": 0.008873,
+    "finish_reason": "STOP",
+    "input_tokens": 2695,
+    "latency_ms": 5271.6,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 644
+  },
+  "response_sha256": "fa959f0b3dd21afb14780d963c0e1c5391fd62165138c1673ae4f580e3233994",
+  "schema_version": "1.0.0"
+}

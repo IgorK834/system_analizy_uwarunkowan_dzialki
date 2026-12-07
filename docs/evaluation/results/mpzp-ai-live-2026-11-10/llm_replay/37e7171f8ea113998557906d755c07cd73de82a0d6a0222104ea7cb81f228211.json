@@ -1,0 +1,73 @@
+{
+  "cache_key": "37e7171f8ea113998557906d755c07cd73de82a0d6a0222104ea7cb81f228211",
+  "recorded_at": "2026-11-10T18:32:24.958023Z",
+  "request": {
+    "input_sha256": "80d65e127e8b0e6108fd7d7e7c899bef0e7351e61dd7ae91f9eef601f9d53fd3",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "general_clause",
+          "conditions": [],
+          "evidence_quote": "c) US/WS – 50% powierzchni działki budowlanej;",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "50%",
+          "scope_quote": "ustala się minimalny wskaźnik powierzchni biologicznie czynnej, dla terenów oznaczonych na rysunku\nplanu symbolami:\n\nc) US/WS",
+          "unit": "percent",
+          "value": 50.0,
+          "zone_symbol": "US/WS"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "US/WS"
+        }
+      ]
+    },
+    "cost_usd": 0.005922,
+    "finish_reason": "STOP",
+    "input_tokens": 1813,
+    "latency_ms": 4905.3,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 427
+  },
+  "response_sha256": "0f64f3a956a06177686cb0e75e6449a6de99402c86ceea07d89738d2a546684b",
+  "schema_version": "1.0.0"
+}

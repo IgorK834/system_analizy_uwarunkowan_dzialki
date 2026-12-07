@@ -1,0 +1,97 @@
+{
+  "cache_key": "a86c4848a527427d7d5da5e8a15248ac2056906c618d1d44acd24e92cc0650a6",
+  "recorded_at": "2026-11-10T18:29:21.658601Z",
+  "request": {
+    "input_sha256": "d0b9ad3131b92466cb9caceb097574caa9f403f93a049d02af25cb9564eb90e5",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się maksymalną intensywność zabudowy: 0,1",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "0,1",
+          "scope_quote": "§19. Dla terenu usług sportu, oznaczonego symbolem A1U-S, ustala się:",
+          "unit": "ratio",
+          "value": 0.1,
+          "zone_symbol": "A1U-S"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się minimalny udział procentowy powierzchni biologicznie czynnej w odniesieniu do\npowierzchni działki: 60%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "60%",
+          "scope_quote": "§19. Dla terenu usług sportu, oznaczonego symbolem A1U-S, ustala się:",
+          "unit": "percent",
+          "value": 60.0,
+          "zone_symbol": "A1U-S"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się maksymalną wysokość zabudowy: 12,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "12,0 m",
+          "scope_quote": "§19. Dla terenu usług sportu, oznaczonego symbolem A1U-S, ustala się:",
+          "unit": "m",
+          "value": 12.0,
+          "zone_symbol": "A1U-S"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się geometrię dachów: dachy o nachyleniu połaci do 90°",
+          "operator": "max",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "90°",
+          "scope_quote": "§19. Dla terenu usług sportu, oznaczonego symbolem A1U-S, ustala się:",
+          "unit": "deg",
+          "value": 90.0,
+          "zone_symbol": "A1U-S"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "A1U-S"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "A1U-S"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "A1U-S"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "A1U-S"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "A1U-S"
+        }
+      ]
+    },
+    "cost_usd": 0.007691,
+    "finish_reason": "STOP",
+    "input_tokens": 2452,
+    "latency_ms": 4982.2,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 535
+  },
+  "response_sha256": "8e5aa9a49f24c3c0a175a60a3cafdfdeda66b220c861618f3d26fb1904d4e7b2",
+  "schema_version": "1.0.0"
+}

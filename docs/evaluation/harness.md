@@ -128,3 +128,15 @@ Domyślnie zapisuje do `docs/evaluation/results/accuracy/` i generuje
   do `timing.json` i nie wchodzi do skrótu. Kod wyjścia `1` także przy mniej niż 24
   przypadkach, przy `wejścia ≠ ukończone + częściowe + błędne` i przy rozbieżności skrótów.
 
+
+## Ewaluator „od działki” — lejek etapów (MP-02)
+
+`backend/scripts/evaluate_mpzp_parcel_funnel.py` (moduł `mpzp_parcel_funnel.py`) mierzy tor produkcyjny
+MPZP bez podpowiedzi symboli: odkrycie aktu (KIMPZP, RU) → wybór aktu → dokument → symbol strefy → sekcja strefy →
+wartość z cytatem. Pracuje wyłącznie na zamrożonych odpowiedziach usług (bez sieci i bez modelu; tryby `legacy` i
+`v3`) i dla każdego z pięciu etapów raportuje licznik/mianownik, przedział Wilsona, bootstrap po gminach i kod
+przyczyny odpadnięcia, a także iloczyn odsetków i skuteczność całego toru. Dwa biegi dają ten sam
+`determinism_digest`. Obecne ewaluatory (`evaluate_mpzp_parser.py`, `evaluate_mpzp_live.py`) znają symbole stref z
+anotacji i mierzą wyłącznie odczyt; lejek mierzy też odkrycie aktu, adres dokumentu i symbol. Format prawdy
+podstawowej, zestaw kontrolny z ręcznie policzonym lejkiem, wpisy z działek `mpzp_live` (prawda `pending_human`) i lista
+luk fixtures: `backend/tests/fixtures/mpzp_parcel_funnel/README.md`. Test: `backend/tests/test_mpzp_parcel_funnel.py`.

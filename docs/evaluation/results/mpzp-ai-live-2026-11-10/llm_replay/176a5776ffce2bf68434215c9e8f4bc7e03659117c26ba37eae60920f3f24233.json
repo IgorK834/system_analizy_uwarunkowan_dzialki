@@ -1,0 +1,117 @@
+{
+  "cache_key": "176a5776ffce2bf68434215c9e8f4bc7e03659117c26ba37eae60920f3f24233",
+  "recorded_at": "2026-11-10T18:32:32.955537Z",
+  "request": {
+    "input_sha256": "698a50eb9555c4ef17fb96e0d0fbc4695f301eaae0905d4f65db68a8a75890ca",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki mieszkalne",
+              "quote": "wysokość budynków mieszkalnych nie może przekraczać 9,0 m"
+            }
+          ],
+          "evidence_quote": "wysokość budynków mieszkalnych nie może przekraczać 9,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "9,0 m",
+          "scope_quote": "Dla terenów wyznaczonych liniami rozgraniczającymi oznaczonych na\nrysunku planu symbolami MN ustala się :",
+          "unit": "m",
+          "value": 9.0,
+          "zone_symbol": "MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "dachy budynków dwuspadowe symetryczne lub wielospadowe o jednakowym\nkącie nachylenia połaci od 30o do 45o",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 30o do 45o",
+          "scope_quote": "Dla terenów wyznaczonych liniami rozgraniczającymi oznaczonych na\nrysunku planu symbolami MN ustala się :",
+          "unit": "deg",
+          "value": 30.0,
+          "zone_symbol": "MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "dachy budynków dwuspadowe symetryczne lub wielospadowe o jednakowym\nkącie nachylenia połaci od 30o do 45o",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 30o do 45o",
+          "scope_quote": "Dla terenów wyznaczonych liniami rozgraniczającymi oznaczonych na\nrysunku planu symbolami MN ustala się :",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik intensywności zabudowy nie może przekraczać 0,4",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "0,4",
+          "scope_quote": "Dla terenów wyznaczonych liniami rozgraniczającymi oznaczonych na\nrysunku planu symbolami MN ustala się :",
+          "unit": "ratio",
+          "value": 0.4,
+          "zone_symbol": "MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "location",
+              "label": "od linii rozgraniczających drogi KDW",
+              "quote": "od linii rozgraniczających drogi oznaczonej\nna rysunku planu symbolem KDW"
+            }
+          ],
+          "evidence_quote": "nieprzekraczalna linia zabudowy w odległości 6,0 m od linii rozgraniczających drogi oznaczonej\nna rysunku planu symbolem KDW",
+          "operator": "exact",
+          "parameter": "setback_m",
+          "raw_value": "6,0 m",
+          "scope_quote": "Dla terenów wyznaczonych liniami rozgraniczającymi oznaczonych na\nrysunku planu symbolami MN ustala się :",
+          "unit": "m",
+          "value": 6.0,
+          "zone_symbol": "MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MN"
+        }
+      ]
+    },
+    "cost_usd": 0.012024,
+    "finish_reason": "STOP",
+    "input_tokens": 2516,
+    "latency_ms": 7909.9,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1100
+  },
+  "response_sha256": "43b33cd3dd43b62020a9c45ee1e8d5550a24d5e6e6bd53276b23796e4c648a5e",
+  "schema_version": "1.0.0"
+}

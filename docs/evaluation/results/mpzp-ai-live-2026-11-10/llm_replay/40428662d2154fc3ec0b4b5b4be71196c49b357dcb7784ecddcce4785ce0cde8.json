@@ -1,0 +1,105 @@
+{
+  "cache_key": "40428662d2154fc3ec0b4b5b4be71196c49b357dcb7784ecddcce4785ce0cde8",
+  "recorded_at": "2026-11-10T18:31:33.057256Z",
+  "request": {
+    "input_sha256": "07d8e2e35e16276f19a0b9714d2b68fbbeaaeea86b0aaf962a669ab9531f9e12",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "dla budynków mieszkalnych jednorodzinnych",
+              "quote": "dla budynków mieszkalnych jednorodzinnych"
+            }
+          ],
+          "evidence_quote": "dla budynków mieszkalnych jednorodzinnych nie wyższe niż 12,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "12,0 m",
+          "scope_quote": "Dla terenu oznaczonego na rysunku planu symbolem MN obowiązują następujące ustalenia:",
+          "unit": "m",
+          "value": 12.0,
+          "zone_symbol": "MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "dla pozostałych budynków",
+              "quote": "dla pozostałych budynków"
+            }
+          ],
+          "evidence_quote": "dla pozostałych budynków – nie wyższe niż 5,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "5,0 m",
+          "scope_quote": "Dla terenu oznaczonego na rysunku planu symbolem MN obowiązują następujące ustalenia:",
+          "unit": "m",
+          "value": 5.0,
+          "zone_symbol": "MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "liczba kondygnacji nie większa niż dwie kondygnacje nadziemne",
+          "operator": "max",
+          "parameter": "max_storeys",
+          "raw_value": "dwie",
+          "scope_quote": "Dla terenu oznaczonego na rysunku planu symbolem MN obowiązują następujące ustalenia:",
+          "unit": "count",
+          "value": 2,
+          "zone_symbol": "MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MN"
+        }
+      ]
+    },
+    "cost_usd": 0.009014,
+    "finish_reason": "STOP",
+    "input_tokens": 2224,
+    "latency_ms": 6789.8,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 757
+  },
+  "response_sha256": "b0d54412293148c7bac73c18c8d90bac2ceec100de81118e0b4b8a8d95012d31",
+  "schema_version": "1.0.0"
+}

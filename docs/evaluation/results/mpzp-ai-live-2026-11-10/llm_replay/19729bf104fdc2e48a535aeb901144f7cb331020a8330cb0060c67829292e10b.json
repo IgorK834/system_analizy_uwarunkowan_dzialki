@@ -1,0 +1,261 @@
+{
+  "cache_key": "19729bf104fdc2e48a535aeb901144f7cb331020a8330cb0060c67829292e10b",
+  "recorded_at": "2026-11-10T18:34:06.139602Z",
+  "request": {
+    "input_sha256": "77ed006642aa2ce255e6e1e83624dad544921b41a233d1794969dfa5ffd5dc16",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "powierzchnia biologicznie czynna działki budowlanej – minimum 70%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "70%",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "percent",
+          "value": 70.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalny wskaźnik powierzchni zabudowy w stosunku do powierzchni działki budowlanej – 0,2\n(20%)",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "0,2\n(20%)",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "percent",
+          "value": 20.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik minimalnej intensywności zabudowy – 0,04",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,04",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "ratio",
+          "value": 0.04,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik maksymalnej intensywności zabudowy – 0,6",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "0,6",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "ratio",
+          "value": 0.6,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynku letniskowego lub rekreacji indywidualnej lub usług",
+              "quote": "dla budynku letniskowego lub\nrekreacji indywidualnej lub usług"
+            }
+          ],
+          "evidence_quote": "wysokość zabudowy - do 2 kondygnacji nadziemnych (w tym poddasze użytkowe) – nie wyżej jednak\nniż 10,0 m",
+          "operator": "max",
+          "parameter": "max_storeys",
+          "raw_value": "2",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "count",
+          "value": 2.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynku letniskowego lub rekreacji indywidualnej lub usług",
+              "quote": "dla budynku letniskowego lub\nrekreacji indywidualnej lub usług"
+            }
+          ],
+          "evidence_quote": "wysokość zabudowy - do 2 kondygnacji nadziemnych (w tym poddasze użytkowe) – nie wyżej jednak\nniż 10,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "10,0 m",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "m",
+          "value": 10.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynku letniskowego lub rekreacji indywidualnej lub usług",
+              "quote": "dla budynku letniskowego lub\nrekreacji indywidualnej lub usług"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe o kącie nachylenia połaci dachowych od 30º do 45º",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 30º do 45º",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "deg",
+          "value": 30.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynku letniskowego lub rekreacji indywidualnej lub usług",
+              "quote": "dla budynku letniskowego lub\nrekreacji indywidualnej lub usług"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe o kącie nachylenia połaci dachowych od 30º do 45º",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 30º do 45º",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynków gospodarczych i garażowych",
+              "quote": "dla budynków gospodarczych\ni garażowych"
+            }
+          ],
+          "evidence_quote": "wysokość zabudowy – nie wyżej niż 6,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "6,0 m",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "m",
+          "value": 6.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynków gospodarczych i garażowych",
+              "quote": "dla budynków gospodarczych\ni garażowych"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe o kącie nachylenia połaci dachowych od 30º do 45º",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 30º do 45º",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "deg",
+          "value": 30.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynków gospodarczych i garażowych",
+              "quote": "dla budynków gospodarczych\ni garażowych"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe o kącie nachylenia połaci dachowych od 30º do 45º",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 30º do 45º",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "wiaty, altany",
+              "quote": "dla wiaty, altany"
+            }
+          ],
+          "evidence_quote": "wysokość zabudowy – nie wyżej niż 6,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "6,0 m",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "m",
+          "value": 6.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "wiaty, altany",
+              "quote": "dla wiaty, altany"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe lub wielospadowe o kącie nachylenia połaci dachowych od 30º do 45º",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 30º do 45º",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "deg",
+          "value": 30.0,
+          "zone_symbol": "1ML-U"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "wiaty, altany",
+              "quote": "dla wiaty, altany"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe lub wielospadowe o kącie nachylenia połaci dachowych od 30º do 45º",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 30º do 45º",
+          "scope_quote": "Ustala się zasady kształtowania zabudowy oraz parametry i wskaźniki zagospodarowania terenu\nfunkcjonalnego oznaczonego w planie symbolem 1ML-U:",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "1ML-U"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "1ML-U"
+        }
+      ]
+    },
+    "cost_usd": 0.028176,
+    "finish_reason": "STOP",
+    "input_tokens": 3174,
+    "latency_ms": 19889.1,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 3122
+  },
+  "response_sha256": "aa9409c813d28f6cfe8229b1b91d2c92e13d3e9e68be6653bd5892ccefb36094",
+  "schema_version": "1.0.0"
+}

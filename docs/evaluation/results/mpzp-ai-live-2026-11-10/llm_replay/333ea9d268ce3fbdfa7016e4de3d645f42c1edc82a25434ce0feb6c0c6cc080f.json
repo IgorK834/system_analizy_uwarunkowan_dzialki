@@ -1,0 +1,287 @@
+{
+  "cache_key": "333ea9d268ce3fbdfa7016e4de3d645f42c1edc82a25434ce0feb6c0c6cc080f",
+  "recorded_at": "2026-11-10T18:27:35.610034Z",
+  "request": {
+    "input_sha256": "8b9f58db0614996f6b070cdb1341d068be2ab42cb970e9438075b5a900a97fa9",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "unresolved",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "w strefie SWZ 22",
+              "quote": "w strefie SWZ 22 oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "w strefie SWZ 22 oznaczonej na rysunku planu - maksimum 22,0 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "22,0 m",
+          "scope_quote": "",
+          "unit": "m",
+          "value": 22.0,
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "applicability": "unresolved",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "w strefie SWZ 25,5",
+              "quote": "w strefie SWZ 25,5 oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "w strefie SWZ 25,5 oznaczonej na rysunku planu - maksimum 25,5 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "25,5 m",
+          "scope_quote": "",
+          "unit": "m",
+          "value": 25.5,
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "applicability": "unresolved",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "w strefie SWZ 27",
+              "quote": "w strefie SWZ 27 oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "w strefie SWZ 27 oznaczonej na rysunku planu - maksimum 27,0 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "27,0 m",
+          "scope_quote": "",
+          "unit": "m",
+          "value": 27.0,
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "applicability": "unresolved",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "w strefie SWZ 22",
+              "quote": "w strefie SWZ 22 oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "w strefie SWZ 22 oznaczonej na rysunku planu - maksimum 22,0 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "22,0 m",
+          "scope_quote": "",
+          "unit": "m",
+          "value": 22.0,
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "applicability": "unresolved",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "w strefie SWZ 25,5",
+              "quote": "w strefie SWZ 25,5 oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "w strefie SWZ 25,5 oznaczonej na rysunku planu - maksimum 25,5 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "25,5 m",
+          "scope_quote": "",
+          "unit": "m",
+          "value": 25.5,
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "applicability": "unresolved",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "w strefie SWZ 27",
+              "quote": "w strefie SWZ 27 oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "w strefie SWZ 27 oznaczonej na rysunku planu - maksimum 27,0 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "27,0 m",
+          "scope_quote": "",
+          "unit": "m",
+          "value": 27.0,
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "applicability": "unresolved",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "w strefie SWZ 22",
+              "quote": "w strefie SWZ 22 oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "w strefie SWZ 22 oznaczonej na rysunku planu - maksimum 22,0 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "22,0 m",
+          "scope_quote": "",
+          "unit": "m",
+          "value": 22.0,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "unresolved",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "w strefie SWZ 25,5",
+              "quote": "w strefie SWZ 25,5 oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "w strefie SWZ 25,5 oznaczonej na rysunku planu - maksimum 25,5 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "25,5 m",
+          "scope_quote": "",
+          "unit": "m",
+          "value": 25.5,
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "applicability": "unresolved",
+          "conditions": [
+            {
+              "kind": "subzone",
+              "label": "w strefie SWZ 27",
+              "quote": "w strefie SWZ 27 oznaczonej na rysunku planu"
+            }
+          ],
+          "evidence_quote": "w strefie SWZ 27 oznaczonej na rysunku planu - maksimum 27,0 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "27,0 m",
+          "scope_quote": "",
+          "unit": "m",
+          "value": 27.0,
+          "zone_symbol": "6.8.MW/U"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "6.8.MW/U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "6.8.MW/U"
+        }
+      ]
+    },
+    "cost_usd": 0.022222,
+    "finish_reason": "STOP",
+    "input_tokens": 1885,
+    "latency_ms": 16210.4,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 2586
+  },
+  "response_sha256": "6420a41f977caf5e46bcfa4e1359fc842fcd9ca8c4960fede23bf311b54eac5a",
+  "schema_version": "1.0.0"
+}

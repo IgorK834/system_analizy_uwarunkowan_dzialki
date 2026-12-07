@@ -1,0 +1,81 @@
+{
+  "cache_key": "a4401f18e728e0bfc1cdbfa1472348165c6680fd624bffa8252ac3f23e409d4a",
+  "recorded_at": "2026-11-10T18:32:02.677469Z",
+  "request": {
+    "input_sha256": "b5e339e44a7dc4616ead4fe41d8e8ef9023972ac79dfd570eb32c428b925c0d2",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "general_clause",
+          "conditions": [],
+          "evidence_quote": "b) US – 0,0 - 0,5,",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "0,0 - 0,5",
+          "scope_quote": "5) ustala się minimalny i maksymalny wskaźnik intensywności zabudowy dla terenów oznaczonych na\nrysunku planu symbolami:\n\nb) US – 0,0 - 0,5,",
+          "unit": "ratio",
+          "value": 0.0,
+          "zone_symbol": "US"
+        },
+        {
+          "applicability": "general_clause",
+          "conditions": [],
+          "evidence_quote": "b) US – 0,0 - 0,5,",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "0,0 - 0,5",
+          "scope_quote": "5) ustala się minimalny i maksymalny wskaźnik intensywności zabudowy dla terenów oznaczonych na\nrysunku planu symbolami:\n\nb) US – 0,0 - 0,5,",
+          "unit": "ratio",
+          "value": 0.5,
+          "zone_symbol": "US"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "US"
+        }
+      ]
+    },
+    "cost_usd": 0.006992,
+    "finish_reason": "STOP",
+    "input_tokens": 1811,
+    "latency_ms": 5463.8,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 570
+  },
+  "response_sha256": "dddf35fa144bc9cf9bbc0d3065f21de6abd3a2b7276db8feda2e15e38410efa9",
+  "schema_version": "1.0.0"
+}

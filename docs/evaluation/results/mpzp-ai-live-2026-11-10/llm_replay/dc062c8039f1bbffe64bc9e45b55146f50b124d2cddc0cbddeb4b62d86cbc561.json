@@ -1,0 +1,81 @@
+{
+  "cache_key": "dc062c8039f1bbffe64bc9e45b55146f50b124d2cddc0cbddeb4b62d86cbc561",
+  "recorded_at": "2026-11-10T18:32:20.047647Z",
+  "request": {
+    "input_sha256": "160865ef39c3ea104d6880c4037f16e835bf5c02fc3470a76444028c8a56e1df",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "c) US/WS – 0,0- 0,5;",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "0,0- 0,5",
+          "scope_quote": "c) US/WS",
+          "unit": "ratio",
+          "value": 0.0,
+          "zone_symbol": "US/WS"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "c) US/WS – 0,0- 0,5;",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "0,0- 0,5",
+          "scope_quote": "c) US/WS",
+          "unit": "ratio",
+          "value": 0.5,
+          "zone_symbol": "US/WS"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "US/WS"
+        }
+      ]
+    },
+    "cost_usd": 0.006457,
+    "finish_reason": "STOP",
+    "input_tokens": 1815,
+    "latency_ms": 3936.8,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 498
+  },
+  "response_sha256": "1938764de4f7e2c67b00df9b8d697e77ad31e3c99a8d63bc8d49af1fc0818b3d",
+  "schema_version": "1.0.0"
+}

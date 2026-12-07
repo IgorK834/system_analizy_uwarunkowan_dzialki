@@ -1,0 +1,115 @@
+{
+  "annotations_sha256": "19f1faf273e4a6d1f063c518cf84f9fde6ef4014975860e73db0c9a3046751ff",
+  "commit_sha": "unknown",
+  "corpus_id": "BK-603-mpzp-parser-evaluation-2026-09-30",
+  "corpus_sha256": "d32dd895374bdef98e65ba01a9eb890243124f708a686ad9e64db9b460ccd186",
+  "engine": "hybrid",
+  "engine_version": "mpzp-parser/3.2-det+scope.2+llm",
+  "environment": {
+    "platform": "Linux aarch64",
+    "python": "3.13.16"
+  },
+  "evaluator_sha256": "37ee21e3c8ddafbb7a3b8eeb55056babc9f6e0e5f6c1b25356272c388f4ad89f",
+  "freeze": {
+    "annotations_sha256": "19f1faf273e4a6d1f063c518cf84f9fde6ef4014975860e73db0c9a3046751ff",
+    "frozen_at": "2026-09-30",
+    "parser_run_on_final_split_before_freeze": false,
+    "parser_version_at_freeze": "mpzp-parser/2.0",
+    "statement": "Anotacje zbioru końcowego powstały z lektury tekstu źródłowego, zanim parser został uruchomiony na dokumentach zbioru końcowego. Zbiór rozwojowy składa się z dokumentów użytych wcześniej do rozwoju i regresji parsera. Po zamrożeniu anotacji nie wolno zmieniać bez nowego skrótu i nowego numeru wersji korpusu; parser nie jest stroiony w tym badaniu."
+  },
+  "llm": {
+    "mode": "live",
+    "model_id": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "recorded": 69,
+    "replay_store_sha256": "2d20cc30659b795e54ab7cfd0c4258013f874755324bbfe5c9a954d36e25f048",
+    "replayed": 69,
+    "responses_in_store": 69,
+    "schema_sha256": "5286e624523a2d52c76e989ccf9629bb4a2f6317340bb24d56906c3e72bd7ca4",
+    "schema_version": "mpzp-extraction-schema/1"
+  },
+  "manifest_sha256": "e45759dd3ac56b7b4c255f635e381fa5fcf9db9c56c8dc3e2cd224d9639f7c49",
+  "parameters": {
+    "catalog": {
+      "max_building_coverage_percent": {
+        "operators": [
+          "max"
+        ],
+        "unit": "percent"
+      },
+      "max_building_height_m": {
+        "operators": [
+          "max"
+        ],
+        "unit": "m"
+      },
+      "max_intensity": {
+        "operators": [
+          "max",
+          "range_upper"
+        ],
+        "unit": "ratio"
+      },
+      "max_storeys": {
+        "operators": [
+          "max"
+        ],
+        "unit": "count"
+      },
+      "min_biologically_active_percent": {
+        "operators": [
+          "min"
+        ],
+        "unit": "percent"
+      },
+      "min_intensity": {
+        "operators": [
+          "min",
+          "range_lower"
+        ],
+        "unit": "ratio"
+      },
+      "roof_angle_max_deg": {
+        "operators": [
+          "max",
+          "range_upper"
+        ],
+        "unit": "deg"
+      },
+      "roof_angle_min_deg": {
+        "operators": [
+          "min",
+          "range_lower"
+        ],
+        "unit": "deg"
+      },
+      "setback_m": {
+        "operators": [
+          "exact"
+        ],
+        "unit": "m"
+      }
+    },
+    "confidence_bands": [
+      [
+        "low",
+        0.0
+      ],
+      [
+        "medium",
+        0.5
+      ],
+      [
+        "high",
+        0.8
+      ]
+    ],
+    "mode": "live",
+    "parser_called_with": "annotated zone symbols of the sample",
+    "source_block_tolerance_chars": 300,
+    "value_tolerance": 1e-06
+  },
+  "parser_version": "mpzp-parser/3.2-det+scope.2+llm",
+  "schema_version": "2.0.0"
+}

@@ -1,0 +1,145 @@
+{
+  "cache_key": "a10b2564acca80561845e57228f4849b01c432e00f48f482e62a482fa0748fb1",
+  "recorded_at": "2026-11-10T18:28:35.304178Z",
+  "request": {
+    "input_sha256": "5cd613b88262839963aaca844d04ace7de42e935d49267e32957392c503c7b38",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "location",
+              "label": "dla zabudowy pierzejowej przy ul. gen. Władysława Sikorskiego w pasie o szerokości 15 m wzdłuż północnej granicy obszaru objętego planem",
+              "quote": "dla zabudowy pierzejowej przy ul. gen. Władysława Sikorskiego w pasie o szerokości 15 m\nwzdłuż północnej granicy obszaru objętego planem"
+            }
+          ],
+          "evidence_quote": "- 15 m dla zabudowy pierzejowej przy ul. gen. Władysława Sikorskiego w pasie o szerokości 15 m\nwzdłuż północnej granicy obszaru objętego planem,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "15 m",
+          "scope_quote": "§ 11. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_UMW ustala się:",
+          "unit": "m",
+          "value": 15,
+          "zone_symbol": "230_UMW"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "location",
+              "label": "dla pozostałej części terenu",
+              "quote": "dla pozostałej części terenu"
+            }
+          ],
+          "evidence_quote": "- 13 m dla pozostałej części terenu,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "13 m",
+          "scope_quote": "§ 11. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_UMW ustala się:",
+          "unit": "m",
+          "value": 13,
+          "zone_symbol": "230_UMW"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "c) geometria dachów – dachy dwuspadowe lub wielospadowe o jednakowym kącie nachylenia połaci\ndachowych od 20° do 45°,",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 20° do 45°",
+          "scope_quote": "§ 11. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_UMW ustala się:",
+          "unit": "deg",
+          "value": 20,
+          "zone_symbol": "230_UMW"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "c) geometria dachów – dachy dwuspadowe lub wielospadowe o jednakowym kącie nachylenia połaci\ndachowych od 20° do 45°,",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 20° do 45°",
+          "scope_quote": "§ 11. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_UMW ustala się:",
+          "unit": "deg",
+          "value": 45,
+          "zone_symbol": "230_UMW"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "- minimalna – 0,1,",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,1",
+          "scope_quote": "§ 11. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_UMW ustala się:",
+          "unit": "ratio",
+          "value": 0.1,
+          "zone_symbol": "230_UMW"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "- maksymalna – 2,5,",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "2,5",
+          "scope_quote": "§ 11. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_UMW ustala się:",
+          "unit": "ratio",
+          "value": 2.5,
+          "zone_symbol": "230_UMW"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "e) maksymalna powierzchnia zabudowy – 50% powierzchni działki budowlanej lub jej części położonej\nw terenie oznaczonym symbolem 230_UMW,",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "50%",
+          "scope_quote": "§ 11. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_UMW ustala się:",
+          "unit": "percent",
+          "value": 50,
+          "zone_symbol": "230_UMW"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "f) minimalna powierzchnia biologicznie czynna – 20% powierzchni działki budowlanej lub jej części\npołożonej w terenie oznaczonym symbolem 230_UMW;",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "20%",
+          "scope_quote": "§ 11. Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_UMW ustala się:",
+          "unit": "percent",
+          "value": 20,
+          "zone_symbol": "230_UMW"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "230_UMW"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "230_UMW"
+        }
+      ]
+    },
+    "cost_usd": 0.017077,
+    "finish_reason": "STOP",
+    "input_tokens": 2980,
+    "latency_ms": 11490.6,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1681
+  },
+  "response_sha256": "66d4a0de3c0c22538190a96d50d33b5cb6279ba94246c56027ff0ebfb5e17dd5",
+  "schema_version": "1.0.0"
+}

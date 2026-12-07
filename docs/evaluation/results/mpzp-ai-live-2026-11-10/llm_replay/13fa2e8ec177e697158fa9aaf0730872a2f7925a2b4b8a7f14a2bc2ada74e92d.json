@@ -1,0 +1,379 @@
+{
+  "cache_key": "13fa2e8ec177e697158fa9aaf0730872a2f7925a2b4b8a7f14a2bc2ada74e92d",
+  "recorded_at": "2026-11-10T18:30:11.525937Z",
+  "request": {
+    "input_sha256": "d5dee87a9f6d3b9bc2d51f3154fb1f15452040d63996735b2518cf31b2945bb1",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "w zabudowie usługowej",
+              "quote": "w zabudowie usługowej"
+            }
+          ],
+          "evidence_quote": "- w zabudowie usługowej - maksimum 50 %",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "50 %",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "percent",
+          "value": 50,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "w zabudowie usługowo-mieszkaniowej",
+              "quote": "w zabudowie usługowo-mieszkaniowej"
+            }
+          ],
+          "evidence_quote": "- w zabudowie usługowo-mieszkaniowej - maksimum 45 %",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "45 %",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "percent",
+          "value": 45,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "w zabudowie mieszkaniowej",
+              "quote": "w zabudowie mieszkaniowej"
+            }
+          ],
+          "evidence_quote": "- w zabudowie mieszkaniowej - maksimum 30 %",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "30 %",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "percent",
+          "value": 30,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "usługowej",
+              "quote": "usługowej"
+            }
+          ],
+          "evidence_quote": "- usługowej - od 0 do 2,0",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "od 0 do 2,0",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "ratio",
+          "value": 0,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "usługowej",
+              "quote": "usługowej"
+            }
+          ],
+          "evidence_quote": "- usługowej - od 0 do 2,0",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "od 0 do 2,0",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "ratio",
+          "value": 2,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "usługowo-mieszkaniowej",
+              "quote": "usługowo-mieszkaniowej"
+            }
+          ],
+          "evidence_quote": "- usługowo-mieszkaniowej - od 0 do 1,35",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "od 0 do 1,35",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "ratio",
+          "value": 0,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "usługowo-mieszkaniowej",
+              "quote": "usługowo-mieszkaniowej"
+            }
+          ],
+          "evidence_quote": "- usługowo-mieszkaniowej - od 0 do 1,35",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "od 0 do 1,35",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "ratio",
+          "value": 1.35,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "mieszkaniowej jednorodzinnej",
+              "quote": "mieszkaniowej jednorodzinnej"
+            }
+          ],
+          "evidence_quote": "- mieszkaniowej jednorodzinnej - od 0 do 0,9",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "od 0 do 0,9",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "ratio",
+          "value": 0,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "mieszkaniowej jednorodzinnej",
+              "quote": "mieszkaniowej jednorodzinnej"
+            }
+          ],
+          "evidence_quote": "- mieszkaniowej jednorodzinnej - od 0 do 0,9",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "od 0 do 0,9",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "ratio",
+          "value": 0.9,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "w zabudowie usługowej i usługowo-mieszkaniowej",
+              "quote": "w zabudowie usługowej i usługowo-mieszkaniowej"
+            }
+          ],
+          "evidence_quote": "- w zabudowie usługowej i usługowo-mieszkaniowej - minimum 20 %",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "20 %",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "percent",
+          "value": 20,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "w zabudowie mieszkaniowej jednorodzinnej",
+              "quote": "w zabudowie mieszkaniowej jednorodzinnej"
+            }
+          ],
+          "evidence_quote": "- w zabudowie mieszkaniowej jednorodzinnej - minimum 40 %",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "40 %",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "percent",
+          "value": 40,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "usługowych",
+              "quote": "usługowych"
+            }
+          ],
+          "evidence_quote": "- usługowych - maksimum 12 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "12 m",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "m",
+          "value": 12,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "mieszkalno-usługowych",
+              "quote": "mieszkalno-usługowych"
+            }
+          ],
+          "evidence_quote": "- mieszkalno-usługowych - maksimum 10 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "10 m",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "m",
+          "value": 10,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "mieszkalnych jednorodzinnych z dachami symetrycznymi",
+              "quote": "mieszkalnych jednorodzinnych z dachami symetrycznymi"
+            }
+          ],
+          "evidence_quote": "- mieszkalnych jednorodzinnych z dachami symetrycznymi - maksimum 10 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "10 m",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "m",
+          "value": 10,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "mieszkalnych jednorodzinnych z dachami płaskimi",
+              "quote": "mieszkalnych jednorodzinnych z dachami płaskimi"
+            }
+          ],
+          "evidence_quote": "- mieszkalnych jednorodzinnych z dachami płaskimi - maksimum 8 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "8 m",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "m",
+          "value": 8,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "gospodarczych i garaży",
+              "quote": "gospodarczych i garaży"
+            }
+          ],
+          "evidence_quote": "- gospodarczych i garaży - maksimum 5 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "5 m",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "m",
+          "value": 5,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "symetryczne o kącie nachylenia głównych połaci",
+              "quote": "płaskie lub symetryczne o kącie nachylenia głównych połaci od 30° do 45°"
+            }
+          ],
+          "evidence_quote": "- płaskie lub symetryczne o kącie nachylenia głównych połaci od 30° do 45°",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 30° do 45°",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "deg",
+          "value": 30,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "symetryczne o kącie nachylenia głównych połaci",
+              "quote": "płaskie lub symetryczne o kącie nachylenia głównych połaci od 30° do 45°"
+            }
+          ],
+          "evidence_quote": "- płaskie lub symetryczne o kącie nachylenia głównych połaci od 30° do 45°",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 30° do 45°",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "deg",
+          "value": 45,
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "parterowych budynków gospodarczych, garaży, wiat dobudowanych do budynków mieszkalnych",
+              "quote": "w przypadku parterowych budynków gospodarczych, garaży, wiat dobudowanych do budynków\nmieszkalnych"
+            }
+          ],
+          "evidence_quote": "- w przypadku parterowych budynków gospodarczych, garaży, wiat dobudowanych do budynków\nmieszkalnych - płaskie lub symetryczne o kącie nachylenia połaci dachowej do 20° lub o kącie nachylenia\npołaci dachowej jak w budynku głównym",
+          "operator": "max",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "do 20°",
+          "scope_quote": "Teren oznaczony na rysunku planu symbolem 1.4U,MN przeznacza się pod zabudowę usługową\ni mieszkaniową jednorodzinną",
+          "unit": "deg",
+          "value": 20,
+          "zone_symbol": "1.4U,MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "1.4U,MN"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "1.4U,MN"
+        }
+      ]
+    },
+    "cost_usd": 0.035994,
+    "finish_reason": "STOP",
+    "input_tokens": 2586,
+    "latency_ms": 25431.6,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 4282
+  },
+  "response_sha256": "1164fb7b1caab7264a8ab8a4b7d10fd3d2651136fcb181bd7f79dfba7c623e2d",
+  "schema_version": "1.0.0"
+}

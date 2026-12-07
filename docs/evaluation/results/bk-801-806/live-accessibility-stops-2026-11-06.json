@@ -1,0 +1,242 @@
+{
+ "description": "Zapisany snapshot sekcji accessibility z żywej analizy centrum Krakowa (19.93735E 50.06140N), 2026-11-05 22:52 UTC, po imporcie OT_SKRP_L i OT_OIKM_P",
+ "status": "available",
+ "network_version": "bdot10k-1261:1355c5a51538",
+ "profile_version": "profiles/1.2-bdot10k",
+ "engine_version": "graph-dijkstra/1.0",
+ "warnings": [
+  "Sieć jest ograniczona do zaimportowanych powiatów (1261:1355c5a51538) — w promieniu 12 km od punktu startu są obszary bez danych, więc izochrony przy granicy mogą być zaniżone."
+ ],
+ "modes": [
+  {
+   "mode": "walk",
+   "isochrone_area_sqm": {
+    "5": 122982,
+    "10": 711251,
+    "15": 1722548
+   },
+   "truncated_minutes": [],
+   "assumptions": [
+    "tryb pieszo: prędkości modelowe wg klasy drogi BDOT10k (założenie projektowe, nie atrybut źródła) — 4.8 km/h na wszystkich klasach dróg poza autostradą i drogą ekspresową",
+    "sieć: osie jezdni BDOT10k (kategoria istnienia „eksploatowany”) oraz ścieżki piesze i rowerowe (OT_SKRP_L), z węzłami na T-skrzyżowaniach",
+    "czas = długość odcinka / prędkość klasy; bez korków, świateł, skrzyżowań i nachylenia",
+    "punkt startu przyciągany do najbliższego węzła sieci dostępnej dla trybu (maks. 150 m); odcinki dojścia do sieci (start i cel) liczone w linii prostej z prędkością najwolniejszej klasy trybu",
+    "odcinki zamknięte są pomijane; BDOT10k nie niesie jednokierunkowości ani zamknięć, więc nie są modelowane",
+    "izochrona = obszar odcinków osiągalnych po sieci w budżecie czasu, z buforem 25 m (nie okrąg); obrys uproszczony o 5 m"
+   ],
+   "poi_routes": [
+    {
+     "category": "shop",
+     "kind": "obiekt handlowo-usługowy",
+     "straight_line_m": 0.05347416821009118,
+     "duration_s": 238.46536998937492,
+     "distance_m": 317.95382665249986,
+     "reachable": true
+    },
+    {
+     "category": "shop",
+     "kind": "obiekt handlowo-usługowy",
+     "straight_line_m": 108.83462448856356,
+     "duration_s": 512.259554014423,
+     "distance_m": 683.0127386858973,
+     "reachable": true
+    },
+    {
+     "category": "shop",
+     "kind": "obiekt handlowo-usługowy",
+     "straight_line_m": 114.33812813293049,
+     "duration_s": 206.87901644474158,
+     "distance_m": 275.8386885929888,
+     "reachable": true
+    },
+    {
+     "category": "school",
+     "kind": "szkoła podstawowa",
+     "straight_line_m": 144.56618935642413,
+     "duration_s": 275.32087273922184,
+     "distance_m": 367.09449698562906,
+     "reachable": true
+    },
+    {
+     "category": "health",
+     "kind": "apteka",
+     "straight_line_m": 159.3832626137403,
+     "duration_s": 277.68000641827007,
+     "distance_m": 370.2400085576934,
+     "reachable": true
+    },
+    {
+     "category": "school",
+     "kind": "szkoła ponadpodstawowa",
+     "straight_line_m": 171.00642533540713,
+     "duration_s": 321.39370188197813,
+     "distance_m": 428.5249358426375,
+     "reachable": true
+    },
+    {
+     "category": "school",
+     "kind": "szkoła wyższa",
+     "straight_line_m": 177.90202450820576,
+     "duration_s": 245.74750177728467,
+     "distance_m": 327.66333570304624,
+     "reachable": true
+    },
+    {
+     "category": "health",
+     "kind": "placówka ochrony zdrowia",
+     "straight_line_m": 204.84637833818735,
+     "duration_s": 469.3574770451934,
+     "distance_m": 625.8099693935911,
+     "reachable": true
+    },
+    {
+     "category": "health",
+     "kind": "placówka ochrony zdrowia",
+     "straight_line_m": 212.2624912921909,
+     "duration_s": 358.41882969624356,
+     "distance_m": 477.8917729283247,
+     "reachable": true
+    },
+    {
+     "category": "stop",
+     "kind": "przystanek autobusowy lub tramwajowy",
+     "straight_line_m": 290.9913851899832,
+     "duration_s": 307.01210106453334,
+     "distance_m": 409.34946808604445,
+     "reachable": true
+    },
+    {
+     "category": "stop",
+     "kind": "przystanek autobusowy lub tramwajowy",
+     "straight_line_m": 291.9715285485345,
+     "duration_s": 266.4150402365217,
+     "distance_m": 355.2200536486955,
+     "reachable": true
+    },
+    {
+     "category": "stop",
+     "kind": "przystanek autobusowy lub tramwajowy",
+     "straight_line_m": 361.4402436425028,
+     "duration_s": 357.6062183250723,
+     "distance_m": 476.8082911000963,
+     "reachable": true
+    }
+   ]
+  },
+  {
+   "mode": "car",
+   "isochrone_area_sqm": {
+    "5": 5011530,
+    "10": 26340216,
+    "15": 65071447
+   },
+   "truncated_minutes": [],
+   "assumptions": [
+    "tryb samochodem: prędkości modelowe wg klasy drogi BDOT10k (założenie projektowe, nie atrybut źródła) — autostrada 80 km/h, droga ekspresowa 80 km/h, droga główna ruchu przyśpieszonego 50 km/h, droga główna 40 km/h, droga zbiorcza 35 km/h, droga lokalna 30 km/h, droga dojazdowa 20 km/h, droga wewnętrzna 15 km/h",
+    "sieć: osie jezdni BDOT10k (kategoria istnienia „eksploatowany”); samochód nie korzysta ze ścieżek pieszych",
+    "czas = długość odcinka / prędkość klasy; bez korków, świateł, skrzyżowań i nachylenia",
+    "punkt startu przyciągany do najbliższego węzła sieci dostępnej dla trybu (maks. 150 m); odcinki dojścia do sieci (start i cel) liczone w linii prostej z prędkością najwolniejszej klasy trybu",
+    "odcinki zamknięte są pomijane; BDOT10k nie niesie jednokierunkowości ani zamknięć, więc nie są modelowane",
+    "izochrona = obszar odcinków osiągalnych po sieci w budżecie czasu, z buforem 25 m (nie okrąg); obrys uproszczony o 5 m"
+   ],
+   "poi_routes": [
+    {
+     "category": "shop",
+     "kind": "obiekt handlowo-usługowy",
+     "straight_line_m": 0.05347416821009118,
+     "duration_s": 76.30891839659998,
+     "distance_m": 317.95382665249986,
+     "reachable": true
+    },
+    {
+     "category": "shop",
+     "kind": "obiekt handlowo-usługowy",
+     "straight_line_m": 108.83462448856356,
+     "duration_s": 133.64337497267067,
+     "distance_m": 695.5716945061976,
+     "reachable": true
+    },
+    {
+     "category": "shop",
+     "kind": "obiekt handlowo-usługowy",
+     "straight_line_m": 114.33812813293049,
+     "duration_s": 66.2012852623173,
+     "distance_m": 275.8386885929888,
+     "reachable": true
+    },
+    {
+     "category": "school",
+     "kind": "szkoła podstawowa",
+     "straight_line_m": 144.56618935642413,
+     "duration_s": 87.2585340757702,
+     "distance_m": 367.09449698562906,
+     "reachable": true
+    },
+    {
+     "category": "health",
+     "kind": "apteka",
+     "straight_line_m": 159.3832626137403,
+     "duration_s": 88.01345685306563,
+     "distance_m": 370.2400085576934,
+     "reachable": true
+    },
+    {
+     "category": "school",
+     "kind": "szkoła ponadpodstawowa",
+     "straight_line_m": 171.00642533540713,
+     "duration_s": 102.22819522065154,
+     "distance_m": 428.5249358426375,
+     "reachable": true
+    },
+    {
+     "category": "school",
+     "kind": "szkoła wyższa",
+     "straight_line_m": 177.90202450820576,
+     "duration_s": 70.23265467194621,
+     "distance_m": 327.66333570304624,
+     "reachable": true
+    },
+    {
+     "category": "health",
+     "kind": "placówka ochrony zdrowia",
+     "straight_line_m": 204.84637833818735,
+     "duration_s": 124.37867535472864,
+     "distance_m": 638.3689252138914,
+     "reachable": true
+    },
+    {
+     "category": "health",
+     "kind": "placówka ochrony zdrowia",
+     "straight_line_m": 212.2624912921909,
+     "duration_s": 100.68385849952492,
+     "distance_m": 490.450728748625,
+     "reachable": true
+    },
+    {
+     "category": "stop",
+     "kind": "przystanek autobusowy lub tramwajowy",
+     "straight_line_m": 290.9913851899832,
+     "duration_s": 82.19981456180031,
+     "distance_m": 409.34946808604445,
+     "reachable": true
+    },
+    {
+     "category": "stop",
+     "kind": "przystanek autobusowy lub tramwajowy",
+     "straight_line_m": 291.9715285485345,
+     "duration_s": 76.38669670707782,
+     "distance_m": 355.2200536486955,
+     "reachable": true
+    },
+    {
+     "category": "stop",
+     "kind": "przystanek autobusowy lub tramwajowy",
+     "straight_line_m": 361.4402436425028,
+     "duration_s": 92.32350963510227,
+     "distance_m": 476.8082911000963,
+     "reachable": true
+    }
+   ]
+  }
+ ]
+}

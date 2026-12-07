@@ -1,0 +1,81 @@
+{
+  "cache_key": "2d1ddd92ddc84558423858c2f74c352bc1d735a8bca32dd883aed78799b5cae8",
+  "recorded_at": "2026-11-10T18:27:54.112900Z",
+  "request": {
+    "input_sha256": "653236ca6551a5fcb2b6f779e10c2a34c4139e68e8a7bfa1ace5543409dfb2c7",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "residual_clause",
+          "conditions": [],
+          "evidence_quote": "w pozostałych terenach - minimum 0,5, maksimum 2,0",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,5",
+          "scope_quote": "w pozostałych terenach",
+          "unit": "ratio",
+          "value": 0.5,
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "applicability": "residual_clause",
+          "conditions": [],
+          "evidence_quote": "w pozostałych terenach - minimum 0,5, maksimum 2,0",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "2,0",
+          "scope_quote": "w pozostałych terenach",
+          "unit": "ratio",
+          "value": 2.0,
+          "zone_symbol": "4.2.MW/U"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "4.2.MW/U"
+        }
+      ]
+    },
+    "cost_usd": 0.006636,
+    "finish_reason": "STOP",
+    "input_tokens": 1804,
+    "latency_ms": 5315.3,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 524
+  },
+  "response_sha256": "9a4360040ba7fd4642e517fb08262da36fca3ff80806802b6cdee0df62ff34da",
+  "schema_version": "1.0.0"
+}

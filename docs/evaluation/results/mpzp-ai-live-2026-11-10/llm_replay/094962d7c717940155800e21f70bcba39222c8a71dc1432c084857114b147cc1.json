@@ -1,0 +1,117 @@
+{
+  "cache_key": "094962d7c717940155800e21f70bcba39222c8a71dc1432c084857114b147cc1",
+  "recorded_at": "2026-11-10T18:27:19.394955Z",
+  "request": {
+    "input_sha256": "d64efab4898d0140a6f2134aabf54eb9aa273e7bde0626b47aac25ba74f06e14",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "residual_clause",
+          "conditions": [],
+          "evidence_quote": "w pozostałych terenach - minimum 20%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "20%",
+          "scope_quote": "w pozostałych terenach",
+          "unit": "percent",
+          "value": 20.0,
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "applicability": "residual_clause",
+          "conditions": [],
+          "evidence_quote": "w pozostałych terenach - minimum 20%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "20%",
+          "scope_quote": "w pozostałych terenach",
+          "unit": "percent",
+          "value": 20.0,
+          "zone_symbol": "6.6.MW/U"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "4.2.MW/U"
+        },
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "6.6.MW/U"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "6.6.MW/U"
+        }
+      ]
+    },
+    "cost_usd": 0.00888,
+    "finish_reason": "STOP",
+    "input_tokens": 1810,
+    "latency_ms": 6597.2,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 822
+  },
+  "response_sha256": "06bc518fabb1624e294f8abee7d96b5a4f3eb5f6a6496daa741f1b2775bf6527",
+  "schema_version": "1.0.0"
+}

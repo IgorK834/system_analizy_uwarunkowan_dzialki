@@ -1,0 +1,73 @@
+{
+  "cache_key": "13fcca2abc16f960d46b5b5ffcab058d423e88d6cb93204b13efc4ab1ead11ba",
+  "recorded_at": "2026-11-10T18:32:16.098194Z",
+  "request": {
+    "input_sha256": "4656838f05fc3bd25ae4adcfc18bdc094f56f3f15a7f4b1574fa10c1f1bfd753",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "general_clause",
+          "conditions": [],
+          "evidence_quote": "c) US/WS – 20 % powierzchni działki budowlanej;",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "20 %",
+          "scope_quote": "4) ustala się maksymalny wskaźnik powierzchni zabudowy, dla terenów oznaczonych na rysunku planu\nsymbolami:\n\nc) US/WS",
+          "unit": "percent",
+          "value": 20.0,
+          "zone_symbol": "US/WS"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "US/WS"
+        }
+      ]
+    },
+    "cost_usd": 0.005918,
+    "finish_reason": "STOP",
+    "input_tokens": 1810,
+    "latency_ms": 4296.7,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 427
+  },
+  "response_sha256": "24dc040cf83f2fa3585cd0cf02b8a2c0c45513bd22d40d885a452883a363dfbc",
+  "schema_version": "1.0.0"
+}

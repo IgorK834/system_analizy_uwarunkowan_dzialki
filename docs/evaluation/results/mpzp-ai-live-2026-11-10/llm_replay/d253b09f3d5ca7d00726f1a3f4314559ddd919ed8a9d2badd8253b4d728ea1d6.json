@@ -1,0 +1,100 @@
+{
+  "cache_key": "d253b09f3d5ca7d00726f1a3f4314559ddd919ed8a9d2badd8253b4d728ea1d6",
+  "recorded_at": "2026-11-10T18:26:14.031106Z",
+  "request": {
+    "input_sha256": "00b5f82c5c4084034083094fdefa0b815b6edce3b8750efbfc7451eec7b00915",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MNi.3"
+        }
+      ]
+    },
+    "cost_usd": 0.005345,
+    "finish_reason": "STOP",
+    "input_tokens": 1938,
+    "latency_ms": 3746.6,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 325
+  },
+  "response_sha256": "979ab1d232bb978de082337777c028b2865bcbb567a4b27d0f1f87022bb3cc6a",
+  "schema_version": "1.0.0"
+}

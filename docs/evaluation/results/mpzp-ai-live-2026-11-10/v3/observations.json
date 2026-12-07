@@ -1,0 +1,423 @@
+{
+  "engine": "v3",
+  "manifest_sha256": "86aa170af1049724ccbddb4858ccf12cf78d56d44220a2cad17dd2cfa30bc0da",
+  "note": "observations only; excluded from the determinism digest",
+  "per_sample": [
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 95.004
+      },
+      "document_id": "krakow_morelowa",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "D01-krakow-mn-multi",
+      "wall_ms": 109.188,
+      "zones": 4
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 100.692
+      },
+      "document_id": "krakow_morelowa",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "D02-krakow-mwi-us-u",
+      "wall_ms": 82.653,
+      "zones": 3
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 93.127
+      },
+      "document_id": "krakow_morelowa",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "D07-krakow-mni-mnu",
+      "wall_ms": 107.939,
+      "zones": 3
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 18.584
+      },
+      "document_id": "legnica_xiii_161_25",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "D03-legnica-table",
+      "wall_ms": 27.527,
+      "zones": 2
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 44.962
+      },
+      "document_id": "lodz_lxxviii_2337_23",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "D04-lodz-html-multi",
+      "wall_ms": 92.829,
+      "zones": 3
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 41.982
+      },
+      "document_id": "bielsko_viii_187_2024",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "D05-bielsko-multi",
+      "wall_ms": 49.186,
+      "zones": 3
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 1.384
+      },
+      "document_id": "stare_miasto_xliv_305_2002",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "D06-stare-miasto-ocr",
+      "wall_ms": 1.919,
+      "zones": 1
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 113.407
+      },
+      "document_id": "warszawa_falenica_a2",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F01-falenica-multi",
+      "wall_ms": 88.328,
+      "zones": 4
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 108.814
+      },
+      "document_id": "warszawa_falenica_a2",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F02-falenica-green",
+      "wall_ms": 60.158,
+      "zones": 2
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 56.052
+      },
+      "document_id": "bialystok_lxxxii_1136_24",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F03-bialystok-multi",
+      "wall_ms": 71.944,
+      "zones": 2
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 8.568
+      },
+      "document_id": "szczytno_xxxviii_262_2021",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F04-szczytno-2021-shared",
+      "wall_ms": 31.535,
+      "zones": 2
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 69.806
+      },
+      "document_id": "ostrow_wlkp_xi_105_2025",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F05-ostrow-multi",
+      "wall_ms": 77.37,
+      "zones": 4
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 70.49
+      },
+      "document_id": "ostrow_wlkp_xi_105_2025",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F14-ostrow-mn",
+      "wall_ms": 37.732,
+      "zones": 1
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 31.3
+      },
+      "document_id": "raszkow_xxxvi_242_2021",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F06-raszkow-short-symbols",
+      "wall_ms": 39.544,
+      "zones": 3
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 42.623
+      },
+      "document_id": "krzemieniewo_x_87_2025",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F07-krzemieniewo-single",
+      "wall_ms": 118.062,
+      "zones": 1
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 16.95
+      },
+      "document_id": "libertow_xxv_213_05",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F08-libertow-text",
+      "wall_ms": 13.761,
+      "zones": 1
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 2.529
+      },
+      "document_id": "libertow_xxv_213_05_sim_ocr",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F11-libertow-sim-ocr",
+      "wall_ms": 5.929,
+      "zones": 1
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 92.117
+      },
+      "document_id": "lodz_vi_214_19",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F09-lodz-html-single",
+      "wall_ms": 37.7,
+      "zones": 1
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 0.378
+      },
+      "document_id": "pisz_xxv_254_98_scan",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F10-pisz-ocr-real",
+      "wall_ms": 6.3,
+      "zones": 1
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 25.64
+      },
+      "document_id": "falenica_sim_ocr",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F12-falenica-sim-ocr",
+      "wall_ms": 30.856,
+      "zones": 3
+    },
+    {
+      "calls": 0,
+      "cost_usd": null,
+      "discovery": {
+        "calls": 0,
+        "cost_usd": null,
+        "input_tokens": null,
+        "latency_ms": null,
+        "output_tokens": null,
+        "wall_ms": 2.33
+      },
+      "document_id": "szczytno_lxxvi_555_2023",
+      "input_tokens": null,
+      "latency_ms": null,
+      "output_tokens": null,
+      "sample_id": "F13-szczytno-2023-multi",
+      "wall_ms": 103.433,
+      "zones": 2
+    }
+  ],
+  "summary": {
+    "calls": 0,
+    "cost_usd_per_document": null,
+    "cost_usd_per_sample": null,
+    "cost_usd_per_zone": null,
+    "cost_usd_total": null,
+    "documents": 17,
+    "input_tokens": null,
+    "model_latency_ms_p50": null,
+    "model_latency_ms_p95": null,
+    "output_tokens": null,
+    "samples": 21,
+    "wall_ms_p50": 49.186,
+    "wall_ms_p95": 109.188,
+    "zones": 47
+  },
+  "version": "mpzp-parser/3.2-det+scope.2"
+}

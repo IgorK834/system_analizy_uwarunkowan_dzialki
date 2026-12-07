@@ -1,0 +1,123 @@
+{
+  "cache_key": "ba1c6ba0c50dbed520462a282b613a8c2a558c3b2527ad282634a3ff7dc82f83",
+  "recorded_at": "2026-11-10T18:25:05.203973Z",
+  "request": {
+    "input_sha256": "47841f4a3a054b893f036bf50a37a5d3d660090fe05eafcb7e8bedf84599c491",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "minimalny wskaźnik terenu biologicznie czynnego: 60%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "60%",
+          "scope_quote": "dla terenu MN.2:",
+          "unit": "percent",
+          "value": 60.0,
+          "zone_symbol": "MN.2"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalny wskaźnik powierzchni zabudowy: 30%",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "30%",
+          "scope_quote": "dla terenu MN.2:",
+          "unit": "percent",
+          "value": 30.0,
+          "zone_symbol": "MN.2"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik intensywności zabudowy: 0,01 – 0,9",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "0,01 – 0,9",
+          "scope_quote": "dla terenu MN.2:",
+          "unit": "ratio",
+          "value": 0.01,
+          "zone_symbol": "MN.2"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik intensywności zabudowy: 0,01 – 0,9",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "0,01 – 0,9",
+          "scope_quote": "dla terenu MN.2:",
+          "unit": "ratio",
+          "value": 0.9,
+          "zone_symbol": "MN.2"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalną wysokość zabudowy: 11 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "11 m",
+          "scope_quote": "dla terenu MN.2:",
+          "unit": "m",
+          "value": 11.0,
+          "zone_symbol": "MN.2"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "budynki przekryte dachem płaskim",
+              "quote": "dla budynków przekrytych dachem\npłaskim"
+            }
+          ],
+          "evidence_quote": "dla budynków przekrytych dachem\npłaskim: 9,5 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "9,5 m",
+          "scope_quote": "dla terenu MN.2:",
+          "unit": "m",
+          "value": 9.5,
+          "zone_symbol": "MN.2"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "MN.2"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "MN.2"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MN.2"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MN.2"
+        }
+      ]
+    },
+    "cost_usd": 0.010314,
+    "finish_reason": "STOP",
+    "input_tokens": 1901,
+    "latency_ms": 7848.0,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 995
+  },
+  "response_sha256": "80917668ac11dca231fbe7732b70a1a452fe40b5d87c437bba72ee526be1a9ad",
+  "schema_version": "1.0.0"
+}

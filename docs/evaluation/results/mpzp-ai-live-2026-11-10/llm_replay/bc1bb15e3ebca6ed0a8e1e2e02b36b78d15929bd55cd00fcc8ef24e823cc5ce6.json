@@ -1,0 +1,73 @@
+{
+  "cache_key": "bc1bb15e3ebca6ed0a8e1e2e02b36b78d15929bd55cd00fcc8ef24e823cc5ce6",
+  "recorded_at": "2026-11-10T18:31:46.603542Z",
+  "request": {
+    "input_sha256": "993415a0b3c38b978ff05eb5cc47302c8c0518cc5c22a3e1827ea76c0dcefb41",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "general_clause",
+          "conditions": [],
+          "evidence_quote": "a) MN – 40% powierzchni działki budowlanej,",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "40%",
+          "scope_quote": "ustala się minimalny wskaźnik powierzchni biologicznie czynnej, dla terenów oznaczonych na rysunku\nplanu symbolami:\na) MN",
+          "unit": "percent",
+          "value": 40.0,
+          "zone_symbol": "MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MN"
+        }
+      ]
+    },
+    "cost_usd": 0.005729,
+    "finish_reason": "STOP",
+    "input_tokens": 1809,
+    "latency_ms": 4031.0,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 402
+  },
+  "response_sha256": "70a061f8008f89d65e43f83ba4221b9a6a1d0e3c46e49f3a599ae042de60b1fe",
+  "schema_version": "1.0.0"
+}

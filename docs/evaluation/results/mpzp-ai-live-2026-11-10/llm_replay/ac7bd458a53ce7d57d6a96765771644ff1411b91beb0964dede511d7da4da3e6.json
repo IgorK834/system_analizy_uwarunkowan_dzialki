@@ -1,0 +1,123 @@
+{
+  "cache_key": "ac7bd458a53ce7d57d6a96765771644ff1411b91beb0964dede511d7da4da3e6",
+  "recorded_at": "2026-11-10T18:26:48.571636Z",
+  "request": {
+    "input_sha256": "a5779c4641b1328855391590dc3dc9f72f9bffb80be4d0483c4e8daee9a9b563",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "other",
+              "label": "nadziemna intensywność zabudowy",
+              "quote": "nadziemna intensywność zabudowy"
+            }
+          ],
+          "evidence_quote": "nadziemna intensywność zabudowy 0,15 – 2,50",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "0,15 – 2,50",
+          "scope_quote": "§ 9. 1. Ustalenia dla terenów oznaczonych symbolami 1UZ i 2UZ:",
+          "unit": "ratio",
+          "value": 0.15,
+          "zone_symbol": "1UZ"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "other",
+              "label": "nadziemna intensywność zabudowy",
+              "quote": "nadziemna intensywność zabudowy"
+            }
+          ],
+          "evidence_quote": "nadziemna intensywność zabudowy 0,15 – 2,50",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "0,15 – 2,50",
+          "scope_quote": "§ 9. 1. Ustalenia dla terenów oznaczonych symbolami 1UZ i 2UZ:",
+          "unit": "ratio",
+          "value": 2.5,
+          "zone_symbol": "1UZ"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalny udział powierzchni zabudowy 0,60",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "0,60",
+          "scope_quote": "§ 9. 1. Ustalenia dla terenów oznaczonych symbolami 1UZ i 2UZ:",
+          "unit": "percent",
+          "value": 60.0,
+          "zone_symbol": "1UZ"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "minimalny udział powierzchni biologicznie czynnej 0,15",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "0,15",
+          "scope_quote": "§ 9. 1. Ustalenia dla terenów oznaczonych symbolami 1UZ i 2UZ:",
+          "unit": "percent",
+          "value": 15.0,
+          "zone_symbol": "1UZ"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynek funkcji usługowej",
+              "quote": "budynku funkcji usługowej"
+            }
+          ],
+          "evidence_quote": "maksymalna wysokość budynku funkcji usługowej 16 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "16 m",
+          "scope_quote": "§ 9. 1. Ustalenia dla terenów oznaczonych symbolami 1UZ i 2UZ:",
+          "unit": "m",
+          "value": 16.0,
+          "zone_symbol": "1UZ"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "1UZ"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "1UZ"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "1UZ"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "1UZ"
+        }
+      ]
+    },
+    "cost_usd": 0.010833,
+    "finish_reason": "STOP",
+    "input_tokens": 2102,
+    "latency_ms": 7213.5,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1024
+  },
+  "response_sha256": "64377fd989a4366cebcef63d756c8da7c4227e0e5a68fa98b7fdaf6dbd26b35b",
+  "schema_version": "1.0.0"
+}

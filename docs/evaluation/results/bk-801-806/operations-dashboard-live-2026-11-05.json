@@ -1,0 +1,103 @@
+{
+  "source": "pog_app",
+  "generated_at": "2026-11-04T23:26:06.886479+00:00",
+  "expected_partitions": 462,
+  "status_counts": {
+    "succeeded": 6,
+    "idle": 456
+  },
+  "coverage": {
+    "succeeded": 6,
+    "expected": 462,
+    "pct": 1.3
+  },
+  "freshness": {
+    "last_success_at": "2026-11-04T23:25:55.435564+00:00",
+    "oldest_partition_success_at": "2026-11-04T22:59:07.985977+00:00",
+    "lag_seconds": 11.450915,
+    "stale": false,
+    "refresh_interval_seconds": 86400.0
+  },
+  "failed_runs": {
+    "total": 0,
+    "partitions_failing": 0,
+    "top_errors": []
+  },
+  "counts": {
+    "items_total": 1,
+    "bytes_total": 0
+  },
+  "active_release": {
+    "id": 1,
+    "stage": "pilot",
+    "status": "active",
+    "is_active": true,
+    "complete": true,
+    "expected": 4,
+    "succeeded": 4,
+    "coverage_pct": 100.0,
+    "manifest_sha256": "8c6ca6b7bb52271737110fa7dd18115a55fcb4d577ca4944e22e8d3399e2f12c",
+    "note": null,
+    "created_at": "2026-11-04T22:59:56.002462+00:00",
+    "previous_id": null
+  },
+  "last_release": {
+    "id": 2,
+    "stage": "national",
+    "status": "partial",
+    "is_active": false,
+    "complete": false,
+    "expected": 462,
+    "succeeded": 5,
+    "coverage_pct": 1.08,
+    "manifest_sha256": "fdbd010e98d3c7d8342403d6cf55138b0734f065a3cca8ea4e9bcdd399f937b9",
+    "note": null,
+    "created_at": "2026-11-04T23:14:33.377922+00:00",
+    "previous_id": null
+  },
+  "releases": [
+    {
+      "id": 2,
+      "stage": "national",
+      "status": "partial",
+      "is_active": false,
+      "complete": false,
+      "expected": 462,
+      "succeeded": 5,
+      "coverage_pct": 1.08,
+      "manifest_sha256": "fdbd010e98d3c7d8342403d6cf55138b0734f065a3cca8ea4e9bcdd399f937b9",
+      "note": null,
+      "created_at": "2026-11-04T23:14:33.377922+00:00",
+      "previous_id": null
+    },
+    {
+      "id": 1,
+      "stage": "pilot",
+      "status": "active",
+      "is_active": true,
+      "complete": true,
+      "expected": 4,
+      "succeeded": 4,
+      "coverage_pct": 100.0,
+      "manifest_sha256": "8c6ca6b7bb52271737110fa7dd18115a55fcb4d577ca4944e22e8d3399e2f12c",
+      "note": null,
+      "created_at": "2026-11-04T22:59:56.002462+00:00",
+      "previous_id": null
+    }
+  ],
+  "failing_partitions": [],
+  "alerts": [
+    {
+      "key": "import:pog_app:health",
+      "state": "failing",
+      "emit_count": 1,
+      "last_emitted_at": "2026-11-04T22:59:16.844856+00:00",
+      "detail": {
+        "expected": 462,
+        "error_codes": [],
+        "coverage_pct": 1.3,
+        "failing_partitions": 0
+      }
+    }
+  ]
+}

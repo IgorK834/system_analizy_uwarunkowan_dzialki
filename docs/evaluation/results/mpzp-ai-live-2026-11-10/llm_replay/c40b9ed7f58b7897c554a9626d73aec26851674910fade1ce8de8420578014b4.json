@@ -1,0 +1,95 @@
+{
+  "cache_key": "c40b9ed7f58b7897c554a9626d73aec26851674910fade1ce8de8420578014b4",
+  "recorded_at": "2026-11-10T18:31:52.705617Z",
+  "request": {
+    "input_sha256": "21a013eec5a792b367c289beeeca2a672ba246cdbd95c33c840af6ea072a5ccf",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "liczbę kondygnacji – do dwóch kondygnacji nadziemnych;",
+          "operator": "max",
+          "parameter": "max_storeys",
+          "raw_value": "dwóch",
+          "scope_quote": "§ 20. 1. Dla terenu oznaczonego na rysunku planu symbolem US obowiązują następujące ustalenia:",
+          "unit": "count",
+          "value": 2,
+          "zone_symbol": "US"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wysokość zabudowy: wysokość zabudowy nie wyższa niż 16 metrów;",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "16 metrów",
+          "scope_quote": "§ 20. 1. Dla terenu oznaczonego na rysunku planu symbolem US obowiązują następujące ustalenia:",
+          "unit": "m",
+          "value": 16,
+          "zone_symbol": "US"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy płaskie lub jednospadowe, dwuspadowe, wielospadowe",
+              "quote": "dopuszcza się dachy płaskie lub jednospadowe, dwuspadowe, wielospadowe o kącie nachylenia połaci do 45°"
+            }
+          ],
+          "evidence_quote": "dopuszcza się dachy płaskie lub jednospadowe, dwuspadowe, wielospadowe o kącie nachylenia połaci do 45°",
+          "operator": "max",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "45°",
+          "scope_quote": "§ 20. 1. Dla terenu oznaczonego na rysunku planu symbolem US obowiązują następujące ustalenia:",
+          "unit": "deg",
+          "value": 45,
+          "zone_symbol": "US"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "US"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "US"
+        }
+      ]
+    },
+    "cost_usd": 0.009241,
+    "finish_reason": "STOP",
+    "input_tokens": 2441,
+    "latency_ms": 6098.1,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 744
+  },
+  "response_sha256": "fcc5bb34f9567b97ad70d749b0420476e6c1543095e1b11e8ad667eb0afa0beb",
+  "schema_version": "1.0.0"
+}

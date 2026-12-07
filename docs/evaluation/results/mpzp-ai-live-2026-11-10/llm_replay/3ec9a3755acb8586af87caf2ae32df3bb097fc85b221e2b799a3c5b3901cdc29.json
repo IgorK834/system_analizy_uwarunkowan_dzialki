@@ -1,0 +1,297 @@
+{
+  "cache_key": "3ec9a3755acb8586af87caf2ae32df3bb097fc85b221e2b799a3c5b3901cdc29",
+  "recorded_at": "2026-11-10T18:30:31.156743Z",
+  "request": {
+    "input_sha256": "46d7a086719183a572490dee1ed3a9c2f1c7216791c847880d5699bcd4e616c9",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "powierzchnia biologicznie czynna działki budowlanej – minimum 30%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "30%",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "percent",
+          "value": 30.0,
+          "zone_symbol": "1Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "powierzchnia biologicznie czynna działki budowlanej – minimum 30%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "30%",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "percent",
+          "value": 30.0,
+          "zone_symbol": "2Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalny wskaźnik powierzchni zabudowy w stosunku do powierzchni działki budowlanej – 0,50 (50%)",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "0,50 (50%)",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "percent",
+          "value": 50.0,
+          "zone_symbol": "1Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalny wskaźnik powierzchni zabudowy w stosunku do powierzchni działki budowlanej – 0,50 (50%)",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "0,50 (50%)",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "percent",
+          "value": 50.0,
+          "zone_symbol": "2Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik minimalnej intensywności zabudowy – 0,01",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,01",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "ratio",
+          "value": 0.01,
+          "zone_symbol": "1Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik minimalnej intensywności zabudowy – 0,01",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,01",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "ratio",
+          "value": 0.01,
+          "zone_symbol": "2Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik maksymalnej intensywności zabudowy – 2,00",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "2,00",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "ratio",
+          "value": 2.0,
+          "zone_symbol": "1Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik maksymalnej intensywności zabudowy – 2,00",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "2,00",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "ratio",
+          "value": 2.0,
+          "zone_symbol": "2Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki usług publicznych",
+              "quote": "dla budynków usług publicznych"
+            }
+          ],
+          "evidence_quote": "wysokość zabudowy - do 4 kondygnacji nadziemnych (w tym poddasze użytkowe) – nie wyżej jednak niż 15,0 m",
+          "operator": "max",
+          "parameter": "max_storeys",
+          "raw_value": "4",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "count",
+          "value": 4.0,
+          "zone_symbol": "1Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki usług publicznych",
+              "quote": "dla budynków usług publicznych"
+            }
+          ],
+          "evidence_quote": "wysokość zabudowy - do 4 kondygnacji nadziemnych (w tym poddasze użytkowe) – nie wyżej jednak niż 15,0 m",
+          "operator": "max",
+          "parameter": "max_storeys",
+          "raw_value": "4",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "count",
+          "value": 4.0,
+          "zone_symbol": "2Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki usług publicznych",
+              "quote": "dla budynków usług publicznych"
+            }
+          ],
+          "evidence_quote": "wysokość zabudowy - do 4 kondygnacji nadziemnych (w tym poddasze użytkowe) – nie wyżej jednak niż 15,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "15,0 m",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "m",
+          "value": 15.0,
+          "zone_symbol": "1Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki usług publicznych",
+              "quote": "dla budynków usług publicznych"
+            }
+          ],
+          "evidence_quote": "wysokość zabudowy - do 4 kondygnacji nadziemnych (w tym poddasze użytkowe) – nie wyżej jednak niż 15,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "15,0 m",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "m",
+          "value": 15.0,
+          "zone_symbol": "2Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki usług publicznych",
+              "quote": "dla budynków usług publicznych"
+            },
+            {
+              "kind": "roof_type",
+              "label": "dachy jednospadowe, dwuspadowe lub wielospadowe",
+              "quote": "dachy jednospadowe, dwuspadowe lub wielospadowe"
+            }
+          ],
+          "evidence_quote": "dachy jednospadowe, dwuspadowe lub wielospadowe o kącie nachylenia połaci dachowych od 5º do 45º",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 5º do 45º",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "deg",
+          "value": 5.0,
+          "zone_symbol": "1Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki usług publicznych",
+              "quote": "dla budynków usług publicznych"
+            },
+            {
+              "kind": "roof_type",
+              "label": "dachy jednospadowe, dwuspadowe lub wielospadowe",
+              "quote": "dachy jednospadowe, dwuspadowe lub wielospadowe"
+            }
+          ],
+          "evidence_quote": "dachy jednospadowe, dwuspadowe lub wielospadowe o kącie nachylenia połaci dachowych od 5º do 45º",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 5º do 45º",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "1Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki usług publicznych",
+              "quote": "dla budynków usług publicznych"
+            },
+            {
+              "kind": "roof_type",
+              "label": "dachy jednospadowe, dwuspadowe lub wielospadowe",
+              "quote": "dachy jednospadowe, dwuspadowe lub wielospadowe"
+            }
+          ],
+          "evidence_quote": "dachy jednospadowe, dwuspadowe lub wielospadowe o kącie nachylenia połaci dachowych od 5º do 45º",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 5º do 45º",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "deg",
+          "value": 5.0,
+          "zone_symbol": "2Up"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki usług publicznych",
+              "quote": "dla budynków usług publicznych"
+            },
+            {
+              "kind": "roof_type",
+              "label": "dachy jednospadowe, dwuspadowe lub wielospadowe",
+              "quote": "dachy jednospadowe, dwuspadowe lub wielospadowe"
+            }
+          ],
+          "evidence_quote": "dachy jednospadowe, dwuspadowe lub wielospadowe o kącie nachylenia połaci dachowych od 5º do 45º",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 5º do 45º",
+          "scope_quote": "terenów funkcjonalnych oznaczonych w planie symbolami 1Up, 2Up:",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "2Up"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "1Up"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "2Up"
+        }
+      ]
+    },
+    "cost_usd": 0.027605,
+    "finish_reason": "STOP",
+    "input_tokens": 2538,
+    "latency_ms": 19591.8,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 3173
+  },
+  "response_sha256": "51af156348b4bb01b4116d11789634333d88cce5b5e3603f9744dd6337284bd3",
+  "schema_version": "1.0.0"
+}

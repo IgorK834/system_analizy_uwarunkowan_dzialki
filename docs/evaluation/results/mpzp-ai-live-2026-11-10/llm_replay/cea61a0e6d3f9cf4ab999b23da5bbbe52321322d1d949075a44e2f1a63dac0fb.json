@@ -1,0 +1,199 @@
+{
+  "cache_key": "cea61a0e6d3f9cf4ab999b23da5bbbe52321322d1d949075a44e2f1a63dac0fb",
+  "recorded_at": "2026-11-10T18:31:26.227215Z",
+  "request": {
+    "input_sha256": "9f1dbf283db1cb997cc11799b1757f42dc54480eb2c6a973f0a8fbe3b90b919c",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy: nie mniejszą niż 0,1 i nie większą niż 1,0",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,1",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 5MN – 10MN:",
+          "unit": "ratio",
+          "value": 0.1,
+          "zone_symbol": "5MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy: nie mniejszą niż 0,1 i nie większą niż 1,0",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "1,0",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 5MN – 10MN:",
+          "unit": "ratio",
+          "value": 1.0,
+          "zone_symbol": "5MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni zabudowy: nie większy niż 50%",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "50%",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 5MN – 10MN:",
+          "unit": "percent",
+          "value": 50.0,
+          "zone_symbol": "5MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni biologicznie czynnej: nie mniejszy niż 40%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "40%",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 5MN – 10MN:",
+          "unit": "percent",
+          "value": 40.0,
+          "zone_symbol": "5MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki mieszkalne jednorodzinne",
+              "quote": "dla budynków mieszkalnych jednorodzinnych"
+            },
+            {
+              "kind": "roof_type",
+              "label": "dach płaski",
+              "quote": "w przypadku budynków\nz dachem płaskim"
+            }
+          ],
+          "evidence_quote": "dla budynków mieszkalnych jednorodzinnych nie większą niż 8,0 m w przypadku budynków\nz dachem płaskim",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "8,0 m",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 5MN – 10MN:",
+          "unit": "m",
+          "value": 8.0,
+          "zone_symbol": "5MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki mieszkalne jednorodzinne",
+              "quote": "dla budynków mieszkalnych jednorodzinnych"
+            },
+            {
+              "kind": "roof_type",
+              "label": "dach stromy",
+              "quote": "w przypadku budynków z dachem stromym"
+            }
+          ],
+          "evidence_quote": "10,0 m w przypadku budynków z dachem stromym",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "10,0 m",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 5MN – 10MN:",
+          "unit": "m",
+          "value": 10.0,
+          "zone_symbol": "5MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki pomocnicze",
+              "quote": "dla budynków pomocniczych"
+            },
+            {
+              "kind": "roof_type",
+              "label": "dach płaski",
+              "quote": "w przypadku budynków z dachem płaskim"
+            }
+          ],
+          "evidence_quote": "dla budynków pomocniczych nie większą niż 3,5 m w przypadku budynków z dachem płaskim",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "3,5 m",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 5MN – 10MN:",
+          "unit": "m",
+          "value": 3.5,
+          "zone_symbol": "5MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynki pomocnicze",
+              "quote": "dla budynków pomocniczych"
+            },
+            {
+              "kind": "roof_type",
+              "label": "dach stromy",
+              "quote": "w przypadku budynków z dachem stromym"
+            }
+          ],
+          "evidence_quote": "6,0 m w przypadku budynków z dachem stromym",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "6,0 m",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 5MN – 10MN:",
+          "unit": "m",
+          "value": 6.0,
+          "zone_symbol": "5MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "other",
+              "label": "od granicy działki",
+              "quote": "od granicy działki"
+            }
+          ],
+          "evidence_quote": "sytuowanie budynku w odległości 1,5 m od granicy działki",
+          "operator": "exact",
+          "parameter": "setback_m",
+          "raw_value": "1,5 m",
+          "scope_quote": "oznaczonych na rysunku planu symbolami terenu: 5MN – 10MN:",
+          "unit": "m",
+          "value": 1.5,
+          "zone_symbol": "5MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "5MN"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "5MN"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "5MN"
+        }
+      ]
+    },
+    "cost_usd": 0.017584,
+    "finish_reason": "STOP",
+    "input_tokens": 2428,
+    "latency_ms": 12393.3,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1859
+  },
+  "response_sha256": "156cb363f0c7e433a6e6eace314c09fe972d99b62eb946ec24b32d6fde792414",
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,123 @@
+{
+  "cache_key": "ff5d9857eed83212000e30e7bc62412eeac115a4c98f63038190d74bb38962f4",
+  "recorded_at": "2026-11-10T18:26:41.322839Z",
+  "request": {
+    "input_sha256": "2ebbf2c2f9ec789d8fb1551530d57570aa50453cb69c7612310dc5c51213e462",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "minimalny wskaźnik terenu biologicznie czynnego: 60%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "60%",
+          "scope_quote": "dla terenu MN/U.3:",
+          "unit": "percent",
+          "value": 60.0,
+          "zone_symbol": "MN/U.3"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalny wskaźnik powierzchni zabudowy: 30%",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "30%",
+          "scope_quote": "dla terenu MN/U.3:",
+          "unit": "percent",
+          "value": 30.0,
+          "zone_symbol": "MN/U.3"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik intensywności zabudowy: 0,01 – 0,5",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "0,01 – 0,5",
+          "scope_quote": "dla terenu MN/U.3:",
+          "unit": "ratio",
+          "value": 0.01,
+          "zone_symbol": "MN/U.3"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik intensywności zabudowy: 0,01 – 0,5",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "0,01 – 0,5",
+          "scope_quote": "dla terenu MN/U.3:",
+          "unit": "ratio",
+          "value": 0.5,
+          "zone_symbol": "MN/U.3"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalną wysokość zabudowy: 11 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "11 m",
+          "scope_quote": "dla terenu MN/U.3:",
+          "unit": "m",
+          "value": 11.0,
+          "zone_symbol": "MN/U.3"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "budynki przekryte dachem płaskim",
+              "quote": "dla budynków przekrytych dachem\npłaskim"
+            }
+          ],
+          "evidence_quote": "dla budynków przekrytych dachem\npłaskim: 9,5 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "9,5 m",
+          "scope_quote": "dla terenu MN/U.3:",
+          "unit": "m",
+          "value": 9.5,
+          "zone_symbol": "MN/U.3"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "MN/U.3"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "MN/U.3"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MN/U.3"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MN/U.3"
+        }
+      ]
+    },
+    "cost_usd": 0.010551,
+    "finish_reason": "STOP",
+    "input_tokens": 1904,
+    "latency_ms": 7848.1,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1026
+  },
+  "response_sha256": "d4d27b8e2adc3944ea3a789154d8234caba786f35505ad5cd3cbdfac0ddd1c08",
+  "schema_version": "1.0.0"
+}

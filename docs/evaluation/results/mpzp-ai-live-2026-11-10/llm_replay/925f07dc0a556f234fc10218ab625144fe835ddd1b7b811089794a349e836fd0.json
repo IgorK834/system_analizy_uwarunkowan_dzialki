@@ -1,0 +1,147 @@
+{
+  "cache_key": "925f07dc0a556f234fc10218ab625144fe835ddd1b7b811089794a349e836fd0",
+  "recorded_at": "2026-11-10T18:31:05.592205Z",
+  "request": {
+    "input_sha256": "8782504434464c9035566708654c864970929208a5aa1194496f5a7c8d23ca84",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy: nie mniejszą niż 0,1 i nie większą niż 3,5",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,1",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 3U-P:",
+          "unit": "ratio",
+          "value": 0.1,
+          "zone_symbol": "3U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy: nie mniejszą niż 0,1 i nie większą niż 3,5",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "3,5",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 3U-P:",
+          "unit": "ratio",
+          "value": 3.5,
+          "zone_symbol": "3U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni zabudowy: nie większy niż 70%",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "70%",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 3U-P:",
+          "unit": "percent",
+          "value": 70.0,
+          "zone_symbol": "3U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni biologicznie czynnej: nie mniejszy niż 20%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "20%",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 3U-P:",
+          "unit": "percent",
+          "value": 20.0,
+          "zone_symbol": "3U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wysokość zabudowy: nie większą niż 15,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "15,0 m",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 3U-P:",
+          "unit": "m",
+          "value": 15.0,
+          "zone_symbol": "3U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy strome",
+              "quote": "dachy strome o równym kącie nachylenia połaci w zakresie od 12° do 45°"
+            }
+          ],
+          "evidence_quote": "dachy płaskie lub dachy strome o równym kącie nachylenia połaci w zakresie od 12° do 45°",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 12° do 45°",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 3U-P:",
+          "unit": "deg",
+          "value": 12.0,
+          "zone_symbol": "3U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy strome",
+              "quote": "dachy strome o równym kącie nachylenia połaci w zakresie od 12° do 45°"
+            }
+          ],
+          "evidence_quote": "dachy płaskie lub dachy strome o równym kącie nachylenia połaci w zakresie od 12° do 45°",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 12° do 45°",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 3U-P:",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "3U-P"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "budynek pomocniczy",
+              "quote": "sytuowanie budynku pomocniczego w odległości 1,5 m od granicy działki lub bezpośrednio przy\ngranicy działki"
+            }
+          ],
+          "evidence_quote": "sytuowanie budynku pomocniczego w odległości 1,5 m od granicy działki lub bezpośrednio przy\ngranicy działki",
+          "operator": "exact",
+          "parameter": "setback_m",
+          "raw_value": "1,5 m",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 3U-P:",
+          "unit": "m",
+          "value": 1.5,
+          "zone_symbol": "3U-P"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "3U-P"
+        }
+      ]
+    },
+    "cost_usd": 0.015541,
+    "finish_reason": "STOP",
+    "input_tokens": 2316,
+    "latency_ms": 11146.1,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1609
+  },
+  "response_sha256": "4007a816d8d8a2bc22f1bb51c424da18ec1be235495c6922f96b7d5bcae6f8f7",
+  "schema_version": "1.0.0"
+}

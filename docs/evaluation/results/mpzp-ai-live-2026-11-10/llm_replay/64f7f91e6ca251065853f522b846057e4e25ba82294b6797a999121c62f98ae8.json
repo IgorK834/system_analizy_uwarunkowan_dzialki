@@ -1,0 +1,81 @@
+{
+  "cache_key": "64f7f91e6ca251065853f522b846057e4e25ba82294b6797a999121c62f98ae8",
+  "recorded_at": "2026-11-10T18:25:52.177633Z",
+  "request": {
+    "input_sha256": "9a136f152904de24d25c5b8397bc73427d24c4aef6f174fb643a1592256879ff",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "minimalny wskaźnik terenu biologicznie czynnego: 90%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "90%",
+          "scope_quote": "Wyznacza się Teren sportu i rekreacji, oznaczony symbolem US.1",
+          "unit": "percent",
+          "value": 90.0,
+          "zone_symbol": "US.1"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalną wysokość zabudowy: 5 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "5 m",
+          "scope_quote": "Wyznacza się Teren sportu i rekreacji, oznaczony symbolem US.1",
+          "unit": "m",
+          "value": 5.0,
+          "zone_symbol": "US.1"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "US.1"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "US.1"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "US.1"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "US.1"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "US.1"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "US.1"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "US.1"
+        }
+      ]
+    },
+    "cost_usd": 0.006764,
+    "finish_reason": "STOP",
+    "input_tokens": 1934,
+    "latency_ms": 5454.0,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 515
+  },
+  "response_sha256": "e50bf5babd26b4750ac29b229cdda5c5804b8e3ef91fbe263930e0774ab68493",
+  "schema_version": "1.0.0"
+}

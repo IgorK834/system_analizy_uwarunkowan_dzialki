@@ -1,0 +1,193 @@
+{
+  "cache_key": "5fc5698e82add7657f8317d5107d6330183e1b1e2cfaf910256d8db93c869ef7",
+  "recorded_at": "2026-11-10T18:29:46.084934Z",
+  "request": {
+    "input_sha256": "849772ca1fc4050177e79f1e9af030cac23ab3c69153d2ee4ef654e63c4fdcd7",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "powierzchnia zabudowy - maksimum 30 %",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "30 %",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "percent",
+          "value": 30.0,
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy - od 0 do 0,9",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "od 0 do 0,9",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "ratio",
+          "value": 0.0,
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy - od 0 do 0,9",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "od 0 do 0,9",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "ratio",
+          "value": 0.9,
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "teren biologicznie czynny - minimum 40 %",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "40 %",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "percent",
+          "value": 40.0,
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "z dachami symetrycznymi",
+              "quote": "z dachami symetrycznymi"
+            }
+          ],
+          "evidence_quote": "- z dachami symetrycznymi - maksimum 10 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "10 m",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "m",
+          "value": 10.0,
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "z dachami płaskimi",
+              "quote": "z dachami płaskimi"
+            }
+          ],
+          "evidence_quote": "- z dachami płaskimi - maksimum 8 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "8 m",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "m",
+          "value": 8.0,
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "gospodarczych i garaży",
+              "quote": "gospodarczych i garaży"
+            }
+          ],
+          "evidence_quote": "- gospodarczych i garaży - maksimum 5 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "5 m",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "m",
+          "value": 5.0,
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "płaskie lub symetryczne o kącie nachylenia głównych połaci",
+              "quote": "płaskie lub symetryczne o kącie nachylenia głównych połaci"
+            }
+          ],
+          "evidence_quote": "płaskie lub symetryczne o kącie nachylenia głównych połaci od 30° do 45°",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "od 30° do 45°",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "deg",
+          "value": 30.0,
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "płaskie lub symetryczne o kącie nachylenia głównych połaci",
+              "quote": "płaskie lub symetryczne o kącie nachylenia głównych połaci"
+            }
+          ],
+          "evidence_quote": "płaskie lub symetryczne o kącie nachylenia głównych połaci od 30° do 45°",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "od 30° do 45°",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "deg",
+          "value": 45.0,
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "parterowych budynków gospodarczych, garaży, wiat dobudowanych do budynków mieszkalnych",
+              "quote": "w przypadku parterowych budynków gospodarczych, garaży, wiat dobudowanych do budynków\nmieszkalnych"
+            }
+          ],
+          "evidence_quote": "o kącie nachylenia połaci dachowej do 20°",
+          "operator": "max",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "20°",
+          "scope_quote": "Tereny oznaczone na rysunku planu symbolami 2.1MN, 2.2MN, 2.3MN, 2.4MN i 2.5MN",
+          "unit": "deg",
+          "value": 20.0,
+          "zone_symbol": "2.1MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "2.1MN"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "2.1MN"
+        }
+      ]
+    },
+    "cost_usd": 0.01932,
+    "finish_reason": "STOP",
+    "input_tokens": 2345,
+    "latency_ms": 14137.6,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 2107
+  },
+  "response_sha256": "dd8aa0d255d4eb17e20ecd069b7b2c21122fb6ed7f4f4425d52479162496ce9a",
+  "schema_version": "1.0.0"
+}

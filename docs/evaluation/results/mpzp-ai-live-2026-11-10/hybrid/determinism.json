@@ -1,0 +1,13 @@
+{
+  "engine": "hybrid",
+  "excluded": [
+    "observations"
+  ],
+  "identical": true,
+  "repeat": 2,
+  "substantive_sha256": [
+    "9697e90b111b398aa815c5ded1b6318ba6093d66e057b0c4a53411c78bc5dec1",
+    "9697e90b111b398aa815c5ded1b6318ba6093d66e057b0c4a53411c78bc5dec1"
+  ],
+  "timestamp": "2026-11-10T18:34:07.261467Z"
+}

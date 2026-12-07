@@ -1,0 +1,107 @@
+{
+ "_description": "Przypadki live smoke dla AU-210/211/212 (parametry geometrii, teren z kilku działek, wielokąt, EGiB). Używać z: python backend/scripts/live_smoke_corpus.py --manifest docs/evaluation/au210-212-smoke-manifest.json",
+ "corpus_id": "au210-212-area-smoke",
+ "schema_version": "1",
+ "cases": [
+  {
+   "case_id": "parcel-gora-kalwaria-23-8",
+   "parcel_identifier": "141801_4.0701.23/8"
+  },
+  {
+   "case_id": "parcels-gora-kalwaria-23-7-23-8",
+   "payload": {
+    "method": "parcels",
+    "parcel_identifiers": [
+     "141801_4.0701.23/7",
+     "141801_4.0701.23/8"
+    ]
+   }
+  },
+  {
+   "case_id": "polygon-gora-kalwaria-23-8-outline",
+   "payload": {
+    "method": "polygon",
+    "label": "Obrys działki 23/8",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        21.216280034518803,
+        51.98894446152104
+       ],
+       [
+        21.216695225836226,
+        51.98900266026535
+       ],
+       [
+        21.21673505180096,
+        51.98904977443529
+       ],
+       [
+        21.216526854226533,
+        51.98934874157538
+       ],
+       [
+        21.216150990980253,
+        51.989295413529376
+       ],
+       [
+        21.216280034518803,
+        51.98894446152104
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "case_id": "polygon-gora-kalwaria-5-6-ha",
+   "payload": {
+    "method": "polygon",
+    "label": "Kwadrat ok. 5,6 ha",
+    "geometry": {
+     "type": "Polygon",
+     "coordinates": [
+      [
+       [
+        21.2155,
+        51.9885
+       ],
+       [
+        21.218999999999998,
+        51.9885
+       ],
+       [
+        21.218999999999998,
+        51.992000000000004
+       ],
+       [
+        21.2155,
+        51.992000000000004
+       ],
+       [
+        21.2155,
+        51.9885
+       ]
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "case_id": "parcels-warszawa-disjoint",
+   "payload": {
+    "method": "parcels",
+    "parcel_identifiers": [
+     "146510_8.0310.82/2",
+     "146510_8.0504.1"
+    ]
+   }
+  },
+  {
+   "case_id": "parcel-legnica-egib-powiat-0262",
+   "parcel_identifier": "026201_1.0009.1319/4"
+  }
+ ]
+}

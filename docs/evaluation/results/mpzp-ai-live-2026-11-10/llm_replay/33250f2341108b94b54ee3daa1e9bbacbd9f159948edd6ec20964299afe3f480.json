@@ -1,0 +1,81 @@
+{
+  "cache_key": "33250f2341108b94b54ee3daa1e9bbacbd9f159948edd6ec20964299afe3f480",
+  "recorded_at": "2026-11-10T18:31:42.567477Z",
+  "request": {
+    "input_sha256": "be84e5fa1b2df13f572e96c7361a9f6aa5d79af719ec0e5ff9659357694b6f1f",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "general_clause",
+          "conditions": [],
+          "evidence_quote": "a) MN – 0,01- 1,2,",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "0,01- 1,2",
+          "scope_quote": "ustala się minimalny i maksymalny wskaźnik intensywności zabudowy dla terenów oznaczonych na\nrysunku planu symbolami:\na) MN",
+          "unit": "ratio",
+          "value": 0.01,
+          "zone_symbol": "MN"
+        },
+        {
+          "applicability": "general_clause",
+          "conditions": [],
+          "evidence_quote": "a) MN – 0,01- 1,2,",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "0,01- 1,2",
+          "scope_quote": "ustala się minimalny i maksymalny wskaźnik intensywności zabudowy dla terenów oznaczonych na\nrysunku planu symbolami:\na) MN",
+          "unit": "ratio",
+          "value": 1.2,
+          "zone_symbol": "MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MN"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MN"
+        }
+      ]
+    },
+    "cost_usd": 0.006821,
+    "finish_reason": "STOP",
+    "input_tokens": 1812,
+    "latency_ms": 4912.8,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 547
+  },
+  "response_sha256": "dd1e6b538ef8486fd22de085f72bde6c7386c898ff65016f102065e6dd09bfa1",
+  "schema_version": "1.0.0"
+}

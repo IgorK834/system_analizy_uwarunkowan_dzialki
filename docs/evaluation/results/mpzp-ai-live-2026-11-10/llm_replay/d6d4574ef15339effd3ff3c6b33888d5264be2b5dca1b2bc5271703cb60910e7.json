@@ -1,0 +1,73 @@
+{
+  "cache_key": "d6d4574ef15339effd3ff3c6b33888d5264be2b5dca1b2bc5271703cb60910e7",
+  "recorded_at": "2026-11-10T18:28:40.117922Z",
+  "request": {
+    "input_sha256": "1cafd8905ec98db68233b1c7364748fe901e40a38b5deb7d15c65ac463f439a4",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "minimalna powierzchnia biologicznie czynna – 75% powierzchni terenu",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "75%",
+          "scope_quote": "Dla terenu wyznaczonego na rysunku planu liniami rozgraniczającymi i oznaczonego symbolem\n230_ZP ustala się:",
+          "unit": "percent",
+          "value": 75.0,
+          "zone_symbol": "230_ZP"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "230_ZP"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "230_ZP"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "230_ZP"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "230_ZP"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "230_ZP"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "230_ZP"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "230_ZP"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "230_ZP"
+        }
+      ]
+    },
+    "cost_usd": 0.006177,
+    "finish_reason": "STOP",
+    "input_tokens": 1908,
+    "latency_ms": 4801.7,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 442
+  },
+  "response_sha256": "6feb13b3f8fd4fbcc987747f583fb62f0156a24cf6d7370ff2efb7bc9ed5e7cf",
+  "schema_version": "1.0.0"
+}

@@ -1,0 +1,81 @@
+{
+  "cache_key": "cf8e13192d460c9e3175d5990e59c17ef8def2e8d265103058595f4780cf5698",
+  "recorded_at": "2026-11-10T18:32:11.783594Z",
+  "request": {
+    "input_sha256": "2c0d29516038a250a77e6cd8ed10cafe3f16215a1c96d82a57db43898c7e3cbb",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "liczbę kondygnacji – dwie kondygnacje nadziemne;",
+          "operator": "max",
+          "parameter": "max_storeys",
+          "raw_value": "dwie",
+          "scope_quote": "Dla terenu oznaczonego na rysunku planu symbolem US/WS obowiązują następujące ustalenia:",
+          "unit": "count",
+          "value": 2.0,
+          "zone_symbol": "US/WS"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalną wysokość budynków nie wyższe niż 12,0 m,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "12,0 m",
+          "scope_quote": "Dla terenu oznaczonego na rysunku planu symbolem US/WS obowiązują następujące ustalenia:",
+          "unit": "m",
+          "value": 12.0,
+          "zone_symbol": "US/WS"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "US/WS"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "US/WS"
+        }
+      ]
+    },
+    "cost_usd": 0.007623,
+    "finish_reason": "STOP",
+    "input_tokens": 2452,
+    "latency_ms": 4699.2,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 526
+  },
+  "response_sha256": "4f398b8157dac46858a32acc815d9575d516d0bb48e4ff99ffd347390562c700",
+  "schema_version": "1.0.0"
+}

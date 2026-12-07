@@ -1,0 +1,97 @@
+{
+  "cache_key": "7429b631be86c5f82637b2ff3667bf8519645328d7e09fb54a9882483de5825d",
+  "recorded_at": "2026-11-10T18:26:29.951429Z",
+  "request": {
+    "input_sha256": "db79b4760e85253457c7e1f89e3bac40f682d1f0826037519abdda9f343934e9",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "minimalny wskaźnik terenu biologicznie czynnego: 60%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "60%",
+          "scope_quote": "dla terenu MNi.3:",
+          "unit": "percent",
+          "value": 60.0,
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik intensywności zabudowy: 0,01 – 0,6",
+          "operator": "range_lower",
+          "parameter": "min_intensity",
+          "raw_value": "0,01 – 0,6",
+          "scope_quote": "dla terenu MNi.3:",
+          "unit": "ratio",
+          "value": 0.01,
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik intensywności zabudowy: 0,01 – 0,6",
+          "operator": "range_upper",
+          "parameter": "max_intensity",
+          "raw_value": "0,01 – 0,6",
+          "scope_quote": "dla terenu MNi.3:",
+          "unit": "ratio",
+          "value": 0.6,
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "maksymalną wysokość zabudowy: 11,0 m",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "11,0 m",
+          "scope_quote": "dla terenu MNi.3:",
+          "unit": "m",
+          "value": 11.0,
+          "zone_symbol": "MNi.3"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MNi.3"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MNi.3"
+        }
+      ]
+    },
+    "cost_usd": 0.008187,
+    "finish_reason": "STOP",
+    "input_tokens": 1838,
+    "latency_ms": 6368.4,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 724
+  },
+  "response_sha256": "95710b966f91e2a55f523c7aeb41b533160eff057ee94e0b80be762ba17d4746",
+  "schema_version": "1.0.0"
+}

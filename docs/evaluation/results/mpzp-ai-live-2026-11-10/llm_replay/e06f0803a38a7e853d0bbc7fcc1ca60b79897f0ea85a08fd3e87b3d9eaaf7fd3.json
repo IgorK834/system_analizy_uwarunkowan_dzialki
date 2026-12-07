@@ -1,0 +1,135 @@
+{
+  "cache_key": "e06f0803a38a7e853d0bbc7fcc1ca60b79897f0ea85a08fd3e87b3d9eaaf7fd3",
+  "recorded_at": "2026-11-10T18:29:06.638181Z",
+  "request": {
+    "input_sha256": "ab121e8d4f9cb359182da4d7db0ebfee0d57e64f812080761db76c81e201e023",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się maksymalną intensywność zabudowy: 0,8,",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "0,8",
+          "scope_quote": "§17. Dla terenu zabudowy mieszkaniowej jednorodzinnej, oznaczonego symbolem A2MN, ustala się:",
+          "unit": "ratio",
+          "value": 0.8,
+          "zone_symbol": "A2MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się minimalny udział procentowy powierzchni biologicznie czynnej w odniesieniu do\npowierzchni działki: 60%, z zachowaniem wymogu §6 ust. 7,",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "60%",
+          "scope_quote": "§17. Dla terenu zabudowy mieszkaniowej jednorodzinnej, oznaczonego symbolem A2MN, ustala się:",
+          "unit": "percent",
+          "value": 60.0,
+          "zone_symbol": "A2MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się maksymalną wysokość zabudowy: 10,0 m, przy czym dla budynków mieszkalnych\njednorodzinnych z dachem płaskim: 6,0 m; z uwzględnieniem §9 ust. 3,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "10,0 m",
+          "scope_quote": "§17. Dla terenu zabudowy mieszkaniowej jednorodzinnej, oznaczonego symbolem A2MN, ustala się:",
+          "unit": "m",
+          "value": 10.0,
+          "zone_symbol": "A2MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dla budynków mieszkalnych jednorodzinnych z dachem płaskim",
+              "quote": "dla budynków mieszkalnych\njednorodzinnych z dachem płaskim"
+            }
+          ],
+          "evidence_quote": "dla budynków mieszkalnych\njednorodzinnych z dachem płaskim: 6,0 m;",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "6,0 m",
+          "scope_quote": "§17. Dla terenu zabudowy mieszkaniowej jednorodzinnej, oznaczonego symbolem A2MN, ustala się:",
+          "unit": "m",
+          "value": 6.0,
+          "zone_symbol": "A2MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy dwuspadowe lub wielospadowe",
+              "quote": "dachy dwuspadowe lub wielospadowe o symetrycznym\nukładzie odpowiadających sobie połaci dachowych"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe lub wielospadowe o symetrycznym\nukładzie odpowiadających sobie połaci dachowych i nachyleniu 25°– 40° lub dachy płaskie;",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "25°– 40°",
+          "scope_quote": "§17. Dla terenu zabudowy mieszkaniowej jednorodzinnej, oznaczonego symbolem A2MN, ustala się:",
+          "unit": "deg",
+          "value": 25.0,
+          "zone_symbol": "A2MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy dwuspadowe lub wielospadowe",
+              "quote": "dachy dwuspadowe lub wielospadowe o symetrycznym\nukładzie odpowiadających sobie połaci dachowych"
+            }
+          ],
+          "evidence_quote": "dachy dwuspadowe lub wielospadowe o symetrycznym\nukładzie odpowiadających sobie połaci dachowych i nachyleniu 25°– 40° lub dachy płaskie;",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "25°– 40°",
+          "scope_quote": "§17. Dla terenu zabudowy mieszkaniowej jednorodzinnej, oznaczonego symbolem A2MN, ustala się:",
+          "unit": "deg",
+          "value": 40.0,
+          "zone_symbol": "A2MN"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "A2MN"
+        }
+      ]
+    },
+    "cost_usd": 0.014332,
+    "finish_reason": "STOP",
+    "input_tokens": 2480,
+    "latency_ms": 9953.2,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1415
+  },
+  "response_sha256": "21cf34edbfb455173175ff6cbe28f73967a565f5f1c0ff9dcc799bd06104bc17",
+  "schema_version": "1.0.0"
+}

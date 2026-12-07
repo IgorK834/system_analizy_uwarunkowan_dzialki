@@ -1,0 +1,73 @@
+{
+  "cache_key": "8764291417fc1803c14c42f279a13e746d6e8d3b1745d4117907a3dbf5167128",
+  "recorded_at": "2026-11-10T18:29:31.895688Z",
+  "request": {
+    "input_sha256": "b586afdfb1c185ff87dbfb1eff7a11f91209ba3e1a4fe66cf2f56b381b64923e",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "ustala się minimalny udział procentowy powierzchni biologicznie czynnej w odniesieniu do\npowierzchni działki: 90%",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "90%",
+          "scope_quote": "Dla terenów lasów, oznaczonych symbolami A1ZL, A2ZL i A3ZL, ustala się:",
+          "unit": "percent",
+          "value": 90.0,
+          "zone_symbol": "A1ZL"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "A1ZL"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "A1ZL"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "A1ZL"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "A1ZL"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "A1ZL"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "A1ZL"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "A1ZL"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "A1ZL"
+        }
+      ]
+    },
+    "cost_usd": 0.006624,
+    "finish_reason": "STOP",
+    "input_tokens": 2276,
+    "latency_ms": 4907.3,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 428
+  },
+  "response_sha256": "8b73f1e3d72d48083083245c7c0cc54c0a26d8f51d7cc0db3aa24c0b5d9d2d83",
+  "schema_version": "1.0.0"
+}

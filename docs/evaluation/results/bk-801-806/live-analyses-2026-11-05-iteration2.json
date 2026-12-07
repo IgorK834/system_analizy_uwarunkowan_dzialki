@@ -1,0 +1,601 @@
+{
+ "krakow_center": {
+  "parcel_identifier": "126105_9.0001.311",
+  "analyzed_at": "2026-11-05T10:26:04.515195Z",
+  "market": {
+   "status": "available",
+   "area_unit": "m2",
+   "source_area_units": {
+    "land_unbuilt": "ha"
+   },
+   "groups": [
+    {
+     "kind": "land_unbuilt",
+     "transaction_count": 4,
+     "priced_count": 0,
+     "median_area_sqm": null,
+     "statistics": null,
+     "hidden_reason": "MARKET_SAMPLE_TOO_SMALL"
+    }
+   ],
+   "warnings": [
+    "Przy małej próbie statystyki cen są ukryte — liczebność nie pozwala na rzetelną ocenę."
+   ]
+  },
+  "accessibility": {
+   "status": "available",
+   "reason_code": null,
+   "network_version": "bdot10k-1261:1355c5a51538",
+   "profile_version": "profiles/1.1-bdot10k",
+   "source": {
+    "source_id": "bdot10k",
+    "data_as_of": "2026-05-27",
+    "fetched_at": "2026-11-05T10:25:05.959716Z"
+   },
+   "modes": [
+    {
+     "mode": "walk",
+     "snap_distance_m": 81.42329154488048,
+     "isochrone_area_sqm": {
+      "5": 119475,
+      "10": 624900,
+      "15": 1542763
+     },
+     "truncated_minutes": [],
+     "poi_routes": [
+      {
+       "category": "shop",
+       "kind": "obiekt handlowo-usługowy",
+       "straight_line_m": 0.05347416821009118,
+       "duration_s": 238.46536998937492,
+       "distance_m": 317.95382665249986,
+       "reachable": true
+      },
+      {
+       "category": "shop",
+       "kind": "obiekt handlowo-usługowy",
+       "straight_line_m": 108.83462448856356,
+       "duration_s": 512.259554014423,
+       "distance_m": 683.0127386858973,
+       "reachable": true
+      },
+      {
+       "category": "shop",
+       "kind": "obiekt handlowo-usługowy",
+       "straight_line_m": 114.33812813293049,
+       "duration_s": 206.87901644474158,
+       "distance_m": 275.8386885929888,
+       "reachable": true
+      },
+      {
+       "category": "school",
+       "kind": "szkoła podstawowa",
+       "straight_line_m": 144.56618935642413,
+       "duration_s": 275.32087273922184,
+       "distance_m": 367.09449698562906,
+       "reachable": true
+      },
+      {
+       "category": "health",
+       "kind": "apteka",
+       "straight_line_m": 159.3832626137403,
+       "duration_s": 277.68000641827007,
+       "distance_m": 370.2400085576934,
+       "reachable": true
+      },
+      {
+       "category": "school",
+       "kind": "szkoła ponadpodstawowa",
+       "straight_line_m": 171.00642533540713,
+       "duration_s": 321.39370188197813,
+       "distance_m": 428.5249358426375,
+       "reachable": true
+      },
+      {
+       "category": "school",
+       "kind": "szkoła wyższa",
+       "straight_line_m": 177.90202450820576,
+       "duration_s": 245.74750177728467,
+       "distance_m": 327.66333570304624,
+       "reachable": true
+      },
+      {
+       "category": "health",
+       "kind": "placówka ochrony zdrowia",
+       "straight_line_m": 204.84637833818735,
+       "duration_s": 469.3574770451934,
+       "distance_m": 625.8099693935911,
+       "reachable": true
+      },
+      {
+       "category": "health",
+       "kind": "placówka ochrony zdrowia",
+       "straight_line_m": 212.2624912921909,
+       "duration_s": 358.41882969624356,
+       "distance_m": 477.8917729283247,
+       "reachable": true
+      }
+     ]
+    },
+    {
+     "mode": "car",
+     "snap_distance_m": 81.42329154488048,
+     "isochrone_area_sqm": {
+      "5": 5011585,
+      "10": 26337127,
+      "15": 65078515
+     },
+     "truncated_minutes": [],
+     "poi_routes": [
+      {
+       "category": "shop",
+       "kind": "obiekt handlowo-usługowy",
+       "straight_line_m": 0.05347416821009118,
+       "duration_s": 76.30891839659998,
+       "distance_m": 317.95382665249986,
+       "reachable": true
+      },
+      {
+       "category": "shop",
+       "kind": "obiekt handlowo-usługowy",
+       "straight_line_m": 108.83462448856356,
+       "duration_s": 133.64337497267067,
+       "distance_m": 695.5716945061976,
+       "reachable": true
+      },
+      {
+       "category": "shop",
+       "kind": "obiekt handlowo-usługowy",
+       "straight_line_m": 114.33812813293049,
+       "duration_s": 66.2012852623173,
+       "distance_m": 275.8386885929888,
+       "reachable": true
+      },
+      {
+       "category": "school",
+       "kind": "szkoła podstawowa",
+       "straight_line_m": 144.56618935642413,
+       "duration_s": 87.2585340757702,
+       "distance_m": 367.09449698562906,
+       "reachable": true
+      },
+      {
+       "category": "health",
+       "kind": "apteka",
+       "straight_line_m": 159.3832626137403,
+       "duration_s": 88.01345685306563,
+       "distance_m": 370.2400085576934,
+       "reachable": true
+      },
+      {
+       "category": "school",
+       "kind": "szkoła ponadpodstawowa",
+       "straight_line_m": 171.00642533540713,
+       "duration_s": 102.22819522065154,
+       "distance_m": 428.5249358426375,
+       "reachable": true
+      },
+      {
+       "category": "school",
+       "kind": "szkoła wyższa",
+       "straight_line_m": 177.90202450820576,
+       "duration_s": 70.23265467194621,
+       "distance_m": 327.66333570304624,
+       "reachable": true
+      },
+      {
+       "category": "health",
+       "kind": "placówka ochrony zdrowia",
+       "straight_line_m": 204.84637833818735,
+       "duration_s": 124.37867535472864,
+       "distance_m": 638.3689252138914,
+       "reachable": true
+      },
+      {
+       "category": "health",
+       "kind": "placówka ochrony zdrowia",
+       "straight_line_m": 212.2624912921909,
+       "duration_s": 100.68385849952492,
+       "distance_m": 490.450728748625,
+       "reachable": true
+      }
+     ]
+    }
+   ],
+   "warnings": [
+    "Sieć jest ograniczona do zaimportowanych powiatów (1261:1355c5a51538) — w promieniu 12 km od punktu startu są obszary bez danych, więc izochrony przy granicy mogą być zaniżone.",
+    "Przystanki komunikacji publicznej nie są liczone: klasa OT_OIKM_P BDOT10k nie jest importowana (ACCESSIBILITY_STOPS_NOT_IMPORTED). To nie jest brak przystanków."
+   ]
+  },
+  "permits": {
+   "status": "available",
+   "reason_code": null,
+   "documents_total": 11,
+   "missing_partitions": [
+    "zgl-2016-2021"
+   ],
+   "coverage": [
+    {
+     "partition_key": "woj-12",
+     "label": "decyzje województwa (TERYT 12)",
+     "source_file": "wynik_malopolskie.zip",
+     "source_last_modified": "2026-11-04T22:35:36Z",
+     "imported_at": "2026-11-05T09:48:36.978749Z",
+     "rows_stored": 524974,
+     "latest_document_date": "2026-11-04"
+    },
+    {
+     "partition_key": "zgl-2022-up",
+     "label": "zgłoszenia z całego kraju od 2022",
+     "source_file": "wynik_zgloszenia_2022_up.zip",
+     "source_last_modified": "2026-11-04T22:36:05Z",
+     "imported_at": "2026-11-05T09:48:58.739566Z",
+     "rows_stored": 942949,
+     "latest_document_date": "2026-11-02"
+    }
+   ],
+   "items": [
+    {
+     "permit_id": "ST-MA-KR/WNIOSEK/9432/2017",
+     "document_kind": "decision",
+     "status": "registered",
+     "document_date": "2017-06-19",
+     "category": "XXVI",
+     "scope": "wykonanie robót budowlanych innych niż wymienione powyżej",
+     "volume_m3": null,
+     "match_method": "parcel_id",
+     "confidence": "high"
+    },
+    {
+     "permit_id": "ST-MA-KR/WNIOSEK/28177/2017",
+     "document_kind": "decision",
+     "status": "registered",
+     "document_date": "2017-12-18",
+     "category": "XXVI",
+     "scope": "wykonanie robót budowlanych innych niż wymienione powyżej",
+     "volume_m3": null,
+     "match_method": "parcel_id",
+     "confidence": "high"
+    },
+    {
+     "permit_id": "ST-MA-KR/WNIOSEK/2797/2018",
+     "document_kind": "decision",
+     "status": "registered",
+     "document_date": "2018-03-07",
+     "category": "XVI",
+     "scope": "wykonanie robót budowlanych innych niż wymienione powyżej",
+     "volume_m3": null,
+     "match_method": "parcel_id",
+     "confidence": "high"
+    },
+    {
+     "permit_id": "ST-MA-KR/WNIOSEK/24545/2018",
+     "document_kind": "decision",
+     "status": "registered",
+     "document_date": "2019-01-03",
+     "category": "XIII",
+     "scope": "wykonanie robót budowlanych innych niż wymienione powyżej",
+     "volume_m3": null,
+     "match_method": "parcel_id",
+     "confidence": "high"
+    },
+    {
+     "permit_id": "ST-MA-KR/WNIOSEK/26128/2019",
+     "document_kind": "decision",
+     "status": "registered",
+     "document_date": "2019-12-30",
+     "category": "IX",
+     "scope": "wykonanie robót budowlanych innych niż wymienione powyżej",
+     "volume_m3": 1.0,
+     "match_method": "parcel_id",
+     "confidence": "high"
+    }
+   ],
+   "source_data_as_of": "2026-11-04"
+  },
+  "additional_constraints": {
+   "noise": {
+    "status": "unavailable",
+    "reason_code": "ADDITIONAL_SERVICE_TIMEOUT",
+    "layers_failed": [
+     "PL_a_Mroad_Lden",
+     "PL_a_Mroad_Lnight"
+    ],
+    "noise": [],
+    "geology": [],
+    "air_quality": null,
+    "warnings": [
+     "Nie sprawdzono warstw: PL_a_Mroad_Lden, PL_a_Mroad_Lnight — brak trafień w nich nie jest dowodem braku przecięcia."
+    ]
+   },
+   "air_quality": {
+    "status": "available",
+    "reason_code": null,
+    "layers_failed": [],
+    "noise": [],
+    "geology": [],
+    "air_quality": {
+     "stations": [
+      {
+       "station_id": 400,
+       "name": "Kraków, Aleja Krasińskiego",
+       "city": "Kraków",
+       "distance_km": 0.91,
+       "index_category": "Dobry",
+       "index_calculated_at": "2026-11-05 11:10:29",
+       "pollutant_categories": {
+        "SO2": null,
+        "NO2": "Dobry",
+        "PM10": "Dobry",
+        "PM2.5": "Dobry",
+        "O3": null
+       }
+      },
+      {
+       "station_id": 10123,
+       "name": "Kraków, ul. Złoty Róg",
+       "city": "Kraków",
+       "distance_km": 3.7,
+       "index_category": "Dobry",
+       "index_calculated_at": "2026-11-05 11:10:29",
+       "pollutant_categories": {
+        "SO2": null,
+        "NO2": null,
+        "PM10": "Dobry",
+        "PM2.5": null,
+        "O3": null
+       }
+      },
+      {
+       "station_id": 16896,
+       "name": "Kraków, ul. Kamieńskiego",
+       "city": "Kraków",
+       "distance_km": 5.06,
+       "index_category": "Dobry",
+       "index_calculated_at": "2026-11-05 11:10:29",
+       "pollutant_categories": {
+        "SO2": null,
+        "NO2": "Dobry",
+        "PM10": "Dobry",
+        "PM2.5": null,
+        "O3": null
+       }
+      }
+     ],
+     "radius_km": 25.0,
+     "stations_in_radius": 14,
+     "note": "Stacja pomiarowa to punkt, a indeks to stan z chwili odczytu — nie wartość dla działki ani średnia roczna."
+    },
+    "warnings": [
+     "Stacja pomiarowa to punkt, a indeks to stan z chwili odczytu — nie wartość dla działki ani średnia roczna."
+    ]
+   },
+   "geology": {
+    "status": "available",
+    "reason_code": null,
+    "layers_failed": [],
+    "noise": [],
+    "geology": [
+     {
+      "layer": "soil_series",
+      "layer_label": "Serie gruntów na głębokości 2 m p.p.t.",
+      "atlas": "Atlas Krakowa",
+      "attributes": {
+       "atlas": "Atlas Krakowa",
+       "seria gruntów": "grunty antropogeniczne, nierozdzielone",
+       "symbol serii": "QhA",
+       "przydatność": "małokorzystne"
+      },
+      "overlap_sqm": 3823.112008743199,
+      "overlap_share_pct": 100.0
+     },
+     {
+      "layer": "building_conditions",
+      "layer_label": "Warunki budowlane (2 m p.p.t.)",
+      "atlas": null,
+      "attributes": {
+       "warunki budowlane": "ograniczone",
+       "warunki gruntowo-wodne": "złe",
+       "głębokość wody": ">5mppt",
+       "spadek terenu": "<5%",
+       "zagrożenie osuwiskiem": null,
+       "ruchy masowe": null,
+       "podtopienia": null,
+       "powódź": null,
+       "teren górniczy": null
+      },
+      "overlap_sqm": 3464.2235365857478,
+      "overlap_share_pct": 90.61266132572896
+     },
+     {
+      "layer": "building_conditions",
+      "layer_label": "Warunki budowlane (2 m p.p.t.)",
+      "atlas": null,
+      "attributes": {
+       "warunki budowlane": "ograniczone",
+       "warunki gruntowo-wodne": "złe",
+       "głębokość wody": "2-5mppt",
+       "spadek terenu": "<5%",
+       "zagrożenie osuwiskiem": null,
+       "ruchy masowe": null,
+       "podtopienia": null,
+       "powódź": null,
+       "teren górniczy": null
+      },
+      "overlap_sqm": 358.88847215793254,
+      "overlap_share_pct": 9.387338674283644
+     },
+     {
+      "layer": "groundwater_depth",
+      "layer_label": "Głębokość do pierwszego zwierciadła wód gruntowych",
+      "atlas": null,
+      "attributes": {
+       "głębokość [m]": "5 - 10"
+      },
+      "overlap_sqm": 3167.9053813391924,
+      "overlap_share_pct": 82.86195575997792
+     },
+     {
+      "layer": "groundwater_depth",
+      "layer_label": "Głębokość do pierwszego zwierciadła wód gruntowych",
+      "atlas": null,
+      "attributes": {
+       "głębokość [m]": "10 - 15"
+      },
+      "overlap_sqm": 296.31815524656065,
+      "overlap_share_pct": 7.750705565751175
+     },
+     {
+      "layer": "groundwater_depth",
+      "layer_label": "Głębokość do pierwszego zwierciadła wód gruntowych",
+      "atlas": null,
+      "attributes": {
+       "głębokość [m]": "2 - 5"
+      },
+      "overlap_sqm": 358.88847215793254,
+      "overlap_share_pct": 9.387338674283644
+     }
+    ],
+    "air_quality": null,
+    "warnings": []
+   },
+   "soils": {
+    "status": "research",
+    "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY",
+    "layers_failed": [],
+    "noise": [],
+    "geology": [],
+    "air_quality": null,
+    "warnings": []
+   },
+   "landslides": {
+    "status": "research",
+    "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY",
+    "layers_failed": [],
+    "noise": [],
+    "geology": [],
+    "air_quality": null,
+    "warnings": []
+   }
+  }
+ },
+ "pisz": {
+  "parcel_identifier": "281603_4.0001.496/5",
+  "analyzed_at": "2026-11-05T10:25:06.002758Z",
+  "market": {
+   "status": "available",
+   "area_unit": "m2",
+   "source_area_units": {
+    "land_unbuilt": "ha"
+   },
+   "groups": [
+    {
+     "kind": "land_unbuilt",
+     "transaction_count": 20,
+     "priced_count": 0,
+     "median_area_sqm": null,
+     "statistics": null,
+     "hidden_reason": "MARKET_SAMPLE_TOO_SMALL"
+    }
+   ],
+   "warnings": [
+    "Przy małej próbie statystyki cen są ukryte — liczebność nie pozwala na rzetelną ocenę."
+   ]
+  },
+  "accessibility": {
+   "status": "no_coverage",
+   "reason_code": "ACCESSIBILITY_NO_NETWORK_COVERAGE",
+   "network_version": null,
+   "profile_version": null,
+   "source": {
+    "source_id": "bdot10k",
+    "data_as_of": null,
+    "fetched_at": null
+   },
+   "modes": [],
+   "warnings": [
+    "Dostępności nie ustalono. Brak danych nie oznacza braku usług ani braku połączenia.",
+    "Brak aktywnego wydania BDOT10k w otoczeniu punktu startu — dostępności nie policzono (to nie jest brak usług)."
+   ]
+  },
+  "permits": {
+   "status": "no_coverage",
+   "reason_code": "PERMITS_PARTITION_NOT_IMPORTED",
+   "documents_total": 0,
+   "missing_partitions": [
+    "woj-28",
+    "zgl-2016-2021"
+   ],
+   "coverage": [
+    {
+     "partition_key": "zgl-2022-up",
+     "label": "zgłoszenia z całego kraju od 2022",
+     "source_file": "wynik_zgloszenia_2022_up.zip",
+     "source_last_modified": "2026-11-04T22:36:05Z",
+     "imported_at": "2026-11-05T09:48:58.739566Z",
+     "rows_stored": 942949,
+     "latest_document_date": "2026-11-02"
+    }
+   ],
+   "items": [],
+   "source_data_as_of": "2026-11-04"
+  },
+  "additional_constraints": {
+   "noise": {
+    "status": "unavailable",
+    "reason_code": "ADDITIONAL_SERVICE_TIMEOUT",
+    "layers_failed": [
+     "PL_a_Mroad_Lden",
+     "PL_a_Mroad_Lnight"
+    ],
+    "noise": [],
+    "geology": [],
+    "air_quality": null,
+    "warnings": [
+     "Nie sprawdzono warstw: PL_a_Mroad_Lden, PL_a_Mroad_Lnight — brak trafień w nich nie jest dowodem braku przecięcia."
+    ]
+   },
+   "air_quality": {
+    "status": "no_match",
+    "reason_code": "ADDITIONAL_NO_STATION_IN_RADIUS",
+    "layers_failed": [],
+    "noise": [],
+    "geology": [],
+    "air_quality": null,
+    "warnings": [
+     "Stacja pomiarowa to punkt, a indeks to stan z chwili odczytu — nie wartość dla działki ani średnia roczna.",
+     "Brak stacji GIOŚ w promieniu nie oznacza czystego powietrza."
+    ]
+   },
+   "geology": {
+    "status": "no_coverage",
+    "reason_code": "ADDITIONAL_NO_COVERAGE",
+    "layers_failed": [],
+    "noise": [],
+    "geology": [],
+    "air_quality": null,
+    "warnings": [
+     "Działka leży poza zasięgiem atlasów geologiczno-inżynierskich PIG-PIB — brak danych, nie „brak warunków”."
+    ]
+   },
+   "soils": {
+    "status": "research",
+    "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY",
+    "layers_failed": [],
+    "noise": [],
+    "geology": [],
+    "air_quality": null,
+    "warnings": []
+   },
+   "landslides": {
+    "status": "research",
+    "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY",
+    "layers_failed": [],
+    "noise": [],
+    "geology": [],
+    "air_quality": null,
+    "warnings": []
+   }
+  }
+ }
+}

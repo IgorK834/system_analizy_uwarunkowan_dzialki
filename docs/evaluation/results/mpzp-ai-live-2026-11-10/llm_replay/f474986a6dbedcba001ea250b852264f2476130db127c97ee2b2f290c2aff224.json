@@ -1,0 +1,235 @@
+{
+  "cache_key": "f474986a6dbedcba001ea250b852264f2476130db127c97ee2b2f290c2aff224",
+  "recorded_at": "2026-11-10T18:33:29.883888Z",
+  "request": {
+    "input_sha256": "be8d569cfd0b443c310e69cca0cd468cecdefdf354336f5fabcb8590b5693f23",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy dwuspadowe lub wielospadowe",
+              "quote": "dachy dwuspadowe lub wielospadowe o symetrycznym układzie odpowiadających sobie połaci dachowych i nachyleniu 25*- 40*"
+            }
+          ],
+          "evidence_quote": "h) ustala się geometrię dachów: dachy dwuspadowe lub wielospadowe o symetrycznym układzie odpowiadających sobie połaci dachowych i nachyleniu 25*- 40* lub dachy płaskie;",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "25*",
+          "scope_quote": "Dla terenu zabudowy mieszkaniowej jednorodzinnej, oznaczonego symbolem AIMN, ustala się:",
+          "unit": "deg",
+          "value": 25.0,
+          "zone_symbol": "A1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy dwuspadowe lub wielospadowe",
+              "quote": "dachy dwuspadowe lub wielospadowe o symetrycznym układzie odpowiadających sobie połaci dachowych i nachyleniu 25*- 40*"
+            }
+          ],
+          "evidence_quote": "h) ustala się geometrię dachów: dachy dwuspadowe lub wielospadowe o symetrycznym układzie odpowiadających sobie połaci dachowych i nachyleniu 25*- 40* lub dachy płaskie;",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "40*",
+          "scope_quote": "Dla terenu zabudowy mieszkaniowej jednorodzinnej, oznaczonego symbolem AIMN, ustala się:",
+          "unit": "deg",
+          "value": 40.0,
+          "zone_symbol": "A1MN"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "d) ustala się maksymalną intensywność zabudowy: 1,0,",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "1,0",
+          "scope_quote": "Dla terenu usług oświaty, oznaczonego symbolem A1U-0, ustala się:",
+          "unit": "ratio",
+          "value": 1.0,
+          "zone_symbol": "A1U-O"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "e) ustala się minimalny udział procentowy powierzchni biologicznie czynnej w odniesieniu do powierzchni działki: 80%, z zachowaniem wymogu $6 ust. 7,",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "80%",
+          "scope_quote": "Dla terenu usług oświaty, oznaczonego symbolem A1U-0, ustala się:",
+          "unit": "percent",
+          "value": 80.0,
+          "zone_symbol": "A1U-O"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "f) ustala się maksymalną wysokość zabudowy: 12,0 m, przy czym dla budynków usługowych z dachem płaskim: 11,0 m; z uwzględnieniem $9 ust. 3,",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "12,0 m",
+          "scope_quote": "Dla terenu usług oświaty, oznaczonego symbolem A1U-0, ustala się:",
+          "unit": "m",
+          "value": 12.0,
+          "zone_symbol": "A1U-O"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "building_type",
+              "label": "dla budynków usługowych z dachem płaskim",
+              "quote": "dla budynków usługowych z dachem płaskim: 11,0 m"
+            }
+          ],
+          "evidence_quote": "przy czym dla budynków usługowych z dachem płaskim: 11,0 m;",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "11,0 m",
+          "scope_quote": "Dla terenu usług oświaty, oznaczonego symbolem A1U-0, ustala się:",
+          "unit": "m",
+          "value": 11.0,
+          "zone_symbol": "A1U-O"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy dwuspadowe i wielospadowe",
+              "quote": "dachy dwuspadowe i wielospadowe o symetrycznym układzie odpowiadających sobie połaci dachowych i nachyleniu 25*- 40*"
+            }
+          ],
+          "evidence_quote": "i) ustala się geometrię dachów: dachy dwuspadowe i wielospadowe o symetrycznym układzie odpowiadających sobie połaci dachowych i nachyleniu 25*- 40* lub dachy płaskie,",
+          "operator": "range_lower",
+          "parameter": "roof_angle_min_deg",
+          "raw_value": "25*",
+          "scope_quote": "Dla terenu usług oświaty, oznaczonego symbolem A1U-0, ustala się:",
+          "unit": "deg",
+          "value": 25.0,
+          "zone_symbol": "A1U-O"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [
+            {
+              "kind": "roof_type",
+              "label": "dachy dwuspadowe i wielospadowe",
+              "quote": "dachy dwuspadowe i wielospadowe o symetrycznym układzie odpowiadających sobie połaci dachowych i nachyleniu 25*- 40*"
+            }
+          ],
+          "evidence_quote": "i) ustala się geometrię dachów: dachy dwuspadowe i wielospadowe o symetrycznym układzie odpowiadających sobie połaci dachowych i nachyleniu 25*- 40* lub dachy płaskie,",
+          "operator": "range_upper",
+          "parameter": "roof_angle_max_deg",
+          "raw_value": "40*",
+          "scope_quote": "Dla terenu usług oświaty, oznaczonego symbolem A1U-0, ustala się:",
+          "unit": "deg",
+          "value": 40.0,
+          "zone_symbol": "A1U-O"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "A1MN"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "A1MN"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "A1MN"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "A1MN"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "A1MN"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "A1MN"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "A1MN"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "A1U-O"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "A1U-O"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "A1U-O"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "A1U-O"
+        },
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "A2MN"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "A2MN"
+        }
+      ]
+    },
+    "cost_usd": 0.019101,
+    "finish_reason": "STOP",
+    "input_tokens": 3049,
+    "latency_ms": 13602.0,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 1937
+  },
+  "response_sha256": "261c4e715f0927a9f6a984720c3ca4c309c85190bf33fe9e09102ca637ae4ab9",
+  "schema_version": "1.0.0"
+}

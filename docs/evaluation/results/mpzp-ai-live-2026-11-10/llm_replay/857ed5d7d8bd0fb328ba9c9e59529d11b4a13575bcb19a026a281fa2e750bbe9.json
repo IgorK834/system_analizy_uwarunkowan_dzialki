@@ -1,0 +1,64 @@
+{
+  "cache_key": "857ed5d7d8bd0fb328ba9c9e59529d11b4a13575bcb19a026a281fa2e750bbe9",
+  "recorded_at": "2026-11-10T18:26:23.578394Z",
+  "request": {
+    "input_sha256": "78534d9bf07ef7a2183f91e7c716858ba58887e53a0d1ae6532e53ecfb11d190",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [],
+      "not_found": [
+        {
+          "parameter": "max_building_height_m",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "min_intensity",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "max_intensity",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "max_building_coverage_percent",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "min_biologically_active_percent",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "MNi.1"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "MNi.1"
+        }
+      ]
+    },
+    "cost_usd": 0.003976,
+    "finish_reason": "STOP",
+    "input_tokens": 1816,
+    "latency_ms": 3335.9,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 167
+  },
+  "response_sha256": "15b392528c31926ac138245a376c9325e1d4cdbe3ba8c82c53b97f13062a7c52",
+  "schema_version": "1.0.0"
+}

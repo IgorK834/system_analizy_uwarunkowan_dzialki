@@ -1,0 +1,105 @@
+{
+  "cache_key": "a673a889d0c3be3636800aefd116b76bd92468c8767820a2eb4ec9cc8ac93bff",
+  "recorded_at": "2026-11-10T18:31:13.765937Z",
+  "request": {
+    "input_sha256": "33c328a3408c90fd8615bbfe5531451e96a5d7ea820cf4502e0d099d90fb7510",
+    "model": "gemini-3.8-flash",
+    "prompt_sha256": "126480c2f14155d5fd11324764ec4bc684d5e8d96f993ae7c95255ee31f84ceb",
+    "prompt_version": "mpzp-extraction/1",
+    "provider": "gemini",
+    "schema_version": "mpzp-extraction-schema/1",
+    "temperature": 0.0
+  },
+  "response": {
+    "content": {
+      "candidates": [
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy: nie mniejszą niż 0,1 i nie większą niż 0,9;",
+          "operator": "min",
+          "parameter": "min_intensity",
+          "raw_value": "0,1",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 1IE ustala się:",
+          "unit": "ratio",
+          "value": 0.1,
+          "zone_symbol": "1IE"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "intensywność zabudowy: nie mniejszą niż 0,1 i nie większą niż 0,9;",
+          "operator": "max",
+          "parameter": "max_intensity",
+          "raw_value": "0,9",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 1IE ustala się:",
+          "unit": "ratio",
+          "value": 0.9,
+          "zone_symbol": "1IE"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni zabudowy: nie większy niż 90%;",
+          "operator": "max",
+          "parameter": "max_building_coverage_percent",
+          "raw_value": "90%",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 1IE ustala się:",
+          "unit": "percent",
+          "value": 90.0,
+          "zone_symbol": "1IE"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wskaźnik powierzchni biologicznie czynnej: nie mniejszy niż 10%;",
+          "operator": "min",
+          "parameter": "min_biologically_active_percent",
+          "raw_value": "10%",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 1IE ustala się:",
+          "unit": "percent",
+          "value": 10.0,
+          "zone_symbol": "1IE"
+        },
+        {
+          "applicability": "zone_section",
+          "conditions": [],
+          "evidence_quote": "wysokość zabudowy: nie większą niż 6,0 m;",
+          "operator": "max",
+          "parameter": "max_building_height_m",
+          "raw_value": "6,0 m",
+          "scope_quote": "W zakresie zasad kształtowania zabudowy oraz wskaźników zagospodarowania terenu\noznaczonego na rysunku planu symbolem terenu 1IE ustala się:",
+          "unit": "m",
+          "value": 6.0,
+          "zone_symbol": "1IE"
+        }
+      ],
+      "not_found": [
+        {
+          "parameter": "roof_angle_min_deg",
+          "zone_symbol": "1IE"
+        },
+        {
+          "parameter": "roof_angle_max_deg",
+          "zone_symbol": "1IE"
+        },
+        {
+          "parameter": "max_storeys",
+          "zone_symbol": "1IE"
+        },
+        {
+          "parameter": "setback_m",
+          "zone_symbol": "1IE"
+        }
+      ]
+    },
+    "cost_usd": 0.010053,
+    "finish_reason": "STOP",
+    "input_tokens": 1952,
+    "latency_ms": 8158.8,
+    "model_returned": "gemini-3.8-flash",
+    "output_tokens": 950
+  },
+  "response_sha256": "0044a723379c00557ea348e417c54ddf1bde347f31946b401d4af2da9cc12e1a",
+  "schema_version": "1.0.0"
+}

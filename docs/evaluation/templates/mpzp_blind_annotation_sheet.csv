@@ -1,0 +1,1 @@
+annotator_id,document_id,sample_id,parcel_id,zone_symbol,scope_strategy,parameter,value_status,operator,raw_value,normalized_value,unit,normalization,condition_type,condition_text,status,applicability,evidence,anchor,page,ambiguity_kind,note

@@ -1,0 +1,12 @@
+Żywe zapytanie RCN (rcn_wfs) dla działki 126105_9.0001.311 (Kraków), 2026-11-05, kod z drzewa roboczego,
+funkcja `_market_sync` z `app.services.optional_contexts` w kontenerze backendu. Rodzaj: land_unbuilt.
+
+promień 5000 m, okno 60 mies.: status=unavailable, reason_code=MARKET_RESULT_LIMIT_EXCEEDED  (limit 3000 obiektów; brak cichego obcinania)
+promień 2000 m, okno 36 mies.: status=available; transakcje 125, wolny rynek 104, z ceną 20
+    wykluczone: MARKET_PARTIAL_SHARE 69, MARKET_RIGHT_NOT_OWNERSHIP 10, MARKET_NO_PROPERTY_PRICE 5
+    mediana 3578,09 PLN/m², Q1 499,79, Q3 10836,51, min 31,65, max 35953,85 (duży rozrzut: różne przeznaczenia gruntów — to nie wycena)
+    surowe wiersze 850, duplikaty scalone 47, jednostka powierzchni z geometrii: ha
+promień 3000 m, okno 24 mies.: status=available; transakcje 476, wolny rynek 462, z ceną 43
+    wykluczone: MARKET_PARTIAL_SHARE 106, MARKET_RIGHT_NOT_OWNERSHIP 302, MARKET_NO_PROPERTY_PRICE 11
+    mediana 837,52 PLN/m², Q1 576,26, Q3 3056,96; surowe wiersze 882, duplikaty scalone 298
+Domyślne zapytanie aplikacji (1000 m, 24 mies.) daje dla Krakowa 4 transakcje, 0 z ceną → statystyki ukryte (próba < 5).
