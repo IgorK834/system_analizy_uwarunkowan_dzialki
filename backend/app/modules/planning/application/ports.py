@@ -320,6 +320,20 @@ class RuMpzpActsSource(Protocol):
         """Dokumenty formalne i rysunki po identyfikatorach z ``xlink:href`` aktów."""
 
 
+@runtime_checkable
+class RuMunicipalityActsSource(Protocol):
+    """Rozszerzenie kanału ``mpzp_ru`` o listę aktów gminy (lister indeksu offline, MP-06); osobny port, żeby nie zmieniać
+    kontraktu ``RuMpzpActsSource`` używanego przez analizę."""
+
+    def fetch_municipality_acts(self, teryt: str) -> RuActsResponse:
+        """Akty gminy o TERYT (6 cyfr) z przestrzeni nazw RU; błąd źródła w ``error_code``, nie w wyjątku."""
+
+    def fetch_related(
+        self, document_paths: tuple[str, ...] | list[str], drawing_paths: tuple[str, ...] | list[str]
+    ) -> RuRelatedResponse:
+        """Dokumenty formalne i rysunki po identyfikatorach z ``xlink:href`` aktów."""
+
+
 # --- discovery POG w Rejestrze Urbanistycznym przez WFS (AU-105) -----------------------------------------------
 
 

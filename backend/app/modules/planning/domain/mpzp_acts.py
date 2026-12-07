@@ -13,9 +13,11 @@ bez geometrii. Zasady:
   o przystąpieniu nie jest numerem planu;
 * pierwszeństwo przy aktach nakładających się jest informacyjne, jawne i wersjonowane
   (``PRECEDENCE_RULE_VERSION``). Rozstrzygają wyłącznie sygnały jawne w danych (status, data utraty mocy,
-  rozłączność geometrii). Późniejsza data „obowiązuje od” sama nie rozstrzyga — uchwała może obejmować tylko
-  część obszaru wcześniejszego planu, a zakres zmiany zna dopiero jej tekst. Przy braku rozstrzygnięcia
-  obie uchwały zostają na liście z ``manual_review_required``.
+  dokument uchylający wskazujący inny obowiązujący akt, rozłączność geometrii). Późniejsza data „obowiązuje od”
+  sama nie rozstrzyga — uchwała może obejmować tylko część obszaru wcześniejszego planu, a zakres zmiany zna
+  dopiero jej tekst. Przy braku rozstrzygnięcia obie uchwały zostają na liście z ``manual_review_required``;
+* adres tekstu aktu pochodzi z RU (dokument uchwalający → ``lacze``), a dopiero gdy RU go nie ma — z KIMPZP;
+  rekord pamięta, który kanał dał adres (``document_channel``), zob. ADR-036.
 """
 
 from __future__ import annotations
@@ -36,12 +38,12 @@ from app.modules.planning.domain.kimpzp_discovery import (
     resolution_number_from_text,
 )
 
-KIMPZP_SOURCE_ID: Final[str] = "kimpzp"
-RU_SOURCE_ID: Final[str] = "mpzp_ru"
+KIMPZP_SOURCE_ID: Final = "kimpzp"
+RU_SOURCE_ID: Final = "mpzp_ru"
 
 # Wersja reguły pierwszeństwa informacyjnego (analogicznie do ``planning_compatibility``): zmiana treści
 # reguły zmienia numer wersji, a wynik zapisany w snapshocie niesie wersję, według której powstał.
-PRECEDENCE_RULE_VERSION: Final[str] = "mpzp-act-precedence/1.0"
+PRECEDENCE_RULE_VERSION: Final[str] = "mpzp-act-precedence/1.1"
 MPZP_ACTS_SCHEMA_VERSION: Final[str] = "1.0"
 
 # Przecięcie mniejsze niż ta powierzchnia to szum digitalizacji granicy (styk planów), a nie pokrycie działki.
@@ -62,6 +64,10 @@ MPZP_ACT_NUMBER_FROM_IDENTIFIER: Final[str] = "MPZP_ACT_NUMBER_FROM_IDENTIFIER"
 MPZP_ACT_EFFECTIVE_DATE_MISMATCH: Final[str] = "MPZP_ACT_EFFECTIVE_DATE_MISMATCH"
 MPZP_ACT_HAS_AMENDMENTS: Final[str] = "MPZP_ACT_HAS_AMENDMENTS"
 MPZP_ACT_OLDER_VERSION_DROPPED: Final[str] = "MPZP_ACT_OLDER_VERSION_DROPPED"
+MPZP_ACT_SUPERSEDED_BY_REPEAL: Final[str] = "MPZP_ACT_SUPERSEDED_BY_REPEAL"
+MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED: Final[str] = "MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED"
+MPZP_ACT_DOCUMENT_KIND_OTHER: Final[str] = "MPZP_ACT_DOCUMENT_KIND_OTHER"
+MPZP_ACT_NOT_IN_RU: Final[str] = "MPZP_ACT_NOT_IN_RU"
 
 ActLegalStatus = Literal["binding", "not_binding", "not_yet_binding", "unknown"]
 ActChannel = Literal["kimpzp", "mpzp_ru"]
@@ -280,11 +286,17 @@ def number_from_identifier(identifier: str) -> str | None:
 
 
 def document_number(title: str | None, number: str | None) -> tuple[str | None, str | None]:
-    """(numer, podstawa) z pól dokumentu: ``numerIdentyfikacyjny`` ma pierwszeństwo przed tytułem."""
+    """(numer, podstawa) z pól dokumentu: ``numerIdentyfikacyjny`` ma pierwszeństwo przed tytułem.
+
+    Wyjątek: pole numeru bywa w RU obcięte (``XXIII/594/202`` przy tytule „Uchwała nr XXIII/594/2020 …”).
+    Gdy numer z tytułu jest dłuższy i zaczyna się od numeru z pola, wygrywa numer z tytułu.
+    """
     from_number = normalize_resolution_number(number)
+    from_title = resolution_number_from_text(title)
+    if from_number and from_title and from_title != from_number and from_title.startswith(from_number):
+        return from_title, "document_title"
     if from_number:
         return from_number, "document_number"
-    from_title = resolution_number_from_text(title)
     if from_title:
         return from_title, "document_title"
     return None, None
@@ -330,6 +342,13 @@ class MpzpActRecord:
     resolution_date: date | None = None
     # Wszystkie znane linki do tekstu aktu (z obu kanałów) — wyłącznie do dopasowania aktu bez numeru.
     match_links: tuple[str, ...] = ()
+    # Adres tekstu z każdego kanału osobno (``document_url`` to pierwszy z nich: RU, potem KIMPZP) i kanał, który
+    # dał ``document_url`` — provenance adresu (ADR-036).
+    ru_document_url: str | None = None
+    kimpzp_document_url: str | None = None
+    document_channel: ActChannel | None = None
+    # Dokumenty uchylające akt (RU ``dokumentUchylajacy``/``dokumentUniewazniajacy``): jawny sygnał pierwszeństwa.
+    repeals: tuple[ActAmendment, ...] = ()
     ru: RuActRecord | None = field(default=None, compare=False)
     kimpzp: KimpzpAct | None = field(default=None, compare=False)
 
@@ -462,7 +481,8 @@ def ru_candidates(
                 codes.append(MPZP_ACT_NUMBER_FROM_IDENTIFIER)
         if intersection.geometry_repaired:
             codes.append(MPZP_ACT_GEOMETRY_REPAIRED)
-        amendments = _ru_amendments(act, documents)
+        amendments = _ru_documents(act, documents, ("dokumentZmieniajacy",))
+        repeals = _ru_documents(act, documents, ("dokumentUchylajacy", "dokumentUniewazniajacy"))
         if amendments:
             codes.append(MPZP_ACT_HAS_AMENDMENTS)
         effective_from = act.effective_from
@@ -475,6 +495,7 @@ def ru_candidates(
             for identifier in act.drawing_refs
             if identifier in drawings
         ]
+        document_url = _first_https(document.links) if document else None
         records.append(
             MpzpActRecord(
                 act_identifier=act.identifier,
@@ -485,7 +506,7 @@ def ru_candidates(
                 effective_to=act.effective_to,
                 legal_status=status,
                 raw_status=act.status_title or act.status_code,
-                document_url=_first_https(document.links) if document else None,
+                document_url=document_url,
                 document_kind=kind,
                 legend_url=_first_https([item.legend for item in drawing_links]),
                 drawing_url=_first_https([item.link for item in drawing_links]),
@@ -496,15 +517,21 @@ def ru_candidates(
                 journal=document.journal if document else None,
                 resolution_date=document.document_date if document else None,
                 match_links=tuple(document.links) if document else (),
+                ru_document_url=document_url,
+                document_channel="mpzp_ru" if document_url else None,
+                repeals=repeals,
                 ru=act,
             )
         )
     return records
 
 
-def _ru_amendments(act: RuActRecord, documents: dict[str, RuDocumentRecord]) -> tuple[ActAmendment, ...]:
+def _ru_documents(
+    act: RuActRecord, documents: dict[str, RuDocumentRecord], roles: tuple[str, ...]
+) -> tuple[ActAmendment, ...]:
+    """Dokumenty aktu o danej roli (zmiana, uchylenie) jako wpisy łańcucha; brak rekordu dokumentu to wpis pusty."""
     found: list[ActAmendment] = []
-    for identifier in act.documents_of("dokumentZmieniajacy"):
+    for identifier in act.documents_of(*roles):
         document = documents.get(identifier)
         if document is None:
             found.append(ActAmendment(source="mpzp_ru"))
@@ -559,6 +586,8 @@ def kimpzp_candidates(acts: Sequence[KimpzpAct], as_of: date) -> list[MpzpActRec
                 journal=act.journal,
                 resolution_date=act.resolution_date,
                 match_links=tuple(url for url in (act.text_url, act.www_url) if url),
+                kimpzp_document_url=act.document_url,
+                document_channel="kimpzp" if act.document_url else None,
                 kimpzp=act,
             )
         )
@@ -597,6 +626,22 @@ def merge_channels(
     return merged
 
 
+def _merged_document(
+    ru: MpzpActRecord, kimpzp: MpzpActRecord
+) -> tuple[str | None, DocumentKind | None, ActChannel | None]:
+    """Adres tekstu aktu zapisanego w obu kanałach: RU (uchwalający), KIMPZP, RU (dokument ogólny), uchwała o przystąpieniu.
+
+    Uchwała o przystąpieniu nie jest tekstem planu, więc wygrywa z nią każdy inny adres, także z KIMPZP.
+    """
+    if ru.ru_document_url and ru.document_kind == "adopting":
+        return ru.ru_document_url, "adopting", "mpzp_ru"
+    if kimpzp.kimpzp_document_url:
+        return kimpzp.kimpzp_document_url, kimpzp.document_kind, "kimpzp"
+    if ru.ru_document_url:
+        return ru.ru_document_url, ru.document_kind, "mpzp_ru"
+    return None, ru.document_kind or kimpzp.document_kind, None
+
+
 def _merge_pair(ru: MpzpActRecord, kimpzp: MpzpActRecord) -> MpzpActRecord:
     codes = list(ru.reason_codes)
     for code in kimpzp.reason_codes:
@@ -616,7 +661,9 @@ def _merge_pair(ru: MpzpActRecord, kimpzp: MpzpActRecord) -> MpzpActRecord:
         status = "binding"
     else:
         status = "unknown"
-    document = _first_https([ru.document_url, kimpzp.document_url]) or ru.document_url or kimpzp.document_url
+    document, document_kind, document_channel = _merged_document(ru, kimpzp)
+    if document_kind == "other" and document_channel == "mpzp_ru" and MPZP_ACT_DOCUMENT_KIND_OTHER not in codes:
+        codes.append(MPZP_ACT_DOCUMENT_KIND_OTHER)
     amendments = list(ru.amendments)
     known = {item.resolution_number and resolution_key(item.resolution_number) for item in amendments}
     amendments.extend(
@@ -638,7 +685,11 @@ def _merge_pair(ru: MpzpActRecord, kimpzp: MpzpActRecord) -> MpzpActRecord:
         legal_status=status,
         raw_status=ru.raw_status or kimpzp.raw_status,
         document_url=document,
-        document_kind=ru.document_kind or kimpzp.document_kind,
+        document_kind=document_kind,
+        ru_document_url=ru.ru_document_url,
+        kimpzp_document_url=kimpzp.kimpzp_document_url,
+        document_channel=document_channel,
+        repeals=ru.repeals,
         legend_url=ru.legend_url or kimpzp.legend_url,
         drawing_url=ru.drawing_url or kimpzp.drawing_url,
         sources=("kimpzp", "mpzp_ru"),
@@ -662,16 +713,45 @@ def _overlap(left: MpzpActRecord, right: MpzpActRecord) -> bool | None:
     return float(shared.area) >= MIN_INTERSECTION_AREA_SQM
 
 
+def _explicit_repeals(participants: Sequence[MpzpActRecord]) -> dict[int, MpzpActRecord]:
+    """Akty uczestniczące, które jawnie uchyla dokument innego uczestniczącego aktu (klucz: ``id`` rekordu).
+
+    Sygnał jest jawny w danych RU: dokument uchylający (``dokumentUchylajacy``/``dokumentUniewazniajacy``) ma numer
+    uchwały równy numerowi innego aktu, który obowiązuje na dzień analizy. Samo istnienie dokumentu uchylającego
+    bez dopasowania nie rozstrzyga. Wzajemne uchylenia (błąd danych) są pomijane.
+    """
+    by_key = {record.key(): record for record in participants if record.resolution_number}
+    found: dict[int, MpzpActRecord] = {}
+    for record in participants:
+        for repeal in record.repeals:
+            if not repeal.resolution_number:
+                continue
+            successor = by_key.get("nr:" + resolution_key(repeal.resolution_number))
+            if successor is not None and successor is not record:
+                found[id(record)] = successor
+                break
+    for record in participants:
+        successor = found.get(id(record))
+        if successor is not None and found.get(id(successor)) is record:
+            found.pop(id(record), None)
+            found.pop(id(successor), None)
+    return found
+
+
 def apply_precedence(records: Sequence[MpzpActRecord]) -> list[MpzpActRecord]:
-    """Reguła ``mpzp-act-precedence/1.0`` — patrz opis modułu.
+    """Reguła ``mpzp-act-precedence/1.1`` — patrz opis modułu.
 
     R1  akt bez mocy albo jeszcze nieobowiązujący (utracił moc, projekt) nie uczestniczy → ``not_in_force``;
+    R1a akt uchylony jawnie dokumentem innego obowiązującego aktu (numer dokumentu uchylającego = numer aktu)
+        → ``superseded`` i nie uczestniczy w dalszych krokach (dodane w 1.1, ADR-036);
     R2  akty uczestniczące, których części działki są rozłączne (obie geometrie znane) → ``complementary``;
     R3  akty uczestniczące, które mogą się nakładać (geometria wspólna albo nieznana) → ``unresolved``
         i ``manual_review_required`` — późniejsza data „obowiązuje od” sama nie rozstrzyga;
     R4  jedyny akt uczestniczący → ``applies``.
     """
-    participants = [r for r in records if r.in_force_candidate]
+    candidates = [r for r in records if r.in_force_candidate]
+    superseded = _explicit_repeals(candidates)
+    participants = [r for r in candidates if id(r) not in superseded]
     parent = {index: index for index in range(len(participants))}
 
     def find(index: int) -> int:
@@ -705,6 +785,10 @@ def apply_precedence(records: Sequence[MpzpActRecord]) -> list[MpzpActRecord]:
             precedence = "applies"
         if record.legal_status == "unknown":
             review = True
+        if record.repeals:
+            # Dokument uchylający jest przy akcie, który źródło uznaje za obowiązujący, i nie wskazuje innego aktu.
+            codes.append(MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED)
+            review = True
         outcome[id(record)] = replace(
             record,
             precedence=precedence,
@@ -713,7 +797,15 @@ def apply_precedence(records: Sequence[MpzpActRecord]) -> list[MpzpActRecord]:
         )
     result: list[MpzpActRecord] = []
     for record in records:
-        if record.in_force_candidate:
+        if id(record) in superseded:
+            result.append(
+                replace(
+                    record,
+                    precedence="superseded",
+                    reason_codes=tuple(dict.fromkeys([*record.reason_codes, MPZP_ACT_SUPERSEDED_BY_REPEAL])),
+                )
+            )
+        elif record.in_force_candidate:
             result.append(outcome[id(record)])
         else:
             result.append(replace(record, precedence="not_in_force"))

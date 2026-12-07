@@ -21,9 +21,19 @@ Strategie (numeracja z Task 20.6):
    ostrzeżeniem ``ZONE_SCOPE_AMBIGUOUS`` i ręczną weryfikacją.
 
 Reguły rozstrzygające: sekcja wprowadzająca KILKA symboli jest ``zone_section`` tylko
-wtedy, gdy symbol nie ma własnej, jednosymbolowej sekcji (inaczej to ``general_clause``);
-dopasowanie symbolu jest dokładne (odstępy tolerowane), a pomyłki OCR (I/1, O/0, l/1) są
-tylko zapasem z karą pewności i ostrzeżeniem ``ZONE_SYMBOL_OCR_MATCH``.
+wtedy, gdy symbol nie ma własnej, jednosymbolowej sekcji (inaczej to ``general_clause``).
+
+Symbol z mapy jest dopasowywany do symbolu W DOKUMENCIE przez słownik aktu (MP-04,
+``ZoneSymbolDictionary``): wprost (odstępy tolerowane), a potem — tylko gdy to wskazuje
+DOKŁADNIE JEDEN symbol dokumentu — z różnicą w kropkach (``ZONE_SYMBOL_NEAR_MATCH``) albo z pomyłką
+OCR z klas I/1/l, O/0, S/5, B/8 (``ZONE_SYMBOL_OCR_MATCH``, tylko dla tekstu z OCR, z karą pewności).
+Gdy pasuje kilka symboli dokumentu, symbol jest nierozstrzygnięty (``ZONE_SYMBOL_AMBIGUOUS``): bez bloków,
+bez wartości. Bez rozmytego dopasowania poza tymi klasami (ADR-021).
+
+Strategia tekstu ciągłego: gdy struktura dokumentu nie rozpoznała żadnego ustępu wprowadzającego
+strefę (typowo skan, w którym OCR zamienił „§” na „$”), sekcją strefy jest tekst od zdania
+wprowadzającego („Dla terenu …, oznaczonego symbolem X, ustala się:”) do następnego zdania wprowadzającego
+inną strefę ze słownika — z niższą pewnością niż sekcja ze struktury.
 """
 
 from __future__ import annotations
@@ -42,16 +52,28 @@ from app.modules.planning.domain.zone_blocks import (
     block_from_span,
 )
 from app.shared.zone_symbol import (
+    SymbolLookup,
+    ZoneSymbolDictionary,
+    expand_symbol_list,
+    expand_symbol_range,
     find_zone_symbol_mentions,
     find_zone_symbol_range_mentions,
+    is_zone_symbol_token,
+    zone_symbol_loose_key,
+    zone_symbol_ocr_key,
     zone_symbol_text_pattern,
 )
 
 ZONE_SECTION_NOT_FOUND: Final[str] = "ZONE_SECTION_NOT_FOUND"
 ZONE_SYMBOL_OCR_MATCH: Final[str] = "ZONE_SYMBOL_OCR_MATCH"
 ZONE_SYMBOL_NEAR_MATCH: Final[str] = "ZONE_SYMBOL_NEAR_MATCH"
+ZONE_SYMBOL_AMBIGUOUS: Final[str] = "ZONE_SYMBOL_AMBIGUOUS"
 ZONE_SCOPE_MULTIPLE_SECTIONS: Final[str] = "ZONE_SCOPE_MULTIPLE_SECTIONS"
+ZONE_LIST_ROW_UNRESOLVED: Final[str] = "ZONE_LIST_ROW_UNRESOLVED"
 OCR_CONFIDENCE_FACTOR: Final[float] = 0.75
+NEAR_CONFIDENCE_FACTOR: Final[float] = 0.9
+FLAT_SECTION_CONFIDENCE: Final[float] = 0.7
+FLAT_SHARED_SECTION_CONFIDENCE: Final[float] = 0.6
 
 _ITEM_TYPES: Final[frozenset[str]] = frozenset({"dash", "letter", "point", "html_list_item", "table_row", "section"})
 _CONTAINER_TYPES: Final[tuple[str, ...]] = ("paragraph", "section", "chapter")
@@ -88,9 +110,23 @@ _KEYED_BY_TERRAIN: Final[re.Pattern[str]] = re.compile(
 _KEYED_BARE: Final[re.Pattern[str]] = re.compile(
     rf"^(?P<key>{_SYMBOL_LIKE}(?:\s*(?:,|i|oraz)\s*{_SYMBOL_LIKE})*){_SEPARATOR}"
 )
-_KEYED_RESIDUAL: Final[re.Pattern[str]] = re.compile(r"^(?:w|dla|na)\s+pozosta\w+\s+(?:terenach|terenów|obszarach|strefach)", re.IGNORECASE)
+_KEYED_RESIDUAL: Final[re.Pattern[str]] = re.compile(
+    r"^(?:w|dla|na)\s+pozosta\w+\s+(?:terenach|terenów|terenie|terenu|obszarach|obszarze|strefach|zakresie)\b", re.IGNORECASE
+)
 _KEYED_ZONE_AREA: Final[re.Pattern[str]] = re.compile(r"^(?:w|dla)\s+(?:strefie|strefach)\b", re.IGNORECASE)
+# Nagłówek listy, której pozycje dotyczą stref wyznaczonych NA RYSUNKU („wprowadza się strefy zwiększonego udziału …
+# oznaczone na rysunku planu, dla których ustala się:”): wartości z jej pozycji zależą od rysunku, nie od symbolu terenu.
+_ZONE_AREA_HEADER: Final[re.Pattern[str]] = re.compile(
+    r"^(?:(?:wprowadza|wyznacza|ustala|określa)\s+się\s+|dla\s+|w\s+)stref\w*\b(?P<rest>[^:;]{0,240}?)"
+    r"\boznaczon\w*\s+na\s+rysunku\s+planu[^:;]{0,160}:",
+    re.IGNORECASE,
+)
+_KEY_RANGE: Final[re.Pattern[str]] = re.compile(
+    r"^(?:od\s+)?(?P<a>\S+)\s+(?:do|[–—-])\s+(?P<b>\S+)$", re.IGNORECASE
+)
 _KEY_SPLIT: Final[re.Pattern[str]] = re.compile(r"\s*(?:,\s+|;|\si\s|\soraz\s)\s*")
+# Początek zdania wprowadzającego w tekście ciągłym: po końcu zdania, wierszu albo znaczniku § (OCR czyta go także jako „$”).
+_CLAUSE_START: Final[re.Pattern[str]] = re.compile(r"(?:[.;:]\s+|\n+|[§$]\s*\d+\w*\.\s*)")
 
 
 @dataclass(frozen=True)
@@ -140,8 +176,11 @@ class _Key:
 
 
 class _Resolver:
-    def __init__(self, view: DocumentStructureView) -> None:
+    def __init__(self, view: DocumentStructureView, *, ocr_confusions: bool = True) -> None:
         self.view = view
+        self.ocr_confusions = ocr_confusions
+        self._dictionary: ZoneSymbolDictionary | None = None
+        self._flat_headings: tuple[int, ...] | None = None
 
     # --- węzły ----------------------------------------------------------------------------
 
@@ -210,6 +249,10 @@ class _Resolver:
         Symbole wspólne to kolejne symbole albo zakres od frazy „symbolem/symbolami” do końca zdania.
         """
         lead_start, lead = self.lead(node)
+        return self.intro_in_lead(lead_start, lead, mention)
+
+    def intro_in_lead(self, lead_start: int, lead: str, mention: tuple[int, int]) -> tuple[bool, list[str], bool]:
+        """``is_intro`` dla zdania ``lead`` zaczynającego się w dokumencie na ``lead_start`` (także tekst ciągły)."""
         if not _INTRO_START.match(lead):
             return False, [], False
         rel = mention[0] - lead_start
@@ -299,17 +342,101 @@ class _Resolver:
         tokens = tuple(token.strip(" .") for token in _KEY_SPLIT.split(match.group("key")) if token.strip(" ."))
         return _Key("symbols", tokens) if tokens else None
 
-    def names(self, key: _Key, symbol: str) -> bool:
-        pattern = re.compile(zone_symbol_text_pattern(symbol, with_boundaries=False), re.IGNORECASE)
-        return any(pattern.fullmatch(" ".join(token.split())) for token in key.tokens)
+    @staticmethod
+    def key_forms(key: _Key) -> list[str]:
+        """Zapisy symboli klucza pozycji: tokeny oraz symbole rozwiniętych zakresów („od 1.4.MW/U do 1.9.MW/U”)."""
+        forms: list[str] = []
+        for token in key.tokens:
+            forms.append(token)
+            if _KEY_RANGE.match(token.strip()) is not None:
+                forms.extend(expand_symbol_list(token.strip()))
+        return forms
 
     @staticmethod
-    def _loose(text: str) -> str:
-        return re.sub(r"[\s.]", "", text).casefold()
+    def key_complete(key: _Key) -> bool:
+        """Czy każdy token klucza to symbol albo zakres, który da się rozwinąć (inaczej zbioru wiersza nie znamy)."""
+        for token in key.tokens:
+            token = token.strip()
+            ranged = _KEY_RANGE.match(token)
+            if ranged is not None and is_zone_symbol_token(ranged["a"]) and is_zone_symbol_token(ranged["b"]):
+                if expand_symbol_range(ranged["a"], ranged["b"]) is None:
+                    return False
+            elif not is_zone_symbol_token(token):
+                return False
+        return True
+
+    def names(self, key: _Key, symbol: str) -> bool:
+        pattern = re.compile(zone_symbol_text_pattern(symbol, with_boundaries=False), re.IGNORECASE)
+        return any(pattern.fullmatch(" ".join(form.split())) for form in self.key_forms(key))
 
     def names_loosely(self, key: _Key, symbol: str) -> bool:
-        """Symbol w pozycji listy różni się od żądanego tylko kropkami/odstępami (literówka w planie)."""
-        return any(self._loose(token) == self._loose(symbol) for token in key.tokens) and not self.names(key, symbol)
+        """Symbol w pozycji listy różni się od żądanego tylko kropkami/odstępami (literówka w planie).
+
+        Ta sama normalizacja co krok ``near`` słownika (``zone_symbol_loose_key``): jedna reguła zamiast dwóch.
+        """
+        wanted = zone_symbol_loose_key(symbol)
+        return any(zone_symbol_loose_key(form) == wanted for form in self.key_forms(key)) and not self.names(key, symbol)
+
+    def row_status(self, key: _Key, symbol: str) -> str:
+        """Stosunek wiersza listy do symbolu: ``named`` | ``loose`` | ``other`` | ``unresolved_symbols`` | ``unresolved_words``.
+
+        MP-09: gdy nie da się rozstrzygnąć, czy wiersz dotyczy symbolu, „pozostałe tereny” nie są zgadywane.
+        ``unresolved_symbols``: wiersz nie nazywa symbolu, ale ma zapis, którego nie da się porównać ze słownikiem
+        (token niebędący symbolem obok symboli, zakres bez rozwinięcia) albo zapis równy symbolowi dopiero po klasach
+        pomyłek OCR (tylko tekst z OCR). ``unresolved_words``: klucz wiersza to opis terenu bez symboli
+        („w terenach zabudowy usługowej – …”) — nie przypisujemy go nikomu, ale zbioru resztowego też nie znamy.
+        """
+        if self.names(key, symbol):
+            return "named"
+        if self.names_loosely(key, symbol):
+            return "loose"
+        if not self.key_complete(key):
+            readable = any(
+                is_zone_symbol_token(token.strip()) or _KEY_RANGE.match(token.strip()) is not None for token in key.tokens
+            )
+            return "unresolved_symbols" if readable else "unresolved_words"
+        if self.ocr_confusions:
+            wanted = zone_symbol_ocr_key(symbol)
+            if any(zone_symbol_ocr_key(form) == wanted for form in self.key_forms(key)):
+                return "unresolved_symbols"
+        return "other"
+
+    @property
+    def dictionary(self) -> ZoneSymbolDictionary:
+        """Słownik symboli aktu: z tekstu dokumentu oraz z kluczy pozycji list („w terenie X – …”)."""
+        if self._dictionary is None:
+            keyed = [
+                token
+                for _holder, items in self.gated_lists(None)
+                for _item, key in items
+                if key is not None and key.kind == "symbols"
+                for token in key.tokens
+                if is_zone_symbol_token(token)
+            ]
+            self._dictionary = ZoneSymbolDictionary.from_text(self.view.text).with_symbols(keyed)
+        return self._dictionary
+
+    # --- dopasowanie symbolu z mapy do symbolu w dokumencie ------------------------------------------
+
+    def match_symbol(self, symbol: str) -> tuple[str, float, str | None, tuple[str, ...]]:
+        """(zapis w dokumencie, mnożnik pewności, kod ostrzeżenia, kody nierozstrzygnięcia) dla symbolu bez wzmianki wprost."""
+        lookup: SymbolLookup = self.dictionary.lookup(symbol, ocr=self.ocr_confusions)
+        if lookup.status == "ambiguous":
+            return symbol, 0.0, None, (ZONE_SECTION_NOT_FOUND, ZONE_SYMBOL_AMBIGUOUS)
+        if lookup.status in {"exact", "near", "ocr"} and lookup.symbol is not None:
+            if find_zone_symbol_mentions(self.view.text, lookup.symbol):
+                code = {"near": ZONE_SYMBOL_NEAR_MATCH, "ocr": ZONE_SYMBOL_OCR_MATCH}.get(lookup.status)
+                return lookup.symbol, {"near": NEAR_CONFIDENCE_FACTOR, "ocr": OCR_CONFIDENCE_FACTOR}.get(lookup.status, 1.0), code, ()
+        if self.ocr_confusions:
+            # Symbolu nie ma w słowniku (np. wymieniony poza listami): jedyny zapis tekstu po klasach OCR też jest jednoznaczny.
+            spans = find_zone_symbol_mentions(self.view.text, symbol, ocr_tolerant=True)
+            forms = {"".join(self.view.text[a:b].split()).casefold() for a, b in spans}
+            if len(forms) > 1:
+                return symbol, 0.0, None, (ZONE_SECTION_NOT_FOUND, ZONE_SYMBOL_AMBIGUOUS)
+            if spans:
+                a, b = spans[0]
+                return " ".join(self.view.text[a:b].split()), OCR_CONFIDENCE_FACTOR, ZONE_SYMBOL_OCR_MATCH, ()
+        return symbol, 0.0, None, (ZONE_SECTION_NOT_FOUND,)
 
     def gated_lists(self, scope: StructureNodeView | None) -> list[tuple[StructureNodeView, list[tuple[StructureNodeView, _Key | None]]]]:
         found = []
@@ -340,15 +467,21 @@ class _Resolver:
         ranges = self.range_mentions(symbol, mentions)
         mentions.extend(ranges)
         mentions.sort()
-        ocr_only = False
+        factor = 1.0
         if not mentions:
-            mentions = find_zone_symbol_mentions(self.view.text, symbol, ocr_tolerant=True)
-            ocr_only = bool(mentions)
-            if ocr_only:
-                warnings.append(ZONE_SYMBOL_OCR_MATCH)
+            matched, factor, code, unresolved = self.match_symbol(symbol)
+            if unresolved:
+                return [], list(unresolved)
+            if code is not None:
+                warnings.append(code)
+            symbol = matched  # dalej pracujemy na zapisie z dokumentu; ostrzeżenie niesie różnicę wobec symbolu z mapy
+            mentions = list(find_zone_symbol_mentions(self.view.text, symbol))
+            ranges = self.range_mentions(symbol, mentions)
+            mentions.extend(ranges)
+            mentions.sort()
         if not mentions:
             return [], [ZONE_SECTION_NOT_FOUND]
-        factor = OCR_CONFIDENCE_FACTOR if ocr_only else 1.0
+        inexact = bool(warnings)
 
         found: dict[tuple[int, int], _Intro] = {}
         for mention in mentions:
@@ -392,6 +525,8 @@ class _Resolver:
         dedicated = bool(dedicated_intros)
         pieces: list[_Piece] = []
         zone_nodes: list[StructureNodeView] = []
+        if not dedicated_intros and not shared_intros:
+            pieces.extend(self.flat_pieces(symbol, mentions, tuple(warnings if inexact else ()), factor))
         for intro in sorted([*dedicated_intros, *shared_intros], key=lambda i: (i.start, -i.end)):
             node, shared = intro.node, intro.shared
             zone_nodes.append(node)
@@ -418,7 +553,7 @@ class _Resolver:
             base = base or ((intro.start, intro.end),)
             pieces.append(
                 _Piece(node, base, kind, strategy, reason, confidence * factor,
-                       (*(warnings if ocr_only else ()), *notes), intro.node_ids)
+                       (*(warnings if inexact else ()), *notes), intro.node_ids)
             )
             pieces.extend(extra)
         # klauzule ogólne poza sekcjami strefy
@@ -441,6 +576,73 @@ class _Resolver:
         if len(zone_sections) > 1 and sum(1 for p in zone_sections if p.strategy in (1, 3)) > 1:
             warnings.append(ZONE_SCOPE_MULTIPLE_SECTIONS)
         return pieces, list(dict.fromkeys(warnings))
+
+    # --- tekst ciągły (struktura nie rozpoznała ustępów) ------------------------------------------------
+
+    def clause_start(self, offset: int) -> int | None:
+        """Początek zdania wprowadzającego strefę, w którym leży ``offset`` (tekst ciągły); ``None`` — to nie wprowadzenie."""
+        text = self.view.text
+        low = max(0, offset - _LEAD_LIMIT)
+        candidates = [low + found.end() for found in _CLAUSE_START.finditer(text[low:offset])]
+        if low == 0:
+            candidates.append(0)
+        for start in reversed(candidates):
+            sentence = text[start : start + _LEAD_LIMIT]
+            if not _INTRO_START.match(sentence):
+                continue
+            end = self.intro_end(sentence)
+            if end is not None and start + end >= offset:
+                return start
+        return None
+
+    def flat_headings(self) -> tuple[int, ...]:
+        """Początki wszystkich zdań wprowadzających strefy ze słownika (granice sekcji w tekście ciągłym)."""
+        if self._flat_headings is None:
+            text = self.view.text
+            starts: set[int] = set()
+            for known in self.dictionary.zone_symbols:
+                for mention in find_zone_symbol_mentions(text, known):
+                    start = self.clause_start(mention[0])
+                    if start is not None and self.intro_in_lead(start, text[start : start + _LEAD_LIMIT], mention)[0]:
+                        starts.add(start)
+            self._flat_headings = tuple(sorted(starts))
+        return self._flat_headings
+
+    def flat_pieces(
+        self, symbol: str, mentions: list[tuple[int, int]], warnings: tuple[str, ...], factor: float
+    ) -> list[_Piece]:
+        """Sekcje strefy w tekście ciągłym: od zdania wprowadzającego do następnego zdania wprowadzającego inną strefę."""
+        text = self.view.text
+        sections: dict[int, bool] = {}
+        for mention in mentions:
+            start = self.clause_start(mention[0])
+            if start is None:
+                continue
+            ok, _tokens, shared = self.intro_in_lead(start, text[start : start + _LEAD_LIMIT], mention)
+            if ok:
+                sections[start] = sections.get(start, shared) and shared
+        if not sections:
+            return []
+        headings = self.flat_headings()
+        pieces: list[_Piece] = []
+        for start in sorted(sections):
+            shared = sections[start]
+            end = next((heading for heading in headings if heading > start), len(text))
+            node = self.owner(start)
+            confidence = FLAT_SHARED_SECTION_CONFIDENCE if shared else FLAT_SECTION_CONFIDENCE
+            kind: ScopeKind = "zone_section"
+            strategy = 2 if shared else 1
+            reason = (
+                "tekst ciągły bez ustępów w strukturze: sekcja od zdania wprowadzającego strefę do następnego "
+                + ("(wspólna dla kilku symboli)" if shared else "wprowadzenia innej strefy")
+            )
+            base, extra, notes = self.gate_node(node, symbol, kind, factor, start, end, [])
+            pieces.append(
+                _Piece(node, base or ((start, end),), kind, strategy, reason, confidence * factor,
+                       (*warnings, *notes), (node.node_id,))
+            )
+            pieces.extend(extra)
+        return pieces
 
     def informative_row(self, row: StructureNodeView) -> bool:
         """Wiersz tabeli z literami i cyframi (nie linia podziału ani pusta komórka)."""
@@ -468,27 +670,58 @@ class _Resolver:
             node.page_to, node.depth,
         )
         for holder, keyed in self.gated_lists(scope):
-            exact = [item for item, key in keyed if key and key.kind == "symbols" and self.names(key, symbol)]
-            loose = [item for item, key in keyed if key and key.kind == "symbols" and self.names_loosely(key, symbol)]
+            status = {id(item): self.row_status(key, symbol) for item, key in keyed if key and key.kind == "symbols"}
+            exact = [item for item, key in keyed if status.get(id(item)) == "named"]
+            loose = [item for item, key in keyed if status.get(id(item)) == "loose"]
             named = [*exact, *loose]
             if loose:
                 notes.append(ZONE_SYMBOL_NEAR_MATCH)
-            others = [
-                item for item, key in keyed
-                if key and key.kind == "symbols" and item not in exact and item not in loose
-            ]
+            unresolved = [item for item, _key in keyed if status.get(id(item)) == "unresolved_symbols"]
+            unread = [item for item, _key in keyed if status.get(id(item)) == "unresolved_words"]
+            others = [item for item, _key in keyed if status.get(id(item)) == "other"]
             residual = [item for item, key in keyed if key and key.kind == "residual"]
             zone_area = [item for item, key in keyed if key and key.kind == "zone_area"]
-            holes.extend((item.start, item.end) for item in [*others, *residual, *zone_area])
+            holes.extend((item.start, item.end) for item in [*others, *unresolved, *unread, *residual, *zone_area])
             head = self.head_span(holder)
-            if residual and not named:
+            if unresolved or (unread and residual and not named):
+                # Zbiór symboli wiersza nie daje się rozstrzygnąć (token spoza słownika, zakres bez rozwinięcia, pomyłka
+                # OCR, opis zamiast symboli): ani wiersz, ani „pozostałe tereny” nie są przypisywane strefie.
+                rows = [*unresolved, *([] if named else residual)]
+                extra.append(self.list_piece(holder, head, rows, "fallback", 4,
+                                             "zbioru symboli wiersza listy nie da się rozstrzygnąć ze słownika aktu; "
+                                             "klauzula „w pozostałych terenach” i wiersz nierozstrzygnięte", 0.3 * factor,
+                                             (ZONE_SCOPE_AMBIGUOUS, ZONE_LIST_ROW_UNRESOLVED)))
+            elif residual and not named:
                 extra.append(self.list_piece(holder, head, residual, "residual_clause", 4,
                                              "klauzula „w pozostałych terenach”: symbol nie występuje wprost w liście", 0.6 * factor))
             if zone_area:
                 extra.append(self.list_piece(holder, head, zone_area, "fallback", 4,
                                              "pozycje „w strefie …” zależą od rysunku planu; zakres nierozstrzygnięty", 0.3 * factor,
                                              (ZONE_SCOPE_AMBIGUOUS,)))
+        for node in self.zone_area_headers(scope):
+            holes.append((node.start, node.end))
+            extra.append(_Piece(node, ((node.start, node.end),), "fallback", 4,
+                                "lista stref wyznaczonych na rysunku planu: wartości zależą od rysunku; zakres nierozstrzygnięty",
+                                0.3 * factor, (ZONE_SCOPE_AMBIGUOUS,), (node.node_id,)))
         return self.subtract(start, end, holes), extra, tuple(dict.fromkeys(notes))
+
+    def zone_area_headers(self, scope: StructureNodeView) -> list[StructureNodeView]:
+        """Najbardziej zewnętrzne węzły w zakresie, których wstęp wprowadza strefy z rysunku („…oznaczone na rysunku planu, dla których ustala się:”).
+
+        Wstęp z wyliczonym symbolem terenu („oznaczonych symbolami …”) jest sekcją strefy, nie strefą z rysunku.
+        """
+        found: list[StructureNodeView] = []
+        for node in self.view.nodes:
+            if node.node_id == scope.node_id or not self.contains_node(scope, node) or node.node_type in {"fragment", "document"}:
+                continue
+            if any(self.contains_node(outer, node) for outer in found):
+                continue
+            _, lead = self.lead(node)
+            match = _ZONE_AREA_HEADER.match(lead.lstrip())
+            if match is None or re.search(r"\bsymbol\w*", match.group(0), re.IGNORECASE):
+                continue
+            found.append(node)
+        return found
 
     def list_piece(
         self, holder: StructureNodeView, head: tuple[int, int], items: list[StructureNodeView], kind: ScopeKind,
@@ -541,9 +774,15 @@ class _Resolver:
         return tuple(seg for seg in merged if self.view.text[seg[0] : seg[1]].strip())
 
 
-def resolve_zone_scope(view: DocumentStructureView, symbols: Sequence[str]) -> ScopeResolution:
-    """Bloki dla symboli: ten sam dokument i symbole dają identyczną, uporządkowaną listę."""
-    resolver = _Resolver(view)
+def resolve_zone_scope(
+    view: DocumentStructureView, symbols: Sequence[str], *, ocr_confusions: bool = True
+) -> ScopeResolution:
+    """Bloki dla symboli: ten sam dokument i symbole dają identyczną, uporządkowaną listę.
+
+    ``ocr_confusions`` dopuszcza pomyłki OCR (I/1/l, O/0, S/5, B/8) przy dopasowaniu symbolu, ale tylko gdy
+    wskazują dokładnie jeden symbol dokumentu; parser ustawia je wyłącznie dla tekstu z OCR.
+    """
+    resolver = _Resolver(view, ocr_confusions=ocr_confusions)
     grouped: dict[tuple[tuple[tuple[int, int], ...], str], tuple[_Piece, list[str]]] = {}
     per_symbol: dict[str, list[tuple[tuple[tuple[int, int], ...], str]]] = {}
     warnings: dict[str, tuple[str, ...]] = {}
@@ -563,7 +802,7 @@ def resolve_zone_scope(view: DocumentStructureView, symbols: Sequence[str]) -> S
     for block_key in ordered:
         piece, block_symbols = grouped[block_key]
         start, end = block_key[0][0][0], block_key[0][-1][1]
-        shared_warnings = tuple(dict.fromkeys(w for s in block_symbols for w in warnings[s] if w in (ZONE_SCOPE_AMBIGUOUS, ZONE_SYMBOL_OCR_MATCH)))
+        shared_warnings = tuple(dict.fromkeys(w for s in block_symbols for w in warnings[s] if w in (ZONE_SCOPE_AMBIGUOUS, ZONE_SYMBOL_OCR_MATCH, ZONE_SYMBOL_NEAR_MATCH)))
         blocks[block_key] = block_from_span(
             view, start, end, symbols=sorted(block_symbols), scope_kind=piece.scope_kind,
             scope_confidence=round(min(1.0, piece.confidence), 4), path=piece.node.path, strategy=piece.strategy,
@@ -582,5 +821,6 @@ def resolve_zone_scope(view: DocumentStructureView, symbols: Sequence[str]) -> S
 
 __all__ = [
     "OCR_CONFIDENCE_FACTOR", "ScopeResolution", "ZONE_SCOPE_AMBIGUOUS", "ZONE_SCOPE_MULTIPLE_SECTIONS",
-    "ZONE_SECTION_NOT_FOUND", "ZONE_SYMBOL_NEAR_MATCH", "ZONE_SYMBOL_OCR_MATCH", "resolve_zone_scope",
+    "ZONE_SECTION_NOT_FOUND", "ZONE_SYMBOL_AMBIGUOUS", "ZONE_SYMBOL_NEAR_MATCH", "ZONE_SYMBOL_OCR_MATCH",
+    "resolve_zone_scope",
 ]

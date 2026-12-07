@@ -540,6 +540,52 @@ class OgcClient:
         assert payload is not None
         return self._parse_wfs_page(payload, start, operation, started_at)
 
+    def fetch_wfs_page(
+        self,
+        url: str,
+        *,
+        type_name: str,
+        srs_name: str,
+        start: int,
+        count: int,
+        extra_params: Mapping[str, str] | None = None,
+    ) -> tuple[tuple[bytes, ...], int | None]:
+        """Jedna strona WFS (``startIndex``, ``count``) bez paginacji: (rekordy, ``numberMatched`` albo ``None``).
+
+        Służy do omijania pojedynczych rekordów, które serwer odrzuca (RU: „Invalid request” dla strony z uszkodzonym
+        obiektem): wołający pobiera po jednym rekordzie i pomija nieczytelne. Te same zabezpieczenia co ``fetch_wfs``.
+        """
+        operation = "WFS:GetFeature"
+        started_at = datetime.now(timezone.utc)
+        params = {
+            "service": "WFS",
+            "version": "2.0.0",
+            "request": "GetFeature",
+            "typeNames": type_name,
+            "outputFormat": "application/gml+xml; version=3.2",
+            "srsName": srs_name,
+            **dict(extra_params or {}),
+            "count": str(max(1, int(count))),
+            "startIndex": str(max(0, int(start))),
+        }
+        payload = self._request(
+            url,
+            params=params,
+            operation=operation,
+            started_at=started_at,
+            deadline=self._monotonic() + self._config.total_timeout_seconds,
+            byte_limit=self._config.max_response_bytes,
+        )
+        page = self._parse_wfs_page(payload, int(start), operation, started_at)
+        features = tuple(
+            ElementTree.tostring(next(iter(member)), encoding="utf-8")
+            for member in page.members
+            if next(iter(member), None) is not None
+        )
+        matched_raw = page.root.attrib.get("numberMatched")
+        matched = int(matched_raw) if matched_raw is not None and matched_raw.isdigit() else None
+        return features, matched
+
     def _parse_wfs_page(
         self, payload: _HttpPayload, start: int, operation: str, started_at: datetime, *, from_store: bool = False
     ) -> _WfsPage:

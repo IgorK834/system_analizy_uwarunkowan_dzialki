@@ -1,0 +1,6264 @@
+{
+ "version": "ru-mpzp-coverage/1",
+ "source": "Rejestr Urbanistyczny, POST /api/public/published/query (planType LOCAL_SPATIAL_DEVELOPMENT_PLAN, CURRENT)",
+ "fetched_at": "2026-12-06T12:20:14+00:00",
+ "complete": true,
+ "incomplete_reason": null,
+ "declared_total": 18526,
+ "acts_total": 18526,
+ "municipalities_total": 1042,
+ "municipalities": {
+  "020104": {
+   "commune": "Nowogrodziec",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-02"
+  },
+  "020204": {
+   "commune": "Piława Górna",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-26"
+  },
+  "020206": {
+   "commune": "Łagiewniki",
+   "acts": 32,
+   "binding_acts": 32,
+   "latest_publish_date": "2026-11-25"
+  },
+  "020207": {
+   "commune": "Niemcza",
+   "acts": 15,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-12-04"
+  },
+  "020302": {
+   "commune": "Głogów",
+   "acts": 39,
+   "binding_acts": 39,
+   "latest_publish_date": "2026-11-24"
+  },
+  "020303": {
+   "commune": "Jerzmanowa",
+   "acts": 14,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-09-30"
+  },
+  "020306": {
+   "commune": "Żukowice",
+   "acts": 30,
+   "binding_acts": 30,
+   "latest_publish_date": "2026-12-04"
+  },
+  "020401": {
+   "commune": "Góra",
+   "acts": 26,
+   "binding_acts": 22,
+   "latest_publish_date": "2026-11-30"
+  },
+  "020501": {
+   "commune": "Jawor",
+   "acts": 17,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-11-23"
+  },
+  "020506": {
+   "commune": "Wądroże Wielkie",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-23"
+  },
+  "020601": {
+   "commune": "Karpacz",
+   "acts": 30,
+   "binding_acts": 30,
+   "latest_publish_date": "2026-11-27"
+  },
+  "020602": {
+   "commune": "Kowary",
+   "acts": 22,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-11-18"
+  },
+  "020604": {
+   "commune": "Szklarska Poręba",
+   "acts": 25,
+   "binding_acts": 25,
+   "latest_publish_date": "2026-10-16"
+  },
+  "020605": {
+   "commune": "Janowice Wielkie",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-01"
+  },
+  "020701": {
+   "commune": "Kamienna Góra",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-08-19"
+  },
+  "020804": {
+   "commune": "Nowa Ruda",
+   "acts": 39,
+   "binding_acts": 37,
+   "latest_publish_date": "2026-11-30"
+  },
+  "020805": {
+   "commune": "Polanica-Zdrój",
+   "acts": 17,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-12-01"
+  },
+  "020810": {
+   "commune": "Międzylesie",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-12-04"
+  },
+  "020811": {
+   "commune": "Nowa Ruda",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "020813": {
+   "commune": "Stronie Śląskie",
+   "acts": 43,
+   "binding_acts": 43,
+   "latest_publish_date": "2026-11-25"
+  },
+  "020814": {
+   "commune": "Szczytna",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-26"
+  },
+  "020901": {
+   "commune": "Chojnów",
+   "acts": 13,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-26"
+  },
+  "020902": {
+   "commune": "Chojnów",
+   "acts": 7,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-25"
+  },
+  "020904": {
+   "commune": "Kunice",
+   "acts": 6,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-30"
+  },
+  "020905": {
+   "commune": "Legnickie Pole",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-23"
+  },
+  "020906": {
+   "commune": "Miłkowice",
+   "acts": 38,
+   "binding_acts": 33,
+   "latest_publish_date": "2026-12-04"
+  },
+  "020907": {
+   "commune": "Prochowice",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "021002": {
+   "commune": "Świeradów-Zdrój",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "021004": {
+   "commune": "Lubań",
+   "acts": 15,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-11-30"
+  },
+  "021005": {
+   "commune": "Olszyna",
+   "acts": 30,
+   "binding_acts": 30,
+   "latest_publish_date": "2026-11-30"
+  },
+  "021006": {
+   "commune": "Platerówka",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-12-01"
+  },
+  "021101": {
+   "commune": "Lubin",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-24"
+  },
+  "021102": {
+   "commune": "Lubin",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-04"
+  },
+  "021103": {
+   "commune": "Rudna",
+   "acts": 60,
+   "binding_acts": 59,
+   "latest_publish_date": "2026-12-02"
+  },
+  "021201": {
+   "commune": "Gryfów Śląski",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-30"
+  },
+  "021203": {
+   "commune": "Lwówek Śląski",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "021204": {
+   "commune": "Mirsk",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "021406": {
+   "commune": "Oleśnica",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-10-28"
+  },
+  "021408": {
+   "commune": "Twardogóra",
+   "acts": 14,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "021501": {
+   "commune": "Oława",
+   "acts": 41,
+   "binding_acts": 41,
+   "latest_publish_date": "2026-11-04"
+  },
+  "021503": {
+   "commune": "Jelcz-Laskowice",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-24"
+  },
+  "021504": {
+   "commune": "Oława",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-07-21"
+  },
+  "021602": {
+   "commune": "Gaworzyce",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-25"
+  },
+  "021603": {
+   "commune": "Grębocice",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "021604": {
+   "commune": "Polkowice",
+   "acts": 10,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-20"
+  },
+  "021606": {
+   "commune": "Radwanice",
+   "acts": 4,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-25"
+  },
+  "021703": {
+   "commune": "Przeworno",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-01"
+  },
+  "021801": {
+   "commune": "Kostomłoty",
+   "acts": 32,
+   "binding_acts": 30,
+   "latest_publish_date": "2026-11-25"
+  },
+  "021802": {
+   "commune": "Malczyce",
+   "acts": 26,
+   "binding_acts": 22,
+   "latest_publish_date": "2026-12-04"
+  },
+  "021805": {
+   "commune": "Udanin",
+   "acts": 36,
+   "binding_acts": 35,
+   "latest_publish_date": "2026-12-03"
+  },
+  "021901": {
+   "commune": "Świdnica",
+   "acts": 44,
+   "binding_acts": 44,
+   "latest_publish_date": "2026-12-03"
+  },
+  "021902": {
+   "commune": "Świebodzice",
+   "acts": 73,
+   "binding_acts": 71,
+   "latest_publish_date": "2026-12-04"
+  },
+  "021906": {
+   "commune": "Strzegom",
+   "acts": 77,
+   "binding_acts": 76,
+   "latest_publish_date": "2026-10-28"
+  },
+  "021908": {
+   "commune": "Żarów",
+   "acts": 45,
+   "binding_acts": 45,
+   "latest_publish_date": "2026-11-26"
+  },
+  "022003": {
+   "commune": "Trzebnica",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-15"
+  },
+  "022004": {
+   "commune": "Wisznia Mała",
+   "acts": 50,
+   "binding_acts": 47,
+   "latest_publish_date": "2026-11-25"
+  },
+  "022005": {
+   "commune": "Zawonia",
+   "acts": 7,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-27"
+  },
+  "022102": {
+   "commune": "Jedlina-Zdrój",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-24"
+  },
+  "022103": {
+   "commune": "Szczawno-Zdrój",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-19"
+  },
+  "022106": {
+   "commune": "Mieroszów",
+   "acts": 28,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-10-09"
+  },
+  "022202": {
+   "commune": "Wińsko",
+   "acts": 26,
+   "binding_acts": 26,
+   "latest_publish_date": "2026-11-26"
+  },
+  "022203": {
+   "commune": "Wołów",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-12-03"
+  },
+  "022302": {
+   "commune": "Długołęka",
+   "acts": 22,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-16"
+  },
+  "022304": {
+   "commune": "Kąty Wrocławskie",
+   "acts": 161,
+   "binding_acts": 159,
+   "latest_publish_date": "2026-12-02"
+  },
+  "022305": {
+   "commune": "Kobierzyce",
+   "acts": 33,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-11-27"
+  },
+  "022308": {
+   "commune": "Siechnice",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-09-28"
+  },
+  "022309": {
+   "commune": "Żórawina",
+   "acts": 9,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-12-02"
+  },
+  "022401": {
+   "commune": "Bardo",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-18"
+  },
+  "022402": {
+   "commune": "Ciepłowody",
+   "acts": 42,
+   "binding_acts": 42,
+   "latest_publish_date": "2026-10-22"
+  },
+  "022404": {
+   "commune": "Stoszowice",
+   "acts": 18,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-28"
+  },
+  "022407": {
+   "commune": "Złoty Stok",
+   "acts": 81,
+   "binding_acts": 81,
+   "latest_publish_date": "2026-11-30"
+  },
+  "022502": {
+   "commune": "Zgorzelec",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-09-03"
+  },
+  "022507": {
+   "commune": "Zgorzelec",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "022601": {
+   "commune": "Wojcieszów",
+   "acts": 4,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-24"
+  },
+  "022602": {
+   "commune": "Złotoryja",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-04"
+  },
+  "022605": {
+   "commune": "Zagrodno",
+   "acts": 8,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-10-23"
+  },
+  "026201": {
+   "commune": "Legnica",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-22"
+  },
+  "026401": {
+   "commune": "Wrocław",
+   "acts": 690,
+   "binding_acts": 590,
+   "latest_publish_date": "2026-12-02"
+  },
+  "026501": {
+   "commune": "Wałbrzych",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-25"
+  },
+  "040103": {
+   "commune": "Nieszawa",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-25"
+  },
+  "040105": {
+   "commune": "Bądkowo",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-24"
+  },
+  "040106": {
+   "commune": "Koneck",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-08"
+  },
+  "040108": {
+   "commune": "Waganiec",
+   "acts": 4,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-24"
+  },
+  "040201": {
+   "commune": "Brodnica",
+   "acts": 47,
+   "binding_acts": 47,
+   "latest_publish_date": "2026-12-02"
+  },
+  "040202": {
+   "commune": "Bobrowo",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-12-04"
+  },
+  "040205": {
+   "commune": "Górzno",
+   "acts": 4,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-24"
+  },
+  "040207": {
+   "commune": "Jabłonowo Pomorskie",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-06"
+  },
+  "040302": {
+   "commune": "Dąbrowa Chełmińska",
+   "acts": 46,
+   "binding_acts": 45,
+   "latest_publish_date": "2026-11-27"
+  },
+  "040304": {
+   "commune": "Koronowo",
+   "acts": 15,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-26"
+  },
+  "040305": {
+   "commune": "Nowa Wieś Wielka",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-20"
+  },
+  "040306": {
+   "commune": "Osielsko",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-02"
+  },
+  "040307": {
+   "commune": "Sicienko",
+   "acts": 29,
+   "binding_acts": 29,
+   "latest_publish_date": "2026-09-16"
+  },
+  "040402": {
+   "commune": "Chełmno",
+   "acts": 15,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-11-29"
+  },
+  "040405": {
+   "commune": "Papowo Biskupie",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-13"
+  },
+  "040504": {
+   "commune": "Kowalewo Pomorskie",
+   "acts": 33,
+   "binding_acts": 31,
+   "latest_publish_date": "2026-11-25"
+  },
+  "040505": {
+   "commune": "Radomin",
+   "acts": 6,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-12-01"
+  },
+  "040606": {
+   "commune": "Świecie nad Osą",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-10-30"
+  },
+  "040701": {
+   "commune": "Inowrocław",
+   "acts": 15,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "040704": {
+   "commune": "Inowrocław",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "040705": {
+   "commune": "Janikowo",
+   "acts": 39,
+   "binding_acts": 36,
+   "latest_publish_date": "2026-11-25"
+  },
+  "040708": {
+   "commune": "Rojewo",
+   "acts": 25,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-11-26"
+  },
+  "040805": {
+   "commune": "Kikół",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-24"
+  },
+  "041002": {
+   "commune": "Mrocza",
+   "acts": 48,
+   "binding_acts": 48,
+   "latest_publish_date": "2026-11-30"
+  },
+  "041004": {
+   "commune": "Sadki",
+   "acts": 17,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-26"
+  },
+  "041005": {
+   "commune": "Szubin",
+   "acts": 80,
+   "binding_acts": 80,
+   "latest_publish_date": "2026-11-30"
+  },
+  "041102": {
+   "commune": "Bytoń",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-26"
+  },
+  "041103": {
+   "commune": "Dobre",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-12"
+  },
+  "041302": {
+   "commune": "Sępólno Krajeńskie",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-24"
+  },
+  "041303": {
+   "commune": "Sośno",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-03"
+  },
+  "041401": {
+   "commune": "Bukowiec",
+   "acts": 13,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-12-04"
+  },
+  "041404": {
+   "commune": "Jeżewo",
+   "acts": 46,
+   "binding_acts": 44,
+   "latest_publish_date": "2026-11-29"
+  },
+  "041405": {
+   "commune": "Lniano",
+   "acts": 20,
+   "binding_acts": 19,
+   "latest_publish_date": "2026-11-27"
+  },
+  "041408": {
+   "commune": "Pruszcz",
+   "acts": 31,
+   "binding_acts": 31,
+   "latest_publish_date": "2026-11-29"
+  },
+  "041504": {
+   "commune": "Lubicz",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "041505": {
+   "commune": "Łubianka",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-28"
+  },
+  "041601": {
+   "commune": "Cekcyn",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-26"
+  },
+  "041602": {
+   "commune": "Gostycyn",
+   "acts": 29,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-11-25"
+  },
+  "041604": {
+   "commune": "Lubiewo",
+   "acts": 30,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-11-30"
+  },
+  "041605": {
+   "commune": "Śliwice",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-05"
+  },
+  "041703": {
+   "commune": "Książki",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-25"
+  },
+  "041705": {
+   "commune": "Ryńsk",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-07-13"
+  },
+  "041801": {
+   "commune": "Kowal",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "041811": {
+   "commune": "Lubień Kujawski",
+   "acts": 3,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-18"
+  },
+  "041901": {
+   "commune": "Barcin",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-12-01"
+  },
+  "041904": {
+   "commune": "Łabiszyn",
+   "acts": 39,
+   "binding_acts": 39,
+   "latest_publish_date": "2026-12-04"
+  },
+  "041906": {
+   "commune": "Żnin",
+   "acts": 77,
+   "binding_acts": 71,
+   "latest_publish_date": "2026-11-30"
+  },
+  "046101": {
+   "commune": "Bydgoszcz",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "046201": {
+   "commune": "Grudziądz",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-12"
+  },
+  "046301": {
+   "commune": "Toruń",
+   "acts": 246,
+   "binding_acts": 246,
+   "latest_publish_date": "2026-11-30"
+  },
+  "046401": {
+   "commune": "Włocławek",
+   "acts": 33,
+   "binding_acts": 31,
+   "latest_publish_date": "2026-11-19"
+  },
+  "060101": {
+   "commune": "Międzyrzec Podlaski",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-13"
+  },
+  "060105": {
+   "commune": "Janów Podlaski",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-10-02"
+  },
+  "060110": {
+   "commune": "Międzyrzec Podlaski",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-26"
+  },
+  "060114": {
+   "commune": "Sławatycze",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-24"
+  },
+  "060119": {
+   "commune": "Zalesie",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-02"
+  },
+  "060201": {
+   "commune": "Biłgoraj",
+   "acts": 22,
+   "binding_acts": 22,
+   "latest_publish_date": "2026-11-27"
+  },
+  "060203": {
+   "commune": "Biłgoraj",
+   "acts": 36,
+   "binding_acts": 36,
+   "latest_publish_date": "2026-11-26"
+  },
+  "060208": {
+   "commune": "Księżpol",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-23"
+  },
+  "060210": {
+   "commune": "Obsza",
+   "acts": 7,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-25"
+  },
+  "060212": {
+   "commune": "Tarnogród",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "060303": {
+   "commune": "Chełm",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-02"
+  },
+  "060304": {
+   "commune": "Dorohusk",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-12-03"
+  },
+  "060305": {
+   "commune": "Dubienka",
+   "acts": 8,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-24"
+  },
+  "060306": {
+   "commune": "Kamień",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "060307": {
+   "commune": "Leśniowice",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "060312": {
+   "commune": "Wierzbica",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-09-07"
+  },
+  "060313": {
+   "commune": "Wojsławice",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-15"
+  },
+  "060401": {
+   "commune": "Hrubieszów",
+   "acts": 13,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-30"
+  },
+  "060404": {
+   "commune": "Hrubieszów",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-02"
+  },
+  "060405": {
+   "commune": "Mircze",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-22"
+  },
+  "060407": {
+   "commune": "Uchanie",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-25"
+  },
+  "060408": {
+   "commune": "Werbkowice",
+   "acts": 10,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-10-01"
+  },
+  "060502": {
+   "commune": "Chrzanów",
+   "acts": 4,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-12-01"
+  },
+  "060503": {
+   "commune": "Dzwola",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-26"
+  },
+  "060505": {
+   "commune": "Janów Lubelski",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "060601": {
+   "commune": "Krasnystaw",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-05"
+  },
+  "060602": {
+   "commune": "Fajsławice",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-02"
+  },
+  "060604": {
+   "commune": "Izbica",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-03"
+  },
+  "060609": {
+   "commune": "Rudnik",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-26"
+  },
+  "060611": {
+   "commune": "Żółkiewka",
+   "acts": 9,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-09"
+  },
+  "060703": {
+   "commune": "Dzierzkowice",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-03"
+  },
+  "060704": {
+   "commune": "Gościeradów",
+   "acts": 15,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-11-25"
+  },
+  "060705": {
+   "commune": "Kraśnik",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-29"
+  },
+  "060706": {
+   "commune": "Szastarka",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-25"
+  },
+  "060707": {
+   "commune": "Trzydnik Duży",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-12-03"
+  },
+  "060708": {
+   "commune": "Urzędów",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-13"
+  },
+  "060709": {
+   "commune": "Wilkołaz",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-24"
+  },
+  "060710": {
+   "commune": "Zakrzówek",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-10-30"
+  },
+  "060801": {
+   "commune": "Lubartów",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-27"
+  },
+  "060807": {
+   "commune": "Lubartów",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-07-20"
+  },
+  "060810": {
+   "commune": "Ostrów Lubelski",
+   "acts": 4,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-28"
+  },
+  "060812": {
+   "commune": "Serniki",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-05"
+  },
+  "060902": {
+   "commune": "Borzechów",
+   "acts": 9,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-17"
+  },
+  "060903": {
+   "commune": "Bychawa",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-10-21"
+  },
+  "060904": {
+   "commune": "Garbów",
+   "acts": 14,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-11-23"
+  },
+  "060906": {
+   "commune": "Jabłonna",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-10-30"
+  },
+  "060910": {
+   "commune": "Niedrzwica Duża",
+   "acts": 21,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-11-10"
+  },
+  "060912": {
+   "commune": "Strzyżewice",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-09-07"
+  },
+  "060915": {
+   "commune": "Wysokie",
+   "acts": 14,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-12-04"
+  },
+  "061001": {
+   "commune": "Cyców",
+   "acts": 6,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-10-28"
+  },
+  "061003": {
+   "commune": "Łęczna",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-12-04"
+  },
+  "061004": {
+   "commune": "Milejów",
+   "acts": 15,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-09"
+  },
+  "061101": {
+   "commune": "Łuków",
+   "acts": 29,
+   "binding_acts": 29,
+   "latest_publish_date": "2026-10-27"
+  },
+  "061102": {
+   "commune": "Stoczek Łukowski",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-26"
+  },
+  "061105": {
+   "commune": "Łuków",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "061106": {
+   "commune": "Serokomla",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-24"
+  },
+  "061108": {
+   "commune": "Stoczek Łukowski",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-27"
+  },
+  "061202": {
+   "commune": "Józefów nad Wisłą",
+   "acts": 4,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "061204": {
+   "commune": "Łaziska",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-20"
+  },
+  "061301": {
+   "commune": "Dębowa Kłoda",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-10-26"
+  },
+  "061302": {
+   "commune": "Jabłoń",
+   "acts": 10,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-20"
+  },
+  "061304": {
+   "commune": "Parczew",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-15"
+  },
+  "061401": {
+   "commune": "Puławy",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "061405": {
+   "commune": "Końskowola",
+   "acts": 3,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-07"
+  },
+  "061406": {
+   "commune": "Kurów",
+   "acts": 15,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-10-23"
+  },
+  "061407": {
+   "commune": "Markuszów",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-08-04"
+  },
+  "061408": {
+   "commune": "Nałęczów",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-02"
+  },
+  "061411": {
+   "commune": "Żyrzyn",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-10-20"
+  },
+  "061503": {
+   "commune": "Czemierniki",
+   "acts": 5,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-01"
+  },
+  "061602": {
+   "commune": "Kłoczew",
+   "acts": 14,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-11-27"
+  },
+  "061604": {
+   "commune": "Ryki",
+   "acts": 24,
+   "binding_acts": 22,
+   "latest_publish_date": "2026-10-13"
+  },
+  "061605": {
+   "commune": "Stężyca",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-20"
+  },
+  "061701": {
+   "commune": "Świdnik",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-02"
+  },
+  "061705": {
+   "commune": "Trawniki",
+   "acts": 33,
+   "binding_acts": 33,
+   "latest_publish_date": "2026-12-01"
+  },
+  "061801": {
+   "commune": "Tomaszów Lubelski",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "061803": {
+   "commune": "Jarczów",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "061805": {
+   "commune": "Lubycza Królewska",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "061808": {
+   "commune": "Susiec",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-12"
+  },
+  "061812": {
+   "commune": "Tyszowce",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-10-08"
+  },
+  "061905": {
+   "commune": "Urszulin",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-05"
+  },
+  "061906": {
+   "commune": "Włodawa",
+   "acts": 14,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-30"
+  },
+  "062007": {
+   "commune": "Nielisz",
+   "acts": 5,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-25"
+  },
+  "062013": {
+   "commune": "Szczebrzeszyn",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-09-16"
+  },
+  "062015": {
+   "commune": "Zwierzyniec",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-17"
+  },
+  "066101": {
+   "commune": "Biała Podlaska",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-21"
+  },
+  "066201": {
+   "commune": "Chełm",
+   "acts": 40,
+   "binding_acts": 34,
+   "latest_publish_date": "2026-10-30"
+  },
+  "066301": {
+   "commune": "Lublin",
+   "acts": 252,
+   "binding_acts": 240,
+   "latest_publish_date": "2026-12-03"
+  },
+  "080101": {
+   "commune": "Kostrzyn nad Odrą",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-04"
+  },
+  "080103": {
+   "commune": "Deszczno",
+   "acts": 67,
+   "binding_acts": 67,
+   "latest_publish_date": "2026-12-01"
+  },
+  "080305": {
+   "commune": "Skwierzyna",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-09-29"
+  },
+  "080306": {
+   "commune": "Trzciel",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-02"
+  },
+  "080402": {
+   "commune": "Bytom Odrzański",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-09-17"
+  },
+  "080404": {
+   "commune": "Kożuchów",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-30"
+  },
+  "080405": {
+   "commune": "Nowa Sól",
+   "acts": 33,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-11-24"
+  },
+  "080408": {
+   "commune": "Siedlisko",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-25"
+  },
+  "080501": {
+   "commune": "Cybinka",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-30"
+  },
+  "080504": {
+   "commune": "Rzepin",
+   "acts": 37,
+   "binding_acts": 37,
+   "latest_publish_date": "2026-11-25"
+  },
+  "080505": {
+   "commune": "Słubice",
+   "acts": 7,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-27"
+  },
+  "080602": {
+   "commune": "Drezdenko",
+   "acts": 3,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-25"
+  },
+  "080604": {
+   "commune": "Strzelce Krajeńskie",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-13"
+  },
+  "080701": {
+   "commune": "Krzeszyce",
+   "acts": 11,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-10"
+  },
+  "080704": {
+   "commune": "Sulęcin",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-11"
+  },
+  "080803": {
+   "commune": "Skąpe",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "080804": {
+   "commune": "Szczaniec",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-10-08"
+  },
+  "080806": {
+   "commune": "Zbąszynek",
+   "acts": 29,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-11-27"
+  },
+  "080901": {
+   "commune": "Babimost",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-02"
+  },
+  "080904": {
+   "commune": "Kargowa",
+   "acts": 23,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-09-17"
+  },
+  "080907": {
+   "commune": "Świdnica",
+   "acts": 49,
+   "binding_acts": 48,
+   "latest_publish_date": "2026-11-20"
+  },
+  "080909": {
+   "commune": "Zabór",
+   "acts": 34,
+   "binding_acts": 34,
+   "latest_publish_date": "2026-11-04"
+  },
+  "081004": {
+   "commune": "Iłowa",
+   "acts": 10,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-27"
+  },
+  "081006": {
+   "commune": "Niegosławice",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-12-04"
+  },
+  "081009": {
+   "commune": "Żagań",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-13"
+  },
+  "081107": {
+   "commune": "Przewóz",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-19"
+  },
+  "081201": {
+   "commune": "Sława",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "086101": {
+   "commune": "Gorzów Wielkopolski",
+   "acts": 143,
+   "binding_acts": 112,
+   "latest_publish_date": "2026-12-01"
+  },
+  "086201": {
+   "commune": "Zielona Góra",
+   "acts": 9,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-23"
+  },
+  "100101": {
+   "commune": "Bełchatów",
+   "acts": 53,
+   "binding_acts": 47,
+   "latest_publish_date": "2026-11-23"
+  },
+  "100107": {
+   "commune": "Szczerców",
+   "acts": 9,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-02"
+  },
+  "100108": {
+   "commune": "Zelów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-12"
+  },
+  "100201": {
+   "commune": "Kutno",
+   "acts": 50,
+   "binding_acts": 50,
+   "latest_publish_date": "2026-12-03"
+  },
+  "100206": {
+   "commune": "Kutno",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-25"
+  },
+  "100207": {
+   "commune": "Łanięta",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-24"
+  },
+  "100211": {
+   "commune": "Żychlin",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-06"
+  },
+  "100302": {
+   "commune": "Łask",
+   "acts": 8,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "100401": {
+   "commune": "Łęczyca",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-26"
+  },
+  "100404": {
+   "commune": "Grabów",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-11-16"
+  },
+  "100501": {
+   "commune": "Łowicz",
+   "acts": 5,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-17"
+  },
+  "100502": {
+   "commune": "Bielawy",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-27"
+  },
+  "100504": {
+   "commune": "Domaniewice",
+   "acts": 25,
+   "binding_acts": 23,
+   "latest_publish_date": "2026-11-13"
+  },
+  "100602": {
+   "commune": "Andrespol",
+   "acts": 11,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-23"
+  },
+  "100603": {
+   "commune": "Brójce",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-26"
+  },
+  "100607": {
+   "commune": "Koluszki",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-10-14"
+  },
+  "100610": {
+   "commune": "Rzgów",
+   "acts": 65,
+   "binding_acts": 65,
+   "latest_publish_date": "2026-12-01"
+  },
+  "100708": {
+   "commune": "Żarnów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-03"
+  },
+  "100802": {
+   "commune": "Pabianice",
+   "acts": 40,
+   "binding_acts": 34,
+   "latest_publish_date": "2026-12-01"
+  },
+  "100804": {
+   "commune": "Dobroń",
+   "acts": 28,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-10-26"
+  },
+  "100806": {
+   "commune": "Lutomiersk",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-21"
+  },
+  "100903": {
+   "commune": "Nowa Brzeźnica",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-03"
+  },
+  "100904": {
+   "commune": "Pajęczno",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-04"
+  },
+  "100905": {
+   "commune": "Rząśnia",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-12"
+  },
+  "100908": {
+   "commune": "Sulmierzyce",
+   "acts": 21,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-10-01"
+  },
+  "101002": {
+   "commune": "Czarnocin",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-25"
+  },
+  "101003": {
+   "commune": "Gorzkowice",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-25"
+  },
+  "101101": {
+   "commune": "Dalików",
+   "acts": 33,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-11-03"
+  },
+  "101104": {
+   "commune": "Uniejów",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-17"
+  },
+  "101105": {
+   "commune": "Wartkowice",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-25"
+  },
+  "101208": {
+   "commune": "Lgota Wielka",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "101213": {
+   "commune": "Wielgomłyny",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-25"
+  },
+  "101301": {
+   "commune": "Rawa Mazowiecka",
+   "acts": 26,
+   "binding_acts": 23,
+   "latest_publish_date": "2026-11-04"
+  },
+  "101302": {
+   "commune": "Biała Rawska",
+   "acts": 12,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-01"
+  },
+  "101306": {
+   "commune": "Sadkowice",
+   "acts": 18,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-19"
+  },
+  "101401": {
+   "commune": "Sieradz",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-29"
+  },
+  "101403": {
+   "commune": "Brąszewice",
+   "acts": 14,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-11-27"
+  },
+  "101404": {
+   "commune": "Brzeźnio",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-27"
+  },
+  "101501": {
+   "commune": "Bolimów",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-20"
+  },
+  "101502": {
+   "commune": "Głuchów",
+   "acts": 65,
+   "binding_acts": 65,
+   "latest_publish_date": "2026-11-30"
+  },
+  "101507": {
+   "commune": "Nowy Kawęczyn",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-10"
+  },
+  "101508": {
+   "commune": "Skierniewice",
+   "acts": 20,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "101509": {
+   "commune": "Słupia",
+   "acts": 32,
+   "binding_acts": 32,
+   "latest_publish_date": "2026-12-02"
+  },
+  "101601": {
+   "commune": "Tomaszów Mazowiecki",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-13"
+  },
+  "101602": {
+   "commune": "Będków",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "101606": {
+   "commune": "Lubochnia",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-30"
+  },
+  "101608": {
+   "commune": "Rzeczyca",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-30"
+  },
+  "101610": {
+   "commune": "Ujazd",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-25"
+  },
+  "101703": {
+   "commune": "Konopnica",
+   "acts": 8,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-12-03"
+  },
+  "101705": {
+   "commune": "Osjaków",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "101706": {
+   "commune": "Ostrówek",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-30"
+  },
+  "101710": {
+   "commune": "Wierzchlas",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-17"
+  },
+  "101801": {
+   "commune": "Bolesławiec",
+   "acts": 8,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-26"
+  },
+  "101806": {
+   "commune": "Sokolniki",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-19"
+  },
+  "101807": {
+   "commune": "Wieruszów",
+   "acts": 13,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-27"
+  },
+  "101901": {
+   "commune": "Zduńska Wola",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-09"
+  },
+  "101902": {
+   "commune": "Szadek",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-24"
+  },
+  "101904": {
+   "commune": "Zduńska Wola",
+   "acts": 8,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-08-13"
+  },
+  "102002": {
+   "commune": "Ozorków",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-10-12"
+  },
+  "102003": {
+   "commune": "Zgierz",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-28"
+  },
+  "102004": {
+   "commune": "Aleksandrów Łódzki",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-08-07"
+  },
+  "102005": {
+   "commune": "Głowno",
+   "acts": 48,
+   "binding_acts": 45,
+   "latest_publish_date": "2026-09-29"
+  },
+  "102007": {
+   "commune": "Parzęczew",
+   "acts": 55,
+   "binding_acts": 53,
+   "latest_publish_date": "2026-11-02"
+  },
+  "102008": {
+   "commune": "Stryków",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-26"
+  },
+  "102009": {
+   "commune": "Zgierz",
+   "acts": 35,
+   "binding_acts": 34,
+   "latest_publish_date": "2026-11-30"
+  },
+  "102101": {
+   "commune": "Brzeziny",
+   "acts": 16,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-11-27"
+  },
+  "102103": {
+   "commune": "Dmosin",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-11-24"
+  },
+  "102105": {
+   "commune": "Rogów",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-10-09"
+  },
+  "106101": {
+   "commune": "Łódź",
+   "acts": 310,
+   "binding_acts": 258,
+   "latest_publish_date": "2026-12-04"
+  },
+  "106301": {
+   "commune": "Skierniewice",
+   "acts": 19,
+   "binding_acts": 19,
+   "latest_publish_date": "2026-11-25"
+  },
+  "120102": {
+   "commune": "Bochnia",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-23"
+  },
+  "120104": {
+   "commune": "Lipnica Murowana",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-30"
+  },
+  "120105": {
+   "commune": "Łapanów",
+   "acts": 7,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-10-23"
+  },
+  "120106": {
+   "commune": "Nowy Wiśnicz",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-09-10"
+  },
+  "120107": {
+   "commune": "Rzezawa",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "120109": {
+   "commune": "Żegocina",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-17"
+  },
+  "120201": {
+   "commune": "Borzęcin",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-02"
+  },
+  "120202": {
+   "commune": "Brzesko",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "120206": {
+   "commune": "Iwkowa",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-15"
+  },
+  "120207": {
+   "commune": "Szczurowa",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-27"
+  },
+  "120301": {
+   "commune": "Alwernia",
+   "acts": 6,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-29"
+  },
+  "120302": {
+   "commune": "Babice",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-09-29"
+  },
+  "120303": {
+   "commune": "Chrzanów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-27"
+  },
+  "120304": {
+   "commune": "Libiąż",
+   "acts": 16,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-11-27"
+  },
+  "120403": {
+   "commune": "Gręboszów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-09-29"
+  },
+  "120407": {
+   "commune": "Szczucin",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-10-06"
+  },
+  "120501": {
+   "commune": "Gorlice",
+   "acts": 12,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-10"
+  },
+  "120502": {
+   "commune": "Biecz",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-04"
+  },
+  "120503": {
+   "commune": "Bobowa",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-01"
+  },
+  "120504": {
+   "commune": "Gorlice",
+   "acts": 188,
+   "binding_acts": 188,
+   "latest_publish_date": "2026-12-03"
+  },
+  "120507": {
+   "commune": "Moszczenica",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-30"
+  },
+  "120509": {
+   "commune": "Sękowa",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-17"
+  },
+  "120510": {
+   "commune": "Uście Gorlickie",
+   "acts": 11,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-04"
+  },
+  "120605": {
+   "commune": "Kocmyrzów-Luborzyca",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-30"
+  },
+  "120607": {
+   "commune": "Liszki",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-20"
+  },
+  "120609": {
+   "commune": "Mogilany",
+   "acts": 15,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-12-04"
+  },
+  "120614": {
+   "commune": "Świątniki Górne",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-12"
+  },
+  "120616": {
+   "commune": "Zabierzów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-22"
+  },
+  "120701": {
+   "commune": "Limanowa",
+   "acts": 19,
+   "binding_acts": 19,
+   "latest_publish_date": "2026-12-02"
+  },
+  "120702": {
+   "commune": "Mszana Dolna",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-02"
+  },
+  "120705": {
+   "commune": "Kamienica",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-09"
+  },
+  "120707": {
+   "commune": "Limanowa",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-26"
+  },
+  "120801": {
+   "commune": "Charsznica",
+   "acts": 16,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-19"
+  },
+  "120804": {
+   "commune": "Książ Wielki",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-20"
+  },
+  "121002": {
+   "commune": "Chełmiec",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-12"
+  },
+  "121003": {
+   "commune": "Gródek nad Dunajcem",
+   "acts": 17,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-23"
+  },
+  "121004": {
+   "commune": "Grybów",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-09-25"
+  },
+  "121005": {
+   "commune": "Kamionka Wielka",
+   "acts": 16,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-11-25"
+  },
+  "121006": {
+   "commune": "Korzenna",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-01"
+  },
+  "121008": {
+   "commune": "Łabowa",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-10-01"
+  },
+  "121011": {
+   "commune": "Muszyna",
+   "acts": 34,
+   "binding_acts": 33,
+   "latest_publish_date": "2026-12-01"
+  },
+  "121012": {
+   "commune": "Nawojowa",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-10-19"
+  },
+  "121013": {
+   "commune": "Piwniczna-Zdrój",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-12-03"
+  },
+  "121015": {
+   "commune": "Rytro",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-10"
+  },
+  "121101": {
+   "commune": "Nowy Targ",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-09"
+  },
+  "121102": {
+   "commune": "Szczawnica",
+   "acts": 37,
+   "binding_acts": 37,
+   "latest_publish_date": "2026-10-01"
+  },
+  "121103": {
+   "commune": "Czarny Dunajec",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-12"
+  },
+  "121105": {
+   "commune": "Jabłonka",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-07"
+  },
+  "121112": {
+   "commune": "Rabka-Zdrój",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-01"
+  },
+  "121201": {
+   "commune": "Bukowno",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-06"
+  },
+  "121203": {
+   "commune": "Bolesław",
+   "acts": 5,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "121204": {
+   "commune": "Klucze",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-20"
+  },
+  "121205": {
+   "commune": "Olkusz",
+   "acts": 7,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-12-01"
+  },
+  "121207": {
+   "commune": "Wolbrom",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-23"
+  },
+  "121301": {
+   "commune": "Oświęcim",
+   "acts": 68,
+   "binding_acts": 65,
+   "latest_publish_date": "2026-11-17"
+  },
+  "121302": {
+   "commune": "Brzeszcze",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-11-18"
+  },
+  "121303": {
+   "commune": "Chełmek",
+   "acts": 14,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-10-22"
+  },
+  "121306": {
+   "commune": "Oświęcim",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-07-14"
+  },
+  "121308": {
+   "commune": "Przeciszów",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-10-02"
+  },
+  "121405": {
+   "commune": "Proszowice",
+   "acts": 4,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-23"
+  },
+  "121506": {
+   "commune": "Maków Podhalański",
+   "acts": 27,
+   "binding_acts": 27,
+   "latest_publish_date": "2026-11-18"
+  },
+  "121507": {
+   "commune": "Stryszawa",
+   "acts": 16,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-26"
+  },
+  "121603": {
+   "commune": "Lisia Góra",
+   "acts": 6,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-30"
+  },
+  "121605": {
+   "commune": "Radłów",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-30"
+  },
+  "121609": {
+   "commune": "Tarnów",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-06"
+  },
+  "121613": {
+   "commune": "Wojnicz",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-03"
+  },
+  "121701": {
+   "commune": "Zakopane",
+   "acts": 58,
+   "binding_acts": 56,
+   "latest_publish_date": "2026-11-30"
+  },
+  "121703": {
+   "commune": "Bukowina Tatrzańska",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-26"
+  },
+  "121705": {
+   "commune": "Poronin",
+   "acts": 15,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-12-04"
+  },
+  "121803": {
+   "commune": "Kalwaria Zebrzydowska",
+   "acts": 28,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-11-23"
+  },
+  "121804": {
+   "commune": "Lanckorona",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-25"
+  },
+  "121806": {
+   "commune": "Spytkowice",
+   "acts": 4,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-01"
+  },
+  "121807": {
+   "commune": "Stryszów",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-12-02"
+  },
+  "121808": {
+   "commune": "Tomice",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-12-02"
+  },
+  "121903": {
+   "commune": "Kłaj",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "121904": {
+   "commune": "Niepołomice",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-12-04"
+  },
+  "126101": {
+   "commune": "Kraków",
+   "acts": 32,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-11-24"
+  },
+  "126201": {
+   "commune": "Nowy Sącz",
+   "acts": 13,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-12-04"
+  },
+  "126301": {
+   "commune": "Tarnów",
+   "acts": 6,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-12-02"
+  },
+  "140101": {
+   "commune": "Białobrzegi",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-10-14"
+  },
+  "140201": {
+   "commune": "Ciechanów",
+   "acts": 47,
+   "binding_acts": 47,
+   "latest_publish_date": "2026-10-09"
+  },
+  "140202": {
+   "commune": "Ciechanów",
+   "acts": 17,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-12-03"
+  },
+  "140204": {
+   "commune": "Gołymin-Ośrodek",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-30"
+  },
+  "140205": {
+   "commune": "Grudusk",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-06"
+  },
+  "140206": {
+   "commune": "Ojrzeń",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-30"
+  },
+  "140207": {
+   "commune": "Opinogóra Górna",
+   "acts": 24,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-11-09"
+  },
+  "140208": {
+   "commune": "Regimin",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "140304": {
+   "commune": "Garwolin",
+   "acts": 5,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-12-03"
+  },
+  "140311": {
+   "commune": "Sobolew",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "140404": {
+   "commune": "Sanniki",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-12-02"
+  },
+  "140501": {
+   "commune": "Milanówek",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-02"
+  },
+  "140504": {
+   "commune": "Grodzisk Mazowiecki",
+   "acts": 9,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-25"
+  },
+  "140603": {
+   "commune": "Chynów",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "140604": {
+   "commune": "Goszczyn",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "140605": {
+   "commune": "Grójec",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-29"
+  },
+  "140608": {
+   "commune": "Nowe Miasto nad Pilicą",
+   "acts": 5,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-23"
+  },
+  "140609": {
+   "commune": "Pniewy",
+   "acts": 8,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-03"
+  },
+  "140705": {
+   "commune": "Kozienice",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-20"
+  },
+  "140801": {
+   "commune": "Legionowo",
+   "acts": 9,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-30"
+  },
+  "140802": {
+   "commune": "Jabłonna",
+   "acts": 36,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-12-01"
+  },
+  "140805": {
+   "commune": "Wieliszew",
+   "acts": 8,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-19"
+  },
+  "141001": {
+   "commune": "Huszlew",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-09"
+  },
+  "141004": {
+   "commune": "Platerów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "141106": {
+   "commune": "Płoniawy-Bramura",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-27"
+  },
+  "141110": {
+   "commune": "Szelków",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-03"
+  },
+  "141205": {
+   "commune": "Dębe Wielkie",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-05"
+  },
+  "141212": {
+   "commune": "Mrozy",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-30"
+  },
+  "141215": {
+   "commune": "Sulejówek",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-19"
+  },
+  "141306": {
+   "commune": "Stupsk",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-25"
+  },
+  "141307": {
+   "commune": "Szreńsk",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "141401": {
+   "commune": "Nowy Dwór Mazowiecki",
+   "acts": 14,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-12-01"
+  },
+  "141402": {
+   "commune": "Czosnów",
+   "acts": 37,
+   "binding_acts": 36,
+   "latest_publish_date": "2026-11-17"
+  },
+  "141406": {
+   "commune": "Zakroczym",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-29"
+  },
+  "141502": {
+   "commune": "Czarnia",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "141504": {
+   "commune": "Goworowo",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-03"
+  },
+  "141505": {
+   "commune": "Kadzidło",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-27"
+  },
+  "141509": {
+   "commune": "Olszewo-Borki",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "141601": {
+   "commune": "Ostrów Mazowiecka",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-12-04"
+  },
+  "141602": {
+   "commune": "Andrzejewo",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-15"
+  },
+  "141604": {
+   "commune": "Brok",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-12-01"
+  },
+  "141606": {
+   "commune": "Nur",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-09"
+  },
+  "141611": {
+   "commune": "Zaręby Kościelne",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-30"
+  },
+  "141703": {
+   "commune": "Celestynów",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-30"
+  },
+  "141705": {
+   "commune": "Kołbiel",
+   "acts": 25,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-12-02"
+  },
+  "141706": {
+   "commune": "Osieck",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-30"
+  },
+  "141707": {
+   "commune": "Sobienie-Jeziory",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-12"
+  },
+  "141708": {
+   "commune": "Wiązowna",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "141801": {
+   "commune": "Góra Kalwaria",
+   "acts": 10,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-19"
+  },
+  "141802": {
+   "commune": "Konstancin-Jeziorna",
+   "acts": 11,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-24"
+  },
+  "141803": {
+   "commune": "Lesznowola",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "141804": {
+   "commune": "Piaseczno",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-10-28"
+  },
+  "141805": {
+   "commune": "Prażmów",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-09"
+  },
+  "141806": {
+   "commune": "Tarczyn",
+   "acts": 54,
+   "binding_acts": 52,
+   "latest_publish_date": "2026-12-01"
+  },
+  "141905": {
+   "commune": "Drobin",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-10"
+  },
+  "141907": {
+   "commune": "Łąck",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-11-30"
+  },
+  "141909": {
+   "commune": "Nowy Duninów",
+   "acts": 32,
+   "binding_acts": 27,
+   "latest_publish_date": "2026-11-30"
+  },
+  "141910": {
+   "commune": "Radzanowo",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-06"
+  },
+  "141911": {
+   "commune": "Słubice",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-26"
+  },
+  "142010": {
+   "commune": "Raciąż",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-03"
+  },
+  "142011": {
+   "commune": "Sochocin",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-26"
+  },
+  "142101": {
+   "commune": "Piastów",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-26"
+  },
+  "142102": {
+   "commune": "Pruszków",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-02"
+  },
+  "142104": {
+   "commune": "Michałowice",
+   "acts": 9,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "142105": {
+   "commune": "Nadarzyn",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-23"
+  },
+  "142106": {
+   "commune": "Raszyn",
+   "acts": 107,
+   "binding_acts": 97,
+   "latest_publish_date": "2026-12-05"
+  },
+  "142203": {
+   "commune": "Czernice Borowe",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-23"
+  },
+  "142204": {
+   "commune": "Jednorożec",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "142206": {
+   "commune": "Krzynowłoga Mała",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-26"
+  },
+  "142207": {
+   "commune": "Przasnysz",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-30"
+  },
+  "142302": {
+   "commune": "Gielniów",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-01"
+  },
+  "142403": {
+   "commune": "Pokrzywnica",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-26"
+  },
+  "142405": {
+   "commune": "Świercze",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-12-01"
+  },
+  "142407": {
+   "commune": "Zatory",
+   "acts": 5,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-26"
+  },
+  "142501": {
+   "commune": "Pionki",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-25"
+  },
+  "142505": {
+   "commune": "Jedlińsk",
+   "acts": 8,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-30"
+  },
+  "142507": {
+   "commune": "Kowala",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-17"
+  },
+  "142508": {
+   "commune": "Pionki",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-10"
+  },
+  "142509": {
+   "commune": "Przytyk",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "142604": {
+   "commune": "Mokobody",
+   "acts": 16,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-12-02"
+  },
+  "142605": {
+   "commune": "Mordy",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-04"
+  },
+  "142608": {
+   "commune": "Siedlce",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-02"
+  },
+  "142609": {
+   "commune": "Skórzec",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-20"
+  },
+  "142611": {
+   "commune": "Wiśniew",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-10-23"
+  },
+  "142702": {
+   "commune": "Gozdowo",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-03"
+  },
+  "142707": {
+   "commune": "Zawidz",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "142804": {
+   "commune": "Młodzieszyn",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "142806": {
+   "commune": "Rybno",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-03"
+  },
+  "142808": {
+   "commune": "Teresin",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "142906": {
+   "commune": "Repki",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "143001": {
+   "commune": "Chlewiska",
+   "acts": 15,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-10-23"
+  },
+  "143005": {
+   "commune": "Szydłowiec",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-19"
+  },
+  "143205": {
+   "commune": "Łomianki",
+   "acts": 7,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-10"
+  },
+  "143206": {
+   "commune": "Ożarów Mazowiecki",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-12-02"
+  },
+  "143403": {
+   "commune": "Ząbki",
+   "acts": 17,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-10-30"
+  },
+  "143405": {
+   "commune": "Dąbrówka",
+   "acts": 3,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "143408": {
+   "commune": "Poświętne",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-09-10"
+  },
+  "143409": {
+   "commune": "Radzymin",
+   "acts": 36,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-19"
+  },
+  "143411": {
+   "commune": "Tłuszcz",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-15"
+  },
+  "143412": {
+   "commune": "Wołomin",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-03"
+  },
+  "143501": {
+   "commune": "Brańszczyk",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-25"
+  },
+  "143502": {
+   "commune": "Długosiodło",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-08-05"
+  },
+  "143503": {
+   "commune": "Rząśnik",
+   "acts": 5,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-24"
+  },
+  "143505": {
+   "commune": "Wyszków",
+   "acts": 42,
+   "binding_acts": 38,
+   "latest_publish_date": "2026-11-20"
+  },
+  "143603": {
+   "commune": "Przyłęk",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "143803": {
+   "commune": "Puszcza Mariańska",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-12"
+  },
+  "146101": {
+   "commune": "Ostrołęka",
+   "acts": 70,
+   "binding_acts": 60,
+   "latest_publish_date": "2026-11-30"
+  },
+  "146201": {
+   "commune": "Płock",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-03"
+  },
+  "146301": {
+   "commune": "Radom",
+   "acts": 96,
+   "binding_acts": 93,
+   "latest_publish_date": "2026-11-30"
+  },
+  "146401": {
+   "commune": "Siedlce",
+   "acts": 58,
+   "binding_acts": 50,
+   "latest_publish_date": "2026-12-02"
+  },
+  "146501": {
+   "commune": "Warszawa",
+   "acts": 362,
+   "binding_acts": 277,
+   "latest_publish_date": "2026-11-25"
+  },
+  "160103": {
+   "commune": "Grodków",
+   "acts": 36,
+   "binding_acts": 26,
+   "latest_publish_date": "2026-11-30"
+  },
+  "160105": {
+   "commune": "Lubsza",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-27"
+  },
+  "160201": {
+   "commune": "Baborów",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-12-02"
+  },
+  "160301": {
+   "commune": "Kędzierzyn-Koźle",
+   "acts": 3,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-18"
+  },
+  "160302": {
+   "commune": "Bierawa",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-29"
+  },
+  "160304": {
+   "commune": "Pawłowiczki",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-30"
+  },
+  "160306": {
+   "commune": "Reńska Wieś",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-02"
+  },
+  "160401": {
+   "commune": "Byczyna",
+   "acts": 4,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-16"
+  },
+  "160403": {
+   "commune": "Lasowice Wielkie",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-11-27"
+  },
+  "160404": {
+   "commune": "Wołczyn",
+   "acts": 43,
+   "binding_acts": 43,
+   "latest_publish_date": "2026-11-04"
+  },
+  "160501": {
+   "commune": "Gogolin",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-23"
+  },
+  "160502": {
+   "commune": "Krapkowice",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-10-29"
+  },
+  "160503": {
+   "commune": "Strzeleczki",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-24"
+  },
+  "160601": {
+   "commune": "Domaszowice",
+   "acts": 11,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-20"
+  },
+  "160602": {
+   "commune": "Namysłów",
+   "acts": 48,
+   "binding_acts": 47,
+   "latest_publish_date": "2026-11-16"
+  },
+  "160603": {
+   "commune": "Pokój",
+   "acts": 5,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-16"
+  },
+  "160703": {
+   "commune": "Korfantów",
+   "acts": 8,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-06"
+  },
+  "160706": {
+   "commune": "Otmuchów",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-10-09"
+  },
+  "160708": {
+   "commune": "Pakosławice",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "160802": {
+   "commune": "Gorzów Śląski",
+   "acts": 5,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-12-03"
+  },
+  "160803": {
+   "commune": "Olesno",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-09-28"
+  },
+  "160804": {
+   "commune": "Praszka",
+   "acts": 6,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-10-30"
+  },
+  "160806": {
+   "commune": "Rudniki",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-30"
+  },
+  "160903": {
+   "commune": "Dobrzeń Wielki",
+   "acts": 19,
+   "binding_acts": 19,
+   "latest_publish_date": "2026-12-03"
+  },
+  "160904": {
+   "commune": "Komprachcice",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "160907": {
+   "commune": "Niemodlin",
+   "acts": 19,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-30"
+  },
+  "160908": {
+   "commune": "Ozimek",
+   "acts": 33,
+   "binding_acts": 29,
+   "latest_publish_date": "2026-12-02"
+  },
+  "160911": {
+   "commune": "Tarnów Opolski",
+   "acts": 9,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-13"
+  },
+  "160913": {
+   "commune": "Turawa",
+   "acts": 17,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-12-03"
+  },
+  "161003": {
+   "commune": "Lubrza",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-09"
+  },
+  "161004": {
+   "commune": "Prudnik",
+   "acts": 21,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-09-02"
+  },
+  "161101": {
+   "commune": "Izbicko",
+   "acts": 15,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-11-26"
+  },
+  "161103": {
+   "commune": "Kolonowskie",
+   "acts": 20,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-27"
+  },
+  "161104": {
+   "commune": "Leśnica",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-09-23"
+  },
+  "161106": {
+   "commune": "Ujazd",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-24"
+  },
+  "161107": {
+   "commune": "Zawadzkie",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "166101": {
+   "commune": "Opole",
+   "acts": 199,
+   "binding_acts": 161,
+   "latest_publish_date": "2026-12-04"
+  },
+  "180103": {
+   "commune": "Czarna",
+   "acts": 23,
+   "binding_acts": 23,
+   "latest_publish_date": "2026-12-03"
+  },
+  "180108": {
+   "commune": "Ustrzyki Dolne",
+   "acts": 43,
+   "binding_acts": 43,
+   "latest_publish_date": "2026-11-27"
+  },
+  "180201": {
+   "commune": "Brzozów",
+   "acts": 37,
+   "binding_acts": 36,
+   "latest_publish_date": "2026-12-04"
+  },
+  "180203": {
+   "commune": "Dydnia",
+   "acts": 26,
+   "binding_acts": 25,
+   "latest_publish_date": "2026-11-29"
+  },
+  "180206": {
+   "commune": "Nozdrzec",
+   "acts": 82,
+   "binding_acts": 82,
+   "latest_publish_date": "2026-11-30"
+  },
+  "180301": {
+   "commune": "Dębica",
+   "acts": 22,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-11-30"
+  },
+  "180303": {
+   "commune": "Czarna",
+   "acts": 11,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-23"
+  },
+  "180306": {
+   "commune": "Pilzno",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "180307": {
+   "commune": "Żyraków",
+   "acts": 22,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-11-30"
+  },
+  "180401": {
+   "commune": "Jarosław",
+   "acts": 36,
+   "binding_acts": 35,
+   "latest_publish_date": "2026-11-27"
+  },
+  "180407": {
+   "commune": "Pruchnik",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-13"
+  },
+  "180408": {
+   "commune": "Radymno",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-10"
+  },
+  "180501": {
+   "commune": "Jasło",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-07"
+  },
+  "180502": {
+   "commune": "Brzyska",
+   "acts": 14,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-18"
+  },
+  "180507": {
+   "commune": "Nowy Żmigród",
+   "acts": 29,
+   "binding_acts": 29,
+   "latest_publish_date": "2026-11-25"
+  },
+  "180509": {
+   "commune": "Skołyszyn",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-02"
+  },
+  "180601": {
+   "commune": "Cmolas",
+   "acts": 24,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-11-27"
+  },
+  "180604": {
+   "commune": "Niwiska",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-27"
+  },
+  "180605": {
+   "commune": "Raniżów",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-27"
+  },
+  "180606": {
+   "commune": "Dzikowiec",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-12-01"
+  },
+  "180707": {
+   "commune": "Miejsce Piastowe",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-17"
+  },
+  "180708": {
+   "commune": "Rymanów",
+   "acts": 77,
+   "binding_acts": 77,
+   "latest_publish_date": "2026-12-03"
+  },
+  "180709": {
+   "commune": "Wojaszówka",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-24"
+  },
+  "180801": {
+   "commune": "Leżajsk",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-16"
+  },
+  "180802": {
+   "commune": "Grodzisko Dolne",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-19"
+  },
+  "180804": {
+   "commune": "Leżajsk",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-06"
+  },
+  "180902": {
+   "commune": "Cieszanów",
+   "acts": 21,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-30"
+  },
+  "180903": {
+   "commune": "Horyniec-Zdrój",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-27"
+  },
+  "180904": {
+   "commune": "Lubaczów",
+   "acts": 5,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-19"
+  },
+  "180905": {
+   "commune": "Narol",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-23"
+  },
+  "180906": {
+   "commune": "Oleszyce",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-30"
+  },
+  "180908": {
+   "commune": "Wielkie Oczy",
+   "acts": 21,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-11-27"
+  },
+  "181001": {
+   "commune": "Łańcut",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "181002": {
+   "commune": "Białobrzegi",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "181003": {
+   "commune": "Czarna",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-10"
+  },
+  "181004": {
+   "commune": "Łańcut",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-08"
+  },
+  "181005": {
+   "commune": "Markowa",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-25"
+  },
+  "181006": {
+   "commune": "Rakszawa",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "181104": {
+   "commune": "Gawłuszowice",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "181106": {
+   "commune": "Padew Narodowa",
+   "acts": 4,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-04"
+  },
+  "181107": {
+   "commune": "Przecław",
+   "acts": 16,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-11-27"
+  },
+  "181206": {
+   "commune": "Rudnik nad Sanem",
+   "acts": 8,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-10-13"
+  },
+  "181307": {
+   "commune": "Orły",
+   "acts": 18,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-27"
+  },
+  "181308": {
+   "commune": "Przemyśl",
+   "acts": 16,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-11-27"
+  },
+  "181309": {
+   "commune": "Stubno",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "181502": {
+   "commune": "Ostrów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-02"
+  },
+  "181504": {
+   "commune": "Sędziszów Małopolski",
+   "acts": 17,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-12-01"
+  },
+  "181607": {
+   "commune": "Hyżne",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-24"
+  },
+  "181609": {
+   "commune": "Krasne",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-11-30"
+  },
+  "181611": {
+   "commune": "Sokołów Małopolski",
+   "acts": 38,
+   "binding_acts": 38,
+   "latest_publish_date": "2026-11-17"
+  },
+  "181612": {
+   "commune": "Świlcza",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "181613": {
+   "commune": "Trzebownisko",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "181614": {
+   "commune": "Tyczyn",
+   "acts": 6,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-30"
+  },
+  "181701": {
+   "commune": "Sanok",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-29"
+  },
+  "181704": {
+   "commune": "Komańcza",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-04"
+  },
+  "181705": {
+   "commune": "Sanok",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "181707": {
+   "commune": "Zagórz",
+   "acts": 47,
+   "binding_acts": 47,
+   "latest_publish_date": "2026-11-30"
+  },
+  "181801": {
+   "commune": "Stalowa Wola",
+   "acts": 8,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-09-30"
+  },
+  "182002": {
+   "commune": "Gorzyce",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-23"
+  },
+  "182004": {
+   "commune": "Nowa Dęba",
+   "acts": 15,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-11-26"
+  },
+  "182103": {
+   "commune": "Lesko",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-09"
+  },
+  "182104": {
+   "commune": "Olszanica",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-27"
+  },
+  "182105": {
+   "commune": "Solina",
+   "acts": 52,
+   "binding_acts": 52,
+   "latest_publish_date": "2026-11-26"
+  },
+  "186101": {
+   "commune": "Krosno",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-16"
+  },
+  "186201": {
+   "commune": "Przemyśl",
+   "acts": 90,
+   "binding_acts": 83,
+   "latest_publish_date": "2026-12-03"
+  },
+  "186301": {
+   "commune": "Rzeszów",
+   "acts": 74,
+   "binding_acts": 70,
+   "latest_publish_date": "2026-12-04"
+  },
+  "186401": {
+   "commune": "Tarnobrzeg",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-09-25"
+  },
+  "200101": {
+   "commune": "Augustów",
+   "acts": 19,
+   "binding_acts": 19,
+   "latest_publish_date": "2026-12-02"
+  },
+  "200102": {
+   "commune": "Augustów",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-11-10"
+  },
+  "200103": {
+   "commune": "Bargłów Kościelny",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-30"
+  },
+  "200105": {
+   "commune": "Nowinka",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "200201": {
+   "commune": "Choroszcz",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-08-11"
+  },
+  "200203": {
+   "commune": "Dobrzyniewo Duże",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-11-26"
+  },
+  "200205": {
+   "commune": "Juchnowiec Kościelny",
+   "acts": 39,
+   "binding_acts": 34,
+   "latest_publish_date": "2026-11-20"
+  },
+  "200207": {
+   "commune": "Michałowo",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-25"
+  },
+  "200209": {
+   "commune": "Supraśl",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-26"
+  },
+  "200211": {
+   "commune": "Turośń Kościelna",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-24"
+  },
+  "200213": {
+   "commune": "Wasilków",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-12"
+  },
+  "200214": {
+   "commune": "Zabłudów",
+   "acts": 4,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-12-01"
+  },
+  "200301": {
+   "commune": "Bielsk Podlaski",
+   "acts": 21,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-12-03"
+  },
+  "200302": {
+   "commune": "Brańsk",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-20"
+  },
+  "200305": {
+   "commune": "Brańsk",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-25"
+  },
+  "200308": {
+   "commune": "Wyszki",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-09-29"
+  },
+  "200401": {
+   "commune": "Grajewo",
+   "acts": 21,
+   "binding_acts": 19,
+   "latest_publish_date": "2026-10-14"
+  },
+  "200402": {
+   "commune": "Grajewo",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-07"
+  },
+  "200404": {
+   "commune": "Rajgród",
+   "acts": 26,
+   "binding_acts": 26,
+   "latest_publish_date": "2026-11-06"
+  },
+  "200406": {
+   "commune": "Wąsosz",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-09-02"
+  },
+  "200503": {
+   "commune": "Czeremcha",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-10-26"
+  },
+  "200504": {
+   "commune": "Czyże",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-26"
+  },
+  "200508": {
+   "commune": "Narew",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-20"
+  },
+  "200602": {
+   "commune": "Grabowo",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-10-29"
+  },
+  "200603": {
+   "commune": "Kolno",
+   "acts": 13,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-19"
+  },
+  "200605": {
+   "commune": "Stawiski",
+   "acts": 22,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-11-25"
+  },
+  "200606": {
+   "commune": "Turośl",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-10"
+  },
+  "200702": {
+   "commune": "Łomża",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "200706": {
+   "commune": "Przytuły",
+   "acts": 5,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-20"
+  },
+  "200707": {
+   "commune": "Śniadowo",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-10-28"
+  },
+  "200802": {
+   "commune": "Jasionówka",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-30"
+  },
+  "200901": {
+   "commune": "Sejny",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-01"
+  },
+  "200905": {
+   "commune": "Sejny",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-10-21"
+  },
+  "201004": {
+   "commune": "Grodzisk",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-27"
+  },
+  "201006": {
+   "commune": "Milejczyce",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "201105": {
+   "commune": "Kuźnica",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-05"
+  },
+  "201109": {
+   "commune": "Suchowola",
+   "acts": 5,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-10-26"
+  },
+  "201201": {
+   "commune": "Bakałarzewo",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-03"
+  },
+  "201206": {
+   "commune": "Rutka-Tartak",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-12-01"
+  },
+  "201207": {
+   "commune": "Suwałki",
+   "acts": 54,
+   "binding_acts": 54,
+   "latest_publish_date": "2026-11-27"
+  },
+  "201301": {
+   "commune": "Wysokie Mazowieckie",
+   "acts": 14,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-11-05"
+  },
+  "201308": {
+   "commune": "Sokoły",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-26"
+  },
+  "201401": {
+   "commune": "Zambrów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-15"
+  },
+  "201403": {
+   "commune": "Rutki",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-28"
+  },
+  "201405": {
+   "commune": "Zambrów",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-12"
+  },
+  "206101": {
+   "commune": "Białystok",
+   "acts": 231,
+   "binding_acts": 209,
+   "latest_publish_date": "2026-12-04"
+  },
+  "206201": {
+   "commune": "Łomża",
+   "acts": 33,
+   "binding_acts": 33,
+   "latest_publish_date": "2026-10-14"
+  },
+  "206301": {
+   "commune": "Suwałki",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "220101": {
+   "commune": "Borzytuchom",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-30"
+  },
+  "220103": {
+   "commune": "Czarna Dąbrówka",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "220105": {
+   "commune": "Lipnica",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-23"
+  },
+  "220106": {
+   "commune": "Miastko",
+   "acts": 24,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-11-25"
+  },
+  "220107": {
+   "commune": "Parchowo",
+   "acts": 23,
+   "binding_acts": 22,
+   "latest_publish_date": "2026-11-27"
+  },
+  "220109": {
+   "commune": "Trzebielino",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-16"
+  },
+  "220203": {
+   "commune": "Chojnice",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-26"
+  },
+  "220204": {
+   "commune": "Czersk",
+   "acts": 130,
+   "binding_acts": 126,
+   "latest_publish_date": "2026-11-26"
+  },
+  "220304": {
+   "commune": "Debrzno",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-26"
+  },
+  "220401": {
+   "commune": "Pruszcz Gdański",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-25"
+  },
+  "220408": {
+   "commune": "Trąbki Wielkie",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-23"
+  },
+  "220506": {
+   "commune": "Stężyca",
+   "acts": 275,
+   "binding_acts": 275,
+   "latest_publish_date": "2026-11-30"
+  },
+  "220507": {
+   "commune": "Sulęczyno",
+   "acts": 91,
+   "binding_acts": 91,
+   "latest_publish_date": "2026-12-01"
+  },
+  "220508": {
+   "commune": "Żukowo",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-03"
+  },
+  "220606": {
+   "commune": "Lipusz",
+   "acts": 27,
+   "binding_acts": 26,
+   "latest_publish_date": "2026-11-30"
+  },
+  "220607": {
+   "commune": "Nowa Karczma",
+   "acts": 21,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-12-04"
+  },
+  "220701": {
+   "commune": "Kwidzyn",
+   "acts": 32,
+   "binding_acts": 25,
+   "latest_publish_date": "2026-12-04"
+  },
+  "220702": {
+   "commune": "Gardeja",
+   "acts": 24,
+   "binding_acts": 23,
+   "latest_publish_date": "2026-11-27"
+  },
+  "220705": {
+   "commune": "Ryjewo",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-28"
+  },
+  "220706": {
+   "commune": "Sadlinki",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-26"
+  },
+  "220801": {
+   "commune": "Lębork",
+   "acts": 6,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-25"
+  },
+  "220804": {
+   "commune": "Nowa Wieś Lęborska",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-26"
+  },
+  "220805": {
+   "commune": "Wicko",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-02"
+  },
+  "220901": {
+   "commune": "Malbork",
+   "acts": 29,
+   "binding_acts": 29,
+   "latest_publish_date": "2026-10-13"
+  },
+  "220904": {
+   "commune": "Malbork",
+   "acts": 14,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-10"
+  },
+  "220908": {
+   "commune": "Stare Pole",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-27"
+  },
+  "221002": {
+   "commune": "Nowy Dwór Gdański",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-01"
+  },
+  "221003": {
+   "commune": "Ostaszewo",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-28"
+  },
+  "221202": {
+   "commune": "Damnica",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-14"
+  },
+  "221203": {
+   "commune": "Dębnica Kaszubska",
+   "acts": 15,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-11-27"
+  },
+  "221204": {
+   "commune": "Główczyce",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-08"
+  },
+  "221205": {
+   "commune": "Kępice",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "221206": {
+   "commune": "Kobylnica",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-10-07"
+  },
+  "221207": {
+   "commune": "Potęgowo",
+   "acts": 60,
+   "binding_acts": 56,
+   "latest_publish_date": "2026-11-30"
+  },
+  "221208": {
+   "commune": "Redzikowo",
+   "acts": 66,
+   "binding_acts": 63,
+   "latest_publish_date": "2026-12-04"
+  },
+  "221302": {
+   "commune": "Skórcz",
+   "acts": 11,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-23"
+  },
+  "221303": {
+   "commune": "Starogard Gdański",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-15"
+  },
+  "221304": {
+   "commune": "Bobowo",
+   "acts": 10,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-20"
+  },
+  "221306": {
+   "commune": "Lubichowo",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-19"
+  },
+  "221310": {
+   "commune": "Skórcz",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "221312": {
+   "commune": "Starogard Gdański",
+   "acts": 29,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-12-01"
+  },
+  "221401": {
+   "commune": "Tczew",
+   "acts": 14,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-11-30"
+  },
+  "221402": {
+   "commune": "Gniew",
+   "acts": 38,
+   "binding_acts": 38,
+   "latest_publish_date": "2026-11-10"
+  },
+  "221404": {
+   "commune": "Pelplin",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-29"
+  },
+  "221405": {
+   "commune": "Subkowy",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-17"
+  },
+  "221501": {
+   "commune": "Reda",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-10-02"
+  },
+  "221502": {
+   "commune": "Rumia",
+   "acts": 25,
+   "binding_acts": 25,
+   "latest_publish_date": "2026-11-19"
+  },
+  "221505": {
+   "commune": "Gniewino",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-25"
+  },
+  "221507": {
+   "commune": "Luzino",
+   "acts": 120,
+   "binding_acts": 120,
+   "latest_publish_date": "2026-11-09"
+  },
+  "221509": {
+   "commune": "Szemud",
+   "acts": 126,
+   "binding_acts": 126,
+   "latest_publish_date": "2026-11-19"
+  },
+  "221510": {
+   "commune": "Wejherowo",
+   "acts": 67,
+   "binding_acts": 59,
+   "latest_publish_date": "2026-12-03"
+  },
+  "221602": {
+   "commune": "Mikołajki Pomorskie",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-19"
+  },
+  "221605": {
+   "commune": "Sztum",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-24"
+  },
+  "226101": {
+   "commune": "Gdańsk",
+   "acts": 307,
+   "binding_acts": 262,
+   "latest_publish_date": "2026-12-04"
+  },
+  "226201": {
+   "commune": "Gdynia",
+   "acts": 128,
+   "binding_acts": 128,
+   "latest_publish_date": "2026-11-26"
+  },
+  "226301": {
+   "commune": "Słupsk",
+   "acts": 21,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-24"
+  },
+  "240101": {
+   "commune": "Będzin",
+   "acts": 49,
+   "binding_acts": 49,
+   "latest_publish_date": "2026-11-20"
+  },
+  "240102": {
+   "commune": "Czeladź",
+   "acts": 16,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-10-23"
+  },
+  "240103": {
+   "commune": "Wojkowice",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-30"
+  },
+  "240104": {
+   "commune": "Bobrowniki",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-25"
+  },
+  "240203": {
+   "commune": "Buczkowice",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-09-21"
+  },
+  "240209": {
+   "commune": "Wilamowice",
+   "acts": 19,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-12-02"
+  },
+  "240301": {
+   "commune": "Cieszyn",
+   "acts": 3,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-24"
+  },
+  "240302": {
+   "commune": "Ustroń",
+   "acts": 33,
+   "binding_acts": 32,
+   "latest_publish_date": "2026-12-04"
+  },
+  "240304": {
+   "commune": "Brenna",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-12"
+  },
+  "240309": {
+   "commune": "Istebna",
+   "acts": 10,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-30"
+  },
+  "240310": {
+   "commune": "Skoczów",
+   "acts": 4,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-23"
+  },
+  "240311": {
+   "commune": "Strumień",
+   "acts": 27,
+   "binding_acts": 27,
+   "latest_publish_date": "2026-11-30"
+  },
+  "240312": {
+   "commune": "Zebrzydowice",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-30"
+  },
+  "240401": {
+   "commune": "Blachownia",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-12"
+  },
+  "240402": {
+   "commune": "Dąbrowa Zielona",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-30"
+  },
+  "240406": {
+   "commune": "Koniecpol",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-03"
+  },
+  "240408": {
+   "commune": "Kruszyna",
+   "acts": 16,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-11-26"
+  },
+  "240410": {
+   "commune": "Mstów",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "240411": {
+   "commune": "Mykanów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-18"
+  },
+  "240412": {
+   "commune": "Olsztyn",
+   "acts": 57,
+   "binding_acts": 43,
+   "latest_publish_date": "2026-11-30"
+  },
+  "240502": {
+   "commune": "Pyskowice",
+   "acts": 4,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-06"
+  },
+  "240503": {
+   "commune": "Gierałtowice",
+   "acts": 11,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-12-01"
+  },
+  "240505": {
+   "commune": "Rudziniec",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-30"
+  },
+  "240506": {
+   "commune": "Sośnicowice",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "240602": {
+   "commune": "Krzepice",
+   "acts": 12,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-12-01"
+  },
+  "240603": {
+   "commune": "Lipie",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-30"
+  },
+  "240604": {
+   "commune": "Miedźno",
+   "acts": 23,
+   "binding_acts": 23,
+   "latest_publish_date": "2026-11-26"
+  },
+  "240606": {
+   "commune": "Panki",
+   "acts": 26,
+   "binding_acts": 26,
+   "latest_publish_date": "2026-09-24"
+  },
+  "240607": {
+   "commune": "Popów",
+   "acts": 10,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-12-04"
+  },
+  "240608": {
+   "commune": "Przystajń",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-09-24"
+  },
+  "240609": {
+   "commune": "Wręczyca Wielka",
+   "acts": 18,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-29"
+  },
+  "240701": {
+   "commune": "Lubliniec",
+   "acts": 39,
+   "binding_acts": 39,
+   "latest_publish_date": "2026-11-04"
+  },
+  "240702": {
+   "commune": "Boronów",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-09-28"
+  },
+  "240704": {
+   "commune": "Herby",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "240706": {
+   "commune": "Koszęcin",
+   "acts": 78,
+   "binding_acts": 76,
+   "latest_publish_date": "2026-11-27"
+  },
+  "240708": {
+   "commune": "Woźniki",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-27"
+  },
+  "240802": {
+   "commune": "Mikołów",
+   "acts": 12,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-12-04"
+  },
+  "240805": {
+   "commune": "Wyry",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-13"
+  },
+  "241003": {
+   "commune": "Miedźna",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-19"
+  },
+  "241004": {
+   "commune": "Pawłowice",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-30"
+  },
+  "241005": {
+   "commune": "Pszczyna",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-18"
+  },
+  "241101": {
+   "commune": "Racibórz",
+   "acts": 75,
+   "binding_acts": 75,
+   "latest_publish_date": "2026-11-25"
+  },
+  "241104": {
+   "commune": "Krzyżanowice",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-23"
+  },
+  "241106": {
+   "commune": "Nędza",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-12-01"
+  },
+  "241201": {
+   "commune": "Czerwionka-Leszczyny",
+   "acts": 28,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-11-06"
+  },
+  "241202": {
+   "commune": "Gaszowice",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-10-02"
+  },
+  "241203": {
+   "commune": "Jejkowice",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-12-03"
+  },
+  "241205": {
+   "commune": "Świerklany",
+   "acts": 4,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "241301": {
+   "commune": "Kalety",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-04"
+  },
+  "241303": {
+   "commune": "Radzionków",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-01"
+  },
+  "241304": {
+   "commune": "Tarnowskie Góry",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-23"
+  },
+  "241305": {
+   "commune": "Krupski Młyn",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-02"
+  },
+  "241307": {
+   "commune": "Świerklaniec",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-20"
+  },
+  "241309": {
+   "commune": "Zbrosławice",
+   "acts": 21,
+   "binding_acts": 21,
+   "latest_publish_date": "2026-11-26"
+  },
+  "241401": {
+   "commune": "Bieruń",
+   "acts": 65,
+   "binding_acts": 64,
+   "latest_publish_date": "2026-11-30"
+  },
+  "241402": {
+   "commune": "Imielin",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-11-30"
+  },
+  "241403": {
+   "commune": "Lędziny",
+   "acts": 6,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-26"
+  },
+  "241502": {
+   "commune": "Radlin",
+   "acts": 15,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-10-29"
+  },
+  "241504": {
+   "commune": "Wodzisław Śląski",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-03"
+  },
+  "241505": {
+   "commune": "Godów",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-25"
+  },
+  "241509": {
+   "commune": "Mszana",
+   "acts": 11,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-25"
+  },
+  "241601": {
+   "commune": "Poręba",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-27"
+  },
+  "241602": {
+   "commune": "Zawiercie",
+   "acts": 52,
+   "binding_acts": 48,
+   "latest_publish_date": "2026-11-19"
+  },
+  "241604": {
+   "commune": "Kroczyce",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-30"
+  },
+  "241606": {
+   "commune": "Ogrodzieniec",
+   "acts": 25,
+   "binding_acts": 25,
+   "latest_publish_date": "2026-10-28"
+  },
+  "241607": {
+   "commune": "Pilica",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-02"
+  },
+  "241608": {
+   "commune": "Szczekociny",
+   "acts": 9,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-27"
+  },
+  "241701": {
+   "commune": "Żywiec",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-09-29"
+  },
+  "241710": {
+   "commune": "Radziechowy-Wieprz",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-20"
+  },
+  "241713": {
+   "commune": "Świnna",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "246101": {
+   "commune": "Bielsko-Biała",
+   "acts": 102,
+   "binding_acts": 66,
+   "latest_publish_date": "2026-12-03"
+  },
+  "246301": {
+   "commune": "Chorzów",
+   "acts": 23,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-11-17"
+  },
+  "246401": {
+   "commune": "Częstochowa",
+   "acts": 9,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-30"
+  },
+  "246501": {
+   "commune": "Dąbrowa Górnicza",
+   "acts": 75,
+   "binding_acts": 69,
+   "latest_publish_date": "2026-10-27"
+  },
+  "246601": {
+   "commune": "Gliwice",
+   "acts": 7,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-03"
+  },
+  "246701": {
+   "commune": "Jastrzębie-Zdrój",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-18"
+  },
+  "246801": {
+   "commune": "Jaworzno",
+   "acts": 71,
+   "binding_acts": 70,
+   "latest_publish_date": "2026-11-30"
+  },
+  "247101": {
+   "commune": "Piekary Śląskie",
+   "acts": 15,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-30"
+  },
+  "247201": {
+   "commune": "Ruda Śląska",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-26"
+  },
+  "247301": {
+   "commune": "Rybnik",
+   "acts": 18,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-12-02"
+  },
+  "247401": {
+   "commune": "Siemianowice Śląskie",
+   "acts": 17,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-11-03"
+  },
+  "247701": {
+   "commune": "Tychy",
+   "acts": 150,
+   "binding_acts": 145,
+   "latest_publish_date": "2026-11-17"
+  },
+  "247801": {
+   "commune": "Zabrze",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-03"
+  },
+  "247901": {
+   "commune": "Żory",
+   "acts": 7,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-04"
+  },
+  "260107": {
+   "commune": "Tuczępy",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "260201": {
+   "commune": "Imielno",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "260203": {
+   "commune": "Małogoszcz",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-04"
+  },
+  "260206": {
+   "commune": "Sędziszów",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "260209": {
+   "commune": "Wodzisław",
+   "acts": 7,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-07-23"
+  },
+  "260304": {
+   "commune": "Opatowiec",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "260305": {
+   "commune": "Skalbmierz",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "260407": {
+   "commune": "Łagów",
+   "acts": 4,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-01"
+  },
+  "260412": {
+   "commune": "Morawica",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-28"
+  },
+  "260418": {
+   "commune": "Strawczyn",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-16"
+  },
+  "260419": {
+   "commune": "Zagnańsk",
+   "acts": 16,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-11-27"
+  },
+  "260506": {
+   "commune": "Słupia Konecka",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-05"
+  },
+  "260508": {
+   "commune": "Stąporków",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-01"
+  },
+  "260602": {
+   "commune": "Iwaniska",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-16"
+  },
+  "260604": {
+   "commune": "Opatów",
+   "acts": 9,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-16"
+  },
+  "260608": {
+   "commune": "Wojciechowice",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-09-28"
+  },
+  "260701": {
+   "commune": "Ostrowiec Świętokrzyski",
+   "acts": 18,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-11-27"
+  },
+  "260909": {
+   "commune": "Zawichost",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-10-26"
+  },
+  "261002": {
+   "commune": "Bliżyn",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-30"
+  },
+  "261004": {
+   "commune": "Skarżysko Kościelne",
+   "acts": 5,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-18"
+  },
+  "261005": {
+   "commune": "Suchedniów",
+   "acts": 14,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-11-28"
+  },
+  "261101": {
+   "commune": "Starachowice",
+   "acts": 15,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-12-01"
+  },
+  "261104": {
+   "commune": "Pawłów",
+   "acts": 22,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-17"
+  },
+  "261203": {
+   "commune": "Oleśnica",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-01"
+  },
+  "261206": {
+   "commune": "Rytwiany",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-10-05"
+  },
+  "261207": {
+   "commune": "Staszów",
+   "acts": 7,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-12-03"
+  },
+  "261305": {
+   "commune": "Secemin",
+   "acts": 9,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-04"
+  },
+  "266101": {
+   "commune": "Kielce",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-12-02"
+  },
+  "280106": {
+   "commune": "Sępopol",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-30"
+  },
+  "280201": {
+   "commune": "Braniewo",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-30"
+  },
+  "280202": {
+   "commune": "Braniewo",
+   "acts": 6,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-26"
+  },
+  "280302": {
+   "commune": "Działdowo",
+   "acts": 4,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-02"
+  },
+  "280304": {
+   "commune": "Lidzbark",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-24"
+  },
+  "280402": {
+   "commune": "Godkowo",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-27"
+  },
+  "280405": {
+   "commune": "Milejewo",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-24"
+  },
+  "280407": {
+   "commune": "Pasłęk",
+   "acts": 14,
+   "binding_acts": 14,
+   "latest_publish_date": "2026-11-26"
+  },
+  "280501": {
+   "commune": "Ełk",
+   "acts": 3,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-25"
+  },
+  "280503": {
+   "commune": "Kalinowo",
+   "acts": 28,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-10-21"
+  },
+  "280504": {
+   "commune": "Prostki",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-26"
+  },
+  "280505": {
+   "commune": "Stare Juchy",
+   "acts": 47,
+   "binding_acts": 47,
+   "latest_publish_date": "2026-12-03"
+  },
+  "280601": {
+   "commune": "Giżycko",
+   "acts": 32,
+   "binding_acts": 32,
+   "latest_publish_date": "2026-10-26"
+  },
+  "280606": {
+   "commune": "Miłki",
+   "acts": 31,
+   "binding_acts": 31,
+   "latest_publish_date": "2026-11-27"
+  },
+  "280610": {
+   "commune": "Wydminy",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-30"
+  },
+  "280701": {
+   "commune": "Iława",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-04"
+  },
+  "280703": {
+   "commune": "Iława",
+   "acts": 51,
+   "binding_acts": 51,
+   "latest_publish_date": "2026-10-30"
+  },
+  "280704": {
+   "commune": "Kisielice",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "280707": {
+   "commune": "Zalewo",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "280802": {
+   "commune": "Barciany",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "280902": {
+   "commune": "Kiwity",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-06"
+  },
+  "280904": {
+   "commune": "Lubomino",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-18"
+  },
+  "281001": {
+   "commune": "Mrągowo",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-30"
+  },
+  "281003": {
+   "commune": "Mrągowo",
+   "acts": 45,
+   "binding_acts": 45,
+   "latest_publish_date": "2026-12-04"
+  },
+  "281101": {
+   "commune": "Janowiec Kościelny",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "281104": {
+   "commune": "Nidzica",
+   "acts": 23,
+   "binding_acts": 22,
+   "latest_publish_date": "2026-11-27"
+  },
+  "281201": {
+   "commune": "Nowe Miasto Lubawskie",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-09-08"
+  },
+  "281202": {
+   "commune": "Biskupiec",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-10-16"
+  },
+  "281205": {
+   "commune": "Bratian",
+   "acts": 76,
+   "binding_acts": 76,
+   "latest_publish_date": "2026-11-30"
+  },
+  "281304": {
+   "commune": "Olecko",
+   "acts": 40,
+   "binding_acts": 40,
+   "latest_publish_date": "2026-11-04"
+  },
+  "281401": {
+   "commune": "Barczewo",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-27"
+  },
+  "281404": {
+   "commune": "Dywity",
+   "acts": 70,
+   "binding_acts": 69,
+   "latest_publish_date": "2026-12-01"
+  },
+  "281405": {
+   "commune": "Gietrzwałd",
+   "acts": 4,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-09"
+  },
+  "281406": {
+   "commune": "Jeziorany",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-13"
+  },
+  "281410": {
+   "commune": "Purda",
+   "acts": 5,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-20"
+  },
+  "281411": {
+   "commune": "Stawiguda",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-17"
+  },
+  "281501": {
+   "commune": "Ostróda",
+   "acts": 46,
+   "binding_acts": 45,
+   "latest_publish_date": "2026-12-04"
+  },
+  "281502": {
+   "commune": "Dąbrówno",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-23"
+  },
+  "281503": {
+   "commune": "Grunwald",
+   "acts": 24,
+   "binding_acts": 22,
+   "latest_publish_date": "2026-11-30"
+  },
+  "281504": {
+   "commune": "Łukta",
+   "acts": 25,
+   "binding_acts": 25,
+   "latest_publish_date": "2026-11-30"
+  },
+  "281505": {
+   "commune": "Małdyty",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "281506": {
+   "commune": "Miłakowo",
+   "acts": 15,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-12-01"
+  },
+  "281507": {
+   "commune": "Miłomłyn",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-17"
+  },
+  "281508": {
+   "commune": "Morąg",
+   "acts": 27,
+   "binding_acts": 27,
+   "latest_publish_date": "2026-11-24"
+  },
+  "281509": {
+   "commune": "Ostróda",
+   "acts": 7,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-25"
+  },
+  "281601": {
+   "commune": "Biała Piska",
+   "acts": 13,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-10-20"
+  },
+  "281603": {
+   "commune": "Pisz",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "281702": {
+   "commune": "Dźwierzuty",
+   "acts": 27,
+   "binding_acts": 27,
+   "latest_publish_date": "2026-11-06"
+  },
+  "281708": {
+   "commune": "Wielbark",
+   "acts": 31,
+   "binding_acts": 30,
+   "latest_publish_date": "2026-12-02"
+  },
+  "281902": {
+   "commune": "Pozezdrze",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-20"
+  },
+  "281903": {
+   "commune": "Węgorzewo",
+   "acts": 34,
+   "binding_acts": 33,
+   "latest_publish_date": "2026-09-15"
+  },
+  "286101": {
+   "commune": "Elbląg",
+   "acts": 107,
+   "binding_acts": 101,
+   "latest_publish_date": "2026-11-26"
+  },
+  "286201": {
+   "commune": "Olsztyn",
+   "acts": 97,
+   "binding_acts": 95,
+   "latest_publish_date": "2026-11-13"
+  },
+  "300104": {
+   "commune": "Margonin",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-29"
+  },
+  "300202": {
+   "commune": "Czarnków",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-03"
+  },
+  "300203": {
+   "commune": "Drawsko",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "300204": {
+   "commune": "Krzyż Wielkopolski",
+   "acts": 55,
+   "binding_acts": 55,
+   "latest_publish_date": "2026-11-30"
+  },
+  "300301": {
+   "commune": "Gniezno",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-03"
+  },
+  "300303": {
+   "commune": "Gniezno",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-10-23"
+  },
+  "300306": {
+   "commune": "Łubowo",
+   "acts": 13,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-30"
+  },
+  "300309": {
+   "commune": "Trzemeszno",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-02"
+  },
+  "300310": {
+   "commune": "Witkowo",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-10"
+  },
+  "300401": {
+   "commune": "Borek Wielkopolski",
+   "acts": 3,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-04"
+  },
+  "300405": {
+   "commune": "Piaski",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-19"
+  },
+  "300502": {
+   "commune": "Grodzisk Wielkopolski",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-18"
+  },
+  "300503": {
+   "commune": "Kamieniec",
+   "acts": 18,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-24"
+  },
+  "300601": {
+   "commune": "Jaraczewo",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-12-03"
+  },
+  "300602": {
+   "commune": "Jarocin",
+   "acts": 73,
+   "binding_acts": 41,
+   "latest_publish_date": "2026-12-01"
+  },
+  "300603": {
+   "commune": "Kotlin",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-24"
+  },
+  "300604": {
+   "commune": "Żerków",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-10-28"
+  },
+  "300701": {
+   "commune": "Blizanów",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-24"
+  },
+  "300702": {
+   "commune": "Brzeziny",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "300711": {
+   "commune": "Żelazków",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-16"
+  },
+  "300801": {
+   "commune": "Baranów",
+   "acts": 3,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-25"
+  },
+  "300803": {
+   "commune": "Kępno",
+   "acts": 4,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-02"
+  },
+  "300806": {
+   "commune": "Rychtal",
+   "acts": 19,
+   "binding_acts": 19,
+   "latest_publish_date": "2026-11-02"
+  },
+  "300902": {
+   "commune": "Babiak",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-01"
+  },
+  "300905": {
+   "commune": "Grzegorzew",
+   "acts": 6,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-27"
+  },
+  "300907": {
+   "commune": "Koło",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-30"
+  },
+  "300909": {
+   "commune": "Olszówka",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-18"
+  },
+  "300911": {
+   "commune": "Przedecz",
+   "acts": 9,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-27"
+  },
+  "301003": {
+   "commune": "Kazimierz Biskupi",
+   "acts": 188,
+   "binding_acts": 186,
+   "latest_publish_date": "2026-11-27"
+  },
+  "301007": {
+   "commune": "Rychwał",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-03"
+  },
+  "301101": {
+   "commune": "Kościan",
+   "acts": 29,
+   "binding_acts": 29,
+   "latest_publish_date": "2026-10-30"
+  },
+  "301102": {
+   "commune": "Czempiń",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-24"
+  },
+  "301105": {
+   "commune": "Śmigiel",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-29"
+  },
+  "301202": {
+   "commune": "Kobylin",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-26"
+  },
+  "301204": {
+   "commune": "Krotoszyn",
+   "acts": 49,
+   "binding_acts": 48,
+   "latest_publish_date": "2026-11-09"
+  },
+  "301205": {
+   "commune": "Rozdrażew",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-25"
+  },
+  "301206": {
+   "commune": "Zduny",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-23"
+  },
+  "301301": {
+   "commune": "Krzemieniewo",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-21"
+  },
+  "301302": {
+   "commune": "Lipno",
+   "acts": 38,
+   "binding_acts": 38,
+   "latest_publish_date": "2026-11-10"
+  },
+  "301304": {
+   "commune": "Rydzyna",
+   "acts": 28,
+   "binding_acts": 25,
+   "latest_publish_date": "2026-12-03"
+  },
+  "301305": {
+   "commune": "Święciechowa",
+   "acts": 39,
+   "binding_acts": 39,
+   "latest_publish_date": "2026-11-10"
+  },
+  "301306": {
+   "commune": "Wijewo",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-10-02"
+  },
+  "301307": {
+   "commune": "Włoszakowice",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-09"
+  },
+  "301403": {
+   "commune": "Międzychód",
+   "acts": 7,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "301504": {
+   "commune": "Nowy Tomyśl",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-10-16"
+  },
+  "301506": {
+   "commune": "Zbąszyń",
+   "acts": 149,
+   "binding_acts": 148,
+   "latest_publish_date": "2026-11-26"
+  },
+  "301701": {
+   "commune": "Ostrów Wielkopolski",
+   "acts": 95,
+   "binding_acts": 82,
+   "latest_publish_date": "2026-11-23"
+  },
+  "301702": {
+   "commune": "Nowe Skalmierzyce",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-10-08"
+  },
+  "301704": {
+   "commune": "Ostrów Wielkopolski",
+   "acts": 4,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-09"
+  },
+  "301705": {
+   "commune": "Przygodzice",
+   "acts": 13,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-27"
+  },
+  "301801": {
+   "commune": "Czajków",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "301807": {
+   "commune": "Ostrzeszów",
+   "acts": 30,
+   "binding_acts": 30,
+   "latest_publish_date": "2026-12-03"
+  },
+  "301901": {
+   "commune": "Piła",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-26"
+  },
+  "301902": {
+   "commune": "Białośliwie",
+   "acts": 8,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-12-01"
+  },
+  "301903": {
+   "commune": "Kaczory",
+   "acts": 80,
+   "binding_acts": 78,
+   "latest_publish_date": "2026-11-30"
+  },
+  "301907": {
+   "commune": "Ujście",
+   "acts": 27,
+   "binding_acts": 26,
+   "latest_publish_date": "2026-11-27"
+  },
+  "301909": {
+   "commune": "Wysoka",
+   "acts": 23,
+   "binding_acts": 23,
+   "latest_publish_date": "2026-12-01"
+  },
+  "302001": {
+   "commune": "Chocz",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-26"
+  },
+  "302002": {
+   "commune": "Czermin",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "302004": {
+   "commune": "Gizałki",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-29"
+  },
+  "302005": {
+   "commune": "Gołuchów",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-07"
+  },
+  "302006": {
+   "commune": "Pleszew",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-26"
+  },
+  "302101": {
+   "commune": "Luboń",
+   "acts": 8,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-12-01"
+  },
+  "302102": {
+   "commune": "Puszczykowo",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-02"
+  },
+  "302106": {
+   "commune": "Kleszczewo",
+   "acts": 47,
+   "binding_acts": 47,
+   "latest_publish_date": "2026-11-20"
+  },
+  "302107": {
+   "commune": "Komorniki",
+   "acts": 32,
+   "binding_acts": 31,
+   "latest_publish_date": "2026-12-02"
+  },
+  "302108": {
+   "commune": "Kostrzyn",
+   "acts": 10,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "302110": {
+   "commune": "Mosina",
+   "acts": 13,
+   "binding_acts": 13,
+   "latest_publish_date": "2026-11-26"
+  },
+  "302111": {
+   "commune": "Murowana Goślina",
+   "acts": 12,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-27"
+  },
+  "302113": {
+   "commune": "Rokietnica",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-25"
+  },
+  "302114": {
+   "commune": "Stęszew",
+   "acts": 64,
+   "binding_acts": 63,
+   "latest_publish_date": "2026-12-04"
+  },
+  "302115": {
+   "commune": "Suchy Las",
+   "acts": 5,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-10-15"
+  },
+  "302116": {
+   "commune": "Swarzędz",
+   "acts": 74,
+   "binding_acts": 71,
+   "latest_publish_date": "2026-10-19"
+  },
+  "302117": {
+   "commune": "Tarnowo Podgórne",
+   "acts": 12,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-25"
+  },
+  "302201": {
+   "commune": "Bojanowo",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-26"
+  },
+  "302202": {
+   "commune": "Jutrosin",
+   "acts": 6,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-27"
+  },
+  "302205": {
+   "commune": "Rawicz",
+   "acts": 46,
+   "binding_acts": 44,
+   "latest_publish_date": "2026-12-02"
+  },
+  "302301": {
+   "commune": "Słupca",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-08-18"
+  },
+  "302304": {
+   "commune": "Ostrowite",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-12-04"
+  },
+  "302306": {
+   "commune": "Słupca",
+   "acts": 17,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-11-03"
+  },
+  "302402": {
+   "commune": "Duszniki",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-24"
+  },
+  "302403": {
+   "commune": "Kaźmierz",
+   "acts": 7,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-10"
+  },
+  "302404": {
+   "commune": "Obrzycko",
+   "acts": 20,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-19"
+  },
+  "302406": {
+   "commune": "Pniewy",
+   "acts": 7,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-23"
+  },
+  "302407": {
+   "commune": "Szamotuły",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "302408": {
+   "commune": "Wronki",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-10"
+  },
+  "302502": {
+   "commune": "Krzykosy",
+   "acts": 23,
+   "binding_acts": 23,
+   "latest_publish_date": "2026-11-26"
+  },
+  "302503": {
+   "commune": "Nowe Miasto nad Wartą",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-10-19"
+  },
+  "302504": {
+   "commune": "Środa Wielkopolska",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-10-30"
+  },
+  "302505": {
+   "commune": "Zaniemyśl",
+   "acts": 52,
+   "binding_acts": 44,
+   "latest_publish_date": "2026-12-02"
+  },
+  "302601": {
+   "commune": "Brodnica",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-26"
+  },
+  "302604": {
+   "commune": "Śrem",
+   "acts": 97,
+   "binding_acts": 95,
+   "latest_publish_date": "2026-12-03"
+  },
+  "302701": {
+   "commune": "Turek",
+   "acts": 18,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-11-17"
+  },
+  "302702": {
+   "commune": "Brudzew",
+   "acts": 25,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-11-30"
+  },
+  "302704": {
+   "commune": "Kawęczyn",
+   "acts": 13,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-12-04"
+  },
+  "302706": {
+   "commune": "Przykona",
+   "acts": 42,
+   "binding_acts": 41,
+   "latest_publish_date": "2026-11-12"
+  },
+  "302709": {
+   "commune": "Władysławów",
+   "acts": 6,
+   "binding_acts": 6,
+   "latest_publish_date": "2026-11-06"
+  },
+  "302801": {
+   "commune": "Wągrowiec",
+   "acts": 11,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-30"
+  },
+  "302802": {
+   "commune": "Damasławek",
+   "acts": 7,
+   "binding_acts": 7,
+   "latest_publish_date": "2026-11-19"
+  },
+  "302803": {
+   "commune": "Gołańcz",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-17"
+  },
+  "302804": {
+   "commune": "Mieścisko",
+   "acts": 15,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-11-26"
+  },
+  "302807": {
+   "commune": "Wągrowiec",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-10-22"
+  },
+  "302903": {
+   "commune": "Wolsztyn",
+   "acts": 5,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-13"
+  },
+  "303101": {
+   "commune": "Złotów",
+   "acts": 24,
+   "binding_acts": 18,
+   "latest_publish_date": "2026-12-01"
+  },
+  "303103": {
+   "commune": "Krajenka",
+   "acts": 27,
+   "binding_acts": 27,
+   "latest_publish_date": "2026-09-24"
+  },
+  "303105": {
+   "commune": "Okonek",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-30"
+  },
+  "303107": {
+   "commune": "Zakrzewo",
+   "acts": 10,
+   "binding_acts": 10,
+   "latest_publish_date": "2026-11-20"
+  },
+  "306301": {
+   "commune": "Leszno",
+   "acts": 32,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-10-26"
+  },
+  "306401": {
+   "commune": "Poznań",
+   "acts": 344,
+   "binding_acts": 337,
+   "latest_publish_date": "2026-11-30"
+  },
+  "320101": {
+   "commune": "Białogard",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-02"
+  },
+  "320103": {
+   "commune": "Karlino",
+   "acts": 3,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-21"
+  },
+  "320205": {
+   "commune": "Pełczyce",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-05"
+  },
+  "320301": {
+   "commune": "Czaplinek",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-18"
+  },
+  "320302": {
+   "commune": "Drawsko Pomorskie",
+   "acts": 34,
+   "binding_acts": 34,
+   "latest_publish_date": "2026-11-25"
+  },
+  "320306": {
+   "commune": "Złocieniec",
+   "acts": 33,
+   "binding_acts": 33,
+   "latest_publish_date": "2026-11-30"
+  },
+  "320402": {
+   "commune": "Goleniów",
+   "acts": 52,
+   "binding_acts": 51,
+   "latest_publish_date": "2026-11-30"
+  },
+  "320403": {
+   "commune": "Maszewo",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-30"
+  },
+  "320404": {
+   "commune": "Nowogard",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-22"
+  },
+  "320406": {
+   "commune": "Przybiernów",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-12"
+  },
+  "320407": {
+   "commune": "Stepnica",
+   "acts": 4,
+   "binding_acts": 4,
+   "latest_publish_date": "2026-11-30"
+  },
+  "320504": {
+   "commune": "Płoty",
+   "acts": 26,
+   "binding_acts": 25,
+   "latest_publish_date": "2026-11-06"
+  },
+  "320606": {
+   "commune": "Moryń",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-29"
+  },
+  "320607": {
+   "commune": "Stare Czarnowo",
+   "acts": 15,
+   "binding_acts": 15,
+   "latest_publish_date": "2026-11-30"
+  },
+  "320608": {
+   "commune": "Trzcińsko-Zdrój",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-21"
+  },
+  "320701": {
+   "commune": "Dziwnów",
+   "acts": 2,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-12-04"
+  },
+  "320703": {
+   "commune": "Kamień Pomorski",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-26"
+  },
+  "320704": {
+   "commune": "Międzyzdroje",
+   "acts": 31,
+   "binding_acts": 27,
+   "latest_publish_date": "2026-11-30"
+  },
+  "320801": {
+   "commune": "Kołobrzeg",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-24"
+  },
+  "320802": {
+   "commune": "Dygowo",
+   "acts": 11,
+   "binding_acts": 8,
+   "latest_publish_date": "2026-11-30"
+  },
+  "320804": {
+   "commune": "Kołobrzeg",
+   "acts": 24,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-09-09"
+  },
+  "320807": {
+   "commune": "Ustronie Morskie",
+   "acts": 28,
+   "binding_acts": 28,
+   "latest_publish_date": "2026-11-18"
+  },
+  "320901": {
+   "commune": "Będzino",
+   "acts": 11,
+   "binding_acts": 11,
+   "latest_publish_date": "2026-11-27"
+  },
+  "320903": {
+   "commune": "Bobolice",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-09"
+  },
+  "320905": {
+   "commune": "Mielno",
+   "acts": 3,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-10-16"
+  },
+  "320906": {
+   "commune": "Polanów",
+   "acts": 1,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-18"
+  },
+  "320907": {
+   "commune": "Sianów",
+   "acts": 27,
+   "binding_acts": 27,
+   "latest_publish_date": "2026-10-29"
+  },
+  "320908": {
+   "commune": "Świeszyno",
+   "acts": 20,
+   "binding_acts": 20,
+   "latest_publish_date": "2026-11-23"
+  },
+  "321001": {
+   "commune": "Barlinek",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-25"
+  },
+  "321005": {
+   "commune": "Nowogródek Pomorski",
+   "acts": 24,
+   "binding_acts": 24,
+   "latest_publish_date": "2026-11-20"
+  },
+  "321101": {
+   "commune": "Dobra (Szczecińska)",
+   "acts": 141,
+   "binding_acts": 141,
+   "latest_publish_date": "2026-11-29"
+  },
+  "321201": {
+   "commune": "Bielice",
+   "acts": 9,
+   "binding_acts": 9,
+   "latest_publish_date": "2026-11-26"
+  },
+  "321303": {
+   "commune": "Darłowo",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-16"
+  },
+  "321304": {
+   "commune": "Malechowo",
+   "acts": 36,
+   "binding_acts": 30,
+   "latest_publish_date": "2026-12-01"
+  },
+  "321306": {
+   "commune": "Sławno",
+   "acts": 20,
+   "binding_acts": 17,
+   "latest_publish_date": "2026-12-02"
+  },
+  "321401": {
+   "commune": "Stargard",
+   "acts": 26,
+   "binding_acts": 19,
+   "latest_publish_date": "2026-11-23"
+  },
+  "321402": {
+   "commune": "Chociwel",
+   "acts": 5,
+   "binding_acts": 5,
+   "latest_publish_date": "2026-11-02"
+  },
+  "321403": {
+   "commune": "Dobrzany",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-11-18"
+  },
+  "321404": {
+   "commune": "Dolice",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-10-23"
+  },
+  "321409": {
+   "commune": "Stara Dąbrowa",
+   "acts": 7,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-10-09"
+  },
+  "321410": {
+   "commune": "Stargard",
+   "acts": 36,
+   "binding_acts": 30,
+   "latest_publish_date": "2026-11-23"
+  },
+  "321411": {
+   "commune": "Suchań",
+   "acts": 3,
+   "binding_acts": 3,
+   "latest_publish_date": "2026-10-15"
+  },
+  "321501": {
+   "commune": "Szczecinek",
+   "acts": 5,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-12-03"
+  },
+  "321502": {
+   "commune": "Barwice",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-26"
+  },
+  "321503": {
+   "commune": "Biały Bór",
+   "acts": 12,
+   "binding_acts": 12,
+   "latest_publish_date": "2026-11-27"
+  },
+  "321504": {
+   "commune": "Borne Sulinowo",
+   "acts": 5,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-18"
+  },
+  "321701": {
+   "commune": "Wałcz",
+   "acts": 57,
+   "binding_acts": 47,
+   "latest_publish_date": "2026-11-30"
+  },
+  "321703": {
+   "commune": "Mirosławiec",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-09-24"
+  },
+  "321801": {
+   "commune": "Dobra",
+   "acts": 2,
+   "binding_acts": 2,
+   "latest_publish_date": "2026-11-30"
+  },
+  "321802": {
+   "commune": "Łobez",
+   "acts": 16,
+   "binding_acts": 16,
+   "latest_publish_date": "2026-10-06"
+  },
+  "321803": {
+   "commune": "Radowo Małe",
+   "acts": 2,
+   "binding_acts": 1,
+   "latest_publish_date": "2026-11-27"
+  },
+  "326101": {
+   "commune": "Koszalin",
+   "acts": 23,
+   "binding_acts": 23,
+   "latest_publish_date": "2026-11-30"
+  },
+  "326201": {
+   "commune": "Szczecin",
+   "acts": 283,
+   "binding_acts": 281,
+   "latest_publish_date": "2026-12-02"
+  },
+  "326301": {
+   "commune": "Świnoujście",
+   "acts": 1,
+   "binding_acts": 0,
+   "latest_publish_date": "2026-11-03"
+  }
+ }
+}

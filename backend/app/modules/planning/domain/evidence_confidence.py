@@ -376,6 +376,8 @@ def score(features: ConfidenceFeatures, artifact: CalibrationArtifact | None = N
 
     Wartość z modelu językowego nie ma skalibrowanego silnika, więc jest ograniczona od góry
     (``uncalibrated_cap``, poniżej pasma ``high``) i zawsze wymaga ręcznej weryfikacji.
+    Wartość odczytana z tekstu OCR zawsze wymaga ręcznej weryfikacji, niezależnie od pewności: kalibracja
+    ma za mało prawdziwych skanów, żeby próg rozstrzygał o skanach (decyzja z 2026-11-25, ADR-013).
     """
     artifact = artifact or current_artifact()
     p = probability(features, artifact)
@@ -383,7 +385,8 @@ def score(features: ConfidenceFeatures, artifact: CalibrationArtifact | None = N
         # Brak kalibracji dla tego silnika: pewność ograniczona poniżej pasma ``high``, weryfikacja ręczna zawsze.
         p = min(p, artifact.uncalibrated_cap, artifact.band_thresholds["high"] - 1e-6)
         return ScoredConfidence(p, band_for(p, artifact), True, False, artifact.calibration_id, features)
-    return ScoredConfidence(p, band_for(p, artifact), p < artifact.review_threshold, True, artifact.calibration_id, features)
+    review = p < artifact.review_threshold or features.extraction_method == "ocr"
+    return ScoredConfidence(p, band_for(p, artifact), review, True, artifact.calibration_id, features)
 
 
 def uncalibrated_text_confidence(artifact: CalibrationArtifact | None = None) -> float:

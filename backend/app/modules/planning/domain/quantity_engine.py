@@ -142,13 +142,14 @@ _PARENTHESIZED_PERCENT: Final[re.Pattern[str]] = re.compile(
 # Zakres symboli: ``w terenie 6.6.MW/U``, ``dla terenów A, B``, ``w pozostałych terenach``. Tylko
 # słowo „teren” wiąże klauzulę z symbolami stref; ``w strefie SWZ 22`` to podstrefa (warunek).
 _SCOPE_ANYWHERE: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:dla|w|na)\s+(?P<kind>(?:pozostał\w+\s+)?teren\w*)\b(?P<rest>.*)$",
+    r"\b(?:dla|w|na)\s+(?P<kind>(?:pozostał\w+\s+(?:teren\w*|obszar\w*|zakresie)|teren\w*))\b(?P<rest>.*)$",
     re.IGNORECASE | re.DOTALL,
 )
 _SCOPE_FILLER: Final[re.Pattern[str]] = re.compile(
     r"^\s*(?:oznaczon\w*\s+(?:na\s+rysunku\s+planu\s+)?symbol\w*\s*:?\s*|symbol\w*\s*:?\s*|:)\s*",
     re.IGNORECASE,
 )
+_SCOPE_FROM_WORD: Final[re.Pattern[str]] = re.compile(r"\s*od\s+(?=\S)", re.IGNORECASE)
 _SETBACK_FRAME: Final[re.Pattern[str]] = re.compile(
     rf"(?:w\s+odległo\w+|odległo\w+|lini\w+\s+zabudowy)\s*"
     rf"(?P<op>do|co\s+najmniej|nie\s+mniejszej\s+niż|minimum|min\.?)?\s*[:\-–—]?\s*"
@@ -449,7 +450,9 @@ def _detect_scope(text: str, start: int, end: int, prefix_end: int | None = None
     if kind_word.startswith("pozosta"):
         return ClauseScope("complement", (), start + match.start(), rest_offset)
     filler = _SCOPE_FILLER.match(rest)
-    symbols, ranges, cursor = _parse_symbol_list(rest, filler.end() if filler else 0)
+    list_start = filler.end() if filler else 0
+    from_word = _SCOPE_FROM_WORD.match(rest, list_start)  # ``w terenach od A2 do A4 - …``: przedział z „od”
+    symbols, ranges, cursor = _parse_symbol_list(rest, from_word.end() if from_word else list_start)
     if not symbols and not ranges:
         # ``w Terenie zabudowy mieszkaniowej jednorodzinnej - MN.1:``: opis terenu, myślnik, symbole.
         for dash in _DESCRIPTION_THEN_DASH.finditer(rest[:140]):
@@ -1388,22 +1391,21 @@ def _symbol_key(symbol: str) -> str:
     return key.translate(str.maketrans({"I": "1", "L": "1", "O": "0"}))
 
 
-_TRAILING_NUMBER: Final[re.Pattern[str]] = re.compile(r"^(?P<prefix>\D.*?)(?P<num>\d+)$")
-_LEADING_NUMBER: Final[re.Pattern[str]] = re.compile(r"^(?P<num>\d+)(?P<suffix>[A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż].*)$")
+_ORDINAL: Final[re.Pattern[str]] = re.compile(r"^(?P<pre>.*?)(?P<num>\d+)(?P<suf>\D*)$")
 
 
 def _range_contains(first: str, last: str, target: str) -> bool | None:
-    """Czy przedział symboli (``MN.2 – MN.11``, ``1MN-U – 5MN-U``) obejmuje cel; ``None`` = nie wiadomo."""
+    """Czy przedział symboli (``MN.2 – MN.11``, ``1MN-U – 5MN-U``, ``1.4.MW/U – 1.9.MW/U``) obejmuje cel.
+
+    Symbol rozkłada się na przedrostek, ostatni numer i przyrostek; przedział ma oba końce z tym samym
+    przedrostkiem i przyrostkiem. Cel o innym przedrostku albo przyrostku jest poza przedziałem (``6.6.MW/U`` nie
+    leży w ``1.4.MW/U – 1.9.MW/U``); ``None`` = końce przedziału nie tworzą rodziny, więc nie wiadomo.
+    """
     a, b, t = (re.sub(r"\s", "", item).upper() for item in (first, last, target))
-    ma, mb, mt = (_TRAILING_NUMBER.match(item) for item in (a, b, t))
-    if ma and mb and ma["prefix"] == mb["prefix"]:
-        if mt and mt["prefix"] == ma["prefix"]:
+    ma, mb, mt = (_ORDINAL.match(item) for item in (a, b, t))
+    if ma and mb and (ma["pre"] or ma["suf"]) and (ma["pre"], ma["suf"]) == (mb["pre"], mb["suf"]):
+        if mt and (mt["pre"], mt["suf"]) == (ma["pre"], ma["suf"]):
             return int(ma["num"]) <= int(mt["num"]) <= int(mb["num"])
-        return False
-    la, lb, lt = (_LEADING_NUMBER.match(item) for item in (a, b, t))
-    if la and lb and la["suffix"] == lb["suffix"]:
-        if lt and lt["suffix"] == la["suffix"]:
-            return int(la["num"]) <= int(lt["num"]) <= int(lb["num"])
         return False
     return None
 
@@ -1454,6 +1456,9 @@ def _apply_zone_scope(
         mentions = sibling_mentions.get(parent, [])
         if any(verdict is True for verdict in mentions):
             result.dropped.append(DroppedQuantity(match.start, match.end, "other_zone", match.raw_value))
+        elif any(verdict is None for verdict in mentions):
+            # MP-09: zbioru resztowego nie znamy (jedno z rodzeństwa nie daje się porównać ze strefą) — nie zgadujemy.
+            result.dropped.append(DroppedQuantity(match.start, match.end, "residual_unresolved", match.raw_value))
         else:
             kept.append(match)
     return kept

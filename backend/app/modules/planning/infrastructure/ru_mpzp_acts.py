@@ -24,7 +24,7 @@ import re
 from collections.abc import Callable, Iterable, Sequence
 from contextlib import contextmanager
 from datetime import date, datetime
-from typing import Final, Iterator
+from typing import Any, Final, Iterator
 from xml.etree import ElementTree
 
 import numpy as np
@@ -73,6 +73,16 @@ RU_LIMIT_EXCEEDED: Final[str] = "MPZP_RU_LIMIT_EXCEEDED"
 RU_PARTIAL_RESPONSE: Final[str] = "MPZP_RU_PARTIAL_RESPONSE"
 RU_GEOMETRY_UNUSABLE: Final[str] = "MPZP_RU_GEOMETRY_UNUSABLE"
 RU_GEOMETRY_AXIS_SUSPECT: Final[str] = "MPZP_RU_GEOMETRY_AXIS_SUSPECT"
+# Serwer zwrócił akty spoza żądanej gminy mimo filtru po przestrzeni nazw: filtr jest ignorowany (albo usługa zmieniła
+# kontrakt), a adapter odrzucił obce akty po swojej stronie (MP-06, lister aktów gminy).
+RU_FILTER_IGNORED: Final[str] = "MPZP_RU_NAMESPACE_FILTER_IGNORED"
+# Serwer odrzucił stronę wyników („Invalid request”), a odczyt po jednym rekordzie pominął rekordy nieczytelne
+# (uszkodzony obiekt po stronie RU, np. Warszawa 146510 w 2026-11-25); wynik jest niepełny.
+RU_RECORD_UNREADABLE: Final[str] = "MPZP_RU_RECORD_UNREADABLE"
+# Najwięcej rekordów czytanych pojedynczo w trybie omijania (zapytanie o działkę zwraca kilka aktów).
+RU_SINGLE_RECORD_LIMIT: Final[int] = 25
+
+NS_FES: Final[str] = "http://www.opengis.net/fes/2.0"
 
 # Dokumenty/rysunki pobierane po ``resourceId`` w paczkach (serwer RU zwraca do 10 obiektów na stronę).
 _RESOURCE_CHUNK: Final[int] = 8
@@ -367,6 +377,30 @@ def _bbox_param(bbox: tuple[float, float, float, float]) -> str:
     return f"{min_y:.3f},{min_x:.3f},{max_y:.3f},{max_x:.3f},{SRS_URN_2180}"
 
 
+def namespace_filter(teryt: str) -> str:
+    """Filtr FES 2.0 po przestrzeni nazw identyfikatora aktu: ``…/<TERYT 6 cyfr>-MPZP`` (np. ``PL.ZIPPZP.4873/126101-MPZP``).
+
+    Kształt przestrzeni nazw pochodzi z zamrożonych odpowiedzi RU (``source_contracts/ru_mpzp_acts``); samo zapytanie
+    z filtrem nie było sprawdzone na żywej usłudze (bez sieci w tym przyroście), dlatego adapter dodatkowo odrzuca obce akty
+    po swojej stronie (``namespace_matches_teryt``) i zgłasza ``MPZP_RU_NAMESPACE_FILTER_IGNORED``.
+    """
+    if not re.fullmatch(r"\d{6}", teryt):
+        raise ValueError("TERYT gminy musi mieć 6 cyfr.")
+    return (
+        f'<fes:Filter xmlns:fes="{NS_FES}" xmlns:app-mpzp="{NS_APP}">'
+        '<fes:PropertyIsLike wildCard="%" singleChar="_" escapeChar="\\">'
+        "<fes:ValueReference>app-mpzp:idIIP/app-mpzp:Identyfikator/app-mpzp:przestrzenNazw</fes:ValueReference>"
+        f"<fes:Literal>%/{teryt}-MPZP</fes:Literal>"
+        "</fes:PropertyIsLike></fes:Filter>"
+    )
+
+
+def namespace_matches_teryt(identifier: str, teryt: str) -> bool:
+    """Czy identyfikator aktu (``<przestrzeń nazw>/<lokalnyId>``) należy do gminy o danym TERYT (6 cyfr)."""
+    parts = identifier.split("/")
+    return len(parts) >= 3 and parts[-2] == f"{teryt}-MPZP"
+
+
 def _error_code(error: OgcError) -> str:
     if isinstance(error, OgcLimitError):
         return RU_LIMIT_EXCEEDED
@@ -401,16 +435,42 @@ class RuMpzpActsAdapter:
 
     def fetch_acts(self, bbox: tuple[float, float, float, float]) -> RuActsResponse:
         """Akty, których zasięg przecina ``bbox`` (x_min, y_min, x_max, y_max w EPSG:2180, x = wschód)."""
+        return self._fetch_acts({"bbox": _bbox_param(bbox)}, request_bbox=bbox)
+
+    def fetch_municipality_acts(self, teryt: str) -> RuActsResponse:
+        """Wszystkie akty gminy (przestrzeń nazw ``…/<TERYT>-MPZP``) — lista do indeksu offline (MP-06), bez geometrii działki.
+
+        Filtr działa po stronie serwera (``namespace_filter``), a adapter i tak odrzuca akty spoza gminy: gdyby serwer
+        filtr zignorował, odpowiedź przekroczy limity ``OgcClient`` (błąd ``MPZP_RU_LIMIT_EXCEEDED``), a nie zostanie
+        pomylona z listą gminy. Odpowiedź niepełna albo z błędem nie jest „brakiem aktów” (``complete``/``error_code``).
+        """
+        response = self._fetch_acts({"filter": namespace_filter(teryt)}, request_bbox=None)
+        if response.error_code is not None:
+            return response
+        own = tuple(act for act in response.acts if namespace_matches_teryt(act.identifier, teryt))
+        issues = list(response.issues)
+        if len(own) != len(response.acts):
+            issues.append(RU_FILTER_IGNORED)
+        return RuActsResponse(
+            acts=own, complete=response.complete, source=response.source, issues=tuple(dict.fromkeys(issues))
+        )
+
+    def _fetch_acts(
+        self, extra_params: dict[str, str], *, request_bbox: tuple[float, float, float, float] | None
+    ) -> RuActsResponse:
         try:
             with self._client() as client:
                 result = client.fetch_wfs(
                     self._wfs_url,
                     type_name=TYPE_ACT,
                     srs_name=SRS_URN_2180,
-                    extra_params={"bbox": _bbox_param(bbox)},
+                    extra_params=extra_params,
                 )
         except OgcError as exc:
             logger.warning("ru_mpzp_acts_fetch_failed", extra={"error": type(exc).__name__})
+            recovered = self._fetch_acts_one_by_one(extra_params, request_bbox=request_bbox) if request_bbox else None
+            if recovered is not None:
+                return recovered
             return RuActsResponse(
                 acts=(),
                 complete=False,
@@ -418,11 +478,74 @@ class RuMpzpActsAdapter:
                 error_code=_error_code(exc),
                 error_message=str(exc),
             )
+        return self._acts_from_features(result.features, request_bbox, complete=result.complete, source=result.source)
+
+    def _fetch_acts_one_by_one(
+        self, extra_params: dict[str, str], *, request_bbox: tuple[float, float, float, float] | None
+    ) -> RuActsResponse | None:
+        """Omijanie uszkodzonego rekordu: po jednym obiekcie do ``numberMatched``; ``None``, gdy i to zawiedzie.
+
+        Zwraca czytelne akty z ``complete=False`` i kodem ``MPZP_RU_RECORD_UNREADABLE`` — nigdy nie udaje pełnej
+        odpowiedzi. Gdy nie udało się odczytać żadnego rekordu (np. awaria całej usługi), zwraca ``None`` i wołający
+        raportuje pierwotny błąd.
+        """
+        features: list[bytes] = []
+        unreadable = 0
+        source = None
+        matched: int | None = None
+        try:
+            with self._client() as client:
+                index = 0
+                while index < RU_SINGLE_RECORD_LIMIT and (matched is None or index < matched):
+                    try:
+                        page, page_matched = client.fetch_wfs_page(
+                            self._wfs_url,
+                            type_name=TYPE_ACT,
+                            srs_name=SRS_URN_2180,
+                            start=index,
+                            count=1,
+                            extra_params=extra_params,
+                        )
+                    except OgcError as exc:
+                        source = exc.source
+                        unreadable += 1
+                        if matched is None and index >= 2 and not features:
+                            return None  # trzy pierwsze rekordy nieczytelne — to awaria, nie pojedynczy rekord
+                        index += 1
+                        continue
+                    if page_matched is not None:
+                        matched = page_matched
+                    if not page:
+                        break
+                    features.extend(page)
+                    index += 1
+        except OgcError:
+            return None
+        if not features:
+            return None
+        logger.warning("ru_mpzp_acts_records_skipped", extra={"unreadable": unreadable, "read": len(features)})
+        response = self._acts_from_features(tuple(features), request_bbox, complete=False, source=source)
+        issues = (*response.issues, RU_RECORD_UNREADABLE) if unreadable else response.issues
+        return RuActsResponse(
+            acts=response.acts,
+            complete=False,
+            source=response.source,
+            issues=tuple(dict.fromkeys((*issues, RU_PARTIAL_RESPONSE))),
+        )
+
+    def _acts_from_features(
+        self,
+        features: Sequence[bytes],
+        request_bbox: tuple[float, float, float, float] | None,
+        *,
+        complete: bool,
+        source: Any,
+    ) -> RuActsResponse:
         acts: list[RuActRecord] = []
         issues: list[str] = []
-        for feature in result.features:
+        for feature in features:
             try:
-                act = parse_act(feature, request_bbox=bbox)
+                act = parse_act(feature, request_bbox=request_bbox)
             except RuContractError:
                 issues.append(RU_CONTRACT_ERROR)
                 continue
@@ -434,13 +557,13 @@ class RuMpzpActsAdapter:
             elif act.geometry_issue:
                 issues.append(RU_GEOMETRY_UNUSABLE)
             acts.append(act)
-        if not result.complete:
+        if not complete:
             issues.append(RU_PARTIAL_RESPONSE)
         acts.sort(key=lambda item: (item.identifier, item.version_id or ""))
         return RuActsResponse(
             acts=tuple(acts),
-            complete=result.complete,
-            source=result.source,
+            complete=complete,
+            source=source,
             issues=tuple(dict.fromkeys(issues)),
         )
 

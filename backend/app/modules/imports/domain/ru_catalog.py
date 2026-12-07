@@ -26,6 +26,9 @@ from typing import Any, Final
 from app.shared.planning_status import normalize_official_legal_status
 
 PLAN_TYPE_POG: Final[str] = "MUNICIPAL_GENERAL_PLAN"
+# Ten sam wykaz zwraca miejscowe plany (zweryfikowane 2026-12-06: 18 526 bieżących wersji aktów MPZP); używa go
+# wykaz gmin zasilających RU (``planning/domain/ru_mpzp_coverage.py``).
+PLAN_TYPE_MPZP: Final[str] = "LOCAL_SPATIAL_DEVELOPMENT_PLAN"
 _TERC = re.compile(r"^\d{6,7}$")
 
 
@@ -35,7 +38,7 @@ class RuCatalogError(ValueError):
 
 @dataclass(frozen=True)
 class RuPublishedAct:
-    """Wiersz wykazu RU: jedna opublikowana wersja aktu POG (``publishedActId`` zmienia się z każdą wersją)."""
+    """Wiersz wykazu RU: jedna opublikowana wersja aktu POG albo MPZP (``publishedActId`` zmienia się z każdą wersją)."""
 
     published_act_id: int
     terc: str
@@ -83,7 +86,7 @@ def _text(value: Any, limit: int) -> str | None:
     return text[:limit] if text else None
 
 
-def parse_listing_row(row: Mapping[str, Any]) -> RuPublishedAct:
+def parse_listing_row(row: Mapping[str, Any], plan_type: str = PLAN_TYPE_POG) -> RuPublishedAct:
     try:
         published_act_id = int(row["publishedActId"])
         terc = str(row["tercCode"]).strip()
@@ -91,14 +94,14 @@ def parse_listing_row(row: Mapping[str, Any]) -> RuPublishedAct:
         raise RuCatalogError(f"Wiersz wykazu RU bez publishedActId/tercCode: {sorted(row)}.") from exc
     if published_act_id <= 0 or not _TERC.match(terc):
         raise RuCatalogError(f"Niepoprawny identyfikator albo TERC w wykazie RU: {published_act_id}/{terc!r}.")
-    plan_type = str(row.get("planType") or "")
-    if plan_type != PLAN_TYPE_POG:
-        raise RuCatalogError(f"Wykaz zawiera akt innego rodzaju niż POG: {plan_type!r}.")
+    row_plan_type = str(row.get("planType") or "")
+    if row_plan_type != plan_type:
+        raise RuCatalogError(f"Wykaz zawiera akt innego rodzaju niż {plan_type}: {row_plan_type!r}.")
     status_text = _text(row.get("spatialPlanningActStatus"), 80)
     return RuPublishedAct(
         published_act_id=published_act_id,
         terc=terc,
-        plan_type=plan_type,
+        plan_type=row_plan_type,
         title=_text(row.get("title"), 300),
         voivodeship=_text(row.get("voivodeship"), 40),
         district=_text(row.get("district"), 80),
@@ -119,7 +122,7 @@ class ListingPage:
     total_pages: int
 
 
-def parse_listing_page(payload: Mapping[str, Any]) -> ListingPage:
+def parse_listing_page(payload: Mapping[str, Any], plan_type: str = PLAN_TYPE_POG) -> ListingPage:
     rows = payload.get("publishedActs")
     info = payload.get("pageInfo")
     if not isinstance(rows, list) or not isinstance(info, Mapping):
@@ -129,7 +132,7 @@ def parse_listing_page(payload: Mapping[str, Any]) -> ListingPage:
         total_pages = int(info["totalPages"])
     except (KeyError, TypeError, ValueError) as exc:
         raise RuCatalogError("pageInfo wykazu RU nie ma totalElements/totalPages.") from exc
-    return ListingPage(tuple(parse_listing_row(row) for row in rows), total_elements, total_pages)
+    return ListingPage(tuple(parse_listing_row(row, plan_type) for row in rows), total_elements, total_pages)
 
 
 def assemble_listing(pages: Sequence[ListingPage]) -> RuListing:

@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from typing import Any, Final
 
 from app.modules.imports.domain.ru_catalog import (
+    PLAN_TYPE_POG,
     ListingPage,
     RuCatalogError,
     RuListing,
@@ -38,7 +39,7 @@ from app.modules.imports.infrastructure.ogc_client import (
 )
 
 PAGE_SIZE: Final[int] = 100
-MAX_PAGES: Final[int] = 200
+MAX_PAGES: Final[int] = 400  # wykaz MPZP 2026-12-06: 186 stron po 100 wierszy
 RATE_LIMIT_BACKOFF_SECONDS: Final[tuple[float, ...]] = (5.0, 15.0, 45.0, 120.0)
 
 
@@ -144,15 +145,24 @@ class RuPublishedClient:
 
     # --- wykaz ---------------------------------------------------------------------------------------------
 
-    def list_acts(self, versions: str = "CURRENT") -> RuListing:
-        """Pobiera cały wykaz aktów POG (``CURRENT`` albo ``ALL``); niekompletny wykaz jest oznaczony, nie ukrywany."""
+    def list_acts(
+        self, versions: str = "CURRENT", *, plan_type: str = PLAN_TYPE_POG, sort_direction: str = "desc"
+    ) -> RuListing:
+        """Pobiera cały wykaz aktów danego rodzaju (``CURRENT`` albo ``ALL``); niekompletny wykaz jest oznaczony, nie ukrywany.
+
+        ``plan_type`` — ``MUNICIPAL_GENERAL_PLAN`` (POG, domyślnie) albo ``LOCAL_SPATIAL_DEVELOPMENT_PLAN`` (MPZP). Długi
+        wykaz (MPZP: ~186 stron) warto czytać rosnąco po dacie publikacji (``sort_direction="asc"``): akt opublikowany w
+        trakcie odczytu trafia na ostatnią stronę zamiast przesuwać wszystkie kolejne.
+        """
         if versions not in {"CURRENT", "ALL"}:
             raise ValueError("Wersje wykazu: CURRENT albo ALL.")
+        if sort_direction not in {"asc", "desc"}:
+            raise ValueError("Kierunek sortowania: asc albo desc.")
         pages: list[ListingPage] = []
         number = 1
         while number <= MAX_PAGES:
             body = {
-                "page": {"number": number, "size": PAGE_SIZE, "sort": {"sortBy": "publishDate", "direction": "desc"}},
+                "page": {"number": number, "size": PAGE_SIZE, "sort": {"sortBy": "publishDate", "direction": sort_direction}},
                 "criteria": {
                     "query": None,
                     "parcelIdentifier": None,
@@ -163,8 +173,8 @@ class RuPublishedClient:
                     "publishDateTo": None,
                     "planValidFrom": None,
                     "planValidTo": None,
-                    "planTypeList": ["MUNICIPAL_GENERAL_PLAN"],
-                    "plansGroup": "MUNICIPAL_GENERAL_PLAN",
+                    "planTypeList": [plan_type],
+                    "plansGroup": plan_type,
                 },
             }
             result = self._call(
@@ -176,7 +186,7 @@ class RuPublishedClient:
                 total_timeout_seconds=self._timeout,
             )
             try:
-                page = parse_listing_page(json.loads(result.content))
+                page = parse_listing_page(json.loads(result.content), plan_type)
             except (json.JSONDecodeError, RuCatalogError, UnicodeDecodeError) as exc:
                 raise OgcContractError(f"Wykaz RU ma niepoprawny kształt: {exc}", source=result.source) from exc
             pages.append(page)

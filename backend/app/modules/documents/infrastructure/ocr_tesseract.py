@@ -103,6 +103,7 @@ def _ocr_pdf_sync(payload: _OcrPayload) -> OcrExtractionResult:
         pages=pages,
         engine_version=f"Tesseract {pytesseract.get_tesseract_version()}",
         quality_score=quality_score,
+        dpi=payload.dpi,
     )
 
 

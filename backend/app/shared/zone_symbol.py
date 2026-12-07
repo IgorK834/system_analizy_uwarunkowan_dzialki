@@ -10,7 +10,8 @@ Forma kanoniczna: NFKC, przycięcie, zwinięcie białych znaków do jednej spacj
 Dozwolone: litery (łacińskie i polskie), cyfry, ``. _ / - , + ( )`` oraz pojedyncze
 spacje wewnętrzne; do 40 znaków; znaki kontrolne są odrzucane. Oryginał wpisany
 przez użytkownika jest zachowywany w dowodzie (``ManualZoneSelection``), a nie
-tutaj. Pomyłki OCR (I/1, O/0) dotyczą parsera (Task 20.6), nie walidatora.
+tutaj. Pomyłki OCR dotyczą parsera, nie walidatora: słownik symboli aktu i dopasowanie
+odporne na OCR (MP-04) są na końcu modułu (``ZoneSymbolDictionary``).
 
 Moduł jest wolny od frameworków (może być importowany z warstwy domain).
 """
@@ -19,7 +20,9 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from typing import Final
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass
+from typing import Final, Literal
 
 ZONE_SYMBOL_RULES_VERSION: Final[str] = "zone-symbol/2"
 ZONE_SYMBOL_MIN_LENGTH: Final[int] = 1
@@ -126,8 +129,14 @@ def _char_class(char: str) -> str:
     return "other"
 
 
+# Klasy pomyłek OCR (MP-04): znaki w jednej klasie są zamienne. To JEDYNA tolerancja OCR w module —
+# wzorzec tekstowy (``ocr_tolerant``) i klucz słownika (``zone_symbol_ocr_key``) używają tej samej tablicy.
+OCR_CONFUSION_CLASSES: Final[tuple[str, ...]] = ("1Il", "0Oo", "5S", "8B")
+_OCR_CLASS_REPRESENTATIVE: Final[dict[str, str]] = {
+    char: group[0] for group in OCR_CONFUSION_CLASSES for char in group
+}
 _OCR_CONFUSIONS: Final[dict[str, str]] = {
-    "1": "[1Il]", "I": "[1Il]", "l": "[1Il]", "L": "[1Il]", "0": "[0O]", "O": "[0O]", "o": "[0O]",
+    char: f"[{group}]" for group in OCR_CONFUSION_CLASSES for char in group
 }
 
 
@@ -138,9 +147,11 @@ def zone_symbol_text_pattern(
 
     Odstęp jest opcjonalny w miejscu spacji symbolu i na styku cyfry z literą, więc
     ``146 MN`` i ``146MN`` dopasowują się nawzajem (także przez złamanie wiersza).
-    Z ``ocr_tolerant`` znaki mylone przez OCR (``1``/``I``/``l``, ``0``/``O``) pasują
-    do siebie; takie dopasowanie jest tylko podstawą kary pewności i flagi (parser,
-    Task 20.6), nigdy równorzędnym dopasowaniem. Wzorzec jest przeznaczony do
+    Z ``ocr_tolerant`` znaki mylone przez OCR (``OCR_CONFUSION_CLASSES``: ``1``/``I``/``l``,
+    ``0``/``O``, ``5``/``S``, ``8``/``B``) pasują do siebie; takie dopasowanie jest tylko podstawą
+    kary pewności i flagi, nigdy równorzędnym dopasowaniem. Parser rozstrzyga symbol
+    przez słownik aktu (``ZoneSymbolDictionary.lookup``), który dopuszcza pomyłkę OCR tylko
+    wtedy, gdy wskazuje dokładnie jeden symbol dokumentu. Wzorzec jest przeznaczony do
     ``re.IGNORECASE``.
     """
     canonical = canonicalize_zone_symbol(symbol)
@@ -274,3 +285,316 @@ def split_symbol_range_token(token: str) -> tuple[str, str] | None:
     if not (first[0] or first[2]) or (first[0], first[2]) != (last[0], last[2]) or first[1] >= last[1]:
         return None
     return match.group("a"), match.group("b")
+
+
+# --- słownik symboli aktu i dopasowanie odporne na OCR (MP-04) ---------------------------------------
+#
+# Słownik jest budowany z dokumentu (symbole wymienione po „symbolem/symbolami”, po „oznaczone”, po
+# „teren/terenie/terenach”, z zakresów typu ``1KDZ-11KDZ`` i ``od 2.1MN do 2.5MN`` rozwiniętych do
+# pojedynczych symboli). Symbol z mapy (czysty) jest dopasowywany do symbolu W DOKUMENCIE w czterech
+# krokach, z których każdy kolejny jest dopuszczony tylko wtedy, gdy wskazuje DOKŁADNIE JEDEN symbol
+# słownika (inaczej wynik to ``ambiguous`` i parser zostawia strefę nierozstrzygniętą):
+#
+#   1. ``exact``  — ten sam znak po znaku, z pominięciem odstępów (``146 MN`` = ``146MN``); wielkość liter
+#                   rozstrzyga, o ile słownik ma rodziny różniące się nią (``MNu`` i ``MNU``, ADR-021);
+#   2. ``exact``  — ta sama wielkość liter po złożeniu, gdy słownik ma tylko jedną taką postać;
+#   3. ``near``   — różnica w kropkach i odstępach (``6.6.MW/U`` ↔ ``6.6MW/U``) po ujednoliceniu ukośników
+#                   i myślników typograficznych;
+#   4. ``ocr``    — klasy pomyłek OCR z ``OCR_CONFUSION_CLASSES`` (``A1MN`` ↔ ``AIMN``, ``A1U-O`` ↔ ``A1U-0``),
+#                   wyłącznie na życzenie wywołującego (tekst z OCR). Bez rozmytego dopasowania poza tymi klasami.
+
+_SYMBOL_FOLD: Final[dict[int, str]] = {
+    ord("\\"): "/", ord("∕"): "/", ord("⁄"): "/", ord("‐"): "-", ord("‑"): "-",
+    ord("‒"): "-", ord("−"): "-",
+}
+# Rzymskie numery i słowa zapisywane wielkimi literami, które nie są symbolami stref.
+_NON_SYMBOL_WORDS: Final[frozenset[str]] = frozenset({
+    "UNKNOWN", "NR", "PLANU", "TERENU", "TERENÓW", "OBSZARU", "UCHWAŁY", "UCHWAŁA", "ORAZ", "LUB", "ROZDZIAŁ",
+    "DZ", "UST", "PKT", "ART", "LIT", "POZ", "II", "III", "IV", "VI", "VII", "VIII", "IX", "XI", "XII",
+    "TEREN", "TERENY", "OBSZAR", "PLAN", "STREFA",
+})
+# Zapis samymi literami dłuższy niż symbol strefy bywa (tytuły i nagłówki wielkimi literami: „OBOWIĄZUJĄCE”).
+_MAX_LETTER_ONLY_SYMBOL: Final[int] = 6
+_SYMBOL_UPPER: Final[str] = "A-ZĄĆĘŁŃÓŚŹŻ"
+_SYMBOL_ALNUM: Final[str] = "0-9A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ"
+_SYMBOL_TOKEN: Final[str] = (
+    rf"(?:\d{{1,4}}[  ](?=[{_SYMBOL_UPPER}]))?[0-9{_SYMBOL_UPPER}](?:[{_SYMBOL_ALNUM}]|[._/\-](?=[{_SYMBOL_ALNUM}]))*"
+    rf"(?:,[0-9{_SYMBOL_UPPER}][{_SYMBOL_ALNUM}]*)*"
+)
+_SYMBOL_TOKEN_RE: Final[re.Pattern[str]] = re.compile(_SYMBOL_TOKEN)
+_RANGE_SEP_RE: Final[re.Pattern[str]] = re.compile(r"\s*[–—‒]\s*|\s+-\s+|\s+do\s+")
+_LIST_SEP_RE: Final[re.Pattern[str]] = re.compile(r"\s*,\s+|\s+i\s+|\s+oraz\s+|\s+lub\s+|\s*;\s*")
+_SPACE_SEP_RE: Final[re.Pattern[str]] = re.compile(r"\s+")
+_LIST_START_RE: Final[re.Pattern[str]] = re.compile(r"\s*:?\s*(?:od\s+)?")
+_HYPHEN_BREAK_RE: Final[re.Pattern[str]] = re.compile(r"(?<=[0-9A-Za-z])-[ \t]*\n[ \t]*(?=[0-9A-Za-z])")
+_KEYWORD_RE: Final[re.Pattern[str]] = re.compile(
+    r"\b(?P<symbol>symbol\w*)|\b(?P<marked>oznaczon\w*|oznaczając\w*)|\b(?P<terrain>teren(?:ie|ach|ów|u|y)?|obszar\w*)\b",
+    re.IGNORECASE,
+)
+_SYMBOL_FILLER_RE: Final[re.Pattern[str]] = re.compile(
+    r"\s+(?:terenu|terenów|terenach|literowym|literowymi|cyfrowym|cyfrowymi|liczbowym|liczbowymi|"
+    r"cyfrowo-literowym|cyfrowo-literowymi|przeznaczenia|funkcjonalnych|funkcjonalnego)\b",
+    re.IGNORECASE,
+)
+_MARKED_LOCATIVE_RE: Final[re.Pattern[str]] = re.compile(
+    r"\s+(?:na\s+rysunku\s+planu(?:\s+miejscowego)?|w\s+planie(?:\s+miejscowym)?|"
+    r"w\s+załączniku\s+nr\s+\S+(?:\s+i\s+\S+)?\s+do\s+uchwały)\b",
+    re.IGNORECASE,
+)
+_TERRAIN_WORD_RE: Final[re.Pattern[str]] = re.compile(r"\b(?:teren\w*|obszar\w*|stref\w*)", re.IGNORECASE)
+
+
+def normalize_symbol_text(symbol: str) -> str:
+    """Forma do porównań: NFKC, jeden rodzaj ukośnika i myślnika, bez odstępów brzegowych."""
+    return canonicalize_zone_symbol(symbol).translate(_SYMBOL_FOLD)
+
+
+def zone_symbol_exact_key(symbol: str) -> str:
+    """Klucz dokładny: bez odstępów, z zachowaniem wielkości liter (rodziny ``MNu`` i ``MNU`` są różne)."""
+    return "".join(normalize_symbol_text(symbol).split())
+
+
+def zone_symbol_loose_key(symbol: str) -> str:
+    """Klucz luźny: bez odstępów i kropek, bez wielkości liter (``6.6.MW/U`` = ``6.6 MW/U`` = ``66mw/u``)."""
+    return _without_dots(symbol).casefold()
+
+
+def _without_dots(symbol: str) -> str:
+    return zone_symbol_exact_key(symbol).replace(".", "")
+
+
+def zone_symbol_ocr_key(symbol: str) -> str:
+    """Klucz klas pomyłek OCR: znaki jednej klasy (``1``/``I``/``l`` itd.) są tym samym znakiem."""
+    mapped = "".join(_OCR_CLASS_REPRESENTATIVE.get(char, char) for char in _without_dots(symbol))
+    return mapped.casefold()
+
+
+def is_zone_symbol_token(token: str) -> bool:
+    """Czy token wygląda na symbol strefy: ma cyfrę albo dwie wielkie litery i co najmniej jedną wielką literę.
+
+    Odrzuca słowa pospolite (``na``, ``symbolami``, ``w``), liczby, rzymskie numery i znaczniki techniczne
+    (``UNKNOWN``). To filtr kształtu, nie dowód, że token oznacza strefę — o tym decyduje kontekst listy.
+    """
+    if not token or len(token) > ZONE_SYMBOL_MAX_LENGTH or token.upper() in _NON_SYMBOL_WORDS:
+        return False
+    letters = [char for char in token if char.isalpha()]
+    if not letters or not any(char.isupper() for char in letters):
+        return False
+    if len(letters) == len(token) and len(token) > _MAX_LETTER_ONLY_SYMBOL:
+        return False
+    return any(char.isdigit() for char in token) or sum(char.isupper() for char in letters) >= 2
+
+
+def expand_symbol_range(first: str, last: str) -> list[str] | None:
+    """Rozwija zakres ``1KDZ``–``11KDZ`` (także ``1``–``13MWU``) do symboli; ``None``, gdy to nie zakres.
+
+    Zakres to dwa symbole o tym samym przedrostku i przyrostku i rosnących numerach; wielkość liter pierwszego
+    końca jest zachowana w wynikach. Rozpiętość ponad ``MAX_SYMBOL_RANGE`` numerów nie jest rozwijana.
+    """
+    low, high = _ordinal(first, fold=False), _ordinal(last, fold=False)
+    if low is None or high is None:
+        return None
+    if not (low[0] or low[2]) and (high[0] or high[2]):
+        low = (high[0], low[1], high[2])
+    if not (low[0] or low[2]) or (low[0].casefold(), low[2].casefold()) != (high[0].casefold(), high[2].casefold()):
+        return None
+    if not low[1] < high[1] or high[1] - low[1] > MAX_SYMBOL_RANGE:
+        return None
+    return [f"{low[0]}{number}{low[2]}" for number in range(low[1], high[1] + 1)]
+
+
+def _expand_pair(first: str, last: str) -> list[str]:
+    return expand_symbol_range(first, last) or [first, last]
+
+
+def _single_token_range(token: str) -> list[str]:
+    parts = split_symbol_range_token(token)
+    return (expand_symbol_range(*parts) if parts is not None else None) or [token]
+
+
+def _parse_symbol_list(text: str, start: int) -> list[str]:
+    """Lista symboli od ``start``: ``A, B i C``, ``A – B`` (zakres), ``od A do B``; kończy ją pierwszy nie-symbol."""
+    head = _LIST_START_RE.match(text, start)
+    position = head.end() if head else start
+    symbols: list[str] = []
+    pending: str | None = None  # lewy koniec zakresu oczekujący na prawy
+    separator_is_range = False
+    while True:
+        match = _SYMBOL_TOKEN_RE.match(text, position)
+        if match is None or not is_zone_symbol_token(match.group()):
+            break
+        token = match.group()
+        if separator_is_range and pending is not None:
+            symbols.pop()
+            symbols.extend(_expand_pair(pending, token))
+        else:
+            symbols.extend(_single_token_range(token))
+        pending = token
+        position = match.end()
+        separator_is_range = False
+        for pattern, is_range in ((_RANGE_SEP_RE, True), (_LIST_SEP_RE, False), (_SPACE_SEP_RE, False)):
+            separator = pattern.match(text, position)
+            if separator is None:
+                continue
+            following = _SYMBOL_TOKEN_RE.match(text, separator.end())
+            if following is None or not is_zone_symbol_token(following.group()):
+                continue
+            if pattern is _SPACE_SEP_RE and not any(char.isdigit() for char in following.group()):
+                continue
+            position, separator_is_range = separator.end(), is_range
+            break
+        else:
+            break
+    return list(dict.fromkeys(symbols))
+
+
+def expand_symbol_list(text: str) -> list[str]:
+    """Symbole z klucza pozycji listy (``A, B i C``, ``od A do B``, ``A – B``) po rozwinięciu zakresów.
+
+    Pusta lista oznacza, że tekst nie zaczyna się od symbolu (to nie jest klucz symboli). Kończy ją pierwszy
+    token, który nie wygląda na symbol — wołający sprawdza, czy konsumuje cały klucz (``is_zone_symbol_token``).
+    """
+    return _parse_symbol_list(text, 0)
+
+
+_OBJECT_WORD_RE: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:obiekt\w*|zabytk\w*|pomnik\w*|kapliczk\w*|stanowisk\w*|dobr\w*\s+kultury|drzew\w*)", re.IGNORECASE
+)
+_SENTENCE_START_RE: Final[re.Pattern[str]] = re.compile(
+    r"(?<!\bul)(?<!\bnr)(?<!\bdz)(?<!\bobr)(?<!\bust)(?<!\bpkt)(?<!\bpoz)(?<!\bart)\.\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ§])|§"
+)
+_CONTEXT_WINDOW: Final[int] = 300
+
+
+def _is_object_symbol(text: str, offset: int) -> bool:
+    """Czy symbol przed ``offset`` oznacza obiekt (zabytek, pomnik, drzewo), a nie teren.
+
+    Decyduje najbliższe słowo w zdaniu: obiekt (``obiekt ujęty w ewidencji zabytków, oznaczony symbolem E1``)
+    czy teren (``Dla terenu …, oznaczonego symbolem MN.1``). Gdy nie ma żadnego z nich, symbol w nawiasie
+    (``(oznaczona symbolem E4)``) jest obiektem, a poza nawiasem — terenem.
+    """
+    window = text[max(0, offset - _CONTEXT_WINDOW) : offset]
+    starts = list(_SENTENCE_START_RE.finditer(window))
+    sentence = window[starts[-1].end() :] if starts else window
+    terrain = [m.start() for m in _TERRAIN_WORD_RE.finditer(sentence)]
+    objects = [m.start() for m in _OBJECT_WORD_RE.finditer(sentence)]
+    if objects or terrain:
+        return bool(objects) and (not terrain or objects[-1] > terrain[-1])
+    opening = sentence.rfind("(")
+    return opening >= 0 and ")" not in sentence[opening:]
+
+
+@dataclass(frozen=True)
+class SymbolLookup:
+    """Wynik dopasowania symbolu z mapy do słownika aktu."""
+
+    status: Literal["exact", "near", "ocr", "ambiguous", "absent"]
+    symbol: str | None = None  # zapis symbolu w dokumencie (przy ``exact``/``near``/``ocr``)
+    candidates: tuple[str, ...] = ()  # przy ``ambiguous``: symbole słownika, które pasują
+
+
+class ZoneSymbolDictionary:
+    """Słownik symboli stref jednego aktu: zapisy z dokumentu, bez duplikatów, w kolejności pierwszego użycia."""
+
+    def __init__(self, symbols: Iterable[str] = (), *, weak: Iterable[str] = ()) -> None:
+        self._order: dict[str, str] = {}
+        self._weak: set[str] = set()
+        for symbol in symbols:
+            self._add(symbol)
+        for symbol in weak:
+            key = zone_symbol_exact_key(symbol)
+            if key not in self._order and self._add(symbol) is not None:
+                self._weak.add(key)  # symbol znany tylko z kontekstu obiektu (np. „(oznaczona symbolem E4)”)
+
+    def _add(self, symbol: str) -> str | None:
+        canonical = canonicalize_zone_symbol(symbol)
+        if not canonical or len(canonical) > ZONE_SYMBOL_MAX_LENGTH:
+            return None
+        key = zone_symbol_exact_key(canonical)
+        self._order.setdefault(key, canonical)
+        return key
+
+    @classmethod
+    def from_text(cls, text: str) -> "ZoneSymbolDictionary":
+        """Słownik z tekstu dokumentu: symbole z list po „symbolem/oznaczone/teren” i z rozwiniętych zakresów."""
+        strong: list[str] = []
+        weak: list[str] = []
+        prepared = _HYPHEN_BREAK_RE.sub("-", text)
+        for keyword in _KEYWORD_RE.finditer(prepared):
+            position = keyword.end()
+            if keyword.group("symbol"):
+                for _ in range(2):
+                    filler = _SYMBOL_FILLER_RE.match(prepared, position)
+                    if filler is None:
+                        break
+                    position = filler.end()
+            elif keyword.group("marked"):
+                locative = _MARKED_LOCATIVE_RE.match(prepared, position)
+                position = locative.end() if locative else position
+            found = _parse_symbol_list(prepared, position)
+            if found:
+                object_context = keyword.group("symbol") and _is_object_symbol(prepared, keyword.start())
+                (weak if object_context else strong).extend(found)
+        return cls(strong, weak=weak)
+
+    def with_symbols(self, symbols: Iterable[str]) -> "ZoneSymbolDictionary":
+        """Kopia słownika z dodatkowymi symbolami (np. z nagłówków pozycji list w strukturze dokumentu)."""
+        merged = ZoneSymbolDictionary(self._order.values())
+        merged._weak = set(self._weak)
+        for symbol in symbols:
+            key = merged._add(symbol)
+            if key is not None:
+                merged._weak.discard(key)
+        return merged
+
+    @property
+    def symbols(self) -> tuple[str, ...]:
+        return tuple(self._order.values())
+
+    @property
+    def zone_symbols(self) -> tuple[str, ...]:
+        """Symbole nadające się do odkrywania stref: bez obiektów w nawiasach i bez haseł rodzin.
+
+        Zapis tylko literowy (``MN``, ``KDD``) jest hasłem rodziny z legendy, gdy w słowniku jest symbol
+        z numerem zawierający te litery (``A1MN``, ``2.1MN``, ``MN/U.1``); wtedy nie jest osobną strefą.
+        """
+        strong = [symbol for key, symbol in self._order.items() if key not in self._weak]
+        numbered_cores = [
+            re.sub(r"[0-9._ ,]", "", normalize_symbol_text(symbol)) for symbol in strong if any(c.isdigit() for c in symbol)
+        ]
+        return tuple(
+            symbol for symbol in strong
+            if any(c.isdigit() for c in symbol) or not any(symbol in core for core in numbered_cores)
+        )
+
+    def __contains__(self, symbol: object) -> bool:
+        return isinstance(symbol, str) and zone_symbol_exact_key(symbol) in self._order
+
+    def __len__(self) -> int:
+        return len(self._order)
+
+    def lookup(self, symbol: str, *, ocr: bool = True) -> SymbolLookup:
+        """Symbol z mapy → zapis w dokumencie; każdy krok poza dokładnym wymaga jednoznaczności (jeden symbol)."""
+        key = zone_symbol_exact_key(symbol)
+        if key in self._order:
+            return SymbolLookup("exact", self._order[key])
+        steps: list[tuple[str, Callable[[str], str]]] = [
+            ("exact", lambda s: zone_symbol_exact_key(s).casefold()),
+            ("near", zone_symbol_loose_key),
+        ]
+        if ocr:
+            steps.append(("ocr", zone_symbol_ocr_key))
+        for status, keyer in steps:
+            wanted = keyer(symbol)
+            matching = tuple(form for form in self._order.values() if keyer(form) == wanted)
+            if len(matching) == 1:
+                return SymbolLookup(status, matching[0])  # type: ignore[arg-type]
+            if len(matching) > 1:
+                return SymbolLookup("ambiguous", None, matching)
+        return SymbolLookup("absent")
+
+
+def build_zone_symbol_dictionary(text: str, extra: Iterable[str] = ()) -> ZoneSymbolDictionary:
+    """Słownik symboli aktu z tekstu dokumentu i (opcjonalnie) z symboli znanych skądinąd (np. z mapy)."""
+    dictionary = ZoneSymbolDictionary.from_text(text)
+    return dictionary.with_symbols(extra) if extra else dictionary

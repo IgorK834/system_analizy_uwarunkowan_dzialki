@@ -23,7 +23,7 @@ from app.shared.numbers import NUMBER_WORD_PATTERN
 
 # Zmiana jakiejkolwiek stałej w tym module zmienia wynik parsera; wchodzi do wersji
 # parsera i do sygnatury kalibracji pewności (PV3-09).
-LEXICON_VERSION: Final[str] = "quantity-lexicon/1.0"
+LEXICON_VERSION: Final[str] = "quantity-lexicon/1.1"
 
 # --- rodzaje jednostek ----------------------------------------------------------------
 
@@ -208,7 +208,21 @@ PARAMETER_FAMILIES: Final[Mapping[str, ParameterFamily]] = MappingProxyType(
             OP_MAX,
             (UNIT_METER,),
             (
+                # MP-16: „wysokość zabudowy, liczona do wysokości kalenicy lub najwyższego punktu
+                # obiektu budowlanego – 9,00 m” (Czarny Bór). Wtrącenie o sposobie pomiaru należy do
+                # rzeczownika; bez tego „wysokości” w wtrąceniu neutralizuje liczbę.
+                rf"wysoko\w*\s+(?:{_HEIGHT_MODIFIER}\s+){{0,2}}(?:budynk\w+|zabudow\w+)\s*,?\s*"
+                rf"(?:liczon|mierzon)\w*\s+(?:od\s+[^,;:\d]{{1,60}}?\s+)?do\s+[^,;:\d]{{1,90}}?"
+                rf"(?=\s*[:–—-]\s*\d)",
                 rf"wysoko\w*\s+(?:{_HEIGHT_MODIFIER}\s+){{0,2}}(?:budynk\w+|zabudow\w+)",
+                # MP-16: „maksymalna wysokość elewacji lub attyki budynku: 13,9 m” (Legnica) i
+                # „wysokość kalenicy budynku”. Tylko z ``budynku`` — „wysokość elewacji obiektów małej
+                # architektury” zostaje neutralizowana. Sama „wysokość okapu” nie jest wysokością budynku.
+                # „wysokość okapu / elewacji lub attyki budynku” (Legnica 1E) — okap tylko jako
+                # pierwszy człon zestawienia z elewacją lub attyką.
+                rf"wysoko\w*\s+(?:okapu\s*/\s*)?"
+                rf"(?:elewacji\s+(?:lub|albo|i)\s+attyki|attyki\s+(?:lub|albo|i)\s+elewacji|kalenicy)"
+                rf"\s+(?:{_HEIGHT_MODIFIER}\s+){{0,2}}budynk\w+",
                 r"wysoko\w*(?=\s*[:–—-]\s*(?:\w+\s+){0,2}\d)",
             ),
         ),
