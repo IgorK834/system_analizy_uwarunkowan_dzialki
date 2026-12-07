@@ -1,0 +1,15 @@
+# Zadania cykliczne parsera MPZP (MP-06, MP-15, pkt 3.6 rejestru decyzji) — szablon dla crona hosta.
+# Instalacja: scripts/install_mpzp_cron.sh (domyślnie tylko pokazuje wynik; --apply wpisuje do crontab bieżącego użytkownika).
+# Znaczniki REPO i LOG (w małpach) instalator zastępuje ścieżką repozytorium i katalogiem logów. Uruchomienia mogą się nakładać — dzierżawy indeksu
+# chronią przed podwójną pracą. Kody wyjścia i alerty: docs/operations/mpzp-index.md i docs/operations/imports.md.
+#
+# Indeks offline: ponowne sprawdzenie dokumentów raz na dobę (decyzja pkt 11), kolejka co godzinę, statystyki do alertu.
+15 3 * * *  cd @REPO@ && docker compose run --rm -T backend python -m app.modules.planning mpzp-index recheck --limit 500 >> @LOG@/mpzp-recheck.log 2>&1
+20 * * * *  cd @REPO@ && docker compose run --rm -T backend python -m app.modules.planning mpzp-index drain-queue --limit 50 >> @LOG@/mpzp-drain.log 2>&1
+45 3 * * *  cd @REPO@ && docker compose run --rm -T backend python -m app.modules.planning mpzp-index stats >> @LOG@/mpzp-stats.log 2>&1
+# Lister aktów gmin z RU (raz w tygodniu; lista gmin: @REPO@/deploy/cron/mpzp-lister-teryt.txt, kody z przestrzeni nazw RU).
+30 4 * * 1  cd @REPO@ && while read -r t; do case "$t" in ''|\#*) continue;; esac; docker compose run --rm -T backend python -m app.modules.planning mpzp-index index --teryt "$t"; done < deploy/cron/mpzp-lister-teryt.txt >> @LOG@/mpzp-lister.log 2>&1
+# Strażnik schematu RU/APP (decyzja pkt 12): raz w tygodniu; kod 2 lub 3 = alert.
+0 6 * * 1   cd @REPO@ && docker compose --profile test run --rm -T -v @REPO@/backend/scripts:/app/scripts:ro -v @REPO@/backend/app:/app/app:ro -v @REPO@/backend/tests/fixtures:/app/tests/fixtures:ro --entrypoint python backend-test -m scripts.check_ru_schema_drift --pog --json /tmp/ru_schema_drift.json >> @LOG@/ru-schema-drift.log 2>&1 || echo "ALERT ru_schema_drift exit=$?" >> @LOG@/alerts.log
+# Wykaz gmin zasilających RU (pkt 3.6): odświeżenie co tydzień, migawka ważna 45 dni; plik trafia do repozytorium jako zmiana do przejrzenia.
+30 5 * * 1  cd @REPO@ && docker compose --profile test run --rm -T -v @REPO@/backend/scripts:/app/scripts:ro -v @REPO@/backend/app:/app/app --entrypoint python backend-test -m scripts.build_ru_mpzp_coverage >> @LOG@/ru-mpzp-coverage.log 2>&1 || echo "ALERT ru_mpzp_coverage exit=$?" >> @LOG@/alerts.log

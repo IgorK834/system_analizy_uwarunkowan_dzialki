@@ -1,0 +1,4 @@
+# Gminy do cotygodniowego listowania aktów MPZP z RU (kod 6-cyfrowy z przestrzeni nazw RU, np. Kraków 126101, nie 126105).
+# Jedna gmina w wierszu; puste wiersze i komentarze są pomijane. Wybór: gminy z ruchem analiz (do uzupełnienia przez właściciela).
+246101
+126101

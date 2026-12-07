@@ -52,3 +52,6 @@ frontend/tmp/
 *.prj
 
 # Duże dokumenty pobierane z BIP w trakcie testów ręcznych
+
+# Logi zadań cyklicznych MPZP (scripts/install_mpzp_cron.sh)
+/logs/
