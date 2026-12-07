@@ -70,6 +70,8 @@ class TextExtractionResult:
     # Znaczniki struktury z HTML (``<li>``, ``<tr>``) ze zakresami w tekście strony;
     # puste dla PDF i OCR. Używa ich drzewo struktury dokumentu (PV3-05).
     structure_hints: list[StructureHint] = field(default_factory=list)
+    # Rozdzielczość rasteryzacji OCR (współrzędne ``blocks`` są w pikselach przy tej rozdzielczości); MP-08.
+    ocr_dpi: int | None = None
 
 
 @dataclass(frozen=True)
@@ -89,6 +91,7 @@ class OcrExtractionResult:
     pages: list[OcrPageResult]
     engine_version: str
     quality_score: float
+    dpi: int | None = None
 
 
 @runtime_checkable
@@ -242,6 +245,7 @@ async def apply_ocr_to_extraction(
         pages = raw_result.pages
         engine_version = raw_result.engine_version
         quality_score = raw_result.quality_score
+    dpi = None if isinstance(raw_result, str) else raw_result.dpi
 
     extracted_pages = [page.text for page in pages]
     if not any(page.strip() for page in extracted_pages):
@@ -273,6 +277,7 @@ async def apply_ocr_to_extraction(
         ocr_used=True,
         extraction_method="ocr",
         ocr_engine_version=engine_version,
+        ocr_dpi=dpi,
         # OCR nie jest automatycznie promowany do zweryfikowanego źródła.
         manual_review_required=True,
         warnings=[

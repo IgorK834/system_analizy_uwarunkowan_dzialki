@@ -35,6 +35,8 @@ from app.services.mpzp_parser_extract import (
     OcrProvider,
     extract_document_text,
 )
+from app.services.mpzp_parser_scan import annotate_scan_evidence, page_qualities
+from app.services.mpzp_parser_tables import merge_table_values
 from app.services.mpzp_parser_blocks import (
     MPZP_PARSER_VERSION_BLOCKS,
     extract_zone_from_blocks,
@@ -71,7 +73,9 @@ logger = logging.getLogger(__name__)
 # ``3.2-det`` (AU-102): zakresy symboli (``1KDZ-11KDZ``, ``1-13MWU``) w obu trybach, więcej zwrotów opisowych
 # (``z podstawowym przeznaczeniem na``, ``możliwość lokalizacji``, ``dopuszcza się``), jawne powody braku sekcji
 # (``ZONE_NOT_IN_DOCUMENT``, ``SCANNED_NO_OCR``); strona dowodu opisowego w trybie blokowym pochodzi z bloku.
-MPZP_PARSER_VERSION = "mpzp-parser/3.2-det"
+# ``3.3-det`` (MP-16, 2026-12-06): leksykon ``quantity-lexicon/1.1`` — „wysokość elewacji lub attyki budynku”,
+# „wysokość kalenicy budynku” i wtrącenie „liczona do wysokości kalenicy …” przy wysokości zabudowy.
+MPZP_PARSER_VERSION = "mpzp-parser/3.3-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.
@@ -211,11 +215,35 @@ async def _run_parse_pipeline(
         if scope_mode == "blocks":
             tree = build_tree_from_extraction(extraction)
             view = structure_view(tree)
-            resolution = resolve_zone_scope(view, active_zone_symbols)
+            resolution = resolve_zone_scope(
+                view, active_zone_symbols, ocr_confusions=extraction.extraction_method == "ocr" or extraction.ocr_used
+            )
             warnings.extend(scope_warnings(resolution, active_zone_symbols))
             zones = [
                 extract_zone_from_blocks(symbol, resolution, tree, view) for symbol in active_zone_symbols
             ]
+            # MP-12: tabele macierzowe (strefa × parametr) uzupełniają parametry, których tekst nie dał.
+            zones, replaced = merge_table_values(
+                zones,
+                [(table.page_number, table.rows) for table in extraction.tables],
+                extraction_method=extraction.extraction_method,
+                page_texts=extraction.pages,
+            )
+            if replaced:
+                warnings.append(
+                    MpzpParserWarning(
+                        stage="extract_parameters",
+                        code="MPZP_TABLE_TEXT_VALUES_REPLACED",
+                        message=(
+                            f"Pominięto {replaced} wartości odczytanych ze spłaszczonego tekstu tabeli parametrów; "
+                            "wartości stref wzięto z komórek tabeli (wymagają weryfikacji)."
+                        ),
+                        zone_symbol=None,
+                        parameter_name=None,
+                        page_number=None,
+                        severity="info",
+                    )
+                )
             if capture is not None:
                 capture["context"] = BlocksContext(
                     tree=tree,
@@ -264,6 +292,24 @@ async def _run_parse_pipeline(
                 )
                 for zone in zones
             ]
+    # MP-08: wartości ze skanu — obszar dowodu na obrazie strony i flaga jakości strony (wartości bez zmian).
+    zones, weak_pages = annotate_scan_evidence(zones, extraction)
+    if weak_pages:
+        warnings.append(
+            MpzpParserWarning(
+                stage="extract_text",
+                code="OCR_PAGE_WEAK",
+                message=(
+                    "Strony skanu o słabej jakości odczytu: "
+                    + ", ".join(str(page) for page in weak_pages)
+                    + ". Wartości z tych stron wymagają szczególnie starannej weryfikacji z obrazem strony."
+                ),
+                zone_symbol=None,
+                parameter_name=None,
+                page_number=weak_pages[0],
+                severity="warning",
+            )
+        )
     warnings = refine_missing_section_warnings(warnings, extraction)
     status = validate_result(zones)
     if inferred_symbols and status == "complete":
@@ -393,6 +439,7 @@ def _build_document_audit(
     extraction,
     segments: list[DocumentSegment],
 ) -> ParserDocumentAudit:
+    qualities = page_qualities(extraction)
     return ParserDocumentAudit(
         media_type=media_type,
         extraction_method=extraction.extraction_method,
@@ -413,6 +460,18 @@ def _build_document_audit(
                     extraction.blocks[index - 1]
                     if index <= len(extraction.blocks)
                     else []
+                ),
+                quality_label=qualities[index - 1].label if index <= len(qualities) else None,
+                quality_metrics=(
+                    {
+                        "score": qualities[index - 1].score,
+                        "mean_confidence": qualities[index - 1].mean_confidence,
+                        "garbage_token_share": qualities[index - 1].garbage_token_share,
+                        "digit_share": qualities[index - 1].digit_share,
+                        "tokens": qualities[index - 1].tokens,
+                    }
+                    if index <= len(qualities)
+                    else None
                 ),
             )
             for index, text in enumerate(extraction.pages, start=1)

@@ -18,6 +18,7 @@ from typing import Final, Literal
 
 from app.services.mpzp_parser_extract import TextExtractionResult
 from app.shared.zone_symbol import (
+    ZoneSymbolDictionary,
     find_zone_symbol_range_mentions,
     is_tail_of_spaced_symbol,
     zone_symbol_text_pattern,
@@ -60,14 +61,6 @@ _PARAGRAPH_MARKER_PATTERN: Final[re.Pattern[str]] = re.compile(
 )
 _SOURCE_EXCERPT_MAX_CHARS: Final[int] = 200
 _SOURCE_EXCERPT_LEFT_CONTEXT_CHARS: Final[int] = 80
-_DISCOVER_ZONE_SYMBOL_PATTERN: Final[re.Pattern[str]] = re.compile(
-    r"(?:oznaczon\w*\s+symbolem|teren\w*\s+oznaczon\w*)\s+"
-    r"(?P<symbol>[0-9A-ZĄĆĘŁŃÓŚŹŻ][0-9A-ZĄĆĘŁŃÓŚŹŻ._/-]{0,30})\b",
-    re.IGNORECASE,
-)
-_SYMBOL_STOP_WORDS: Final[frozenset[str]] = frozenset(
-    {"PLANU", "TERENU", "OBSZARU", "NR", "N", "M"}
-)
 
 
 @dataclass(frozen=True)
@@ -261,24 +254,15 @@ def find_zone_sections(
 
 
 def discover_zone_symbols(segments: list[DocumentSegment]) -> list[str]:
-    """Ostrożnie odkrywa symbole wyłącznie z jawnych fraz dokumentu.
+    """Odkrywa symbole stref z dokumentu przez słownik symboli aktu (MP-04), bez podpowiedzi z mapy.
 
-    Funkcja nie zgaduje symbolu na podstawie dowolnego ciągu wielkich liter.
-    Wynik pozostaje kandydatem do ręcznej weryfikacji w fasadzie parsera.
+    Kandydaci to symbole wymienione po „symbolem/symbolami”, „oznaczone” i „teren/terenie/terenach”
+    (także z rozwiniętych zakresów ``1KDZ-11KDZ``); słowa pospolite, liczby, rzymskie numery i symbole
+    obiektów (zabytki) są odrzucane, a hasło rodziny z legendy (``MN``) nie jest osobną strefą, gdy dokument
+    ma symbole z numerem (``A1MN``). Wynik pozostaje kandydatem do ręcznej weryfikacji w fasadzie parsera.
     """
-    symbols: list[str] = []
-    seen: set[str] = set()
-    for segment in segments:
-        for match in _DISCOVER_ZONE_SYMBOL_PATTERN.finditer(segment.text):
-            symbol = match.group("symbol").strip(".,;:")
-            normalized = symbol.upper()
-            if normalized in _SYMBOL_STOP_WORDS or normalized in seen:
-                continue
-            if not any(character.isalpha() for character in symbol):
-                continue
-            seen.add(normalized)
-            symbols.append(symbol)
-    return symbols
+    text = "\n".join(segment.text for segment in segments)
+    return list(ZoneSymbolDictionary.from_text(text).zone_symbols)
 
 
 def _find_candidates_for_symbol(

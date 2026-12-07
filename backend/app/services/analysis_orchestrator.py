@@ -17,7 +17,7 @@ import json
 import time
 from dataclasses import replace
 from datetime import date, datetime, timezone
-from typing import Literal, Sequence
+from typing import Any, Literal, Sequence
 
 from shapely import from_wkt, make_valid
 from shapely.geometry.base import BaseGeometry
@@ -85,6 +85,8 @@ from app.services.kiut_coverage import (
     unknown_kiut_coverage_result,
 )
 from app.services.mpzp import MpzpDiscoveryResult, discover_mpzp, discovery_section
+from app.modules.planning.domain.mpzp_acts import MpzpActRecord
+from app.services.mpzp_document_candidate import MPZP_NO_ACT_AT_PARCEL, DocumentCandidate, select_document_candidate
 from app.services.mpzp_acts import (
     MpzpActsResolution,
     RuChannelResult,
@@ -99,9 +101,18 @@ from app.services.uldk import ParcelLookupResult
 from app.services.mpzp_fetch import DocumentBlob, fetch_mpzp_document
 from app.schemas.mpzp import MpzpParseResult
 from app.services.mpzp_parser import parse_mpzp_document
+from app.shared.zone_symbol import same_zone_symbol
+from app.modules.planning.domain.mpzp_act_chain import MPZP_ACT_TEXT_MAY_BE_AMENDED
+from app.services.mpzp_index import INDEX_AMENDMENTS_APPLIED, annotate_zone_with_index, serve_or_enqueue, spec_from_analysis
 from app.services.mpzp_parser_options import build_mpzp_parser_options
 from app.modules.planning.application.llm_pipeline import BudgetTracker
 from app.modules.planning.composition import new_analysis_llm_budget
+from app.services.mpzp_contract import (
+    REASON_DOCUMENT_UNAVAILABLE,
+    ZoneContractContext,
+    attach_zone_contract,
+    parse_context,
+)
 from app.services.mpzp_zones import (
     DocumentEvidenceContext,
     VectorZoneAssessment,
@@ -362,7 +373,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     warnings.extend(vector_warnings)
     # Kanały MPZP pytane równolegle (AU-101): KIMPZP (punkty, bez geometrii) i Rejestr Urbanistyczny (granice aktów).
     (discovery, discovery_warnings), ru_channel = await asyncio.gather(
-        _discover_mpzp_safely(parcel_geometry), fetch_ru_channel(parcel_geometry)
+        _discover_mpzp_safely(parcel_geometry), fetch_ru_channel(parcel_geometry, teryt=lookup.teryt)
     )
     warnings.extend(discovery_warnings)
     mpzp_discovery = discovery_section(discovery)
@@ -371,7 +382,8 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     mpzp_acts = _acts_contract_safely(resolution)
     # Akt rozstrzygnięty regułą pierwszeństwa (np. KIMPZP: dwa obowiązujące, RU: jeden utracił moc) zastępuje
     # brak wyboru z AU-004; przy braku rozstrzygnięcia dokument nadal nie jest wybierany po cichu.
-    discovery = _discovery_with_selected_act(discovery, resolution)
+    candidate = select_document_candidate(resolution)
+    discovery = _discovery_with_candidate(discovery, candidate)
     pog, ouz_status, pog_warnings, pog_sources = await _analyze_pog_best_effort(
         parcel_geometry,
         lookup.teryt,
@@ -486,6 +498,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             parcel_identifier,
             db,
             llm_budget=llm_budget,
+            candidate=candidate,
         )
         if mpzp_zones:
             mpzp_zones = [cap_fallback_zone(zone, assignment_method="document_candidate") for zone in mpzp_zones]
@@ -645,25 +658,33 @@ def _mpzp_status_safely(resolution: MpzpActsResolution, *, has_zones: bool, manu
         return build_mpzp_status(unresolved_resolution(resolution.parcel), has_zones=False, manual_zone_required=False)
 
 
-def _discovery_with_selected_act(
-    discovery: MpzpDiscoveryResult | None, resolution: MpzpActsResolution
+def _discovery_with_candidate(
+    discovery: MpzpDiscoveryResult | None, candidate: DocumentCandidate
 ) -> MpzpDiscoveryResult | None:
-    """Gdy KIMPZP wskazało kilka aktów, a reguła pierwszeństwa zostawiła jeden — dalej używany jest ten akt."""
-    if discovery is None or not (discovery.multiple_acts_at_point or discovery.multiple_acts_on_parcel):
+    """Gdy łańcuch aktów wskazał akt z tekstem właściwym, dalej używany jest jego adres, numer i symbole.
+
+    Adres pochodzi z RU, a z KIMPZP dopiero gdy RU go nie ma (ADR-036). Bez rozstrzygnięcia (kilka aktów bez
+    jawnego sygnału, brak aktu) odkrycie zostaje bez zmian i dokument nie jest wybierany po cichu.
+    """
+    if discovery is None or candidate.act is None:
         return discovery
-    selected = resolution.selected
-    if selected is None or selected.kimpzp is None:
-        return discovery
-    act = selected.kimpzp
-    return replace(
+    updated = replace(
         discovery,
-        plan_id=act.resolution_number,
-        uchwala_url=act.document_url,
-        candidate_zone_symbols=list(act.zone_symbols),
+        plan_id=candidate.plan_id,
+        uchwala_url=candidate.url,
+        candidate_zone_symbols=list(candidate.symbols),
         multiple_acts_at_point=False,
         multiple_acts_on_parcel=False,
         reason_codes=[code for code in discovery.reason_codes if code != "MPZP_MULTIPLE_ACTS_AT_POINT"],
     )
+    return discovery if updated == discovery else updated
+
+
+def _discovery_with_selected_act(
+    discovery: MpzpDiscoveryResult | None, resolution: MpzpActsResolution
+) -> MpzpDiscoveryResult | None:
+    """Odkrycie po wyborze aktu z wyniku scalenia kanałów (patrz ``_discovery_with_candidate``)."""
+    return _discovery_with_candidate(discovery, select_document_candidate(resolution))
 
 
 async def _analyze_context_safely(parcel_geometry: BaseGeometry) -> ContextResult:
@@ -872,6 +893,7 @@ async def _parse_document_with_audit(
     parcel_identifier: str,
     db: Session,
     llm_budget: BudgetTracker | None = None,
+    index_act: MpzpActRecord | None = None,
 ) -> tuple[
     MpzpParseResult | None,
     SourceMetadata | None,
@@ -882,8 +904,15 @@ async def _parse_document_with_audit(
 
     Zapis stron i jednostek redakcyjnych daje cytowalny dowód każdej wartości;
     odczyt historyczny analizy korzysta z tego audytu i snapshotu, nie z
-    ponownego pobrania dokumentu.
+    ponownego pobrania dokumentu. Gdy włączony jest indeks offline (MP-06) i akt ma w nim aktywną wersję,
+    wynik pochodzi z indeksu (bez pobierania i parsowania); akt spoza indeksu idzie dotychczasowym torem i trafia do kolejki.
     """
+    if settings.mpzp_index_enabled and db is not None:
+        served = await _serve_from_index(
+            db, document_url, zone_symbols, planning_act_identifier, act_version, parcel_identifier, index_act
+        )
+        if served is not None:
+            return served
     try:
         document = await fetch_mpzp_document(document_url)
         parsed = await parse_mpzp_document(
@@ -958,6 +987,51 @@ async def _parse_document_with_audit(
     return parsed, document.source_metadata, evidence, warnings
 
 
+async def _serve_from_index(
+    db: Session,
+    document_url: str,
+    zone_symbols: list[str],
+    planning_act_identifier: str,
+    act_version: str | None,
+    parcel_identifier: str,
+    index_act: MpzpActRecord | None,
+) -> tuple[MpzpParseResult | None, SourceMetadata | None, DocumentEvidenceContext, list[WarningMessage]] | None:
+    """Sekcja MPZP z indeksu offline albo ``None`` (pudło: tor w żądaniu + wpis do kolejki). Błąd indeksu nigdy nie psuje analizy."""
+    spec = spec_from_analysis(
+        act_key=planning_act_identifier,
+        document_url=document_url,
+        parcel_identifier=parcel_identifier,
+        symbols=zone_symbols,
+        act=index_act,
+    )
+    try:
+        read = await asyncio.to_thread(serve_or_enqueue, db, spec, zone_symbols)
+    except Exception as exc:
+        await asyncio.to_thread(db.rollback)
+        log_analysis_event("section_error", section="mpzp_index", status=type(exc).__name__, parcel_identifier=parcel_identifier)
+        return None
+    if read is None:
+        return None
+    evidence = DocumentEvidenceContext(act_version=act_version, index_info=read.info)
+    return read.parsed, read.source, evidence, list(read.warnings)
+
+
+def _attach_zone_contract(
+    zone: MpzpZoneResult, parser_zone: Any, context: ZoneContractContext, evidence: DocumentEvidenceContext
+) -> MpzpZoneResult:
+    """``attach_zone_contract`` + pochodzenie z indeksu (``index_ref``), gdy odczyt pochodzi z indeksu offline."""
+    attached = attach_zone_contract(zone, parser_zone, context)
+    return annotate_zone_with_index(attached, evidence.index_info) if evidence.index_info is not None else attached
+
+
+def _attach_absent_contract(zones: list[MpzpZoneResult], indexes: list[int], reason: str) -> None:
+    """Strefy bez odczytu uchwały dostają jawny powód braku parametrów (``not_checked``), nie same ``null``."""
+    for index in indexes:
+        if zones[index].touches_boundary:
+            continue
+        zones[index] = attach_zone_contract(zones[index], None, ZoneContractContext(absent_reason=reason))
+
+
 async def _analyze_mpzp_vector_zones(
     vector: VectorZoneAssessment,
     discovery: MpzpDiscoveryResult | None,
@@ -999,6 +1073,7 @@ async def _analyze_mpzp_vector_zones(
                     source_name="mpzp",
                 )
             )
+            _attach_absent_contract(zones, indexes, REASON_DOCUMENT_UNAVAILABLE)
             continue
         symbols = sorted({zones[index].zone_symbol for index in indexes})
         parsed, document_source, evidence, parse_warnings = await _parse_document_with_audit(
@@ -1012,6 +1087,7 @@ async def _analyze_mpzp_vector_zones(
         )
         warnings.extend(parse_warnings)
         if parsed is None:
+            _attach_absent_contract(zones, indexes, REASON_DOCUMENT_UNAVAILABLE)
             continue
         statuses.append(parsed.status)
         if document_source is not None:
@@ -1033,9 +1109,12 @@ async def _analyze_mpzp_vector_zones(
                 )
             )
         parser_zones = {zone.zone_symbol: zone for zone in parsed.zones}
+        parse_ctx = parse_context(parsed.warnings)
         for index in indexes:
             parser_zone = parser_zones.get(zones[index].zone_symbol)
+            zone_ctx = parse_ctx.for_zone(zones[index].zone_symbol, force_manual_review=from_discovery)
             if parser_zone is None or not parser_zone.parameters:
+                zones[index] = _attach_zone_contract(zones[index], parser_zone, zone_ctx, evidence)
                 warnings.append(
                     WarningMessage(
                         code="MPZP_ZONE_PARAMETERS_NOT_FOUND",
@@ -1048,7 +1127,7 @@ async def _analyze_mpzp_vector_zones(
             updated, _skipped, conflicts = apply_parser_zone(zones[index], parser_zone, evidence)
             if from_discovery:
                 updated = updated.model_copy(update={"manual_review_required": True})
-            zones[index] = updated
+            zones[index] = _attach_zone_contract(updated, parser_zone, zone_ctx, evidence)
             for field_name in conflicts:
                 warnings.append(
                     WarningMessage(
@@ -1070,110 +1149,107 @@ async def _analyze_mpzp_vector_zones(
     return zones, warnings, sources, parser_status
 
 
+def _not_found_warning() -> WarningMessage:
+    return WarningMessage(
+        code="MPZP_NOT_FOUND",
+        message=("Nie znaleziono danych MPZP pozwalających przypisać strefę do działki."),
+        severity="warning",
+        source_name="mpzp",
+    )
+
+
+def _without_amendment_warning_when_applied(warnings: list[WarningMessage]) -> list[WarningMessage]:
+    """Odczyt z indeksu, który przeczytał wszystkie uchwały zmieniające (MP-18), zdejmuje ``MPZP_ACT_TEXT_MAY_BE_AMENDED``."""
+    if not any(item.code == INDEX_AMENDMENTS_APPLIED for item in warnings):
+        return warnings
+    return [item for item in warnings if item.code != MPZP_ACT_TEXT_MAY_BE_AMENDED]
+
+
+def _candidate_warnings(candidate: DocumentCandidate) -> list[WarningMessage]:
+    """Ostrzeżenia toru dokumentu (kod + wyjaśnienie) w kształcie odpowiedzi API."""
+    return [
+        WarningMessage(code=item.code, message=item.message, severity=item.severity, source_name="mpzp")
+        for item in candidate.warnings()
+    ]
+
+
 async def _analyze_mpzp_best_effort(
     discovery: MpzpDiscoveryResult | None,
     parcel_area_sqm: float,
     parcel_identifier: str,
     db: Session,
     llm_budget: BudgetTracker | None = None,
+    candidate: DocumentCandidate | None = None,
 ) -> tuple[
     list[MpzpZoneResult],
     list[WarningMessage],
     list[SourceMetadata],
     str | None,
 ]:
-    if discovery is None or discovery.status == "no_match":
-        return (
-            [],
-            [
-                WarningMessage(
-                    code="MPZP_NOT_FOUND",
-                    message=("Nie znaleziono danych MPZP pozwalających przypisać strefę do działki."),
-                    severity="warning",
-                    source_name="mpzp",
-                )
-            ],
-            [],
-            None,
-        )
-    if discovery.status in {"no_coverage", "unavailable", "unknown"}:
-        # Brak usługi, błąd źródła i nierozpoznana odpowiedź mają własne kody
-        # z discovery — to nie jest „nie znaleziono planu”.
-        return [], [], [], None
-    if discovery.multiple_acts_at_point or discovery.multiple_acts_on_parcel:
-        # AU-004: kilka aktów w punkcie/na działce — bez cichego wyboru dokumentu;
-        # rozstrzygnięcie należy do AU-101. Akty są w ``mpzp_discovery``.
-        return [], [], [], None
-    if not discovery.uchwala_url or not discovery.candidate_zone_symbols:
-        plan = f"plan {discovery.plan_id}" if discovery.plan_id else "plan bez numeru uchwały"
-        missing = (
-            "linku do tekstu uchwały ani symbolu strefy"
-            if not discovery.uchwala_url and not discovery.candidate_zone_symbols
-            else "linku do tekstu uchwały"
-            if not discovery.uchwala_url
-            else "symbolu strefy (warstwa granic planów nie zawiera stref)"
-        )
-        return (
-            [],
-            [
-                WarningMessage(
-                    code="MPZP_DOCUMENT_OR_SYMBOL_MISSING",
-                    message=(
-                        f"KIMPZP wskazało {plan}, ale nie podało {missing}. Parametry "
-                        "strefy nie zostały ustalone — sprawdź rysunek i tekst planu."
-                    ),
-                    severity="warning",
-                    source_name="mpzp",
-                )
-            ],
-            [],
-            None,
-        )
+    """Strefa z dokumentu wskazanego przez kanały aktów, gdy brak wektora (MP-05, ADR-036).
+
+    ``candidate`` pochodzi z ``select_document_candidate`` (RU, potem KIMPZP). Bez niego kandydat jest wyznaczany
+    wyłącznie z odkrycia KIMPZP. Każde zatrzymanie toru ma kod: brak aktu (stan MPZP), łańcuch aktów bez
+    rozstrzygnięcia, brak dokumentu albo dokument bez symbolu strefy.
+    """
+    if candidate is None:
+        if discovery is None:
+            return [], [_not_found_warning()], [], None
+        candidate = select_document_candidate(resolve_mpzp_acts(discovery, RuChannelResult(queried=False)))
+    if candidate.outcome == "no_act":
+        if candidate.gate_code == MPZP_NO_ACT_AT_PARCEL:
+            return [], [_not_found_warning()], [], None
+        # Brak usługi, błąd źródła i nierozpoznana odpowiedź mają własne kody ze stanu MPZP i z discovery —
+        # to nie jest „nie znaleziono planu”; akty bez mocy mają własne ostrzeżenie.
+        return [], _candidate_warnings(candidate), [], None
+    if not candidate.ready:
+        return [], _candidate_warnings(candidate), [], None
+    assert candidate.url is not None
+    confidence = discovery.source_metadata.confidence if discovery is not None else 0.5
 
     parsed, document_source, evidence, warnings = await _parse_document_with_audit(
-        discovery.uchwala_url,
-        discovery.candidate_zone_symbols,
-        planning_act_identifier=bounded_act_identifier(discovery.plan_id, discovery.uchwala_url),
+        candidate.url,
+        list(candidate.symbols),
+        planning_act_identifier=bounded_act_identifier(candidate.plan_id, candidate.url),
         act_version=None,
         parcel_identifier=parcel_identifier,
         db=db,
         llm_budget=llm_budget,
+        index_act=candidate.act,
     )
+    warnings = _without_amendment_warning_when_applied([*_candidate_warnings(candidate), *warnings])
     if parsed is None or document_source is None:
         return [], warnings, [], None
 
     # Sam dokument może być wiarygodny, ale przypisanie kandydata strefy nadal
-    # pochodzi z punktowego discovery, nie z lokalnego przecięcia wektorowego.
+    # pochodzi z odkrycia kanałów (symbol z KIMPZP), nie z lokalnego przecięcia wektorowego.
     zone_source = document_source.model_copy(
         update={
-            "confidence": min(
-                document_source.confidence,
-                discovery.source_metadata.confidence,
-            ),
+            "confidence": min(document_source.confidence, confidence),
             "manual_review_required": True,
         }
     )
     zones: list[MpzpZoneResult] = []
-    skipped: list[str] = []
+    parse_ctx = parse_context(parsed.warnings)
     for parser_zone in parsed.zones:
-        mapped, skipped_parameters = map_parser_zone_to_analyze_response(
+        if evidence.index_info is not None and candidate.symbols and not any(
+            same_zone_symbol(symbol, parser_zone.zone_symbol) for symbol in candidate.symbols
+        ):
+            continue  # indeks niesie wszystkie strefy aktu; parser w żądaniu zwraca tylko symbole kandydata
+        # Parametry bez płaskiego odpowiednika zostają w ``parameters``; stan i ustalenia opisowe niesie kontrakt
+        # strefy (ADR-035), dlatego nie ma już ostrzeżenia ``MPZP_PARAMETERS_NOT_IN_FLAT_CONTRACT``.
+        mapped, _skipped = map_parser_zone_to_analyze_response(
             parser_zone,
             parcel_area_sqm,
             zone_source,
             evidence=evidence,
         )
-        zones.append(mapped)
-        skipped.extend(skipped_parameters)
-    if skipped:
-        warnings.append(
-            WarningMessage(
-                code="MPZP_PARAMETERS_NOT_IN_FLAT_CONTRACT",
-                message=(
-                    "Parser znalazł dodatkowe parametry bez odpowiednika w "
-                    "płaskim kontrakcie API: " + ", ".join(sorted(set(skipped)))
-                ),
-                severity="warning",
-                source_name="mpzp",
+        zones.append(
+            _attach_zone_contract(
+                mapped,
+                parser_zone,
+                parse_ctx.for_zone(parser_zone.zone_symbol, force_manual_review=True),
+                evidence,
             )
         )
     if not zones:

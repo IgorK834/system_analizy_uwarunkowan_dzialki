@@ -13,7 +13,7 @@ Moduł obsługuje dwie ścieżki przypisania strefy:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Final
+from typing import Any, Final
 
 from shapely.geometry.base import BaseGeometry
 
@@ -106,6 +106,8 @@ class DocumentEvidenceContext:
     document_version_id: int | None = None
     act_version: str | None = None
     legal_units: tuple[LegalUnitEvidence, ...] = ()
+    # Pochodzenie odczytu z indeksu offline (MP-06, ``mpzp_index.IndexReadInfo``); ``None`` — tor w żądaniu.
+    index_info: Any = None
 
 
 _NUMERIC_API_FIELDS: Final[frozenset[str]] = frozenset(
@@ -290,6 +292,8 @@ def _parameter_evidence(
         model_id=parameter.model_id,
         prompt_version=parameter.prompt_version,
         response_sha256=parameter.response_sha256,
+        via_reference=parameter.via_reference,
+        evidence_region=parameter.evidence_region,
     )
 
 

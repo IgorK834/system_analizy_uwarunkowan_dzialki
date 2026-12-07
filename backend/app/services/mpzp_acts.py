@@ -13,8 +13,9 @@ lista aktów, więc nigdy nie staje się „brakiem planu” ani „brakiem ogra
 from __future__ import annotations
 
 import asyncio
+import functools
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 from typing import Any, Final
 
@@ -31,6 +32,7 @@ from app.modules.planning.domain.mpzp_acts import (
     MPZP_CHANNEL_MISMATCH,
     MPZP_ACT_OLDER_VERSION_DROPPED,
     MPZP_ACT_DOCUMENT_UNRESOLVED,
+    MPZP_ACT_NOT_IN_RU,
     PRECEDENCE_RULE_VERSION,
     RU_SOURCE_ID,
     ChannelOutcome,
@@ -49,6 +51,7 @@ from app.modules.planning.domain.mpzp_acts import (
     ru_legal_status,
 )
 from app.modules.planning.domain.mpzp_status import StatusDecision, derive_mpzp_status
+from app.modules.planning.domain.ru_mpzp_coverage import RuMpzpCoverage, load_coverage, municipality_state
 from app.modules.planning.infrastructure.ru_mpzp_acts import (
     RU_GEOMETRY_UNUSABLE,
     RU_PARTIAL_RESPONSE,
@@ -56,12 +59,16 @@ from app.modules.planning.infrastructure.ru_mpzp_acts import (
 from app.schemas.analyze import (
     MpzpActAmendment,
     MpzpActResult,
+    MpzpChainAct,
+    MpzpChainStep,
     MpzpChannelStatus,
+    MpzpDocumentSelection,
     MpzpRejectedAct,
     MpzpStatus,
 )
 from app.schemas.source import SourceMetadata, WarningMessage
 from app.services.geojson import analysis_layer_geometry_to_geojson
+from app.services.mpzp_document_candidate import DocumentCandidate, select_document_candidate
 from app.shared.mpzp_status_text import (
     MPZP_CHANNEL_LABELS,
     MPZP_CHANNEL_STATUS_LABELS,
@@ -76,6 +83,10 @@ MPZP_RU_UNAVAILABLE: Final[str] = "MPZP_RU_UNAVAILABLE"
 MPZP_RU_INTERNAL_ERROR: Final[str] = "MPZP_RU_INTERNAL_ERROR"
 MPZP_ACTS_RESOLUTION_ERROR: Final[str] = "MPZP_ACTS_RESOLUTION_ERROR"
 MPZP_RU_NO_ACT_AT_PARCEL: Final[str] = "MPZP_RU_NO_ACT_AT_PARCEL"
+MPZP_RU_FEED_PRESENT: Final[str] = "MPZP_RU_FEED_PRESENT"
+MPZP_RU_FEED_UNCONFIRMED: Final[str] = "MPZP_RU_FEED_UNCONFIRMED"
+# Wykaz gmin zasilających RU (pkt 3.6): kompletny i świeży wykaz nie ma żadnego aktu MPZP gminy.
+MPZP_RU_FEED_ABSENT: Final[str] = "MPZP_RU_FEED_ABSENT"
 
 # Kontekst mapy: granica aktu przycięta do okna wokół działki (zasięg całej gminy nie trafia do odpowiedzi).
 _BOUNDARY_MIN_MARGIN_M: Final[float] = 100.0
@@ -109,11 +120,19 @@ class MpzpActsResolution:
     warnings: tuple[WarningMessage, ...]
     parcel: BaseGeometry | None = None
     precedence_rule_version: str = PRECEDENCE_RULE_VERSION
+    # Dzień, na który oceniono status prawny aktów (dzień analizy), i wszystkie symbole stref z odkrycia KIMPZP.
+    as_of: date | None = None
+    kimpzp_zone_symbols: tuple[str, ...] = ()
 
     @property
     def selected(self) -> MpzpActRecord | None:
-        """Jedyny akt, który obowiązuje na całej działce bez konfliktu; w innych przypadkach ``None``."""
-        candidates = [item for item in self.records if item.in_force_candidate]
+        """Jedyny akt, który obowiązuje na całej działce bez konfliktu; w innych przypadkach ``None``.
+
+        Akt uchylony jawnie dokumentem innego obowiązującego aktu (``superseded``) nie liczy się jako konkurent.
+        """
+        candidates = [
+            item for item in self.records if item.in_force_candidate and item.precedence != "superseded"
+        ]
         if len(candidates) == 1 and candidates[0].precedence == "applies":
             return candidates[0]
         return None
@@ -148,8 +167,26 @@ def _ru_wfs_url() -> str | None:
     return resource.url if resource else None
 
 
+@functools.lru_cache(maxsize=1)
+def _ru_coverage() -> RuMpzpCoverage | None:
+    """Migawka wykazu gmin zasilających RU (``app/data/ru_mpzp_coverage.json``), czytana raz na proces."""
+    return load_coverage()
+
+
+def _feed_code(nearby_acts: bool, teryt: str | None, as_of: date) -> str:
+    """Czy RU ma dane gminy: akty w obwiedni działki albo wykaz gmin; wykaz bez gminy → ``MPZP_RU_FEED_ABSENT``."""
+    if nearby_acts:
+        return MPZP_RU_FEED_PRESENT
+    decision = municipality_state(_ru_coverage(), teryt, as_of)
+    if decision.state == "publishes":
+        return MPZP_RU_FEED_PRESENT
+    if decision.state == "not_publishing":
+        return MPZP_RU_FEED_ABSENT
+    return MPZP_RU_FEED_UNCONFIRMED
+
+
 def _fetch_ru_channel_sync(
-    parcel: BaseGeometry, source: RuMpzpActsSource, as_of: date
+    parcel: BaseGeometry, source: RuMpzpActsSource, as_of: date, teryt: str | None = None
 ) -> RuChannelResult:
     url = _ru_wfs_url()
     response = source.fetch_acts(tuple(parcel.bounds))  # type: ignore[arg-type]
@@ -211,6 +248,10 @@ def _fetch_ru_channel_sync(
     else:
         status_value = "no_match"
         reasons.append(MPZP_RU_NO_ACT_AT_PARCEL)
+    # Czy gmina zasila RU: akty w obwiedni działki (nawet nieprzecinające) albo wykaz gmin RU (pkt 3.6) potwierdzają,
+    # że RU ma dane gminy; gminy nieobecnej w kompletnym i świeżym wykazie RU nie zna wcale (``MPZP_RU_FEED_ABSENT``).
+    if status_value == "no_match":
+        reasons.append(_feed_code(bool(acts), teryt, as_of))
     reasons = [code for code in dict.fromkeys(reasons)]
     review = any(item.manual_review_required for item in records)
     return RuChannelResult(
@@ -231,6 +272,7 @@ async def fetch_ru_channel(
     *,
     source: RuMpzpActsSource | None = None,
     as_of: date | None = None,
+    teryt: str | None = None,
 ) -> RuChannelResult:
     """Pobiera i przecina akty RU; nigdy nie podnosi wyjątku (błąd = kanał ``unavailable``)."""
     active = source
@@ -246,7 +288,7 @@ async def fetch_ru_channel(
             return RuChannelResult(queried=False)
     day = as_of or datetime.now(timezone.utc).date()
     try:
-        return await asyncio.to_thread(_fetch_ru_channel_sync, parcel, active, day)
+        return await asyncio.to_thread(_fetch_ru_channel_sync, parcel, active, day, teryt)
     except Exception as exc:  # noqa: BLE001 - błąd wewnętrzny kanału to nie „brak aktów”
         logger.exception("ru_mpzp_acts_internal_error", extra={"error": type(exc).__name__})
         return RuChannelResult(
@@ -302,6 +344,7 @@ def resolve_mpzp_acts(
         RU_SOURCE_ID, ru.status, ru.reason_codes, len([r for r in ru.records if r.in_force_candidate])
     )
     merged = merge_channels(list(ru.records), kimpzp_records)
+    merged = _mark_acts_missing_in_ru(merged, ru)
     records = apply_precedence(merged)
     agreement, ru_labels, kimpzp_labels = channel_agreement(
         list(ru.records), kimpzp_records, ru.status, kimpzp_outcome.status
@@ -325,7 +368,25 @@ def resolve_mpzp_acts(
         agreement=agreement,
         warnings=tuple(warnings),
         parcel=parcel if parcel is not None else ru.parcel,
+        as_of=day,
+        kimpzp_zone_symbols=tuple(discovery.candidate_zone_symbols) if discovery is not None else (),
     )
+
+
+def _mark_acts_missing_in_ru(records: list[MpzpActRecord], ru: RuChannelResult) -> list[MpzpActRecord]:
+    """Akt znany tylko z KIMPZP, gdy RU odpowiedziało poprawnie: gmina nie zasiliła RU albo RU jest niepełny.
+
+    To jest odpowiedź na pytanie „gmina nie zasiliła RU czy brak planu”: plan istnieje (KIMPZP go wskazuje), więc
+    brak aktu w RU nie jest brakiem planu. Kod ma charakter informacyjny.
+    """
+    if not ru.queried or ru.status not in {"available", "no_match"}:
+        return records
+    return [
+        replace(item, reason_codes=tuple(dict.fromkeys([*item.reason_codes, MPZP_ACT_NOT_IN_RU])))
+        if item.sources == ("kimpzp",) and item.in_force_candidate
+        else item
+        for item in records
+    ]
 
 
 def unresolved_resolution(parcel: BaseGeometry | None = None) -> MpzpActsResolution:
@@ -422,6 +483,7 @@ def acts_to_contract(resolution: MpzpActsResolution) -> list[MpzpActResult]:
                 raw_status=record.raw_status,
                 document_url=record.document_url,
                 document_kind=record.document_kind,
+                document_channel=record.document_channel,
                 legend_url=record.legend_url,
                 drawing_url=record.drawing_url,
                 journal=record.journal,
@@ -479,10 +541,60 @@ def _deciding_source(
     return next(iter(resolution.sources.values()), None)
 
 
+def document_selection_model(candidate: DocumentCandidate) -> MpzpDocumentSelection:
+    """Wybór dokumentu (łańcuch aktów, kanały adresu i symbolu) w kształcie odpowiedzi API (MP-05)."""
+    chain = candidate.chain
+    return MpzpDocumentSelection(
+        chain_rule_version=chain.rule_version,
+        as_of=candidate.as_of,
+        outcome=candidate.outcome,
+        reason_code=candidate.gate_code,
+        reason_codes=list(candidate.reason_codes),
+        message=candidate.message,
+        chain_outcome=chain.outcome,
+        text_act=(
+            (candidate.act.resolution_number or candidate.act.act_identifier or candidate.act.title) if candidate.act else None
+        ),
+        document_url=candidate.url,
+        document_channel=candidate.url_channel,
+        zone_symbols=list(candidate.symbols),
+        zone_symbols_channel=candidate.symbols_channel,
+        chain=[
+            MpzpChainAct(
+                label=item.label,
+                resolution_number=item.resolution_number,
+                act_identifier=item.act_identifier,
+                legal_status=item.legal_status,
+                precedence=item.precedence,
+                effective_from=item.effective_from,
+                effective_to=item.effective_to,
+                sources=list(item.sources),
+                text_document_url=item.text_document_url,
+                text_channel=item.text_channel,
+                steps=[
+                    MpzpChainStep(
+                        role=step.role,
+                        resolution_number=step.resolution_number,
+                        name=step.name,
+                        document_url=step.document_url,
+                        effective_from=step.effective_from,
+                        state=step.state,
+                        channel=step.channel,
+                    )
+                    for step in item.steps
+                ],
+                reason_codes=list(item.reason_codes),
+                is_text_act=item.is_text_act,
+            )
+            for item in chain.acts
+        ],
+    )
+
+
 def build_mpzp_status(
     resolution: MpzpActsResolution, *, has_zones: bool, manual_zone_required: bool
 ) -> MpzpStatus:
-    """Rozłączny stan ustalenia MPZP z kanałów, aktów i stref (AU-103)."""
+    """Rozłączny stan ustalenia MPZP z kanałów, aktów i stref (AU-103) oraz wybór dokumentu (MP-05)."""
     decision = derive_mpzp_status(
         channels=resolution.channels,
         acts=resolution.records,
@@ -524,4 +636,5 @@ def build_mpzp_status(
             for item in resolution.rejected
         ],
         source=_deciding_source(resolution, decision),
+        document_selection=document_selection_model(select_document_candidate(resolution)),
     )

@@ -298,7 +298,7 @@ async def close_pipeline(pipeline: MpzpLlmPipeline | None) -> None:
 
 # --- tryb cienia --------------------------------------------------------------------------------------------
 
-_SHADOW_TASKS: set[asyncio.Task[None]] = set()
+_SHADOW_TASKS: set[asyncio.Task[ShadowComparison | None]] = set()
 
 
 @dataclass(frozen=True)

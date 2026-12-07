@@ -44,6 +44,13 @@ from app.services.mpzp_parser_options import build_mpzp_parser_options
 from app.modules.planning.composition import new_analysis_llm_budget
 from app.shared.act_identifier import bounded_act_identifier
 from app.shared.zone_symbol import same_zone_symbol
+from app.services.mpzp_contract import (
+    REASON_DOCUMENT_UNAVAILABLE,
+    REASON_SECTION_NOT_READ,
+    ZoneContractContext,
+    attach_zone_contract,
+    parse_context,
+)
 from app.services.mpzp_zones import (
     MANUAL_ZONE_SYMBOL_CONFIDENCE,
     DocumentEvidenceContext,
@@ -261,13 +268,12 @@ def _apply_resume(
             confidence=MANUAL_ZONE_SYMBOL_CONFIDENCE,
             manual_review_required=True,
         )
-        mapped_zone, skipped_parameters, symbol_missing = _manual_zone(
+        mapped_zone, symbol_missing = _manual_zone(
             zone_symbol, parse_result, source, snapshot, selection
         )
         new_warnings = [
             *_resume_warnings(
                 parse_result.warnings if parse_result is not None else [],
-                skipped_parameters,
                 symbol_missing_in_document=symbol_missing,
                 document_pinned=pinned is not None,
                 symbol_in_candidates=selection.symbol_in_candidates,
@@ -388,7 +394,7 @@ def _manual_zone(
     source: SourceMetadata,
     snapshot,  # noqa: ANN001
     selection: ManualZoneSelection,
-) -> tuple[MpzpZoneResult, list[str], bool]:
+) -> tuple[MpzpZoneResult, bool]:
     """Strefa ręczna: parametry z przypiętego dokumentu, udział nieustalony."""
     matching_zone = (
         next(
@@ -402,9 +408,8 @@ def _manual_zone(
         if parse_result is not None
         else None
     )
-    skipped: list[str] = []
     if matching_zone is not None:
-        mapped, skipped = map_parser_zone_to_analyze_response(
+        mapped, _skipped = map_parser_zone_to_analyze_response(
             matching_zone,
             0.0,
             source,
@@ -421,7 +426,26 @@ def _manual_zone(
     capped = cap_fallback_zone(
         mapped, assignment_method="manual_user_input", manual_selection=selection
     )
-    return capped, skipped, parse_result is not None and matching_zone is None
+    # Kontrakt stanu parametrów (ADR-035): symbol ręczny nigdy nie jest potwierdzony wektorem, więc każdy stan
+    # wymaga weryfikacji; brak dokumentu albo strefy w wyniku parsera ma własny powód zamiast samych ``null``.
+    absent_reason = (
+        REASON_DOCUMENT_UNAVAILABLE
+        if parse_result is None
+        else REASON_SECTION_NOT_READ
+        if matching_zone is None
+        else None
+    )
+    context = (
+        parse_context(parse_result.warnings).for_zone(
+            matching_zone.zone_symbol if matching_zone is not None else zone_symbol,
+            absent_reason=absent_reason,
+            force_manual_review=True,
+        )
+        if parse_result is not None
+        else ZoneContractContext(absent_reason=absent_reason, force_manual_review=True)
+    )
+    capped = attach_zone_contract(capped, matching_zone, context)
+    return capped, parse_result is not None and matching_zone is None
 
 
 def _pog_scenario_for_resume(
@@ -484,7 +508,6 @@ def _update_pog_record(pog_record: PogData, scenario: PogScenarioResult) -> None
 
 def _resume_warnings(
     parser_warnings: list[MpzpParserWarning],
-    skipped_parameters: list[str],
     *,
     symbol_missing_in_document: bool,
     document_pinned: bool,
@@ -544,20 +567,6 @@ def _resume_warnings(
                 message=(
                     "Parser nie odnalazł podanego symbolu w dokumencie; "
                     "zachowano ręczny symbol bez automatycznie odczytanych parametrów."
-                ),
-                severity="warning",
-                source_name="mpzp",
-            )
-        )
-    if skipped_parameters:
-        warnings.append(
-            WarningMessage(
-                code="MPZP_PARAMETERS_NOT_IN_FLAT_CONTRACT",
-                message=(
-                    "Parser znalazł dodatkowe parametry bez odpowiednika w "
-                    "płaskim kontrakcie API: "
-                    + ", ".join(sorted(set(skipped_parameters)))
-                    + "."
                 ),
                 severity="warning",
                 source_name="mpzp",
