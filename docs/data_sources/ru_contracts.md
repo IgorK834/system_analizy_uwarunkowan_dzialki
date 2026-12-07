@@ -222,3 +222,36 @@ Ustalenia (zmierzone na żywej usłudze 2026-10-13):
   a wycofanie więcej aktów niż większa z wartości 5 i 10% aktów z tokenem RU wymaga `--allow-mass-withdrawal` (przy 465 aktach: ponad 46 naraz).
 
 WFS (`ru_wfs`) zostaje zapasem: strony po 10 obiektów, jeden typ na żądanie (zob. wyżej) — import największej gminy tą drogą trwałby godziny i bywa blokowany limitem 5 000 obiektów typu.
+
+## Strażnik schematu RU/APP — pomiar 2026-11-24 (MP-15)
+
+Ręczne uruchomienie `scripts/check_ru_schema_drift.py --pog` na żywej usłudze (5 żądań GET, TLS zweryfikowany, w obrazie `dzialki-backend-test`): kod wyjścia 0, brak różnic względem zamrożonych kopii.
+`app-mpzp` oferuje nadal 3 typy (`AktPlanowaniaPrzestrzennego`, `DokumentFormalny`, `RysunekAktuPlanowaniaPrzestrzennego`), `app-pog` — 6; wszystkie w przestrzeni nazw
+`https://www.gov.pl/static/zagospodarowanieprzestrzenne/schemas/app/3.0`. Typy pochodne `WydzieleniePlanistyczne`/`Regulacja` w schemacie (22 typy złożone) to wyłącznie obiekty POG:
+`StrefaPlanistyczna`, `ObszarZabudowySrodmiejskiej`, `ObszarUzupelnieniaZabudowy`, `ObszarStandardowDostepnosciInfrastrukturySpolecznej`. Dane wydzieleń/parametrów stref MPZP nadal nie są oferowane.
+Polecenie, kody wyjścia i rekomendowana częstotliwość (tygodniowo): [operacje importów](../operations/imports.md#strażnik-schematu-ruapp-mp-15).
+
+## Uszkodzony rekord w odpowiedzi RU (2026-11-25)
+
+Zapytanie `GetFeature` o akty MPZP w obszarze działki `146510_8.0309.1/4` (Warszawa) zwraca HTTP 400 `Invalid request`
+dla każdej strony, która zawiera pierwszy z czterech pasujących rekordów; `resultType=hits` działa (`numberMatched=4`), a rekordy
+o `startIndex` 1–3 czytane pojedynczo (`count=1`) są poprawne. To błąd danych po stronie RU, nie zapytania. Adapter
+(`RuMpzpActsAdapter`) po niepowodzeniu zapytania o `bbox` czyta rekordy pojedynczo (najwyżej 25), pomija nieczytelne i zwraca
+czytelne akty z `complete=false` oraz kodami `MPZP_RU_RECORD_UNREADABLE` i `MPZP_RU_PARTIAL_RESPONSE` — wynik nigdy nie udaje
+pełnej listy ani „braku aktów”. Gdy nie da się odczytać żadnego rekordu, zgłaszany jest pierwotny błąd. Sprawdzone na żywej usłudze
+2026-11-25: dla tej działki odczytano 3 akty (plac Grzybowski, Ściana Wschodnia – część C w opracowaniu, zmiana planu w rejonie
+Pałacu Kultury). Test: `tests/test_ru_mpzp_acts.py::test_unreadable_record_is_skipped_by_reading_records_one_by_one`.
+
+## Wykaz opublikowanych aktów MPZP (zweryfikowane 2026-12-06)
+
+Ten sam endpoint co wykaz POG (`POST /api/public/published/query`) przyjmuje `"planTypeList": ["LOCAL_SPATIAL_DEVELOPMENT_PLAN"], "plansGroup":
+"LOCAL_SPATIAL_DEVELOPMENT_PLAN"` (pusta lista typów z `plansGroup: null` daje błąd `code 3000`). Odpowiedź ma te same pola co dla POG (`publishedActId`,
+`tercCode`, `commune`, `spatialPlanningActStatus`, `publishDate`, `validFrom`, `validTo`, `planType`, `levelDescription`, `planTypeDescription`) i `pageInfo`
+z `totalUnfilteredElements`. 2026-12-06: `totalElements` 18 526 (bieżące wersje), `totalUnfilteredElements` 19 881, 186 stron po 100; **1 042 gminy**.
+Statusy na pierwszej stronie: „prawnie wiążący lub realizowany”, „w opracowaniu”, „w trakcie przyjmowania”, „nieaktualny”. Miasta z dzielnicami/delegaturami
+publikują pod kodem miasta (`146501`, `126101`, `106101`, `306401`, `026401`), nie dzielnicy. Wykaz czytany rosnąco po `publishDate`, żeby akt opublikowany w
+trakcie odczytu trafił na koniec, a nie przesuwał stron.
+
+Tego samego dnia zapytania `GetFeature` usługi WFS `app-mpzp` bez filtra i z filtrem przestrzeni nazw kończyły się HTTP 504 po 60 s (bramka), a
+`GetCapabilities` działało — wykaz JSON jest więc także zapasowym źródłem „czy gmina zasila RU”, gdy WFS nie odpowiada.
+

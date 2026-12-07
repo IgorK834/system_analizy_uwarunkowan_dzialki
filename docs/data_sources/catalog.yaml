@@ -382,7 +382,9 @@ sources:
       Oficjalna strona BIP Warszawy wskazuje ten endpoint jako WFS danych
       bezpłatnych i kanał ponownego wykorzystywania. Kontrakt ma CRS EPSG:2178
       i typ wfs:dzialki. Fixture kontraktu:
-      tests/fixtures/source_contracts/warsaw_parcels_*.xml.
+      tests/fixtures/source_contracts/warsaw_parcels_*.xml. Sprawdzono 2026-10-28: POLE_EWIDENCYJNE, KLASOUZYTKI_EGIB,
+      GRUPA_REJESTROWA i NUMER_JEDNOSTKI są w schemacie, lecz puste we wszystkich 287751 rekordach (szczegóły: źródło
+      egib_powiat_wfs).
 
   - source_id: gdos
     name: "Formy ochrony przyrody (GDOŚ)"
@@ -800,6 +802,55 @@ sources:
       produkcyjnym orchestratorze; ewentualne użycie wymaga jawnie spełnionych
       warunków prawnych i ograniczenia do danych nieosobowych.
 
+  - source_id: egib_powiat_wfs
+    name: "EGiB — powiatowe usługi WFS (wyłącznie atrybuty nieosobowe)"
+    owner: "Starostwa powiatowe i urzędy miast na prawach powiatu (PZGiK)"
+    status: contract_required
+    production_ready: false
+    contract_confirmed: false
+    access_type: wfs
+    capabilities_url: null
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: "2.0.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["1465", "0262"]
+    license: >-
+      Powiatowe usługi WFS udostępniają bez opłat wyłącznie dane dozwolone przepisami (art. 40a ust. 2 pkt 1 ustawy
+      Prawo geodezyjne i kartograficzne, wg opisu usługi Legnicy); prawo do redystrybucji pobranych wartości nie jest
+      potwierdzone w żadnym zbadanym powiecie. System czyta tylko atrybuty z listy dozwolonej (identyfikator, numer,
+      obręb, powierzchnia urzędowa, klasoużytki, data) i nigdy nie żąda grupy rejestrowej, właścicieli, władających
+      ani ksiąg wieczystych.
+    attribution: "Źródło: Ewidencja Gruntów i Budynków (EGiB), właściwy powiat (usługa WFS)."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-10-28
+    field_mapping:
+      parcel_identifier: "ID_DZIALKI"
+      official_area: "POLE_EWIDENCYJNE"
+      land_use: "KLASOUZYTKI_EGIB"
+      data_updated: "DATA"
+    notes: >-
+      Spike kontraktu SW1 (AU-212, 2026-10-28) — wynik: contract_required, zasobów nie potwierdzono, więc `resources`
+      jest puste i produkcyjny orchestrator nie wykonuje żadnego żądania do usług powiatów. Zbadano dwa powiaty korpusu.
+      (1) Warszawa 1465: https://wms2.um.warszawa.pl/geoserver/wfs/wfs, wfs:dzialki (GeoServer, WFS 2.0.0, EPSG:2178) ma w
+      schemacie POLE_EWIDENCYJNE, KLASOUZYTKI_EGIB, GRUPA_REJESTROWA i NUMER_JEDNOSTKI, ale numberMatched dla
+      `POLE_EWIDENCYJNE IS NOT NULL`, `GRUPA_REJESTROWA IS NOT NULL` i `NUMER_JEDNOSTKI IS NOT NULL` wynosi 0 na 287751
+      działkach (klasoużytków też brak); warstwy użytków usługa nie ma. (2) Legnica 0262: https://wms.legnica.eu/iip/ows,
+      ms:dzialki (MapServer, WFS 2.0.0, EPSG:2176) — ten sam schemat atrybutów, w próbce 3000 z 25697 działek
+      POLE_EWIDENCYJNE i KLASOUZYTKI_EGIB są puste; warstwy użytków brak. Wzorcowa usługa GUGiK
+      (mapy.geoportal.gov.pl/wss/service/wzorcowy_wfs_egib2zsin) odpowiedziała Bad Gateway. Powiaty publikują więc kolumny,
+      ale nie wartości (zasada „dane bez opłat” ogranicza zakres), a jednostka i format pola powierzchni oraz klasoużytków
+      nie zostały potwierdzone na żywych danych. Zamrożone odpowiedzi: tests/fixtures/source_contracts/egib/. Ponowna
+      kontrola kontraktu: `python backend/scripts/probe_egib_contract.py`. Cechy kontraktu zmierzone na żywo: nginx Legnicy
+      zwraca 403 dla parametru FILTER z adresem http:// (filtr bez przestrzeni nazw działa w obu usługach), a GeoServer
+      Warszawy odrzuca startIndex bez sortBy (adapter dodaje sortBy=ID_DZIALKI); po potwierdzeniu powiatu dopisz zasób
+      `parcels_<kod powiatu>` (type_name, source_crs, field_units POLE_EWIDENCYJNE: m2|ha) i zmień status na production.
+      Adapter: app/modules/analysis/infrastructure/egib_wfs.py. Pełny zakres EGiB z danymi osobowymi: źródło `egib`
+      (no_redistribution).
+
   - source_id: kieg_wms
     name: "Krajowa Integracja Ewidencji Gruntów (KIEG) — zbiorcza usługa WMS"
     owner: "Główny Urząd Geodezji i Kartografii (GUGiK)"
@@ -1151,6 +1202,403 @@ sources:
       status pozostaje research (produkcyjny orchestrator nie uruchomi źródła).
       CRS źródłowy przyjęto zgodnie z krakowskim MSIP (EPSG:2178) jako hipotezę
       do potwierdzenia, nie jako potwierdzony kontrakt.
+
+  # --- KONTEKST OPCJONALNY P2 (BK-802…BK-805) --------------------------------
+
+  - source_id: rcn_wfs
+    name: "Rejestr Cen Nieruchomości (RCN) — usługa WFS GUGiK"
+    owner: "Główny Urząd Geodezji i Kartografii (GUGiK); rejestr prowadzą starostowie i prezydenci miast"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wfs
+    capabilities_url: "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&request=GetCapabilities&version=2.0.0"
+    file_url: null
+    type_names: ["ms:dzialki", "ms:budynki", "ms:lokale", "ms:powiaty"]
+    layers: null
+    protocol_version: "2.0.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Dane z RCN są udostępniane nieodpłatnie (ustawa z 26 września 2025 r. o zmianie ustawy Prawo geodezyjne i
+      kartograficzne, Dz. U. 2025 poz. 1542; GetCapabilities usługi: Fees=none, AccessConstraints=None). Żaden dokument
+      ani strona nie wskazuje nazwanej licencji ponownego wykorzystania — warunki redystrybucji wartości nie są
+      potwierdzone, dlatego system publikuje tylko statystyki pochodne (mediana, kwartyle, liczności), nigdy wierszy.
+      Usługa jest opisana jako „rozwiązanie tymczasowe” (strona Geoportalu), a specyfikację usług określa rozporządzenie
+      Dz. U. 2026 poz. 1094, zał. 2 (termin dostosowania: 30 września 2026).
+    attribution: "Źródło: Rejestr Cen Nieruchomości (RCN), GUGiK — usługa WFS mapy.geoportal.gov.pl/wss/service/rcn."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    redistribution: derived_only
+    last_manual_verification: 2026-11-04
+    field_mapping:
+      transaction_id: "TRAN_LOKALNY_ID_IIP"
+      transaction_version: "TRAN_WERSJA_ID"
+      transaction_type: "TRAN_RODZAJ_TRANS"
+      document_date: "DOK_DATA"
+      property_kind: "NIER_RODZAJ"
+      property_price: "NIER_CENA_BRUTTO"
+      land_area: "NIER_POW_GRUNTU"
+      unit_area: "LOK_POW_UZYT"
+    resources:
+      - role: rcn_wfs
+        access_type: wfs
+        url: "https://mapy.geoportal.gov.pl/wss/service/rcn"
+        type_names: ["ms:dzialki", "ms:budynki", "ms:lokale", "ms:powiaty"]
+        protocol_version: "2.0.0"
+        source_crs: "EPSG:2180"
+        supported_crs: ["EPSG:2176", "EPSG:2177", "EPSG:2178", "EPSG:2179", "EPSG:4326", "EPSG:3857"]
+        count_default: 100
+        output_formats: ["application/gml+xml; version=3.2"]
+        # Jednostki potwierdzone na żywych danych 2026-11-04: powierzchnia gruntu w hektarach w Krakowie i Piszu (0,0893 ≈ 886 m²
+        # geometrii), ale w m² w Legnicy (883 ≈ 882 m²) — wartość ``ha`` jest tylko domyślna, a jednostkę każdej odpowiedzi ustala się
+        # z geometrii (infer_area_unit);
+        # powierzchnia użytkowa lokalu w m² (34,9). BUD_POW_UZYT: wszystkie 9 zbadanych rekordów budynków ma pole puste —
+        # jednostka niepotwierdzona, więc rodzaj „budynek” nie liczy cen jednostkowych.
+        field_units:
+          NIER_POW_GRUNTU: ha
+          DZI_POW_EWID: ha
+          LOK_POW_UZYT: m2
+    notes: >-
+      BK-802. Kontrakt potwierdzony realnymi zapytaniami 2026-11-04 (docs/data_sources/rcn_contracts.md, fixtures:
+      backend/tests/fixtures/source_contracts/rcn/): GetCapabilities, DescribeFeatureType czterech warstw, filtr FES
+      (BBOX ∧ DOK_DATA ∧ NIER_RODZAJ) po stronie serwera, stronicowanie, osie (northing, easting) w urn EPSG::2180.
+      Pułapki: (1) PROPERTYNAME jest ignorowane — usługa zwraca także twórcę dokumentu, strony i adresy, więc parser
+      odrzuca wszystko spoza listy dozwolonej; (2) jedna transakcja występuje wielokrotnie (po jednym wierszu na działkę
+      nieruchomości i w wielu wersjach) — deduplikacja po sygnaturze; (3) warstwa ms:powiaty nie jest wskaźnikiem
+      pokrycia (poligon każdego powiatu), pokrycie to liczba wierszy z TERYT powiatu (380 z 380 powiatów PRG miało dane);
+      (4) ceny jednostkowe tylko dla udziału 1/1 i właściwego mianownika. Wynik to statystyka próby, nie wycena.
+      Adapter: app/modules/analysis/infrastructure/market.py.
+
+  - source_id: gzwp_wfs
+    name: "Główne Zbiorniki Wód Podziemnych (GZWP) — usługa WFS PIG-PIB"
+    owner: "Państwowy Instytut Geologiczny — Państwowy Instytut Badawczy (PIG-PIB)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wfs
+    capabilities_url: "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer?service=WFS&request=GetCapabilities&version=2.0.0"
+    file_url: null
+    type_names: ["hydrogeologia_gzwp:GZWP_udokumentowane", "hydrogeologia_gzwp:GZWP_nieudokumentowane", "hydrogeologia_gzwp:LZWP"]
+    layers: null
+    protocol_version: "2.0.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane usługi w katalogu PIG-PIB (rekord „Usługa pobierania WFS dla bazy danych Głównych Zbiorników Wód Podziemnych
+      GZWP”) podają „Brak warunków dostępu i użytkowania”; nazwanej licencji nie potwierdzono (PIG-PIB wskazuje CC BY 4.0
+      dla wybranych zbiorów na dane.gov.pl, bez rozstrzygnięcia dla tej usługi). System publikuje wyłącznie wyniki
+      pochodne (przecięcie, powierzchnie, atrybuty opisowe zbiornika).
+    attribution: "Źródło: PIG-PIB, Główne Zbiorniki Wód Podziemnych (GZWP)."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    redistribution: derived_only
+    last_manual_verification: 2026-11-04
+    field_mapping:
+      number: "Nr_GZWP"
+      name: "Nazwa_GZWP"
+      rank: "Ranga_ZWP"
+      documentation_state: "Stan_udokumentowania"
+      documentation_year: "Rok_udokumentowania"
+    resources:
+      - role: gzwp_wfs
+        access_type: wfs
+        url: "https://cbdgmapa.pgi.gov.pl/arcgis/services/hydrogeologia/gzwp/MapServer/WFSServer"
+        type_names: ["hydrogeologia_gzwp:GZWP_udokumentowane", "hydrogeologia_gzwp:GZWP_nieudokumentowane", "hydrogeologia_gzwp:LZWP"]
+        protocol_version: "2.0.0"
+        source_crs: "EPSG:2180"
+    notes: >-
+      BK-805, klasa „hydrogeologia”. GetCapabilities, DescribeFeatureType i GetFeature potwierdzone 2026-11-04 (fixtures:
+      backend/tests/fixtures/source_contracts/gzwp/, skrypt capture_gzwp_fixtures.py). Trzy warstwy poligonowe o wspólnych
+      atrybutach (Nr_GZWP, Nazwa_GZWP, Ranga_ZWP, Stan_udokumentowania, Rok_udokumentowania, głębokości [m], Typ_ośrodka).
+      Osie urn EPSG::2180 to (northing, easting), także w bbox (sprawdzone na punkcie w Piszu). Przypadki rzeczywiste:
+      Pisz — przecięcie GZWP udokumentowany nr 216 „Sandr Kurpie” i nieudokumentowanego; Warszawa — dwa poligony
+      nieudokumentowane; Kraków — brak przecięcia. Przecięcie z GZWP nie jest decyzją ani strefą ochronną.
+      Adapter: app/modules/analysis/infrastructure/additional/hydrogeology.py.
+
+  - source_id: route_provider_osm
+    name: "Silnik routingu (OSRM/Valhalla) na danych OpenStreetMap — niepotwierdzony"
+    owner: "OpenStreetMap Foundation / FOSSGIS (serwery demonstracyjne); samodzielny hosting: brak"
+    status: research
+    production_ready: false
+    contract_confirmed: false
+    access_type: rest
+    capabilities_url: null
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Dane OSM: ODbL 1.0 (przypisanie „© OpenStreetMap contributors”). Serwery demonstracyjne: polityka fair-use, brak umowy i SLA — niedopuszczalne w produkcji.
+    attribution: "Źródło: © współtwórcy OpenStreetMap (silnik routingu: niepotwierdzony)."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-11-04
+    notes: >-
+      BK-803, decyzja 2026-11-05: sekcja dostępności korzysta z sieci dróg BDOT10k (źródło `bdot10k`, production) — ten wpis opisuje ALTERNATYWĘ (OSM) i nie jest używany w runtime. BK-803, rozpoznanie 2026-11-04 — wynik: research, dostawca niepotwierdzony. (1) Publiczne serwery demonstracyjne (router.project-osrm.org — zapytanie testowe Kraków Rynek→okolica zwróciło trasę 1442 m / 232 s; valhalla1.openstreetmap.de — /status HTTP 200) są dostępne technicznie, ale polityka użycia OSRM („access can be withdrawn at any time”, bez gwarancji jakości, sprzedaż dostępu zabroniona) i fair-use Valhalla wykluczają je jako kontrakt produkcyjny; nie wolno ich używać w produkcji. (2) Samodzielny hosting silnika na ekstrakcie OSM (ODbL, wymaga przypisania) jest legalną ścieżką, ale nie istnieje w repozytorium (brak usługi, danych i wersjonowania sieci) — wymaga decyzji właściciela i osobnego wdrożenia. Do tego czasu port RouteProvider jest zaimplementowany i przetestowany na grafie kontrolnym, a runtime odmawia uruchomienia dostawcy (ensure_source_runnable). Raport: docs/data_sources/accessibility_research.md.
+
+  - source_id: poi_education_rspo
+    name: "Rejestr Szkół i Placówek Oświatowych (RSPO) — punkty szkół"
+    owner: "Ministerstwo Edukacji i Nauki"
+    status: research
+    production_ready: false
+    contract_confirmed: false
+    access_type: rest
+    capabilities_url: null
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Nie ustalono (kanał niepotwierdzony).
+    attribution: "Do ustalenia po potwierdzeniu kanału danych szkół."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-11-04
+    notes: >-
+      BK-803, 2026-11-05: punkty szkół i przedszkoli pochodzą z funkcji budynków BDOT10k (źródło `bdot10k`); ten wpis dotyczy rejestru RSPO jako źródła nazw placówek. Korekta: brak rozwiązania nazwy api-rspo.men.gov.pl dotyczy środowiska badawczego (lokalny resolver i WebFetch: ENOTFOUND), nie dowodzi braku API; rspo.gov.pl jest aplikacją Angular z własnym API; zbiór dane.gov.pl id 839 (CC BY 4.0) to roczny XLSX bez potwierdzonych współrzędnych. BK-803, rozpoznanie 2026-11-04 — wynik: research. Domena api-rspo.men.gov.pl, sugerowana z pamięci, nie rozwiązuje się w DNS (nie wymyślamy endpointu); oficjalny kanał danych szkół (API/plik, układ współrzędnych, licencja, zakres danych nieosobowych) nie został potwierdzony. Alternatywą jest klasa budynku w BDOT10k (funkcja budynku), ale nie rozróżnia ona szkoły od innych obiektów oświaty i nie niesie nazw. Bez potwierdzonego kanału POI szkół nie są zasilane.
+
+  - source_id: poi_public_transport
+    name: "Przystanki komunikacji publicznej (GTFS/NAP) — niepotwierdzone"
+    owner: "Organizatorzy transportu publicznego; Krajowy Punkt Dostępowy (NAP)"
+    status: research
+    production_ready: false
+    contract_confirmed: false
+    access_type: file
+    capabilities_url: null
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Nie ustalono (zależy od organizatora).
+    attribution: "Do ustalenia po wyborze dostawcy danych przystankowych."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-11-04
+    notes: >-
+      BK-803, iteracja 3 (2026-11-05): przystanki są teraz importowane z klasy OT_OIKM_P BDOT10k (źródło `bdot10k`, tabela `bdot_network_features`) i używane w dostępności; ten wpis (GTFS/NAP) pozostaje `research` jako niewybrany kanał. BK-803, 2026-11-05: przystanki są w paczce BDOT10k jako klasa OT_OIKM_P (Kraków: 1 728 przystanków autobusowych/tramwajowych i 26 kolejowych, pole `nazwa`), ale ta klasa nie jest jeszcze importowana — kategoria `stop` jest niepoliczona (ACCESSIBILITY_STOPS_NOT_IMPORTED). Zbiór KPD na dane.gov.pl (id 1739, CC0) to wykaz usług informacji o podróżach multimodalnych, nie przystanki. BK-803, rozpoznanie 2026-11-04 — wynik: research. Nie istnieje jednolity, oficjalny, ogólnokrajowy zbiór przystanków z kontraktem (dane GTFS publikują poszczególni organizatorzy; dataset „Rozkład jazdy komunikacji publicznej” na dane.gov.pl to zbiór niejednorodny). Bez wybranego dostawcy dla gmin korpusu i potwierdzonej licencji przystanki nie są zasilane; odległość w linii prostej do przystanku nie zastępuje czasu dojścia.
+
+  - source_id: gunb_rwdz
+    name: "Rejestr Wniosków, Decyzji i Zgłoszeń (RWDZ) — GUNB, pliki zbiorcze CSV"
+    owner: "Główny Urząd Nadzoru Budowlanego (GUNB)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: file
+    capabilities_url: "https://wyszukiwarka.gunb.gov.pl/pobranie.html"
+    file_url: "https://wyszukiwarka.gunb.gov.pl/pliki_pobranie/"
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      GUNB nie wskazuje nazwanej licencji ani warunków ponownego wykorzystania (strona „O wyszukiwarce” i „Do pobrania”, 2026-11-05).
+      Rejestr jest publiczny i udostępniany przez GUNB do pobrania; system przechowuje wyłącznie pola nieosobowe z listy dozwolonej
+      i publikuje fakty pochodne (data, organ, kategoria, zakres), nie surowe pliki. Ocena prawna ponownego wykorzystania należy do właściciela produktu.
+    attribution: "Źródło: GUNB, Rejestr Wniosków, Decyzji i Zgłoszeń (RWDZ), wyszukiwarka publiczna wyszukiwarka.gunb.gov.pl."
+    expected_update_interval: "daily (strona GUNB: codzienna aktualizacja w godzinach nocnych)"
+    sla: "not_published"
+    redistribution: derived_only
+    last_manual_verification: 2026-11-05
+    field_mapping:
+      permit_id: "numer_gunb | numer_ewidencyjny_system"
+      authority: "nazwa_organu"
+      decision_date: "data_wydania_decyzji"
+      filed_date: "data_wplywu_wniosku | data_wplywu_wniosku_do_urzedu"
+      parcel_identifier: "jednosta_numer_ew | jednostki_numer + obreb_numer + numer_dzialki"
+      category: "kategoria"
+      scope: "nazwa_zamierzenia_bud | rodzaj_zam_budowlanego"
+      project_type: "rodzaj_inwestycji"
+      volume_m3: "kubatura"
+    resources:
+      - role: permits_files
+        access_type: file
+        url: "https://wyszukiwarka.gunb.gov.pl/"
+        output_formats: ["application/zip; text/csv; delimiter=;"]
+        source_crs: "EPSG:2180"
+    notes: >-
+      BK-804. Kanał potwierdzony 2026-11-05 przez pobranie i ocenę dwóch plików (zgoda właściciela produktu): wynik_malopolskie.zip
+      (35,8 MB → CSV 312 MB, 526 205 wierszy, 262 080 decyzji) i wynik_zgloszenia_2022_up.zip (26,2 MB → 353 MB, 945 337 wierszy,
+      215 000 zgłoszeń). Ustalenia: (1) separator ``;`` (strona podaje ``#``), UTF-8 z BOM, dwie kolumny o nazwie „cecha”;
+      (2) wiersz = dokument × działka, 99,96% wierszy ma poprawny numer działki ``<jednostka>.<obręb>.<numer>`` zgodny z ULDK;
+      (3) plik decyzji ma wyłącznie decyzje z datą wydania — bez rodzaju rozstrzygnięcia i bez uchyleń; plik zgłoszeń ma tylko
+      „Brak sprzeciwu”; wniosków w toku nie ma; (4) dane osobowe: ``nazwa_inwestor`` wypełniona w 46% wierszy (ok. 13% to
+      prawdopodobnie osoby fizyczne), dane projektanta w 99% — parser ich nie kopiuje; (5) zakres od 2016-01-04, najnowsza decyzja
+      z dnia poprzedzającego pobranie. Brak API, brak scrapowania (robots.txt wyłącza /results/, /wniosek/, /zgloszenie/).
+      Import: ``python -m app.modules.imports permits --partition woj-12`` albo harmonogram ``gunb_rwdz`` (18 partycji). Raport:
+      docs/data_sources/building_permits.md.
+
+  - source_id: gios_api
+    name: "GIOŚ — publiczne API jakości powietrza (stacje pomiarowe i indeks)"
+    owner: "Główny Inspektorat Ochrony Środowiska (GIOŚ)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: rest
+    capabilities_url: "https://api.gios.gov.pl/pjp-api/v1/rest/station/findAll"
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane usługi: dane Państwowego Monitoringu Środowiska udostępniane przez GIOŚ (dostawca: Główny Inspektorat Ochrony Środowiska,
+      api@gios.gov.pl); nazwanej licencji ponownego wykorzystania nie podano. System publikuje wyłącznie fakty pochodne (odległość stacji, kategoria indeksu).
+    attribution: "Źródło: GIOŚ, Państwowy Monitoring Środowiska, API jakości powietrza (api.gios.gov.pl)."
+    expected_update_interval: "hourly (indeks jakości powietrza przeliczany co godzinę)"
+    sla: "not_published"
+    redistribution: derived_only
+    last_manual_verification: 2026-11-05
+    resources:
+      - role: gios_rest
+        access_type: rest
+        url: "https://api.gios.gov.pl/pjp-api/v1/rest"
+        source_crs: "EPSG:2180"
+    notes: >-
+      BK-805, klasa „jakość powietrza” — włączona jako KONTEKST punktowy (2026-11-05): lista stacji (288, `station/findAll`, WGS84, JSON-LD) i bieżący indeks
+      (`aqindex/getIndex/<id>`: kategoria ogólna i NO2/PM10/PM2.5/O3/SO2). API zwraca HTTP 406 dla `Accept: application/json` — używany jest nagłówek domyślny
+      (JSON-LD). Stacja to punkt, a indeks to stan z chwili odczytu: wynik NIE jest wartością dla działki ani średnią roczną; model przestrzenny (roczna ocena IOŚ-PIB,
+      siatka 1 km) nie ma opublikowanego kanału. Geoportal „Jakość Powietrza” (moduł Ochrona środowiska) publikuje stacje i ostrzeżenia, bez adresu usługi.
+
+  - source_id: ekoportal_noise_wfs
+    name: "Strategiczne mapy akustyczne 2017 — Ekoportal MKiŚ (usługa WFS)"
+    owner: "Ministerstwo Klimatu i Środowiska"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wfs
+    capabilities_url: "https://iip.ekoportal.gov.pl/geoserver/ows?service=WFS&request=GetCapabilities&version=2.0.0"
+    file_url: null
+    type_names: ["DF4_8_MRoad2017Lden:PL_a_Mroad_Lden", "DF4_8_MRoad2017Lnight:PL_a_Mroad_Lnight", "DF4_8_MRail2017Lden:PL_a_Mrail_2017_Lden", "DF4_8_MRail2017Lnight:PL_a_Mrail_2017_Lnight", "DF4_8_Mair2017:PL_a_Mair_Maps2017_Lden", "DF4_8_Mair2017:PL_Mair_Maps2017_Lnight", "DF4_8_AggRoad2017Lden:PL_a_AggRoad2017_Lden_polygon", "DF4_8_AggRoad2017Lnight:PL_a_AggRoad2017_Lnight_Polygon", "DF4_8_AggRail2017Lden:PL_a_AggRail2017_Lden_Polygon", "DF4_8_AggRail2017Lnight:PL_a_AggRail2017_Lnight_Polygon", "DF4_8_AggAir2017Lden:PL_a_Aggair2017_Lden", "DF4_8_AggAir2017Lnight:PL_a_Aggair2017_Lnight", "DF4_8_AggInd2017Lden:PL_a_AggInd2017_Lden_Polygon", "DF4_8_AggInd2017Lnight:PL_a_AggInd2017_Lnight_Polygon"]
+    layers: null
+    protocol_version: "2.0.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane usługi: „Brak opłat”, „Brak ograniczeń w publicznym dostępie” (dostawca: Ministerstwo Klimatu i Środowiska); nazwanej licencji nie podano.
+      System publikuje wyłącznie wyniki pochodne (klasa dB, pole i udział przecięcia).
+    attribution: "Źródło: Ministerstwo Klimatu i Środowiska, Ekoportal — strategiczne mapy akustyczne (dyrektywa 2002/49/WE), runda 2017."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    redistribution: derived_only
+    last_manual_verification: 2026-11-05
+    field_mapping:
+      db_low: "db_low"
+      db_high: "db_high"
+    resources:
+      - role: noise_wfs
+        access_type: wfs
+        url: "https://iip.ekoportal.gov.pl/geoserver/ows"
+        type_names: ["DF4_8_MRoad2017Lden:PL_a_Mroad_Lden", "DF4_8_MRoad2017Lnight:PL_a_Mroad_Lnight", "DF4_8_MRail2017Lden:PL_a_Mrail_2017_Lden", "DF4_8_MRail2017Lnight:PL_a_Mrail_2017_Lnight", "DF4_8_Mair2017:PL_a_Mair_Maps2017_Lden", "DF4_8_Mair2017:PL_Mair_Maps2017_Lnight", "DF4_8_AggRoad2017Lden:PL_a_AggRoad2017_Lden_polygon", "DF4_8_AggRoad2017Lnight:PL_a_AggRoad2017_Lnight_Polygon", "DF4_8_AggRail2017Lden:PL_a_AggRail2017_Lden_Polygon", "DF4_8_AggRail2017Lnight:PL_a_AggRail2017_Lnight_Polygon", "DF4_8_AggAir2017Lden:PL_a_Aggair2017_Lden", "DF4_8_AggAir2017Lnight:PL_a_Aggair2017_Lnight", "DF4_8_AggInd2017Lden:PL_a_AggInd2017_Lden_Polygon", "DF4_8_AggInd2017Lnight:PL_a_AggInd2017_Lnight_Polygon"]
+        protocol_version: "2.0.0"
+        source_crs: "EPSG:2180"
+    notes: >-
+      BK-805, klasa „hałas” (2026-11-05). GetCapabilities (96 typów), DescribeFeatureType i GetFeature potwierdzone; EPSG:2180 z osiami (northing, easting) także w bbox.
+      Warstwy poligonowe Lden/Lnight dla głównych dróg (>3 mln pojazdów/rok), kolei, lotnisk i aglomeracji >100 tys. (drogi, koleje, lotnictwo, przemysł); atrybuty
+      `db_low`/`db_high` (klasy 5-decybelowe, np. 55–59). Pułapki: usługa jest WOLNA (jedna warstwa 1–35 s, dwa razy więcej bez równoległości) i zwraca duże poligony
+      (do 2,4 MB na zapytanie bbox działki w Krakowie) — adapter odpytuje warstwy Lden równolegle, Lnight tylko dla rodzajów źródeł z trafieniem Lden, ze wspólnym terminem 40 s; warstwa po terminie to `unavailable`, nigdy brak przecięcia.
+      Pomiar 2026-11-05: warstwa głównych dróg (138 tys. cech) ma zimny start 35 s, po rozgrzaniu 8–9 s; filtr CQL BBOX nie jest szybszy. Mapy z 2017 r.; brak przecięcia NIE oznacza ciszy (zakres: tylko główne źródła i aglomeracje). Starsza notatka
+      (GDOŚ WMS bez hałasu) pozostaje prawdziwa — hałas jest w zasobach Ministerstwa, nie GDOŚ.
+
+  - source_id: pig_geoinz_atlas
+    name: "Atlas geologiczno-inżynierski — PIG-PIB (ArcGIS REST, zapytania wektorowe)"
+    owner: "Państwowy Instytut Geologiczny — Państwowy Instytut Badawczy (PIG-PIB)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: rest
+    capabilities_url: "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geoinz/geoinz_wfs/MapServer?f=json"
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane PIG-PIB: brak warunków dostępu i użytkowania; nazwanej licencji nie potwierdzono (PIG-PIB wskazuje CC BY 4.0 dla wybranych zbiorów na dane.gov.pl).
+      System publikuje wyłącznie wyniki pochodne (klasy opisowe, pole i udział przecięcia).
+    attribution: "Źródło: PIG-PIB, Atlas geologiczno-inżynierski (BDGI), cbdgmapa.pgi.gov.pl."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    redistribution: derived_only
+    last_manual_verification: 2026-11-05
+    resources:
+      - role: atlas_rest
+        access_type: rest
+        url: "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geoinz/geoinz_wfs/MapServer"
+        source_crs: "EPSG:2180"
+    notes: >-
+      BK-805, klasa „geologia” (2026-11-05). Zamiast punktowych otworów CBDG (odrzucone jako wskaźnik) wybrano Atlas geologiczno-inżynierski: usługa MapServer
+      `geoinz/geoinz_wfs` (capabilities Map,Query,Data; EPSG:2180) przyjmuje `query` z poligonem. Zasięg atlasu = warstwa 20 „Obszar atlasu” (np. Atlas Krakowa, kod I04) — poza nim
+      `no_coverage`. Warstwy używane: 6 (serie gruntów na 2 m p.p.t.: seria, przydatność), 14 (warunki budowlane i gruntowo-wodne), 17 (grunty słabe), 16 (antropogeniczne),
+      19 (pustki), 12 (głębokość wód). Przypadek rzeczywisty: Kraków (E 567 000, N 244 200) — seria „grunty antropogeniczne, nierozdzielone” (QhA), przydatność „małokorzystne”,
+      warunki budowlane „ograniczone”, woda 5–10 m. Pułapki: pierścienie ESRI (zewnętrzne zgodnie z ruchem wskazówek zegara), `exceededTransferLimit` = wynik niepełny.
+
+  - source_id: cbdg_otwory_wfs
+    name: "PIG-PIB CBDG — Otwory wiertnicze (usługa WFS)"
+    owner: "Państwowy Instytut Geologiczny — Państwowy Instytut Badawczy (PIG-PIB)"
+    status: research
+    production_ready: false
+    contract_confirmed: false
+    access_type: wfs
+    capabilities_url: "https://cbdgmapa.pgi.gov.pl/arcgis/services/cbdg_otwory/MapServer/WFSServer?REQUEST=GetCapabilities&SERVICE=WFS&version=2.0.0"
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane PIG-PIB: brak warunków dostępu i użytkowania; nazwanej licencji nie potwierdzono.
+    attribution: "Źródło: PIG-PIB, CBDG (niewykorzystywane)."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-11-04
+    notes: >-
+      BK-805, 2026-11-05: klasa „geologia” korzysta teraz z Atlasu geologiczno-inżynierskiego (pig_geoinz_atlas); ten wpis (punktowe otwory CBDG) pozostaje research jako odrzucony wskaźnik. BK-805, klasa „geologia”. GetCapabilities WFS 2.0.0 potwierdzony 2026-11-04 (warstwa cbdg_otwory:Otwory_wiertnicze_CBDG, punkty). Otwory dokumentują punkty wiercenia, a nie warunki gruntowe działki — ich liczba w promieniu nie jest uwarunkowaniem i byłaby myląca, dlatego klasa pozostaje research. Warunki geologiczno-inżynierskie wymagają opinii geotechnicznej.
+
+  - source_id: sopo_wms
+    name: "PIG-PIB SOPO — osuwiska (wyłącznie usługa WMS)"
+    owner: "Państwowy Instytut Geologiczny — Państwowy Instytut Badawczy (PIG-PIB)"
+    status: research
+    production_ready: false
+    contract_confirmed: false
+    access_type: wms
+    capabilities_url: "https://cbdgmapa.pgi.gov.pl/arcgis/services/geozagrozenia/sopo_obszary/MapServer/WMSServer?service=WMS&request=GetCapabilities&version=1.3.0"
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane PIG-PIB: brak ograniczeń w dostępie publicznym; nazwanej licencji nie potwierdzono.
+    attribution: "Źródło: PIG-PIB, SOPO (wyłącznie podgląd)."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-11-04
+    notes: >-
+      BK-805, 2026-11-05: sprawdzono usługę ArcGIS `geozagrozenia/sopo_obszary` (14 warstw, EPSG:2180): operacja `query` jest wyłączona (HTTP 400 „The requested capability is not supported”), brak FeatureServer i WFS (HTTP 400); opis usługi zastrzega prawo autorskie (cytowanie autorów) i niewskazane łączenie z danymi EGiB. Zbiór dane.gov.pl nr 1297 (CC BY 4.0, aktualizacja miesięczna) wskazuje tylko WMS i aplikację. Odblokowanie wymaga wniosku do PIG-PIB o wektor SOPO10k. BK-805, klasa „osuwiska”. Usługa WMS potwierdzona 2026-11-04 (12 warstw); pod tym samym adresem WFSServer odpowiada HTTP 400, a wariant INSPIRE (sopo_obszary_inspire) nie odpowiada na WFS. WMS jest wyłącznie podglądem: nie wolno z niego liczyć przecięć ani pól — klasa pozostaje research do czasu potwierdzenia wektorowego kanału SOPO (WFS/plik).
 
   # --- WARSTWY PLANOWANE (brak potwierdzonych źródeł) -----------------------
 

@@ -212,3 +212,44 @@ Decyzje: `docs/adr/ADR-005-manual-mpzp-zone-and-mpzp-pog-compatibility.md`.
 
 Punkt 4 procedury „Postępowanie bez wektora stref” (wartości powierzchniowe
 `unknown`) jest więc egzekwowany przez kontrakt API, a nie tylko zalecany.
+
+## Kanał adresu tekstu aktu: RU przed KIMPZP (MP-05, ADR-036)
+
+Adres tekstu uchwały wyznacza czysta funkcja `select_document_candidate` (`app/services/mpzp_document_candidate.py`) nad wynikiem scalenia kanałów:
+
+| Krok | Źródło | Uwaga |
+|---|---|---|
+| 1 | RU: akt przecinający działkę → `dokumentUchwalajacy` → `DokumentFormalny.lacze` | rodzaj `adopting`; uchwała o przystąpieniu nigdy nie jest tekstem planu |
+| 2 | KIMPZP: `text_url`, a gdy go brak `www_url` | gdy RU nie ma aktu albo łącza |
+| 3 | RU: `dokument` ogólny | ostatnia możliwość, kod `MPZP_ACT_DOCUMENT_KIND_OTHER` |
+
+Kanał, który dał adres, jest w `mpzp_acts[].document_channel` i `mpzp_status.document_selection.document_channel`. Symbol strefy RU nie podaje
+(`zone_symbols_channel`: `kimpzp` albo brak); dokument bez symbolu jest zwracany z kodem `MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL`, bez strefy i bez odczytu.
+Przy kilku aktach `document_selection.chain[]` zawiera plan, zmiany i uchylenia ze stanem na dzień analizy, a tekst właściwy wskazany jest tylko wtedy,
+gdy rozstrzygają jawne sygnały (jeden akt, status, „obowiązuje do”, dokument uchylający wskazujący inny obowiązujący akt); inaczej wynik to lista aktów z
+kodem `MPZP_ACT_CHAIN_UNRESOLVED` albo `MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS`. Kody wyjaśniające brak aktu w RU: `MPZP_ACT_NOT_IN_RU` (plan wskazuje KIMPZP),
+`MPZP_RU_FEED_PRESENT` (RU zwróciło akty gminy w obwiedni, żaden nie przecina działki), `MPZP_RU_FEED_UNCONFIRMED` (RU puste — nie rozstrzyga, czy gmina nie zasiliła RU,
+czy planu brak). Pomiar lejka przed/po: `backend/tests/fixtures/mpzp_parcel_funnel/README.md`.
+
+## Stan RU i KIMPZP dla gmin korpusu: nagrania 2026-11-25 (MP-02)
+
+Nagrano odpowiedzi usług dla działek korpusu referencyjnego, którym brakowało zamrożonych odpowiedzi (skrypt `backend/scripts/capture_mpzp_funnel_fixtures.py`,
+nagrania i manifesty z SHA-256 w `backend/tests/fixtures/mpzp_parcel_funnel/recorded/`): 58 żądań, 10 błędów usług. Wynik toru produkcyjnego na zamrożonych odpowiedziach
+dla 30 działek (razem ze starszymi nagraniami z `source_contracts/`):
+
+| Gmina (działek) | RU: akt przecinający działkę | RU: akt z łączem do tekstu | KIMPZP: akt | KIMPZP: łącze do uchwały | Błędy usług |
+|---|---:|---:|---:|---:|---|
+| Kraków (4) | 0 | 0 | 4 | 4 | — |
+| Pisz (5) | 0 | 0 | 5 | 0 | — |
+| Czarny Bór (4) | 0 | 0 | 4 | 0 | — |
+| Legnica (5) | 0 | 0 | 5 | 0 | — |
+| Ruciane-Nida (1) | 0 | 0 | 0 (brak wyniku) | 0 | — |
+| Bielsko-Biała (7) | 2 | 2 | 0 | 0 | KIMPZP 7/7 (błąd gminnej usługi, HTTP 200) |
+| Warszawa (4) | 1 (bez aktu obowiązującego) | 0 | 0 | 0 | KIMPZP 4/4 (`oms_error`, HTTP 200); RU 1/4 (HTTP 400) |
+| **Razem (30)** | **3** | **2** | **18** | **4** | KIMPZP 11, RU 1 |
+
+Wnioski: RU wskazuje akt przecinający działkę tylko dla Bielska-Białej (2 z 7; akty `LIII/749/1998` i `XIX/380/2025`, obie z łączem) i — bez aktu
+obowiązującego — Warszawy; dla pozostałych gmin korpusu RU jest puste, więc KIMPZP pozostaje jedynym źródłem numeru aktu (łącze do uchwały podaje tylko dla Krakowa).
+Warszawa i Bielsko-Biała to gminy, dla których KIMPZP zwraca błąd usługi z HTTP 200 — tor kończy się `MPZP_SOURCE_UNAVAILABLE`, a puste RU nie rozstrzyga,
+czy planu brak. Pojedynczy błąd RU (Warszawa 8.0309.1/4, HTTP 400 „Invalid request”) zapisano jako porażkę i nie powtarzano; odsetek ~3 % błędów RU na 27 działkach
+jest zgodny z wcześniejszą obserwacją (~10 %, niewielka próba). Jedno `GetFeatureInfo` w `representative_point` nie zastępuje wielopunktowego odkrywania produkcyjnego.

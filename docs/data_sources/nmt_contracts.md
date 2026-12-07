@@ -75,3 +75,17 @@ algorytmów GDAL „Slope”/„Aspect” w QGIS Processing — piksel po piksel
 Różnice wynikają z zapisu referencji w Float32. Porównania nie wykonano w
 interfejsie QGIS Desktop (brak w środowisku) — referencją jest ta sama
 biblioteka GDAL, której QGIS używa dla tych algorytmów.
+
+## 4. REST `GetHByPointList` (kafle widoku 3D, BK-801)
+
+Potwierdzony realnymi zapytaniami **2026-11-04** (fixture: `backend/tests/fixtures/terrain_tiles/krakow_z12_gethbypointlist.txt`,
+kafel z12 w Krakowie, 441 punktów, 199,2–299,2 m). Źródło katalogu: `nmt` (ten sam serwis co `GetMinMaxByPolygon`).
+
+- `GET https://services.gugik.gov.pl/nmt/?request=GetHByPointList&list=<N E>,<N E>,…` — współrzędne EPSG:2180 w kolejności
+  **(northing easting)** (jak `GetHByXY`, odwrotnie niż `GetMinMaxByPolygon`); odpowiedź `N E H` rozdzielona przecinkami, w kolejności zapytania.
+- Limit to **długość adresu**: 500 punktów o współrzędnych całkowitych (ok. 7 kB) działa (0,7 s), 2000 punktów daje HTTP 414, a 441
+  punktów z dziesiętnymi (8,9 kB) także 414. Adapter zaokrągla do 1 m i dzieli punkty na żądania o adresie ≤ 7000 znaków.
+- Układ wysokościowy usługi REST nie jest potwierdzony (potwierdzony tylko dla WCS: PL-KRON86-NH) — metadane kafli podają `null`.
+- **WCS GRID1** nie odpowiadał 2026-11-04 (puste odpowiedzi na każde zapytanie, GetCapabilities przekroczył 40 s), więc kafle widoku 3D
+  nie zależą od WCS; zmierzone powyżej parametry WCS (sekcja 2) pozostają bez zmian.
+- Kafel Terrarium: siatka 21×21 punktów na kafel, dwuliniowo przepróbowana do 256×256 px; odstęp punktów ≈ 160 m przy z13 (50°N).
