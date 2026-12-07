@@ -1,7 +1,8 @@
 # ADR-020: Akty MPZP z Rejestru Urbanistycznego, przecięcie z granicą aktu, pierwszeństwo informacyjne i stan ustalenia MPZP
 
 - Status: **Zaakceptowany technicznie (2026-10-10)**; wartości progowe i reguła pierwszeństwa czekają na potwierdzenie
-  właściciela (patrz „Do potwierdzenia”).
+  właściciela (patrz „Do potwierdzenia”). Uzupełnienie MP-05: [ADR-036](ADR-036-ru-kanal-adresu-aktu-lancuch-aktow-i-provenance-dokumentu.md)
+  (RU jako kanał adresu tekstu, łańcuch aktów, reguła pierwszeństwa 1.1 z jawnym uchyleniem).
 - Zakres: AU-101 (Task 22.1, pozycje audytu R3, B4, §6 Etap 1 pkt 1) i AU-103 (Task 22.3, pozycje B11, R3).
   AU-102 (parser) opisuje [ADR-021](ADR-021-mpzp-zone-section-detection.md).
 - Powiązane: ADR-001 (port w `application`, adapter w `infrastructure`), ADR-004 (RU nie jest źródłem `vector_zones`),

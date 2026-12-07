@@ -175,3 +175,10 @@ tym zadaniu). Jednorazowy koszt: pierwsza analiza każdej działki po wdrożeniu
    v3 na produkcji i wymaga kolejnego podniesienia wersji kontraktu.
 4. Przegląd anotacji AI korpusu BK-603 i budowa niezależnego zbioru końcowego (PV3-02) przed
    zaufaniem liczbom z podziału `final`.
+
+## Aneks 2026-11-25: wartości z OCR zawsze do ręcznej weryfikacji
+
+Próg `manual_review` z artefaktu kalibracji nie rozstrzyga o wartościach odczytanych z tekstu OCR: każda taka wartość ma
+`manual_review_required = true`, niezależnie od pewności (`evidence_confidence.score`). Powód: kalibracja ma za mało prawdziwych
+skanów (w korpusie 2), a po rekalibracji MP-09/MP-10 próg spadł z 0,943 do 0,933 i dwie wartości skanu przestały być flagowane
+wyłącznie wskutek zmiany progu. Pewność i pasmo się nie zmieniają; zmienia się tylko flaga. Decyzja: [rejestr decyzji](../research/mpzp-owner-decisions-2026-11-25.md), pkt 1.
