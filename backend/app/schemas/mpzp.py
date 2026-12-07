@@ -35,6 +35,90 @@ ConditionKind = Literal["building_type", "roof_type", "subzone", "location", "ot
 # Pola provenance wartości z modelu językowego (PV3-13); pomijane w JSON, gdy puste.
 LLM_PROVENANCE_FIELDS: tuple[str, ...] = ("review_status", "model_id", "prompt_version", "response_sha256")
 ValueKind = Literal["unconditional", "conditional", "conflict"]
+# Ślad odwołania wartości (MP-11) jest pomijany w JSON, gdy puste: wynik bez odwołań ma bajtowo ten sam JSON co wcześniej.
+REFERENCE_TRACE_FIELD: str = "via_reference"
+# Obszar dowodu na obrazie strony skanu (MP-08) — pomijany w JSON, gdy pusty (wynik PDF/HTML bez zmian bajtowych).
+EVIDENCE_REGION_FIELD: str = "evidence_region"
+ReferenceRole = Literal["value_at_target", "scope_of_value", "exception"]
+ReferenceKind = Literal["follow", "exception", "drawing"]
+ReferenceOutcome = Literal[
+    "followed", "target_not_found", "ambiguous_target", "cycle", "depth_exceeded", "limit_exceeded", "on_drawing"
+]
+
+
+class EvidenceRegion(BaseModel):
+    """Prostokąt słów wartości na stronie skanu, w punktach PDF (1/72 cala) od lewego górnego rogu (MP-08)."""
+
+    page_number: int = Field(ge=1)
+    left: float = Field(ge=0)
+    top: float = Field(ge=0)
+    width: float = Field(gt=0)
+    height: float = Field(gt=0)
+    unit: Literal["pt"] = "pt"
+    method: Literal["char_span", "token_match"] = Field(
+        description="``char_span`` — z zakresu znaków wartości (słowa OCR), ``token_match`` — jednoznaczne dopasowanie tokenów."
+    )
+
+
+class ReferenceHop(BaseModel):
+    """Jedno przejście odwołania: miejsce odwołania i miejsce docelowe, oba z cytatem i stroną (MP-11)."""
+
+    address: str | None = Field(
+        default=None,
+        description="Adres docelowy, np. ``§ 11 ust. 2 pkt 8`` (względny rozwiązany do bezwzględnego); brak — wyjątek bez adresu.",
+    )
+    from_quote: str = Field(description="Cytat miejsca odwołania (zwrot z adresem).")
+    from_page: int | None = None
+    from_path: str | None = Field(default=None, description="Ścieżka redakcyjna miejsca odwołania.")
+    to_quote: str = Field(description="Początek tekstu miejsca docelowego (cytat).")
+    to_page: int | None = None
+    to_path: str | None = Field(default=None, description="Ścieżka redakcyjna miejsca docelowego.")
+
+
+class ReferenceTrace(BaseModel):
+    """Skąd wartość: ustalona przez odwołanie, a nie tekstem sekcji strefy (MP-11).
+
+    ``role``: ``value_at_target`` — wartość leży w miejscu docelowym odwołania z sekcji strefy; ``scope_of_value`` —
+    wartość leży w sekcji strefy, a odwołanie wskazuje, czego dotyczy (``dla obiektu, o którym mowa w pkt 3``);
+    ``exception`` — wartość pochodzi z wyjątku (``z zastrzeżeniem …``) i nie jest ustaleniem bezwarunkowym.
+    ``hops`` ma 1–2 elementy (głębokość rozwinięcia); wartość z odwołania ma zawsze oba cytaty.
+    """
+
+    role: ReferenceRole
+    depth: int = Field(ge=1, le=2)
+    hops: list[ReferenceHop] = Field(min_length=1, max_length=2)
+
+
+class ZoneReference(BaseModel):
+    """Odwołanie znalezione w sekcji strefy (albo w jej miejscu docelowym) i jego wynik (MP-11)."""
+
+    kind: ReferenceKind
+    outcome: ReferenceOutcome
+    address: str | None = None
+    quote: str
+    page_number: int | None = None
+    path: str | None = None
+    depth: int = Field(default=1, ge=1, le=3)
+    parameters: list[str] = Field(
+        default_factory=list,
+        description="Parametry katalogu, których rzeczownik stoi w klauzuli odwołania (dla rysunku i odwołań nierozwiązanych).",
+    )
+    target_paths: list[str] = Field(default_factory=list)
+
+
+class ReferenceCheck(BaseModel):
+    """Wynik przejścia odwołań strefy: liczniki i lista odwołań (MP-11, ``reference-graph/1.0``)."""
+
+    version: str
+    internal: int = 0
+    followed: int = 0
+    unresolved: int = 0
+    cycles: int = 0
+    depth_exceeded: int = 0
+    exceptions: int = 0
+    drawing: int = 0
+    external_ignored: int = 0
+    items: list[ZoneReference] = Field(default_factory=list)
 
 
 class ValueCondition(BaseModel):
@@ -141,6 +225,13 @@ class MpzpParameter(BaseModel):
             "conflict — ta sama przesłanka ma kilka różnych wartości (ręczna weryfikacja)."
         ),
     )
+    via_reference: ReferenceTrace | None = Field(
+        default=None,
+        description=(
+            "Ślad odwołania (MP-11): wartość ustalona przez odwołanie §/ust./pkt/lit. (albo zawężona odwołaniem do "
+            "obiektu, albo z wyjątku) z cytatem miejsca odwołania i miejsca docelowego; ``None`` — tekst sekcji strefy."
+        ),
+    )
     confidence_band: Literal["low", "medium", "high"] | None = Field(
         default=None,
         description=(
@@ -190,12 +281,19 @@ class MpzpParameter(BaseModel):
     response_sha256: str | None = Field(
         default=None, description="SHA-256 odpowiedzi modelu zapisanej w ``mpzp_llm_extractions``."
     )
+    evidence_region: EvidenceRegion | None = Field(
+        default=None,
+        description=(
+            "MP-08: obszar słów wartości na obrazie strony skanu (wycinek dla recenzenta w API przeglądu). Tylko dla "
+            "wartości z OCR; pomijane w JSON, gdy puste."
+        ),
+    )
 
     @model_serializer(mode="wrap")
     def _omit_absent_llm_provenance(self, handler: SerializerFunctionWrapHandler) -> Any:
         data = handler(self)
         if isinstance(data, dict):
-            for key in LLM_PROVENANCE_FIELDS:
+            for key in (*LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EVIDENCE_REGION_FIELD):
                 if key in data and data[key] is None:
                     del data[key]
         return data
@@ -220,6 +318,20 @@ class MpzpZoneResult(BaseModel):
         default_factory=list,
         description="Parametry wyekstrahowane dla tej strefy.",
     )
+    reference_check: ReferenceCheck | None = Field(
+        default=None,
+        description=(
+            "Przejście odwołań §/ust./pkt/lit. i rysunku planu z sekcji strefy (MP-11); ``None`` — odwołań nie "
+            "rozwiązywano (tryb dotychczasowy ``legacy`` albo brak sekcji strefy). Pole pomijane w JSON, gdy ``None``."
+        ),
+    )
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_reference_check(self, handler: SerializerFunctionWrapHandler) -> Any:
+        data = handler(self)
+        if isinstance(data, dict) and data.get("reference_check") is None:
+            data.pop("reference_check", None)
+        return data
 
 
 ParserStage = Literal[
@@ -278,6 +390,9 @@ class ParserDocumentPage(BaseModel):
     ocr_used: bool
     quality: float | None = None
     blocks: list[dict[str, Any]] = Field(default_factory=list)
+    # MP-08: etykieta jakości strony skanu (``good``/``weak``/``unreadable``) i jej miary; ``None`` dla PDF/HTML.
+    quality_label: Literal["good", "weak", "unreadable"] | None = None
+    quality_metrics: dict[str, float | int | None] | None = None
 
 
 class ParserDocumentSegment(BaseModel):

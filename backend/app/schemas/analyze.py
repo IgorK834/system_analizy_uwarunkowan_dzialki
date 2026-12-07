@@ -29,7 +29,7 @@ from app.schemas.permits import PermitsResult
 from app.schemas.market import MarketResult
 from app.schemas.land_cover import LandCoverResult
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
-from app.schemas.mpzp import LLM_PROVENANCE_FIELDS
+from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EvidenceRegion, ReferenceTrace
 
 from app.core.access_control import make_analysis_token
 from app.core.request_id import get_request_id
@@ -479,7 +479,28 @@ MpzpAssignmentMethod = Literal["vector_intersection", "document_candidate", "man
 # ogólnego ``ZONE_SECTION_NOT_FOUND`` — zapis 2.8 nie jest trafieniem cache.
 # 3.0 (AU-103, Task 22.3): ``mpzp_status`` — rozłączny stan ustalenia MPZP (``available|ambiguous|no_match|no_coverage|
 # unavailable|unknown``) z ``reason_code``, kanałami i źródłem rozstrzygającym; zapis 2.x nie ma stanu.
-MPZP_RESULT_SCHEMA_VERSION = "3.0"
+# 3.1 (MP-03, ADR-035): strefa niesie ``parameter_statuses`` (stan każdej pary strefa–parametr: ``stated``,
+# ``not_stated_in_text``, ``on_drawing``, ``unresolved``, ``not_checked``, z powodem i cytatem, wiele wartości z warunkami)
+# i ``descriptive_provisions`` (ustalenia opisowe z cytatem i stroną); ostrzeżenie ``MPZP_PARAMETERS_NOT_IN_FLAT_CONTRACT``
+# nie jest już emitowane. Pola płaskie i ``parameters`` bez zmian (okres przejściowy) — zapis 3.0 nie jest trafieniem cache.
+# 3.2 (MP-05, ADR-036): adres tekstu aktu pochodzi z RU (dokument uchwalający → ``lacze``), a z KIMPZP dopiero gdy RU go
+# nie ma — ``mpzp_acts[].document_channel`` mówi, który kanał dał adres; ``mpzp_status.document_selection`` niesie
+# łańcuch aktów (plan, zmiany, uchylenia, statusy i daty), akt z tekstem właściwym na dzień analizy albo jawny powód
+# (kod + lista aktów) zamiast pustego wyniku; reguła pierwszeństwa 1.1 (jawne uchylenie → ``superseded``). Zapis 3.1
+# nie ma tych pól i nie jest trafieniem cache.
+# 3.3 (MP-06, ADR-037): wartości odczytane z indeksu offline aktów niosą ``index_ref`` (identyfikator wersji aktu w
+# indeksie, data odczytu, identyfikator wartości, status przeglądu ``auto|auto_agreed|needs_review|reviewed`` i oznaczenie
+# dla użytkownika) — w ``parameters[]``, ``parameter_statuses[].values[]`` i ``descriptive_provisions[]``; wartość
+# z toru w żądaniu nie ma ``index_ref``. (MP-11 dokłada do tej samej wersji pola odwołań §/ust./pkt.) Zapis 3.2 nie jest
+# trafieniem cache.
+# 3.4 (MP-06, przyrost 2): ``index_ref`` dostaje opcjonalne ``unverified_since``/``verification_label`` (wersja aktu
+# „niezweryfikowana od <data>” po 3 nieudanych próbach odczytu dokumentu) i ``review_carried_from`` (odnośnik do decyzji
+# przeglądu przeniesionej z poprzedniej wersji aktu); ostrzeżenie ``MPZP_INDEX_UNVERIFIED``. Zapis 3.3 nie jest trafieniem cache.
+# 3.5 (MP-08, MP-12, MP-16, 2026-12-06): wartość ze skanu niesie opcjonalne ``evidence_region`` (prostokąt słów wartości na
+# stronie, punkty PDF) i flagi jakości strony (``ocr_page_weak``/``ocr_page_unreadable``); tryb ``v3`` czyta tabele macierzowe
+# parametrów (``extraction_strategy = table_matrix``, flaga ``table_cell``); leksykon 1.1 (wysokość elewacji/attyki/kalenicy
+# budynku). Kanał RU dostaje kod ``MPZP_RU_FEED_ABSENT`` (gmina nieobecna w wykazie RU). Zapis 3.4 nie jest trafieniem cache.
+MPZP_RESULT_SCHEMA_VERSION = "3.5"
 MPZP_DISCOVERY_SCHEMA_VERSION = "1.0"
 MPZP_ACTS_SCHEMA_VERSION = "1.0"
 MPZP_STATUS_SCHEMA_VERSION = "1.0"
@@ -655,6 +676,13 @@ class MpzpActResult(BaseModel):
         default=None,
         description="adopting — uchwała uchwalająca plan; commencement — uchwała o przystąpieniu; other — dokument ogólny.",
     )
+    document_channel: MpzpActChannel | None = Field(
+        default=None,
+        description=(
+            "Kanał, który dał adres tekstu (provenance): mpzp_ru — dokument uchwalający z RU (lacze), kimpzp — "
+            "adres z KIMPZP, używany gdy RU nie ma aktu albo łącza (ADR-036)."
+        ),
+    )
     legend_url: str | None = None
     drawing_url: str | None = None
     journal: str | None = None
@@ -732,6 +760,71 @@ class MpzpChannelStatus(BaseModel):
     source: SourceMetadata | None = None
 
 
+MpzpChainStepRole = Literal["plan", "amendment", "repeal"]
+MpzpChainStepState = Literal["in_force", "not_yet_in_force", "ended", "date_unknown"]
+MpzpChainOutcome = Literal["single", "resolved_by_repeal", "complementary_parts", "unresolved", "none"]
+MpzpDocumentOutcome = Literal[
+    "ready", "document_without_symbol", "no_document", "chain_unresolved", "complementary_parts", "no_act"
+]
+
+
+class MpzpChainStep(BaseModel):
+    """Dokument w łańcuchu aktu: plan (uchwała uchwalająca), zmiana albo uchylenie, ze stanem na dzień analizy."""
+
+    role: MpzpChainStepRole
+    resolution_number: str | None = None
+    name: str | None = None
+    document_url: str | None = None
+    effective_from: date | None = None
+    state: MpzpChainStepState = Field(
+        description="Stan na dzień analizy: in_force, not_yet_in_force, ended (dla planu: utracił moc) albo date_unknown."
+    )
+    channel: MpzpActChannel | None = None
+
+
+class MpzpChainAct(BaseModel):
+    """Akt w łańcuchu z rozstrzygnięciem reguły pierwszeństwa i oznaczeniem aktu z tekstem właściwym."""
+
+    label: str
+    resolution_number: str | None = None
+    act_identifier: str | None = None
+    legal_status: MpzpActLegalStatus = "unknown"
+    precedence: MpzpActPrecedence = "applies"
+    effective_from: date | None = None
+    effective_to: date | None = None
+    sources: list[MpzpActChannel] = Field(default_factory=list)
+    text_document_url: str | None = None
+    text_channel: MpzpActChannel | None = None
+    steps: list[MpzpChainStep] = Field(default_factory=list)
+    reason_codes: list[str] = Field(default_factory=list)
+    is_text_act: bool = Field(default=False, description="Akt, którego tekst jest właściwy na dzień analizy.")
+
+
+class MpzpDocumentSelection(BaseModel):
+    """Wybór dokumentu dla działki: łańcuch aktów, tekst właściwy na dzień analizy i kanały adresu oraz symbolu (MP-05).
+
+    Wynik nigdy nie jest pusty bez kodu: gdy łańcucha nie da się rozstrzygnąć (``chain_unresolved``,
+    ``complementary_parts``), ``chain`` zawiera listę aktów, a ``reason_code`` — powód; gdy dokument jest, a symbolu
+    strefy brak (``document_without_symbol``), dokument jest zwrócony z kodem ``MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL``.
+    """
+
+    chain_rule_version: str
+    as_of: date
+    outcome: MpzpDocumentOutcome
+    reason_code: str | None = Field(default=None, description="Kod zatrzymania toru dokumentu; null = dokument i symbol są.")
+    reason_codes: list[str] = Field(default_factory=list)
+    message: str | None = None
+    chain_outcome: MpzpChainOutcome
+    text_act: str | None = Field(default=None, description="Etykieta aktu z tekstem właściwym; null = brak rozstrzygnięcia.")
+    document_url: str | None = None
+    document_channel: MpzpActChannel | None = Field(default=None, description="Kanał, który dał adres tekstu.")
+    zone_symbols: list[str] = Field(default_factory=list)
+    zone_symbols_channel: MpzpActChannel | None = Field(
+        default=None, description="Kanał symboli stref (RU ich nie podaje — kimpzp albo brak)."
+    )
+    chain: list[MpzpChainAct] = Field(default_factory=list)
+
+
 class MpzpStatus(BaseModel):
     """Rozłączny stan ustalenia MPZP dla działki (AU-103).
 
@@ -755,6 +848,10 @@ class MpzpStatus(BaseModel):
     source: SourceMetadata | None = Field(
         default=None,
         description="Źródło kanału, który rozstrzygnął stan (podstawa source_id w macierzy jakości sekcji).",
+    )
+    document_selection: MpzpDocumentSelection | None = Field(
+        default=None,
+        description="Łańcuch aktów, tekst właściwy na dzień analizy i kanały adresu/symbolu (MP-05); brak w zapisach 3.1.",
     )
 
 
@@ -812,6 +909,42 @@ class MpzpValueCondition(BaseModel):
             "Dosłowny cytat z uchwały wskazujący warunek. Może leżeć w nagłówku nadrzędnej pozycji "
             "listy, więc nie musi należeć do ``evidence_text``."
         )
+    )
+
+
+MpzpIndexReviewStatus = Literal["auto", "auto_agreed", "needs_review", "reviewed"]
+
+
+class MpzpIndexRef(BaseModel):
+    """Pochodzenie wartości z indeksu offline aktów (MP-06, ADR-037): wersja aktu, data odczytu i status przeglądu."""
+
+    version_id: int = Field(description="Identyfikator wersji aktu w indeksie (``mpzp_index_versions.id``).")
+    value_id: int = Field(description="Identyfikator wartości w indeksie; do zgłoszenia korekty.")
+    read_at: datetime = Field(description="Kiedy dokument został odczytany do indeksu (nie kiedy ruszyła analiza).")
+    review_status: MpzpIndexReviewStatus = Field(
+        description=(
+            "auto — odczyt automatyczny bez przeglądu; auto_agreed — dwa niezależne odczyty zgodne; needs_review — "
+            "wartość sporna czeka na przegląd; reviewed — potwierdzona (albo poprawiona) przez człowieka."
+        )
+    )
+    review_label: str = Field(description="Oznaczenie do pokazania użytkownikowi, np. „odczyt automatyczny”.")
+    document_sha256: str | None = Field(default=None, description="SHA-256 dokumentu, z którego odczytano wartość.")
+    unverified_since: datetime | None = Field(
+        default=None,
+        description=(
+            "MP-06 (przyrost 2): data ostatniego udanego sprawdzenia dokumentu, gdy po 3 kolejnych nieudanych próbach wersja "
+            "jest „niezweryfikowana od <data>” (dokument niedostępny; wersja NIE jest unieważniona). Brak — wersja zweryfikowana."
+        ),
+    )
+    verification_label: str | None = Field(
+        default=None, description="Oznaczenie dla użytkownika, np. „niezweryfikowana od 2026-11-20”; brak — wersja zweryfikowana."
+    )
+    review_carried_from: int | None = Field(
+        default=None,
+        description=(
+            "MP-06 (przyrost 2): identyfikator wartości (``value_id``) z poprzedniej wersji aktu, której decyzja przeglądu "
+            "przeszła na tę wartość (ten sam cytat, wartość, jednostka i warunek); brak — przegląd nie był przenoszony."
+        ),
     )
 
 
@@ -890,14 +1023,35 @@ class MpzpParameterEvidence(BaseModel):
     response_sha256: str | None = Field(
         default=None, description="SHA-256 odpowiedzi modelu zapisanej w ``mpzp_llm_extractions``."
     )
+    index_ref: MpzpIndexRef | None = Field(
+        default=None,
+        description="Pochodzenie z indeksu offline (MP-06); brak — wartość z toru w żądaniu. Pole pomijane, gdy puste.",
+    )
+    via_reference: ReferenceTrace | None = Field(
+        default=None,
+        description=(
+            "MP-11: wartość ustalona przez odwołanie §/ust./pkt/lit. (``value_at_target``), zawężona odwołaniem do "
+            "obiektu (``scope_of_value``) albo z wyjątku (``exception``); zawiera cytaty miejsca odwołania i miejsca "
+            "docelowego ze stronami. Brak — tekst sekcji strefy. Pole pomijane w JSON, gdy puste."
+        ),
+    )
+    evidence_region: EvidenceRegion | None = Field(
+        default=None,
+        description=(
+            "MP-08: obszar słów wartości na obrazie strony skanu, w punktach PDF; wycinek obrazu zwraca API przeglądu "
+            "(``/api/v1/operations/mpzp-review/values/{id}/evidence.png``). Pole pomijane w JSON, gdy puste."
+        ),
+    )
 
     @model_serializer(mode="wrap")
     def _omit_absent_llm_provenance(self, handler: SerializerFunctionWrapHandler) -> Any:
         data = handler(self)
         if isinstance(data, dict):
-            for key in LLM_PROVENANCE_FIELDS:
+            for key in (*LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EVIDENCE_REGION_FIELD):
                 if key in data and data[key] is None:
                     del data[key]
+            if "index_ref" in data and data["index_ref"] is None:
+                del data["index_ref"]
         return data
 
     @model_validator(mode="after")
@@ -910,6 +1064,110 @@ class MpzpParameterEvidence(BaseModel):
             else:
                 self.value_kind = "unconditional"
         return self
+
+
+MpzpParameterStatusCode = Literal["stated", "not_stated_in_text", "on_drawing", "unresolved", "not_checked"]
+MpzpScopeKind = Literal["zone_section", "general_clause", "residual_clause", "fallback"]
+MPZP_ZONE_CONTRACT_VERSION = "1.0"
+_MPZP_ZONE_CONTRACT_FIELDS: tuple[str, ...] = ("contract_version", "parameter_statuses", "descriptive_provisions")
+
+
+class MpzpStatedValue(BaseModel):
+    """Jedna wartość parametru ze swoim warunkiem i cytatem (ADR-035).
+
+    Parametr może mieć kilka wartości, każda z własnym warunkiem — warunek nie jest sprzecznością.
+    ``parameter_index`` wskazuje pełny dowód w ``MpzpZoneResult.parameters``.
+    """
+
+    value: float | str | None = None
+    unit: str | None = None
+    raw_value: str | None = None
+    quote: str | None = Field(default=None, description="Cytat z uchwały będący dowodem wartości.")
+    page_number: int | None = None
+    conditions: list[MpzpValueCondition] = Field(default_factory=list)
+    value_kind: MpzpValueKind = "unconditional"
+    scope_kind: MpzpScopeKind | None = Field(
+        default=None,
+        description="Zakres wartości w parserze; brak — tryb dotychczasowy (bez rozstrzygania zakresu).",
+    )
+    manual_review_required: bool = False
+    review_status: Literal["ai_candidate"] | None = Field(
+        default=None, description="ai_candidate — odczyt modelu językowego, wymaga potwierdzenia."
+    )
+    parameter_index: int | None = Field(default=None, ge=0, description="Indeks w ``MpzpZoneResult.parameters``.")
+    via_reference: ReferenceTrace | None = Field(
+        default=None,
+        description="MP-11: ślad odwołania (rola, głębokość, cytaty miejsca odwołania i docelowego); brak — tekst sekcji.",
+    )
+
+    index_ref: MpzpIndexRef | None = Field(
+        default=None, description="Pochodzenie z indeksu offline (MP-06): wersja aktu, data odczytu, status przeglądu."
+    )
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_via_reference(self, handler: SerializerFunctionWrapHandler) -> Any:
+        data = handler(self)
+        if isinstance(data, dict) and data.get(REFERENCE_TRACE_FIELD) is None:
+            data.pop(REFERENCE_TRACE_FIELD, None)
+        return data
+
+
+class MpzpParameterStatus(BaseModel):
+    """Stan pary (strefa, parametr): wartość albo jawny powód jej braku (ADR-035).
+
+    ``not_stated_in_text`` oznacza: sekcja strefy została znaleziona i przeczytana, a parametru nie ma ani w niej, ani
+    w miejscach, do których odsyła (MP-11; przy ``references_followed`` = True). Gdy odwołań nie rozwiązano
+    (``references_followed`` = False), brak nie dowodzi, że uchwała nie ustala parametru gdzie indziej. ``on_drawing``
+    oznacza, że klauzula o parametrze odsyła do rysunku planu (``basis_quote`` = cytat odwołania).
+    """
+
+    parameter: str = Field(description="Nazwa parametru w katalogu parsera, np. ``max_building_height_m``.")
+    api_field: str | None = Field(default=None, description="Odpowiednik w płaskim polu strefy, jeśli istnieje.")
+    status: MpzpParameterStatusCode
+    reason_code: str | None = Field(default=None, description="Kod powodu; brak dla ``stated``.")
+    reason: str | None = Field(default=None, description="Czytelny powód braku wartości albo zastrzeżenie.")
+    values: list[MpzpStatedValue] = Field(
+        default_factory=list,
+        description="Wszystkie wartości (także warunkowe i kandydujące); puste, gdy nie ma żadnej.",
+    )
+    basis_quote: str | None = Field(
+        default=None,
+        description=(
+            "Cytat dowodzący przeczytania sekcji strefy (``not_stated_in_text``) albo cytat odwołania do rysunku "
+            "planu (``on_drawing``) lub nierozwiązanego odwołania (``unresolved``)."
+        ),
+    )
+    basis_page_number: int | None = None
+    references_followed: bool = Field(
+        default=False,
+        description=(
+            "Czy parser rozwiązał wszystkie odwołania wewnętrzne §/ust./pkt/lit. sekcji strefy do głębokości 2 "
+            "(MP-11); ``False`` — odwołań nie rozwiązywano (tryb ``legacy``, brak sekcji) albo któregoś nie dało się "
+            "rozwiązać. Odwołanie do rysunku planu nie jest „rozwiązywane”: daje status ``on_drawing``."
+        ),
+    )
+    manual_review_required: bool = False
+
+
+class MpzpDescriptiveProvision(BaseModel):
+    """Ustalenie opisowe uchwały (przeznaczenie, zakaz, dopuszczenie…) z cytatem i stroną."""
+
+    kind: str = Field(
+        description=(
+            "primary_use, supplementary_use, prohibition, permission, environmental_restriction, "
+            "parking_requirement_descriptive, roof_geometry, large_retail_restriction albo nazwa inna niż liczbowa."
+        )
+    )
+    text: str | None = Field(default=None, description="Znormalizowana treść ustalenia.")
+    quote: str | None = None
+    page_number: int | None = None
+    legal_unit_id: int | None = None
+    conditions: list[MpzpValueCondition] = Field(default_factory=list)
+    scope_kind: MpzpScopeKind | None = None
+    manual_review_required: bool = False
+    review_status: Literal["ai_candidate"] | None = None
+    parameter_index: int | None = Field(default=None, ge=0)
+    index_ref: MpzpIndexRef | None = None
 
 
 class MpzpZoneResult(BaseModel):
@@ -1015,6 +1273,25 @@ class MpzpZoneResult(BaseModel):
         default_factory=list,
         description="Wszystkie kandydatury parametrów z evidence, także sprzeczne.",
     )
+    contract_version: str | None = Field(
+        default=None,
+        description=(
+            "Wersja kontraktu stanu parametrów i ustaleń opisowych (ADR-035). Brak (razem z "
+            "``parameter_statuses`` i ``descriptive_provisions``) — odpowiedź sprzed kontraktu albo strefa bez "
+            "odczytu uchwały; pola płaskie i ``parameters`` zachowują dotychczasowe znaczenie."
+        ),
+    )
+    parameter_statuses: list[MpzpParameterStatus] | None = Field(
+        default=None,
+        description=(
+            "Dla każdego parametru katalogu: ``stated``, ``not_stated_in_text``, ``on_drawing``, ``unresolved`` "
+            "albo ``not_checked`` z powodem i cytatem; wartości warunkowe jako osobne wartości z warunkiem."
+        ),
+    )
+    descriptive_provisions: list[MpzpDescriptiveProvision] | None = Field(
+        default=None,
+        description="Ustalenia opisowe uchwały dla strefy z cytatem i stroną (zastępują ostrzeżenie o parametrach spoza kontraktu).",
+    )
     manual_review_required: bool = False
     manual_selection: ManualZoneSelection | None = Field(
         default=None,
@@ -1044,6 +1321,18 @@ class MpzpZoneResult(BaseModel):
             }
         },
     )
+
+    @model_serializer(mode="wrap")
+    def _omit_absent_contract(self, handler: SerializerFunctionWrapHandler):  # noqa: ANN202
+        # Bez adnotacji zwracanego typu — adnotacja ``Any`` zamieniałaby schemat OpenAPI strefy w ``{}``.
+        # Strefa bez odczytu uchwały nie niesie pól kontraktu stanu (ADR-035): JSON strefy zmapowanej wprost
+        # z parsera (w tym zamrożony wynik regresji) pozostaje bajtowo taki sam jak przed kontraktem.
+        data = handler(self)
+        if isinstance(data, dict):
+            for key in _MPZP_ZONE_CONTRACT_FIELDS:
+                if key in data and data[key] is None:
+                    del data[key]
+        return data
 
 
 class ManualZoneSourceDocument(BaseModel):

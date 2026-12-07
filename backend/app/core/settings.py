@@ -150,6 +150,12 @@ class Settings(BaseSettings):
     ru_mpzp_acts_enabled: bool = True
     ru_mpzp_timeout_seconds: float = 30.0
     ru_mpzp_max_response_bytes: int = 8 * 1024 * 1024
+    # Indeks offline aktów MPZP (MP-06, ADR-037). Wyłączony domyślnie: analiza czyta z indeksu dopiero po świadomym
+    # włączeniu (``MPZP_INDEX_ENABLED``), a akt spoza indeksu nadal idzie torem w żądaniu i trafia do kolejki.
+    mpzp_index_enabled: bool = False
+    # Polityka publikacji (decyzja właściciela D-1): ``true`` — wartości ``needs_review`` są pokazywane z oznaczeniem
+    # „wymaga przeglądu”; ``false`` — ukryte do czasu przeglądu (wtedy para jest pokazana jako nieustalona).
+    mpzp_index_show_needs_review: bool = True
     # Discovery POG w Rejestrze Urbanistycznym (AU-105, ADR-023): cztery zapytania WFS ``app-pog`` z ``bbox`` kafla
     # zamiast pętli „punkt × ~48 warstw WMS”. Adres i typy obiektów to kontrakt katalogu (``pog_app``, zasób
     # ``ru_wfs``); tutaj są wyłącznie wyłącznik, budżet żądań HTTP na analizę i parametry cache zapytań.
