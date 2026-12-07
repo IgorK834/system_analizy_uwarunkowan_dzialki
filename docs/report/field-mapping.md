@@ -31,10 +31,56 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `analyzed_at` | 1 | Tabela 1.1 — data analizy (stan danych) | metadane |
 | `parcel.parcel_identifier` | 1 | Tabela 1.1 — identyfikator działki | fakt źródłowy |
 | `parcel.geometry_geojson` | 1 | Mapa 1 — obrys działki zamrożony w EPSG:2180 (snapshot mapy) | fakt źródłowy |
-| `parcel.metrics.*` | 1 | Tabela 1.2 — pole [m², ha], obwód [m], poprawność i naprawa geometrii | wynik obliczenia |
+| `parcel.metrics.*` | 1 | Tabela 1.2 — pole [m², ha], obwód [m], długość i szerokość minimalnego prostokąta obrysu [m], współczynnik kształtu 4·π·P/O², poprawność i naprawa geometrii | wynik obliczenia |
+| `parcel.boundary.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
+| `parcel.boundary.points[].*` | 1 | Tabela 1.3 — numer, część, kontur, współrzędne EPSG:2180 i WGS84, długość odcinka [m] (pełna lista: CSV/TXT/GPX/KML/GeoJSON i katalog exports/ pakietu audytowego) | wynik obliczenia |
+| `parcel.boundary.*` | 1 | Tabela 1.3 — liczba wierzchołków i pierścieni, stan geometrii, źródło i adnotacja o pochodzeniu wierzchołków | metadane |
+| `area_composition.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
+| `area_composition.parts[].geometry_geojson` | 1 | Tabela 1.4 — pole i obwód części wynikają z tego obrysu; sam obrys jest w warstwie layers/area_parts.geojson pakietu audytowego (mapa 1 pokazuje obrys sumy) | wynik obliczenia |
+| `area_composition.parts[].mpzp.*` | 1 | Tabela 1.4 — udział stref MPZP w części (pole przecięcia w EPSG:2180, stan rozbicia) | wynik obliczenia |
+| `area_composition.parts[].pog.*` | 1 | Tabela 1.4 — udział stref POG w części (pole przecięcia w EPSG:2180, stan rozbicia) | wynik obliczenia |
+| `area_composition.parts[].*` | 1 | Tabela 1.4 — działka składowa: identyfikator, TERYT, pole, obwód, udział w sumie pól, źródło | wynik obliczenia |
+| `area_composition.limits.*` | 1 | Tabela 1.4 — obowiązujące limity (działki, hektary, wierzchołki) | metadane |
+| `area_composition.*` | 1 | Tabela 1.4 — rodzaj terenu, nazwa, pole sumy i nakładanie, liczba płatów, klucz SHA-256 geometrii, uwagi | wynik obliczenia |
 | `parcel.buildable_area_geojson` | 1 | Mapa 1 — obszar po technicznym odsunięciu od granic | przybliżenie |
 | `parcel.source.*` | 9 | Tabela 1.1 — źródło geometrii; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `buildable_area_sqm` | 1 | Tabela 1.2 — szacowany obszar zabudowy [m²] | przybliżenie |
+| `egib.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
+| `egib.source.*` | 9 | Tabela 1.5 — źródło EGiB; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `egib.parcels[].area_difference_sqm` | 1 | Tabela 1.5 — różnica między polem geometrii a powierzchnią urzędową [m²] | wynik obliczenia |
+| `egib.parcels[].geometric_area_sqm` | 1 | Tabela 1.5 — pole geometrii ULDK do porównania [m²] | wynik obliczenia |
+| `egib.parcels[].*` | 1 | Tabela 1.5 — status działki, powierzchnia urzędowa, użytki i klasy gleby ze źródła (oryginał i rozbicie na człony) | fakt źródłowy |
+| `egib.personal_data_policy` | 1 | Nota pod tabelą 1.5 — zakres pobieranych atrybutów | metadane |
+| `egib.interpretation_note` | 1 | Nota pod tabelą 1.5 — znaczenie danych ewidencyjnych | metadane |
+| `egib.*` | 1 | Tabela 1.5 — status sekcji, kod powodu i ostrzeżenia; macierz 8.1 | metadane |
+| `market.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
+| `market.source.*` | 9 | Tabela 1.6 — źródło rynku (RCN); Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `market.query.*` | 1 | Tabela 1.6 — jawne parametry zapytania: promień, okno czasu, rodzaj, waluta i jednostka | metadane |
+| `market.groups[].statistics.*` | 1 | Tabela 1.6 — mediana, kwartyle i zakres cen jednostkowych [PLN/m²] | wynik obliczenia |
+| `market.groups[].*` | 1 | Tabela 1.6 — liczności, okres obserwacji, wykluczenia i powód ukrycia statystyk | wynik obliczenia |
+| `market.area_unit` | 1 | Tabela 1.6 — jedna jednostka powierzchni wyniku: m² | metadane |
+| `market.source_area_units` | 1 | Tabela 1.6 — jednostka powierzchni gruntu w odpowiedzi usługi (ha/m2) — ślad pochodzenia przed przeliczeniem na m² | metadane |
+| `market.personal_data_policy` | 1 | Nota pod tabelą 1.6 — zakres pobieranych atrybutów | metadane |
+| `market.interpretation_note` | 1 | Nota pod tabelą 1.6 — to statystyka próby, nie wycena | metadane |
+| `market.*` | 1 | Tabela 1.6 — status sekcji, kod powodu, liczności surowe i ostrzeżenia | metadane |
+| `accessibility.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
+| `accessibility.source.*` | 9 | Tabela 1.7 — źródło dostępności; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `accessibility.modes[].*` | 1 | Tabela 1.7 — izochrony, trasy do punktów usług i założenia per tryb | przybliżenie |
+| `accessibility.interpretation_note` | 1 | Nota pod tabelą 1.7 — czas trasy nie jest odległością w linii prostej | metadane |
+| `accessibility.*` | 1 | Tabela 1.7 — status, wersje silnika/sieci/profilu, progi i ostrzeżenia | metadane |
+| `permits.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
+| `permits.source.*` | 9 | Tabela 1.8 — źródło pozwoleń; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `permits.items[].*` | 1 | Tabela 1.8 — dokumenty: rodzaj, status, data, metoda dopasowania i pewność | fakt źródłowy |
+| `permits.interpretation_note` | 1 | Nota pod tabelą 1.8 — znaczenie informacji o pozwoleniach | metadane |
+| `permits.*` | 1 | Tabela 1.8 — status, link urzędowy, ograniczenia i ostrzeżenia | metadane |
+| `additional_constraints.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
+| `additional_constraints.categories[].source.*` | 9 | Tabela 1.9 — źródło klasy; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `additional_constraints.categories[].hydrogeology[].*` | 1 | Tabela 1.9 — przecięcie z GZWP: numer, nazwa, ranga, stan i rok udokumentowania, powierzchnia i udział | wynik obliczenia |
+| `additional_constraints.categories[].forest.*` | 1 | Tabela 1.9 — las na działce i odległość do lasu (z sekcji pokrycia terenu) | wynik obliczenia |
+| `additional_constraints.categories[].sunlight.*` | 1 | Tabela 1.9 — model nasłonecznienia: długość dnia, wysokość Słońca, współczynnik nachylenia i założenia | przybliżenie |
+| `additional_constraints.categories[].*` | 1 | Tabela 1.9 — status klasy, źródło, jednostka, skala/czas, kontrakt, licencja i ograniczenia z macierzy | metadane |
+| `additional_constraints.interpretation_note` | 1 | Nota pod tabelą 1.9 — znaczenie dodatkowych uwarunkowań | metadane |
+| `additional_constraints.*` | 1 | Tabela 1.9 — wersja macierzy i ostrzeżenia sekcji | metadane |
 | `mpzp_zones[].intersection_geojson` | 3 | Mapa 3 — przecięcia stref MPZP (zamrożone w EPSG:2180) | wynik obliczenia |
 | `mpzp_zones[].intersection_area_sqm` | 3 | Tabela 3.1 — pole przecięcia [m²] | wynik obliczenia |
 | `mpzp_zones[].intersection_pct` | 3 | Tabela 3.1 — udział w działce [%] | wynik obliczenia |
@@ -47,6 +93,15 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `mpzp_zones[].parameters[].model_id` | 3 | Tabela 3.3 — provenance odczytu automatycznego: model | odczyt automatyczny |
 | `mpzp_zones[].parameters[].prompt_version` | 3 | Tabela 3.3 — provenance odczytu automatycznego: wersja instrukcji | odczyt automatyczny |
 | `mpzp_zones[].parameters[].response_sha256` | 3 | Tabela 3.3 — provenance odczytu automatycznego: skrót (SHA-256) odpowiedzi modelu | odczyt automatyczny |
+| `mpzp_zones[].contract_version` | 3 | Tabela 3.2 — nota o wersji kontraktu stanu parametrów | metadane |
+| `mpzp_zones[].parameter_statuses[].values[].index_ref.*` | 3 | Tabele 3.2 i 3.3 — ten sam odczyt z indeksu co w evidence (parameter_index): etykieta przeglądu, data odczytu, wersja aktu | fakt źródłowy |
+| `mpzp_zones[].parameter_statuses[].values[].via_reference.*` | 3 | Tabele 3.2 i 3.3 — ten sam ślad odwołania co w evidence (parameter_index): znacznik „z § …” i oba cytaty | fakt źródłowy |
+| `mpzp_zones[].parameter_statuses[].values[].*` | 3 | Tabela 3.2 — wartości z warunkami; Tabela 3.3 — cytat i strona w evidence | fakt źródłowy |
+| `mpzp_zones[].parameter_statuses[].*` | 3 | Tabela 3.2 — status („podano w uchwale”, „do sprawdzenia na rysunku planu”, …), kod powodu, powód i cytat odwołania pod pustym polem parametru; parametr bez pola płaskiego (np. linia zabudowy) ma własny wiersz | fakt źródłowy |
+| `mpzp_zones[].descriptive_provisions[].index_ref.*` | 3 | Tabele 3.2 i 3.3 — ten sam odczyt z indeksu co w evidence ustalenia opisowego (parameter_index) | fakt źródłowy |
+| `mpzp_zones[].descriptive_provisions[].*` | 3 | Tabela 3.2 — wiersze „Ustalenie opisowe uchwały” z odsyłaczem [E#] do cytatu w Tabeli 3.3 | fakt źródłowy |
+| `mpzp_zones[].parameters[].index_ref.*` | 3 | Tabela 3.2 — etykieta przeglądu („odczyt automatyczny”, „wymaga przeglądu”, „sprawdzone”) i „niezweryfikowana od …”; Tabela 3.3 — data odczytu dokumentu, wersja aktu i wartość w indeksie, SHA-256 dokumentu, objaśnienie etykiet | fakt źródłowy |
+| `mpzp_zones[].parameters[].via_reference.*` | 3 | Tabela 3.2 — znacznik „z § …” przy wartości; Tabela 3.3 — miejsce odwołania i miejsce docelowe, oba cytaty ze stronami | fakt źródłowy |
 | `mpzp_zones[].parameters[].*` | 3 | Tabela 3.3 — evidence parametrów (odsyłacze [E#]: strona, segment, SHA-256) | fakt źródłowy |
 | `mpzp_zones[].source.*` | 9 | Tabela 3.1 — kolumna „źródło”; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `mpzp_zones[].*` | 3 | Tabela 3.1 (symbol, ID, akt, wersja, wydanie) i Tabela 3.2 (przeznaczenie, parametry z jednostkami) | fakt źródłowy |
@@ -63,12 +118,18 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `mpzp_acts[].precedence` | 3 | Tabela 3.6 — pierwszeństwo informacyjne (reguła mpzp-act-precedence) | wynik obliczenia |
 | `mpzp_acts[].manual_review_required` | 8 | Tabela 3.6 — plakietka „wymaga weryfikacji”; macierz 8.1 | metadane |
 | `mpzp_acts[].amendments[].*` | 3 | Tabela 3.6 — zmiany aktu (numer, data, nazwa, link do tekstu zmiany) | fakt źródłowy |
+| `mpzp_acts[].document_channel` | 3 | Tabela 3.6 — wiersz „Adres tekstu: <kanał>” przy adresie dokumentu aktu (Rejestr Urbanistyczny / KIMPZP) | fakt źródłowy |
 | `mpzp_acts[].*` | 3 | Tabela 3.6 — akt MPZP: numer, tytuł, daty, status prawny, dokument, legenda, rysunek, źródła, kody powodów | fakt źródłowy |
 | `mpzp_status.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
 | `mpzp_status.source.*` | 9 | Tabela 3.7 — źródło rozstrzygające stan; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `mpzp_status.channels[].source.*` | 9 | Tabela 3.7 — źródło kanału; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `mpzp_status.channels[].*` | 3 | Tabela 3.7 — stan kanału KIMPZP / Rejestru Urbanistycznego, liczba aktów i kody powodów | fakt źródłowy |
 | `mpzp_status.rejected_acts[].*` | 3 | Tabela 3.7 — akty odrzucone z diagnostyką (powód, odległość od działki) | wynik obliczenia |
+| `mpzp_status.document_selection.document_url` | 3 | Tabela 3.8 — adres tekstu uchwały wybranego aktu | fakt źródłowy |
+| `mpzp_status.document_selection.document_channel` | 3 | Tabela 3.8 — „Źródło adresu tekstu” (Rejestr Urbanistyczny / KIMPZP) | fakt źródłowy |
+| `mpzp_status.document_selection.zone_symbols[]` | 3 | Tabela 3.8 — „Symbole stref” (albo „nie ustalono”, gdy uchwała jest znana, a symbolu brak) | fakt źródłowy |
+| `mpzp_status.document_selection.zone_symbols_channel` | 3 | Tabela 3.8 — kanał symboli stref w nawiasie przy symbolach | fakt źródłowy |
+| `mpzp_status.document_selection.*` | 3 | Tabela 3.8 — wybór dokumentu uchwały: wynik i komunikat (ten sam tekst co w interfejsie), akt z tekstem właściwym, stan na dzień, reguła i kody powodu, łańcuch aktów (plan, zmiany, uchylenia) ze stanem na dzień analizy i uwagą „MPZP_ACT_TEXT_MAY_BE_AMENDED” | wynik obliczenia |
 | `mpzp_status.*` | 3 | Ramka „Stan ustalenia MPZP” na początku sekcji 3 (stan, etykieta, komunikat, kod powodu) i Tabela 3.7 (zgodność kanałów, wersja reguły pierwszeństwa) | metadane |
 | `mpzp_discovery.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
 | `mpzp_discovery.source.*` | 9 | Tabela 3.5 — wiersz „Źródło”; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
@@ -200,4 +261,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1019.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 1482.

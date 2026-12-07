@@ -392,7 +392,7 @@
     {% for row in mpzp.parameters %}
       <tr data-row="mpzp-parameter">
         <td>{{ row.zone }}</td><td>{{ row.parameter }}</td>
-        <td>{% if row.status == "conflict" %}<span class="tag tag-review">sprzeczność</span> {{ row.value }}{% elif row.status == "conditional" %}<span class="tag tag-cond">warunkowe</span> {{ row.value }}{% elif row.status == "null" %}{{ not_specified }}{% elif row.status == "ai_candidate" %}<em>nie ustalono deterministycznie</em>{% else %}{{ row.display }}{% endif %}{% if row.model_candidates %}<br><span class="tag tag-ai" data-tag="model-reading">{{ mpzp.model_reading.short }}</span> {{ row.model_candidates }}<br><small>wymaga potwierdzenia w uchwale; to nie jest interpretacja prawna</small>{% endif %}</td>
+        <td>{% if row.status == "conflict" %}<span class="tag tag-review">sprzeczność</span> {{ row.value }}{% elif row.status == "conditional" %}<span class="tag tag-cond">warunkowe</span> {{ row.value }}{% elif row.status == "null" %}{% if row.contract and row.contract.on_drawing %}<span class="tag tag-review" data-status="on_drawing">{{ row.contract.label }}</span> wartości nie odczytano z tekstu uchwały{% else %}{{ not_specified }}{% endif %}{% if row.reason %}<br><small data-note="mpzp-missing-reason">{{ row.reason }}</small>{% elif row.contract and not row.contract.on_drawing %}<br><small data-note="mpzp-missing-reason">{{ row.contract.label }}</small>{% endif %}{% if row.contract %}{% if row.contract.hint and row.contract.hint != row.reason %}<br><small data-note="mpzp-status-hint" data-reason-code="{{ row.contract.reason_code or '' }}">{{ row.contract.hint }}</small>{% endif %}{% if row.contract.basis_quote %}<br><small data-note="mpzp-status-basis">cytat odwołania ({{ row.contract.basis_page }}): „{{ row.contract.basis_quote }}”</small>{% endif %}{% if row.contract.reason_code %}<br><small class="mono">{{ row.contract.reason_code }}</small>{% endif %}{% endif %}{% elif row.status == "ai_candidate" %}<em>nie ustalono deterministycznie</em>{% else %}{{ row.display }}{% endif %}{% if row.model_candidates %}<br><span class="tag tag-ai" data-tag="model-reading">{{ mpzp.model_reading.short }}</span> {{ row.model_candidates }}<br><small>wymaga potwierdzenia w uchwale; to nie jest interpretacja prawna</small>{% endif %}{% for mark in row.origin %}<br><small data-note="mpzp-origin" data-ref="{{ mark.ref }}">[{{ mark.ref }}]{% if mark.via %} <span class="tag tag-info" data-tag="via-reference" data-reference-role="{{ mark.via_role }}">{{ mark.via }}</span>{% endif %}{% if mark.review %} <span class="tag{% if mark.needs_review %} tag-review{% endif %}" data-tag="index-review">{{ mark.review }}</span>{% endif %}{% if mark.unverified %} <span class="tag tag-review" data-tag="index-unverified">{{ mark.unverified }}</span>{% endif %}</small>{% endfor %}</td>
         <td>{% if row.refs %}[{{ row.refs|join("], [") }}]{% else %}—{% endif %}</td>
         <td>{{ kind(row.kind) }}</td>
       </tr>
@@ -400,6 +400,9 @@
     </tbody>
   </table>
   <p class="note" data-note="mpzp-no-data">{{ mpzp.no_data_note }}</p>
+  {% if mpzp.contract_version %}
+  <p class="note" data-note="mpzp-contract">Stan parametrów wg kontraktu MPZP {{ mpzp.contract_version }}: pod pustym polem podano status („nie podano w tekście sekcji strefy”, „do sprawdzenia na rysunku planu”, „nie sprawdzono”, „nierozstrzygnięte”) i powód. „Nie podano w tekście sekcji” nie oznacza braku ustalenia w całej uchwale — przy każdym takim polu zapisano, czy odwołania (§, ust., rysunek) rozwiązywano; wartość z odwołania ma znacznik „z § …”, a oba cytaty są w Tabeli 3.3.</p>
+  {% endif %}
   {% if mpzp.model_reading.present %}
   <p class="note" data-note="model-reading"><span class="tag tag-ai">{{ mpzp.model_reading.mark }}</span> {{ mpzp.model_reading.disclaimer }}</p>
   {% endif %}
@@ -415,12 +418,15 @@
         <td><strong>{{ row.ref }}</strong></td>
         <td>{{ row.zone }} — {{ row.parameter }}{% if row.model_reading %}<br><span class="tag tag-ai" data-tag="model-reading">{{ mpzp.model_reading.mark }}</span>{% endif %}{% if row.conflict %}<br><span class="tag tag-review">sprzeczna kandydatura</span>{% elif row.conditions %}<br><span class="tag tag-cond">warunkowa</span>{% endif %}{% if row.manual_review %}<br><span class="tag tag-review">weryfikacja</span>{% endif %}{% for condition in row.conditions %}<br><small>{{ condition.kind_label }}: {{ condition.label }}{% if condition.quote %} — „{{ condition.quote }}”{% endif %}</small>{% endfor %}</td>
         <td>{{ row.value }}{% if row.raw_value %}<br><small>dosłownie: „{{ row.raw_value }}”</small>{% endif %}</td>
-        <td>{% if row.document_ref %}dokument [{{ row.document_ref }}]{% else %}dokument {{ not_specified }}{% endif %}<br><small>{% if row.page is not none %}str. {{ row.page }}{% else %}strona {{ not_specified }}{% endif %}{% if row.segment %}, segment {{ row.segment }}{% endif %}{% if row.legal_unit is not none %}, jednostka #{{ row.legal_unit }}{% endif %}</small><br><small>{{ row.extraction or "metoda nieznana" }}{% if row.parser_version %}, {{ row.parser_version }}{% endif %}; pewność {{ row.confidence }}</small>{% if row.model %}<br><small data-model-provenance>model: {{ row.model.model_id or not_specified }}; wersja instrukcji: {{ row.model.prompt_version or not_specified }}</small><br><small class="mono">SHA-256 odpowiedzi modelu: {{ row.model.response_sha256 or not_specified }}</small>{% endif %}</td>
-        <td class="evidence-text">{% if row.text %}„{{ row.text }}”{% else %}<em>brak zapisanego fragmentu</em>{% endif %}</td>
+        <td>{% if row.document_ref %}dokument [{{ row.document_ref }}]{% else %}dokument {{ not_specified }}{% endif %}<br><small>{% if row.page is not none %}str. {{ row.page }}{% else %}strona {{ not_specified }}{% endif %}{% if row.segment %}, segment {{ row.segment }}{% endif %}{% if row.legal_unit is not none %}, jednostka #{{ row.legal_unit }}{% endif %}</small><br><small>{{ row.extraction or "metoda nieznana" }}{% if row.parser_version %}, {{ row.parser_version }}{% endif %}; pewność {{ row.confidence }}</small>{% if row.index_ref %}<br><small data-note="index-ref" data-review-status="{{ row.index_ref.status }}">{{ row.index_ref.label }}; data odczytu dokumentu: {{ na(row.index_ref.read_at) }}; wersja aktu w indeksie #{{ row.index_ref.version_id }}, wartość #{{ row.index_ref.value_id }}{% if row.index_ref.carried_from is not none %}; decyzja przeglądu przeniesiona z wartości #{{ row.index_ref.carried_from }} poprzedniej wersji aktu{% endif %}</small>{% if row.index_ref.unverified %}<br><small data-note="index-unverified"><strong>{{ row.index_ref.unverified }}</strong> — dokument źródłowy był niedostępny przy ostatnich próbach sprawdzenia; wersja aktu nie jest unieważniona</small>{% endif %}{% if row.index_ref.document_sha256 %}<br><small class="mono">SHA-256 dokumentu: {{ row.index_ref.document_sha256 }}</small>{% endif %}{% endif %}{% if row.model %}<br><small data-model-provenance>model: {{ row.model.model_id or not_specified }}; wersja instrukcji: {{ row.model.prompt_version or not_specified }}</small><br><small class="mono">SHA-256 odpowiedzi modelu: {{ row.model.response_sha256 or not_specified }}</small>{% endif %}</td>
+        <td class="evidence-text">{% if row.text %}„{{ row.text }}”{% else %}<em>brak zapisanego fragmentu</em>{% endif %}{% if row.via_reference %}<div data-note="via-reference" data-reference-role="{{ row.via_reference.role }}"><small><strong>{{ row.via_reference.mark }}</strong> — {{ row.via_reference.role_text }}</small>{% for hop in row.via_reference.hops %}<br><small data-hop="from"><strong>Miejsce odwołania ({{ hop.from_page }}):</strong> „{{ hop.from_quote }}”</small><br><small data-hop="to"><strong>Miejsce docelowe{% if hop.address %} {{ hop.address }}{% endif %} ({{ hop.to_page }}):</strong> „{{ hop.to_quote }}”</small>{% endfor %}</div>{% endif %}</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
+  {% if mpzp.review_explanations %}
+  <p class="note" data-note="index-review-explanations">Oznaczenia odczytu z indeksu aktów:{% for item in mpzp.review_explanations %} „{{ item.label }}” — {{ item.explanation }}{% endfor %}</p>
+  {% endif %}
   {% if mpzp.documents %}
   <table class="data">
     <colgroup><col style="width: 8%"><col style="width: 72%"><col style="width: 20%"></colgroup>
@@ -458,7 +464,7 @@
         <td>{{ na(act.title) }}<br><small>{{ act.status }}{% if act.raw_status %} ({{ act.raw_status }}){% endif %}{% if act.journal %}; {{ act.journal }}{% endif %}</small></td>
         <td><small>uchwalono: {{ na(act.resolution_date) }}{% if act.valid_from %}<br>obowiązuje od: {{ act.valid_from }}{% endif %}{% if act.valid_to %}<br>do: {{ act.valid_to }}{% endif %}</small></td>
         <td class="num">{% if act.share %}{{ act.share }}<br><small>{{ act.area }}</small>{% else %}<small>nie ustalono (akt bez granicy w źródle)</small>{% endif %}</td>
-        <td><small>{% if act.document_url %}{{ act.document_kind or "dokument" }}: <span class="mono">{{ act.document_url }}</span><br>{% endif %}{% if act.legend_url %}legenda: <span class="mono">{{ act.legend_url }}</span><br>{% endif %}{% if act.drawing_url %}rysunek: <span class="mono">{{ act.drawing_url }}</span><br>{% endif %}{% for amendment in act.amendments %}zmiana{% if amendment.number %} {{ amendment.number }}{% endif %}{% if amendment.valid_from %}, od {{ amendment.valid_from }}{% endif %}{% if amendment.url %}: <span class="mono">{{ amendment.url }}</span>{% endif %}<br>{% endfor %}źródła: {{ act.sources }}<br>pierwszeństwo: {{ act.precedence }}{% if act.manual_review %} <span class="tag tag-review">wymaga weryfikacji</span>{% endif %}{% if act.reason_codes %}<br><span class="mono">{{ act.reason_codes }}</span>{% endif %}</small></td>
+        <td><small>{% if act.document_url %}{{ act.document_kind or "dokument" }}: <span class="mono">{{ act.document_url }}</span>{% if act.document_channel_text %}<br><span data-note="document-channel">{{ act.document_channel_text }}</span>{% endif %}<br>{% endif %}{% if act.legend_url %}legenda: <span class="mono">{{ act.legend_url }}</span><br>{% endif %}{% if act.drawing_url %}rysunek: <span class="mono">{{ act.drawing_url }}</span><br>{% endif %}{% for amendment in act.amendments %}zmiana{% if amendment.number %} {{ amendment.number }}{% endif %}{% if amendment.valid_from %}, od {{ amendment.valid_from }}{% endif %}{% if amendment.url %}: <span class="mono">{{ amendment.url }}</span>{% endif %}<br>{% endfor %}źródła: {{ act.sources }}<br>pierwszeństwo: {{ act.precedence }}{% if act.manual_review %} <span class="tag tag-review">wymaga weryfikacji</span>{% endif %}{% if act.reason_codes %}<br><span class="mono">{{ act.reason_codes }}</span>{% endif %}</small></td>
       </tr>
     {% endfor %}
     </tbody>
@@ -485,6 +491,41 @@
     </tbody>
   </table>
   <p class="note" data-note="mpzp-rejected">Akty zwrócone przez Rejestr Urbanistyczny dla prostokąta działki, ale nieprzecinające jej, nie są aktami działki.</p>
+  {% endif %}
+  {% endif %}
+  {% if mpzp.document_selection %}
+  {% set sel = mpzp.document_selection %}
+  <h3>Tabela 3.8. Wybór dokumentu uchwały i łańcuch aktów</h3>
+  <div class="callout" data-mpzp-document-selection="{{ sel.outcome }}" data-chain-outcome="{{ sel.chain_outcome }}"{% if sel.tone == "warn" %} data-tone="warn"{% endif %}>
+    <strong>{{ sel.label }}.</strong> {{ sel.message }}{% if sel.backend_message %}<br><small>{{ sel.backend_message }}</small>{% endif %}
+  </div>
+  <table class="kv" data-table="mpzp-document-selection">
+    <tr><th>Akt z tekstem właściwym</th><td data-field="text-act">{{ sel.text_act }}</td></tr>
+    <tr><th>Źródło adresu tekstu</th><td data-field="channel">{{ sel.source }}{% if sel.document_url %}<br><small class="mono">{{ sel.document_url }}</small>{% endif %}</td></tr>
+    {% if sel.symbols %}<tr><th>Symbole stref</th><td data-field="symbols">{{ sel.symbols }}</td></tr>{% endif %}
+    <tr><th>Stan na dzień</th><td>{{ sel.as_of }}</td></tr>
+    <tr><th>Reguła łańcucha</th><td><span class="mono">{{ sel.rule_version }}</span>; rozstrzygnięcie: <span class="mono">{{ sel.chain_outcome }}</span>{% if sel.reason_code %}; kod powodu: <span class="mono">{{ sel.reason_code }}</span>{% endif %}</td></tr>
+  </table>
+  {% if sel.amended %}
+  <p class="note" data-note="document-amended"><strong>MPZP_ACT_TEXT_MAY_BE_AMENDED.</strong> {{ sel.amended_note }}</p>
+  {% endif %}
+  {% for item in sel.notes %}
+  <p class="note" data-note="document-selection-note" data-reason-code="{{ item.code }}">{{ item.text }} <span class="mono">{{ item.code }}</span></p>
+  {% endfor %}
+  {% if sel.chain %}
+  <table class="data" data-table="mpzp-document-chain">
+    <colgroup><col style="width: 24%"><col style="width: 30%"><col style="width: 46%"></colgroup>
+    <thead><tr><th>Akt w łańcuchu</th><th>Źródła i daty</th><th>Kroki łańcucha (stan na dzień analizy)</th></tr></thead>
+    <tbody>
+    {% for act in sel.chain %}
+      <tr data-row="mpzp-chain-act" data-precedence="{{ act.precedence_code }}"{% if act.is_text_act %} data-text-act="true"{% endif %}>
+        <td><strong>{{ act.label }}</strong>{% if act.identifier and act.identifier != act.label %}<br><small class="mono">{{ act.identifier }}</small>{% endif %}{% if act.is_text_act %}<br><span class="tag tag-info" data-tag="text-act">tekst właściwy</span>{% endif %}<br><small>{{ act.legal_status }}; pierwszeństwo: {{ act.precedence }}</small></td>
+        <td><small>{{ act.details }}</small>{% if act.text_document_url %}<br><small class="mono">{{ act.text_document_url }}</small>{% endif %}{% if act.amendments %}<br><span class="tag tag-review" data-tag="chain-amended">Obowiązujące zmiany planu: {{ act.amendments }} — tekst bazowy może być nieaktualny.</span>{% endif %}{% for item in act.notes %}<br><small data-reason-code="{{ item.code }}">{{ item.text }}</small>{% endfor %}</td>
+        <td>{% for step in act.steps %}<small data-row="mpzp-chain-step" data-role="{{ step.role }}" data-state="{{ step.state }}">{{ step.label }} — {{ step.state_label }}{% if step.from %} (od {{ step.from }}){% endif %}{% if step.channel %}; {{ step.channel }}{% endif %}{% if step.name %} · {{ step.name }}{% endif %}{% if step.url %}<br><span class="mono">{{ step.url }}</span>{% endif %}</small>{% if not loop.last %}<br>{% endif %}{% else %}<small>brak kroków</small>{% endfor %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
   {% endif %}
   {% endif %}
   {% if mpzp.discovery %}

@@ -37,6 +37,7 @@ from app.core.report_config import (
     report_pog_style,
 )
 from app.models.analysis import Analysis
+from app.modules.reporting.domain import mpzp_texts as mt
 from app.modules.reporting.domain.field_mapping import MAPPING_KIND_LABELS
 from app.modules.reporting.domain.sections import (
     FINDING_KIND_DESCRIPTIONS,
@@ -71,6 +72,7 @@ from app.schemas.additional import AdditionalConstraintsResult
 from app.schemas.permits import PermitsResult
 from app.schemas.market import MarketResult
 from app.services.geometry import RECTANGLE_DEFINITION, SHAPE_FACTOR_DEFINITION, SHAPE_FACTOR_FORMULA
+from app.services.mpzp_contract import PROVISION_LABELS, STATUS_LABELS
 from app.services.mpzp_zones import PARSER_TO_API_PARAMETER_MAP
 from app.services.persistence import build_analyze_response_from_analysis
 from app.services.pog_provenance import RELATION_LABELS_PL
@@ -1177,6 +1179,9 @@ class _EvidenceRegistry:
                 ],
                 "manual_review": parameter.manual_review_required,
                 "text": parameter.evidence_text,
+                # MP-06 (ADR-037) i MP-11: pochodzenie wartości z indeksu aktów i ślad odwołania — przypis w Tabeli 3.3.
+                "index_ref": _index_ref_context(parameter.index_ref),
+                "via_reference": _via_reference_context(parameter.via_reference),
                 # PV3-18: provenance odczytu modelu — tylko dla wartości z modelu (``ai_candidate``); wartość
                 # deterministyczna nie niesie tych pól i nie jest oznaczana jako odczyt modelu.
                 "model_reading": is_model_reading(parameter),
@@ -1194,6 +1199,91 @@ class _EvidenceRegistry:
         return ref
 
 
+def _index_ref_context(ref: Any) -> dict[str, Any] | None:
+    """Oznaczenie odczytu z indeksu aktów (MP-06, ADR-037) — te same etykiety co w interfejsie (``mpzpIndexRef.ts``)."""
+    if ref is None:
+        return None
+    read_at = ref.read_at
+    read_date = (read_at.astimezone(timezone.utc) if read_at.tzinfo else read_at).date()
+    unverified: str | None = None
+    if ref.unverified_since is not None:
+        since = ref.unverified_since
+        since_date = (since.astimezone(timezone.utc) if since.tzinfo else since).date()
+        unverified = f"niezweryfikowana od {_format_date(since_date)}"
+    elif ref.verification_label:
+        unverified = ref.verification_label
+    return {
+        "label": mt.review_label(ref.review_status, ref.review_label),
+        "status": ref.review_status,
+        "needs_review": ref.review_status == "needs_review",
+        "explanation": mt.REVIEW_EXPLANATIONS.get(ref.review_status, mt.REVIEW_EXPLANATIONS["auto"]),
+        "read_at": _format_date(read_date),
+        "version_id": ref.version_id,
+        "value_id": ref.value_id,
+        "document_sha256": ref.document_sha256,
+        "unverified": unverified,
+        "carried_from": ref.review_carried_from,
+    }
+
+
+def _via_reference_context(trace: Any) -> dict[str, Any] | None:
+    """Wartość ustalona przez odwołanie (MP-11): znacznik „z § …” i oba cytaty ze stronami (``mpzpReference.ts``)."""
+    if trace is None:
+        return None
+    return {
+        "mark": mt.reference_mark(trace),
+        "role": trace.role,
+        "role_text": mt.REFERENCE_ROLE_TEXT.get(trace.role, ""),
+        "hops": [
+            {
+                "address": hop.address,
+                "from_page": mt.page_text(hop.from_page),
+                "from_quote": hop.from_quote,
+                "to_page": mt.page_text(hop.to_page),
+                "to_quote": hop.to_quote,
+            }
+            for hop in trace.hops
+        ],
+    }
+
+
+def _origin_marks(parameter_rows: list[dict[str, Any]], evidence: list[dict[str, Any]]) -> None:
+    """Znaczniki pochodzenia przy wartości w Tabeli 3.2 (pełne dane są w przypisie Tabeli 3.3)."""
+    by_ref = {item["ref"]: item for item in evidence}
+    for row in parameter_rows:
+        marks: list[dict[str, Any]] = []
+        for ref in row["refs"]:
+            item = by_ref.get(ref)
+            if item is None or (item["index_ref"] is None and item["via_reference"] is None):
+                continue
+            index_ref, via = item["index_ref"], item["via_reference"]
+            marks.append(
+                {
+                    "ref": ref,
+                    "review": index_ref["label"] if index_ref else None,
+                    "needs_review": bool(index_ref and index_ref["needs_review"]),
+                    "unverified": index_ref["unverified"] if index_ref else None,
+                    "via": via["mark"] if via else None,
+                    "via_role": via["role"] if via else None,
+                }
+            )
+        row["origin"] = marks
+
+
+def _review_explanations(evidence: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """Objaśnienia etykiet przeglądu użytych w evidence (stałe teksty jak w interfejsie)."""
+    seen: dict[str, str] = {}
+    for item in evidence:
+        index_ref = item["index_ref"]
+        if index_ref is not None and index_ref["status"] not in seen:
+            seen[index_ref["status"]] = index_ref["status"]
+    return [
+        {"label": mt.REVIEW_LABELS[status], "explanation": mt.REVIEW_EXPLANATIONS[status]}
+        for status in mt.REVIEW_LABELS
+        if status in seen
+    ]
+
+
 def _mpzp_section_context(response: AnalyzeResponse) -> dict[str, Any]:
     registry = _EvidenceRegistry()
     zones = []
@@ -1201,6 +1291,7 @@ def _mpzp_section_context(response: AnalyzeResponse) -> dict[str, Any]:
     for index, zone in enumerate(response.mpzp_zones, start=1):
         zones.append(_mpzp_zone_row(index, zone, registry))
         parameters.extend(_mpzp_parameter_rows(zone, registry))
+    _origin_marks(parameters, registry.rows)
     manual = [
         {"zone": zone.zone_symbol, **_manual_selection_context(zone.manual_selection)}
         for zone in response.mpzp_zones
@@ -1212,6 +1303,7 @@ def _mpzp_section_context(response: AnalyzeResponse) -> dict[str, Any]:
         "parameters": parameters,
         "evidence": registry.rows,
         "documents": registry.documents,
+        "review_explanations": _review_explanations(registry.rows),
         "manual_selections": manual,
         "waiting": (
             {
@@ -1239,6 +1331,8 @@ def _mpzp_section_context(response: AnalyzeResponse) -> dict[str, Any]:
             "disclaimer": MODEL_READING_DISCLAIMER,
         },
         "no_data_note": f"{NO_DATA_NOT_NO_RESTRICTION} {NULL_NOT_ZERO}",
+        # MP-03 (ADR-035): wersja kontraktu stanu parametrów; ``None`` dla odpowiedzi sprzed kontraktu.
+        "contract_version": next((zone.contract_version for zone in response.mpzp_zones if zone.contract_version), None),
         # AU-103: komunikat zależy od rozłącznego stanu MPZP — „brak pokrycia”, „nie znaleziono”, „nie sprawdzono”
         # i „wiele planów” nie są już jednym zdaniem.
         "empty_reason": (
@@ -1250,6 +1344,7 @@ def _mpzp_section_context(response: AnalyzeResponse) -> dict[str, Any]:
         ),
         "status": _mpzp_status_context(response),
         "acts": _mpzp_acts_context(response),
+        "document_selection": _mpzp_document_selection_context(response),
     }
 
 
@@ -1342,6 +1437,94 @@ def _mpzp_status_context(response: AnalyzeResponse) -> dict[str, Any]:
     }
 
 
+def _mpzp_document_selection_context(response: AnalyzeResponse) -> dict[str, Any] | None:
+    """Tabela 3.8 — wybór dokumentu uchwały i łańcuch aktów (MP-05, ADR-036); ``None`` dla zapisu sprzed MP-05.
+
+    Sformułowania są te same co w interfejsie (``MpzpDocumentSelectionCard``, ``mpzpChain.ts``).
+    """
+    state = response.mpzp_status
+    selection = state.document_selection if state is not None else None
+    if selection is None:
+        return None
+    channel = mt.channel_name(selection.document_channel)
+    symbols_channel = mt.channel_name(selection.zone_symbols_channel)
+    show_symbols = bool(selection.zone_symbols) or selection.outcome == "document_without_symbol"
+    message = mt.OUTCOME_MESSAGES[selection.outcome]
+    chain = []
+    for act in selection.chain:
+        amendments = mt.active_amendments(act.steps)
+        details = ", ".join(mt.channel_name(source) or source for source in act.sources) or "źródło nieznane"
+        if act.effective_from:
+            details += f"; obowiązuje od {_format_date(act.effective_from)}"
+        if act.effective_to:
+            details += f"; do {_format_date(act.effective_to)}"
+        if act.text_channel and act.text_document_url:
+            details += f"; adres tekstu: {mt.channel_name(act.text_channel)}"
+        chain.append(
+            {
+                "label": act.label,
+                "identifier": act.act_identifier,
+                "is_text_act": act.is_text_act,
+                "details": details,
+                "legal_status": _ACT_STATUS_LABELS.get(act.legal_status, act.legal_status),
+                "precedence": _PRECEDENCE_LABELS.get(act.precedence, act.precedence),
+                "precedence_code": act.precedence,
+                "text_document_url": act.text_document_url,
+                "amendments": len(amendments),
+                "steps": [
+                    {
+                        "role": step.role,
+                        "state": step.state,
+                        "label": mt.step_role_label(step.role)
+                        + (f" {step.resolution_number}" if step.resolution_number else ""),
+                        "state_label": mt.step_state_label(step.role, step.state),
+                        "from": _format_date(step.effective_from),
+                        "name": step.name,
+                        "channel": mt.channel_name(step.channel),
+                        "url": step.document_url,
+                    }
+                    for step in act.steps
+                ],
+                "notes": [
+                    {"code": code, "text": mt.REASON_CODE_NOTES[code]}
+                    for code in act.reason_codes
+                    if code in mt.REASON_CODE_NOTES
+                ],
+            }
+        )
+    return {
+        "outcome": selection.outcome,
+        "chain_outcome": selection.chain_outcome,
+        "tone": mt.outcome_tone(selection.outcome),
+        "label": mt.OUTCOME_LABELS[selection.outcome],
+        "message": message,
+        "backend_message": selection.message if selection.message and selection.message != message else None,
+        "reason_code": selection.reason_code,
+        "rule_version": selection.chain_rule_version,
+        "text_act": selection.text_act or mt.NO_TEXT_ACT,
+        "source": (channel or mt.DOCUMENT_URL_WITHOUT_CHANNEL) if selection.document_url else mt.NO_DOCUMENT_URL,
+        "document_url": selection.document_url,
+        "symbols": (
+            (
+                ", ".join(selection.zone_symbols) + (f" ({symbols_channel})" if symbols_channel else "")
+                if selection.zone_symbols
+                else mt.SYMBOLS_UNKNOWN
+            )
+            if show_symbols
+            else None
+        ),
+        "as_of": _format_date(selection.as_of),
+        "amended": mt.text_may_be_amended(selection),
+        "amended_note": mt.AMENDED_TEXT_NOTE,
+        "notes": [
+            {"code": code, "text": mt.REASON_CODE_NOTES[code]}
+            for code in selection.reason_codes
+            if code in mt.REASON_CODE_NOTES
+        ],
+        "chain": chain,
+    }
+
+
 def _mpzp_acts_context(response: AnalyzeResponse) -> list[dict[str, Any]]:
     """Tabela 3.6 — akty MPZP z RU i KIMPZP: udział działki policzony z granicy aktu albo „nie ustalono”."""
     rows: list[dict[str, Any]] = []
@@ -1361,6 +1544,8 @@ def _mpzp_acts_context(response: AnalyzeResponse) -> list[dict[str, Any]]:
                 "area": _area(act.intersection_area_sqm) if act.intersection_area_sqm is not None else None,
                 "share": _share(act.intersection_pct) if act.intersection_pct is not None else None,
                 "document_url": act.document_url,
+                # MP-05 (ADR-036): kanał, z którego pochodzi adres tekstu aktu (RU albo KIMPZP).
+                "document_channel_text": mt.document_channel_text(act.document_url, act.document_channel),
                 "document_kind": _DOCUMENT_KIND_LABELS.get(act.document_kind or "", None),
                 "legend_url": act.legend_url,
                 "drawing_url": act.drawing_url,
@@ -1500,7 +1685,9 @@ def _mpzp_parameter_rows(zone: MpzpZoneResult, registry: _EvidenceRegistry) -> l
         value = getattr(zone, field)
         candidates = by_field.get(field, [])
         refs = [registry.add(zone, item, label) for item in candidates]
-        rows.append(_parameter_row(zone, label, value if value else None, None, refs, kind, "ok" if value else "null"))
+        rows.append(
+            _parameter_row(zone, label, value if value else None, None, refs, kind, "ok" if value else "null", field)
+        )
 
     def candidate_text(item: Any, ref: str, unit: str | None, with_condition: bool = False) -> str:
         number = (
@@ -1557,10 +1744,16 @@ def _mpzp_parameter_rows(zone: MpzpZoneResult, registry: _EvidenceRegistry) -> l
             )
             row = _parameter_row(zone, label, f"{head}; warunkowo: {conditional_text}", None, refs, kind, "conditional")
         else:
-            row = _parameter_row(zone, label, base_text, unit, refs, kind, "ok" if value is not None else "null")
+            row = _parameter_row(
+                zone, label, base_text, unit, refs, kind, "ok" if value is not None else "null", field
+            )
         rows.append(with_model_reading(row, model_pairs, unit))
     for parameter in unmapped:
-        label = f"Inny zapis uchwały: {parameter.name}"
+        label = (
+            f"Ustalenie opisowe uchwały: {PROVISION_LABELS[parameter.name]}"
+            if parameter.name in PROVISION_LABELS
+            else f"Inny zapis uchwały: {parameter.name}"
+        )
         ref = registry.add(zone, parameter, label)
         value = parameter.normalized_value
         if is_model_reading(parameter):
@@ -1588,6 +1781,54 @@ def _mpzp_parameter_rows(zone: MpzpZoneResult, registry: _EvidenceRegistry) -> l
                 "ok" if value is not None else "null",
             )
         )
+    flat = {name for name, _, _ in MPZP_PARAMETER_ROWS} | {name for name, _ in _MPZP_TEXT_ROWS}
+    rows.extend(_contract_only_rows(zone, kind, flat))
+    return rows
+
+
+def _status_item(zone: MpzpZoneResult, field: str) -> Any | None:
+    """Pozycja kontraktu stanu (ADR-035) dla pola płaskiego strefy; ``None`` bez kontraktu stanu albo gdy wartość jest."""
+    for item in zone.parameter_statuses or []:
+        if item.api_field == field and item.status != "stated":
+            return item
+    return None
+
+
+def _missing_reason(zone: MpzpZoneResult, field: str) -> str | None:
+    """Status i powód braku wartości pola płaskiego strefy (ADR-035); ``None`` bez kontraktu stanu."""
+    item = _status_item(zone, field)
+    if item is not None and item.reason:
+        return f"{STATUS_LABELS[item.status]} — {item.reason}"
+    return None
+
+
+def _contract_context(item: Any | None) -> dict[str, Any] | None:
+    """Status parametru z kontraktu (ADR-035, MP-11) z powodem i podpowiedzią — teksty jak w ``mpzpReference.ts``."""
+    if item is None:
+        return None
+    hint = mt.reason_hint(item.reason_code, item.status, item.references_followed)
+    return {
+        "status": item.status,
+        "label": STATUS_LABELS[item.status],
+        "reason_code": item.reason_code,
+        "reason": item.reason,
+        "hint": hint,
+        "basis_quote": item.basis_quote if item.status in {"on_drawing", "unresolved"} else None,
+        "basis_page": mt.page_text(item.basis_page_number) if item.basis_quote else None,
+        "on_drawing": item.status == "on_drawing",
+    }
+
+
+def _contract_only_rows(zone: MpzpZoneResult, kind: str, covered: set[str]) -> list[dict[str, Any]]:
+    """Parametry bez pola płaskiego, których nie ustalono (np. linia zabudowy na rysunku planu) — jawny wiersz ze statusem."""
+    rows: list[dict[str, Any]] = []
+    for item in zone.parameter_statuses or []:
+        if item.status == "stated" or (item.api_field is not None and item.api_field in covered):
+            continue
+        label = mt.PARAMETER_LABELS.get(item.parameter, f"Inny parametr uchwały: {item.parameter}")
+        row = _parameter_row(zone, label, None, None, [], kind, "null", None, status_item=item)
+        row["reason"] = None
+        rows.append(row)
     return rows
 
 
@@ -1599,7 +1840,11 @@ def _parameter_row(
     refs: list[str],
     kind: str,
     status: str,
+    field: str | None = None,
+    status_item: Any | None = None,
 ) -> dict[str, Any]:
+    if status == "null" and status_item is None and field is not None:
+        status_item = _status_item(zone, field)
     return {
         "zone": zone.zone_symbol,
         "zone_id": zone.zone_id,
@@ -1613,6 +1858,13 @@ def _parameter_row(
         "status": status,
         # Linia odczytu modelu (PV3-18) z oznaczeniem; ``None`` dla wartości deterministycznych.
         "model_candidates": None,
+        # MP-03 (ADR-035): jawny powód braku wartości z kontraktu stanu strefy; ``None``, gdy wartość jest albo strefa
+        # nie niesie kontraktu (odpowiedź sprzed ADR-035).
+        "reason": _missing_reason(zone, field) if status == "null" and field is not None else None,
+        # MP-11: status z kontraktu (w tym ``on_drawing``) z powodem i podpowiedzią; ``None`` bez kontraktu stanu.
+        "contract": _contract_context(status_item) if status == "null" else None,
+        # Znaczniki pochodzenia wartości (indeks aktów, odwołanie) — uzupełniane po zbudowaniu evidence.
+        "origin": [],
     }
 
 

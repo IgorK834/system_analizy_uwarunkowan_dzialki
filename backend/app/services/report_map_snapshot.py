@@ -618,6 +618,18 @@ def _clip(geometry: BaseGeometry, clip: tuple[float, ...]) -> dict[str, Any] | N
     clipped = shapely.clip_by_rect(geometry, *clip)
     if clipped.is_empty:
         return None
+    if clipped.geom_type == "GeometryCollection":
+        # Przycięcie (albo make_valid) bywa kolekcją mieszaną, np. wielokąt + odcinek styku dwóch aktów;
+        # GeoJSON kolekcji nie ma „coordinates”, więc zostają części o wymiarze geometrii źródłowej.
+        dimension = int(shapely.get_dimensions(geometry))
+        parts = [
+            part for part in shapely.get_parts(clipped) if not part.is_empty and int(shapely.get_dimensions(part)) == dimension
+        ]
+        if not parts:
+            return None
+        clipped = shapely.union_all(parts) if len(parts) > 1 else parts[0]
+        if clipped.is_empty or clipped.geom_type == "GeometryCollection":
+            return None
     data = mapping(clipped)
     return {"type": data["type"], "coordinates": round_coordinates(data["coordinates"])}
 
