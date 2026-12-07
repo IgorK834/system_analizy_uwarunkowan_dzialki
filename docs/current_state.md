@@ -931,3 +931,159 @@ frontend: typecheck, lint, **685 testów w 59 plikach**, pokrycie 97,96% / 91,22
 98,97% / 98,99% i `next build`. Szczegóły i otwarte decyzje:
 [AU-205/206](evaluation/au205-206-verification.md), [ADR-030](adr/ADR-030-odleglosci-srodowiskowe-i-kontrakt-worp.md).
 
+
+## AU-210, AU-211, AU-212 — parametry i pliki obrysu, teren złożony, EGiB nieosobowe (Task 23.10–23.12, 2026-10-28)
+
+Stan na drzewie roboczym nad `e261f95` (niezacommitowany). Decyzje: [ADR-031](adr/ADR-031-teren-zlozony-pliki-obrysu-i-egib-nieosobowe.md),
+protokół odbioru: [AU-210–212](evaluation/au210-212-verification.md), kontrakt EGiB: [`egib_contracts.md`](data_sources/egib_contracts.md).
+
+**AU-210 — parametry geometrii, wierzchołki, pliki.** `GeometryMetrics` ma dodatkowo długość, szerokość (z `minimum_rotated_rectangle`) i
+współczynnik kształtu `4πP/O²`; odpowiedź zawiera numerowaną tabelę wierzchołków (nr, X/Y w 4326 i 2180, długość odcinka, adnotacja
+o źródle). `GET /analyze/{id}/export/{gpx|csv|txt|kml|geojson}?crs=2180|4326&access_token=…` generuje pliki wyłącznie z zapisanego
+snapshotu (bajty deterministyczne). GPX 1.1 i KML 2.2 istnieją tylko w WGS84 (`crs=2180` → 422); CSV, TXT i GeoJSON w obu układach.
+Pliki trafiają do paczki audytowej (`exports/`, sumy SHA-256 w manifeście, eksporter `audit-exporter/1.8.0`) i podlegają
+`redistribution` źródła geometrii; tabela wierzchołków w `analysis.json` jest wtedy zastąpiona liczbą. Sekcja w UI (tabela, przyciski
+pobierania) i w PDF. Dla `23/8`: pierścień 6 pozycji (5 punktów), obwód 137,848 m, pole 1199,011 m².
+
+**AU-211 — teren z kilku działek albo wielokąt.** Nowe metody żądania `parcels` (2–20 działek) i `polygon` (≤500 wierzchołków, ≤100 ha),
+naruszenie limitu lub nieprawidłowy wielokąt → 422 z powodem (wielokąt użytkownika nie jest naprawiany automatycznie, działki z ULDK
+tak). Analiza działa na sumie w EPSG:2180, a wynik ma rozbicie na działki składowe dla stref MPZP i POG (pozostałe sekcje liczone są na całej sumie). Klucz cache i
+single-flight: SHA-256 znormalizowanej geometrii (`MULTI-…` / `POLY-…`, siatka 0,01 m), zapisywany w `parcels.parcel_identifier`
+(poszerzone do 80 znaków, migracja `041_area_analysis`). Etykieta terenu jest wyłącznie prezentacją. UI: zakładka „Teren” w panelu
+wyszukiwania (lista działek, rysowanie wielokąta na mapie), sekcja „Skład terenu” w wyniku i w PDF. `23/7 + 23/8` = 2398,116 m²
+(kryterium 2399 ± 1 m²).
+
+**AU-212 — nieosobowe dane EGiB.** Sekcja `egib` z listy dozwolonych atrybutów (powierzchnia urzędowa, użytki/klasy gleby), osobno dla
+każdej działki, ze statusami rozłącznymi; status sekcji to najgorszy status działki. Atrybuty osobowe (grupa rejestrowa, właściciele,
+księgi wieczyste) nie są żądane (`PROPERTYNAME`), zapisywane ani pokazywane, także gdy usługa zwróci je mimo ograniczenia; chroni to
+test własności po schemacie OpenAPI i test e2e z „niesforną” usługą. **Spike SW1 zakończył się warunkiem stopu**: żaden zbadany powiat
+(Warszawa 1465, Legnica 0262) nie publikuje wartości, tylko puste kolumny, więc `egib_powiat_wfs` ma w katalogu `contract_required` i
+`resources: []`, a analiza zwraca `no_coverage` / `EGIB_CONTRACT_REQUIRED` bez żądania sieciowego. Pełna ścieżka (adapter WFS z
+`sortBy`, kontrakt jednostek, zapis, jakość, raport, UI, ZIP) działa po dopisaniu zasobu do katalogu; parser był sprawdzany na
+rekordach **syntetycznych** w rzeczywistej strukturze odpowiedzi. Migracja `042_egib_section`.
+
+**Wersje i kontrakt.** `geometry-v1.1`, `area-v1.0`, `egib-v1.0`, `quality-v1.4` (13 sekcji macierzy jakości), `completeness-v1.3`
+(sekcja `egib` jest „poza zakresem” dla `EGIB_CONTRACT_REQUIRED` i `EGIB_NOT_RECORDED`, żeby nie blokowała statusu `complete`) w
+`RESULT_CONTRACT_VERSION`; cache sprzed zmian nie jest trafieniem. Head Alembic: `042_egib_section` (po `040_bdot_powerlines`).
+
+**Weryfikacja (2026-10-28).** Backend: **5498 passed**, 3 deselected, pokrycie **95,32%**, ruff i mypy bez nowych uwag. Frontend: lint,
+typecheck, **749 testów w 67 plikach**, pokrycie 98,02% / 91,47% / 98,95% / 99,02%, `next build`. Walidacja XSD plików GPX i KML w
+testach (nowa zależność dev `lxml`), pliki otwarte przez OGR/GDAL; QGIS i aplikacja GPS nie były uruchamiane. Live smoke korpusu 30
+działek: 30/30 HTTP 200, 5xx = 0; teren złożony i wielokąt na żywych usługach bez 5xx. Powiaty 0221, 1261, 2461 i 2816 nie zostały
+zbadane pod kątem EGiB.
+
+**Uwagi niezwiązane z tym zadaniem (nie naprawiane).** `pip-audit` na `requirements-dev.txt`: `filelock 4.0.12` (3 CVE, taki sam wynik
+na locku sprzed zmian) — krok CI `pip-audit` zakończy się niepowodzeniem do czasu decyzji o podniesieniu zależności. Krytyczna
+podatność `next` zgłoszona przez `npm audit` przy odbiorze została usunięta osobno (niżej). Otwarte decyzje właściciela: ADR-031,
+sekcja „Do potwierdzenia”.
+
+## Podniesienie `next` 16.3.8 → 16.4.3 (2026-10-28)
+
+Na prośbę właściciela, po tym jak `npm audit --omit=dev --audit-level=high` zaczął zgłaszać krytyczną podatność `next 16.0.0–16.4.0`
+(RCE w optymalizatorze obrazów z SVG, DoS w Server Actions, RCE w funkcjach `use cache`). `frontend/package.json` (wersja przypięta
+dokładnie) i `package-lock.json` (generowany `npm@11`, zmienione tylko `next` i `@next/*` oraz metadane `libc`). Wynik: `npm audit
+--omit=dev --audit-level=high` — **0 vulnerabilities**; lint, typecheck, **749 testów w 67 plikach**, pokrycie 98,02% / 91,47% /
+98,95% / 99,02%, `next build` poprawny; obraz produkcyjny uruchomiony i sprawdzony w przeglądarce (worker MapLibre serwowany jako
+`application/javascript`, kafle rysowane — to wada, której testy jednostkowe nie wykrywają, patrz AU-010). Pełny `npm audit` (z
+zależnościami dev, informacyjny) zgłasza 5 uwag (`@vitest/mocker`, `undici`, `zod` i pochodne) — bez zmian w tym kroku. Zmiana nie
+jest zacommitowana.
+
+
+## BK-801–BK-806 — widok 3D, konteksty opcjonalne P2 i harmonogram importu krajowego (2026-11-05)
+
+Stan na drzewie roboczym nad `e261f95` (niezacommitowany, niewypchnięty). Decyzje: [ADR-032](adr/ADR-032-widok-3d-i-konteksty-opcjonalne-p2.md)
+(widok 3D i konteksty opcjonalne), [ADR-033](adr/ADR-033-harmonogram-importu-krajowego.md) (harmonogram importu); protokół odbioru:
+[BK-801–806](evaluation/bk-801-806-verification.md); instrukcja operacyjna: [`operations/imports.md`](operations/imports.md).
+
+**BK-801 — widok 3D.** Kafle `raster-dem` (Terrarium) z NMT GUGiK (REST `GetHByPointList`, bo WCS GRID1 nie działał 2026-11-04) serwuje
+`/api/v1/map/terrain/{z}/{x}/{y}.png`; zakres demonstracji to 7 gmin korpusu, poza nim 404 i widok 2D. Ekstruzja stref wg
+`max_building_height_m` (1:1), brak parametru ≠ 0 m. Kontrolki: 2D/3D, pochylenie, przewyższenie terenu, reset, panel źródeł.
+
+**BK-802–BK-805 — konteksty opcjonalne.** Zapis w `analyses.optional_contexts` (migracja `043_optional_contexts`, wersja pakietu `ctx-v1.2`
+w kluczu cache). Rynek (RCN, WFS GUGiK) działa: filtry okna/promienia/rodzaju, deduplikacja, mediana i kwartyle, próba < 5 ukrywa
+statystyki, jednostka powierzchni wykrywana z geometrii (Legnica m², Kraków/Pisz ha). Dostępność (BK-803) i pozwolenia (BK-804) mają status
+`research` — kod odmawia uruchomienia bez potwierdzonego dostawcy/API. Macierz BK-805: 3 z 8 klas włączone (hydrogeologia GZWP, lasy,
+nasłonecznienie), 5 `research`. Sekcje są poza macierzą jakości i kompletnością; źródło RCN jest zapisywane tylko, gdy usługa była odpytana.
+
+**BK-806 — import krajowy.** Migracja `044_import_scheduler` (partycje źródło+TERYT, manifesty wydań, pamięć alertów); kolejka z
+dzierżawą, `SKIP LOCKED` i advisory lockiem, checkpointy, backoff, limity hosta i budżet pobierania, manifest atomowy z wycofaniem,
+alerty bez spamu, CLI `python -m app.modules.imports scheduler …` (profil compose `scheduler`), panel `/operations` i API
+`/api/v1/operations/imports` (tylko klucz administracyjny). Na żywo: 462 partycje z katalogu RU, 5 wykonanych, manifest pilotażowy.
+
+**Weryfikacja (2026-11-05).** Backend: **5693 passed**, 1 flake czasowy w `test_analysis_singleflight` (niezwiązany z P2, po osobnym uruchomieniu 13 passed), 3 deselected, pokrycie **95,26%**; ruff i bramka mypy bez nowych uwag. Frontend: typecheck, lint, **835 testów w 80 plikach**, pokrycie 98,01% / 91,52% / 98,65% / 98,94%, `next build`. Żywa weryfikacja w osobnym projekcie compose na klonie bazy po imporcie krajowym POG (żywe ULDK, NMT, RCN, GZWP, KIMPZP, RU); head Alembic `044_import_scheduler`. Nie uruchamiano pełnego importu krajowego ani live smoke korpusu 30 działek.
+
+**Otwarte decyzje właściciela:** licencja i redystrybucja RCN (`derived_only`), dostawca tras/POI, zgoda na pobranie plików GUNB, źródła dla
+5 klas BK-805 w statusie `research`, bramka BK-705, zakres i budżet pełnego importu krajowego — szczegóły w protokole odbioru.
+
+### BK-801–806, iteracja 2 (2026-11-05): dostawcy rządowi zamiast `research`
+
+Decyzje: [ADR-034](adr/ADR-034-dostawcy-p2-zrodla-rzadowe.md); protokół: [BK-801–806](evaluation/bk-801-806-verification.md), sekcja „Iteracja 2”.
+
+* **BK-802 — m².** Jedna jednostka powierzchni w całym wyniku RCN (obserwacje, mianownik, mediana powierzchni próby `median_area_sqm`, API, raport PDF, widok);
+  jednostka źródła (ha/m2) tylko jako ślad (`source_area_units`). Schemat `market` 1.1 czyta snapshoty 1.0.
+* **BK-804 — pliki CSV GUNB (`production`).** Pobrano i oceniono dwa pliki (Małopolska 526 205 wierszy, zgłoszenia 2022+ 945 337); import do PostgreSQL
+  (migracja `045_building_permits`), partycje `woj-02…32`, `zgl-2016-2021`, `zgl-2022-up`, atomowa wymiana, 0 B przy niezmienionym pliku; status decyzji
+  `registered` (plik nie rozróżnia pozwolenia/odmowy/uchylenia); inwestor, projektant i tekst wolny nie są czytane. Na żywo: Małopolska 524 974 rekordy w 23 s,
+  zgłoszenia 2022+ 942 949 w 32 s; działka w centrum Krakowa miała 11 dokumentów.
+* **BK-803 — BDOT10k (`production`).** Graf z osi jezdni, punkty usług z funkcji budynków (szkoły, zdrowie, handel); izochrony 5/10/15 min osobno pieszo i
+  samochodem, odcinki dojścia do sieci w czasie i długości, izochrony obcinane granicą sieci oznaczane. Przystanki (`OT_OIKM_P`) i ścieżki piesze (`OT_SKRP_L`) są
+  w paczce, ale nie są importowane (kategoria `stop` jawnie niepoliczona).
+* **BK-805 — 6 z 8 klas.** Włączone: hałas (Ekoportal, mapy 2017), geologia (atlas PIG-PIB), jakość powietrza (stacje GIOŚ, kontekst punktowy) oraz wcześniejsze
+  hydrogeologia, lasy, nasłonecznienie. `research`: osuwiska (SOPO tylko WMS) i gleby (EGiB bez wartości).
+* **Iteracja 3 (rekomendacje przyjęte przez właściciela):** import `OT_OIKM_P` (przystanki) i `OT_SKRP_L` (ścieżki piesze) z BDOT10k (migracja `046_bdot_network`, wydania
+  sprzed zmiany uzupełniane w miejscu); dostępność liczy przystanki i korzysta ze ścieżek pieszych (T-skrzyżowania dzielą odcinki); harmonogram dla `gunb_rwdz` i `bdot10k` z osobnymi
+  okresami odświeżania (usługi compose `import-scheduler-gunb`, `import-scheduler-bdot`); cache warstw hałasu z dokańczaniem w tle; szkice wniosków o dane SOPO i EGiB
+  (plik `docs/data_sources/wnioski-o-dane.md` nie trafił do repozytorium i zaginął — szkice do ponownego przygotowania; nic nie wysłano).
+* **Skrypty i migracje:** migracje 045 i 046; `capture_gunb_fixtures.py`, `capture_environment_fixtures.py`; harmonogram: `scheduler seed --source gunb_rwdz`.
+
+## MP-06 — indeks offline aktów MPZP z wersjonowaniem i kolejką przeglądu (2026-11-24, pierwszy przyrost)
+
+Decyzje i model: [ADR-037](adr/ADR-037-indeks-offline-aktow-mpzp-wersje-i-kolejka-przegladu.md); operacje: [mpzp-index.md](operations/mpzp-index.md).
+
+* **Dane:** migracja `047_mpzp_index` (akt → wersja → strefa → wartość z dowodem → status przeglądu `auto|auto_agreed|needs_review|reviewed|rejected`,
+  dziennik decyzji, kolejka indeksowania wg ruchu). Wersja = skrót SHA-256 dokumentu + zbiór aktów zmieniających + wersja parsera; jedna aktywna na akt.
+* **Wsad:** `python -m app.modules.planning mpzp-index index|drain-queue|recheck` (wstrzykiwany `fetcher`, parser `v3` bez modelu, wszystkie strefy aktu,
+  idempotentny); zmiana skrótu albo nowy akt zmieniający unieważnia wersję przed nowym odczytem.
+* **Odczyt w analizie** (`MPZP_INDEX_ENABLED`, domyślnie `false`): sekcja MPZP z indeksu bez pobierania i parsowania; `index_ref` (wersja, data odczytu, status
+  przeglądu, oznaczenie) przy każdej wartości; akt spoza indeksu — tor w żądaniu bez zmian + wpis do kolejki. `MPZP_RESULT_SCHEMA_VERSION` 3.2 → **3.3**.
+* **Przegląd:** CLI i API `/api/v1/operations/mpzp-review/*` (klucz `X-Admin-Key`, fail closed); UI poza zakresem.
+* **Decyzje właściciela (ADR-037):** D-1, D-5…D-10 rozstrzygnięte (2026-11-25 i 2026-12-04: publikacja `auto` + `needs_review`, bez wygaszania wersji
+  niezweryfikowanych, odsiew symboli zachowawczy); D-2, D-3 przyjęte warunkowo; **otwarta tylko D-4** (prawnik). Rejestr: `research/mpzp-owner-decisions-2026-11-25.md`.
+* **Przyrost 2 (2026-11-25, migracja `048_mpzp_index_ops`, `MPZP_RESULT_SCHEMA_VERSION` **3.4**):** `recheck` co 24 h liczony po ostatniej próbie; dokument niedostępny nie unieważnia wersji, po 3 kolejnych
+  porażkach wersja jest „niezweryfikowana od <data ostatniego udanego sprawdzenia>” (`index_ref.unverified_since`/`verification_label`, ostrzeżenie `MPZP_INDEX_UNVERIFIED`); dzierżawy kolejki i aktów
+  (`FOR UPDATE SKIP LOCKED`); lister aktów gminy z RU (`mpzp-index index --teryt <6 cyfr>`, adapter `ru_mpzp_acts`, kolejka z powodem `ru_listing`); przenoszenie przeglądów na nową wersję
+  przy identycznej strefie, wartości, jednostce, warunku i cytacie (`index_ref.review_carried_from`, dziennik `carry`/`carry_denied`); odsiew fragmentów symboli złożonych (Legnica `1KD` + `L1/2`)
+  ze statystyką pominiętych; przykładowy cron w `operations/mpzp-index.md`. Szczegóły i nowe decyzje D-6…D-10: ADR-037, aneks „Przyrost 2”.
+* **Kolejne kroki:** harmonogram BK-806 zamiast crona hosta (partycje, backoff, alert o starzeniu), UI przeglądu, test sparowany jakości na zbiorze ślepym (MP-01), `auto_agreed` z MP-07/MP-08.
+
+## Pytania projektowe MP — decyzje właściciela (2026-12-04)
+
+Właściciel odpowiedział na 12 pytań projektowych dla zadań MP-01…MP-17 (rejestr `research/mpzp-owner-decisions-2026-11-25.md`, część 4;
+zmiany zakresu w `research/mpzp-parser-backlog.md`). Bez zmian w kodzie.
+
+* **Potwierdzone bez zmian:** dokument bez symbolu strefy — kod bez wstrzymania analizy; publikacja z indeksu `auto` + `needs_review`; wersje
+  „niezweryfikowane od” nie wygasają; odsiew fragmentów symboli zachowawczy; `both_acceptable` = A wymagane, B dopuszczalne.
+* **Zbiór ślepy (MP-01):** anotuje właściciel (A) i druga osoba (B, do wskazania), rozstrzyga właściciel — odstępstwo z zabezpieczeniami w
+  `evaluation/mpzp_annotation_protocol.md` pkt 19.3 (w okresie anotacji brak zmian parsera; asystent nie widzi treści zbioru).
+* **Zawężenia:** MP-08 bez drugiego odczytu OCR (skany zawsze do przeglądu, zostaje miara jakości strony i wycinek obrazu); MP-12 w pierwszym
+  przyroście tylko tabele w PDF tekstowych; MP-13 przełączenie na `v3` wyłącznie po pełnej bramce na etapie 2 (≥ 60 dokumentów); MP-07 dopiero po
+  zbiorze ślepym, offline, z limitem kosztów.
+* **Nowe zadanie MP-18:** teksty uchwał zmieniających w indeksie offline (w żądaniu zostaje `MPZP_ACT_TEXT_MAY_BE_AMENDED`).
+* **Nadal otwarte:** druga osoba do anotacji; opinia prawna (cytaty, ZPI); pisma do MSIP Kraków i wydawcy dzienników; cron strażnika RU i indeksu;
+  wykaz gmin zasilających RU.
+
+
+## Zadania MP wykonane 2026-12-06 (MP-08, MP-12, MP-16, MP-18, wykaz gmin RU)
+
+Decyzje i szczegóły: [ADR-038](adr/ADR-038-tabele-skany-zmiany-planu-i-wykaz-gmin-ru.md); jak domknąć pozostałe luki:
+[mpzp-gaps-remediation-report.md](research/mpzp-gaps-remediation-report.md). Akceptacja jakości każdego zadania czeka na zbiór ślepy MP-01.
+
+* **Wersje:** leksykon `quantity-lexicon/1.1`, parser `mpzp-parser/3.3-det` (blokowy `3.3-det+scope.6`), odczyt indeksu `…+amendment-scope/1`,
+  `MPZP_RESULT_SCHEMA_VERSION` **3.5**; kalibracja, migawka trybów i złote odpowiedzi odświeżone.
+* **MP-16:** „wysokość elewacji lub attyki budynku”, „wysokość kalenicy budynku”, wtrącenie „liczona do wysokości kalenicy…”; `mpzp_live` recall `v3` 0,936 → 0,973.
+* **MP-12:** tabele macierzowe (strefa × parametr) w PDF tekstowych w trybie `v3`; wartości ze spłaszczonego tekstu tabeli usuwane; wartości z komórek zawsze do przeglądu.
+* **MP-08:** jakość strony skanu (`good`/`weak`/`unreadable`, progi wstępne), `evidence_region`, wycinek `GET /api/v1/operations/mpzp-review/values/{id}/evidence.png`.
+* **MP-18:** indeks czyta teksty uchwał zmieniających; strefy zmienione do przeglądu, nowe brzmienie jako wartość, niepewność → cały akt do przeglądu.
+* **Wykaz gmin RU (pkt 3.6):** 18 526 aktów MPZP w 1 042 gminach (`backend/app/data/ru_mpzp_coverage.json`, `scripts/build_ru_mpzp_coverage.py`); kod `MPZP_RU_FEED_ABSENT`.
+* **Cron (pkt 3.5):** szablon `deploy/cron/dzialki-mpzp.cron` i instalator `scripts/install_mpzp_cron.sh` (domyślnie podgląd) — **niezainstalowane**.
+* **UI:** krótkie oznaczenie źródła wartości (tabela, zmiana planu, słaba strona skanu) w tabeli parametrów strefy.
