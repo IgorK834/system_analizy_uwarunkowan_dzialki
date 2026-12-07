@@ -175,6 +175,47 @@ export type MpzpValueCondition = {
   quote: string;
 };
 
+/** Status przeglądu wartości z indeksu offline aktów (MP-06, ADR-037). */
+export type MpzpIndexReviewStatus = "auto" | "auto_agreed" | "needs_review" | "reviewed";
+
+/** Pochodzenie wartości z indeksu aktów: wersja aktu, data odczytu i status przeglądu; brak — tor w żądaniu. */
+export type MpzpIndexRef = {
+  version_id: number;
+  value_id: number;
+  read_at: string;
+  review_status: MpzpIndexReviewStatus;
+  /** Oznaczenie dla użytkownika, np. „odczyt automatyczny”, „wymaga przeglądu”, „przeglądnięte”. */
+  review_label: string;
+  document_sha256?: string | null;
+  /** MP-06 (przyrost 2): wersja „niezweryfikowana od <data>” — dokument źródłowy niedostępny po 3 próbach; data ostatniego udanego sprawdzenia. */
+  unverified_since?: string | null;
+  /** Oznaczenie gotowe do pokazania, np. „niezweryfikowana od 2026-11-20”; brak — wersja zweryfikowana. */
+  verification_label?: string | null;
+  /** `value_id` wartości poprzedniej wersji aktu, której decyzja przeglądu przeszła na tę wartość. */
+  review_carried_from?: number | null;
+};
+
+/** Rola odwołania (MP-11, ADR-021 aneks): gdzie leży wartość względem miejsca odwołania. */
+export type MpzpReferenceRole = "value_at_target" | "scope_of_value" | "exception";
+
+/** Jedno przejście odwołania: miejsce odwołania i miejsce docelowe, oba z cytatem i stroną. */
+export type MpzpReferenceHop = {
+  address: string | null;
+  from_quote: string;
+  from_page: number | null;
+  from_path?: string | null;
+  to_quote: string;
+  to_page: number | null;
+  to_path?: string | null;
+};
+
+/** Ślad odwołania wartości (MP-11); brak pola — wartość z tekstu sekcji strefy. */
+export type MpzpReferenceTrace = {
+  role: MpzpReferenceRole;
+  depth: number;
+  hops: MpzpReferenceHop[];
+};
+
 /** Kandydatura parametru uchwały z cytowalnym dowodem (BK-203). */
 export type MpzpParameterEvidence = {
   name: string;
@@ -210,6 +251,82 @@ export type MpzpParameterEvidence = {
   model_id?: string;
   prompt_version?: string;
   response_sha256?: string;
+  /** MP-06: pochodzenie z indeksu offline (wersja aktu, data odczytu, status przeglądu). */
+  index_ref?: MpzpIndexRef | null;
+  /** MP-11: wartość ustalona przez odwołanie (§/ust./pkt) — z cytatem miejsca odwołania i docelowego. */
+  via_reference?: MpzpReferenceTrace | null;
+  /** MP-08: obszar słów wartości na stronie skanu (punkty PDF); wycinek obrazu zwraca API przeglądu operatora. */
+  evidence_region?: MpzpEvidenceRegion | null;
+};
+
+/** MP-08: prostokąt wartości na stronie skanu, w punktach PDF (1/72 cala) od lewego górnego rogu. */
+export type MpzpEvidenceRegion = {
+  page_number: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  unit: "pt";
+  method: "char_span" | "token_match";
+};
+
+/** Stan pary (strefa, parametr) wg kontraktu MPZP 1.0 (ADR-035). */
+export type MpzpParameterStatusCode =
+  | "stated"
+  | "not_stated_in_text"
+  | "on_drawing"
+  | "unresolved"
+  | "not_checked";
+
+export type MpzpScopeKind = "zone_section" | "general_clause" | "residual_clause" | "fallback";
+
+/** Jedna wartość parametru z warunkiem i cytatem; kilka wartości z warunkami to nie sprzeczność. */
+export type MpzpStatedValue = {
+  value: number | string | null;
+  unit: string | null;
+  raw_value: string | null;
+  quote: string | null;
+  page_number: number | null;
+  conditions: MpzpValueCondition[];
+  value_kind: MpzpValueKind;
+  scope_kind: MpzpScopeKind | null;
+  manual_review_required: boolean;
+  review_status: "ai_candidate" | null;
+  /** Indeks pełnego dowodu w `MpzpZoneResult.parameters`. */
+  parameter_index: number | null;
+  index_ref?: MpzpIndexRef | null;
+  via_reference?: MpzpReferenceTrace | null;
+};
+
+export type MpzpParameterStatus = {
+  /** Nazwa parametru w katalogu parsera, np. `max_building_height_m`. */
+  parameter: string;
+  api_field: string | null;
+  status: MpzpParameterStatusCode;
+  reason_code: string | null;
+  reason: string | null;
+  values: MpzpStatedValue[];
+  /** Cytat dowodzący przeczytania sekcji strefy (dla `not_stated_in_text`). */
+  basis_quote: string | null;
+  basis_page_number: number | null;
+  /** Czy odwołania (§, ust., rysunek) rozwiązano; parser jeszcze tego nie robi. */
+  references_followed: boolean;
+  manual_review_required: boolean;
+};
+
+/** Ustalenie opisowe uchwały (przeznaczenie, zakaz, dopuszczenie…) z cytatem i stroną. */
+export type MpzpDescriptiveProvision = {
+  kind: string;
+  text: string | null;
+  quote: string | null;
+  page_number: number | null;
+  legal_unit_id: number | null;
+  conditions: MpzpValueCondition[];
+  scope_kind: MpzpScopeKind | null;
+  manual_review_required: boolean;
+  review_status: "ai_candidate" | null;
+  parameter_index: number | null;
+  index_ref?: MpzpIndexRef | null;
 };
 
 export type MpzpZoneResult = {
@@ -241,6 +358,12 @@ export type MpzpZoneResult = {
   assignment_method?: MpzpAssignmentMethod;
   intersection_geojson?: Record<string, unknown> | null;
   parameters?: MpzpParameterEvidence[];
+  /** Wersja kontraktu stanu parametrów (ADR-035); brak pola = odpowiedź sprzed kontraktu (UI pokazuje jak dotąd). */
+  contract_version?: string | null;
+  /** Stan każdego parametru katalogu z powodem braku i cytatem; pola płaskie zostają bez zmian. */
+  parameter_statuses?: MpzpParameterStatus[] | null;
+  /** Ustalenia opisowe uchwały z cytatem i stroną. */
+  descriptive_provisions?: MpzpDescriptiveProvision[] | null;
   manual_review_required?: boolean;
   /** Decyzja użytkownika w trybie ręcznym (BK-204). */
   manual_selection?: ManualZoneSelection | null;
@@ -1419,6 +1542,8 @@ export type MpzpActResult = {
   raw_status: string | null;
   document_url: string | null;
   document_kind: "adopting" | "commencement" | "other" | null;
+  /** Kanał, który dał adres tekstu (MP-05): RU (dokument uchwalający) albo KIMPZP, gdy RU nie ma aktu ani łącza. */
+  document_channel?: MpzpActChannel | null;
   legend_url: string | null;
   drawing_url: string | null;
   journal: string | null;
@@ -1462,6 +1587,52 @@ export type MpzpChannelStatus = {
   source: SourceMetadata | null;
 };
 
+export type MpzpChainStep = {
+  role: "plan" | "amendment" | "repeal";
+  resolution_number: string | null;
+  name: string | null;
+  document_url: string | null;
+  effective_from: string | null;
+  /** Stan na dzień analizy; dla planu `ended` oznacza utratę mocy. */
+  state: "in_force" | "not_yet_in_force" | "ended" | "date_unknown";
+  channel: MpzpActChannel | null;
+};
+
+export type MpzpChainAct = {
+  label: string;
+  resolution_number: string | null;
+  act_identifier: string | null;
+  legal_status: MpzpActLegalStatus;
+  precedence: MpzpActPrecedence;
+  effective_from: string | null;
+  effective_to: string | null;
+  sources: MpzpActChannel[];
+  text_document_url: string | null;
+  text_channel: MpzpActChannel | null;
+  steps: MpzpChainStep[];
+  reason_codes: string[];
+  /** Akt, którego tekst jest właściwy na dzień analizy. */
+  is_text_act: boolean;
+};
+
+/** Wybór dokumentu (MP-05, ADR-036): łańcuch aktów, kanały adresu i symbolu oraz jawny powód zatrzymania toru. */
+export type MpzpDocumentSelection = {
+  chain_rule_version: string;
+  as_of: string;
+  outcome: "ready" | "document_without_symbol" | "no_document" | "chain_unresolved" | "complementary_parts" | "no_act";
+  /** Kod zatrzymania toru dokumentu; null = dokument i symbol są. */
+  reason_code: string | null;
+  reason_codes: string[];
+  message: string | null;
+  chain_outcome: "single" | "resolved_by_repeal" | "complementary_parts" | "unresolved" | "none";
+  text_act: string | null;
+  document_url: string | null;
+  document_channel: MpzpActChannel | null;
+  zone_symbols: string[];
+  zone_symbols_channel: MpzpActChannel | null;
+  chain: MpzpChainAct[];
+};
+
 /** Rozłączny stan ustalenia MPZP z kodem powodu i stanem kanałów (AU-103). */
 export type MpzpStatus = {
   schema_version: string;
@@ -1476,6 +1647,8 @@ export type MpzpStatus = {
   precedence_rule_version: string;
   rejected_acts: MpzpRejectedAct[];
   source: SourceMetadata | null;
+  /** Brak w zapisach sprzed MP-05 (schemat wyniku < 3.2). */
+  document_selection?: MpzpDocumentSelection | null;
 };
 
 /** Stan sekcji na pasku kompletności (AU-104): sprawdzona, brak wiarygodnego wyniku albo poza zakresem analizy. */

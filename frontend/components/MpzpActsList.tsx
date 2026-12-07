@@ -8,6 +8,7 @@ import {
   showsEffectiveDates,
   sourceLabel,
 } from "@/lib/mpzpActs";
+import { documentChannelText, reasonCodeNote } from "@/lib/mpzpChain";
 import { formatPlDate } from "@/lib/pogStatus";
 import { verifiedHttpsHref } from "@/lib/safeLink";
 import type { MpzpActAmendment, MpzpActResult, MpzpRejectedAct } from "@/lib/types";
@@ -92,6 +93,22 @@ function ActItem({ act }: { act: MpzpActResult }) {
       <p className="result-preview" data-testid="mpzp-act-sources">
         Źródła: {act.sources.map(sourceLabel).join(", ")}; {precedenceLabel(act.precedence)}.
       </p>
+      {documentChannelText(act) && (
+        <p className="result-preview" data-testid="mpzp-act-document-channel">
+          {documentChannelText(act)}
+        </p>
+      )}
+      {act.reason_codes.some((code) => reasonCodeNote(code)) && (
+        <ul className="link-list" aria-label="Uwagi do aktu" data-testid="mpzp-act-notes">
+          {act.reason_codes
+            .filter((code) => reasonCodeNote(code))
+            .map((code) => (
+              <li key={code} data-reason-code={code}>
+                {reasonCodeNote(code)} <span className="mono field-hint">{code}</span>
+              </li>
+            ))}
+        </ul>
+      )}
       {links.length > 0 && (
         <ul className="link-list" aria-label={`Dokumenty aktu ${act.resolution_number ?? ""}`.trim()}>
           {links.map((link) => (

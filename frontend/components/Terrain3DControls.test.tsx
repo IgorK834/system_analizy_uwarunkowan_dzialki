@@ -16,6 +16,7 @@ function controller(overrides: Partial<Terrain3dController> = {}): Terrain3dCont
     metadata: buildTerrainMetadata(),
     metadataLoading: false,
     webgl: true,
+    webglChecked: true,
     insideRegion: true,
     pitch: 60,
     exaggeration: 1,
@@ -91,6 +92,13 @@ describe("Terrain3DControls", () => {
     const panel = screen.getByText("Źródła i wersje danych widoku 3D").closest("details") as HTMLElement;
     expect(panel).toHaveTextContent("układ wysokości PL-KRON86-NH");
     expect(panel).toHaveTextContent("Brak wczytanego stanu POG");
+  });
+
+  it("przed sprawdzeniem WebGL (render serwera i pierwszy render klienta) nie twierdzi, że WebGL brak", () => {
+    // Regresja React #418: tekst „brak WebGL” w renderze serwera różnił się od pierwszego renderu klienta.
+    render(<Terrain3DControls controller={controller({ webgl: false, webglChecked: false })} pogState={null} />);
+    expect(screen.queryByText(UNAVAILABLE_MESSAGES.no_webgl)).toBeNull();
+    expect(screen.getByRole("group", { name: "Widok mapy" })).toBeDisabled();
   });
 
   it("bez WebGL blokuje przełącznik i pokazuje komunikat, a 2D pozostaje dostępne", () => {

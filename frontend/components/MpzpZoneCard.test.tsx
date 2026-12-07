@@ -110,6 +110,24 @@ describe("MpzpZoneCard", () => {
     expect(screen.getByText(/Pewność przypisania: 95% · dane z 25\.09\.2026/)).toBeVisible();
   });
 
+  it("oznacza źródło wartości z flag parsera: tabela, zmiana planu, słaba strona skanu", () => {
+    render(
+      <ul>
+        <MpzpZoneCard
+          zone={zone({
+            parameters: [
+              parameter({ normalization_flags: ["table_cell", "unknown_flag"] }),
+              parameter({ name: "max_building_coverage_percent", unit: "%", normalized_value: 30, raw_value: "30%",
+                normalization_flags: ["from_amendment", "ocr_page_weak"] }),
+            ],
+          })}
+        />
+      </ul>,
+    );
+    const marks = screen.getAllByTestId("value-source").map((item) => item.textContent?.replace("·", "").trim());
+    expect(marks).toEqual(["z tabeli parametrów", "nowe brzmienie z uchwały zmieniającej", "słaba jakość skanu strony"]);
+  });
+
   it("sprzeczne kandydatury są pokazane obok siebie bez wyboru", () => {
     render(
       <ul>

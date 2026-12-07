@@ -61,7 +61,7 @@ export function Terrain3DControls({ controller, pogState }: Terrain3DControlsPro
         ))}
       </fieldset>
 
-      {!webgl && (
+      {controller.webglChecked && !webgl && (
         <p className="terrain-3d-note" role="status">
           {UNAVAILABLE_MESSAGES.no_webgl}
         </p>

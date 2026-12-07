@@ -461,6 +461,15 @@ input:disabled {
   background: #fff5d9;
 }
 
+/* Wewnątrz komórki tabeli oznaczenie jest dopiskiem, nie ramką: blok z paddingiem na elemencie inline
+   nachodził na tekst statusu w wąskiej kolumnie („Stan”). */
+td .manual-review {
+  display: inline-block;
+  margin: 2px 0 0 !important;
+  padding: 1px 6px;
+  line-height: 1.35;
+}
+
 .result-preview {
   color: var(--muted);
   background: var(--surface-soft);
@@ -541,6 +550,9 @@ input:disabled {
 
 .result-list {
   display: grid;
+  /* minmax(0, 1fr): szeroka tabela w elemencie listy przewija się sama (.result-table-scroll),
+     zamiast rozpychać ścieżkę siatki i cały panel wyniku na wąskim ekranie. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -548,6 +560,7 @@ input:disabled {
 }
 
 .result-list-item {
+  min-width: 0;
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1878,4 +1891,114 @@ input:disabled {
 .terrain-3d-sources dd {
   margin: 0;
   color: var(--muted);
+}
+
+/* MPZP: wybór dokumentu i łańcuch aktów (ADR-036). */
+.mpzp-document-selection {
+  margin: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+
+.mpzp-document-selection h4 {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+}
+
+.document-selection-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+
+.mpzp-chain summary,
+.index-ref-details summary,
+.via-reference-details summary {
+  cursor: pointer;
+}
+
+.mpzp-chain summary:focus-visible,
+.index-ref-details summary:focus-visible,
+.via-reference-details summary:focus-visible {
+  outline: 3px solid var(--focus-ring, #1b4fb3);
+  outline-offset: 2px;
+}
+
+.chain-steps {
+  margin: 6px 0;
+  padding-left: 1.2rem;
+  font-size: 0.85rem;
+}
+
+/* Pochodzenie wartości: odczyt z indeksu aktów (MP-06) i ślad odwołania (MP-11). Znaczenie niesie tekst. */
+.index-ref,
+.via-reference {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.index-ref-label,
+.via-reference-label {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.index-ref-auto .index-ref-label,
+.index-ref-auto_agreed .index-ref-label {
+  color: var(--muted);
+  background: var(--surface-soft);
+  border: 1px solid var(--muted);
+}
+
+.index-ref-reviewed .index-ref-label {
+  color: var(--accent-dark);
+  background: var(--surface);
+  border: 1px solid var(--accent-dark);
+}
+
+.index-ref-needs_review .index-ref-label {
+  color: #704b0a;
+  background: #fff5d9;
+  border: 2px solid #704b0a;
+}
+
+.via-reference-label {
+  color: #17325f;
+  background: #eaf0fb;
+  border: 1px solid #17325f;
+}
+
+.index-ref-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 4px 12px;
+  margin: 6px 0;
+}
+
+.index-ref-facts div {
+  min-width: 0;
+}
+
+.index-ref-facts dt {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.index-ref-facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.via-reference-hops {
+  margin: 6px 0;
+  padding-left: 1.2rem;
+}
+
+.via-reference-hops blockquote {
+  margin: 4px 0;
+}
+
+tr[data-needs-index-review="true"] > th:first-child {
+  box-shadow: inset 4px 0 0 #704b0a;
 }

@@ -7,6 +7,7 @@ import { CompatibilityAssessmentCard } from "@/components/CompatibilityAssessmen
 import { CompletenessBar } from "@/components/CompletenessBar";
 import { LayerToggle, type LayerToggleItem } from "@/components/LayerToggle";
 import { MpzpActsList } from "@/components/MpzpActsList";
+import { MpzpDocumentSelectionCard } from "@/components/MpzpDocumentSelectionCard";
 import { MpzpDiscoveryCard } from "@/components/MpzpDiscoveryCard";
 import { MpzpStatusBanner } from "@/components/MpzpStatusBanner";
 import { MpzpZoneCard } from "@/components/MpzpZoneCard";
@@ -728,6 +729,7 @@ function MpzpSection({
     <section className="result-section" aria-label="Strefy MPZP">
       <h3>MPZP</h3>
       <MpzpStatusBanner status={status} />
+      <MpzpDocumentSelectionCard selection={status?.document_selection} acts={acts} />
       {zones.length === 0 && (
         <p className="section-empty" data-testid="mpzp-zones-empty">
           Nie ustalono stref MPZP przecinających działkę.

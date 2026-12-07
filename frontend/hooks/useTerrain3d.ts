@@ -33,6 +33,8 @@ export type Terrain3dController = {
   metadata: Terrain3dMetadata | null;
   metadataLoading: boolean;
   webgl: boolean;
+  /** `false` do pierwszego efektu po zamontowaniu (render serwera i pierwszy render klienta są takie same). */
+  webglChecked: boolean;
   /** Czy środek mapy leży w gminie obszaru demonstracyjnego (null — nie wiadomo, brak mapy/metadanych). */
   insideRegion: boolean | null;
   pitch: number;
@@ -64,7 +66,14 @@ export function useTerrain3d({ map, pogState, theme, statusFilter }: Params): Te
   const [pitch, setPitchState] = useState(PITCH_DEFAULT);
   const [exaggeration, setExaggerationState] = useState(EXAGGERATION_DEFAULT);
   const [center, setCenter] = useState<{ lon: number; lat: number } | null>(null);
-  const webgl = useMemo(() => canUseWebGl(), []);
+  // Wykrycie WebGL dopiero po zamontowaniu: na serwerze nie ma `document` (wynik `false`), więc liczenie w renderze
+  // dawało inny tekst po stronie klienta i błąd hydratacji (React #418) przy każdym wejściu na stronę.
+  const [webglState, setWebglState] = useState<boolean | null>(null);
+  useEffect(() => {
+    setWebglState(canUseWebGl());
+  }, []);
+  const webgl = webglState === true;
+  const webglChecked = webglState !== null;
   const latest = useRef({ pogState, theme, statusFilter, pitch, exaggeration });
   latest.current = { pogState, theme, statusFilter, pitch, exaggeration };
 
@@ -227,6 +236,7 @@ export function useTerrain3d({ map, pogState, theme, statusFilter }: Params): Te
     metadata,
     metadataLoading,
     webgl,
+    webglChecked,
     insideRegion,
     pitch,
     exaggeration,

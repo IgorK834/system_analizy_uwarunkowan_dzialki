@@ -23,12 +23,27 @@ import {
   summarizeProvenance,
   valueStateOf,
 } from "@/lib/mpzpProvenance";
+import {
+  STATUS_LABELS,
+  hasContract,
+  parameterLabel,
+  provisionLabel,
+  provisionsByPage,
+  statedValueText,
+  summarizeStatuses,
+} from "@/lib/mpzpContract";
+import { IndexRefMark, ViaReferenceMark } from "@/components/MpzpValueOrigin";
+import { valueSourceLabels } from "@/lib/mpzpValueSource";
+import { needsIndexReview } from "@/lib/mpzpIndexRef";
+import { reasonHint } from "@/lib/mpzpReference";
 import { formatPlDate } from "@/lib/pogStatus";
 import { shortSha } from "@/lib/safeLink";
 import type {
   ManualZoneSelection,
   MpzpAssignmentMethod,
+  MpzpDescriptiveProvision,
   MpzpParameterEvidence,
+  MpzpParameterStatus,
   MpzpZoneResult,
 } from "@/lib/types";
 
@@ -132,6 +147,156 @@ function ManualSelectionDetails({ selection }: { selection: ManualZoneSelection 
   );
 }
 
+/** Ustalenia opisowe uchwały (przeznaczenie, zakaz, dopuszczenie…) z cytatem i stroną (ADR-035). */
+function DescriptiveProvisions({
+  provisions,
+  zoneSymbol,
+}: {
+  provisions: MpzpDescriptiveProvision[];
+  zoneSymbol: string;
+}) {
+  const ordered = provisionsByPage(provisions);
+  return (
+    <details
+      className="mpzp-provisions"
+      data-testid="descriptive-provisions"
+      open={ordered.length <= 6}
+    >
+      <summary>
+        Ustalenia opisowe uchwały dla strefy {zoneSymbol} ({ordered.length})
+      </summary>
+      <ul className="result-list" aria-label={`Ustalenia opisowe strefy ${zoneSymbol}`}>
+        {ordered.map((item, index) => (
+          <li key={`${item.kind}-${item.parameter_index ?? index}`} data-provision-kind={item.kind}>
+            <strong>{provisionLabel(item.kind)}</strong>
+            {item.page_number != null && <span className="field-hint"> · str. {item.page_number}</span>}
+            {item.scope_kind != null && item.scope_kind !== "zone_section" && (
+              <span className="field-hint" data-testid="provision-outside-section">
+                {" "}· spoza sekcji strefy
+              </span>
+            )}
+            {item.manual_review_required && (
+              <span className="manual-review" data-testid="provision-review">
+                {" "}· wymaga weryfikacji
+              </span>
+            )}
+            {item.index_ref && <IndexRefMark indexRef={item.index_ref} />}
+            {item.text && <p>{item.text}</p>}
+            {item.quote && <blockquote className="field-hint">„{item.quote}”</blockquote>}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+function StatusRow({ item }: { item: MpzpParameterStatus }) {
+  // Wartość „na rysunku” nie została odczytana, więc to zastrzeżenie jest pokazywane zawsze; inne kody — gdy brak powodu z API.
+  const hint = item.reason && item.status !== "on_drawing" ? null : reasonHint(item);
+  const quotedBasis = item.status === "not_stated_in_text" || item.status === "on_drawing" || item.status === "unresolved";
+  const basisLead =
+    item.status === "not_stated_in_text"
+      ? "Przeczytana sekcja strefy"
+      : item.status === "on_drawing"
+        ? "Odwołanie do rysunku planu"
+        : "Odwołanie, którego nie rozwiązano";
+  return (
+    <tr
+      data-parameter={item.parameter}
+      data-status={item.status}
+      data-reason-code={item.reason_code ?? undefined}
+      data-needs-index-review={item.values.some((value) => needsIndexReview(value.index_ref)) ? "true" : undefined}
+    >
+      <th scope="row">{parameterLabel(item.parameter)}</th>
+      <td>
+        {STATUS_LABELS[item.status]}
+        {item.manual_review_required && <span className="manual-review"> · wymaga weryfikacji</span>}
+      </td>
+      <td>
+        {item.values.length > 0 ? (
+          <ul className="value-conditions" aria-label="Wartości parametru">
+            {item.values.map((value, index) => (
+              <li key={`${item.parameter}-${value.parameter_index ?? index}`}>
+                <span data-value-state={value.value === null ? "null" : "value"}>{statedValueText(value)}</span>
+                {value.conditions.length > 0 && (
+                  <span className="field-hint">
+                    {" "}
+                    — {value.conditions.map((condition) => condition.label).join("; ")}
+                  </span>
+                )}
+                {value.page_number != null && <span className="field-hint"> · str. {value.page_number}</span>}
+                {value.review_status === "ai_candidate" && (
+                  <span className="field-hint"> · {MODEL_READING_SHORT}</span>
+                )}
+                {value.via_reference && <ViaReferenceMark trace={value.via_reference} />}
+                {value.index_ref && <IndexRefMark indexRef={value.index_ref} />}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {item.reason && <p className="field-hint" data-testid="missing-reason">{item.reason}</p>}
+        {hint && <p className="field-hint" data-testid="missing-hint">{hint}</p>}
+        {quotedBasis && item.basis_quote && (
+          <blockquote className="field-hint" data-testid="status-basis">
+            {basisLead}
+            {item.basis_page_number != null ? ` (str. ${item.basis_page_number})` : ""}: „{item.basis_quote}”
+          </blockquote>
+        )}
+      </td>
+    </tr>
+  );
+}
+
+/**
+ * Stan każdej pary (strefa, parametr): wartość albo jawny powód braku — „nie podano w tekście sekcji strefy”,
+ * „nie sprawdzono” (brak dokumentu, skan bez OCR, symbol spoza dokumentu), „nierozstrzygnięte” (sprzeczność,
+ * niejednoznaczna sekcja). Brak wartości nigdy nie oznacza zera ani braku ograniczeń.
+ */
+function ParameterStatuses({
+  statuses,
+  zoneSymbol,
+}: {
+  statuses: MpzpParameterStatus[];
+  zoneSymbol: string;
+}) {
+  const summary = summarizeStatuses(statuses);
+  const missing = statuses.length - summary.stated;
+  return (
+    <details
+      className="mpzp-statuses"
+      data-testid="parameter-statuses"
+      open={summary.stated < statuses.length && statuses.length <= 12}
+    >
+      <summary>
+        Stan parametrów strefy {zoneSymbol}: {summary.stated} z wartością, {missing} bez wartości
+      </summary>
+      <div
+        className="result-table-scroll"
+        role="region"
+        aria-label={`Stan parametrów strefy ${zoneSymbol} (przewijana tabela)`}
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+        tabIndex={0}
+      >
+        <table className="result-table">
+          <caption>Stan parametrów strefy {zoneSymbol} i powód braku wartości</caption>
+          <thead>
+            <tr>
+              <th scope="col">Parametr</th>
+              <th scope="col">Stan</th>
+              <th scope="col">Wartość albo powód</th>
+            </tr>
+          </thead>
+          <tbody>
+            {statuses.map((item) => (
+              <StatusRow key={item.parameter} item={item} />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  );
+}
+
 /**
  * Strefa MPZP z pochodzeniem przypisania (BK-202) i cytowalnym dowodem
  * każdej wartości parametru (BK-203). Sprzeczne kandydatury są pokazywane
@@ -206,6 +371,12 @@ export function MpzpZoneCard({ zone }: { zone: MpzpZoneResult }) {
       {zone.manual_review_required && !hasConflict && (
         <p className="manual-review">Przypisanie lub parametry wymagają weryfikacji.</p>
       )}
+      {(zone.descriptive_provisions?.length ?? 0) > 0 && (
+        <DescriptiveProvisions provisions={zone.descriptive_provisions ?? []} zoneSymbol={zone.zone_symbol} />
+      )}
+      {hasContract(zone) && (
+        <ParameterStatuses statuses={zone.parameter_statuses ?? []} zoneSymbol={zone.zone_symbol} />
+      )}
       {parameters.length > 0 && (
         <>
           {provenance.manualReview > 0 && (
@@ -256,6 +427,8 @@ export function MpzpZoneCard({ zone }: { zone: MpzpZoneResult }) {
                       data-value-kind={valueKind}
                       data-model-reading={fromModel ? "true" : undefined}
                       data-needs-review={needsManualReview(parameter) ? "true" : undefined}
+                      data-needs-index-review={needsIndexReview(parameter.index_ref) ? "true" : undefined}
+                      data-via-reference={parameter.via_reference ? parameter.via_reference.role : undefined}
                     >
                       <th scope="row">
                         {parameter.name}
@@ -282,6 +455,13 @@ export function MpzpZoneCard({ zone }: { zone: MpzpZoneResult }) {
                         {parameter.raw_value && (
                           <span className="field-hint"> (dosłownie: „{parameter.raw_value}”)</span>
                         )}
+                        {parameter.via_reference && <ViaReferenceMark trace={parameter.via_reference} />}
+                        {parameter.index_ref && <IndexRefMark indexRef={parameter.index_ref} />}
+                        {valueSourceLabels(parameter.normalization_flags).map((label) => (
+                          <span key={label} className="field-hint value-source" data-testid="value-source">
+                            {" "}· {label}
+                          </span>
+                        ))}
                         {conditions.length > 0 && (
                           <ul className="field-hint value-conditions" aria-label="Warunki wartości">
                             {conditions.map((condition) => (
