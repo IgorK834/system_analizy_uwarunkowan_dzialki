@@ -16,6 +16,7 @@ from app.routers.error_handlers import EXPOSED_RESPONSE_HEADERS, register_error_
 from app.routers.geocode import router as geocode_router
 from app.routers.health import router as health_router
 from app.routers.map_tiles import router as map_tiles_router
+from app.routers.mpzp_review import router as mpzp_review_router
 from app.routers.operations import router as operations_router
 from app.routers.pog_coverage import router as pog_coverage_router
 from app.routers.raster_admin import router as raster_admin_router
@@ -82,6 +83,7 @@ app.include_router(geocode_router)
 app.include_router(map_tiles_router)
 app.include_router(terrain_tiles_router)
 app.include_router(operations_router)
+app.include_router(mpzp_review_router)
 app.include_router(raster_admin_router)
 app.include_router(report_router)
 app.include_router(address_search_router)
