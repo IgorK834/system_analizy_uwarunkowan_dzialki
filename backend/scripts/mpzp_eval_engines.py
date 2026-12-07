@@ -144,6 +144,11 @@ class EngineResult:
     usage: EngineUsage = field(default_factory=EngineUsage)
     # Bloki zakresu per symbol; puste dla silników, które ich nie raportują (``legacy``).
     blocks: dict[str, list[ScopeBlock]] = field(default_factory=dict)
+    # Wynik parsera, z którego powstał wynik silnika (``MpzpParseResult``); ewaluator wyprowadza z niego stany
+    # parametrów (MP-03) tylko dla próbek z anotowanymi brakami. Poza porównaniem i skrótami.
+    parse: Any = field(default=None, compare=False, repr=False)
+    # Stany parametrów podane wprost przez silnik: {symbol strefy: {parametr: status}}; ma pierwszeństwo przed ``parse``.
+    parameter_states: dict[str, dict[str, str]] | None = field(default=None, compare=False, repr=False)
 
 
 class Engine(Protocol):

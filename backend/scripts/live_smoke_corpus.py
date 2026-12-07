@@ -259,6 +259,7 @@ def summarize_response(status_code: int, body: object) -> dict[str, Any]:
         "mpzp_discovery_status": None,
         "manual_zone_required": None,
         "warning_codes": [],
+        "mpzp_channel_codes": [],
         "completeness_checked": None,
         "completeness_total": None,
         "completeness_missing": [],
@@ -328,6 +329,20 @@ def summarize_response(status_code: int, body: object) -> dict[str, Any]:
         summary["forest_status"] = forest.get("status") if isinstance(forest, dict) else None
         summary["forest_distance_m"] = forest.get("distance_m") if isinstance(forest, dict) else None
 
+    status = body.get("mpzp_status")
+    channels = status.get("channels") if isinstance(status, dict) else None
+    if isinstance(channels, list):
+        # Kody kanałów MPZP (KIMPZP, RU) nie trafiają do ``warnings`` — bez nich np. ``MPZP_RU_RECORD_UNREADABLE``
+        # był niewidoczny w smoke (2026-11-25).
+        summary["mpzp_channel_codes"] = sorted(
+            {
+                f"{item.get('channel')}:{code}"
+                for item in channels
+                if isinstance(item, dict)
+                for code in (item.get("reason_codes") or [])
+                if code
+            }
+        )
     warnings = body.get("warnings")
     if isinstance(warnings, list):
         summary["warning_codes"] = sorted(
@@ -506,8 +521,10 @@ def build_summary(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     status_hist = Counter(str(result.get("analysis_status") or "brak") for result in ok)
     error_hist = Counter(str(result["error_code"]) for result in results if result.get("error_code"))
     warning_hist: Counter[str] = Counter()
+    channel_hist: Counter[str] = Counter()
     for result in ok:
         warning_hist.update(result.get("warning_codes") or [])
+        channel_hist.update(result.get("mpzp_channel_codes") or [])
     durations = [float(result["duration_ms"]) for result in results if result.get("duration_ms") is not None]
     five_xx = sum(1 for result in results if result["http_class"] == "5xx")
     transport = sum(1 for result in results if result["http_class"] == "transport")
@@ -538,6 +555,7 @@ def build_summary(results: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "analysis_status_histogram": _sorted_counts(status_hist),
         "error_code_histogram": _sorted_counts(error_hist),
         "warning_code_histogram": _sorted_counts(warning_hist),
+        "mpzp_channel_code_histogram": _sorted_counts(channel_hist),
         "completeness_missing_histogram": _sorted_counts(missing_hist),
         "completeness_checked_histogram": _sorted_counts(checked_hist),
         "mpzp_basis_histogram": _sorted_counts(basis_hist),
@@ -920,6 +938,10 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "### Ostrzeżenia (`warnings[].code`, HTTP 2xx)",
         "",
         *_histogram_table(("kod", "Przypadki"), summary["warning_code_histogram"]),
+        "",
+        "### Kody kanałów MPZP (`mpzp_status.channels[].reason_codes`, HTTP 2xx)",
+        "",
+        *_histogram_table(("kanał:kod", "Przypadki"), summary.get("mpzp_channel_code_histogram", {})),
         "## Zmiany względem poprzedniego przebiegu",
         "",
     ]

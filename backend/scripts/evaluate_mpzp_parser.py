@@ -129,6 +129,15 @@ STATUSES = ("required", "acceptable")
 SAMPLE_FORMATS = ("pdf_text", "pdf_table", "html", "ocr_real", "ocr_simulated")
 SPLITS = ("development", "final")
 CONFIDENCE_BANDS = (("low", 0.0, 0.5), ("medium", 0.5, 0.8), ("high", 0.8, 1.0000001))
+# MP-01: opcjonalne pola manifestu zbioru ślepego (strefa: ``absences``, ``descriptive``; anotacja: ``condition``,
+# ``scope_kind``). Manifest bez tych pól (korpus BK-603) waliduje się i jest oceniany jak dotychczas.
+ABSENCE_STATUSES = ("not_stated_in_text", "on_drawing", "unresolved", "not_checked")
+CONDITION_TYPES = (
+    "none", "roof_type", "building_type", "plot_area", "part_of_zone", "existing_vs_new", "distance", "other",
+)
+DESCRIPTIVE_KINDS = ("primary_use", "prohibition", "permission", "requirement")
+SCOPE_KINDS = ("zone_section", "general_clause", "residual_clause", "fallback")
+ABSENCE_CRITERION = {"min_correct_reason": 0.90, "max_wrong_not_stated_in_text": 0}
 
 class EvaluationError(ValueError):
     """The corpus or the evaluation contract is invalid."""
@@ -255,7 +264,12 @@ class TruthText:
 
 # A zone block runs from the zone anchor to the last annotated evidence of that anchor
 # (plus a tolerance for the rest of the sentence), never into the next annotated anchor.
+# MP-10: the block is not shorter than the paragraph (``§ N.``) that holds the evidence: the
+# same statement is often repeated in later sub-items of the same paragraph (``wiaty, altany:
+# wysokość … 6,0 m``) and only the first occurrence is annotated; such a repeat is inside the
+# zone's own block, not in a neighbouring zone. The next annotated anchor still ends the block.
 BLOCK_TOLERANCE = 300
+_PARAGRAPH_HEADING = re.compile(r"§\s*\d+[a-z]?\.\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ])")
 SOURCE_STATUSES = (
     "consistent", "indeterminate", "wrong_block", "wrong_page", "unlocatable", "not_applicable", "not_checked",
 )
@@ -291,7 +305,11 @@ def zone_block_spans(sample: Mapping[str, Any], truth: TruthText) -> dict[str, t
     blocks: dict[str, tuple[int, int]] = {}
     for anchor, start in starts.items():
         later = [other for other in ordered if other > start]
-        limit = min(last_end[anchor] + BLOCK_TOLERANCE, later[0] if later else len(truth.text))
+        ceiling = later[0] if later else len(truth.text)
+        limit = min(last_end[anchor] + BLOCK_TOLERANCE, ceiling)
+        heading = _PARAGRAPH_HEADING.search(truth.text, last_end[anchor])
+        if heading is not None:
+            limit = max(limit, min(heading.start(), ceiling))
         blocks[anchor] = (start, max(limit, last_end[anchor]))
     return blocks
 
@@ -464,8 +482,12 @@ def load_corpus(path: Path) -> tuple[dict[str, Any], str]:
     return manifest, sha256_bytes(payload)
 
 
-def validate_corpus(manifest: Mapping[str, Any], base_dir: Path) -> list[str]:
-    """Structural and evidence validation; returns every problem found."""
+def validate_corpus(manifest: Mapping[str, Any], base_dir: Path, profile: str | None = None) -> list[str]:
+    """Structural and evidence validation; returns every problem found.
+
+    ``profile`` of a blind set (MP-01) replaces the fixed composition minima below with the profile's own
+    (a random draw does not guarantee formats or multi-zone samples); without it nothing changes.
+    """
     errors: list[str] = []
     documents = manifest.get("documents")
     samples = manifest.get("samples")
@@ -485,19 +507,21 @@ def validate_corpus(manifest: Mapping[str, Any], base_dir: Path) -> list[str]:
             errors.append(f"document {doc_id}: invalid split")
         texts[doc_id] = TruthText(loaded[doc_id]["pages"], loaded[doc_id]["page_numbers"])
 
-    if len(samples) < MIN_SAMPLES:
-        errors.append(f"{len(samples)} samples < {MIN_SAMPLES}")
-    gminas = {documents[s["document_id"]].get("gmina") for s in samples if s.get("document_id") in documents}
-    if len(gminas) < MIN_GMINAS:
-        errors.append(f"{len(gminas)} gminas < {MIN_GMINAS}")
-    formats = {sample.get("format") for sample in samples}
-    for required in ("pdf_text", "pdf_table", "html"):
-        if required not in formats:
-            errors.append(f"format {required} is not represented")
-    if not formats & {"ocr_real", "ocr_simulated"}:
-        errors.append("no OCR sample")
-    if sum(bool(sample.get("multi_zone")) for sample in samples) < 3:
-        errors.append("fewer than 3 multi-zone samples")
+    blind = bool(profile and PROFILES.get(profile, {}).get("blind"))
+    if not blind:
+        if len(samples) < MIN_SAMPLES:
+            errors.append(f"{len(samples)} samples < {MIN_SAMPLES}")
+        gminas = {documents[s["document_id"]].get("gmina") for s in samples if s.get("document_id") in documents}
+        if len(gminas) < MIN_GMINAS:
+            errors.append(f"{len(gminas)} gminas < {MIN_GMINAS}")
+        formats = {sample.get("format") for sample in samples}
+        for required in ("pdf_text", "pdf_table", "html"):
+            if required not in formats:
+                errors.append(f"format {required} is not represented")
+        if not formats & {"ocr_real", "ocr_simulated"}:
+            errors.append("no OCR sample")
+        if sum(bool(sample.get("multi_zone")) for sample in samples) < 3:
+            errors.append("fewer than 3 multi-zone samples")
 
     seen_ids: set[str] = set()
     for sample in samples:
@@ -550,6 +574,96 @@ def _validate_sample(
             if key in seen:
                 errors.append(f"{label}: duplicate annotation")
             seen.add(key)
+        errors.extend(_validate_zone_extensions(sid, symbol, zone, texts[str(truth_id)]))
+    return errors
+
+
+def _check_location(label: str, item: Mapping[str, Any], truth: TruthText) -> list[str]:
+    """Cytat (po kotwicy) albo sama kotwica musi istnieć w tekście źródłowym, a ``page`` być stroną ich wystąpienia."""
+    anchor, page, evidence = item.get("anchor"), item.get("page"), item.get("evidence")
+    try:
+        if evidence:
+            found = truth.locate(str(evidence), str(anchor) if anchor else None)
+            return [] if page == found else [f"{label}: page is {page}, evidence is on page {found}"]
+        if anchor:
+            truth.anchor_start(str(anchor))
+            if page not in truth.page_numbers or not truth.find_in_page(normalize_text(str(anchor)), page):
+                return [f"{label}: anchor is not on page {page}"]
+    except EvaluationError as exc:
+        return [f"{label}: {exc}"]
+    return []
+
+
+def _validate_zone_extensions(sid: str, symbol: str, zone: Mapping[str, Any], truth: TruthText) -> list[str]:
+    """MP-01: warunki, ``scope_kind``, statusy braku (``absences``) i ustalenia opisowe (``descriptive``) strefy.
+
+    Wszystko opcjonalne; strefa bez tych pól nie dostaje żadnego dodatkowego błędu.
+    """
+    errors: list[str] = []
+    for index, annotation in enumerate(zone.get("annotations", [])):
+        label = f"{sid}/{symbol}#{index}"
+        condition = annotation.get("condition")
+        if condition is not None:
+            if not isinstance(condition, Mapping) or condition.get("type") not in CONDITION_TYPES:
+                errors.append(f"{label}: condition.type must be one of {CONDITION_TYPES}")
+            elif condition["type"] != "none" and not condition.get("text"):
+                errors.append(f"{label}: condition.text is required for condition type {condition['type']}")
+        if annotation.get("scope_kind") is not None and annotation["scope_kind"] not in SCOPE_KINDS:
+            errors.append(f"{label}: scope_kind must be one of {SCOPE_KINDS}")
+    valued = {str(item.get("parameter")) for item in zone.get("annotations", [])}
+    absences = zone.get("absences")
+    if absences is not None and not isinstance(absences, list):
+        errors.append(f"{sid}/{symbol}: absences must be a list")
+        absences = []
+    seen: set[str] = set()
+    for item in absences or []:
+        parameter, status = str(item.get("parameter")), item.get("status")
+        label = f"{sid}/{symbol}/{parameter}"
+        if parameter not in CATALOG:
+            errors.append(f"{label}: absence parameter is not in the catalog")
+        if status not in ABSENCE_STATUSES:
+            errors.append(f"{label}: absence status must be one of {ABSENCE_STATUSES}")
+            continue
+        if parameter in valued:
+            errors.append(f"{label}: a value and an absence in the same pair")
+        if parameter in seen:
+            errors.append(f"{label}: duplicate absence")
+        seen.add(parameter)
+        for alternative in item.get("acceptable_statuses") or []:
+            if alternative not in ABSENCE_STATUSES or alternative == status:
+                errors.append(f"{label}: acceptable_statuses holds an invalid status {alternative!r}")
+        needs = {
+            "not_stated_in_text": ("anchor", "page", "note"),
+            "on_drawing": ("evidence", "page"),
+            "unresolved": ("raw_value", "evidence", "page", "note"),
+            "not_checked": ("note",),
+        }[status]
+        errors.extend(f"{label}: {status} needs {name}" for name in needs if item.get(name) in (None, ""))
+        if status == "unresolved":
+            ambiguity = item.get("ambiguity")
+            if not isinstance(ambiguity, Mapping) or not ambiguity.get("kind"):
+                errors.append(f"{label}: unresolved needs ambiguity.kind")
+            if item.get("raw_value") and item.get("evidence") and normalize_text(str(item["raw_value"])) not in normalize_text(str(item["evidence"])):
+                errors.append(f"{label}: raw_value is not a substring of evidence")
+        if status != "not_checked":
+            errors.extend(_check_location(label, item, truth))
+    descriptive = zone.get("descriptive")
+    if descriptive is not None and not isinstance(descriptive, list):
+        errors.append(f"{sid}/{symbol}: descriptive must be a list")
+        descriptive = []
+    seen_findings: set[tuple[str, str]] = set()
+    for item in descriptive or []:
+        kind = str(item.get("kind"))
+        label = f"{sid}/{symbol}/descriptive:{kind}"
+        if kind not in DESCRIPTIVE_KINDS:
+            errors.append(f"{label}: kind must be one of {DESCRIPTIVE_KINDS}")
+        errors.extend(f"{label}: {name} is required" for name in ("evidence", "anchor", "page") if item.get(name) in (None, ""))
+        key = (kind, normalize_text(str(item.get("evidence"))))
+        if key in seen_findings:
+            errors.append(f"{label}: duplicate finding")
+        seen_findings.add(key)
+        if item.get("evidence"):
+            errors.extend(_check_location(label, item, truth))
     return errors
 
 
@@ -617,7 +731,32 @@ PROFILES: dict[str, dict[str, Any]] = {
         "min_ocr_real": 4,
         "min_html": 4,
         "second_annotator_share": 0.20,
-    }
+    },
+    # MP-01 (protokół, część II): zbiór ślepy z anotacją dwóch osób. Dokumenty z losowania operatu, więc kwot formatów
+    # i strategii zakresu nie ma w etapie 1; podwójna anotacja 100 %, rozstrzygnięcia kompletne (arkusze CSV).
+    # ``min_new_gminas`` liczy gminy spoza ``previous_corpus.gminas`` (lista wykluczeń).
+    "blind-stage1": {
+        "blind": True,
+        "min_samples": 20,
+        "min_new_gminas": 10,
+        "min_voivodeships": 0,
+        "min_pdf_table": 0,
+        "min_ocr_real": 0,
+        "min_html": 0,
+        "second_annotator_share": 1.0,
+        "require_all_strategies": False,
+    },
+    "blind-stage2": {
+        "blind": True,
+        "min_samples": 60,
+        "min_new_gminas": 40,
+        "min_voivodeships": 10,
+        "min_pdf_table": 5,
+        "min_ocr_real": 10,
+        "min_html": 0,
+        "second_annotator_share": 1.0,
+        "require_all_strategies": False,
+    },
 }
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
@@ -695,11 +834,17 @@ def validate_corpus_profile(manifest: Mapping[str, Any], base_dir: Path, profile
                 errors.append(f"{sample.get('sample_id')}/{zone.get('symbol')}: scope_strategy must be one of {SCOPE_STRATEGIES}")
             else:
                 strategies[strategy] += 1
-    for strategy in SCOPE_STRATEGIES:
-        if not strategies[strategy]:
-            errors.append(f"scope strategy {strategy} is not represented in the final set")
+    if rules.get("require_all_strategies", True):
+        for strategy in SCOPE_STRATEGIES:
+            if not strategies[strategy]:
+                errors.append(f"scope strategy {strategy} is not represented in the final set")
 
-    errors.extend(_validate_second_annotation(manifest, base_dir, final, rules))
+    if rules.get("blind"):
+        if len(final_docs) < rules["min_samples"]:
+            errors.append(f"{len(final_docs)} final documents < {rules['min_samples']}")
+        errors.extend(_validate_blind_annotation(manifest, base_dir, final, rules))
+    else:
+        errors.extend(_validate_second_annotation(manifest, base_dir, final, rules))
     freeze = manifest.get("freeze")
     if isinstance(freeze, Mapping):
         if freeze.get("engines_run_before_freeze") != []:
@@ -758,6 +903,82 @@ def _validate_second_annotation(
     log = contents["adjudication_log"] or ""
     errors.extend(agreement.check_adjudication(log, fresh["disagreements"]))
     errors.extend(agreement.check_resolutions_applied(log, final, first, second))
+    return errors
+
+
+def _validate_blind_annotation(
+    manifest: Mapping[str, Any], base_dir: Path, final: Sequence[Mapping[str, Any]], rules: Mapping[str, Any]
+) -> list[str]:
+    """Zbiór ślepy (MP-01): 100 % próbek anotowanych dwa razy, rozstrzygnięcia kompletne i widoczne w manifeście.
+
+    Walidator PRZELICZA wszystko z dwóch arkuszy A i B, dziennika rozstrzygnięć (i arkusza rozstrzygającego, jeśli
+    jest) — tym samym kodem co konwerter ``mpzp_blind_sheets_to_manifest`` — i porównuje wynik ze strefami manifestu
+    oraz z zapisanym raportem zgodności. Manifest, który nie jest wynikiem arkuszy i rozstrzygnięć, jest odrzucany.
+    """
+    block = manifest.get("second_annotation")
+    if not isinstance(block, Mapping) or block.get("format") != "blind_sheets/1":
+        return ["second_annotation (format blind_sheets/1: arkusze A i B, dziennik rozstrzygnięć, raport zgodności) is required"]
+    errors: list[str] = []
+    annotator = block.get("annotator")
+    if not isinstance(annotator, Mapping) or annotator.get("kind") != "human" or not annotator.get("id"):
+        errors.append("second_annotation.annotator must be a human ({id, kind: human})")
+    final_ids = {item["sample_id"] for item in final}
+    covered = set(block.get("sample_ids") or [])
+    if covered != final_ids:
+        errors.append(
+            f"a blind set needs double annotation of 100% of samples: second_annotation covers "
+            f"{len(covered & final_ids)} of {len(final_ids)}"
+        )
+    primary_ids = {
+        item["annotator"]["id"] for item in final if isinstance(item.get("annotator"), Mapping) and item["annotator"].get("id")
+    }
+    if isinstance(annotator, Mapping) and annotator.get("id") in primary_ids:
+        errors.append("the second annotator must be a different person than the first")
+    for item in final:
+        who: Mapping[str, Any] = item["annotator"] if isinstance(item.get("annotator"), Mapping) else {}
+        if who.get("independent_human_review") != "done":
+            meta: Mapping[str, Any] = item["annotation_meta"] if isinstance(item.get("annotation_meta"), Mapping) else {}
+            reasons = "; ".join(meta.get("pending_reasons") or []) or "not recorded"
+            errors.append(f"{item['sample_id']}: independent_human_review is not done ({reasons})")
+    contents: dict[str, str | None] = {}
+    for key in ("first_sheet", "second_sheet", "adjudication_log", "agreement_report", "resolution_sheet"):
+        if key == "resolution_sheet" and not block.get(key):
+            contents[key] = ""
+            continue
+        contents[key] = None
+        actual = _file_sha256(base_dir, block.get(key))
+        if actual is None:
+            errors.append(f"second_annotation.{key} is missing or unreadable")
+        elif actual != block.get(f"{key}_sha256"):
+            errors.append(f"second_annotation.{key} differs from its recorded SHA-256")
+        else:
+            contents[key] = (base_dir / block[key]).read_text(encoding="utf-8")
+    if any(value is None for value in contents.values()):
+        return errors
+    from scripts import mpzp_blind_sheets_to_manifest as blind_sheets  # lazy: the converter imports this module
+
+    try:
+        derived = blind_sheets.derive(
+            contents["first_sheet"] or "", contents["second_sheet"] or "", contents["adjudication_log"] or "",
+            contents["resolution_sheet"] or "", manifest, base_dir,
+        )
+    except blind_sheets.ConversionRefused as exc:
+        return [*errors, *(f"blind sheets: {problem}" for problem in exc.problems)]
+    report = json.loads(contents["agreement_report"] or "{}")
+    if report != json.loads(json.dumps(derived.agreement)):
+        errors.append("agreement report does not match the two independent sheets; recompute it")
+    for item in final:
+        sid = item["sample_id"]
+        if sid not in derived.zones:
+            errors.append(f"{sid}: no annotation in the sheets")
+        elif canonical_json(derived.zones[sid]) != canonical_json(item.get("zones")):
+            errors.append(f"{sid}: zones differ from the sheets and the adjudication log (resolutions are not applied)")
+        elif derived.sheet_incomplete.get(sid):
+            errors.append(f"{sid}: annotation is incomplete in the sheets ({'; '.join(derived.sheet_incomplete[sid])})")
+        if not item.get("annotated_at"):
+            errors.append(f"{sid}: annotated_at is required")
+    if isinstance(annotator, Mapping) and not annotator.get("annotated_at"):
+        errors.append("second_annotation.annotator.annotated_at is required")
     return errors
 
 
@@ -858,6 +1079,7 @@ def engine_result_from_parse(parse_result: MpzpParseResult, page_numbers: Sequen
         status=parse_result.status,
         warning_codes=tuple(sorted({w.code for w in parse_result.warnings})),
         usage=EngineUsage(),
+        parse=parse_result,
     )
 
 
@@ -894,7 +1116,10 @@ class V3Engine:
         if symbols:
             extraction, _ = build_extraction(loaded)
             tree = build_tree_from_extraction(extraction)
-            resolution = resolve_zone_scope(structure_view(tree), list(symbols))
+            resolution = resolve_zone_scope(
+                structure_view(tree), list(symbols),
+                ocr_confusions=extraction.extraction_method == "ocr" or extraction.ocr_used,
+            )
             page_of = {index + 1: number for index, number in enumerate(page_numbers)}
             for symbol in symbols:
                 result.blocks[symbol] = [
@@ -1216,6 +1441,136 @@ def value_rows(rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
                 }
             )
     return result
+
+
+# --- poprawny powód braku wartości (MP-01 / MP-03) -----------------------------------------------
+
+
+def derive_parameter_states(parse_result: MpzpParseResult, symbols: Sequence[str], url: str | None = None) -> dict[str, dict[str, str]]:
+    """Stan każdego parametru katalogu per strefa — ta sama warstwa mapowania co w produkcji (ADR-035).
+
+    Nie jest to druga implementacja reguł: wywoływane są ``attach_zone_contract`` / ``parameter_statuses`` z
+    ``app.services.mpzp_contract`` na wyniku parsera, tak jak robi to orkiestrator analizy i indeks MPZP.
+    """
+    from app.services.mpzp_contract import attach_zone_contract, parameter_statuses, parse_context
+    from app.services.mpzp_zones import map_parser_zone_to_analyze_response
+
+    context = parse_context(parse_result.warnings)
+    parser_zones = {zone.zone_symbol: zone for zone in parse_result.zones}
+    source = SourceMetadata(source_name="MPZP_BIP", source_url=url, confidence=0.9, manual_review_required=False)
+    states: dict[str, dict[str, str]] = {}
+    for symbol in symbols:
+        parser_zone = parser_zones.get(symbol)
+        if parser_zone is None:
+            statuses = parameter_statuses([], [], context.for_zone(symbol))
+        else:
+            mapped, _skipped = map_parser_zone_to_analyze_response(parser_zone, 0.0, source, evidence=None)
+            statuses = list(attach_zone_contract(mapped, parser_zone, context.for_zone(symbol)).parameter_statuses or [])
+        states[symbol] = {item.parameter: str(item.status) for item in statuses}
+    return states
+
+
+def truth_status(zone: Mapping[str, Any], parameter: str) -> tuple[str | None, tuple[str, ...]]:
+    """Status pary z anotacji: ``stated`` (jest wartość wymagana w sekcji strefy), status braku albo ``None``.
+
+    Para tylko z wartościami ``acceptable`` / ``general_clause`` nie ma jednoznacznego statusu (``None``).
+    """
+    if _annotation_sets(zone, parameter)["required"]:
+        return "stated", ()
+    for item in zone.get("absences") or []:
+        if item.get("parameter") == parameter:
+            return str(item["status"]), tuple(item.get("acceptable_statuses") or ())
+    return None, ()
+
+
+def score_absence_sample(
+    sample: Mapping[str, Any], document: Mapping[str, Any], states: Mapping[str, Mapping[str, str]] | None, engine: str
+) -> list[dict[str, Any]]:
+    """Jeden wiersz na parę (strefa, parametr) z jednoznacznym statusem w anotacji; ``states=None`` = silnik bez stanów."""
+    rows: list[dict[str, Any]] = []
+    for zone in sample["zones"]:
+        symbol = zone["symbol"]
+        for parameter in CATALOG:
+            truth, alternatives = truth_status(zone, parameter)
+            if truth is None:
+                continue
+            predicted = "no_state" if states is None else str(states.get(symbol, {}).get(parameter, "no_state"))
+            eligible = truth in ("not_stated_in_text", "on_drawing", "unresolved")
+            rows.append(
+                {
+                    "engine": engine,
+                    "sample_id": sample["sample_id"],
+                    "document_id": sample["document_id"],
+                    "gmina": document.get("gmina"),
+                    "split": sample["split"],
+                    "format": sample["format"],
+                    "zone_symbol": symbol,
+                    "parameter": parameter,
+                    "truth_status": truth,
+                    "acceptable_statuses": list(alternatives),
+                    "predicted_status": predicted,
+                    "eligible": eligible,
+                    "correct": (predicted == truth or predicted in alternatives) if eligible else None,
+                    # twierdzenie „nie ma w tekście”, gdy anotacja ma wartość albo inny powód braku (MP-03)
+                    "wrong_not_stated_in_text": predicted == "not_stated_in_text" and truth != "not_stated_in_text"
+                    and truth != "not_checked" and "not_stated_in_text" not in alternatives,
+                }
+            )
+    return rows
+
+
+def absence_metrics(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Miara „poprawny powód braku” (MP-03: ≥ 0,90 i 0 błędnych ``not_stated_in_text``).
+
+    Mianownik: pary, w których anotacja podaje powód braku (``not_stated_in_text``, ``on_drawing``, ``unresolved``);
+    ``not_checked`` anotatora jest poza mianownikiem. Pary ``stated`` wchodzą tylko do liczby błędnych
+    ``not_stated_in_text``. Bez takich par (manifest bez pól statusów braku, np. BK-603): ``no_eligible_cases``.
+    """
+    eligible = [row for row in rows if row["eligible"]]
+    excluded = {
+        "annotator_not_checked": sum(1 for row in rows if row["truth_status"] == "not_checked"),
+        "engine_without_state": sum(1 for row in eligible if row["predicted_status"] == "no_state"),
+    }
+    if not eligible:
+        return {
+            "status": "no_eligible_cases",
+            "criterion": dict(ABSENCE_CRITERION),
+            "correct_reason": ratio(0, 0),
+            "wrong_not_stated_in_text": {"count": 0, "where_annotation_has_value": 0, "where_other_reason": 0},
+            "by_truth_status": {},
+            "excluded": excluded,
+            "passed": None,
+        }
+    correct = sum(1 for row in eligible if row["correct"])
+    wrong = [row for row in rows if row["wrong_not_stated_in_text"]]
+    by_truth: dict[str, Any] = {}
+    for status in ABSENCE_STATUSES:
+        group = [row for row in eligible if row["truth_status"] == status]
+        if group:
+            by_truth[status] = {
+                "total": len(group),
+                "correct": sum(1 for row in group if row["correct"]),
+                "predicted": dict(sorted(Counter(row["predicted_status"] for row in group).items())),
+            }
+    reason = ratio(correct, len(eligible))
+    wrong_count = len(wrong)
+    return {
+        "status": "evaluated",
+        "criterion": dict(ABSENCE_CRITERION),
+        "correct_reason": reason,
+        "wrong_not_stated_in_text": {
+            "count": wrong_count,
+            "where_annotation_has_value": sum(1 for row in wrong if row["truth_status"] == "stated"),
+            "where_other_reason": sum(1 for row in wrong if row["truth_status"] != "stated"),
+        },
+        "by_truth_status": by_truth,
+        "excluded": excluded,
+        "passed": bool(
+            reason["value"] is not None
+            and reason["value"] >= ABSENCE_CRITERION["min_correct_reason"]
+            and wrong_count <= ABSENCE_CRITERION["max_wrong_not_stated_in_text"]
+        ),
+    }
 
 
 # --- scope of the zone block (PV3-06) ----------------------------------------------------------
@@ -1684,6 +2039,7 @@ def evaluate(
     per_sample: list[dict[str, Any]] = []
     scope_rows: list[dict[str, Any]] = []
     contamination_rows: list[dict[str, Any]] = []
+    absence_rows: list[dict[str, Any]] = []
     blocks_reported = False
     labels = load_scope_labels(base_dir)
     for sample in manifest["samples"]:
@@ -1700,6 +2056,11 @@ def evaluate(
             truth=truths[truth_id], engine=engine.name, page_only=truth_id != doc_id,
         )
         rows.extend(sample_rows)
+        if any(zone.get("absences") for zone in sample["zones"]):
+            states = result.parameter_states
+            if states is None and result.parse is not None:
+                states = derive_parameter_states(result.parse, symbols, document.get("url"))
+            absence_rows.extend(score_absence_sample(sample, document, states, engine.name))
         blocks_reported = blocks_reported or bool(result.blocks)
         sample_scope, sample_contamination = score_scope(
             sample, result, truths[truth_id], labels, page_only=truth_id != doc_id
@@ -1723,6 +2084,8 @@ def evaluate(
             }
             _check_contract(engine.name, discovered)
             found_symbols = set(discovered.zones)
+            if "ZONE_SYMBOL_NOT_DISCOVERED" in discovered.warning_codes:
+                found_symbols.discard("UNKNOWN")  # znacznik „nie odkryto symbolu”, nie symbol strefy
             discovery.append(
                 {
                     "sample_id": sample["sample_id"],
@@ -1742,6 +2105,8 @@ def evaluate(
         "by_gate": compare.rejection_gate_table(rejection_records),
     }
     metrics["scope"] = scope_metrics(scope_rows, contamination_rows, blocks_reported)
+    absence_rows.sort(key=lambda r: (r["sample_id"], r["zone_symbol"], r["parameter"]))
+    metrics["absence_reason"] = absence_metrics(absence_rows)
     if engine.supports_discovery:
         recalled = sum(len(item["recalled"]) for item in discovery)
         annotated = sum(len(item["annotated_symbols"]) for item in discovery)
@@ -1761,6 +2126,7 @@ def evaluate(
         "rejection_records": rejection_records,
         "scope_rows": scope_rows,
         "contamination_rows": contamination_rows,
+        "absence_rows": absence_rows,
         "parser_version": version,
         "observations": {"engine": engine.name, "version": version, "per_sample": per_sample},
     }
@@ -2139,6 +2505,7 @@ def render_report(
         lines.append(f"| `{hint}` | {count} |")
     lines.append("")
     lines.extend(_scope_section(metrics["scope"]))
+    lines.extend(_absence_section(metrics.get("absence_reason") or {}))
     lines.extend(_rejection_section(metrics["rejections"]))
     lines.extend(_observation_section(result["observations"]))
     return "\n".join(lines)
@@ -2199,6 +2566,25 @@ def _scope_section(scope: Mapping[str, Any]) -> list[str]:
     lines.extend(f"| `{key}` | {_cell(metric)} |" for key, metric in scope["by_applicability"].items())
     lines.extend(["", "| Format | Zasięg zakresu |", "|---|---|"])
     lines.extend(f"| `{key}` | {_cell(metric)} |" for key, metric in scope["by_format"].items())
+    lines.append("")
+    return lines
+
+
+def _absence_section(absence: Mapping[str, Any]) -> list[str]:
+    """Sekcja raportu tylko dla manifestu ze statusami braku (MP-01); korpus BK-603 jej nie ma."""
+    if absence.get("status") != "evaluated":
+        return []
+    reason, wrong = absence["correct_reason"], absence["wrong_not_stated_in_text"]
+    lines = [
+        "## Poprawny powód braku wartości (MP-03)", "",
+        f"- poprawny powód: {_cell(reason)} (kryterium ≥ {absence['criterion']['min_correct_reason']:.2f});",
+        f"- błędne `not_stated_in_text`: {wrong['count']} (z wartością w anotacji: {wrong['where_annotation_has_value']}, "
+        f"przy innym powodzie braku: {wrong['where_other_reason']}; kryterium: {absence['criterion']['max_wrong_not_stated_in_text']});",
+        f"- kryterium MP-03: {'spełnione' if absence['passed'] else 'niespełnione'}.", "",
+        "| Status w anotacji | Pary | Poprawnie | Przewidziane statusy |", "|---|---:|---:|---|",
+    ]
+    for status, item in absence["by_truth_status"].items():
+        lines.append(f"| `{status}` | {item['total']} | {item['correct']} | `{canonical_json(item['predicted'])}` |")
     lines.append("")
     return lines
 
@@ -2291,6 +2677,9 @@ def write_outputs(
     )
     _dump(output_dir / "scope_results.json", {"manifest_sha256": digest, "scope": result["metrics"]["scope"],
                                                "rows": result["scope_rows"], "contamination": result["contamination_rows"]})
+    if result.get("absence_rows"):
+        _dump(output_dir / "absence_results.json", {"manifest_sha256": digest, "absence_reason": result["metrics"]["absence_reason"],
+                                                     "rows": result["absence_rows"]})
     _write_csv(
         output_dir / "parameter_results.csv",
         ("engine", "sample_id", "document_id", "gmina", "split", "format", "multi_zone", "zone_symbol", "parameter",
@@ -2457,7 +2846,7 @@ def validate_only(corpus_path: Path, profile: str | None) -> int:
     except (OSError, json.JSONDecodeError) as exc:
         print(f"cannot load corpus {corpus_path}: {exc}", file=sys.stderr)
         return 1
-    errors = validate_corpus(manifest, corpus_path.parent)
+    errors = validate_corpus(manifest, corpus_path.parent, profile)
     if profile:
         errors.extend(validate_corpus_profile(manifest, corpus_path.parent, profile))
     for error in errors:

@@ -96,7 +96,10 @@ def case_blocks(case: GoldenCase) -> list[ZoneBlock]:
     loaded = ev.load_document(base, manifest["documents"][sample["document_id"]])
     extraction, _ = ev.build_extraction(loaded)
     tree = build_tree_from_extraction(extraction)
-    resolution = resolve_zone_scope(structure_view(tree), list(case.symbols))
+    resolution = resolve_zone_scope(
+        structure_view(tree), list(case.symbols),
+        ocr_confusions=extraction.extraction_method == "ocr" or extraction.ocr_used,
+    )
     blocks: dict[str, ZoneBlock] = {}
     for symbol in case.symbols:
         for block in resolution.blocks_for(symbol):

@@ -162,10 +162,12 @@ def download_log(manifest: Mapping[str, Any], only_final: bool = False) -> str:
 _FREEZE_ONLY = ("missing freeze record", "annotations changed after freeze")
 
 
-def freeze(manifest: dict[str, Any], base_dir: Path, today: str | None = None) -> dict[str, Any]:
-    """Writes the freeze record if, and only if, everything else is valid."""
-    errors = [e for e in ev.validate_corpus(manifest, base_dir) if not e.startswith(_FREEZE_ONLY)]
-    errors += ev.validate_corpus_profile(manifest, base_dir, "final-v2")
+def freeze(
+    manifest: dict[str, Any], base_dir: Path, today: str | None = None, profile: str = "final-v2"
+) -> dict[str, Any]:
+    """Writes the freeze record if, and only if, everything else is valid (``profile``: final-v2, blind-stage1/2)."""
+    errors = [e for e in ev.validate_corpus(manifest, base_dir, profile) if not e.startswith(_FREEZE_ONLY)]
+    errors += ev.validate_corpus_profile(manifest, base_dir, profile)
     if errors:
         raise ToolError("cannot freeze, the corpus is not valid:\n  " + "\n  ".join(errors))
     manifest["freeze"] = {
@@ -225,7 +227,7 @@ def _cmd_download_log(args: argparse.Namespace) -> int:
 
 
 def _cmd_freeze(args: argparse.Namespace) -> int:
-    manifest = freeze(_read(args.corpus), args.corpus.parent)
+    manifest = freeze(_read(args.corpus), args.corpus.parent, profile=args.profile)
     _write_json(args.corpus, manifest)
     print(f"frozen: annotations_sha256={manifest['freeze']['annotations_sha256']}")
     return 0
@@ -255,6 +257,8 @@ def build_parser() -> argparse.ArgumentParser:
     log.set_defaults(handler=_cmd_download_log)
     frz = sub.add_parser("freeze")
     frz.add_argument("--corpus", type=Path, required=True)
+    frz.add_argument("--profile", choices=sorted(ev.PROFILES), default="final-v2",
+                     help="corpus profile that must be satisfied (blind-stage1/2: MP-01 blind set from sheets)")
     frz.set_defaults(handler=_cmd_freeze)
     return parser
 

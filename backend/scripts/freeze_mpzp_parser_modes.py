@@ -20,6 +20,22 @@ strona z bloku, nie z pierwszego zdania o tej treści w dokumencie), kod ``SCANN
 ``ZONE_SECTION_NOT_FOUND`` dla skanu bez tekstu oraz wersja parsera w evidence. Żadna wartość liczbowa ani
 żadna wcześniej zwrócona wartość opisowa nie zniknęła ani nie zmieniła się.
 
+2026-11-24, MP-11 (``mpzp-parser/3.2-det+scope.5``) — graf odwołań §/ust./pkt/lit. i rysunku planu w trybie blokowym.
+Przegląd różnic względem poprzedniego zamrożenia: w trybie ``blocks`` każda strefa z sekcją dostała pole
+``reference_check`` (liczniki i lista odwołań, ``reference-graph/1.0``) i nowa wersja parsera w evidence; tryb
+``legacy`` nie zmienił się w ogóle. Żadna wartość liczbowa ani opisowa nie zniknęła, nie zmieniła się ani nie została dodana
+(na tych dokumentach nie ma odwołań, które niosłyby wartości: wartości przez odwołanie pojawiają się w korpusie
+ewaluacji i w planie „Stare Miasto”, nie tutaj).
+
+2026-12-06, MP-16 (``mpzp-parser/3.3-det+scope.5``, ``quantity-lexicon/1.1``) — wysokość elewacji/attyki/kalenicy budynku
+w leksykonie (oba tryby).
+Przegląd różnic: zmieniły się wyłącznie ciągi wersji (parser, silnik ilości) — dokumenty migawki nie zawierają
+nowych sformułowań; nowe wartości widać na ``mpzp_live`` (Legnica 1MW/1MN/1E, Czarny Bór 1MN).
+
+2026-12-06, MP-12 (``mpzp-parser/3.3-det+scope.6``) — tabele macierzowe parametrów w trybie blokowym (PDF tekstowe):
+wartości z komórek zamiast spłaszczonego tekstu tabeli. Przegląd różnic: tylko wersja trybu ``blocks`` — dokumenty
+migawki nie mają tabel macierzowych.
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """
