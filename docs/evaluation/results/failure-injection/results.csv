@@ -1,0 +1,249 @@
+source,scenario,applicable,na_reason,expected,http_status,error_code,analysis_status,section_status,reason_codes,new_warning_codes,quality_status,snapshot_matches_response,cache_second_request,recovery_after_refresh,other_sources_intact,report_checked,unrouted_requests,foreign_host_requests,passed,failures,notes
+bdot_buildings,catalog_guard,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,connection_reset,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,corrupted_zip,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,disallowed_source,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,empty_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,html_instead_of_xml,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,http_5xx,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,malformed_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,missing_layer,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,no_local_data,True,,no_coverage/unavailable/unknown,200,,partial,no_coverage,NO_ACTIVE_RELEASE,,no_coverage,True,hit:same_status,no_coverage:baseline,True,True,0,0,True,,pdf_len=101682
+bdot_buildings,oversized_payload,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,service_exception_200,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,stale_cache,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,timeout,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_buildings,wrong_crs,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,catalog_guard,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,connection_reset,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,corrupted_zip,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,disallowed_source,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,empty_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,html_instead_of_xml,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,http_5xx,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,malformed_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,missing_layer,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,no_local_data,True,,no_coverage/unavailable/unknown,200,,partial,no_coverage,NO_ACTIVE_RELEASE,,no_coverage,True,hit:same_status,no_coverage:baseline,True,True,0,0,True,,pdf_len=101682
+bdot_road,oversized_payload,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,service_exception_200,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,stale_cache,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,timeout,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+bdot_road,wrong_crs,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,catalog_guard,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,connection_reset,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,corrupted_zip,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,disallowed_source,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,empty_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,html_instead_of_xml,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,http_5xx,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,malformed_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,missing_layer,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,no_local_data,True,,no_coverage/unavailable/unknown,200,,partial,no_coverage,EGIB_CONTRACT_REQUIRED,,no_coverage,True,hit:same_status,no_coverage:baseline,True,True,0,0,True,,pdf_len=101682
+egib,oversized_payload,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,service_exception_200,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,stale_cache,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,timeout,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+egib,wrong_crs,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+gdos,catalog_guard,False,źródło nie przechodzi przez guard katalogu (adres stały w kodzie albo w ustawieniach),,,,,,,,,,,,,,0,0,,,
+gdos,connection_reset,True,,unavailable,200,,partial,unavailable,SERVICE_HTTP_ERROR,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100496
+gdos,corrupted_zip,False,źródło nie dostarcza archiwów ZIP na ścieżce /analyze (odpowiedź to XML/HTML/tekst/GeoTIFF),,,,,,,,,,,,,,0,0,,,
+gdos,disallowed_source,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,GDOS_WARNING,unavailable,True,hit:same_status,unavailable:differs,True,True,0,0,True,,pdf_len=100523
+gdos,empty_body,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100668
+gdos,html_instead_of_xml,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100668
+gdos,http_5xx,True,,unavailable,200,,partial,unavailable,SERVICE_HTTP_ERROR,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100505
+gdos,malformed_body,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100668
+gdos,missing_layer,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100664
+gdos,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+gdos,oversized_payload,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100528
+gdos,service_exception_200,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100668
+gdos,stale_cache,True,,unavailable,200,,partial,unavailable,SERVICE_TIMEOUT,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100498
+gdos,timeout,True,,unavailable,200,,partial,unavailable,SERVICE_TIMEOUT,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100498
+gdos,wrong_crs,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,GDOS_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100668
+isok,catalog_guard,False,źródło nie przechodzi przez guard katalogu (adres stały w kodzie albo w ustawieniach),,,,,,,,,,,,,,0,0,,,
+isok,connection_reset,True,,unavailable,200,,partial,unavailable,SERVICE_HTTP_ERROR,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101533
+isok,corrupted_zip,False,źródło nie dostarcza archiwów ZIP na ścieżce /analyze (odpowiedź to XML/HTML/tekst/GeoTIFF),,,,,,,,,,,,,,0,0,,,
+isok,disallowed_source,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,ISOK_WARNING,unavailable,True,hit:same_status,unavailable:differs,True,True,0,0,True,,pdf_len=101524
+isok,empty_body,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101705
+isok,html_instead_of_xml,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101705
+isok,http_5xx,True,,unavailable,200,,partial,unavailable,SERVICE_HTTP_ERROR,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101542
+isok,malformed_body,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101705
+isok,missing_layer,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101705
+isok,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+isok,oversized_payload,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101565
+isok,service_exception_200,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101705
+isok,stale_cache,True,,unavailable,200,,partial,unavailable,SERVICE_TIMEOUT,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101535
+isok,timeout,True,,unavailable,200,,partial,unavailable,SERVICE_TIMEOUT,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101535
+isok,wrong_crs,True,,unavailable,200,,partial,unavailable,INVALID_RESPONSE,ISOK_WARNING,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101705
+kimpzp,catalog_guard,False,źródło nie przechodzi przez guard katalogu (adres stały w kodzie albo w ustawieniach),,,,,,,,,,,,,,0,0,,,
+kimpzp,connection_reset,True,,unavailable/unknown,200,,partial,unavailable,KIMPZP_SERVICE_ERROR,MPZP_DISCOVERY_UNAVAILABLE,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=95977
+kimpzp,corrupted_zip,False,źródło nie dostarcza archiwów ZIP na ścieżce /analyze (odpowiedź to XML/HTML/tekst/GeoTIFF),,,,,,,,,,,,,,0,0,,,
+kimpzp,disallowed_source,True,,unavailable/unknown,200,,partial,unavailable,KIMPZP_SERVICE_ERROR,MPZP_DISCOVERY_UNAVAILABLE,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=98730
+kimpzp,empty_body,True,,unavailable/unknown,200,,partial,unknown,KIMPZP_EMPTY_RESPONSE,MPZP_DISCOVERY_UNKNOWN,unknown,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=94894
+kimpzp,html_instead_of_xml,True,,unavailable/unknown,200,,partial,unknown,KIMPZP_UNRECOGNIZED_RESPONSE,MPZP_DISCOVERY_UNKNOWN,unknown,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=94937
+kimpzp,http_5xx,True,,unavailable/unknown,200,,partial,unavailable,KIMPZP_SERVICE_ERROR,MPZP_DISCOVERY_UNAVAILABLE,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=98510
+kimpzp,malformed_body,True,,unavailable/unknown,200,,partial,unknown,KIMPZP_UNRECOGNIZED_RESPONSE,MPZP_DISCOVERY_UNKNOWN,unknown,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=94937
+kimpzp,missing_layer,True,,unavailable/unknown,200,,partial,unavailable,KIMPZP_SERVICE_ERROR,MPZP_DISCOVERY_UNAVAILABLE,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=95240
+kimpzp,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+kimpzp,oversized_payload,True,,unavailable/unknown,200,,partial,unavailable,KIMPZP_SERVICE_ERROR,MPZP_DISCOVERY_UNAVAILABLE,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=96052
+kimpzp,service_exception_200,True,,unavailable/unknown,200,,partial,unavailable,KIMPZP_SERVICE_ERROR,MPZP_DISCOVERY_UNAVAILABLE,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=95240
+kimpzp,stale_cache,True,,unavailable/unknown,200,,partial,unavailable,KIMPZP_SERVICE_ERROR,MPZP_DISCOVERY_UNAVAILABLE,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=96002
+kimpzp,timeout,True,,unavailable/unknown,200,,partial,unavailable,KIMPZP_SERVICE_ERROR,MPZP_DISCOVERY_UNAVAILABLE,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=96002
+kimpzp,wrong_crs,True,,unavailable/unknown,200,,partial,unavailable,KIMPZP_SERVICE_ERROR,MPZP_DISCOVERY_UNAVAILABLE,unavailable,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=95240
+kiut_preview,catalog_guard,False,źródło nie przechodzi przez guard katalogu (adres stały w kodzie albo w ustawieniach),,,,,,,,,,,,,,0,0,,,
+kiut_preview,connection_reset,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101739
+kiut_preview,corrupted_zip,False,źródło nie dostarcza archiwów ZIP na ścieżce /analyze (odpowiedź to XML/HTML/tekst/GeoTIFF),,,,,,,,,,,,,,0,0,,,
+kiut_preview,disallowed_source,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101741
+kiut_preview,empty_body,True,,not_covered (kontrakt źródła),200,,partial,not_covered,,,no_coverage,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101779
+kiut_preview,html_instead_of_xml,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101741
+kiut_preview,http_5xx,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101741
+kiut_preview,malformed_body,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101741
+kiut_preview,missing_layer,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101741
+kiut_preview,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+kiut_preview,oversized_payload,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101741
+kiut_preview,service_exception_200,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101741
+kiut_preview,stale_cache,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101739
+kiut_preview,timeout,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101739
+kiut_preview,wrong_crs,True,,unknown,200,,partial,unknown,,,unknown,True,hit:same_status,covered:baseline,True,True,0,0,True,,pdf_len=101741
+kiut_vector,catalog_guard,True,,unavailable,200,,partial,unavailable,,,partial,True,hit:same_status,unavailable:baseline,True,True,0,0,True,,pdf_len=101682
+kiut_vector,connection_reset,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,corrupted_zip,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,disallowed_source,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,empty_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,html_instead_of_xml,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,http_5xx,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,malformed_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,missing_layer,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,no_local_data,True,,unavailable,200,,partial,unavailable,,,partial,True,hit:same_status,unavailable:baseline,True,True,0,0,True,,pdf_len=101682
+kiut_vector,oversized_payload,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,service_exception_200,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,stale_cache,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,timeout,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+kiut_vector,wrong_crs,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,catalog_guard,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,connection_reset,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,corrupted_zip,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,disallowed_source,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,empty_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,html_instead_of_xml,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,http_5xx,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,malformed_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,missing_layer,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,no_local_data,True,,no_coverage/unavailable/unknown,200,,partial,no_coverage,NO_ACTIVE_RELEASE,,no_coverage,True,hit:same_status,no_coverage:baseline,True,True,0,0,True,,pdf_len=101682
+land_cover,oversized_payload,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,service_exception_200,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,stale_cache,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,timeout,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+land_cover,wrong_crs,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+mpzp_document,catalog_guard,False,źródło nie przechodzi przez guard katalogu (adres stały w kodzie albo w ustawieniach),,,,,,,,,,,,,,0,0,,,
+mpzp_document,connection_reset,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,no_zones,,MPZP_DOCUMENT_UNAVAILABLE,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=96954
+mpzp_document,corrupted_zip,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,no_zones,,MPZP_DOCUMENT_UNAVAILABLE,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=96954
+mpzp_document,disallowed_source,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,no_zones,,MPZP_DOCUMENT_UNAVAILABLE,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=96954
+mpzp_document,empty_body,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,no_zones,,MPZP_DOCUMENT_UNAVAILABLE,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=96954
+mpzp_document,html_instead_of_xml,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,ZONE_NOT_IN_DOCUMENT,,ZONE_NOT_IN_DOCUMENT,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=101176
+mpzp_document,http_5xx,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,no_zones,,MPZP_DOCUMENT_UNAVAILABLE,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=96954
+mpzp_document,malformed_body,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,no_zones,,MPZP_PARSER_EMPTY;PARSER_UNEXPECTED_ERROR,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=97165
+mpzp_document,missing_layer,False,dokument jest pojedynczym plikiem — brak warstw/typeName,,,,,,,,,,,,,,0,0,,,
+mpzp_document,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+mpzp_document,oversized_payload,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,no_zones,,MPZP_DOCUMENT_UNAVAILABLE,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=96954
+mpzp_document,service_exception_200,False,dokument (PDF/HTML/ZIP) nie ma protokołu wyjątków usługi,,,,,,,,,,,,,,0,0,,,
+mpzp_document,stale_cache,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,no_zones,,MPZP_DOCUMENT_UNAVAILABLE,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=96954
+mpzp_document,timeout,True,,brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``,200,,partial,no_zones,,MPZP_DOCUMENT_UNAVAILABLE,partial,True,hit:same_status,SECTION_UNCERTAIN:baseline,True,True,0,0,True,,pdf_len=96954
+mpzp_document,wrong_crs,False,odpowiedź nie niesie geometrii ani deklaracji układu współrzędnych,,,,,,,,,,,,,,0,0,,,
+nmt_rest,catalog_guard,False,źródło nie przechodzi przez guard katalogu (adres stały w kodzie albo w ustawieniach),,,,,,,,,,,,,,0,0,,,
+nmt_rest,connection_reset,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101519
+nmt_rest,corrupted_zip,False,źródło nie dostarcza archiwów ZIP na ścieżce /analyze (odpowiedź to XML/HTML/tekst/GeoTIFF),,,,,,,,,,,,,,0,0,,,
+nmt_rest,disallowed_source,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101519
+nmt_rest,empty_body,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101585
+nmt_rest,html_instead_of_xml,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101585
+nmt_rest,http_5xx,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101519
+nmt_rest,malformed_body,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101585
+nmt_rest,missing_layer,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101585
+nmt_rest,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+nmt_rest,oversized_payload,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101585
+nmt_rest,service_exception_200,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101585
+nmt_rest,stale_cache,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101519
+nmt_rest,timeout,True,,available z zapasowych wysokości WCS + NMT_WARNING (bez zer),200,,partial,available,,NMT_WARNING,available,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=101519
+nmt_rest,wrong_crs,False,żądanie nie ma parametru CRS (zawsze EPSG:2180); odpowiedź tekstowa nie deklaruje układu,,,,,,,,,,,,,,0,0,,,
+nmt_wcs,catalog_guard,True,,no_coverage/unavailable,200,,partial,unavailable,SOURCE_NOT_RUNNABLE,NMT_RELIEF_WARNING,partial,True,hit:same_status,unavailable:differs,True,True,0,0,True,,pdf_len=99361
+nmt_wcs,connection_reset,True,,no_coverage/unavailable,200,,partial,unavailable,SERVICE_ERROR,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99569
+nmt_wcs,corrupted_zip,False,źródło nie dostarcza archiwów ZIP na ścieżce /analyze (odpowiedź to XML/HTML/tekst/GeoTIFF),,,,,,,,,,,,,,0,0,,,
+nmt_wcs,disallowed_source,True,,no_coverage/unavailable,200,,partial,unavailable,SERVICE_ERROR,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99491
+nmt_wcs,empty_body,True,,no_coverage/unavailable,200,,partial,unavailable,CONTRACT_MISMATCH,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99875
+nmt_wcs,html_instead_of_xml,True,,no_coverage/unavailable,200,,partial,unavailable,CONTRACT_MISMATCH,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99778
+nmt_wcs,http_5xx,True,,no_coverage/unavailable,200,,partial,unavailable,SERVICE_ERROR,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99577
+nmt_wcs,malformed_body,True,,no_coverage/unavailable,200,,partial,unavailable,RASTER_DECODE_ERROR,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100333
+nmt_wcs,missing_layer,True,,no_coverage/unavailable,200,,partial,unavailable,SERVICE_ERROR,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=100122
+nmt_wcs,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+nmt_wcs,oversized_payload,True,,no_coverage/unavailable,200,,partial,unavailable,RASTER_TOO_LARGE,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99601
+nmt_wcs,service_exception_200,True,,no_coverage (kontrakt źródła),200,,partial,no_coverage,OUTSIDE_COVERAGE,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99794
+nmt_wcs,stale_cache,True,,no_coverage/unavailable,200,,partial,unavailable,SERVICE_TIMEOUT,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99485
+nmt_wcs,timeout,True,,no_coverage/unavailable,200,,partial,unavailable,SERVICE_TIMEOUT,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99485
+nmt_wcs,wrong_crs,True,,no_coverage/unavailable,200,,partial,unavailable,RASTER_CRS_MISMATCH,NMT_RELIEF_WARNING,partial,True,hit:same_status,available:baseline,True,True,0,0,True,,pdf_len=99804
+pog_local,catalog_guard,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,connection_reset,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,corrupted_zip,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,disallowed_source,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,empty_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,html_instead_of_xml,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,http_5xx,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,malformed_body,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,missing_layer,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,no_local_data,True,,no_coverage/unavailable/unknown,200,,partial,unknown,,,unknown,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101682
+pog_local,oversized_payload,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,service_exception_200,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,stale_cache,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,timeout,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+pog_local,wrong_crs,False,źródło lokalne albo zablokowane w katalogu — brak zapytania sieciowego do awarii,,,,,,,,,,,,,,0,0,,,
+ru_mpzp,catalog_guard,True,,unavailable/unknown,200,,partial,None,,,partial,True,hit:same_status,None:differs,True,True,0,0,True,,pdf_len=100890
+ru_mpzp,connection_reset,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_TRANSPORT_ERROR,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101346
+ru_mpzp,corrupted_zip,False,źródło nie dostarcza archiwów ZIP na ścieżce /analyze (odpowiedź to XML/HTML/tekst/GeoTIFF),,,,,,,,,,,,,,0,0,,,
+ru_mpzp,disallowed_source,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_TRANSPORT_ERROR,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101346
+ru_mpzp,empty_body,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_CONTRACT_ERROR,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101344
+ru_mpzp,html_instead_of_xml,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_CONTRACT_ERROR,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101344
+ru_mpzp,http_5xx,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_TRANSPORT_ERROR,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101346
+ru_mpzp,malformed_body,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_CONTRACT_ERROR,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101344
+ru_mpzp,missing_layer,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_TRANSPORT_ERROR,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101346
+ru_mpzp,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+ru_mpzp,oversized_payload,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_LIMIT_EXCEEDED,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101344
+ru_mpzp,service_exception_200,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_SERVICE_EXCEPTION,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101350
+ru_mpzp,stale_cache,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_TRANSPORT_ERROR,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101346
+ru_mpzp,timeout,True,,unavailable/unknown,200,,partial,unavailable,MPZP_RU_UNAVAILABLE;MPZP_RU_TRANSPORT_ERROR,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101346
+ru_mpzp,wrong_crs,True,,unavailable/unknown,200,,partial,unknown,MPZP_RU_GEOMETRY_AXIS_SUSPECT;MPZP_RU_GEOMETRY_UNUSABLE,,partial,True,hit:same_status,no_match:baseline,True,True,0,0,True,,pdf_len=101735
+ru_pog,catalog_guard,True,,unavailable/unknown,200,,partial,unknown,,POG_NO_CONFIRMED_SOURCE;POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:differs,True,True,0,0,True,,pdf_len=101631
+ru_pog,connection_reset,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101696
+ru_pog,corrupted_zip,False,źródło nie dostarcza archiwów ZIP na ścieżce /analyze (odpowiedź to XML/HTML/tekst/GeoTIFF),,,,,,,,,,,,,,0,0,,,
+ru_pog,disallowed_source,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101659
+ru_pog,empty_body,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101659
+ru_pog,html_instead_of_xml,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101659
+ru_pog,http_5xx,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101696
+ru_pog,malformed_body,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101659
+ru_pog,missing_layer,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101659
+ru_pog,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+ru_pog,oversized_payload,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101659
+ru_pog,service_exception_200,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101659
+ru_pog,stale_cache,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101696
+ru_pog,timeout,True,,unavailable/unknown,200,,partial,unknown,,POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=101696
+ru_pog,wrong_crs,True,,unavailable/unknown,200,,partial,unknown,,POG_RU_GEOMETRY_AXIS_SUSPECT;POG_RU_PARTIAL_RESPONSE;POG_SOURCE_UNAVAILABLE,unavailable,True,hit:same_status,unknown:baseline,True,True,0,0,True,,pdf_len=102044
+uldk,catalog_guard,False,źródło nie przechodzi przez guard katalogu (adres stały w kodzie albo w ustawieniach),,,,,,,,,,,,,,0,0,,,
+uldk,connection_reset,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",503,UPSTREAM_UNAVAILABLE,,,,,,,,,,,0,0,True,,Usługa ULDK jest niedostępna po 3 próbach.
+uldk,corrupted_zip,False,źródło nie dostarcza archiwów ZIP na ścieżce /analyze (odpowiedź to XML/HTML/tekst/GeoTIFF),,,,,,,,,,,,,,0,0,,,
+uldk,disallowed_source,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",503,UPSTREAM_UNAVAILABLE,,,,,,,,,,,0,0,True,,Usługa ULDK zwróciła błąd HTTP 302.
+uldk,empty_body,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",502,UPSTREAM_INVALID_RESPONSE,,,,,,,,,,,0,0,True,,Usługa zewnętrzna zwróciła odpowiedź w nieoczekiwanym formacie. Spróbuj ponownie za chwilę.
+uldk,html_instead_of_xml,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",502,UPSTREAM_INVALID_RESPONSE,,,,,,,,,,,0,0,True,,Usługa zewnętrzna zwróciła odpowiedź w nieoczekiwanym formacie. Spróbuj ponownie za chwilę.
+uldk,http_5xx,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",503,UPSTREAM_UNAVAILABLE,,,,,,,,,,,0,0,True,,Usługa ULDK jest niedostępna po 3 próbach.
+uldk,malformed_body,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",422,INVALID_PARCEL_GEOMETRY,,,,,,,,,,,0,0,True,,Nie udało się sparsować WKT geometrii działki: ParseException: Expected word but encountered end of stream
+uldk,missing_layer,False,ULDK jest usługą REST bez warstw ani typeName (parametr ``request`` jest stały),,,,,,,,,,,,,,0,0,,,
+uldk,no_local_data,False,scenariusz dotyczy wyłącznie źródeł lokalnych (PostGIS),,,,,,,,,,,,,,0,0,,,
+uldk,oversized_payload,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",502,UPSTREAM_INVALID_RESPONSE,,,,,,,,,,,0,0,True,,Usługa zewnętrzna zwróciła odpowiedź w nieoczekiwanym formacie. Spróbuj ponownie za chwilę.
+uldk,service_exception_200,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",503,UPSTREAM_UNAVAILABLE,,,,,,,,,,,0,0,True,,Usługa ULDK zwróciła błąd: błąd wewnętrzny usługi powiatowej
+uldk,stale_cache,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",503,UPSTREAM_UNAVAILABLE,,,,,,,,,,,0,0,True,,Usługa ULDK jest niedostępna po 3 próbach.
+uldk,timeout,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",503,UPSTREAM_UNAVAILABLE,,,,,,,,,,,0,0,True,,Usługa ULDK jest niedostępna po 3 próbach.
+uldk,wrong_crs,True,,"kontrolowany błąd identyfikacji działki (ErrorResponse + request_id), brak zapisu analizy",502,UPSTREAM_INVALID_RESPONSE,,,,,,,,,,,0,0,True,,Usługa zewnętrzna zwróciła odpowiedź w nieoczekiwanym formacie. Spróbuj ponownie za chwilę.
+gdos,control_valid_empty,True,,poprawna pusta odpowiedź => brak wyniku (nie awaria),200,,partial,available,,ADDITIONAL_AIR_QUALITY_FEATURE_DISABLED;ADDITIONAL_FORESTS_FEATURE_DISABLED;ADDITIONAL_GEOLOGY_FEATURE_DISABLED;ADDITIONAL_HYDROGEOLOGY_FEATURE_DISABLED;ADDITIONAL_NOISE_FEATURE_DISABLED;ADDITIONAL_SUNLIGHT_FEATURE_DISABLED;KIUT_WARNING;LAND_COVER_NO_ACTIVE_RELEASE;MARKET_FEATURE_DISABLED;MPZP_VECTOR_UNAVAILABLE;MPZP_WARNING;NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE;NMT_CROSSCHECK_DIFF;NO_LOCAL_RELEASE;OUZ_DATA_UNAVAILABLE;POG_DISCOVERY_ONLY;POG_EMPTY_RESPONSE_NOT_ABSENCE;POG_NOT_FOUND_IN_SOURCE;POG_RU_CATALOG_SOURCE;POG_SCENARIO_UNKNOWN;ROAD_CONTEXT_NO_ACTIVE_RELEASE;ZONE_SECTION_AMBIGUOUS,,,,,,,0,0,True,,
+isok,control_valid_empty,True,,poprawna pusta odpowiedź => brak wyniku (nie awaria),200,,partial,available,,ADDITIONAL_AIR_QUALITY_FEATURE_DISABLED;ADDITIONAL_FORESTS_FEATURE_DISABLED;ADDITIONAL_GEOLOGY_FEATURE_DISABLED;ADDITIONAL_HYDROGEOLOGY_FEATURE_DISABLED;ADDITIONAL_NOISE_FEATURE_DISABLED;ADDITIONAL_SUNLIGHT_FEATURE_DISABLED;KIUT_WARNING;LAND_COVER_NO_ACTIVE_RELEASE;MARKET_FEATURE_DISABLED;MPZP_VECTOR_UNAVAILABLE;MPZP_WARNING;NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE;NMT_CROSSCHECK_DIFF;NO_LOCAL_RELEASE;OUZ_DATA_UNAVAILABLE;POG_DISCOVERY_ONLY;POG_EMPTY_RESPONSE_NOT_ABSENCE;POG_NOT_FOUND_IN_SOURCE;POG_RU_CATALOG_SOURCE;POG_SCENARIO_UNKNOWN;ROAD_CONTEXT_NO_ACTIVE_RELEASE;ZONE_SECTION_AMBIGUOUS,,,,,,,0,0,True,,
+kimpzp,control_valid_empty,True,,poprawna pusta odpowiedź => brak wyniku (nie awaria),200,,partial,no_match,KIMPZP_NO_RESULT_FOR_AREA,ADDITIONAL_AIR_QUALITY_FEATURE_DISABLED;ADDITIONAL_FORESTS_FEATURE_DISABLED;ADDITIONAL_GEOLOGY_FEATURE_DISABLED;ADDITIONAL_HYDROGEOLOGY_FEATURE_DISABLED;ADDITIONAL_NOISE_FEATURE_DISABLED;ADDITIONAL_SUNLIGHT_FEATURE_DISABLED;KIUT_WARNING;LAND_COVER_NO_ACTIVE_RELEASE;MARKET_FEATURE_DISABLED;MPZP_NOT_FOUND;MPZP_WARNING;NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE;NMT_CROSSCHECK_DIFF;NO_LOCAL_RELEASE;OUZ_DATA_UNAVAILABLE;POG_DISCOVERY_ONLY;POG_EMPTY_RESPONSE_NOT_ABSENCE;POG_NOT_FOUND_IN_SOURCE;POG_RU_CATALOG_SOURCE;POG_SCENARIO_UNKNOWN;ROAD_CONTEXT_NO_ACTIVE_RELEASE,,,,,,,0,0,True,,
+kiut_preview,control_valid_empty,True,,poprawna pusta odpowiedź => brak wyniku (nie awaria),200,,partial,not_covered,,ADDITIONAL_AIR_QUALITY_FEATURE_DISABLED;ADDITIONAL_FORESTS_FEATURE_DISABLED;ADDITIONAL_GEOLOGY_FEATURE_DISABLED;ADDITIONAL_HYDROGEOLOGY_FEATURE_DISABLED;ADDITIONAL_NOISE_FEATURE_DISABLED;ADDITIONAL_SUNLIGHT_FEATURE_DISABLED;KIUT_WARNING;LAND_COVER_NO_ACTIVE_RELEASE;MARKET_FEATURE_DISABLED;MPZP_VECTOR_UNAVAILABLE;MPZP_WARNING;NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE;NMT_CROSSCHECK_DIFF;NO_LOCAL_RELEASE;OUZ_DATA_UNAVAILABLE;POG_DISCOVERY_ONLY;POG_EMPTY_RESPONSE_NOT_ABSENCE;POG_NOT_FOUND_IN_SOURCE;POG_RU_CATALOG_SOURCE;POG_SCENARIO_UNKNOWN;ROAD_CONTEXT_NO_ACTIVE_RELEASE;ZONE_SECTION_AMBIGUOUS,,,,,,,0,0,True,,
+nmt_rest,control_valid_empty,True,,poprawna pusta odpowiedź => brak wyniku (nie awaria),200,,partial,available,,ADDITIONAL_AIR_QUALITY_FEATURE_DISABLED;ADDITIONAL_FORESTS_FEATURE_DISABLED;ADDITIONAL_GEOLOGY_FEATURE_DISABLED;ADDITIONAL_HYDROGEOLOGY_FEATURE_DISABLED;ADDITIONAL_NOISE_FEATURE_DISABLED;ADDITIONAL_SUNLIGHT_FEATURE_DISABLED;KIUT_WARNING;LAND_COVER_NO_ACTIVE_RELEASE;MARKET_FEATURE_DISABLED;MPZP_VECTOR_UNAVAILABLE;MPZP_WARNING;NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE;NMT_WARNING;NO_LOCAL_RELEASE;OUZ_DATA_UNAVAILABLE;POG_DISCOVERY_ONLY;POG_EMPTY_RESPONSE_NOT_ABSENCE;POG_NOT_FOUND_IN_SOURCE;POG_RU_CATALOG_SOURCE;POG_SCENARIO_UNKNOWN;ROAD_CONTEXT_NO_ACTIVE_RELEASE;ZONE_SECTION_AMBIGUOUS,,,,,,,0,0,True,,
+ru_mpzp,control_valid_empty,True,,poprawna pusta odpowiedź => brak wyniku (nie awaria),200,,partial,no_match,MPZP_RU_NO_ACT_AT_PARCEL;MPZP_RU_FEED_PRESENT,ADDITIONAL_AIR_QUALITY_FEATURE_DISABLED;ADDITIONAL_FORESTS_FEATURE_DISABLED;ADDITIONAL_GEOLOGY_FEATURE_DISABLED;ADDITIONAL_HYDROGEOLOGY_FEATURE_DISABLED;ADDITIONAL_NOISE_FEATURE_DISABLED;ADDITIONAL_SUNLIGHT_FEATURE_DISABLED;KIUT_WARNING;LAND_COVER_NO_ACTIVE_RELEASE;MARKET_FEATURE_DISABLED;MPZP_VECTOR_UNAVAILABLE;MPZP_WARNING;NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE;NMT_CROSSCHECK_DIFF;NO_LOCAL_RELEASE;OUZ_DATA_UNAVAILABLE;POG_DISCOVERY_ONLY;POG_EMPTY_RESPONSE_NOT_ABSENCE;POG_NOT_FOUND_IN_SOURCE;POG_RU_CATALOG_SOURCE;POG_SCENARIO_UNKNOWN;ROAD_CONTEXT_NO_ACTIVE_RELEASE;ZONE_SECTION_AMBIGUOUS,,,,,,,0,0,True,,
+ru_pog,control_valid_empty,True,,poprawna pusta odpowiedź => brak wyniku (nie awaria),200,,partial,unknown,,ADDITIONAL_AIR_QUALITY_FEATURE_DISABLED;ADDITIONAL_FORESTS_FEATURE_DISABLED;ADDITIONAL_GEOLOGY_FEATURE_DISABLED;ADDITIONAL_HYDROGEOLOGY_FEATURE_DISABLED;ADDITIONAL_NOISE_FEATURE_DISABLED;ADDITIONAL_SUNLIGHT_FEATURE_DISABLED;KIUT_WARNING;LAND_COVER_NO_ACTIVE_RELEASE;MARKET_FEATURE_DISABLED;MPZP_VECTOR_UNAVAILABLE;MPZP_WARNING;NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE;NMT_CROSSCHECK_DIFF;NO_LOCAL_RELEASE;OUZ_DATA_UNAVAILABLE;POG_DISCOVERY_ONLY;POG_EMPTY_RESPONSE_NOT_ABSENCE;POG_NOT_FOUND_IN_SOURCE;POG_RU_CATALOG_SOURCE;POG_SCENARIO_UNKNOWN;ROAD_CONTEXT_NO_ACTIVE_RELEASE;ZONE_SECTION_AMBIGUOUS,,,,,,,0,0,True,,
+uldk,control_valid_empty,True,,poprawna pusta odpowiedź => brak wyniku (nie awaria),404,PARCEL_NOT_FOUND,,,,,,,,,,,0,0,True,,

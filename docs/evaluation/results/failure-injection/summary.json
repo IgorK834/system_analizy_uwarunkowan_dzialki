@@ -1,0 +1,12 @@
+{
+ "sources": 16,
+ "scenarios": 15,
+ "cells": 240,
+ "not_applicable": 114,
+ "applicable": 126,
+ "passed": 126,
+ "failed": 0,
+ "correct_degradation_pct": 100.0,
+ "controls": 8,
+ "controls_passed": 8
+}

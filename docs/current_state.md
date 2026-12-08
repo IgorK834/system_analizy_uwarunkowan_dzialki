@@ -1100,3 +1100,18 @@ Kody wyjścia 0/1/2/3 jak w `app.modules.imports`. Dokumentacja i pomiary: [oper
   a paczka adresowa Warszawy przekracza limit 2 GiB po rozpakowaniu (przebieg próbny z Warszawą zakończył się kodem 1) — stąd Cieszyn i Sejny spoza korpusu.
 * **Nie zrobione:** rozgrzewanie cache analiz korpusu (nie jest tanie). Testy: `backend/tests/test_demo_seed.py` (44, pokrycie `app.demo_seed` 99%). Bez migracji i bez ADR.
 
+
+## BK-604 / Task 27.1 — wstrzykiwanie awarii w całym `/analyze` (#352, 2026-12-08)
+
+Macierz źródło x scenariusz na pełnej ścieżce `POST /analyze` (`backend/tests/failure_matrix.py`, `backend/tests/test_failure_injection_analyze.py`; prawdziwa baza PostGIS,
+sieć tylko przez `respx` z zamrożonych odpowiedzi `tests/fixtures`, host spoza allowlisty i niezamrożone żądania są liczone jako błąd). 16 źródeł (ULDK, KIMPZP, RU: akty i POG, ISOK, GDOŚ,
+NMT REST i WCS, podgląd KIUT, dokument uchwały, KIUT wektor, POG/BDOT/pokrycie terenu/EGiB lokalne) x 15 scenariuszy = 240 komórek, z czego 114 N/A z uzasadnieniem i 126 zastosowanych.
+Każda komórka sprawdza: HTTP 200 (ULDK: kontrolowany błąd z `request_id`, bez zapisu analizy), sekcja `unavailable`/`unknown` zamiast `no_match`, kod ostrzeżenia, nietknięte
+niezależne źródła, snapshot = odpowiedź, awaria nie jest cache'owana jako pusty wynik, powrót do stanu zdrowego po `force_refresh`, treść PDF z `/report/{id}`. Do tego 8 kontroli
+„poprawna pusta odpowiedź daje brak wyniku”. Wyniki (JSON/CSV/README, generowane z przebiegu testu przez `FAILURE_INJECTION_OUT`): [evaluation/results/failure-injection/](evaluation/results/failure-injection/README.md).
+
+* **Poprawki produkcyjne znalezione przez macierz** (testy regresji: `backend/tests/test_failure_injection_regressions.py`): (1) KIMPZP — ucięta tabela i strona błędu bramy HTML nie są już „brakiem planu”;
+  (2) KIMPZP/`mpzp.py` — limit rozmiaru odpowiedzi; (3) parser GML — poprawny XML niebędący kolekcją WFS (np. XHTML bramy) rzuca `GmlResponseError` zamiast zwracać 0 cech (ISOK/GDOŚ „brak obiektów”);
+  (4) KIUT podgląd — przekierowanie, odpowiedź ponad limit i ucięty HTML dają `unknown`, nie `not_covered`; (5) ULDK — geometria w układzie innym niż `SRID=2180` jest odrzucana.
+* **Decyzje świadome (komórki oznaczone w wynikach):** pusta odpowiedź KIUT 200 pozostaje `not_covered` (kontrakt `test_kiut_coverage`); ExtentError WCS = `no_coverage`. Awaria KIUT/POG jest w pamięci procesu tylko przez krótki ujemny TTL (5 min / `ru_pog_cache_negative_ttl_seconds`).
+* **Nie objęte:** scenariusze UI z listy #243 należą do E2E w przeglądarce (#336). Bez migracji, bez zmiany pól `AnalyzeResponse`, bez ADR.
