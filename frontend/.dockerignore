@@ -4,3 +4,6 @@ coverage
 npm-debug.log*
 .env*
 !.env.example
+e2e-artifacts
+playwright-report
+test-results

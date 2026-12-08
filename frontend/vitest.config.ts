@@ -12,6 +12,8 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./test/setup.ts"],
     css: false,
+    // BK-701: specyfikacje Playwrighta (`e2e/*.spec.ts`) uruchamia `npm run e2e`, nie Vitest.
+    exclude: ["e2e/**", "e2e-artifacts/**", "node_modules/**", ".next/**"],
     coverage: {
       provider: "v8",
       reporter: ["text", "json-summary"],

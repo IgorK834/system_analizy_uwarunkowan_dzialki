@@ -238,7 +238,7 @@ input:disabled {
 }
 
 /* AU-211: formularz terenu (lista działek, rysowanie) jest wyższy niż miejsce zarezerwowane nad panelem warstw
-   (`.map-controls` zostawia 340 px na panel wyszukiwania). Zakładka „Teren” leży więc nad panelem warstw, a przy małej
+   (`.map-controls` zostawia 400 px na panel wyszukiwania). Zakładka „Teren” leży więc nad panelem warstw, a przy małej
    wysokości okna przewija się wewnątrz, zamiast być przez niego zasłonięta. */
 .search-panel-area {
   z-index: 8;
@@ -713,7 +713,9 @@ td .manual-review {
   left: 20px;
   bottom: 20px;
   width: min(400px, calc(100% - 40px));
-  max-height: min(58vh, 640px, calc(100% - 340px));
+  /* BK-701: panel wyszukiwania w zakładce „Identyfikator działki” (dwa przyciski i podpowiedź) ma ok. 370 px wysokości;
+     rezerwa 340 px zasłaniała środek przycisku „Dodaj do terenu” przy oknie 1280×800 (test E2E layout-overlap). */
+  max-height: min(58vh, 640px, calc(100% - 400px));
   overflow-y: auto;
   display: flex;
   flex-direction: column;

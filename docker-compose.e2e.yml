@@ -1,0 +1,142 @@
+# BK-701 (AU-310): deterministyczne E2E w przeglądarce — prawdziwy frontend, prawdziwy backend i PostGIS, bez internetu.
+#
+# Stos jest samodzielnym plikiem Compose (nie nakładką na docker-compose.yml): ma własną sieć `internal: true`
+# (kontenery nie mają trasy do internetu ani do hosta), a każde źródło zewnętrzne (ULDK, KIMPZP, RU, ISOK, GDOŚ,
+# NMT, KIUT, UUG, dokumenty uchwał) obsługuje serwer `tests/e2e_server.py` z zamrożonych odpowiedzi — niezamrożone
+# żądanie kończy się błędem i porażką testu. Kafle mapy podstawowej podstawia przeglądarka (Playwright), a każdy
+# inny adres spoza stosu jest blokowany i zgłaszany jako naruszenie.
+#
+# Jedno polecenie: `docker compose -f docker-compose.e2e.yml up --build --abort-on-container-exit --exit-code-from e2e`
+# (sprzątanie: `docker compose -f docker-compose.e2e.yml down -v`) albo `npm run e2e` w katalogu frontend
+# (patrz docs/operations/e2e.md). Nie używa pliku .env: wszystkie wartości są zapisane poniżej.
+name: dzialki-e2e
+
+networks:
+  e2e:
+    internal: true
+
+x-e2e-backend-image: &e2e-backend-image
+  image: dzialki-backend-e2e
+  build:
+    context: ./backend
+    # Etap `test`: zawiera `tests/` (serwer E2E i zamrożone odpowiedzi), ale nie jest obrazem produkcyjnym.
+    target: test
+    additional_contexts:
+      shared: ./shared
+
+services:
+  db:
+    # Ten sam obraz co w docker-compose.yml (przypięty digestem); dane w pamięci — każdy przebieg startuje od czystej bazy.
+    image: postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
+    environment:
+      POSTGRES_DB: dzialki
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks: [e2e]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d dzialki"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    <<: *e2e-backend-image
+    # `python -m tests.e2e_server`: aplikacja FastAPI bez zmian + zamrożone odpowiedzi źródeł zewnętrznych (respx)
+    # + API sterujące na porcie 9000 (reset, naruszenia, odczyt bazy). Migracje wykonuje entrypoint obrazu.
+    command: ["python", "-m", "tests.e2e_server"]
+    environment:
+      DATABASE_URL: postgresql+psycopg2://app:app@db:5432/dzialki
+      BACKEND_CORS_ORIGINS: http://frontend:3000
+      # Stały sekret testowy: tokeny dostępu są podpisywane tym samym kluczem po restarcie procesu.
+      ACCESS_TOKEN_SECRET: e2e-only-secret-not-used-anywhere-else
+      RATE_LIMIT_ENABLED: "false"
+      MPZP_LLM_ENABLED: "false"
+      MPZP_INDEX_ENABLED: "false"
+      POG_ON_DEMAND_IMPORT_ENABLED: "false"
+      ADDRESS_INDEX_UUG_FALLBACK_ENABLED: "true"
+      RU_MPZP_ACTS_ENABLED: "true"
+      RU_POG_DISCOVERY_ENABLED: "true"
+      TERRAIN_RELIEF_ENABLED: "true"
+      # Konteksty P2 z własnymi źródłami (RCN, PGI, GIOŚ, hałas) nie mają zamrożonych odpowiedzi w tym stosie — wyłączone,
+      # żeby żadne żądanie poza zbiorem nie powstawało (kontrakty tych źródeł pokrywają testy backendu).
+      MARKET_CONTEXT_ENABLED: "false"
+      ADDITIONAL_CONSTRAINTS_ENABLED: "false"
+      MAP_TILE_CACHE_DIR: /tmp/e2e-map-tiles
+      TERRAIN_TILES_CACHE_DIR: /tmp/e2e-map-tiles/terrain
+      IMPORT_ARTIFACT_STORAGE_DIR: /tmp/e2e-import-artifacts
+      E2E_CONTROL_PORT: "9000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [e2e]
+    volumes:
+      - ./docs:/app/docs:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=3)",
+        ]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+      start_period: 10s
+
+  frontend:
+    image: dzialki-frontend-e2e
+    build:
+      context: ./frontend
+      target: runtime
+      additional_contexts:
+        shared: ./shared
+      args:
+        # Przeglądarka biegnie w sieci Compose, więc adres API to nazwa usługi (wartość jest wbudowana w bundle).
+        NEXT_PUBLIC_API_BASE_URL: http://backend:8000
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [e2e]
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+  # Playwright w oficjalnym obrazie (przeglądarki i fonty przypięte wersją i digestem — ten sam obraz lokalnie i w CI).
+  e2e:
+    image: dzialki-frontend-e2e-runner
+    build:
+      context: ./frontend
+      target: e2e
+    working_dir: /workspace/frontend
+    environment:
+      E2E_BASE_URL: http://frontend:3000
+      E2E_API_URL: http://backend:8000
+      E2E_CONTROL_URL: http://backend:9000
+      # Dodatkowe argumenty Playwrighta (np. `--update-snapshots`, `--repeat-each=3`, `-g "adres"`).
+      E2E_ARGS: ${E2E_ARGS:-}
+      CI: ${CI:-}
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks: [e2e]
+    volumes:
+      # Specyfikacje i wzorce zrzutów z repozytorium (zapis wzorców: `--update-snapshots`).
+      - ./frontend/e2e:/workspace/frontend/e2e
+      - ./frontend/playwright.config.ts:/workspace/frontend/playwright.config.ts:ro
+      # Artefakty awarii (ślady, zrzuty, raport) wracają na hosta; CI je publikuje.
+      - ./frontend/e2e-artifacts:/workspace/frontend/e2e-artifacts
+    command: ["sh", "-c", "npx playwright test $$E2E_ARGS"]

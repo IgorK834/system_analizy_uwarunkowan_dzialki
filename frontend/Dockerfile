@@ -23,6 +23,17 @@ RUN npm run build
 FROM source AS test
 CMD ["npm", "test"]
 
+# BK-701 (AU-310): runner E2E w przeglądarce — oficjalny obraz Playwrighta (przeglądarki i fonty przypięte wersją i digestem;
+# wersja obrazu = wersja `@playwright/test` w package.json). Cel używany przez docker-compose.e2e.yml i zadanie `e2e` w CI.
+FROM mcr.microsoft.com/playwright:v1.65.2-noble@sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5 AS e2e
+WORKDIR /workspace/frontend
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY tsconfig.json playwright.config.ts ./
+COPY e2e ./e2e
+CMD ["npx", "playwright", "test"]
+
 FROM node:22-slim@sha256:c3de60bf2f9dd0ac6370e6117950ff62d6e339527e7472301c9c78a017978392 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production

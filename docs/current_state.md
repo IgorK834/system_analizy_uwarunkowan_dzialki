@@ -1115,3 +1115,14 @@ niezależne źródła, snapshot = odpowiedź, awaria nie jest cache'owana jako p
   (4) KIUT podgląd — przekierowanie, odpowiedź ponad limit i ucięty HTML dają `unknown`, nie `not_covered`; (5) ULDK — geometria w układzie innym niż `SRID=2180` jest odrzucana.
 * **Decyzje świadome (komórki oznaczone w wynikach):** pusta odpowiedź KIUT 200 pozostaje `not_covered` (kontrakt `test_kiut_coverage`); ExtentError WCS = `no_coverage`. Awaria KIUT/POG jest w pamięci procesu tylko przez krótki ujemny TTL (5 min / `ru_pog_cache_negative_ttl_seconds`).
 * **Nie objęte:** scenariusze UI z listy #243 należą do E2E w przeglądarce (#336). Bez migracji, bez zmiany pól `AnalyzeResponse`, bez ADR.
+
+## BK-701 / Task 24.10 — E2E w przeglądarce i regresja wizualna (#336, 2026-12-08)
+
+Playwright 1.65.2 (obraz `mcr.microsoft.com/playwright:v1.65.2-noble` przypięty skrótem) na pełnym stosie bez internetu: `docker-compose.e2e.yml` (PostGIS, backend, frontend, runner; sieć `internal`),
+`backend/tests/e2e_server.py` (niezmieniona aplikacja + zamrożone odpowiedzi wszystkich usług zewnętrznych, API sterujące), `frontend/e2e/` (25 testów, w tym 10 zrzutów wzorcowych w `__screenshots__/`).
+Jedno polecenie: `npm run e2e` w `frontend` (`scripts/e2e.sh`, projekt Compose `dzialki-e2e`, sprząta tylko siebie); w CI zadanie `e2e` z artefaktami awarii (ślady, zrzuty, logi). Egress blokują dwie warstwy
+(przeglądarka: przechwycenie żądań; backend: odpowiedź 599 i lista naruszeń) oraz sieć `internal`; niezamrożone żądanie kończy test porażką. Opis, katalog danych i ograniczenia: [operations/e2e.md](operations/e2e.md).
+
+* **Poprawka produkcyjna znaleziona przez E2E:** na 1280×800 panel POG przykrywał przycisk „Dodaj do terenu” (`.map-controls` `max-height`, `frontend/app/globals.css`).
+* **Ograniczenia:** konteksty P2 (RCN, PGI/GIOŚ/ekoportal) wyłączone w stosie E2E; kafle WMS przezroczyste; tryb ręcznego symbolu osiągalny tylko z kontraktu JSON (żaden zapisany HTML KIMPZP go nie wywołuje);
+  wielostrefowość z lokalnego wydania MPZP zasianego przy starcie. Na mobile stos wyniku nachodzi na górę panelu POG (nienaprawione, do decyzji właściciela). Bez migracji i bez ADR.

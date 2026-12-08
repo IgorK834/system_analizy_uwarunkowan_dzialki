@@ -122,3 +122,33 @@ jobs:
             -e NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 \
             dzialki-frontend-test \
             npm run build
+
+  # BK-701 (AU-310): E2E w przeglądarce na pełnym stosie bez internetu — PostGIS, backend z zamrożonymi źródłami,
+  # frontend i Playwright. Zadanie czyści wyłącznie własny projekt Compose (`dzialki-e2e`); nie czyta `.env`.
+  e2e:
+    name: E2E w przeglądarce i regresja wizualna
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Zweryfikuj konfigurację Compose stosu E2E
+        run: docker compose -p dzialki-e2e --env-file /dev/null -f docker-compose.e2e.yml config --quiet
+
+      - name: Uruchom scenariusze E2E
+        run: scripts/e2e.sh
+
+      # Ślady, zrzuty, raport HTML/JUnit i logi stosu — tylko po porażce, żeby nie zapełniać magazynu artefaktów.
+      - name: Wyślij artefakty awarii (ślady, zrzuty, logi)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artefakty
+          path: frontend/e2e-artifacts/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Usuń zasoby stosu E2E
+        if: always()
+        run: docker compose -p dzialki-e2e --env-file /dev/null -f docker-compose.e2e.yml down -v --remove-orphans

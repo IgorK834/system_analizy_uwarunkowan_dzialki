@@ -25,6 +25,7 @@ __pycache__/
 .ruff_cache/
 
 # Node / frontend
+frontend/e2e-artifacts/
 node_modules/
 .next/
 out/
