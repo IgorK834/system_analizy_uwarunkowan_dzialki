@@ -182,6 +182,11 @@ def _parse_gml(text: str, *, reproject: bool = False) -> list[GmlFeature]:
                     feature_id=_feature_id(feature_elem),
                 )
             )
+    if not features and local_name(root.tag) != "FeatureCollection" and not any(
+        local_name(member.tag) in _FEATURE_MEMBER_NAMES for member in root.iter()
+    ):
+        # Poprawny XML, który nie jest kolekcją WFS (np. strona błędu bramy w XHTML), nie dowodzi braku cech.
+        raise GmlResponseError(f"Odpowiedź nie jest kolekcją WFS (element główny: {local_name(root.tag)}).")
     return features
 
 

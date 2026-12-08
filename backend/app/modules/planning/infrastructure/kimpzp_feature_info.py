@@ -207,6 +207,9 @@ def _parse_segment(segment: str) -> _Segment:
             reason=KIMPZP_SERVICE_ERROR,
             message=_short_text(segment),
         )
+    if lowered.count("<table") != lowered.count("</table>"):
+        # Ucięta odpowiedź (niedomknięta tabela) nie może dać aktu ani „braku planu”.
+        return _Segment(status="unknown", reason=KIMPZP_UNRECOGNIZED_RESPONSE, message=_short_text(segment))
     soup = BeautifulSoup(segment, "html.parser")
     plain = fold_text(soup.get_text(" "))
     tables = soup.find_all("table")
@@ -215,8 +218,9 @@ def _parse_segment(segment: str) -> _Segment:
             return _Segment(status="no_coverage", reason=KIMPZP_NO_SERVICE_FOR_AREA)
         if _NO_RESULT in plain:
             return _Segment(status="no_match", reason=KIMPZP_NO_RESULT_FOR_AREA)
-        if soup.find(["html", "body", "head"]) is not None:
-            # Dokument HTML bez żadnej tabeli: usługa nie zwróciła obiektów.
+        if soup.find(["html", "body", "head"]) is not None and not soup.get_text(" ").strip():
+            # Pusty dokument HTML bez tabeli i bez treści: usługa nie zwróciła obiektów. Dokument z tekstem, którego
+            # nie rozpoznano (np. strona błędu bramy), nie jest dowodem braku planu — wpada w ``unknown`` niżej.
             return _Segment(status="no_match", reason=KIMPZP_NO_RESULT_FOR_AREA)
         return _Segment(
             status="unknown",

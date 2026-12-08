@@ -28,6 +28,7 @@ from app.services.wms_tiles import WmsPreviewSource, wms_tile_registry
 CoverageStatus = Literal["covered", "not_covered", "unknown"]
 
 KIUT_COVERAGE_CACHE_TTL_S: Final[float] = 24 * 60 * 60
+KIUT_COVERAGE_MAX_RESPONSE_BYTES: Final[int] = 1024 * 1024
 KIUT_COVERAGE_UNKNOWN_CACHE_TTL_S: Final[float] = 5 * 60
 _TO_PUWG = Transformer.from_crs("EPSG:4326", "EPSG:2180", always_xy=True)
 _NO_FEATURE_PHRASES: Final[tuple[str, ...]] = (
@@ -180,7 +181,10 @@ async def _fetch_coverage(
         except httpx.RequestError:
             return _result("unknown", source, fetched_at, None)
 
-        if response.status_code >= 500:
+        if response.status_code >= 500 or response.status_code >= 300 and response.status_code < 400:
+            # Przekierowania nie są śledzone (host spoza allowlisty), a ich pusta treść nie jest dowodem braku pokrycia.
+            return _result("unknown", source, fetched_at, response.status_code)
+        if len(response.content) > KIUT_COVERAGE_MAX_RESPONSE_BYTES:
             return _result("unknown", source, fetched_at, response.status_code)
         if response.status_code >= 400:
             # KIUT deklaruje text/xml i text/html; część węzłów na HTML
@@ -241,6 +245,9 @@ def _parse_html(text: str) -> _ParsedCoverage | None:
     if not stripped:
         return _ParsedCoverage("not_covered")
 
+    if stripped.casefold().count("<table") != stripped.casefold().count("</table>"):
+        # Ucięta odpowiedź (niedomknięta tabela) nie dowodzi braku cechy.
+        return None
     soup = BeautifulSoup(stripped, "html.parser")
     visible_text = " ".join(soup.stripped_strings)
     normalized_text = _normalize(visible_text)

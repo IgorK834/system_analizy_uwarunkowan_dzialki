@@ -234,7 +234,11 @@ def _parse_uldk_response(text: str, location_hint: str) -> UldkParcelResult:
 
 def _strip_srid_prefix(geometry_wkt: str) -> str:
     if geometry_wkt.upper().startswith("SRID="):
-        return geometry_wkt.split(";", maxsplit=1)[-1].strip()
+        prefix, _, body = geometry_wkt.partition(";")
+        if prefix.strip().upper() != "SRID=2180":
+            # Geometria w innym układzie odczytana jako EPSG:2180 dałaby poprawnie wyglądającą, lecz błędną działkę.
+            raise InvalidUldkResponseError(f"Geometria ULDK ma nieoczekiwany układ współrzędnych: {prefix.strip()}.")
+        return body.strip()
     return geometry_wkt
 
 

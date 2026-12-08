@@ -48,6 +48,9 @@ from app.schemas.analyze import (
 logger = logging.getLogger(__name__)
 
 KIMPZP_TIMEOUT_S: Final[float] = 10.0
+# Realne odpowiedzi GetFeatureInfo mają kilka–kilkadziesiąt kB (największa zamrożona: ok. 51 kB). Odpowiedź ponad limit
+# nie jest parsowana — traktujemy ją jak błąd usługi, a nie „brak planu”.
+KIMPZP_MAX_RESPONSE_BYTES: Final[int] = 2 * 1024 * 1024
 
 # Dla dużej działki pojedyncze punkty są mniej reprezentatywne, dlatego próg
 # uruchamia dodatkowe próbki ćwiartek. To heurystyka produktowa, nie prawna.
@@ -252,6 +255,8 @@ async def _query_point_safe(
         params = _build_get_feature_info_params(x, y)
         response = await client.get(settings.kimpzp_wms_base_url, params=params)
         response.raise_for_status()
+        if len(response.content) > KIMPZP_MAX_RESPONSE_BYTES:
+            return httpx.HTTPError(f"Odpowiedź KIMPZP przekracza limit {KIMPZP_MAX_RESPONSE_BYTES} bajtów.")
         return _parse_get_feature_info_response(response.text)
     except httpx.HTTPError as exc:
         return exc
