@@ -121,9 +121,23 @@ def _buildings_cases() -> dict[str, NeighbourBuildingsResult]:
     }
 
 
+COORDINATE_DECIMALS = 9  # ok. 0,1 mm w EPSG:4326 — ostatnie cyfry transformacji różnią się między arm64 i amd64 (PROJ/GEOS)
+
+
+def _round_coordinates(value: object, *, inside: bool = False) -> object:
+    """Zaokrągla liczby w tablicach ``coordinates`` GeoJSON, żeby fixture był identyczny na każdej architekturze."""
+    if isinstance(value, dict):
+        return {key: _round_coordinates(item, inside=inside or key == "coordinates") for key, item in value.items()}
+    if isinstance(value, list):
+        return [_round_coordinates(item, inside=inside) for item in value]
+    if inside and isinstance(value, float):
+        return round(value, COORDINATE_DECIMALS)
+    return value
+
+
 def main() -> None:
-    roads = {key: value.model_dump(mode="json") for key, value in _road_cases().items()}
-    buildings = {key: value.model_dump(mode="json") for key, value in _buildings_cases().items()}
+    roads = _round_coordinates({key: value.model_dump(mode="json") for key, value in _road_cases().items()})
+    buildings = _round_coordinates({key: value.model_dump(mode="json") for key, value in _buildings_cases().items()})
     header = (
         "/**\n"
         " * Sekcje drogi i zabudowy sąsiedniej wygenerowane przez backend (`build_road_context`, `build_neighbour_buildings`)\n"
