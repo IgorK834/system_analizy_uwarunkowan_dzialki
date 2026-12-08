@@ -278,6 +278,30 @@ services:
         "full",
       ]
 
+  # AU-014: jedna komenda zasila demo — import POG gmin demonstracyjnych (Bielsko-Biała, Legnica, Cieszyn, Sejny), indeks adresowy
+  # ograniczony do ich TERYT i kontrola przez API backendu. Idempotentne; kod wyjścia != 0 przy niepełnym imporcie.
+  # Uruchomienie: `docker compose --profile demo run --rm demo-seed` albo `scripts/demo_seed.sh` (docs/operations/demo.md).
+  demo-seed:
+    profiles: ["demo"]
+    image: dzialki-backend-runtime
+    build:
+      context: ./backend
+      target: runtime
+      additional_contexts:
+        shared: ./shared
+    environment:
+      <<: *backend-environment
+      DEMO_API_BASE_URL: ${DEMO_API_BASE_URL:-http://backend:8000}
+    depends_on:
+      db:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    volumes:
+      - import_artifacts:/var/lib/dzialki/import-artifacts
+      - ./docs:/app/docs:ro
+    command: ["python", "-m", "app.demo_seed"]
+
   frontend:
     build:
       context: ./frontend

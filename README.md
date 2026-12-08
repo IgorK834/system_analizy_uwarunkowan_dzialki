@@ -104,13 +104,24 @@ ten sam SHA-256 daje to samo wydanie (import idempotentny), a nowa paczka powiat
 **2. Indeks adresów (`address-index-sync`)** — zob. [Lokalny indeks podpowiedzi adresowych](#lokalny-indeks-podpowiedzi-adresowych)
 (czas i rozmiar zależą od zakresu).
 
-**3. Dane demonstracyjne.** Jednopoleceniowy skrypt demo (Task 21.14, AU-014) **jeszcze nie istnieje**. Do czasu jego
-powstania „demo” to krok 1 (import POG jednej gminy) i analiza działki z tej gminy.
+<a id="dane-demonstracyjne"></a>
+**3. Dane demonstracyjne (jedna komenda, AU-014).** `scripts/demo_seed.sh` (albo `docker compose --profile demo run --rm demo-seed`
+przy już działającym `docker compose up`) zasila bazę czterema gminami demo — **Bielsko-Biała, Legnica** (korpus referencyjny, obszar widoku 3D) oraz **Cieszyn i Sejny**
+(miasta z obowiązującym aktem POG w Rejestrze Urbanistycznym): importuje ich POG (`pog-national --terc …`), buduje
+indeks adresowy ograniczony do ich TERYT i **sprawdza przez API**, że gminy mają stan `imported` na mapie POG, a podpowiedzi
+„Miasto, Ulica N” i „Ulica N Miasto” pochodzą z lokalnego indeksu. Polecenie jest idempotentne (drugie uruchomienie niczego nie pobiera
+ponownie) i kończy się kodem ≠ 0 przy niepełnym imporcie (`3` — ponów to samo polecenie). Pomiary czasu, wybór gmin i rozwiązywanie
+problemów: [docs/operations/demo.md](docs/operations/demo.md).
+
+```bash
+scripts/demo_seed.sh                  # start bazy i backendu + zasilenie + kontrola; postęp na stderr, wynik: jedna linia JSON
+scripts/demo_seed.sh --verify-only    # tylko kontrola przez API
+```
 
 #### Przewodnik dla recenzenta (5 kroków)
 
 1. **Uruchom** (pierwszy build trwa kilka minut): `cp .env.example .env && docker compose up --build -d`
-2. **Zaimportuj dane** (2–10 min zależnie od Rejestru Urbanistycznego, krok 1 wyżej; opcjonalnie krok 1b — droga i zabudowa):
+2. **Zaimportuj dane** (najprościej: `scripts/demo_seed.sh`, ok. 1–2 min — krok 3 wyżej; albo ręcznie 2–10 min zależnie od Rejestru Urbanistycznego, krok 1 wyżej; opcjonalnie krok 1b — droga i zabudowa):
    `docker compose exec backend python -m app.modules.imports pog --source pog_app --act-id 246101-POG --teryt 246101`
 3. **Otwórz** `http://localhost:3000`, zakładka „Identyfikator działki”, wpisz `246101_1.0056.155/3` → „Analizuj działkę”
    (po ≈ 30 s: strefy POG z importu, status `partial` i lista ostrzeżeń).

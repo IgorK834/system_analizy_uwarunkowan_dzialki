@@ -1087,3 +1087,16 @@ Decyzje i szczegóły: [ADR-038](adr/ADR-038-tabele-skany-zmiany-planu-i-wykaz-g
 * **Wykaz gmin RU (pkt 3.6):** 18 526 aktów MPZP w 1 042 gminach (`backend/app/data/ru_mpzp_coverage.json`, `scripts/build_ru_mpzp_coverage.py`); kod `MPZP_RU_FEED_ABSENT`.
 * **Cron (pkt 3.5):** szablon `deploy/cron/dzialki-mpzp.cron` i instalator `scripts/install_mpzp_cron.sh` (domyślnie podgląd) — **niezainstalowane**.
 * **UI:** krótkie oznaczenie źródła wartości (tabela, zmiana planu, słaba strona skanu) w tabeli parametrów strefy.
+
+## AU-014 / Task 21.14 — zasilenie danymi demonstracyjnymi (2026-12-08)
+
+Jedna komenda `scripts/demo_seed.sh` (albo `docker compose --profile demo run --rm demo-seed`; pakiet `backend/app/demo_seed`, usługa `demo-seed` w Compose)
+importuje POG czterech gmin (Bielsko-Biała, Legnica, Cieszyn, Sejny — `pog-national --terc`), buduje indeks adresowy ograniczony do ich TERYT bez zawężania
+istniejącego wydania i weryfikuje wynik przez API (stan mapy POG, pokrycie, podpowiedzi „Miasto, Ulica N” i „Ulica N Miasto” z lokalnego indeksu).
+Kody wyjścia 0/1/2/3 jak w `app.modules.imports`. Dokumentacja i pomiary: [operations/demo.md](operations/demo.md).
+
+* **Stan faktyczny (żywe usługi, czysta baza):** pierwszy przebieg 58 s (POG 29,6 s, adresy 28,1 s, kontrola 0,6 s; 1 min 15 s ze startem kontenerów), drugi 32 s bez nowych danych (idempotentny).
+* **Gminy:** tylko Bielsko-Biała i Legnica z korpusu mają POG i mieszczą się w limicie słownika; Kraków, Pisz, Ruciane-Nida i Czarny Bór nie mają aktu POG w RU,
+  a paczka adresowa Warszawy przekracza limit 2 GiB po rozpakowaniu (przebieg próbny z Warszawą zakończył się kodem 1) — stąd Cieszyn i Sejny spoza korpusu.
+* **Nie zrobione:** rozgrzewanie cache analiz korpusu (nie jest tanie). Testy: `backend/tests/test_demo_seed.py` (44, pokrycie `app.demo_seed` 99%). Bez migracji i bez ADR.
+
