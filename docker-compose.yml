@@ -289,9 +289,22 @@ services:
       target: runtime
       additional_contexts:
         shared: ./shared
+    # Własne, minimalne środowisko (jak pog-sync i address-index-sync): import POG i słowników adresowych oraz kontrola przez API —
+    # bez kluczy LLM i limitów API (klucz Gemini tylko dla backendu).
     environment:
-      <<: *backend-environment
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://app:app@db:5432/dzialki}
       DEMO_API_BASE_URL: ${DEMO_API_BASE_URL:-http://backend:8000}
+      IMPORT_ARTIFACT_STORAGE_DIR: /var/lib/dzialki/import-artifacts
+      IMPORT_WFS_CONCURRENCY: ${IMPORT_WFS_CONCURRENCY:-4}
+      IMPORT_PROGRESS_INTERVAL_SECONDS: ${IMPORT_PROGRESS_INTERVAL_SECONDS:-10}
+      RU_PUBLISHED_MIN_INTERVAL_SECONDS: ${RU_PUBLISHED_MIN_INTERVAL_SECONDS:-1.2}
+      POG_NATIONAL_CONCURRENCY: ${POG_NATIONAL_CONCURRENCY:-3}
+      ADDRESS_DICTIONARY_SOAP_URL: ${ADDRESS_DICTIONARY_SOAP_URL:-https://mapy.geoportal.gov.pl/wss/service/SLNOFF/guest/slowniki-offline}
+      ADDRESS_INDEX_CONNECT_TIMEOUT_SECONDS: ${ADDRESS_INDEX_CONNECT_TIMEOUT_SECONDS:-5}
+      ADDRESS_INDEX_READ_TIMEOUT_SECONDS: ${ADDRESS_INDEX_READ_TIMEOUT_SECONDS:-60}
+      ADDRESS_INDEX_MAX_PACKAGE_BYTES: ${ADDRESS_INDEX_MAX_PACKAGE_BYTES:-536870912}
+      ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES: ${ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES:-2147483648}
+      ADDRESS_INDEX_IMPORT_BATCH_SIZE: ${ADDRESS_INDEX_IMPORT_BATCH_SIZE:-5000}
     depends_on:
       db:
         condition: service_healthy
