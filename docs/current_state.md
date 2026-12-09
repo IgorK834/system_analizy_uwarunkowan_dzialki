@@ -1159,3 +1159,23 @@ zakresem przeglądu; przebieg nie modyfikuje fixtures, `catalog.yaml` ani aktywn
   WMS 1.3.0 `WMS_Capabilities`, a ręcznie przycięty fixture deklaruje WMT 1.1.1 i `queryable=1` dla warstw `wektor-*`) oraz próbka `kimpzp.sample.warszawa_146510_8.0502.1_3` (zamrożony błąd `<oms_error>`
   z HTTP 200 już się nie powtarza). Zatwierdzone fixtures nie zostały zmienione; do decyzji właściciela, czy je odświeżyć.
 * Bez migracji i bez ADR (decyzja architektoniczna nie zmienia się: monitor jest narzędziem do odczytu poza ścieżką analizy).
+
+## AU-408 / Task 25.8 — limity zasobów OCR i dużych dokumentów (#345, 2026-12-09)
+
+Stan faktyczny w obrębie **synchronicznej** analizy (analiza asynchroniczna #338 nie jest wdrożona i nie była zakresem tego zadania):
+
+* **Proces potomny z limitami** (`modules/documents/infrastructure/worker.py`): OCR (rasteryzacja PyMuPDF + Tesseract) oraz ekstrakcja warstwy tekstowej PDF większej niż `PDF_TEXT_CHILD_THRESHOLD_BYTES` (4 MiB)
+  działają w osobnym procesie (`spawn`) z `RLIMIT_AS`/`RLIMIT_CPU` (tylko Linux, czyli kontener; na macOS zostają czas, strony i piksele), limitem czasu zegarowego i zabijaniem **całej grupy procesów**
+  (dziecko jest liderem grupy, więc osierocony `tesseract` nie liczy dalej); anulowanie żądania też zabija dziecko. Mniejsze PDF-y są czytane w wątku (`asyncio.to_thread`), więc pętla zdarzeń nie wykonuje pracy CPU dokumentu.
+* **Limity i ustawienia** (`core/settings.py`, `.env.example`): `OCR_MAX_PAGES=120`, `OCR_TIMEOUT_S=120`, `OCR_CPU_S=90`, `OCR_MEMORY_MB=1536`, `OCR_MAX_CONCURRENCY=2`, `OCR_QUEUE_TIMEOUT_S=60`,
+  `OCR_MAX_PAGE_PIXELS=40000000`, `PDF_TEXT_MAX_PAGES=600`. Liczbę stron i piksele strony (MediaBox × DPI) sprawdza proces potomny **przed** rasteryzacją, więc mały plik z gigantyczną stroną nie alokuje obrazu.
+  Współbieżność (semafor na pętlę zdarzeń, jeden współdzielony worker `shared_document_worker()`) jest per proces aplikacji — przy N procesach uvicorn limit globalny to N × `OCR_MAX_CONCURRENCY`.
+  Pełna kolejka (po `OCR_QUEUE_TIMEOUT_S`) degraduje wynik zamiast czekać bez końca.
+* **Degradacja:** każde przekroczenie limitu (czas, CPU, pamięć, strony, piksele, kolejka, nagły zgon procesu) to `DocumentLimitError` → wynik ekstrakcji z `limit_exceeded="DOCUMENT_TOO_EXPENSIVE"`,
+  ostrzeżenie parsera `DOCUMENT_TOO_EXPENSIVE`, status parsera `partial`, `manual_review_required=true`, a parametry stref `not_checked` z `reason_code=DOCUMENT_TOO_EXPENSIVE` (`mpzp_contract.py`). Brak odczytanego
+  tekstu nigdy nie daje `not_stated_in_text`. Kształt odpowiedzi `AnalyzeResponse` bez zmian (kod to nowa wartość istniejącego pola `reason_code`), więc bez podbicia wersji schematów.
+* **Metryki** (`/health/upstream`, liczniki w pamięci procesu): `ocr.runs`, `ocr.duration_ms_total` (suma ms; średnia = suma / `ocr.runs`), `ocr.outcome.{ok,timeout,pages,pixels,memory,crashed,busy,error}`.
+* Testy: `backend/tests/test_ocr_limits.py` (czas z zabiciem podprocesu, pamięć i CPU na Linuksie, kolejka, anulowanie, responsywność pętli, strony/piksele, syntetyczny skan ~49 MB w `tmp_path`, mapowanie na `partial`).
+* **Ograniczenia:** limity pamięci/CPU nie działają na macOS (testy tych dwóch limitów są pomijane poza Linuksem); środowisko lokalne bez Dockera nie sprawdza ich więc w ogóle. Kolejka jest per proces,
+  a czas oczekiwania w kolejce dodaje się do opóźnienia synchronicznego żądania (do `OCR_QUEUE_TIMEOUT_S` + `OCR_TIMEOUT_S`) — pełne odciążenie żądania wymaga analizy asynchronicznej (#338).
+  Rozmiar skanów z realnych BIP i wartości domyślne limitów nie były kalibrowane na korpusie; do potwierdzenia przez właściciela. Bez ADR (decyzja architektoniczna nie zmienia się: worker procesowy istniał, dodano limity).

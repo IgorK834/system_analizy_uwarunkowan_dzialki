@@ -8,6 +8,7 @@ sklasyfikowanych jako PDF.
 
 from __future__ import annotations
 
+import asyncio
 import io
 import logging
 from dataclasses import dataclass, field
@@ -16,7 +17,14 @@ from typing import Final, Literal, Protocol, runtime_checkable
 import pdfplumber
 from bs4 import BeautifulSoup, Tag
 
+from app.core.settings import settings
 from app.modules.documents.domain.parser_models import StructureHint
+from app.modules.documents.infrastructure.worker import (
+    DOCUMENT_TOO_EXPENSIVE,
+    DocumentLimitError,
+    DocumentPageLimitError,
+    shared_document_worker,
+)
 from app.services.mpzp_fetch import DocumentBlob
 
 logger = logging.getLogger(__name__)
@@ -72,6 +80,9 @@ class TextExtractionResult:
     structure_hints: list[StructureHint] = field(default_factory=list)
     # Rozdzielczość rasteryzacji OCR (współrzędne ``blocks`` są w pikselach przy tej rozdzielczości); MP-08.
     ocr_dpi: int | None = None
+    # AU-408: kod przekroczonego limitu zasobów (``DOCUMENT_TOO_EXPENSIVE``). Tekst, którego nie
+    # przeczytano z tego powodu, NIE oznacza braku ustaleń w dokumencie.
+    limit_exceeded: str | None = None
 
 
 @dataclass(frozen=True)
@@ -150,21 +161,14 @@ async def _extract_pdf_text(
     document: DocumentBlob,
     ocr_provider: OcrProvider | None,
 ) -> TextExtractionResult:
-    pages: list[str] = []
-    tables: list[ExtractedTable] = []
-    pages_with_text_layer = 0
-
-    with pdfplumber.open(io.BytesIO(document.content)) as pdf:
-        for page_number, page in enumerate(pdf.pages, start=1):
-            text = page.extract_text() or ""
-            pages.append(text)
-            if len(text.strip()) >= MIN_CHARS_PER_PAGE_FOR_TEXT_LAYER:
-                pages_with_text_layer += 1
-
-            for raw_table in page.extract_tables() or []:
-                tables.append(
-                    ExtractedTable(page_number=page_number, rows=raw_table)
-                )
+    try:
+        pages, tables = await _read_pdf_text_layer(document.content)
+    except DocumentLimitError as exc:
+        logger.warning("Dokument PDF przekracza limity zasobów: %s", exc)
+        return _too_expensive_extraction(exc)
+    pages_with_text_layer = sum(
+        1 for text in pages if len(text.strip()) >= MIN_CHARS_PER_PAGE_FOR_TEXT_LAYER
+    )
 
     total_pages = len(pages)
     quality_score = (
@@ -200,6 +204,58 @@ async def _extract_pdf_text(
     return extraction
 
 
+def _read_pdf_text_layer_sync(
+    content: bytes, max_pages: int
+) -> tuple[list[str], list[ExtractedTable]]:
+    """Czyta warstwę tekstową PDF (pdfplumber); działa w wątku albo w procesie potomnym."""
+    pages: list[str] = []
+    tables: list[ExtractedTable] = []
+    with pdfplumber.open(io.BytesIO(content)) as pdf:
+        if len(pdf.pages) > max_pages:
+            raise DocumentPageLimitError(
+                f"Dokument ma {len(pdf.pages)} stron, limit ekstrakcji tekstu wynosi {max_pages}."
+            )
+        for page_number, page in enumerate(pdf.pages, start=1):
+            pages.append(page.extract_text() or "")
+            for raw_table in page.extract_tables() or []:
+                tables.append(ExtractedTable(page_number=page_number, rows=raw_table))
+    return pages, tables
+
+
+async def _read_pdf_text_layer(
+    content: bytes,
+) -> tuple[list[str], list[ExtractedTable]]:
+    """Ekstrakcja tekstu poza pętlą zdarzeń; duże pliki w procesie potomnym z limitami (AU-408)."""
+    max_pages = settings.pdf_text_max_pages
+    if len(content) > settings.pdf_text_child_threshold_bytes:
+        return await shared_document_worker().run(_read_pdf_text_layer_sync, content, max_pages)
+    return await asyncio.to_thread(_read_pdf_text_layer_sync, content, max_pages)
+
+
+def _too_expensive_extraction(
+    exc: DocumentLimitError, base: TextExtractionResult | None = None
+) -> TextExtractionResult:
+    """Wynik częściowy po przekroczeniu limitu: brak (lub niepełny) tekst, zawsze do ręcznej weryfikacji."""
+    message = (
+        f"{DOCUMENT_TOO_EXPENSIVE}: dokument przekroczył limit zasobów przetwarzania "
+        f"({type(exc).__name__}); tekstu nie odczytano w całości — brak wartości nie oznacza "
+        "braku ustaleń w dokumencie, wymagana ręczna weryfikacja."
+    )
+    return TextExtractionResult(
+        pages=base.pages if base else [],
+        tables=base.tables if base else [],
+        page_qualities=base.page_qualities if base else [],
+        blocks=base.blocks if base else [],
+        quality_score=base.quality_score if base else 0.0,
+        needs_ocr=True,
+        ocr_used=False,
+        extraction_method=base.extraction_method if base else "pdf_text",
+        manual_review_required=True,
+        warnings=[*(base.warnings if base else []), message],
+        limit_exceeded=DOCUMENT_TOO_EXPENSIVE,
+    )
+
+
 async def apply_ocr_to_extraction(
     document: DocumentBlob,
     extraction: TextExtractionResult,
@@ -208,6 +264,9 @@ async def apply_ocr_to_extraction(
     """Uruchamia realny provider OCR i zachowuje kontrolowany wynik awarii."""
     try:
         raw_result = await ocr_provider.extract_text_from_scan(document.content)
+    except DocumentLimitError as exc:
+        logger.warning("OCR przerwany limitem zasobów: %s", exc)
+        return _too_expensive_extraction(exc, extraction)
     except Exception as exc:
         logger.exception("Adapter OCR nie zdołał przetworzyć dokumentu MPZP.")
         return TextExtractionResult(

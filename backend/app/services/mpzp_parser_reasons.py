@@ -50,7 +50,8 @@ def refine_missing_section_warnings(
     warnings: list[MpzpParserWarning], extraction: TextExtractionResult
 ) -> list[MpzpParserWarning]:
     """Zamienia ogólny ``ZONE_SECTION_NOT_FOUND`` na jawny powód, gdy da się go ustalić z tekstu dokumentu."""
-    if not any(w.code == ZONE_SECTION_NOT_FOUND for w in warnings):
+    if extraction.limit_exceeded or not any(w.code == ZONE_SECTION_NOT_FOUND for w in warnings):
+        # Po przekroczeniu limitu zasobów tekst jest niepełny — nie wolno twierdzić, że symbolu „nie ma w dokumencie”.
         return warnings
     text = "\n".join(extraction.pages)
     refined: list[MpzpParserWarning] = []

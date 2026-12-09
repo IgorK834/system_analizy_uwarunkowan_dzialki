@@ -128,7 +128,7 @@ class _Worker:
 
 
 @pytest.mark.asyncio
-async def test_ocr_provider_checks_page_limit_and_dispatches_worker() -> None:
+async def test_ocr_provider_dispatches_worker_with_limits_for_child_checks() -> None:
     worker = _Worker()
     provider = TesseractOcrProvider(
         worker=worker,
@@ -141,8 +141,10 @@ async def test_ocr_provider_checks_page_limit_and_dispatches_worker() -> None:
     assert result.engine_version == "Tesseract worker"
     assert worker.call is not None
     assert worker.call[1].dpi == 220
+    assert worker.call[1].max_pages == 1
+    # Limit stron egzekwuje proces potomny (AU-408), nie wątek API.
     with pytest.raises(DocumentPageLimitError):
-        await provider.extract_text_from_scan(_pdf_bytes(2))
+        _ocr_pdf_sync(worker.call[1].__class__(_pdf_bytes(2), "pol", 100, max_pages=1))
 
 
 def test_ocr_sync_records_words_coordinates_confidence_and_version(

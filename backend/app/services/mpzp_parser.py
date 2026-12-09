@@ -312,7 +312,7 @@ async def _run_parse_pipeline(
         )
     warnings = refine_missing_section_warnings(warnings, extraction)
     status = validate_result(zones)
-    if inferred_symbols and status == "complete":
+    if (inferred_symbols or extraction.limit_exceeded) and status == "complete":
         status = "partial"
     result = MpzpParseResult(
         plan_id=None,
@@ -415,7 +415,9 @@ def _attach_evidence_metadata(
 
 def _extraction_warning_to_parser_warning(message: str) -> MpzpParserWarning:
     lowered = message.lower()
-    if "ocr nie powiódł" in lowered or "bez czytelnego tekstu" in lowered:
+    if message.startswith("DOCUMENT_TOO_EXPENSIVE"):
+        code = "DOCUMENT_TOO_EXPENSIVE"
+    elif "ocr nie powiódł" in lowered or "bez czytelnego tekstu" in lowered:
         code = "OCR_FAILED"
     elif "odczytano przez ocr" in lowered:
         code = "OCR_APPLIED"

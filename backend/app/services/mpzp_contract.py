@@ -93,13 +93,16 @@ SECTION_UNCERTAIN_CODES: Final[frozenset[str]] = frozenset(
     }
 )
 # Ostrzeżenia całego dokumentu (bez symbolu strefy), po których brak wartości nie dowodzi braku zapisu.
-DOCUMENT_UNREADABLE_CODES: Final[frozenset[str]] = frozenset({"OCR_FAILED", "NEEDS_OCR", "PARSER_UNEXPECTED_ERROR"})
+DOCUMENT_UNREADABLE_CODES: Final[frozenset[str]] = frozenset(
+    {"OCR_FAILED", "NEEDS_OCR", "PARSER_UNEXPECTED_ERROR", "DOCUMENT_TOO_EXPENSIVE"}
+)
 
 REASON_SCANNED_NO_OCR: Final[str] = "SCANNED_NO_OCR"
 REASON_ZONE_NOT_IN_DOCUMENT: Final[str] = "ZONE_NOT_IN_DOCUMENT"
 REASON_SECTION_NOT_FOUND: Final[str] = "ZONE_SECTION_NOT_FOUND"
 REASON_SECTION_UNCERTAIN: Final[str] = "SECTION_UNCERTAIN"
 REASON_DOCUMENT_UNREADABLE: Final[str] = "DOCUMENT_UNREADABLE"
+REASON_DOCUMENT_TOO_EXPENSIVE: Final[str] = "DOCUMENT_TOO_EXPENSIVE"
 REASON_OCR_TEXT: Final[str] = "OCR_TEXT_UNVERIFIED"
 REASON_DOCUMENT_UNAVAILABLE: Final[str] = "DOCUMENT_UNAVAILABLE"
 REASON_SECTION_NOT_READ: Final[str] = "SECTION_NOT_READ"
@@ -130,6 +133,10 @@ _REASON_TEXT: Final[dict[str, str]] = {
     ),
     REASON_DOCUMENT_UNREADABLE: (
         "Tekstu dokumentu nie udało się bezpiecznie odczytać (OCR niedostępny lub nieudany) — parametru nie sprawdzono."
+    ),
+    REASON_DOCUMENT_TOO_EXPENSIVE: (
+        "Dokument przekroczył limit zasobów przetwarzania (liczba stron, rozmiar, czas albo pamięć), więc jego "
+        "tekstu nie odczytano w całości — parametru nie sprawdzono. To nie znaczy, że uchwała go nie ustala."
     ),
     REASON_OCR_TEXT: (
         "Tekst dokumentu pochodzi z OCR — brak wartości może wynikać z błędu odczytu, więc nie uznajemy go za "
@@ -333,6 +340,8 @@ def _missing_status(
 
     if context.absent_reason is not None:
         return build("not_checked", context.absent_reason)
+    if "DOCUMENT_TOO_EXPENSIVE" in context.document_codes:
+        return build("not_checked", REASON_DOCUMENT_TOO_EXPENSIVE)
     if "SCANNED_NO_OCR" in zone_codes:
         return build("not_checked", REASON_SCANNED_NO_OCR)
     if "ZONE_NOT_IN_DOCUMENT" in zone_codes:

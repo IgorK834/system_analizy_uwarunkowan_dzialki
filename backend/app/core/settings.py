@@ -220,6 +220,22 @@ class Settings(BaseSettings):
     audit_export_max_files: int = Field(default=200, ge=1)
     audit_export_max_file_bytes: int = Field(default=32 * 1024 * 1024, ge=1024)
     audit_export_max_total_bytes: int = Field(default=64 * 1024 * 1024, ge=1024)
+    # Limity zasobów OCR i ciężkiego parsowania PDF (AU-408). Zadanie dokumentowe działa w procesie
+    # potomnym z limitem czasu zegarowego, CPU i pamięci (RLIMIT_AS/RLIMIT_CPU, tylko Linux), limitem
+    # stron i pikseli rasteryzacji oraz z ograniczoną współbieżnością (per proces aplikacji). Po
+    # przekroczeniu limitu wynik dokumentu jest ``partial`` z kodem ``DOCUMENT_TOO_EXPENSIVE`` —
+    # brak odczytanego tekstu nigdy nie oznacza braku ograniczeń.
+    ocr_max_pages: int = Field(default=120, ge=1, le=2000)
+    ocr_timeout_s: float = Field(default=120.0, gt=0, le=900)
+    ocr_cpu_s: int = Field(default=90, ge=1, le=900)
+    ocr_memory_mb: int = Field(default=1536, ge=128, le=16384)
+    ocr_max_concurrency: int = Field(default=2, ge=1, le=16)
+    ocr_queue_timeout_s: float = Field(default=60.0, gt=0, le=900)
+    ocr_max_page_pixels: int = Field(default=40_000_000, ge=1_000_000)
+    # Ekstrakcja warstwy tekstowej PDF: dokument większy niż próg idzie do procesu potomnego z tymi
+    # samymi limitami; mniejszy jest czytany w wątku (limit stron obowiązuje w obu przypadkach).
+    pdf_text_child_threshold_bytes: int = Field(default=4 * 1024 * 1024, ge=0)
+    pdf_text_max_pages: int = Field(default=600, ge=1, le=5000)
     # Ekstrakcja parametrów MPZP modelem językowym (PV3-10, ADR-012). WYŁĄCZONA domyślnie:
     # bez ``MPZP_LLM_ENABLED=true`` adapter nie jest tworzony i aplikacja nie otwiera żadnego
     # połączenia z dostawcą modelu. Wynik modelu jest wyłącznie kandydatem do ręcznej weryfikacji.
