@@ -102,7 +102,12 @@ async def read_amendments(spec: ActIndexSpec, fetcher: Fetcher, base_text: str, 
             report.reads.append(AmendmentRead(document, "fetch_failed"))
             continue
         sha = hashlib.sha256(blob.content).hexdigest()
-        extraction = await extract_document_text(blob)
+        try:
+            extraction = await extract_document_text(blob)
+        except Exception as exc:  # noqa: BLE001 - uszkodzony lub złośliwy plik to stan „brak tekstu”, nie awaria indeksowania
+            logger.warning("mpzp_index_amendment_extract_failed act=%s error=%s", spec.act_key, type(exc).__name__)
+            report.reads.append(AmendmentRead(document, "no_text", sha))
+            continue
         text = "\n".join(extraction.pages)
         if extraction.needs_ocr or not text.strip():
             report.reads.append(AmendmentRead(document, "no_text", sha))

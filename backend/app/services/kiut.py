@@ -356,7 +356,7 @@ def _parse_geojson_networks(
 ) -> list[NetworkFeature]:
     try:
         data = json.loads(text)
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, RecursionError) as exc:
         raise _MalformedKiutResponse("niepoprawny JSON") from exc
     if not isinstance(data, dict) or data.get("type") != "FeatureCollection":
         raise _MalformedKiutResponse("GeoJSON nie jest FeatureCollection")

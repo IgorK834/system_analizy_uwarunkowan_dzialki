@@ -27,6 +27,7 @@ import io
 import os
 import shutil
 import zipfile
+import zlib
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -72,6 +73,10 @@ class ArchiveLimits:
 
 
 DEFAULT_LIMITS = ArchiveLimits()
+
+# Uszkodzony strumień deflate (zlib.error), przedwczesny koniec danych (EOFError), nieobsługiwana metoda kompresji
+# (NotImplementedError) i wpis zaszyfrowany (RuntimeError z zipfile) to wada archiwum, nie błąd programu.
+_CORRUPT_ARCHIVE_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError)
 
 
 def safe_member_path(member_name: str) -> str | None:
@@ -212,7 +217,7 @@ def extract_zip(
                 with archive.open(info) as source, open(target, "wb") as handle:
                     shutil.copyfileobj(source, handle, 1024 * 1024)
                 extracted.append(target)
-    except zipfile.BadZipFile as exc:
+    except _CORRUPT_ARCHIVE_ERRORS as exc:
         raise BadArchiveError("Zawartość nie jest poprawnym archiwum ZIP.") from exc
     return extracted
 
@@ -234,6 +239,6 @@ def read_zip_members(
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             for info, safe_name in _iter_safe_infos(archive, limits, suffixes):
                 members.append((safe_name, archive.read(info)))
-    except zipfile.BadZipFile as exc:
+    except _CORRUPT_ARCHIVE_ERRORS as exc:
         raise BadArchiveError("Zawartość nie jest poprawnym archiwum ZIP.") from exc
     return members

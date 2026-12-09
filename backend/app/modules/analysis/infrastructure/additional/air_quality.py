@@ -77,7 +77,7 @@ class GiosAirQualitySource:
             raise AdditionalServiceError(REASON_SERVICE_ERROR, str(exc)) from exc
         try:
             payload = json.loads(result.content)
-        except ValueError as exc:
+        except (ValueError, RecursionError) as exc:
             raise AdditionalServiceError(REASON_CONTRACT_MISMATCH, "Odpowiedź GIOŚ nie jest JSON-em.") from exc
         if not isinstance(payload, dict):
             raise AdditionalServiceError(REASON_CONTRACT_MISMATCH, "Odpowiedź GIOŚ ma nieoczekiwany kształt.")

@@ -317,7 +317,7 @@ def _parse_vector_document(content: bytes, filename: str) -> _ParsedVectorDocume
         ):
             return _parse_geojson(content)
         return _parse_gml(content)
-    except (json.JSONDecodeError, ElementTree.ParseError, TypeError, ValueError) as exc:
+    except (json.JSONDecodeError, ElementTree.ParseError, TypeError, ValueError, RecursionError) as exc:
         raise PogVectorParseError(f"Nieprawidłowy dokument wektorowy: {exc}") from exc
 
 

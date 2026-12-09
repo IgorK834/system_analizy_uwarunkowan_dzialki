@@ -1,3 +1,4 @@
+import gzip
 from datetime import datetime
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
@@ -52,6 +53,23 @@ async def test_get_parcel_by_id_returns_uldk_parcel_result() -> None:
 
     assert isinstance(result, UldkParcelResult)
     assert result.parcel_identifier == VALID_ID
+    assert result.geometry_wkt == SAMPLE_WKT
+    assert result.teryt == SAMPLE_TERYT
+
+
+@respx.mock
+async def test_get_parcel_by_id_accepts_gzip_encoded_response() -> None:
+    # Żywe ULDK odpowiada z Content-Encoding: gzip; odczyt strumieniowy z limitem nie może dekompresować dwukrotnie.
+    respx.get(ULDK_BASE_URL).mock(
+        return_value=httpx.Response(
+            200,
+            headers={"Content-Encoding": "gzip"},
+            content=gzip.compress(SAMPLE_RESPONSE.encode()),
+        )
+    )
+
+    result = await get_parcel_by_id(VALID_ID)
+
     assert result.geometry_wkt == SAMPLE_WKT
     assert result.teryt == SAMPLE_TERYT
 

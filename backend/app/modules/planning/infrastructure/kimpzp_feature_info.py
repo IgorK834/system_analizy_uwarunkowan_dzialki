@@ -199,6 +199,22 @@ def parse_kimpzp_feature_info(text: str) -> KimpzpPointResult:
     )
 
 
+# Realne odpowiedzi KIMPZP zagnieżdżają tabele najwyżej na 2-3 poziomach (blok planu ze zmianami). Czas dalszej
+# analizy rośnie wielomianowo z głębokością zagnieżdżenia (zmierzone: 100 poziomów ~5 s, 200 ~37 s), więc odpowiedź
+# o skrajnym zagnieżdżeniu jest odrzucana jako nierozpoznana, zanim trafi do analizy drzewa.
+_MAX_TABLE_NESTING: Final[int] = 12
+_TABLE_TAG = re.compile(r"<(/?)table\b", re.IGNORECASE)
+
+
+def _table_nesting_exceeds_limit(segment: str) -> bool:
+    depth = 0
+    for match in _TABLE_TAG.finditer(segment):
+        depth = depth - 1 if match.group(1) else depth + 1
+        if depth > _MAX_TABLE_NESTING:
+            return True
+    return False
+
+
 def _parse_segment(segment: str) -> _Segment:
     lowered = segment.casefold()
     if any(marker in lowered for marker in _ERROR_MARKERS):
@@ -209,6 +225,8 @@ def _parse_segment(segment: str) -> _Segment:
         )
     if lowered.count("<table") != lowered.count("</table>"):
         # Ucięta odpowiedź (niedomknięta tabela) nie może dać aktu ani „braku planu”.
+        return _Segment(status="unknown", reason=KIMPZP_UNRECOGNIZED_RESPONSE, message=_short_text(segment))
+    if _table_nesting_exceeds_limit(segment):
         return _Segment(status="unknown", reason=KIMPZP_UNRECOGNIZED_RESPONSE, message=_short_text(segment))
     soup = BeautifulSoup(segment, "html.parser")
     plain = fold_text(soup.get_text(" "))
@@ -455,7 +473,7 @@ def _act_from_record(record: _Record) -> KimpzpAct | None:
 def _parse_json(text: str) -> KimpzpPointResult:
     try:
         data: Any = json.loads(text)
-    except ValueError:
+    except (ValueError, RecursionError):  # skrajnie zagnieżdżony JSON przekracza limit rekurencji dekodera
         return KimpzpPointResult(status="unknown", reason_codes=(KIMPZP_UNRECOGNIZED_RESPONSE,))
     if not isinstance(data, dict):
         return KimpzpPointResult(status="unknown", reason_codes=(KIMPZP_UNRECOGNIZED_RESPONSE,))

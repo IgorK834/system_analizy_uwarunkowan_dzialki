@@ -21,6 +21,7 @@ import json
 import math
 import sys
 import zipfile
+import zlib
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -282,8 +283,12 @@ def iter_address_records_from_zip(
             raise AddressIndexImportError("Paczka nie zawiera pliku XML.")
 
         for info in xml_entries:
-            with archive.open(info) as stream:
-                yield from parse_address_xml(stream)
+            try:
+                with archive.open(info) as stream:
+                    yield from parse_address_xml(stream)
+            except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError) as exc:
+                # Uszkodzony strumień (zły CRC, błąd deflate, nieobsługiwana kompresja) to kontrolowany błąd paczki.
+                raise AddressIndexImportError("Paczka zawiera uszkodzony wpis archiwum.") from exc
 
 
 class AddressDictionaryClient:

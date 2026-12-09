@@ -187,7 +187,7 @@ class RuPublishedClient:
             )
             try:
                 page = parse_listing_page(json.loads(result.content), plan_type)
-            except (json.JSONDecodeError, RuCatalogError, UnicodeDecodeError) as exc:
+            except (json.JSONDecodeError, RuCatalogError, UnicodeDecodeError, RecursionError) as exc:
                 raise OgcContractError(f"Wykaz RU ma niepoprawny kształt: {exc}", source=result.source) from exc
             pages.append(page)
             if number >= page.total_pages or not page.acts:

@@ -153,6 +153,10 @@ def parse_xml_root(
     if max_depth < 1 or max_nodes < 1:
         raise ValueError("Limity XML muszą być dodatnie.")
     payload = _read_xml(source)
+    # Kontrola DTD/encji poniżej działa na bajtach ASCII; dokument w UTF-16/UTF-32 (BOM albo bajty zerowe na
+    # początku) omijałby ją, a parser i tak rozwinąłby encje wewnętrzne, więc takie kodowania są odrzucane.
+    if payload.startswith((b"\xff\xfe", b"\xfe\xff", b"\x00\x00\xfe\xff")) or b"\x00" in payload[:4]:
+        raise RuContractError("XML w kodowaniu UTF-16/UTF-32 jest niedozwolony.")
     upper = payload.upper()
     if b"<!DOCTYPE" in upper or b"<!ENTITY" in upper:
         raise RuContractError("XML zawiera zabronioną deklarację DTD lub encji.")

@@ -373,6 +373,7 @@ class OgcClient:
                         self._backoff(attempt, deadline, url, operation, started_at)
                 total_bytes += len(payload.content)
                 root = self._xml_root(payload, operation, started_at)
+                self._require_feature_collection(root, payload, operation, started_at)
             except OgcLimitError as exc:
                 partial = self._wfs_result(
                     url, operation, started_at, first_root, members, features, False
@@ -590,6 +591,7 @@ class OgcClient:
         self, payload: _HttpPayload, start: int, operation: str, started_at: datetime, *, from_store: bool = False
     ) -> _WfsPage:
         root = self._xml_root(payload, operation, started_at)
+        self._require_feature_collection(root, payload, operation, started_at)
         members = self._feature_members(root)
         raw_returned = root.attrib.get("numberReturned")
         try:
@@ -1571,6 +1573,9 @@ class OgcClient:
                     address.is_multicast,
                     address.is_reserved,
                     address.is_unspecified,
+                    # Przestrzeń współdzielona 100.64.0.0/10 (CGNAT, część metadanych chmur) nie jest ani prywatna,
+                    # ani zarezerwowana w rozumieniu ipaddress, ale nie jest też globalna.
+                    not address.is_global,
                 )
             ):
                 raise self._transport_error(
@@ -1720,6 +1725,19 @@ class OgcClient:
             complete=False,
             error_code=code,
         )
+
+    def _require_feature_collection(
+        self, root: ElementTree.Element, payload: _HttpPayload, operation: str, started_at: datetime
+    ) -> None:
+        if self._local_name(root.tag) != "FeatureCollection":
+            # Poprawny XML, który nie jest kolekcją WFS (np. strona błędu bramy w XHTML), nie dowodzi braku cech.
+            raise self._contract_error(
+                f"Odpowiedź WFS nie jest kolekcją cech (element główny: {self._local_name(root.tag)}).",
+                payload.url,
+                operation,
+                started_at,
+                content=payload.content,
+            )
 
     @staticmethod
     def _feature_members(root: ElementTree.Element) -> list[ElementTree.Element]:

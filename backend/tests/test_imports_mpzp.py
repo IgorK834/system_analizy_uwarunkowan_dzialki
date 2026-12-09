@@ -365,7 +365,7 @@ def test_pyogrio_mpzp_reader_uses_confirmed_schema() -> None:
 def test_wfs_fetcher_preserves_order_and_builds_stable_artifact() -> None:
     url = "https://example.gov.pl/wfs"
     route = respx.get(url).mock(
-        return_value=httpx.Response(200, content=b"<?xml version='1.0'?><gml/>")
+        return_value=httpx.Response(200, content=b"<?xml version='1.0'?><wfs:FeatureCollection xmlns:wfs='http://www.opengis.net/wfs/2.0'/>")
     )
     resources = (
         WfsResource("boundaries", url, "x:boundaries", "EPSG:2180", {}),

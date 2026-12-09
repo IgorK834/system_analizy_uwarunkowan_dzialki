@@ -253,11 +253,25 @@ async def _query_point_safe(
     """Odpytuje jeden punkt, zwracając błąd sieci/HTTP jako wartość do agregacji."""
     try:
         params = _build_get_feature_info_params(x, y)
-        response = await client.get(settings.kimpzp_wms_base_url, params=params)
-        response.raise_for_status()
-        if len(response.content) > KIMPZP_MAX_RESPONSE_BYTES:
-            return httpx.HTTPError(f"Odpowiedź KIMPZP przekracza limit {KIMPZP_MAX_RESPONSE_BYTES} bajtów.")
-        return _parse_get_feature_info_response(response.text)
+        # Strumień z limitem: odpowiedź ponad limit jest przerywana w trakcie pobierania, a nie buforowana w całości.
+        async with client.stream("GET", settings.kimpzp_wms_base_url, params=params) as response:
+            response.raise_for_status()
+            declared = response.headers.get("content-length", "")
+            if declared.isdigit() and int(declared) > KIMPZP_MAX_RESPONSE_BYTES:
+                return httpx.HTTPError(f"Odpowiedź KIMPZP przekracza limit {KIMPZP_MAX_RESPONSE_BYTES} bajtów.")
+            chunks: list[bytes] = []
+            size = 0
+            async for chunk in response.aiter_bytes():
+                size += len(chunk)
+                if size > KIMPZP_MAX_RESPONSE_BYTES:
+                    return httpx.HTTPError(f"Odpowiedź KIMPZP przekracza limit {KIMPZP_MAX_RESPONSE_BYTES} bajtów.")
+                chunks.append(chunk)
+            encoding = response.encoding or "utf-8"
+        try:
+            text = b"".join(chunks).decode(encoding, errors="replace")
+        except LookupError:  # nieznany charset w nagłówku: odczyt jak UTF-8
+            text = b"".join(chunks).decode("utf-8", errors="replace")
+        return _parse_get_feature_info_response(text)
     except httpx.HTTPError as exc:
         return exc
 

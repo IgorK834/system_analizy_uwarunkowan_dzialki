@@ -95,7 +95,7 @@ class AtlasRestSource:
             raise AdditionalServiceError(REASON_SERVICE_ERROR, str(exc)) from exc
         try:
             payload = json.loads(result.content)
-        except ValueError as exc:
+        except (ValueError, RecursionError) as exc:
             raise AdditionalServiceError(REASON_CONTRACT_MISMATCH, "Odpowiedź REST nie jest JSON-em.") from exc
         if not isinstance(payload, dict) or "error" in payload or not isinstance(payload.get("features"), list):
             raise AdditionalServiceError(REASON_CONTRACT_MISMATCH, "Odpowiedź REST nie ma listy cech albo zawiera błąd.")

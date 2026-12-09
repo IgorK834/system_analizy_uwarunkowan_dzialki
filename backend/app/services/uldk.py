@@ -19,6 +19,9 @@ logger = logging.getLogger(__name__)
 ULDK_BASE_URL: Final[str] = "https://uldk.gugik.gov.pl/"
 ULDK_TIMEOUT_S: Final[float] = 10.0
 ULDK_MAX_RETRIES: Final[int] = 2
+# Realna odpowiedź to jedna linia WKT jednej działki (największe zamrożone: dziesiątki kB); odpowiedź ponad limit
+# jest przerywana w trakcie pobierania i traktowana jak awaria źródła (nie jak „brak działki”).
+ULDK_MAX_RESPONSE_BYTES: Final[int] = 8 * 1024 * 1024
 ULDK_BACKOFF_S: Final[float] = 1.0
 # ULDK odpowiada ``-1 brak wyników`` zarówno dla lokalizacji bez działki (Bałtyk, nieistniejący numer),
 # jak i dla przejściowego błędu usługi powiatowej za ULDK (zaobserwowano dla istniejącej działki
@@ -55,6 +58,10 @@ class UldkNoResultsError(ParcelNotFoundError):
 
 class UldkServiceUnavailableError(Exception):
     """Usługa ULDK jest niedostępna lub zwróciła błąd statusu -1 inny niż brak wyników."""
+
+
+class _ResponseTooLarge(UldkServiceUnavailableError):
+    """Przekroczono limit rozmiaru odpowiedzi; jako podklasa „niedostępności” nigdy nie kończy się HTTP 500."""
 
 
 class InvalidUldkResponseError(Exception):
@@ -253,9 +260,34 @@ async def _request_with_retry(params: dict[str, str]) -> httpx.Response:
     for attempt in range(ULDK_MAX_RETRIES + 1):
         try:
             async with httpx.AsyncClient(timeout=ULDK_TIMEOUT_S) as client:
-                response = await client.get(ULDK_BASE_URL, params=params)
-                response.raise_for_status()
-                return response
+                async with client.stream("GET", ULDK_BASE_URL, params=params) as streamed:
+                    streamed.raise_for_status()
+                    declared = streamed.headers.get("content-length", "")
+                    if declared.isdigit() and int(declared) > ULDK_MAX_RESPONSE_BYTES:
+                        raise _ResponseTooLarge
+                    chunks: list[bytes] = []
+                    size = 0
+                    async for chunk in streamed.aiter_bytes():
+                        size += len(chunk)
+                        if size > ULDK_MAX_RESPONSE_BYTES:
+                            raise _ResponseTooLarge
+                        chunks.append(chunk)
+                    # aiter_bytes zwraca treść już zdekompresowaną (ULDK wysyła gzip): bez Content-Encoding
+                    # i Content-Length, inaczej httpx.Response dekompresowałby ją drugi raz (DecodingError).
+                    headers = httpx.Headers(streamed.headers)
+                    for header in ("content-encoding", "content-length"):
+                        headers.pop(header, None)
+                    return httpx.Response(
+                        streamed.status_code,
+                        headers=headers,
+                        content=b"".join(chunks),
+                        request=streamed.request,
+                    )
+        except _ResponseTooLarge as exc:
+            upstream_metrics.increment("uldk.response_too_large")
+            raise UldkServiceUnavailableError(
+                f"Odpowiedź ULDK przekracza limit {ULDK_MAX_RESPONSE_BYTES} bajtów."
+            ) from exc
         except httpx.TransportError as exc:
             # Timeout, odmowa połączenia, DNS, zerwane połączenie: dla wywołującego to ta sama
             # „usługa niedostępna”, a nie surowy wyjątek biblioteki HTTP.

@@ -354,6 +354,7 @@ async def _ensure_host_is_public(hostname: str) -> None:
             or ip.is_reserved
             or ip.is_multicast
             or ip.is_unspecified
+            or not ip.is_global  # m.in. 100.64.0.0/10 (CGNAT), którego nie obejmują pozostałe flagi
         ):
             raise MpzpDocumentSecurityError(
                 f"Host {hostname!r} wskazuje na adres prywatny/lokalny ({ip}) — "

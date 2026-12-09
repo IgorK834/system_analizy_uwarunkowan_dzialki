@@ -481,7 +481,7 @@ async def _query_wms_point(
             feature_count=_WMS_FEATURE_COUNT,
         )
         return _parse_wms_response(response.artifact.decode("utf-8"))
-    except (OgcError, UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError):
+    except (OgcError, UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError, RecursionError):
         return None
 
 

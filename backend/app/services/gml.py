@@ -163,6 +163,14 @@ def _parse_gml(text: str, *, reproject: bool = False) -> list[GmlFeature]:
     except ElementTree.ParseError as exc:
         raise GmlResponseError(f"Odpowiedź nie jest poprawnym XML: {exc}") from exc
 
+    try:
+        return _features_from_root(root, reproject=reproject)
+    except RecursionError as exc:
+        # Skrajnie zagnieżdżony dokument przekraczałby stos rekurencyjnego zbierania geometrii (surowy błąd 500).
+        raise GmlResponseError("Odpowiedź GML przekracza dopuszczalną głębokość zagnieżdżenia.") from exc
+
+
+def _features_from_root(root: ElementTree.Element, *, reproject: bool) -> list[GmlFeature]:
     _raise_if_exception_report(root)
 
     features: list[GmlFeature] = []
@@ -449,7 +457,7 @@ def _collect_properties(elem: ElementTree.Element, properties: dict[str, str]) -
 def _parse_geojson(text: str) -> list[GmlFeature]:
     try:
         data = json.loads(text)
-    except json.JSONDecodeError as exc:
+    except (json.JSONDecodeError, RecursionError) as exc:
         raise GmlResponseError(f"Odpowiedź nie jest poprawnym JSON: {exc}") from exc
 
     features: list[GmlFeature] = []
