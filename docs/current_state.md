@@ -1126,3 +1126,36 @@ Jedno polecenie: `npm run e2e` w `frontend` (`scripts/e2e.sh`, projekt Compose `
 * **Poprawka produkcyjna znaleziona przez E2E:** na 1280×800 panel POG przykrywał przycisk „Dodaj do terenu” (`.map-controls` `max-height`, `frontend/app/globals.css`).
 * **Ograniczenia:** konteksty P2 (RCN, PGI/GIOŚ/ekoportal) wyłączone w stosie E2E; kafle WMS przezroczyste; tryb ręcznego symbolu osiągalny tylko z kontraktu JSON (żaden zapisany HTML KIMPZP go nie wywołuje);
   wielostrefowość z lokalnego wydania MPZP zasianego przy starcie. Na mobile stos wyniku nachodzi na górę panelu POG (nienaprawione, do decyzji właściciela). Bez migracji i bez ADR.
+
+## BK-702 / BK-703 / Task 27.5 — testy bezpieczeństwa źródeł i monitor dryfu kontraktów (#356, 2026-12-09)
+
+**Testy bezpieczeństwa** (`backend/tests/test_parser_security.py`, ok. 200 przypadków): złośliwe wejścia przechodzą przez prawdziwe ścieżki — klient OGC/RU (`OgcClient`), pobieranie dokumentów BIP i
+POG (`mpzp_fetch`, `pog_fetch`), KIMPZP (`mpzp.py`, parser GetFeatureInfo), ULDK, słownik adresowy, pobieranie BDOT10k i plików GUNB, `safe_archive`, parsery GML/XML/GeoJSON, PDF i tekst parametrów
+planu. Wektory: SSRF (loopback, sieci prywatne, link-local, 100.64.0.0/10, IPv6/IPv4-mapped, liczbowe zapisy IP, schematy `file:`/`ftp:`/`javascript:`/`data:`), host spoza allowlisty i obejścia
+(`host.evil`, `user@host`, port), przekierowanie poza allowlistę i pętla przekierowań, XXE, DTD, billion laughs (także w UTF-16), nadmierne zagnieżdżenie XML/JSON/HTML, Zip Slip (w tym
+backslash i dowiązanie), zip bomb (współczynnik, rozmiar, liczba wpisów), uszkodzony i zaszyfrowany ZIP, limity rozmiaru odpowiedzi (nagłówek i strumień), niedozwolony Content-Type, paginacja WFS
+(limit stron i cech, powtórzona strona, absurdalne `numberMatched`), HTML z JS, PDF ze skryptem, obce jednostki i absurdalne wartości parametrów planu. Każdy kończy się kontrolowanym błędem domenowym
+lub statusem `unavailable`/`unknown`, bez żądań poza atrapami (respx) i bez zapisu poza katalogiem roboczym; osobne testy dowodzą, że poprawne XML/GML/ZIP/PDF nadal przechodzą.
+
+* **Poprawki produkcyjne znalezione przez testy (każda z testem regresji):** (1) `parse_xml_root` — kontrola DTD na bajtach omijana przez UTF-16/UTF-32, teraz odrzucane; (2) `OgcClient.fetch_wfs` — poprawny XML
+  niebędący `FeatureCollection` (XHTML bramy z HTTP 200) dawał kompletny wynik „0 cech” (= brak ograniczenia), teraz błąd kontraktu; (3) parser KIMPZP — zagnieżdżone tabele (100 poziomów ok. 5 s, 200 ok.
+  37 s) i bardzo głęboki JSON (`RecursionError`) — teraz `unknown`; (4) `gml.py` — głęboko zagnieżdżony GML dawał `RecursionError` (surowy 500), teraz `GmlResponseError`; ten sam `RecursionError` dla JSON
+  w ścieżkach POG, KIUT, GeoJSON GML, RU i kontekstów GIOŚ/geologia; (5) strażnik IP w `OgcClient` i `mpzp_fetch` nie blokował 100.64.0.0/10 (CGNAT, metadane części chmur) — dodane `not is_global`;
+  (6) `safe_archive` i słownik adresowy — uszkodzony strumień deflate, zaszyfrowany wpis (`zlib.error`/`RuntimeError`) wychodziły surowo, teraz `BadArchiveError`/`AddressIndexImportError`;
+  (7) KIMPZP i ULDK — odpowiedź była buforowana w całości przed sprawdzeniem limitu; teraz strumień z limitem (ULDK: nowy limit 8 MiB, przekroczenie = `UldkServiceUnavailableError`, nie „brak działki”);
+  (8) indeks aktów MPZP — uszkodzony PDF uchwały zmieniającej przerywał indeksowanie, teraz `no_text`.
+* **Wektory bez odpowiednika (jawnie):** allowlista hostów dla dokumentów BIP (z założenia brak — obowiązuje blokada adresów niepublicznych na każdym skoku); Content-Type dla słownika adresowego, BDOT10k i GUNB
+  (decyduje struktura ZIP/XML/CSV); adresy ULDK i KIMPZP są stałymi/ustawieniami (testowane tylko przekierowanie); PDF — tylko ekstrakcja tekstu, bez wykonywania akcji.
+* **Znane ograniczenia (bez zmian):** DNS rebinding (TOCTOU między sprawdzeniem DNS a połączeniem) opisany w `mpzp_fetch.py`; parsery `ElementTree` poza `OgcClient` nie odrzucają DTD wprost (ochronę daje
+  parser: encje zewnętrzne nie są rozwijane, limit amplifikacji expat 2.8.5, błąd jest kontrolowany); ścieżki ZIP w `mpzp_fetch`/`pog_fetch`/słowniku liczą rozmiar, ale nie współczynnik kompresji (limit 50 MiB).
+
+**Monitor dryfu kontraktów** (`backend/scripts/check_contract_drift.py`, [data_sources/contract_drift.md](data_sources/contract_drift.md), `.github/workflows/contract-drift.yml`): cotygodniowe
+(wtorek 04:23 UTC) i ręczne porównanie żywych GetCapabilities/DescribeFeatureType RU, KIMPZP oraz próbek KIMPZP i ULDK z zamrożonymi fixtures — semantycznie (wersje, CRS, typy, URL operacji, pola;
+bez wpływu kolejności elementów) i skrótem SHA-256. Wyniki celu: `unchanged`/`cosmetic`/`drift`/`unavailable` (timeout z dowodem, nigdy „bez zmian”); raport JSON+Markdown z datą, starym i nowym SHA i zalecanym
+zakresem przeglądu; przebieg nie modyfikuje fixtures, `catalog.yaml` ani aktywnego wydania (skróty przed i po w raporcie). Przy dryfie workflow otwiera albo aktualizuje jedno zgłoszenie
+(`GITHUB_TOKEN`: `issues: write`, `contents: read`). Testy offline: `backend/tests/test_contract_drift.py`.
+
+* **Stan faktyczny pierwszego przebiegu na żywo (2026-12-09, odczyt, 19 żądań GET):** 13 celów bez zmian, 4 kosmetyczne (RU: inny skrót, ta sama semantyka), 2 dryfy: `kimpzp.wms.capabilities` (żywa usługa zwraca
+  WMS 1.3.0 `WMS_Capabilities`, a ręcznie przycięty fixture deklaruje WMT 1.1.1 i `queryable=1` dla warstw `wektor-*`) oraz próbka `kimpzp.sample.warszawa_146510_8.0502.1_3` (zamrożony błąd `<oms_error>`
+  z HTTP 200 już się nie powtarza). Zatwierdzone fixtures nie zostały zmienione; do decyzji właściciela, czy je odświeżyć.
+* Bez migracji i bez ADR (decyzja architektoniczna nie zmienia się: monitor jest narzędziem do odczytu poza ścieżką analizy).

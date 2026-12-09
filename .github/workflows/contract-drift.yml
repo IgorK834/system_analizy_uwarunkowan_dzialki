@@ -1,0 +1,120 @@
+name: Contract drift
+
+# BK-703 (AU-605): cotygodniowy monitor dryfu kontraktów usług źródłowych (RU WMS/WFS/CSW, KIMPZP, ULDK).
+# Pobiera na żywo GetCapabilities/DescribeFeatureType oraz próbki KIMPZP i ULDK, porównuje je SEMANTYCZNIE
+# (wersje, CRS, typy, URL operacji, pola; kolejność elementów nie jest zmianą) i skrótem SHA-256 z zamrożonymi
+# kopiami w `backend/tests/fixtures`. NIE blokuje PR-ów (tylko ręczne uruchomienie i harmonogram), niczego nie
+# zapisuje w repozytorium i niczego nie promuje do produkcji: zatwierdzenie nowego kontraktu to ręczne odświeżenie
+# fixtures po przeglądzie.
+#
+# Wynik (JSON + Markdown) trafia do artefaktu przebiegu i podsumowania zadania. Przy dryfie (kod wyjścia 1)
+# workflow otwiera zgłoszenie albo dopisuje komentarz do już otwartego (jedno zgłoszenie na raz); niedostępność
+# usługi (kod 3: timeout, błąd HTTP, nieczytelna odpowiedź) jest osobnym wynikiem i NIE otwiera zgłoszenia o dryfie.
+'on':
+  workflow_dispatch:
+  schedule:
+    # Wtorek 04:23 UTC — poza godzinami szczytu źródeł urzędowych i po przebiegu live smoke (poniedziałek).
+    - cron: '23 4 * * 2'
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: contract-drift
+  cancel-in-progress: false
+
+jobs:
+  contract-drift:
+    name: Dryf kontraktów usług źródłowych
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RESULTS_DIR: contract-drift-results
+      ISSUE_TITLE: 'Dryf kontraktów usług źródłowych'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Przygotuj zmienne środowiskowe i katalog wyników
+        run: |
+          cp .env.example .env
+          echo "RUN_DATE=$(date -u +%F)" >> "$GITHUB_ENV"
+          mkdir -p "$RESULTS_DIR"
+          # Kontener uruchamia się jako użytkownik `app`, więc musi móc pisać w zamontowanym katalogu.
+          chmod -R a+rwX "$RESULTS_DIR"
+
+      - name: Zbuduj obraz testowy backendu
+        run: docker compose --profile test build backend-test
+
+      # Kod wyjścia: 0 brak dryfu, 1 dryf, 3 usługa niedostępna, 2 błąd użycia. Przebieg nie kończy kroku błędem
+      # przy 1 i 3 — o wyniku decydują kolejne kroki, a artefakt jest zapisywany zawsze.
+      - name: Sprawdź dryf kontraktów
+        id: drift
+        run: |
+          set +e
+          # Bez bazy: pomijamy entrypoint (migracje), skrypt nie używa DB ani `.env`.
+          docker compose --profile test run --rm --no-deps --entrypoint python \
+            -v "${{ github.workspace }}/${RESULTS_DIR}:/results" \
+            backend-test \
+            scripts/check_contract_drift.py --output-dir /results
+          code=$?
+          echo "exit_code=${code}" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: Podsumowanie przebiegu
+        if: always()
+        run: |
+          if [ -f "${RESULTS_DIR}/contract-drift.md" ]; then
+            cat "${RESULTS_DIR}/contract-drift.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Brak raportu dryfu kontraktów — przebieg przerwany przed zapisem wyniku." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Artefakt raportu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contract-drift-${{ env.RUN_DATE }}-${{ github.run_id }}
+          path: |
+            contract-drift-results/contract-drift.json
+            contract-drift-results/contract-drift.md
+          if-no-files-found: warn
+          retention-days: 90
+
+      # Jedno otwarte zgłoszenie o tym samym tytule: kolejny dryf dopisuje komentarz zamiast tworzyć duplikat.
+      # Token to GITHUB_TOKEN przebiegu (uprawnienia: issues: write, contents: read).
+      - name: Zgłoś dryf (otwórz lub zaktualizuj issue)
+        if: steps.drift.outputs.exit_code == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "Automatyczny raport monitora dryfu kontraktów (przebieg: ${RUN_URL})."
+            echo "Nic nie zostało zmienione ani promowane: zatwierdź nowy kontrakt ręcznie po przeglądzie."
+            echo
+            head -c 60000 "${RESULTS_DIR}/contract-drift.md"
+          } > issue-body.md
+          existing="$(gh issue list --state open --search "\"${ISSUE_TITLE}\" in:title" --json number,title \
+            --jq "[.[] | select(.title == \"${ISSUE_TITLE}\")][0].number // empty")"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file issue-body.md
+          else
+            gh issue create --title "${ISSUE_TITLE}" --body-file issue-body.md
+          fi
+
+      - name: Ostrzeż o niedostępnych usługach
+        if: steps.drift.outputs.exit_code == '3'
+        run: echo "::warning title=Kontrakty niedostępne::Co najmniej jedna usługa nie odpowiedziała; brak odpowiedzi nie jest dowodem braku zmian. Szczegóły w artefakcie raportu."
+
+      - name: Zakończ błędem przy błędzie narzędzia
+        if: steps.drift.outputs.exit_code != '0' && steps.drift.outputs.exit_code != '1' && steps.drift.outputs.exit_code != '3'
+        run: |
+          echo "::error::Monitor dryfu zakończył się nieoczekiwanym kodem ${{ steps.drift.outputs.exit_code }}."
+          exit 1
+
+      - name: Zatrzymaj kontenery i usuń volumeny
+        if: always()
+        run: docker compose --profile test down -v
