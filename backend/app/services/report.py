@@ -27,6 +27,7 @@ from geoalchemy2.shape import to_shape
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
 from sqlalchemy.orm import Session
 
+from app.core.timing import stage
 from app.core.planning_compatibility import COMPATIBILITY_STATUS_LABELS_PL
 from app.core.report_config import (
     REPORT_DISCLAIMER,
@@ -149,16 +150,20 @@ def generate_analysis_report_pdf(analysis_id: int, db: Session, *, export_at: da
     if analysis is None:
         raise AnalysisReportNotFoundError(f"Analiza o identyfikatorze {analysis_id} nie istnieje.")
 
-    response = build_analyze_response_from_analysis(analysis, db)
-    maps = _render_maps(analysis, response)
+    with stage("report_snapshot_load"):
+        response = build_analyze_response_from_analysis(analysis, db)
+    with stage("report_maps"):
+        maps = _render_maps(analysis, response)
     record = AnalysisRecordMeta(
         result_contract_version=analysis.result_contract_version,
         data_release_ids=tuple(analysis.data_release_ids or ()),
         cache_signature=analysis.cache_signature,
     )
-    html = _render_report_html(_build_report_context(response, maps, record, export_at=export_at))
+    with stage("report_html"):
+        html = _render_report_html(_build_report_context(response, maps, record, export_at=export_at))
     logger.info("Wygenerowano HTML raportu dla analizy %s", analysis_id)
-    return _html_to_pdf(html)
+    with stage("report_pdf_render"):
+        return _html_to_pdf(html)
 
 
 def _render_maps(analysis: Analysis, response: AnalyzeResponse) -> ReportMaps | None:

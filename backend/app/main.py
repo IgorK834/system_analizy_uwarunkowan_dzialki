@@ -7,6 +7,7 @@ from app.core.logging import configure_logging
 from app.core.request_id import RequestIdMiddleware
 from app.core.response_headers import SensitiveResponseHeadersMiddleware
 from app.core.settings import settings
+from app.core.timing import TimingMiddleware, install_httpx_counter
 from app.modules.location.api.router import router as address_search_router
 from app.modules.documents.api.router import router as documents_router
 from app.routers.analyze import router as analyze_router
@@ -70,6 +71,11 @@ app.add_middleware(SensitiveResponseHeadersMiddleware)
 # odpowiedzi na preflight i do odpowiedzi błędów. Handler ``Exception`` (poza middleware) odczytuje
 # identyfikator ze ``scope["state"]``.
 app.add_middleware(RequestIdMiddleware)
+
+# Task 27.2 (BK-605): opcjonalny pomiar etapów i żądań wychodzących; dodany jako ostatni, więc najbardziej zewnętrzny.
+if settings.request_timing_enabled:
+    install_httpx_counter()
+    app.add_middleware(TimingMiddleware)
 
 register_error_handlers(app)
 

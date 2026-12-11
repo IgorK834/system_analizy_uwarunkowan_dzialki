@@ -44,6 +44,7 @@ from typing import Any, Literal
 import httpx
 from shapely.geometry.base import BaseGeometry
 
+from app.core.timing import stage
 from app.modules.analysis.application.environment import EnvironmentalSectionPort
 from app.modules.analysis.infrastructure.environment_wfs import GdosWfsAdapter, IsokWfsAdapter
 from app.schemas.analyze import SourceMetadata
@@ -173,7 +174,8 @@ async def _run_kiut_section(
     """Zwraca sekcję KIUT z provenance zapytania także przy braku sieci."""
     start = time.monotonic()
     try:
-        return await fetch_kiut_network_section(parcel_bounds, client=client)
+        with stage("kiut_network"):
+            return await fetch_kiut_network_section(parcel_bounds, client=client)
     finally:
         logger.info("Sekcja KIUT zakończona po %.3fs.", time.monotonic() - start)
 
@@ -185,7 +187,8 @@ async def _run_isok_section(
     """Zwraca sekcję ISOK z provenance zapytania także przy braku stref."""
     start = time.monotonic()
     try:
-        return await port.fetch(parcel)
+        with stage("isok_flood"):
+            return await port.fetch(parcel)
     finally:
         logger.info("Sekcja ISOK zakończona po %.3fs.", time.monotonic() - start)
 
@@ -197,7 +200,8 @@ async def _run_gdos_section(
     """Zwraca sekcję GDOŚ z provenance zapytania także przy braku przecięć."""
     start = time.monotonic()
     try:
-        return await port.fetch(parcel)
+        with stage("gdos_nature"):
+            return await port.fetch(parcel)
     finally:
         logger.info("Sekcja GDOŚ zakończona po %.3fs.", time.monotonic() - start)
 
@@ -215,7 +219,8 @@ async def _run_nmt_section(
     """
     start = time.monotonic()
     try:
-        return [await fetch_terrain_extremes(parcel_geometry, client=client)]
+        with stage("nmt_extremes"):
+            return [await fetch_terrain_extremes(parcel_geometry, client=client)]
     finally:
         logger.info("Sekcja NMT zakończona po %.3fs.", time.monotonic() - start)
 

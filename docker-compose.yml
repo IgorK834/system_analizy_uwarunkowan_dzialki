@@ -61,6 +61,8 @@ x-backend-environment: &backend-environment
     ANALYSIS_SINGLEFLIGHT_ENABLED: ${ANALYSIS_SINGLEFLIGHT_ENABLED:-true}
     ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS: ${ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS:-90}
     ANALYSIS_SINGLEFLIGHT_CROSS_PROCESS: ${ANALYSIS_SINGLEFLIGHT_CROSS_PROCESS:-true}
+    # Task 27.2: nagłówki Server-Timing / X-Upstream-* do badania wydajności; domyślnie wyłączone.
+    REQUEST_TIMING_ENABLED: ${REQUEST_TIMING_ENABLED:-false}
     MAP_TILE_CACHE_DIR: /var/cache/dzialki/map-tiles
     # BK-801: kafle wysokościowe widoku 3D (Terrarium z NMT) — w tym samym wolumenie, w osobnym katalogu przypiętym do wydania.
     TERRAIN_TILES_CACHE_DIR: /var/cache/dzialki/map-tiles/terrain

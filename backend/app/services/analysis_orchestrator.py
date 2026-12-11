@@ -17,7 +17,8 @@ import json
 import time
 from dataclasses import replace
 from datetime import date, datetime, timezone
-from typing import Any, Literal, Sequence
+from collections.abc import Awaitable
+from typing import Any, Literal, Sequence, TypeVar
 
 from shapely import from_wkt, make_valid
 from shapely.geometry.base import BaseGeometry
@@ -26,6 +27,7 @@ from sqlalchemy.orm import Session
 from app.core.logging import log_analysis_event
 from app.core.network_rules import load_network_rules
 from app.core.settings import settings
+from app.core.timing import current_trace, stage
 from app.models.analysis import Analysis
 from app.schemas.analyze import (
     AnalyzeInputRequest,
@@ -191,6 +193,8 @@ from app.shared.planning_status import (
     resolve_pog_status,
 )
 
+_T = TypeVar("_T")
+
 
 async def run_analysis(
     request: AnalyzeInputRequest,
@@ -214,11 +218,11 @@ async def run_analysis(
     requested_at = datetime.now(timezone.utc)
     log_analysis_event("start", method=request.method)
 
-    lookup = await _resolve_parcel_shared(request)
+    lookup = await _timed("parcel_lookup", _resolve_parcel_shared(request))
     parcel_identifier = lookup.parcel_identifier
     # Sesja SQLAlchemy jest synchroniczna, więc każde jej użycie biegnie w wątku
     # roboczym (sekwencyjnie, nigdy równolegle) i nie blokuje pętli zdarzeń.
-    cached = await asyncio.to_thread(get_cached_analysis, parcel_identifier, db)
+    cached = await _timed("cache_lookup", asyncio.to_thread(get_cached_analysis, parcel_identifier, db))
     if not should_refresh_analysis(force_refresh, cached):
         assert cached is not None
         return await _cached_response(cached, db, parcel_identifier, started)
@@ -240,12 +244,13 @@ async def run_analysis(
         # ``force_refresh`` nie może dostać wyniku starszego niż jego żądanie (np. trafienia w cache lidera).
         return not force_refresh or shared.analyzed_at >= requested_at
 
-    return await analysis_single_flight.run(
-        parcel_identifier,
-        lambda: _analyze_uncached(lookup, db, started),
-        reuse=reuse,
-        accept=accept,
-    )
+    with stage("analysis_singleflight"):  # u lidera obejmuje całą analizę, u czekającego — samo oczekiwanie
+        return await analysis_single_flight.run(
+            parcel_identifier,
+            lambda: _analyze_uncached(lookup, db, started),
+            reuse=reuse,
+            accept=accept,
+        )
 
 
 async def _resolve_parcel_shared(request: AnalyzeInputRequest) -> ParcelLookupResult:
@@ -261,7 +266,7 @@ async def _resolve_parcel_shared(request: AnalyzeInputRequest) -> ParcelLookupRe
 
 
 async def _cached_response(cached: Analysis, db: Session, parcel_identifier: str, started: float) -> AnalyzeResponse:
-    response = await asyncio.to_thread(build_analyze_response_from_analysis, cached, db)
+    response = await _timed("cache_response_build", asyncio.to_thread(build_analyze_response_from_analysis, cached, db))
     elapsed_ms = _elapsed_ms(started)
     log_analysis_event(
         "cache_hit",
@@ -288,27 +293,31 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         cache="miss",
         parcel_identifier=parcel_identifier,
     )
-    parcel_geometry = parse_parcel_geometry(lookup.wkt)
-    metrics = calculate_geometry_metrics(parcel_geometry)
-    setback = calculate_technical_setback(
-        parcel_geometry,
-        settings.default_technical_setback_m,
-    )
-    parcel_response = build_parcel_geometry_response(
-        parcel_identifier,
-        parcel_geometry,
-        lookup.source_metadata,
-        metrics=metrics,
-        setback=setback,
-        kind=lookup.composition.kind if lookup.composition is not None else "parcel",
-    )
+    with stage("geometry"):
+        parcel_geometry = parse_parcel_geometry(lookup.wkt)
+        metrics = calculate_geometry_metrics(parcel_geometry)
+        setback = calculate_technical_setback(
+            parcel_geometry,
+            settings.default_technical_setback_m,
+        )
+        parcel_response = build_parcel_geometry_response(
+            parcel_identifier,
+            parcel_geometry,
+            lookup.source_metadata,
+            metrics=metrics,
+            setback=setback,
+            kind=lookup.composition.kind if lookup.composition is not None else "parcel",
+        )
 
     warnings = _geometry_warnings(metrics.repair_warning, setback.warning)
     warnings.extend(_area_warnings(lookup))
-    context, utilities_preview, relief = await asyncio.gather(
-        _analyze_context_safely(parcel_geometry),
-        _check_kiut_coverage_safely(parcel_geometry, lookup.teryt),
-        _analyze_terrain_relief_safely(parcel_geometry),
+    context, utilities_preview, relief = await _timed(
+        "context_gather",
+        asyncio.gather(
+            _analyze_context_safely(parcel_geometry),
+            _timed("kiut_coverage", _check_kiut_coverage_safely(parcel_geometry, lookup.teryt)),
+            _timed("terrain_relief", _analyze_terrain_relief_safely(parcel_geometry)),
+        ),
     )
     (
         infrastructure,
@@ -330,18 +339,25 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     # sekwencyjnie w wątku roboczym (sesja nie jest bezpieczna współbieżnie), a ich porażka to jawne ``unavailable``.
     # Opcjonalne konteksty P2 (BK-802…): zapytania sieciowe startują równolegle z lokalnymi zapytaniami PostGIS.
     optional_task = asyncio.create_task(
-        start_network_contexts(
-            parcel_geometry,
-            lookup.parcel_identifier,
-            polygon=bool(lookup.composition is not None and lookup.composition.kind == "polygon"),
+        _timed(
+            "optional_contexts_network",
+            start_network_contexts(
+                parcel_geometry,
+                lookup.parcel_identifier,
+                polygon=bool(lookup.composition is not None and lookup.composition.kind == "polygon"),
+            ),
         )
     )
-    road_context, neighbour_buildings = await asyncio.to_thread(_analyze_bdot_context_safely, db, parcel_geometry)
+    road_context, neighbour_buildings = await _timed(
+        "bdot_context_local", asyncio.to_thread(_analyze_bdot_context_safely, db, parcel_geometry)
+    )
     warnings.extend(bdot_warnings(road_context, neighbour_buildings))
     land_cover = missing_land_cover("unavailable", "FEATURE_DISABLED")
     if settings.land_cover_enabled:
         try:
-            land_cover = build_land_cover(await asyncio.to_thread(analyze_land_cover, db, parcel_geometry))
+            land_cover = build_land_cover(
+                await _timed("land_cover_local", asyncio.to_thread(analyze_land_cover, db, parcel_geometry))
+            )
         except Exception as exc:
             log_analysis_event("section_error", section="land_cover", status=type(exc).__name__)
             land_cover = missing_land_cover("unavailable", "UNEXPECTED_ERROR")
@@ -355,7 +371,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         for m in land_cover.warnings
     )
     # Nieosobowe dane ewidencyjne (AU-212): zapytanie sieciowe tylko dla powiatu z potwierdzonym kontraktem w katalogu.
-    egib = await _analyze_egib_safely(lookup, metrics.area_sqm)
+    egib = await _timed("egib", _analyze_egib_safely(lookup, metrics.area_sqm))
     warnings.extend(egib_warnings(egib))
     optional_contexts = finalize_optional_contexts(await optional_task, terrain=terrain, land_cover=land_cover)
     warnings.extend(optional_contexts.warnings())
@@ -369,11 +385,14 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     # wydzieleń dla całej analizy, a zapisany snapshot nie zależy od
     # późniejszego przełączenia wydania.
     mpzp_as_of = datetime.now(timezone.utc)
-    vector, vector_warnings = await asyncio.to_thread(_assess_mpzp_vectors_safely, db, parcel_geometry, mpzp_as_of)
+    vector, vector_warnings = await _timed(
+        "mpzp_vector_local", asyncio.to_thread(_assess_mpzp_vectors_safely, db, parcel_geometry, mpzp_as_of)
+    )
     warnings.extend(vector_warnings)
     # Kanały MPZP pytane równolegle (AU-101): KIMPZP (punkty, bez geometrii) i Rejestr Urbanistyczny (granice aktów).
     (discovery, discovery_warnings), ru_channel = await asyncio.gather(
-        _discover_mpzp_safely(parcel_geometry), fetch_ru_channel(parcel_geometry, teryt=lookup.teryt)
+        _timed("mpzp_discovery_kimpzp", _discover_mpzp_safely(parcel_geometry)),
+        _timed("mpzp_ru_channel", fetch_ru_channel(parcel_geometry, teryt=lookup.teryt)),
     )
     warnings.extend(discovery_warnings)
     mpzp_discovery = discovery_section(discovery)
@@ -384,10 +403,13 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     # brak wyboru z AU-004; przy braku rozstrzygnięcia dokument nadal nie jest wybierany po cichu.
     candidate = select_document_candidate(resolution)
     discovery = _discovery_with_candidate(discovery, candidate)
-    pog, ouz_status, pog_warnings, pog_sources = await _analyze_pog_best_effort(
-        parcel_geometry,
-        lookup.teryt,
-        db,
+    pog, ouz_status, pog_warnings, pog_sources = await _timed(
+        "pog_total",
+        _analyze_pog_best_effort(
+            parcel_geometry,
+            lookup.teryt,
+            db,
+        ),
     )
     warnings.extend(pog_warnings)
 
@@ -409,7 +431,9 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         )
         pog = with_presentation_style(pog)
         warnings.extend(scenario_warnings)
-        pending_document, pending_warnings = await _pin_pending_document(discovery.uchwala_url, parcel_identifier)
+        pending_document, pending_warnings = await _timed(
+            "mpzp_document_pin", _pin_pending_document(discovery.uchwala_url, parcel_identifier)
+        )
         warnings.extend(pending_warnings)
         warnings.append(
             WarningMessage(
@@ -459,19 +483,23 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         # BK-504: ocena jakości z punktem odniesienia analyzed_at trafia do
         # odpowiedzi i do zapisu w tej samej postaci.
         # Analiza wstrzymana zachowuje własny status; kompletność pokazuje, których sekcji jeszcze brakuje.
-        response = with_completeness(with_section_quality(response), update_status=False)
-        saved = await asyncio.to_thread(
-            save_analysis,
-            response,
-            parcel_identifier,
-            parcel_geometry,
-            db,
-            context_result=context,
-            database_status="waiting_for_zone_symbol",
-            pending_uchwala_url=discovery.uchwala_url,
-            pending_plan_id=discovery.plan_id,
-            pending_zone_symbol_candidates=discovery.candidate_zone_symbols,
-            pending_document=pending_document,
+        with stage("quality_completeness"):
+            response = with_completeness(with_section_quality(response), update_status=False)
+        saved = await _timed(
+            "save_analysis",
+            asyncio.to_thread(
+                save_analysis,
+                response,
+                parcel_identifier,
+                parcel_geometry,
+                db,
+                context_result=context,
+                database_status="waiting_for_zone_symbol",
+                pending_uchwala_url=discovery.uchwala_url,
+                pending_plan_id=discovery.plan_id,
+                pending_zone_symbol_candidates=discovery.candidate_zone_symbols,
+                pending_document=pending_document,
+            ),
         )
         # ``pending_document`` jest ładowany leniwie — zapytanie także w wątku.
         manual_zone_context = await asyncio.to_thread(build_manual_zone_context, saved)
@@ -488,17 +516,21 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     llm_budget = new_analysis_llm_budget(started=started)  # termin liczony od startu analizy
     if has_vector_zones:
         assert vector is not None
-        mpzp_zones, mpzp_warnings, mpzp_sources, parser_status = await _analyze_mpzp_vector_zones(
-            vector, discovery, parcel_identifier, db, llm_budget=llm_budget
+        mpzp_zones, mpzp_warnings, mpzp_sources, parser_status = await _timed(
+            "mpzp_zones_total",
+            _analyze_mpzp_vector_zones(vector, discovery, parcel_identifier, db, llm_budget=llm_budget),
         )
     else:
-        mpzp_zones, mpzp_warnings, mpzp_sources, parser_status = await _analyze_mpzp_best_effort(
-            discovery,
-            metrics.area_sqm,
-            parcel_identifier,
-            db,
-            llm_budget=llm_budget,
-            candidate=candidate,
+        mpzp_zones, mpzp_warnings, mpzp_sources, parser_status = await _timed(
+            "mpzp_zones_total",
+            _analyze_mpzp_best_effort(
+                discovery,
+                metrics.area_sqm,
+                parcel_identifier,
+                db,
+                llm_budget=llm_budget,
+                candidate=candidate,
+            ),
         )
         if mpzp_zones:
             mpzp_zones = [cap_fallback_zone(zone, assignment_method="document_candidate") for zone in mpzp_zones]
@@ -568,14 +600,18 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             ]
         ),
     )
-    response = with_completeness(with_section_quality(response))
-    saved = await asyncio.to_thread(
-        save_analysis,
-        response,
-        parcel_identifier,
-        parcel_geometry,
-        db,
-        context_result=context,
+    with stage("quality_completeness"):
+        response = with_completeness(with_section_quality(response))
+    saved = await _timed(
+        "save_analysis",
+        asyncio.to_thread(
+            save_analysis,
+            response,
+            parcel_identifier,
+            parcel_geometry,
+            db,
+            context_result=context,
+        ),
     )
     response = response.model_copy(update={"analysis_id": saved.id})
     if parser_status is not None:
@@ -914,9 +950,13 @@ async def _parse_document_with_audit(
         if served is not None:
             return served
     try:
-        document = await fetch_mpzp_document(document_url)
-        parsed = await parse_mpzp_document(
-            document, zone_symbols, build_ocr_provider(), **build_mpzp_parser_options(budget=llm_budget).kwargs()
+        document = await _timed("mpzp_document_fetch", fetch_mpzp_document(document_url))
+        # ``mpzp_parse`` obejmuje OCR (``mpzp_ocr``), warstwę tekstową, segmentację i ewentualny model; parsowanie bez OCR = różnica.
+        parsed = await _timed(
+            "mpzp_parse",
+            parse_mpzp_document(
+                document, zone_symbols, _ocr_provider_for_request(), **build_mpzp_parser_options(budget=llm_budget).kwargs()
+            ),
         )
     except Exception as exc:
         log_analysis_event(
@@ -950,12 +990,15 @@ async def _parse_document_with_audit(
     ]
     snapshot = None
     try:
-        snapshot = await asyncio.to_thread(
-            persist_parser_audit,
-            db,
-            planning_act_identifier=planning_act_identifier,
-            document=document,
-            parse_result=parsed,
+        snapshot = await _timed(
+            "mpzp_parser_audit_persist",
+            asyncio.to_thread(
+                persist_parser_audit,
+                db,
+                planning_act_identifier=planning_act_identifier,
+                document=document,
+                parse_result=parsed,
+            ),
         )
     except Exception as exc:
         # Brak zapisu nie może wyglądać jak sukces: wycofujemy niedokończony
@@ -1005,7 +1048,7 @@ async def _serve_from_index(
         act=index_act,
     )
     try:
-        read = await asyncio.to_thread(serve_or_enqueue, db, spec, zone_symbols)
+        read = await _timed("mpzp_index_lookup", asyncio.to_thread(serve_or_enqueue, db, spec, zone_symbols))
     except Exception as exc:
         await asyncio.to_thread(db.rollback)
         log_analysis_event("section_error", section="mpzp_index", status=type(exc).__name__, parcel_identifier=parcel_identifier)
@@ -1503,7 +1546,7 @@ async def _analyze_pog_best_effort(
     local_error = False
     if db is not None:
         try:
-            local = await asyncio.to_thread(_analyze_pog_local_release, db, parcel_geometry, teryt)
+            local = await _timed("pog_local_release", asyncio.to_thread(_analyze_pog_local_release, db, parcel_geometry, teryt))
         except Exception as exc:
             log_analysis_event("section_error", section="pog_local_release", status=type(exc).__name__)
             local = None
@@ -1512,9 +1555,12 @@ async def _analyze_pog_best_effort(
             return local
 
     try:
-        discovery = await discover_pog(
-            parcel_geometry,
-            PogGminaSources(teryt=teryt),
+        discovery = await _timed(
+            "pog_ru_discovery",
+            discover_pog(
+                parcel_geometry,
+                PogGminaSources(teryt=teryt),
+            ),
         )
     except Exception as exc:
         log_analysis_event(
@@ -1569,7 +1615,7 @@ async def _analyze_pog_best_effort(
     status_warnings = _status_warnings(decision)
     if discovery.legal_status == "binding" and discovery.links:
         try:
-            vector_data = await fetch_pog_vector_data(discovery.links)
+            vector_data = await _timed("pog_vector_fetch", fetch_pog_vector_data(discovery.links))
             analysis = analyze_pog_vectors(parcel_geometry, vector_data)
             if analysis.status != "analyzed":
                 raise ValueError("Analiza wektorów POG nie została wykonana.")
@@ -2204,3 +2250,28 @@ def _log_completion(
 
 def _elapsed_ms(started: float) -> int:
     return round((time.monotonic() - started) * 1000)
+
+
+async def _timed(name: str, awaitable: Awaitable[_T]) -> _T:
+    """Mierzy oczekiwanie na ``awaitable`` jako etap ``name`` (Task 27.2; bez śladu żądania nic nie robi)."""
+    with stage(name):
+        return await awaitable
+
+
+class _TimedOcrProvider:
+    """Mierzy wywołania OCR jako etap ``mpzp_ocr`` (zagnieżdżony w ``mpzp_parse``); reszta atrybutów jest delegowana."""
+
+    def __init__(self, inner: Any) -> None:
+        self._inner = inner
+
+    async def extract_text_from_scan(self, pdf_bytes: bytes) -> Any:
+        with stage("mpzp_ocr"):
+            return await self._inner.extract_text_from_scan(pdf_bytes)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+
+def _ocr_provider_for_request() -> Any:
+    provider = build_ocr_provider()
+    return _TimedOcrProvider(provider) if current_trace() is not None else provider

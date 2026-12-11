@@ -399,6 +399,8 @@ class Settings(BaseSettings):
     analysis_singleflight_wait_seconds: float = Field(default=90.0, gt=0)
     analysis_singleflight_poll_seconds: float = Field(default=0.25, gt=0)
     analysis_singleflight_cross_process: bool = True
+    # Pomiar czasu etapów i liczby żądań wychodzących w nagłówkach odpowiedzi (Task 27.2, ``app/core/timing.py``); domyślnie wyłączony.
+    request_timing_enabled: bool = False
     import_artifact_storage_dir: str = "/tmp/dzialki-import-artifacts"
     # Import z WFS (AU-106, ADR-024): liczba równoległych żądań stron (limit grzeczności wobec Rejestru
     # Urbanistycznego, który zwraca strony po 10 obiektów i nie honoruje większego ``count``) oraz odstęp
