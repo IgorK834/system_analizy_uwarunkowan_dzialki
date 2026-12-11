@@ -1179,3 +1179,19 @@ Stan faktyczny w obrębie **synchronicznej** analizy (analiza asynchroniczna #33
 * **Ograniczenia:** limity pamięci/CPU nie działają na macOS (testy tych dwóch limitów są pomijane poza Linuksem); środowisko lokalne bez Dockera nie sprawdza ich więc w ogóle. Kolejka jest per proces,
   a czas oczekiwania w kolejce dodaje się do opóźnienia synchronicznego żądania (do `OCR_QUEUE_TIMEOUT_S` + `OCR_TIMEOUT_S`) — pełne odciążenie żądania wymaga analizy asynchronicznej (#338).
   Rozmiar skanów z realnych BIP i wartości domyślne limitów nie były kalibrowane na korpusie; do potwierdzenia przez właściciela. Bez ADR (decyzja architektoniczna nie zmienia się: worker procesowy istniał, dodano limity).
+
+## BK-605 / Task 27.2 — badanie wydajności `/analyze`, PDF i kafli MVT (#353, #244, 2026-12-10)
+
+* **Skrypt** `backend/scripts/benchmark_analyze.py` (`run` / `report`): scenariusze `cold` (`force_refresh`, pierwsza próba po restarcie backendu), `warm`, `pdf`, `mvt` (chybienie/trafienie/304), `address` (lokalny indeks),
+  `single_flight` (N równoległych żądań, wariant z wyłączonym single-flight na drugim backendzie). Wynik: `observations.csv` (każda próba, także błędy i timeouty), `results.json`, `summary.csv/md`, `stages.csv`,
+  wykresy SVG (czysty Python, bez matplotlib i bez nowych zależności); `report` odtwarza tabele i wykresy wyłącznie z CSV/JSON. Stała lista działek, `--seed`, zapis środowiska. Wyniki i wnioski:
+  `docs/evaluation/results/performance/README.md` (przebiegi `2026-12-10-live-run1`, `-run2`, `-frozen`).
+* **Instrumentacja (minimalna, nie jest to #341):** `app/core/timing.py` + `REQUEST_TIMING_ENABLED` (domyślnie `false`): ślad w `ContextVar`, `stage()` w orkiestratorze (`analysis_orchestrator.py`, `context.py`, `report.py`),
+  opakowanie `httpx.send` zliczające żądania wychodzące per etap i host; wynik tylko w nagłówkach `Server-Timing`, `X-Upstream-Requests`, `X-Upstream-Trace`. **Kształt `AnalyzeResponse` bez zmian**, więc bez podbicia
+  `*_SCHEMA_VERSION`/`RESULT_CONTRACT_VERSION` i bez odświeżania `field-mapping.md`; bez ADR (granice ADR-001 zachowane, moduł w `app/core`). Wyłączone: jeden odczyt `ContextVar` na etap, `httpx` nieopakowany.
+* **Stan faktyczny (żywe usługi, demo seed, macOS arm64):** zimna analiza p50 ≈ 44–57 s (gminy z lokalnym POG), 99–195 s (Kraków, Warszawa), max 204 s; zamrożone źródła: p50 ≈ 170–590 ms, więc czas to oczekiwanie na usługi
+  zewnętrzne (konteksty P2 ≈ 40 s, ISOK do 95 s, kanał RU do 125 s). Trafienie w cache: 0 żądań upstream poza identyfikacją działki, ale **zawsze 1 żądanie do ULDK** (identyfikacja przed cache), a awaria ULDK
+  kończy 503 także trafienie. PDF p50 2–5 s, kafle MVT p50 2–4 ms (trafienie), single-flight: 1 zamiast N analiz. Wariant asynchroniczny (#338) niemierzalny — nie wdrożony.
+* **Ograniczenia:** n = 5 na działkę (p95 to oszacowanie), incydenty ULDK/ISOK w obu przebiegach żywych (błędy zapisane osobno), parser LLM wyłączony, licznik żądań nie weryfikowany niezależnie. Decyzje właściciela:
+  omijanie ULDK przy trafieniu w cache, skrócenie terminów usług i podniesienie `ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS` (zob. README wyników).
+* Testy offline: `backend/tests/test_timing.py`, `test_orchestrator_timing.py`, `test_benchmark_analyze.py`.

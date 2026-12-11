@@ -785,6 +785,11 @@ docker compose run --rm --user root --entrypoint chown backend \
   (`X-Admin-Key`); log ma wpisy `singleflight=leader|wait`. Wyłącznik:
   `ANALYSIS_SINGLEFLIGHT_ENABLED=false`. Decyzje:
   [ADR-017](docs/adr/ADR-017-resume-token-rate-limit-and-single-flight.md).
+- **Pomiar wydajności (BK-605, Task 27.2):** `REQUEST_TIMING_ENABLED=true` (domyślnie `false`) dodaje do odpowiedzi nagłówki `Server-Timing`
+  (czas etapów analizy i raportu), `X-Upstream-Requests` i `X-Upstream-Trace` (żądania wychodzące per etap i host); ciało odpowiedzi
+  (`AnalyzeResponse`) się nie zmienia. To nie jest system metryk z Task 25.4. Skrypt `backend/scripts/benchmark_analyze.py` mierzy `/analyze`,
+  PDF i kafle MVT, a wyniki, warunki i ograniczenia są w `docs/evaluation/results/performance/README.md`. Nagłówki ujawniają nazwy hostów
+  usług źródłowych — nie włączaj ich poza pomiarami.
 - **Błędy API i `X-Request-ID`**: każda odpowiedź ma nagłówek `X-Request-ID`
   (poprawny identyfikator z żądania jest zachowany, inaczej UUID4), a błąd ma
   ciało `ErrorResponse` (`error`, `detail`, `request_id`) — także `500
