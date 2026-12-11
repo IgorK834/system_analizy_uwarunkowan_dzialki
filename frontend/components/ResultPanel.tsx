@@ -126,6 +126,7 @@ import type {
   SourceMetadata,
   WarningMessage,
 } from "@/lib/types";
+import { capitalizeFirst, evidenceReference, hasLabel, label as codeLabel, plainWarning } from "@/lib/labels";
 
 export type ResultPanelProps = {
   result: AnalyzeResponse;
@@ -800,7 +801,7 @@ function PogSection({ result }: { result: AnalyzeResponse }) {
               <div>
                 <dt>Podstawa statusu</dt>
                 <dd>
-                  {pog.legal_status_evidence.source_name}
+                  {codeLabel("source", pog.legal_status_evidence.source_name)}
                   {pog.legal_status_evidence.raw_value
                     ? ` — kod ${pog.legal_status_evidence.raw_value}`
                     : ""}
@@ -811,8 +812,8 @@ function PogSection({ result }: { result: AnalyzeResponse }) {
               <div>
                 <dt>Potwierdzenie braku aktu</dt>
                 <dd>
-                  {pog.coverage_evidence.source_name}
-                  {pog.coverage_evidence.reference ? ` — ${pog.coverage_evidence.reference}` : ""}
+                  {codeLabel("source", pog.coverage_evidence.source_name)}
+                  {pog.coverage_evidence.reference ? ` — ${evidenceReference(pog.coverage_evidence.reference)}` : ""}
                 </dd>
               </div>
             )}
@@ -959,6 +960,12 @@ function proximityText(item: RiskSectionResult["proximities"][number]): string {
   return `brak obiektu w promieniu ${item.search_radius_m.toLocaleString("pl-PL")} m`;
 }
 
+/** Tytuł pozycji ryzyka: etykieta typu ryzyka (albo formy ochrony) ze wspólnego słownika, nie surowy kod. */
+function riskTitle(item: RiskResult): string {
+  const category = hasLabel("risk_type", item.risk_type) || !item.protection_type ? "risk_type" : "protection_type";
+  return capitalizeFirst(codeLabel(category, category === "risk_type" ? item.risk_type : item.protection_type));
+}
+
 function RisksSection({
   items,
   sections,
@@ -974,7 +981,7 @@ function RisksSection({
           <strong>{RISK_SECTION_LABEL[section.section]}</strong>
           {section.status !== "available" ? (
             <p className="manual-review">
-              Dane niedostępne ({section.reason_code ?? "nieustalona przyczyna"}). Brak wyniku nie oznacza braku ograniczeń.
+              Dane niedostępne ({section.reason_code ? codeLabel("reason", section.reason_code) : "nieustalona przyczyna"}). Brak wyniku nie oznacza braku ograniczeń.
             </p>
           ) : (
             <>
@@ -1014,7 +1021,7 @@ function RisksSection({
         <ul className="result-list">
           {items.map((item, index) => (
             <li key={`${item.risk_type}-${index}`} className="result-list-item">
-              <strong>{item.risk_type}</strong>
+              <strong>{riskTitle(item)}</strong>
               <p>{item.description}</p>
               <ConfidenceBadge source={item.source} />
             </li>
@@ -1036,7 +1043,7 @@ function SourcesSection({ sources }: { sources: SourceMetadata[] }) {
         <ul className="result-list">
           {sources.map((source, index) => (
             <li key={`${source.source_name}-${index}`} className="result-list-item">
-              <strong>{source.source_name}</strong>
+              <strong>{codeLabel("source", source.source_name)}</strong>
               <ConfidenceBadge source={source} />
             </li>
           ))}
@@ -1060,7 +1067,7 @@ function WarningsSection({ warnings }: { warnings: WarningMessage[] }) {
               <span className={`severity-badge severity-${warning.severity}`}>
                 {SEVERITY_LABEL[warning.severity]}
               </span>
-              <p>{warning.message}</p>
+              <p>{plainWarning(warning.message)}</p>
             </li>
           ))}
         </ul>

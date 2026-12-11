@@ -137,7 +137,8 @@ def test_report_lists_every_act_with_links_and_amendments_without_choosing() -> 
     assert "LIV/467/2021" in second and "LIV/467/2021" not in first
     table = soup.select_one("table[data-table=mpzp-discovery]").get_text(" ", strip=True)
     assert "nie wybrano automatycznie" in table
-    assert "MPZP_MULTIPLE_ACTS_AT_POINT" in table
+    assert "MPZP_MULTIPLE_ACTS_AT_POINT" not in table  # kod przyczyny jest czytelną etykietą (AU-302)
+    assert "w punkcie działki obowiązuje kilka aktów" in table
     assert "Discovery MPZP (KIMPZP)" in html  # Tabela 9.3 — wersja kontraktu sekcji
 
 

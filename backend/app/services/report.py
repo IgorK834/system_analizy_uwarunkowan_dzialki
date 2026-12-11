@@ -21,7 +21,7 @@ import logging
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Final, Literal
+from typing import Any, Final, Iterable, Literal
 
 from geoalchemy2.shape import to_shape
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
@@ -86,6 +86,9 @@ from app.services.terrain import terrain_from_snapshot
 from app.services.land_cover import land_cover_from_snapshot
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
+from app.shared.labels import label as labels_label
+from app.shared.labels import load_labels, plain_warning
+from app.shared.labels import term as terms_term
 from app.shared.mpzp_status_text import MPZP_STATUS_MISSING_MESSAGE
 from app.shared.model_reading import (
     EXTRACTION_METHOD_LLM_VERIFIED,
@@ -533,7 +536,7 @@ def _market_context(market: MarketResult | None) -> dict[str, Any] | None:
             else None
         ),
         "source": (
-            f"{market.source.source_name}"
+            f"{labels_label('source', market.source.source_name)}"
             + (f", pobrano {market.source.fetched_at.date().isoformat()}" if market.source.fetched_at else "")
             if market.source
             else None
@@ -741,7 +744,7 @@ def _boundary_context(table: BoundaryPointsTable | None) -> dict[str, Any] | Non
         "ring_count": table.ring_count,
         "omitted": table.point_count - len(shown),
         "state": _GEOMETRY_STATE_LABELS.get(table.geometry_state, table.geometry_state),
-        "source": f"{table.source_name}, pobrano {_format_datetime(table.fetched_at) or NOT_SPECIFIED}",
+        "source": f"{labels_label('source', table.source_name)}, pobrano {_format_datetime(table.fetched_at) or NOT_SPECIFIED}",
         "annotation": table.annotation,
     }
 
@@ -754,7 +757,10 @@ def _part_layer_text(layer: AreaPartLayer) -> str:
         )
     if layer.status == "no_match":
         return "żadna ustalona strefa nie obejmuje części"
-    return f"nie ustalono — {_PART_LAYER_REASONS.get(layer.reason_code or '', layer.reason_code or 'brak powodu')}"
+    reason = _PART_LAYER_REASONS.get(layer.reason_code or "") or (
+        reason_label_pl(layer.reason_code) if layer.reason_code else "brak powodu"
+    )
+    return f"nie ustalono — {reason}"
 
 
 def _composition_context(composition: AreaComposition | None) -> dict[str, Any] | None:
@@ -849,7 +855,7 @@ def _domain_assessments(
                 "kind": kind,
                 "kind_label": FINDING_KIND_LABELS.get(kind or "", "—"),
                 "source_id": item.source_id,
-                "source_name": item.source_name,
+                "source_name": labels_label("source", item.source_name) if item.source_name else None,
                 "fetched_at": _format_datetime(item.fetched_at) if item.fetched_at else None,
                 "data_as_of": item.data_as_of.isoformat() if item.data_as_of else None,
                 "data_as_of_reason": item.data_as_of_reason,
@@ -1411,7 +1417,7 @@ def _mpzp_status_context(response: AnalyzeResponse) -> dict[str, Any]:
         "label": state.label,
         "message": state.message,
         "reason_code": state.reason_code,
-        "reason_codes": ", ".join(state.reason_codes) or None,
+        "reason_codes": _reason_labels(state.reason_codes),
         "source": _source_brief(state.source),
         "agreement": _CHANNEL_AGREEMENT_LABELS.get(state.channel_agreement, state.channel_agreement),
         "agreement_code": state.channel_agreement,
@@ -1421,7 +1427,7 @@ def _mpzp_status_context(response: AnalyzeResponse) -> dict[str, Any]:
                 "label": channel.label,
                 "status": channel.status,
                 "status_label": channel.status_label,
-                "reason_codes": ", ".join(channel.reason_codes) or None,
+                "reason_codes": _reason_labels(channel.reason_codes),
                 "acts_found": channel.acts_found,
                 "source": _source_brief(channel.source),
             }
@@ -1570,7 +1576,7 @@ def _mpzp_acts_context(response: AnalyzeResponse) -> list[dict[str, Any]]:
                 "precedence": _PRECEDENCE_LABELS.get(act.precedence, act.precedence),
                 "precedence_code": act.precedence,
                 "manual_review": act.manual_review_required,
-                "reason_codes": ", ".join(act.reason_codes) or None,
+                "reason_codes": _reason_labels(act.reason_codes),
             }
         )
     return rows
@@ -1608,7 +1614,7 @@ def _mpzp_discovery_context(response: AnalyzeResponse) -> dict[str, Any] | None:
     return {
         "status": discovery.status,
         "status_label": _DISCOVERY_STATUS_LABELS.get(discovery.status, discovery.status),
-        "reason_codes": ", ".join(discovery.reason_codes) or None,
+        "reason_codes": _reason_labels(discovery.reason_codes),
         "multiple_acts": discovery.multiple_acts_at_point or discovery.multiple_acts_on_parcel,
         "multiple_at_point": discovery.multiple_acts_at_point,
         "selected_act": discovery.selected_act,
@@ -1757,7 +1763,7 @@ def _mpzp_parameter_rows(zone: MpzpZoneResult, registry: _EvidenceRegistry) -> l
         label = (
             f"Ustalenie opisowe uchwały: {PROVISION_LABELS[parameter.name]}"
             if parameter.name in PROVISION_LABELS
-            else f"Inny zapis uchwały: {parameter.name}"
+            else f"Inny zapis uchwały: {labels_label('parameter', parameter.name)}"
         )
         ref = registry.add(zone, parameter, label)
         value = parameter.normalized_value
@@ -1830,7 +1836,7 @@ def _contract_only_rows(zone: MpzpZoneResult, kind: str, covered: set[str]) -> l
     for item in zone.parameter_statuses or []:
         if item.status == "stated" or (item.api_field is not None and item.api_field in covered):
             continue
-        label = mt.PARAMETER_LABELS.get(item.parameter, f"Inny parametr uchwały: {item.parameter}")
+        label = labels_label("parameter", item.parameter)
         row = _parameter_row(zone, label, None, None, [], kind, "null", None, status_item=item)
         row["reason"] = None
         rows.append(row)
@@ -1918,7 +1924,7 @@ def _pog_context(pog: PogResult | None) -> dict[str, Any] | None:
         "status_confirmed_at": (_format_datetime(pog.status_confirmed_at) if pog.status_confirmed_at else None),
         "status_evidence": (
             {
-                "source_name": evidence.source_name,
+                "source_name": labels_label("source", evidence.source_name),
                 "official": evidence.official,
                 "source_id": evidence.source_id,
                 "raw_value": evidence.raw_value,
@@ -1930,7 +1936,7 @@ def _pog_context(pog: PogResult | None) -> dict[str, Any] | None:
         ),
         "coverage_evidence": (
             {
-                "source_name": coverage_evidence.source_name,
+                "source_name": labels_label("source", coverage_evidence.source_name),
                 "official": coverage_evidence.official,
                 "source_id": coverage_evidence.source_id,
                 "raw_value": coverage_evidence.raw_value,
@@ -2053,7 +2059,12 @@ def _zone_swatch(code: str | None, pog: PogResult) -> str | None:
 def _profile(profile: Any) -> dict[str, str]:
     return {
         "code": profile.code,
-        "label": profile.label or profile.code,
+        # Etykieta ze wspólnego słownika (jedna nazwa profilu w UI i PDF); nazwa z danych, gdy słownik jej nie zna.
+        "label": (
+            labels_label("profile", profile.code)
+            if load_labels().has("profile", profile.code)
+            else (profile.label or labels_label("profile", profile.code))
+        ),
         "dictionary": profile.dictionary_source,
     }
 
@@ -2569,7 +2580,7 @@ def _terrain_source_context(source: SourceMetadata | None) -> dict[str, Any] | N
     if source is None:
         return None
     return {
-        "name": source.source_name,
+        "name": labels_label("source", source.source_name),
         "version": source.source_version,
         "url": source.source_url,
         "fetched_at": _format_datetime(source.fetched_at) if source.fetched_at else None,
@@ -2825,9 +2836,14 @@ def _bdot_limitations(road: RoadContextResult | None, buildings: NeighbourBuildi
 # --- 9. Źródła i provenance --------------------------------------------------------
 
 
+def _reason_labels(codes: Iterable[str]) -> str | None:
+    """Czytelna lista przyczyn (etykiety ze wspólnego słownika) albo ``None`` bez przyczyn."""
+    return "; ".join(reason_label_pl(code) for code in codes) or None
+
+
 def _source_context(source: SourceMetadata) -> dict[str, Any]:
     return {
-        "source_name": source.source_name,
+        "source_name": labels_label("source", source.source_name),
         "source_id": source.source_id,
         "source_version": source.source_version,
         "source_url": source.source_url,
@@ -2846,7 +2862,7 @@ def _source_brief(source: SourceMetadata | None) -> dict[str, Any] | None:
     if source is None:
         return None
     return {
-        "name": source.source_name,
+        "name": labels_label("source", source.source_name),
         "fetched_at": _format_datetime(source.fetched_at) if source.fetched_at else None,
         "response_status": source.response_status,
         "release": source.data_release_id,
@@ -2942,6 +2958,7 @@ def _warning_context(warning: WarningMessage) -> dict[str, Any]:
         "severity": warning.severity,
         "severity_label": labels.get(warning.severity, warning.severity),
         "source_name": warning.source_name,
+        "label": labels_label("reason", warning.code),
     }
 
 
@@ -3129,7 +3146,7 @@ def _risk_section_limitations(response: AnalyzeResponse) -> list[str]:
         title = RISK_SECTION_TITLES[section.section]
         if section.status in {"unavailable", "error"}:
             limitations.append(
-                f"{title}: sprawdzenie nie powiodło się ({section.reason_code or section.status}) "
+                f"{title}: sprawdzenie nie powiodło się ({reason_label_pl(section.reason_code) if section.reason_code else RISK_STATUS_LABELS.get(section.status, 'brak powodu')}) "
                 "— brak obiektów nie oznacza braku ryzyka."
             )
         elif section.status == "unknown":
@@ -3150,7 +3167,8 @@ def _terrain_limitations(terrain: TerrainResult | None) -> list[str]:
     if relief is not None and relief.status != "available":
         limitations.append(
             "Spadku, ekspozycji i profilu nie policzono "
-            f"({relief.reason_code or relief.status}); brak statystyk nie oznacza płaskiego terenu."
+            f"({reason_label_pl(relief.reason_code) if relief.reason_code else _TERRAIN_STATUS_LABELS[relief.status]}); "
+            "brak statystyk nie oznacza płaskiego terenu."
         )
     elif relief is not None:
         limitations.append(
@@ -3172,6 +3190,27 @@ _JINJA_ENV = Environment(
     lstrip_blocks=True,
     undefined=StrictUndefined,
 )
+
+
+def _evidence_reference(value: str | None) -> str:
+    """Czytelna postać odnośnika dowodu (``data_release:12;sha256:…``) — bez nazw pól bazy w treści raportu."""
+    if not value:
+        return ""
+    parts = []
+    for part in str(value).split(";"):
+        key, _, rest = part.partition(":")
+        if key == "data_release" and rest:
+            parts.append(f"{terms_term('release')} #{rest}")
+        elif key == "sha256" and rest:
+            parts.append(f"SHA-256: {rest}")
+        else:
+            parts.append(part)
+    return "; ".join(parts)
+
+
+_JINJA_ENV.filters["lbl"] = lambda value, category: labels_label(category, value)
+_JINJA_ENV.filters["evidence_ref"] = _evidence_reference
+_JINJA_ENV.filters["plain_warning"] = plain_warning
 
 
 def _render_report_html(context: dict[str, Any]) -> str:

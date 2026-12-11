@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import {
   accessibilityOrUnknown,
@@ -16,7 +17,7 @@ describe("accessibility", () => {
     expect(accessibilityStatusLabel("no_coverage")).toContain("brak sieci w otoczeniu startu");
     expect(accessibilityStatusLabel(undefined)).toBe("nie ustalono");
     expect(accessibilityReasonLabel("ACCESSIBILITY_CONTRACT_NOT_CONFIRMED")).toContain("nie uruchomiono żadnego modelu");
-    expect(accessibilityReasonLabel("X")).toBe("X");
+    expect(accessibilityReasonLabel("X")).toBe(fallbackLabel("reason"));
     expect(accessibilityReasonLabel(null)).toBeNull();
     expect(accessibilityOrUnknown(undefined)).toEqual({ status: "unknown", reason_code: "SECTION_NOT_RECORDED" });
   });

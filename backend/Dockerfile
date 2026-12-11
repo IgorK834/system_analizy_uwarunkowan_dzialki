@@ -34,6 +34,7 @@ COPY app/ ./app/
 # BK-403: ten sam artefakt prezentacji POG co w obrazie frontendu (kontekst
 # ``shared`` z docker-compose.yml / ``--build-context shared=./shared``).
 COPY --from=shared pog-presentation.json ./shared/pog-presentation.json
+COPY --from=shared labels.pl.json ./shared/labels.pl.json
 COPY docker-entrypoint.sh /usr/local/bin/dzialki-entrypoint
 RUN chmod +x /usr/local/bin/dzialki-entrypoint
 

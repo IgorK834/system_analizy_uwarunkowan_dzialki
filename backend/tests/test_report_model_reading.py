@@ -126,7 +126,7 @@ def test_evidence_rows_carry_the_model_provenance_only_for_model_values() -> Non
         # Numeracja [E#] idzie po polach tabeli 3.2 (wysokość, kondygnacje, zabudowa, ..., intensywność), nie po liście.
         ("Maksymalna wysokość zabudowy", False), ("Maksymalna liczba kondygnacji nadziemnych", True),
         ("Maksymalny udział powierzchni zabudowy", False), ("Minimalny wskaźnik intensywności zabudowy", False),
-        ("Minimalny wskaźnik intensywności zabudowy", True), ("Inny zapis uchwały: roof_angle_min_deg", True),
+        ("Minimalny wskaźnik intensywności zabudowy", True), ("Inny zapis uchwały: Minimalny kąt nachylenia dachu", True),
     ]
     for row in evidence:
         if row["model_reading"]:
@@ -151,7 +151,7 @@ def test_a_model_value_next_to_a_deterministic_one_is_a_separate_line_and_never_
 
 
 def test_a_model_value_with_conditions_shows_them_and_unmapped_ones_have_their_own_kind() -> None:
-    row = rows(mixed_response())["Inny zapis uchwały: roof_angle_min_deg"]
+    row = rows(mixed_response())["Inny zapis uchwały: Minimalny kąt nachylenia dachu"]
     assert row["status"] == "ai_candidate" and row["kind"] == "model_reading"
     assert row["model_candidates"] == f"30{NB}deg — dach stromy [E6]"
     evidence = _mpzp_section_context(mixed_response())["evidence"][5]
@@ -216,7 +216,7 @@ def test_html_shows_the_quote_the_page_and_the_conditions_of_a_model_value() -> 
     row = next(r for r in soup.select('tr[data-row="mpzp-evidence"]') if "kondygnacji" in r.get_text())
     text = row.get_text(" ", strip=True)
     assert f"„{DOC_QUOTE}”" in norm(text) and "str. 13" in norm(text) and "dosłownie: „3 kondygnacje”" in norm(text)
-    roof = next(r for r in soup.select('tr[data-row="mpzp-evidence"]') if "roof_angle_min_deg" in r.get_text())
+    roof = next(r for r in soup.select('tr[data-row="mpzp-evidence"]') if "Minimalny kąt nachylenia dachu" in r.get_text())
     assert "rodzaj dachu: dach stromy — „dachy strome”" in norm(roof.get_text(" ", strip=True))
 
 

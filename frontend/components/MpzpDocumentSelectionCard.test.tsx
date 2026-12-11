@@ -48,7 +48,8 @@ describe("MpzpDocumentSelectionCard (ADR-036)", () => {
     render(<MpzpDocumentSelectionCard selection={SELECTION_READY_AMENDED} />);
 
     expect(screen.getByTestId("document-selection-amended")).toHaveTextContent("wartości mogą być nieaktualne");
-    expect(screen.getByTestId("document-selection-notes")).toHaveTextContent("MPZP_ACT_TEXT_MAY_BE_AMENDED");
+    expect(screen.getByTestId("document-selection-notes")).not.toHaveTextContent("MPZP_ACT_TEXT_MAY_BE_AMENDED");
+    expect(screen.getByTestId("document-selection-notes").querySelector('[data-reason-code="MPZP_ACT_TEXT_MAY_BE_AMENDED"]')).not.toBeNull();
     const act = screen.getByTestId("mpzp-chain-act");
     expect(within(act).getByTestId("chain-text-act")).toHaveTextContent("tekst właściwy");
     expect(within(act).getByTestId("chain-act-amended")).toHaveTextContent("Obowiązujące zmiany planu: 1");
@@ -74,7 +75,8 @@ describe("MpzpDocumentSelectionCard (ADR-036)", () => {
     expect(screen.getByTestId("document-selection-text-act")).toHaveTextContent("nie wybrano");
     expect(screen.getByTestId("document-selection-channel")).toHaveTextContent("brak adresu tekstu");
     expect(screen.getByTestId("document-selection-backend-message")).toHaveTextContent("mogą się nakładać");
-    expect(screen.getByTestId("document-selection-notes")).toHaveTextContent("MPZP_ACT_CHAIN_UNRESOLVED");
+    expect(screen.getByTestId("document-selection-notes")).not.toHaveTextContent("MPZP_ACT_CHAIN_UNRESOLVED");
+    expect(screen.getByTestId("document-selection-notes").querySelector('[data-reason-code="MPZP_ACT_CHAIN_UNRESOLVED"]')).not.toBeNull();
     expect(screen.getByTestId("mpzp-chain")).toHaveAttribute("open");
     expect(screen.getAllByTestId("mpzp-chain-act")).toHaveLength(2);
     expect(screen.queryByTestId("chain-text-act")).toBeNull();
@@ -84,7 +86,8 @@ describe("MpzpDocumentSelectionCard (ADR-036)", () => {
   it("akty obejmujące różne części działki: brak jednego tekstu", () => {
     render(<MpzpDocumentSelectionCard selection={SELECTION_COMPLEMENTARY} />);
     expect(screen.getByTestId("document-selection-message")).toHaveTextContent("nie ma jednego tekstu dla całej działki");
-    expect(screen.getByTestId("document-selection-notes")).toHaveTextContent("MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS");
+    expect(screen.getByTestId("document-selection-notes")).not.toHaveTextContent("MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS");
+    expect(screen.getByTestId("document-selection-notes").querySelector('[data-reason-code="MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS"]')).not.toBeNull();
   });
 
   it("dokument bez symbolu: uchwała znana, strefy działki nie ustalono", () => {
@@ -94,7 +97,8 @@ describe("MpzpDocumentSelectionCard (ADR-036)", () => {
       "Uchwała planu dla działki jest znana i podlinkowana, ale symbolu strefy działki nie ustalono",
     );
     expect(screen.getByTestId("document-selection-symbols")).toHaveTextContent("nie ustalono");
-    expect(screen.getByTestId("document-selection-notes")).toHaveTextContent("MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL");
+    expect(screen.getByTestId("document-selection-notes")).not.toHaveTextContent("MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL");
+    expect(screen.getByTestId("document-selection-notes").querySelector('[data-reason-code="MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL"]')).not.toBeNull();
     expect(screen.getByTestId("document-selection-channel")).toHaveTextContent("Rejestr Urbanistyczny");
   });
 

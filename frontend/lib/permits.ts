@@ -1,3 +1,4 @@
+import { label } from "@/lib/labels";
 import type { PermitItem, PermitsResult, PermitsStatus } from "@/lib/types";
 
 const STATUS_LABELS: Record<PermitsStatus, string> = {
@@ -36,7 +37,7 @@ export function permitsStatusLabel(status: PermitsStatus | undefined, reason?: s
 
 export function permitsReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? code;
+  return REASON_LABELS[code] ?? label("reason", code);
 }
 
 export function matchMethodLabel(method: PermitItem["match_method"]): string {

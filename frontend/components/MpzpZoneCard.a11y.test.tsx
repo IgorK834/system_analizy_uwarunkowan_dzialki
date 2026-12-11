@@ -110,7 +110,7 @@ describe("dostępność — czytnik ekranu", () => {
     expect(hidden).toHaveClass("visually-hidden");
     expect(hidden.closest("[aria-hidden='true']")).toBeNull();
     // Wartość deterministyczna nie dostaje tego tekstu.
-    expect(screen.getByRole("rowheader", { name: /^max_building_height_m$/ })).toBeInTheDocument();
+    expect(screen.getByRole("rowheader", { name: /^Maksymalna wysokość zabudowy$/ })).toBeInTheDocument();
   });
 
   it("tabela ma opis, nagłówki kolumn z zakresem i nagłówki wierszy", () => {
@@ -137,7 +137,7 @@ describe("dostępność — czytnik ekranu", () => {
 
   it("brak danych ma tekst czytelny dla czytnika zamiast samego „—”", () => {
     renderCard([parameter({ normalized_value: null, raw_value: null, unit: null })]);
-    const row = screen.getByRole("row", { name: /max_building_height_m/ });
+    const row = screen.getByRole("row", { name: /Maksymalna wysokość zabudowy/ });
     expect(row).toHaveTextContent("brak danych");
     expect(row).toHaveTextContent("to nie jest zero ani brak ograniczenia");
     expect(within(row).queryByText("—")).toBeNull();

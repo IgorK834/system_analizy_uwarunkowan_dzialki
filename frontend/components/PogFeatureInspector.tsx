@@ -29,6 +29,7 @@ import type {
   PogPointQuery,
   PogZoneTileProperties,
 } from "@/lib/types";
+import { hasLabel, label as codeLabel } from "@/lib/labels";
 
 type ObjectHit = Exclude<PogInspectorHit, { layer: "act_boundary" }>;
 type ActHit = Extract<PogInspectorHit, { layer: "act_boundary" }>;
@@ -89,17 +90,26 @@ function LegalStatusLine({ status }: { status: PogZoneTileProperties["legal_stat
  * szczegółów pokazujemy komunikat ładowania; kody są ostatecznością, gdy szczegóły są niedostępne albo słownik nie zna
  * kodu — wtedy z jawnym dopiskiem.
  */
+/** Nazwa profilu: słownik wspólny (jedna nazwa w UI i PDF), potem etykieta z danych, na końcu etykieta zastępcza. */
+function profileLabel(code: string, fromData: string | null | undefined): string {
+  return hasLabel("profile", code) ? codeLabel("profile", code) : (fromData ?? codeLabel("profile", code));
+}
+
 function profileText(
   codes: string | undefined,
   details: PogFeatureDetails["primary_profiles"] | undefined,
   state: DetailsEntry["status"] | "unavailable",
 ) {
   if (details && details.length > 0) {
-    return details.map((profile) => profile.label ?? `${profile.code} (brak etykiety w słowniku)`).join("; ");
+    return details.map((profile) => profileLabel(profile.code, profile.label)).join("; ");
   }
   if (!codes) return "brak w danych";
   if (state === "loading") return "Wczytywanie nazw profili…";
-  return `${codes.split(",").join(", ")} (nazwy profili niedostępne)`;
+  const list = codes.split(",").map((code) => code.trim()).filter(Boolean);
+  const known = list.filter((code) => hasLabel("profile", code)).map((code) => codeLabel("profile", code));
+  const unknown = list.length - known.length;
+  const parts = unknown > 0 ? [...known, `profile bez nazwy w słowniku: ${unknown}`] : known;
+  return `${parts.join("; ")} (nazwy profili niedostępne)`;
 }
 
 function DetailsNote({ entry, stateId }: { entry: DetailsEntry | undefined; stateId: number | null }) {

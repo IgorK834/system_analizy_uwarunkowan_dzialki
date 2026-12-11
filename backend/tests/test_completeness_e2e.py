@@ -56,7 +56,7 @@ def test_mpzp_is_checked_but_legacy_bdot_without_land_cover_remains_partial(
     assert completeness["complete"] is False and body["status"] == "partial", states
     assert states["land_cover"] == "missing"
     assert body["headline"] == completeness["headline"] and "pokrycie terenu i lasy" in completeness["headline"]
-    assert any("document_candidate" in note for note in completeness["notes"])  # jakość MPZP jest nazwana wprost
+    assert any("bez lokalnego wektora" in note for note in completeness["notes"])  # jakość MPZP jest nazwana wprost, bez kodu metody
     assert states["utilities"] == "out_of_scope"
     assert states["transport"] == states["buildings"] == "checked"  # BDOT10k: zasięg wydania obejmuje działkę kontrolną
 

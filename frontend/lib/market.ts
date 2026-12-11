@@ -1,3 +1,4 @@
+import { fallbackLabel, label } from "@/lib/labels";
 import type { MarketResult, MarketStatus } from "@/lib/types";
 
 const STATUS_LABELS: Record<MarketStatus, string> = {
@@ -48,15 +49,15 @@ export function marketStatusLabel(status: MarketStatus | undefined): string {
 
 export function marketReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? code;
+  return REASON_LABELS[code] ?? label("reason", code);
 }
 
 export function exclusionLabel(code: string): string {
-  return EXCLUSION_LABELS[code] ?? code;
+  return EXCLUSION_LABELS[code] ?? fallbackLabel("default");
 }
 
 export function nonMarketLabel(code: string): string {
-  return NON_MARKET_LABELS[code] ?? code;
+  return NON_MARKET_LABELS[code] ?? fallbackLabel("default");
 }
 
 /** Sekcja bez zapisu (starsza odpowiedź) jest „nie ustalono”, nigdy „brak transakcji”. */

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import {
   aspectDescription,
@@ -60,7 +61,7 @@ describe("terrain presentation", () => {
 
   it("tłumaczy kody przyczyn i zachowuje nieznane", () => {
     expect(reasonLabel("SERVICE_TIMEOUT")).toMatch(/nie odpowiedziała/);
-    expect(reasonLabel("NEW_CODE")).toBe("NEW_CODE");
+    expect(reasonLabel("NEW_CODE")).toBe(fallbackLabel("reason"));
     expect(reasonLabel(null)).toBeNull();
   });
 

@@ -10,10 +10,11 @@ describe("MpzpStatusBanner (AU-103)", () => {
 
     const banner = screen.getByTestId("mpzp-status");
     expect(banner).toHaveAttribute("data-status", key);
-    expect(banner).toHaveAttribute("data-reason", value.mpzp_status.reason_code);
     expect(screen.getByTestId("mpzp-status-label")).toHaveTextContent(value.mpzp_status.label);
     expect(screen.getByTestId("mpzp-status-message")).toHaveTextContent(value.mpzp_status.message);
-    expect(banner).toHaveTextContent(value.mpzp_status.reason_code);
+    // Kod pozostaje w atrybucie danych; użytkownik widzi etykietę przyczyny, nie surowy kod (AU-302).
+    expect(banner).toHaveAttribute("data-reason", value.mpzp_status.reason_code);
+    expect(banner).not.toHaveTextContent(value.mpzp_status.reason_code);
     expect(banner).not.toHaveTextContent("Nie sprawdzono albo nie znaleziono");
   });
 

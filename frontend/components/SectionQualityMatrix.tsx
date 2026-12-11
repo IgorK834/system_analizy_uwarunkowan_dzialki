@@ -16,6 +16,7 @@ import {
   statusLabel,
 } from "@/lib/quality";
 import type { SectionQualityMatrix as Matrix } from "@/lib/types";
+import { label as codeLabel } from "@/lib/labels";
 
 type SectionQualityMatrixProps = {
   matrix: Matrix | null | undefined;
@@ -93,8 +94,7 @@ export function SectionQualityMatrix({ matrix, now }: SectionQualityMatrixProps)
                 <dd data-testid="quality-source">
                   {item.source_name ? (
                     <>
-                      {item.source_name}
-                      {item.source_id && <span className="mono"> ({item.source_id})</span>}
+                      {codeLabel("source", item.source_name)}
                     </>
                   ) : (
                     "brak źródła"

@@ -44,7 +44,7 @@ def test_matrix_has_one_row_per_section_with_source_time_release_and_freshness()
     by_label = {row[0].split(" (§")[0]: row for row in rows}
     flood = by_label["Zagrożenie powodziowe (ISOK)"]
     assert "sprawdzono" in flood[1]
-    assert "ISOK WFS" in flood[2] and "isok" in flood[2]
+    assert "ISOK WFS" in flood[2] and "isok" not in flood[2]
     assert "2026-09-20" in flood[3] or "20.09.2026" in flood[3]
     assert "aktualne wg reguły" in flood[6] and "reguła źródła: 7 dni" in flood[6]
     assert "Nieznany" in flood[4] and "zestawu" in flood[4]
@@ -72,7 +72,7 @@ def test_sections_without_source_state_the_reason_of_the_gap() -> None:
     transport = by_label["Transport i dostęp do drogi"]
     assert "nieustalone" in transport[1]  # zapis bez sekcji drogowej: nie „brak drogi”
     assert "brak źródła" in transport[2]
-    assert "zapis sprzed sekcji drogowej" in transport[7] and "ROAD_CONTEXT_NOT_RECORDED" in transport[7]
+    assert "zapis sprzed sekcji drogowej" in transport[7] and "ROAD_CONTEXT_NOT_RECORDED" not in transport[7]
     mpzp = by_label["MPZP"]
     assert "nieustalone" in mpzp[1] and "nie ustalono stanu MPZP" in mpzp[7]  # zapis bez stanu (AU-103)
     flood = by_label["Zagrożenie powodziowe (ISOK)"]
@@ -182,7 +182,7 @@ def test_reconstructed_matrix_is_disclosed_in_the_report() -> None:
     legacy = response.model_copy(update={"section_quality": None})
     html = _html(legacy, EXPORT_SOON)
     assert "zapis sprzed BK-504 nie zawierał oceny" in html
-    assert "LEGACY_QUALITY_RECONSTRUCTED" in html
+    assert "LEGACY_QUALITY_RECONSTRUCTED" not in html
     assert "zapis sprzed BK-504" not in _html(response, EXPORT_SOON)
 
 

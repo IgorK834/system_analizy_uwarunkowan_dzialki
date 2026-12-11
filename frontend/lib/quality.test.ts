@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import {
   FRESHNESS_LABELS,
@@ -53,15 +54,15 @@ describe("prezentacja macierzy jakości", () => {
     const noLegend = { ...matrix, legend: undefined } as unknown as SectionQualityMatrix;
     expect(statusLabel(noLegend, "error")).toBe(QUALITY_STATUS_LABELS.error);
     expect(freshnessLabel(noLegend, "unknown")).toBe(FRESHNESS_LABELS.unknown);
-    expect(reasonLabel(noLegend, "SERVICE_TIMEOUT")).toBe("kod: SERVICE_TIMEOUT");
+    expect(reasonLabel(noLegend, "SERVICE_TIMEOUT")).toBe("przekroczono limit czasu usługi");
   });
 
-  it("tłumaczy kody powodów z legendy i pokazuje nieznany kod dosłownie", () => {
+  it("tłumaczy kody powodów z legendy i ma etykietę zastępczą dla nieznanego kodu", () => {
     const matrix = buildQualityMatrix();
     expect(reasonLabel(matrix, "SERVICE_TIMEOUT")).toBe("przekroczono limit czasu usługi");
-    expect(reasonLabel(matrix, "NIEZNANY_KOD")).toBe("kod: NIEZNANY_KOD");
+    expect(reasonLabel(matrix, "NIEZNANY_KOD")).toBe(fallbackLabel("reason"));
     expect(sectionLabel("flood")).toBe("Zagrożenie powodziowe (ISOK)");
-    expect(sectionLabel("nieznana" as never)).toBe("nieznana");
+    expect(sectionLabel("nieznana" as never)).toBe(fallbackLabel("default"));
   });
 
   it("formatuje wiek: brak danych, poniżej doby, 1 dzień i N dni", () => {

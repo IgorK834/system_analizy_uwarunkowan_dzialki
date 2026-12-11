@@ -104,7 +104,7 @@ function ActItem({ act }: { act: MpzpActResult }) {
             .filter((code) => reasonCodeNote(code))
             .map((code) => (
               <li key={code} data-reason-code={code}>
-                {reasonCodeNote(code)} <span className="mono field-hint">{code}</span>
+                {reasonCodeNote(code)}
               </li>
             ))}
         </ul>

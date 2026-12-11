@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from app.shared.labels import label
 from app.shared.data_quality import (
     CLOCK_SKEW_TOLERANCE,
     FRESHNESS_FUTURE_TIME,
@@ -147,9 +148,10 @@ def test_status_vocabulary_is_complete_and_distinguishes_no_coverage_from_error(
     assert "to nie jest błąd" in QUALITY_STATUS_DESCRIPTIONS_PL["no_coverage"]
 
 
-def test_reason_labels_fall_back_to_the_raw_code() -> None:
+def test_reason_labels_fall_back_to_a_readable_generic_label() -> None:
     assert reason_label_pl("SERVICE_TIMEOUT") == QUALITY_REASON_LABELS_PL["SERVICE_TIMEOUT"]
-    assert reason_label_pl("NIEZNANY_KOD_XYZ") == "kod źródła: NIEZNANY_KOD_XYZ"
+    assert reason_label_pl("NIEZNANY_KOD_XYZ") == QUALITY_REASON_LABELS_PL.get("NIEZNANY_KOD_XYZ", label("reason", None))
+    assert "NIEZNANY_KOD_XYZ" not in reason_label_pl("NIEZNANY_KOD_XYZ")
 
 
 def test_canonical_hash_ignores_key_order_and_detects_any_change() -> None:

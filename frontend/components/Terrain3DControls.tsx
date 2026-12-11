@@ -11,6 +11,7 @@ import {
   verticalScaleLabel,
 } from "@/lib/terrain3d";
 import type { PogTileState } from "@/lib/types";
+import { label as codeLabel } from "@/lib/labels";
 
 export type Terrain3DControlsProps = {
   controller: Terrain3dController;
@@ -166,9 +167,9 @@ export function Terrain3DControls({ controller, pogState }: Terrain3DControlsPro
             <dt>Strefy planu</dt>
             <dd>
               {pogState
-                ? `Plan ogólny — stan krajowy nr ${pogState.state_id}, źródło ${pogState.source_id}${
+                ? `Plan ogólny — stan krajowy nr ${pogState.state_id}, źródło ${codeLabel("source", pogState.source_id)}${
                     pogState.created_at ? `, utworzony ${pogState.created_at.slice(0, 10)}` : ""
-                  }; parametr max_building_height_m z kafli MVT tego stanu.`
+                  }; parametr „${codeLabel("parameter", "max_building_height_m")}” z kafli MVT tego stanu.`
                 : "Brak wczytanego stanu POG — ekstruzji nie ma czego rysować."}
             </dd>
             <dt>Zakres demonstracji</dt>

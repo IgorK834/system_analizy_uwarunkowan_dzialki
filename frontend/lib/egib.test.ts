@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import { egibOrUnknown, egibReasonLabel, egibStatusLabel } from "@/lib/egib";
 
@@ -14,9 +15,9 @@ describe("etykiety EGiB", () => {
     expect(egibStatusLabel("no_coverage", "EGIB_CONTRACT_REQUIRED")).toBe("brak pokrycia");
   });
 
-  it("zna kody powodów i oddaje nieznany kod bez zmian", () => {
+  it("zna kody powodów i nieznany kod ma etykietę zastępczą", () => {
     expect(egibReasonLabel("EGIB_ATTRIBUTES_EMPTY")).toMatch(/nie publikuje powierzchni/);
-    expect(egibReasonLabel("INNY")).toBe("INNY");
+    expect(egibReasonLabel("INNY")).toBe(fallbackLabel("reason"));
     expect(egibReasonLabel(null)).toBeNull();
   });
 

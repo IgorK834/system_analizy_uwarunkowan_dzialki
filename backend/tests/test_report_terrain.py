@@ -168,7 +168,7 @@ def test_missing_relief_and_failed_relief_are_explicit() -> None:
     limitations = _build_limitations(response)
     html = _render_report_html(_build_report_context(response))
 
-    assert any("RASTER_TOO_LARGE" in item for item in limitations)
+    assert any("raster przekracza limit rozmiaru" in item and "RASTER_TOO_LARGE" not in item for item in limitations)
     assert any("Brak pokrycia danymi NMT" in item for item in limitations)
     assert "Deniwelacja (Hmax − Hmin)" not in html
     legacy = AnalyzeResponse(

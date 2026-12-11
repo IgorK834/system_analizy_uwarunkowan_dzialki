@@ -1,3 +1,4 @@
+import { label } from "@/lib/labels";
 import type { AccessibilityResult, AccessibilityStatus } from "@/lib/types";
 
 const STATUS_LABELS: Record<AccessibilityStatus, string> = {
@@ -13,7 +14,7 @@ const REASON_LABELS: Record<string, string> = {
     "źródło sieci (BDOT10k) nie jest potwierdzone w katalogu źródeł — nie uruchomiono żadnego modelu",
   ACCESSIBILITY_NO_NETWORK_COVERAGE:
     "brak aktywnego wydania BDOT10k w otoczeniu punktu startu — dostępności nie policzono (to nie jest brak usług)",
-  ACCESSIBILITY_STOPS_NOT_IMPORTED: "przystanki (OT_OIKM_P) nie są importowane — kategoria niepoliczona, to nie jest brak przystanków",
+  ACCESSIBILITY_STOPS_NOT_IMPORTED: "przystanki nie są importowane (klasa BDOT10k) — kategoria niepoliczona, to nie jest brak przystanków",
   FEATURE_DISABLED: "sekcja wyłączona w konfiguracji",
   ACCESSIBILITY_NOT_APPLICABLE_NO_PARCEL: "brak punktu startu dla tego terenu",
   ACCESSIBILITY_START_NOT_SNAPPABLE: "punkt startu nie leży w zasięgu sieci dostępnej dla trybu",
@@ -30,7 +31,7 @@ export function accessibilityStatusLabel(status: AccessibilityStatus | undefined
 
 export function accessibilityReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? code;
+  return REASON_LABELS[code] ?? label("reason", code);
 }
 
 export function accessibilityOrUnknown(

@@ -10,6 +10,7 @@ import {
   nonMarketLabel,
 } from "@/lib/market";
 import type { MarketResult } from "@/lib/types";
+import { label as codeLabel } from "@/lib/labels";
 
 /**
  * Kontekst rynku nieruchomości z RCN (BK-802): obserwacje z jawnego okresu, promienia i rodzaju — nie wycena działki.
@@ -127,7 +128,7 @@ export function MarketContext({ value }: { value: MarketResult | null | undefine
       ))}
       {value?.source && (
         <p className="result-preview" data-testid="market-source">
-          Źródło: {value.source.source_name}
+          Źródło: {codeLabel("source", value.source.source_name)}
           {value.source.fetched_at ? `, pobrano ${value.source.fetched_at.slice(0, 10)}` : ""}
           {value.source.data_as_of_reason ? `. ${value.source.data_as_of_reason}` : ""}
         </p>

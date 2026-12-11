@@ -1,4 +1,5 @@
 import type { BdotReleaseInfo, SourceMetadata } from "@/lib/types";
+import { label as codeLabel } from "@/lib/labels";
 
 /** Wydanie danych BDOT10k: powiat, stan danych (data najnowszej wersji obiektu) i etykieta paczki. */
 export function BdotReleaseLine({
@@ -39,7 +40,7 @@ export function BdotSourceLine({
   }
   return (
     <p className="field-hint" data-testid={testId}>
-      Źródło: {source.source_name}
+      Źródło: {codeLabel("source", source.source_name)}
       {source.source_version ? ` (${source.source_version})` : ""} · pewność{" "}
       {(source.confidence * 100).toFixed(0)}%
       {source.manual_review_required ? " · wymaga weryfikacji" : ""}

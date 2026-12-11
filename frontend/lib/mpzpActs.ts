@@ -1,3 +1,4 @@
+import { fallbackLabel } from "@/lib/labels";
 import { verifiedHttpsHref } from "@/lib/safeLink";
 import type {
   MpzpActLegalStatus,
@@ -102,11 +103,11 @@ export function legalStatusLabel(status: MpzpActLegalStatus): string {
 }
 
 export function precedenceLabel(precedence: MpzpActPrecedence): string {
-  return PRECEDENCE_LABELS[precedence] ?? precedence;
+  return PRECEDENCE_LABELS[precedence] ?? fallbackLabel("default");
 }
 
 export function rejectionLabel(reason: MpzpRejectedActReason): string {
-  return REJECTION_LABELS[reason] ?? reason;
+  return REJECTION_LABELS[reason] ?? fallbackLabel("default");
 }
 
 export function agreementNote(agreement: MpzpStatus["channel_agreement"]): string {

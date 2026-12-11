@@ -431,7 +431,7 @@ export function MpzpZoneCard({ zone }: { zone: MpzpZoneResult }) {
                       data-via-reference={parameter.via_reference ? parameter.via_reference.role : undefined}
                     >
                       <th scope="row">
-                        {parameter.name}
+                        {parameterLabel(parameter.name)}
                         {valueKind === "conflict" && (
                           <span className="manual-review"> · sprzeczna kandydatura</span>
                         )}

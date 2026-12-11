@@ -28,6 +28,7 @@ from app.services.context import ContextSectionResult
 from app.services.gdos import NatureProtectionFeature
 from app.services.geojson import analysis_layer_geometry_to_geojson
 from app.services.isok import RiskFeature
+from app.shared.labels import label as labels_label
 
 REASON_UNEXPECTED_ERROR: Final[str] = "UNEXPECTED_ERROR"
 REASON_LEGACY_SNAPSHOT: Final[str] = "LEGACY_SNAPSHOT"
@@ -37,21 +38,6 @@ LEGACY_RISK_WARNING: Final[str] = (
 _SECTION_SOURCES: Final[dict[str, tuple[str, str]]] = {
     "flood": ("isok", "ISOK"),
     "nature": ("gdos", "GDOŚ"),
-}
-_PROTECTION_LABELS: Final[dict[str, str]] = {
-    "park_narodowy": "park narodowy",
-    "rezerwat_przyrody": "rezerwat przyrody",
-    "natura2000": "obszar Natura 2000",
-    "park_krajobrazowy": "park krajobrazowy",
-    "obszar_chronionego_krajobrazu": "obszar chronionego krajobrazu",
-    "uzytek_ekologiczny": "użytek ekologiczny",
-    "zespol_przyrodniczo_krajobrazowy": "zespół przyrodniczo-krajobrazowy",
-    "stanowisko_dokumentacyjne": "stanowisko dokumentacyjne",
-    "pomnik_przyrody": "pomnik przyrody",
-    "obszar_ramsar": "obszar Ramsar",
-    "korytarz_ekologiczny": "korytarz ekologiczny",
-    "elektrownia_wiatrowa": "elektrownia wiatrowa",
-    "unknown": "forma ochrony o nieustalonym typie",
 }
 _SEVERITY_LABELS: Final[dict[str, str]] = {
     "low": "niski",
@@ -258,8 +244,8 @@ def nature_description(
     pct: float | None,
     touches_boundary: bool | None,
 ) -> str:
-    label = _PROTECTION_LABELS.get(protection_type or "unknown", protection_type or "")
-    parts = [f"Forma ochrony przyrody: {label}"]
+    protection_label = labels_label("protection_type", protection_type or "unknown")
+    parts = [f"Forma ochrony przyrody: {protection_label}"]
     if name:
         parts.append(f"„{name}”")
     return _with_measurement(parts, severity, area_sqm, pct, touches_boundary)

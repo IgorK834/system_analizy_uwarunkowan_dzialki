@@ -342,7 +342,7 @@
   {# AU-103: rozłączny stan ustalenia MPZP — osobny komunikat dla każdego stanu #}
   <div class="callout" data-mpzp-status="{{ mpzp.status.status }}">
     <strong>Stan ustalenia MPZP: {{ mpzp.status.label }}.</strong> {{ mpzp.status.message }}
-    {% if mpzp.status.reason_code %}<br><small>Kod powodu: <span class="mono">{{ mpzp.status.reason_code }}</span>{% if mpzp.status.reason_codes and mpzp.status.reason_codes != mpzp.status.reason_code %}; kody: <span class="mono">{{ mpzp.status.reason_codes }}</span>{% endif %}</small>{% endif %}
+    {% if mpzp.status.reason_code %}<br><small>Powód: {{ mpzp.status.reason_code|lbl("reason") }}{% if mpzp.status.reason_codes and mpzp.status.reason_codes != (mpzp.status.reason_code|lbl("reason")) %}; pozostałe przyczyny: {{ mpzp.status.reason_codes }}{% endif %}</small>{% endif %}
   </div>
   {% if mpzp.waiting %}
   <h3>Tabela 3.4. Analiza wstrzymana — wymagany symbol strefy</h3>
@@ -392,7 +392,7 @@
     {% for row in mpzp.parameters %}
       <tr data-row="mpzp-parameter">
         <td>{{ row.zone }}</td><td>{{ row.parameter }}</td>
-        <td>{% if row.status == "conflict" %}<span class="tag tag-review">sprzeczność</span> {{ row.value }}{% elif row.status == "conditional" %}<span class="tag tag-cond">warunkowe</span> {{ row.value }}{% elif row.status == "null" %}{% if row.contract and row.contract.on_drawing %}<span class="tag tag-review" data-status="on_drawing">{{ row.contract.label }}</span> wartości nie odczytano z tekstu uchwały{% else %}{{ not_specified }}{% endif %}{% if row.reason %}<br><small data-note="mpzp-missing-reason">{{ row.reason }}</small>{% elif row.contract and not row.contract.on_drawing %}<br><small data-note="mpzp-missing-reason">{{ row.contract.label }}</small>{% endif %}{% if row.contract %}{% if row.contract.hint and row.contract.hint != row.reason %}<br><small data-note="mpzp-status-hint" data-reason-code="{{ row.contract.reason_code or '' }}">{{ row.contract.hint }}</small>{% endif %}{% if row.contract.basis_quote %}<br><small data-note="mpzp-status-basis">cytat odwołania ({{ row.contract.basis_page }}): „{{ row.contract.basis_quote }}”</small>{% endif %}{% if row.contract.reason_code %}<br><small class="mono">{{ row.contract.reason_code }}</small>{% endif %}{% endif %}{% elif row.status == "ai_candidate" %}<em>nie ustalono deterministycznie</em>{% else %}{{ row.display }}{% endif %}{% if row.model_candidates %}<br><span class="tag tag-ai" data-tag="model-reading">{{ mpzp.model_reading.short }}</span> {{ row.model_candidates }}<br><small>wymaga potwierdzenia w uchwale; to nie jest interpretacja prawna</small>{% endif %}{% for mark in row.origin %}<br><small data-note="mpzp-origin" data-ref="{{ mark.ref }}">[{{ mark.ref }}]{% if mark.via %} <span class="tag tag-info" data-tag="via-reference" data-reference-role="{{ mark.via_role }}">{{ mark.via }}</span>{% endif %}{% if mark.review %} <span class="tag{% if mark.needs_review %} tag-review{% endif %}" data-tag="index-review">{{ mark.review }}</span>{% endif %}{% if mark.unverified %} <span class="tag tag-review" data-tag="index-unverified">{{ mark.unverified }}</span>{% endif %}</small>{% endfor %}</td>
+        <td>{% if row.status == "conflict" %}<span class="tag tag-review">sprzeczność</span> {{ row.value }}{% elif row.status == "conditional" %}<span class="tag tag-cond">warunkowe</span> {{ row.value }}{% elif row.status == "null" %}{% if row.contract and row.contract.on_drawing %}<span class="tag tag-review" data-status="on_drawing">{{ row.contract.label }}</span> wartości nie odczytano z tekstu uchwały{% else %}{{ not_specified }}{% endif %}{% if row.reason %}<br><small data-note="mpzp-missing-reason">{{ row.reason }}</small>{% elif row.contract and not row.contract.on_drawing %}<br><small data-note="mpzp-missing-reason">{{ row.contract.label }}</small>{% endif %}{% if row.contract %}{% if row.contract.hint and row.contract.hint != row.reason %}<br><small data-note="mpzp-status-hint" data-reason-code="{{ row.contract.reason_code or '' }}">{{ row.contract.hint }}</small>{% endif %}{% if row.contract.basis_quote %}<br><small data-note="mpzp-status-basis">cytat odwołania ({{ row.contract.basis_page }}): „{{ row.contract.basis_quote }}”</small>{% endif %}{% endif %}{% elif row.status == "ai_candidate" %}<em>nie ustalono deterministycznie</em>{% else %}{{ row.display }}{% endif %}{% if row.model_candidates %}<br><span class="tag tag-ai" data-tag="model-reading">{{ mpzp.model_reading.short }}</span> {{ row.model_candidates }}<br><small>wymaga potwierdzenia w uchwale; to nie jest interpretacja prawna</small>{% endif %}{% for mark in row.origin %}<br><small data-note="mpzp-origin" data-ref="{{ mark.ref }}">[{{ mark.ref }}]{% if mark.via %} <span class="tag tag-info" data-tag="via-reference" data-reference-role="{{ mark.via_role }}">{{ mark.via }}</span>{% endif %}{% if mark.review %} <span class="tag{% if mark.needs_review %} tag-review{% endif %}" data-tag="index-review">{{ mark.review }}</span>{% endif %}{% if mark.unverified %} <span class="tag tag-review" data-tag="index-unverified">{{ mark.unverified }}</span>{% endif %}</small>{% endfor %}</td>
         <td>{% if row.refs %}[{{ row.refs|join("], [") }}]{% else %}—{% endif %}</td>
         <td>{{ kind(row.kind) }}</td>
       </tr>
@@ -464,7 +464,7 @@
         <td>{{ na(act.title) }}<br><small>{{ act.status }}{% if act.raw_status %} ({{ act.raw_status }}){% endif %}{% if act.journal %}; {{ act.journal }}{% endif %}</small></td>
         <td><small>uchwalono: {{ na(act.resolution_date) }}{% if act.valid_from %}<br>obowiązuje od: {{ act.valid_from }}{% endif %}{% if act.valid_to %}<br>do: {{ act.valid_to }}{% endif %}</small></td>
         <td class="num">{% if act.share %}{{ act.share }}<br><small>{{ act.area }}</small>{% else %}<small>nie ustalono (akt bez granicy w źródle)</small>{% endif %}</td>
-        <td><small>{% if act.document_url %}{{ act.document_kind or "dokument" }}: <span class="mono">{{ act.document_url }}</span>{% if act.document_channel_text %}<br><span data-note="document-channel">{{ act.document_channel_text }}</span>{% endif %}<br>{% endif %}{% if act.legend_url %}legenda: <span class="mono">{{ act.legend_url }}</span><br>{% endif %}{% if act.drawing_url %}rysunek: <span class="mono">{{ act.drawing_url }}</span><br>{% endif %}{% for amendment in act.amendments %}zmiana{% if amendment.number %} {{ amendment.number }}{% endif %}{% if amendment.valid_from %}, od {{ amendment.valid_from }}{% endif %}{% if amendment.url %}: <span class="mono">{{ amendment.url }}</span>{% endif %}<br>{% endfor %}źródła: {{ act.sources }}<br>pierwszeństwo: {{ act.precedence }}{% if act.manual_review %} <span class="tag tag-review">wymaga weryfikacji</span>{% endif %}{% if act.reason_codes %}<br><span class="mono">{{ act.reason_codes }}</span>{% endif %}</small></td>
+        <td><small>{% if act.document_url %}{{ act.document_kind or "dokument" }}: <span class="mono">{{ act.document_url }}</span>{% if act.document_channel_text %}<br><span data-note="document-channel">{{ act.document_channel_text }}</span>{% endif %}<br>{% endif %}{% if act.legend_url %}legenda: <span class="mono">{{ act.legend_url }}</span><br>{% endif %}{% if act.drawing_url %}rysunek: <span class="mono">{{ act.drawing_url }}</span><br>{% endif %}{% for amendment in act.amendments %}zmiana{% if amendment.number %} {{ amendment.number }}{% endif %}{% if amendment.valid_from %}, od {{ amendment.valid_from }}{% endif %}{% if amendment.url %}: <span class="mono">{{ amendment.url }}</span>{% endif %}<br>{% endfor %}źródła: {{ act.sources }}<br>pierwszeństwo: {{ act.precedence }}{% if act.manual_review %} <span class="tag tag-review">wymaga weryfikacji</span>{% endif %}{% if act.reason_codes %}<br><span>{{ act.reason_codes }}</span>{% endif %}</small></td>
       </tr>
     {% endfor %}
     </tbody>
@@ -475,7 +475,7 @@
   <h3>Tabela 3.7. Kanały MPZP i akty odrzucone</h3>
   <table class="kv" data-table="mpzp-channels">
     {% for channel in mpzp.status.channels %}
-    <tr><th>{{ channel.label }}</th><td data-channel-status="{{ channel.status }}">{{ channel.status_label }}{% if channel.acts_found %}; akty: {{ channel.acts_found }}{% endif %}{% if channel.reason_codes %}<br><small class="mono">{{ channel.reason_codes }}</small>{% endif %}{% if channel.source %}<br><small>{{ source_line(channel.source) }}</small>{% endif %}</td></tr>
+    <tr><th>{{ channel.label }}</th><td data-channel-status="{{ channel.status }}">{{ channel.status_label }}{% if channel.acts_found %}; akty: {{ channel.acts_found }}{% endif %}{% if channel.reason_codes %}<br><small>{{ channel.reason_codes }}</small>{% endif %}{% if channel.source %}<br><small>{{ source_line(channel.source) }}</small>{% endif %}</td></tr>
     {% endfor %}
     <tr><th>Zgodność kanałów</th><td data-agreement="{{ mpzp.status.agreement_code }}">{{ mpzp.status.agreement }}</td></tr>
     <tr><th>Reguła pierwszeństwa</th><td><span class="mono">{{ mpzp.status.rule_version }}</span></td></tr>
@@ -503,14 +503,14 @@
     <tr><th>Akt z tekstem właściwym</th><td data-field="text-act">{{ sel.text_act }}</td></tr>
     <tr><th>Źródło adresu tekstu</th><td data-field="channel">{{ sel.source }}{% if sel.document_url %}<br><small class="mono">{{ sel.document_url }}</small>{% endif %}</td></tr>
     {% if sel.symbols %}<tr><th>Symbole stref</th><td data-field="symbols">{{ sel.symbols }}</td></tr>{% endif %}
-    <tr><th>Stan na dzień</th><td>{{ sel.as_of }}</td></tr>
-    <tr><th>Reguła łańcucha</th><td><span class="mono">{{ sel.rule_version }}</span>; rozstrzygnięcie: <span class="mono">{{ sel.chain_outcome }}</span>{% if sel.reason_code %}; kod powodu: <span class="mono">{{ sel.reason_code }}</span>{% endif %}</td></tr>
+    <tr><th>Stan na</th><td>{{ sel.as_of }}</td></tr>
+    <tr><th>Reguła łańcucha</th><td><span class="mono">{{ sel.rule_version }}</span>; rozstrzygnięcie: {{ sel.chain_outcome|lbl("chain_outcome") }}{% if sel.reason_code %}; powód: {{ sel.reason_code|lbl("reason") }}{% endif %}</td></tr>
   </table>
   {% if sel.amended %}
   <p class="note" data-note="document-amended"><strong>MPZP_ACT_TEXT_MAY_BE_AMENDED.</strong> {{ sel.amended_note }}</p>
   {% endif %}
   {% for item in sel.notes %}
-  <p class="note" data-note="document-selection-note" data-reason-code="{{ item.code }}">{{ item.text }} <span class="mono">{{ item.code }}</span></p>
+  <p class="note" data-note="document-selection-note" data-reason-code="{{ item.code }}">{{ item.text }}</p>
   {% endfor %}
   {% if sel.chain %}
   <table class="data" data-table="mpzp-document-chain">
@@ -531,7 +531,7 @@
   {% if mpzp.discovery %}
   <h3>Tabela 3.5. Akty MPZP wskazane przez KIMPZP w punktach działki (discovery)</h3>
   <table class="kv" data-table="mpzp-discovery">
-    <tr><th>Status źródła</th><td data-discovery-status="{{ mpzp.discovery.status }}">{{ mpzp.discovery.status_label }}{% if mpzp.discovery.reason_codes %}<br><small class="mono">{{ mpzp.discovery.reason_codes }}</small>{% endif %}</td></tr>
+    <tr><th>Status źródła</th><td data-discovery-status="{{ mpzp.discovery.status }}">{{ mpzp.discovery.status_label }}{% if mpzp.discovery.reason_codes %}<br><small>{{ mpzp.discovery.reason_codes }}</small>{% endif %}</td></tr>
     <tr><th>Akt użyty w analizie</th><td>{% if mpzp.discovery.selected_act %}{{ mpzp.discovery.selected_act }}{% elif mpzp.discovery.multiple_acts %}<span class="tag tag-review">kilka aktów{% if mpzp.discovery.multiple_at_point %} w jednym punkcie{% endif %}</span> nie wybrano automatycznie — wymaga rozstrzygnięcia w uchwałach{% else %}{{ not_specified }}{% endif %}</td></tr>
     <tr><th>Punkty próbki</th><td>{{ mpzp.discovery.points }}; kandydaci symboli: {{ mpzp.discovery.candidates or "brak (warstwa granic planów nie podaje stref)" }}</td></tr>
     {% if mpzp.discovery.source %}<tr><th>Źródło</th><td><small>{{ source_line(mpzp.discovery.source) }}</small></td></tr>{% endif %}
@@ -565,7 +565,7 @@
     <tr><th>Status prawny aktu</th><td>{{ pog.legal_status_label }} {{ kind("source_fact") }}{% if not pog.binding %} <span class="tag tag-project">dane niewiążące</span>{% endif %}</td></tr>
     <tr><th>Zakres danych przestrzennych</th><td>{{ pog.coverage_status_label }}</td></tr>
     <tr><th>Aktualność źródła</th><td>{{ pog.data_availability_label }}{% if pog.status_confirmed_at %} (potwierdzono {{ pog.status_confirmed_at }}){% endif %}</td></tr>
-    {% if pog.status_evidence %}<tr><th>Podstawa statusu</th><td>{{ pog.status_evidence.source_name }}{% if pog.status_evidence.official %} (urzędowe){% endif %}{% if pog.status_evidence.raw_value %} — kod {{ pog.status_evidence.raw_value }}{% endif %}{% if pog.status_evidence.confirmed_at %}, {{ pog.status_evidence.confirmed_at }}{% endif %}{% if pog.status_evidence.reference %}<br><span class="mono">{{ pog.status_evidence.reference }}</span>{% endif %}{% if pog.status_evidence.source_id %}<br><small>źródło {{ pog.status_evidence.source_id }}</small>{% endif %}</td></tr>{% endif %}
+    {% if pog.status_evidence %}<tr><th>Podstawa statusu</th><td>{{ pog.status_evidence.source_name }}{% if pog.status_evidence.official %} (urzędowe){% endif %}{% if pog.status_evidence.raw_value %} — kod {{ pog.status_evidence.raw_value }}{% endif %}{% if pog.status_evidence.confirmed_at %}, {{ pog.status_evidence.confirmed_at }}{% endif %}{% if pog.status_evidence.reference %}<br><span class="mono">{{ pog.status_evidence.reference|evidence_ref }}</span>{% endif %}{% if pog.status_evidence.source_id %}<br><small>źródło: {{ pog.status_evidence.source_id|lbl("source") }}</small>{% endif %}</td></tr>{% endif %}
     {% if pog.coverage_evidence %}<tr><th>Podstawa zakresu danych</th><td>{{ pog.coverage_evidence.source_name }}{% if pog.coverage_evidence.raw_value %} — {{ pog.coverage_evidence.raw_value }}{% endif %}{% if pog.coverage_evidence.confirmed_at %}, {{ pog.coverage_evidence.confirmed_at }}{% endif %}{% if pog.coverage_evidence.reference %}<br><span class="mono">{{ pog.coverage_evidence.reference }}</span>{% endif %}</td></tr>{% endif %}
     {% if pog.legacy_zone %}<tr><th>Strefa dominująca (zapis v1)</th><td>{{ pog.legacy_zone.zone }}{% if pog.legacy_zone.area_ratio %} — {{ pog.legacy_zone.area_ratio }}{% endif %} <small>(snapshot sprzed kontraktu wszystkich stref)</small></td></tr>{% endif %}
     <tr><th>Uchwała</th><td>{{ pog.uchwala_nr or not_specified }}{% if pog.uchwala_date %} z {{ pog.uchwala_date }}{% endif %}</td></tr>
@@ -608,8 +608,8 @@
       <tr data-row="pog-parameters">
         <td><strong>{{ zone.symbol or zone.type }}</strong><br><span class="mono">{{ zone.id }}</span></td>
         {% for parameter in zone.parameters %}<td class="num">{{ na(parameter.value) }}</td>{% endfor %}
-        <td>{% for profile in zone.primary_profile %}{{ profile.code }} — {{ profile.label }}<br>{% else %}{{ not_specified }}{% endfor %}</td>
-        <td>{% for profile in zone.additional_profiles %}{{ profile.code }} — {{ profile.label }}<br>{% else %}{{ not_specified }}{% endfor %}</td>
+        <td>{% for profile in zone.primary_profile %}{{ profile.label }}<br>{% else %}{{ not_specified }}{% endfor %}</td>
+        <td>{% for profile in zone.additional_profiles %}{{ profile.label }}<br>{% else %}{{ not_specified }}{% endfor %}</td>
       </tr>
     {% endfor %}
     </tbody>
@@ -687,7 +687,7 @@
   <p class="informational">Ustalenia MPZP (sekcja 3) i POG (tabele 4.1–4.8) są przedstawione osobno. Ta tabela nie jest opinią prawną i nie stwierdza prawnej możliwości zabudowy.</p>
   {% if compatibility %}
   <table class="kv">
-    <tr><th>Wynik oceny</th><td>{{ compatibility.status_label }} <span class="mono">({{ compatibility.status }}, {{ compatibility.reason_code }})</span> {{ kind("computed") }}{% if compatibility.manual_review_required %}<br><span class="tag tag-review">wymaga weryfikacji</span>{% endif %}</td></tr>
+    <tr><th>Wynik oceny</th><td>{{ compatibility.status_label }} <small>({{ compatibility.reason_code|lbl("reason") }})</small> {{ kind("computed") }}{% if compatibility.manual_review_required %}<br><span class="tag tag-review">wymaga weryfikacji</span>{% endif %}</td></tr>
     <tr><th>Stan prawny na dzień</th><td>{{ compatibility.as_of if compatibility.as_of else "nieustalony" }}</td></tr>
     <tr><th>Zestaw reguł</th><td>{% if compatibility.rule_id %}{{ compatibility.rule_id }} v{{ compatibility.rule_version }}{% else %}brak — zapis historyczny{% endif %}</td></tr>
     <tr><th>Uzasadnienie</th><td>{{ compatibility.rationale }}</td></tr>
@@ -733,7 +733,7 @@
   {% for risk in risk_sections %}
   <h3>Tabela 5.{{ risk.number }}. {{ risk.title }}</h3>
   <table class="kv">
-    <tr><th>Status sekcji</th><td><span class="st st-{{ 'complete' if risk.status == 'available' else 'unavailable' }}">{{ risk.status_label }}</span>{% if risk.reason_code %} <span class="mono">({{ risk.reason_code }})</span>{% endif %}</td></tr>
+    <tr><th>Status sekcji</th><td><span class="st st-{{ 'complete' if risk.status == 'available' else 'unavailable' }}">{{ risk.status_label }}</span>{% if risk.reason_code %} <small>({{ risk.reason_code|lbl("reason") }})</small>{% endif %}</td></tr>
     <tr><th>Relacja z działką</th><td>{{ risk.relation_label }}</td></tr>
     {% if risk.status == "available" %}
     <tr><th>Obiekty</th><td>{{ na(risk.feature_count) }} (przecięcie: {{ na(risk.intersecting_count) }}, styk granicy: {{ na(risk.boundary_count) }}, blisko: {{ na(risk.near_count) }})</td></tr>
@@ -746,7 +746,7 @@
   {% if risk.preliminary_assessment %}
   <p class="informational"><strong>Wstępna ocena {{ risk.preliminary_assessment.method }}:</strong>
     {% if risk.preliminary_assessment.status == "contract_required" %}niewyliczona — kontrakt wymaga potwierdzenia{% else %}{{ risk.preliminary_assessment.value or risk.preliminary_assessment.status }}{% endif %}.
-    {{ risk.preliminary_assessment.note }} <span class="mono">{{ risk.preliminary_assessment.reason_code }}</span>
+    {{ risk.preliminary_assessment.note }}
   </p>
   {% endif %}
   {% if risk.proximities %}
@@ -777,14 +777,14 @@
     </tbody>
     {% endif %}
   </table>
-  {% for item in risk.features %}<p class="note">{{ item.description }}{% if item.confidence %} Pewność danych: {{ item.confidence.pct }} ({{ item.confidence.label }}).{% endif %}{% for warning in item.warnings %} {{ warning }}{% endfor %}</p>{% endfor %}
+  {% for item in risk.features %}<p class="note">{{ item.description }}{% if item.confidence %} Pewność danych: {{ item.confidence.pct }} ({{ item.confidence.label }}).{% endif %}{% for warning in item.warnings %} {{ warning|plain_warning }}{% endfor %}</p>{% endfor %}
   {% elif risk.status == "available" %}
   <p class="note">Sprawdzono — brak obiektów w zadanych promieniach. Wynik nie opisuje obiektów poza tymi promieniami.</p>
   {% endif %}
-  {% for warning in risk.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
+  {% for warning in risk.warnings %}<p class="informational">{{ warning|plain_warning }}</p>{% endfor %}
   {% endfor %}
   <h3 id="sec-land-cover">Pokrycie terenu i lasy (BDOT10k)</h3>
-  <p data-block="land-cover-status">Status: {{ land_cover.status_label }}{% if land_cover.value.reason_code %} ({{ land_cover.value.reason_code }}){% endif %}.</p>
+  <p data-block="land-cover-status">Status: {{ land_cover.status_label }}{% if land_cover.value.reason_code %} ({{ land_cover.value.reason_code|lbl("reason") }}){% endif %}.</p>
   <p class="informational">{{ land_cover.value.interpretation_note }}</p>
   {% for zone in land_cover.zones %}
   <div style="break-inside: avoid;">
@@ -809,7 +809,7 @@
   <h2>{{ section.terrain.number }}. {{ section.terrain.title }}</h2>
   <h3>Tabela 6.1. Wysokości w obrysie działki</h3>
   <table class="kv">
-    <tr><th>Status pomiaru</th><td>{{ terrain.status_label }}{% if terrain.reason_code %} <span class="mono">({{ terrain.reason_code }})</span>{% endif %}</td></tr>
+    <tr><th>Status pomiaru</th><td>{{ terrain.status_label }}{% if terrain.reason_code %} <small>({{ terrain.reason_code|lbl("reason") }})</small>{% endif %}</td></tr>
     {% if terrain.status == "available" %}
     <tr><th>Najniższa wysokość (Hmin)</th><td>{{ terrain.min_height }} {{ kind("computed") }}</td></tr>
     <tr><th>Najwyższa wysokość (Hmax)</th><td>{{ terrain.max_height }} {{ kind("computed") }}</td></tr>
@@ -829,7 +829,7 @@
   <p class="empty">Nie liczono pochodnych rastra NMT dla tej analizy — brak statystyk nie oznacza płaskiego terenu.</p>
   {% else %}
   <table class="kv">
-    <tr><th>Status obliczeń</th><td>{{ relief.status_label }}{% if relief.reason_code %} <span class="mono">({{ relief.reason_code }})</span>{% endif %}</td></tr>
+    <tr><th>Status obliczeń</th><td>{{ relief.status_label }}{% if relief.reason_code %} <small>({{ relief.reason_code|lbl("reason") }})</small>{% endif %}</td></tr>
     <tr><th>Rozdzielczość danych źródłowych</th><td>{{ na(relief.resolution) }}</td></tr>
     {% if relief.status == "available" %}
     <tr><th>Zmierzona część działki</th><td>{{ relief.valid_share }} ({{ na(relief.valid_pixel_count) }} z {{ na(relief.parcel_pixel_count) }} pikseli; NoData: {{ na(relief.nodata_pixel_count) }})</td></tr>
@@ -931,7 +931,7 @@
   {% if road.status == "available" and road.nearest %}
   <h4>Tabela 7.3. Najbliższa oś jezdni (BDOT10k) {{ kind("computed") }}</h4>
   <table class="kv" data-block="road-nearest">
-    <tr><th>Odległość</th><td><strong>{{ road.nearest.distance }}</strong> — {{ road.nearest.relation }}<br><small>Pomiar: od poligonu działki do osi jezdni w EPSG:2180 ({{ road.distance_reference }}); nie do granicy pasa drogowego.</small></td></tr>
+    <tr><th>Odległość</th><td><strong>{{ road.nearest.distance }}</strong> — {{ road.nearest.relation }}<br><small>Pomiar: od poligonu działki do osi jezdni w EPSG:2180 ({{ road.distance_reference|lbl("distance_reference") }}); nie do granicy pasa drogowego.</small></td></tr>
     <tr><th>Kategoria zarządzania (źródło)</th><td>{{ na(road.nearest.category) }}</td></tr>
     <tr><th>Klasa drogi (źródło)</th><td>{{ na(road.nearest.road_class) }}</td></tr>
     {% if road.nearest.number or road.nearest.street %}<tr><th>Numer / ulica</th><td>{{ na(road.nearest.number) }} / {{ na(road.nearest.street) }}</td></tr>{% endif %}
@@ -993,17 +993,17 @@
   <h3>Tabela 8.1. Macierz kompletności i świeżości sekcji (ocena historyczna)</h3>
   <table class="data">
     <colgroup><col style="width: 12%"><col style="width: 14%"><col style="width: 12%"><col style="width: 12%"><col style="width: 14%"><col style="width: 8%"><col style="width: 12%"><col style="width: 16%"></colgroup>
-    <thead><tr><th>Sekcja (§)</th><th>Status</th><th>Źródło</th><th>Pobrano</th><th>Stan na</th><th>Wydanie / wersja</th><th>Świeżość</th><th>Powód (kody)</th></tr></thead>
+    <thead><tr><th>Sekcja (§)</th><th>Status</th><th>Źródło</th><th>Pobrano</th><th>Stan na</th><th>Wydanie / wersja</th><th>Świeżość</th><th>Powód</th></tr></thead>
     <tbody>
     {% for row in quality.rows %}
       <tr data-row="quality" data-section="{{ row.key }}"><td>{{ row.domain }} <small>(§{{ row.section }})</small></td>
         <td><span class="st st-{{ row.status }}">{{ row.status_label }}</span>{% if row.manual_review %}<br><span class="tag tag-review">wymaga weryfikacji</span>{% endif %}</td>
-        <td>{% if row.source_name %}{{ row.source_name }}{% if row.source_id %}<br><small class="mono">{{ row.source_id }}</small>{% endif %}{% else %}brak źródła{% endif %}</td>
+        <td>{% if row.source_name %}{{ row.source_name|lbl("source") }}{% else %}brak źródła{% endif %}</td>
         <td>{{ row.fetched_at or not_specified }}</td>
         <td>{{ row.data_as_of or ("Nieznany — " ~ (row.data_as_of_reason or "brak daty zestawu w zapisie")) }}</td>
         <td>{% if row.release %}#{{ row.release }}{% else %}—{% endif %}{% if row.version %}<br><small>{{ row.version }}</small>{% endif %}</td>
         <td><span class="fr-{{ row.freshness_state }}">{{ row.freshness_label }}</span><br><small>{{ row.freshness_detail }}</small></td>
-        <td>{% if row.reason_codes %}{% for item in row.reason_codes %}{{ item.label }} <small class="mono">[{{ item.code }}]</small>{% if not loop.last %}<br>{% endif %}{% endfor %}{% else %}—{% endif %}</td></tr>
+        <td>{% if row.reason_codes %}{% for item in row.reason_codes %}{{ item.label }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% else %}—{% endif %}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -1044,7 +1044,7 @@
     <thead><tr><th>Poziom</th><th>Kod</th><th>Źródło</th><th>Treść</th></tr></thead>
     <tbody>
     {% for warning in quality.warnings %}
-      <tr><td>{{ warning.severity_label }}</td><td class="mono">{{ warning.code }}</td><td>{{ warning.source_name or "—" }}</td><td>{{ warning.message }}</td></tr>
+      <tr><td>{{ warning.severity_label }}</td><td>{{ warning.code|lbl("reason") }}</td><td>{{ (warning.source_name|lbl("source")) if warning.source_name else "—" }}</td><td>{{ warning.message }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
@@ -1064,7 +1064,7 @@
     <tbody>
     {% for source in sources %}
       <tr data-row="source">
-        <td>{{ source.source_name }}{% if source.source_id %} <small>({{ source.source_id }})</small>{% endif %}{% if source.source_url %}<br><span class="mono">{{ source.source_url }}</span>{% endif %}</td>
+        <td>{{ source.source_name|lbl("source") }}{% if source.source_url %}<br><span class="mono">{{ source.source_url }}</span>{% endif %}</td>
         <td>{{ source.source_version or "—" }}{% if source.data_release_id %}<br>wydanie #{{ source.data_release_id }}{% endif %}{% if source.act_version %}<br><span class="mono">{{ source.act_version }}</span>{% endif %}</td>
         <td>{{ source.fetched_at if source.fetched_at else "brak danych" }}</td>
         <td>{{ source.response_status }}</td>
@@ -1078,7 +1078,7 @@
   <p class="empty">Dane niedostępne — brak zarejestrowanych źródeł dla tej analizy.</p>
   {% endif %}
   <h3>Tabela 9.2. Wydania danych przypięte do analizy</h3>
-  {% if provenance.releases %}<p>Wydania: #{{ provenance.releases|join(", #") }}.</p>{% else %}<p class="note">Analiza nie korzystała z lokalnych wydań danych (data_release) albo ich nie zapisano.</p>{% endif %}
+  {% if provenance.releases %}<p>Wydania: #{{ provenance.releases|join(", #") }}.</p>{% else %}<p class="note">Analiza nie korzystała z lokalnych wydań danych albo ich nie zapisano.</p>{% endif %}
   {% if provenance.cache_signature %}<p class="note">Sygnatura stanu wydań: <span class="mono">{{ provenance.cache_signature }}</span></p>{% endif %}
   <h3>Tabela 9.3. Wersje kontraktów snapshotu</h3>
   <table class="kv">
@@ -1087,7 +1087,7 @@
   <h3>Tabela 9.4. Provenance map raportu</h3>
   {% if provenance.maps %}
   <table class="kv">
-    <tr><th>Pochodzenie specyfikacji</th><td>{% if provenance.maps.from_snapshot %}zamrożona przy zapisie analizy (analyses.report_map_snapshot){% else %}odtworzona z danych snapshotu (analiza sprzed BK-503){% endif %}</td></tr>
+    <tr><th>Pochodzenie specyfikacji</th><td>{% if provenance.maps.from_snapshot %}zamrożona przy zapisie analizy (zapisana specyfikacja map){% else %}odtworzona z danych snapshotu (analiza sprzed BK-503){% endif %}</td></tr>
     <tr><th>Konfiguracja renderowania</th><td class="mono">{{ provenance.maps.config_version }}; tryb POG {{ provenance.maps.pog_theme }}; styl POG {{ provenance.maps.pog_style_version or "—" }}</td></tr>
     <tr><th>Hash semantyczny (dane + konfiguracja)</th><td class="mono">{{ provenance.maps.semantic_sha256 }}{% if provenance.maps.from_snapshot %}<br>zgodność z zapisem: {{ "tak" if provenance.maps.integrity_ok else "NIE" }}{% endif %}</td></tr>
     <tr><th>Środowisko renderowania</th><td><small>Pillow {{ provenance.maps.environment.pillow }}; font {{ provenance.maps.environment.font_family }} — {{ provenance.maps.environment.font_file }}</small>{% if provenance.maps.environment.font_sha256 %}<br><span class="mono">SHA-256 fontu: {{ provenance.maps.environment.font_sha256 }}</span>{% endif %}</td></tr>

@@ -210,7 +210,7 @@ def test_on_drawing_and_new_reason_codes_are_printed_under_the_empty_field() -> 
     text = _flat(drawing)
     assert "wartości nie odczytano z tekstu uchwały" in text
     assert "cytat odwołania (str. 7): „zgodnie z rysunkiem planu”" in text
-    assert "ON_DRAWING_REFERENCE" in text and "nie określono" not in text
+    assert "ON_DRAWING_REFERENCE" not in text and "nie określono" not in text
     # Parametr bez pola płaskiego (linia zabudowy) ma własny wiersz z tym samym statusem.
     setback = rows[("U.2", "Nieprzekraczalna linia zabudowy")]
     assert setback.select_one('[data-status="on_drawing"]') is not None
@@ -218,7 +218,7 @@ def test_on_drawing_and_new_reason_codes_are_printed_under_the_empty_field() -> 
     assert "strona nieustalona" in _flat(setback)
     absent = _flat(rows[("U.2", "Maksymalny wskaźnik intensywności zabudowy")])
     assert mt.REASON_HINTS["NOT_IN_SECTION_OR_REFERENCED_TEXT"] in absent
-    assert "nie podano w tekście sekcji strefy" in absent and "NOT_IN_SECTION_OR_REFERENCED_TEXT" in absent
+    assert "nie podano w tekście sekcji strefy" in absent and "NOT_IN_SECTION_OR_REFERENCED_TEXT" not in absent
     unresolved = _flat(rows[("U.2", "Minimalny wskaźnik intensywności zabudowy")])
     assert mt.REASON_HINTS["REFERENCE_NOT_RESOLVED"] in unresolved and "nierozstrzygnięte" in unresolved
     assert "cytat odwołania (str. 3): „o którym mowa w § 99”" in unresolved
@@ -321,7 +321,8 @@ def test_unresolved_chain_lists_acts_without_choosing_a_text() -> None:
     assert text.startswith(f"{mt.OUTCOME_LABELS['chain_unresolved']}. {mt.OUTCOME_MESSAGES['chain_unresolved']}")
     table = _flat(_selection_table(soup))
     assert "Akt z tekstem właściwym nie wybrano" in table and "Źródło adresu tekstu brak adresu tekstu" in table
-    assert "Stan na dzień 25.11.2026" in table and "MPZP_ACT_CHAIN_UNRESOLVED" in table
+    assert "Stan na 25.11.2026" in table and "MPZP_ACT_CHAIN_UNRESOLVED" not in table
+    assert "Łańcuch aktów nierozstrzygnięty" in table
     assert soup.select('[data-text-act="true"]') == [] and soup.select('[data-tag="text-act"]') == []
     rows = soup.select('tr[data-row="mpzp-chain-act"]')
     assert [row.select_one("strong").get_text() for row in rows] == ["IV/30/2024", "576/XLVII/2010"]

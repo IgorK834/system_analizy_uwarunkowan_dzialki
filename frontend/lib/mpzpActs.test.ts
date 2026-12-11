@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import {
   MPZP_STATUS_MARKS,
@@ -62,9 +63,9 @@ describe("stan ustalenia MPZP (AU-103)", () => {
     expect(agreementNote("mismatch")).toContain("MPZP_CHANNEL_MISMATCH");
     expect(agreementNote("zly" as never)).toBe("Żaden kanał nie wskazał aktu.");
     expect(precedenceLabel("unresolved")).toBe("kilka aktów bez rozstrzygnięcia");
-    expect(precedenceLabel("zly" as never)).toBe("zly");
+    expect(precedenceLabel("zly" as never)).toBe(fallbackLabel("default"));
     expect(rejectionLabel("no_overlap")).toContain("poza działką");
-    expect(rejectionLabel("zly" as never)).toBe("zly");
+    expect(rejectionLabel("zly" as never)).toBe(fallbackLabel("default"));
     expect(legalStatusLabel("not_yet_binding")).toContain("projekt");
     expect(legalStatusLabel("zly" as never)).toBe("status nieustalony");
     expect(sourceLabel("kimpzp")).toBe("KIMPZP");

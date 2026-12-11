@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import {
   BDOT_STATUS_LABELS,
@@ -28,9 +29,9 @@ describe("lib/bdot", () => {
     expect(BDOT_STATUS_LABELS.no_coverage).toContain("brak pokrycia");
   });
 
-  it("etykiety kodów są polskie, a nieznany kod jest pokazany dosłownie", () => {
+  it("etykiety kodów są polskie, a nieznany kod ma etykietę zastępczą (nie surowy kod)", () => {
     expect(bdotReasonLabel("QUERY_TIMEOUT")).toBe("zapytanie przekroczyło limit czasu");
-    expect(bdotReasonLabel("COS_NOWEGO")).toBe("COS_NOWEGO");
+    expect(bdotReasonLabel("COS_NOWEGO")).toBe(fallbackLabel("reason"));
     expect(bdotReasonLabel(null)).toBeNull();
     expect(bdotStatusLabel("available")).toBe(BDOT_STATUS_LABELS.available);
   });

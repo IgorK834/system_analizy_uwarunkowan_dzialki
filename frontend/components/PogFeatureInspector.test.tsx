@@ -246,7 +246,7 @@ describe("PogFeatureInspector", () => {
     expect(screen.getByTestId("pog-inspector-max_building_height_m")).toHaveTextContent("4 m");
   });
 
-  it("profil bez etykiety w słowniku i szczegóły niedostępne: kody tylko z jawnym dopiskiem", async () => {
+  it("profil bez etykiety w słowniku i szczegóły niedostępne: etykieta zastępcza zamiast surowego kodu (AU-302)", async () => {
     const base = buildPogFeatureDetails();
     detailsMock.mockReset().mockResolvedValueOnce(
       buildPogFeatureDetails({
@@ -255,12 +255,13 @@ describe("PogFeatureInspector", () => {
       }),
     );
     const first = renderInspector({ query: { ...POINT, queried: true, hits: [buildZoneHit({ primary_profiles: "KPT-X" })] } });
-    expect(await screen.findByText("KPT-X (brak etykiety w słowniku)")).toBeInTheDocument();
+    expect(await screen.findByText("profil funkcjonalny terenu bez nazwy w słowniku")).toBeInTheDocument();
+    expect(screen.queryByText(/KPT-X/)).toBeNull();
     first.unmount();
 
     detailsMock.mockReset().mockRejectedValue(new Error("503"));
     renderInspector({ query: { ...POINT, queried: true, hits: [buildZoneHit({ primary_profiles: "U,MW" })] } });
-    expect(await screen.findByText("U, MW (nazwy profili niedostępne)")).toBeInTheDocument();
+    expect(await screen.findByText("profile bez nazwy w słowniku: 2 (nazwy profili niedostępne)")).toBeInTheDocument();
   });
 
   it("bez numeru stanu nie pobiera szczegółów i nie oferuje struktury stref", () => {

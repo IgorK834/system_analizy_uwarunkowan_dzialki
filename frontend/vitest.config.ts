@@ -45,6 +45,7 @@ export default defineConfig({
         "lib/download.ts",
         "lib/pogZones.ts",
         "lib/pogThemes.ts",
+        "lib/labels.ts",
         "lib/pogPatterns.ts",
         "lib/pogLayers.ts",
         "lib/layerState.ts",

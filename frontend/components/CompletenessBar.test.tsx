@@ -27,7 +27,7 @@ describe("CompletenessBar (AU-104)", () => {
   it("zastępuje plakietkę statusu: przy kompletności nie ma sztywnego `partial`", () => {
     render(<CompletenessBar completeness={COMPLETENESS_CASES.partial_pog} status="partial" />);
 
-    expect(screen.queryByText("partial")).toBeNull();
+    expect(screen.queryByText("analiza częściowa")).toBeNull();
     expect(screen.getByTestId("completeness-counter")).toHaveTextContent("brak:");
     expect(screen.getByTestId("completeness-counter")).toHaveTextContent("strefy POG");
   });
@@ -37,7 +37,7 @@ describe("CompletenessBar (AU-104)", () => {
 
     expect(screen.getByTestId("completeness")).toHaveAttribute("data-complete", "true");
     const notes = screen.getAllByTestId("completeness-note").map((node) => node.textContent ?? "");
-    expect(notes.some((text) => text.includes("document_candidate") && text.includes("bez lokalnego wektora"))).toBe(true);
+    expect(notes.some((text) => !text.includes("document_candidate") && text.includes("bez lokalnego wektora"))).toBe(true);
     expect(within(screen.getByTestId("completeness-list")).getByText(/akt i dokument, bez lokalnego wektora/)).toBeInTheDocument();
   });
 
@@ -76,7 +76,7 @@ describe("CompletenessBar (AU-104)", () => {
   it("zapis sprzed AU-104 wraca do plakietki statusu z jawnym wyjaśnieniem", () => {
     render(<CompletenessBar completeness={undefined} status="partial" />);
 
-    expect(screen.getByText("partial")).toBeVisible();
+    expect(screen.getByText("analiza częściowa")).toBeVisible();
     expect(screen.getByTestId("completeness-missing")).toHaveTextContent("nie wskazuje, których sekcji brakuje");
     expect(screen.queryByRole("progressbar")).toBeNull();
   });

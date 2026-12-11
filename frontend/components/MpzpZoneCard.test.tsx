@@ -370,7 +370,7 @@ function modelParameter(overrides: Partial<MpzpParameterEvidence> = {}): MpzpPar
 describe("MpzpZoneCard — odczyt automatyczny modelem (PV3-18)", () => {
   it("oznacza wartość z modelu, pokazuje cytat, stronę i provenance, a nie przedstawia jej jako interpretacji prawnej", () => {
     render(<ul><MpzpZoneCard zone={zone({ parameters: [modelParameter()] })} /></ul>);
-    const row = screen.getByRole("row", { name: /max_storeys/ });
+    const row = screen.getByRole("row", { name: /Maksymalna liczba kondygnacji/ });
     expect(row).toHaveAttribute("data-model-reading", "true");
     expect(within(row).getByTestId("model-reading-tag")).toHaveTextContent(MODEL_READING_MARK);
     expect(within(row).getByText("„zabudowa nie wyższa aniżeli 3 kondygnacje nadziemne”")).toBeVisible();
@@ -432,7 +432,7 @@ describe("MpzpZoneCard — odczyt automatyczny modelem (PV3-18)", () => {
         />
       </ul>,
     );
-    const row = screen.getByRole("row", { name: /max_building_height_m/ });
+    const row = screen.getByRole("row", { name: /Maksymalna wysokość zabudowy/ });
     expect(within(row).getByText(/rodzaj dachu: dach płaski — „dachem płaskim”/)).toBeVisible();
     expect(within(row).getByTestId("conditional-tag")).toBeVisible();
     expect(within(row).getByTestId("model-reading-tag")).toBeVisible();
@@ -471,8 +471,8 @@ describe("MpzpZoneCard — odczyt automatyczny modelem (PV3-18)", () => {
     const rows = screen.getAllByRole("row").filter((row) => row.hasAttribute("data-value-kind"));
     const headers = rows.map((row) => within(row).getByRole("rowheader").textContent ?? "");
     expect(headers).toHaveLength(2);
-    expect(headers[0]).toMatch(/^max_storeys/);
-    expect(headers[1]).toMatch(/^setback_m/);
+    expect(headers[0]).toMatch(/^Maksymalna liczba kondygnacji/);
+    expect(headers[1]).toMatch(/^Nieprzekraczalna linia zabudowy/);
     expect(rows.every((row) => row.getAttribute("data-needs-review") === "true")).toBe(true);
 
     await user.click(filter);
@@ -522,9 +522,9 @@ describe("MpzpZoneCard — odczyt automatyczny modelem (PV3-18)", () => {
     const states = screen.getAllByRole("row").filter((row) => row.hasAttribute("data-value-kind"))
       .map((row) => within(row).getByText((_, node) => node?.hasAttribute("data-value-state") ?? false).getAttribute("data-value-state"));
     expect(states).toEqual(["null", "zero", "value"]);
-    const zeroRow = screen.getByRole("row", { name: /max_building_coverage_percent/ });
+    const zeroRow = screen.getByRole("row", { name: /Maksymalny udział powierzchni zabudowy/ });
     expect(within(zeroRow).getByText("0 %")).toBeVisible();
-    const nullRow = screen.getByRole("row", { name: /min_biologically_active_percent/ });
+    const nullRow = screen.getByRole("row", { name: /Minimalny udział powierzchni biologicznie czynnej/ });
     expect(within(nullRow).getByText(/^brak danych/)).toBeVisible();
     expect(within(nullRow).queryByText("0 %")).toBeNull();
     expect(within(nullRow).getByText(/to nie jest zero ani brak ograniczenia/)).toHaveClass("visually-hidden");

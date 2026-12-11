@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import {
   additionalOrUnknown,
@@ -20,7 +21,7 @@ describe("additional", () => {
     expect(additionalStatusLabel(undefined)).toBe("nie ustalono");
     expect(additionalReasonLabel("ADDITIONAL_CATEGORY_RESEARCH_ONLY")).toContain("brak oceny nie oznacza braku ograniczenia");
     expect(additionalReasonLabel("SUNLIGHT_SLOPE_UNAVAILABLE")).toContain("nie znaczy: teren płaski");
-    expect(additionalReasonLabel("X")).toBe("X");
+    expect(additionalReasonLabel("X")).toBe(fallbackLabel("reason"));
     expect(additionalReasonLabel(null)).toBeNull();
   });
 

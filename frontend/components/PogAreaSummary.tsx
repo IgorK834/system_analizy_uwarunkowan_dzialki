@@ -13,6 +13,7 @@ import {
   zoneStyle,
 } from "@/lib/pogZones";
 import type { PogAreaSummary as PogAreaSummaryValue, PogLegalStatus } from "@/lib/types";
+import { label as codeLabel } from "@/lib/labels";
 
 const AREA = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const SHARE = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -269,7 +270,7 @@ function SummaryBody({ summary }: { summary: PogAreaSummaryValue }) {
         <p className="pog-area-summary-partial" role="note" data-testid="pog-area-partial">
           <strong>Dane niepełne.</strong>{" "}
           {summary.incomplete_reasons
-            .map((reason) => INCOMPLETE_REASON_LABELS[reason] ?? reason)
+            .map((reason) => INCOMPLETE_REASON_LABELS[reason] ?? codeLabel("reason", reason))
             .join("; ")}
           .
         </p>

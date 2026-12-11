@@ -1,3 +1,4 @@
+import { fallbackLabel, label, labelCategory } from "@/lib/labels";
 import type {
   FreshnessState,
   SectionQuality,
@@ -31,22 +32,9 @@ export const QUALITY_SECTION_LABELS: Record<SectionQualityKey, string> = {
   mpzp_pog_relation: "Relacja MPZP–POG",
 };
 
-export const QUALITY_STATUS_LABELS: Record<SectionQualityStatus, string> = {
-  available: "sprawdzono",
-  partial: "częściowo",
-  no_coverage: "brak pokrycia źródła",
-  unavailable: "źródło niedostępne",
-  error: "błąd sprawdzenia",
-  unknown: "nieustalone",
-  out_of_scope: "poza zakresem",
-  awaiting_input: "oczekuje na dane użytkownika",
-};
+export const QUALITY_STATUS_LABELS = labelCategory("quality_status") as Record<SectionQualityStatus, string>;
 
-export const FRESHNESS_LABELS: Record<FreshnessState, string> = {
-  fresh: "aktualne wg reguły",
-  stale: "starsze niż reguła",
-  unknown: "świeżość nieustalona",
-};
+export const FRESHNESS_LABELS = labelCategory("freshness") as Record<FreshnessState, string>;
 
 const SECONDS_PER_DAY = 86_400;
 
@@ -76,7 +64,7 @@ export const QUALITY_STATUS_MARKS: Record<SectionQualityStatus, string> = {
 };
 
 export function sectionLabel(key: SectionQualityKey): string {
-  return QUALITY_SECTION_LABELS[key] ?? key;
+  return QUALITY_SECTION_LABELS[key] ?? fallbackLabel("default");
 }
 
 export function statusLabel(matrix: SectionQualityMatrix, status: SectionQualityStatus): string {
@@ -95,9 +83,9 @@ export function freshnessLabel(matrix: SectionQualityMatrix, state: FreshnessSta
   );
 }
 
-/** Etykieta kodu przyczyny z legendy API; nieznany kod jest pokazany dosłownie. */
+/** Etykieta kodu przyczyny z legendy API; kod spoza legendy ma etykietę ze wspólnego słownika (nie surowy kod). */
 export function reasonLabel(matrix: SectionQualityMatrix, code: string): string {
-  return matrix.legend?.reasons.find((item) => item.code === code)?.label ?? `kod: ${code}`;
+  return matrix.legend?.reasons.find((item) => item.code === code)?.label ?? label("reason", code);
 }
 
 export function formatAge(seconds: number | null): string {

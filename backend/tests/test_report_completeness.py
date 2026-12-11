@@ -73,7 +73,7 @@ def test_notes_about_the_missing_vector_and_the_utilities_preview_are_on_the_cov
 
     notes = [_text(node) for node in _cover(response).select("p.note")]
 
-    assert any("document_candidate" in note and "bez lokalnego wektora" in note for note in notes)
+    assert any("document_candidate" not in note and "bez lokalnego wektora" in note for note in notes)
     assert any("podgląd pokrycia KIUT" in note for note in notes)
 
 

@@ -140,7 +140,7 @@ describe("strona główna", () => {
       ),
     );
     expect(analyzeParcelMock).toHaveBeenCalledOnce();
-    expect(await screen.findByText("partial")).toBeVisible();
+    expect(await screen.findByText("analiza częściowa")).toBeVisible();
     expect(screen.getByText("77")).toBeVisible();
     expect(
       screen.getByRole("form", { name: "Ręczne podanie symbolu strefy MPZP" }),
@@ -177,7 +177,7 @@ describe("strona główna", () => {
         expect.objectContaining({ signal: expect.any(AbortSignal) }),
       ),
     );
-    expect(await screen.findByText("partial")).toBeVisible();
+    expect(await screen.findByText("analiza częściowa")).toBeVisible();
     expect(screen.getByTestId("manual-zone-result-note")).toBeVisible();
     expect(screen.getByText(/Udział w powierzchni działki: nieustalony/)).toBeVisible();
     expect(screen.queryByRole("form", { name: "Ręczne podanie symbolu strefy MPZP" })).toBeNull();

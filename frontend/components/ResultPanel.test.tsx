@@ -54,7 +54,7 @@ describe("ResultPanel", () => {
     expect(screen.getByTestId("quality-row-nature")).toHaveTextContent("źródło niedostępne");
     expect(screen.getByTestId("quality-legend")).toBeInTheDocument();
     // Status analizy nie zastępuje ocen sekcji.
-    expect(screen.getByText(result.status)).toBeVisible();
+    expect(screen.getByText("analiza kompletna")).toBeVisible();
   });
 
   it("pokazuje pasek kompletności zamiast sztywnej plakietki statusu (AU-104)", () => {
@@ -68,13 +68,13 @@ describe("ResultPanel", () => {
       "aria-valuenow",
       String(completeness.checked),
     );
-    expect(screen.queryByText("partial")).toBeNull();
+    expect(screen.queryByText("analiza częściowa")).toBeNull();
   });
 
   it("odpowiedź sprzed AU-104 zachowuje plakietkę statusu i nie udaje paska", () => {
     render(<ResultPanel result={buildAnalyzeResponse({ status: "partial" })} map={null} />);
 
-    expect(screen.getByText("partial")).toBeVisible();
+    expect(screen.getByText("analiza częściowa")).toBeVisible();
     expect(screen.getByTestId("completeness-missing")).toBeVisible();
     expect(screen.queryByRole("progressbar")).toBeNull();
   });
@@ -173,7 +173,10 @@ describe("ResultPanel", () => {
 
     render(<ResultPanel result={result} map={null} />);
 
-    expect(screen.getByText(/zagrożenia powodziowego/)).toBeVisible();
+    expect(screen.getByText(/obszarze zagrożenia powodziowego/)).toBeVisible();
+    // Tytuł pozycji ryzyka to etykieta ze słownika, nie kod `flood_zone` (AU-302).
+    expect(screen.getByText("Strefa zagrożenia powodziowego")).toBeVisible();
+    expect(screen.queryByText("flood_zone")).toBeNull();
     expect(screen.getByText("ULDK")).toBeVisible();
     expect(screen.getByText("Dane częściowe")).toBeVisible();
   });

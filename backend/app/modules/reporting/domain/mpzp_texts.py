@@ -7,7 +7,9 @@ PDF i UI mówią to samo. Test ``tests/test_report_mpzp_texts.py`` pilnuje zgodn
 
 from __future__ import annotations
 
-from typing import Any, Final
+from typing import Any, Final, Mapping
+
+from app.shared.labels import category as labels_category
 
 CHANNEL_LABELS: Final[dict[str, str]] = {
     "mpzp_ru": "Rejestr Urbanistyczny",
@@ -113,21 +115,8 @@ REFERENCES_NOT_FOLLOWED_HINT: Final[str] = (
     "Odwołań (§, ust., rysunek) nie rozwiązywano — brak wartości nie dowodzi, że uchwała nie ustala jej gdzie indziej."
 )
 
-PARAMETER_LABELS: Final[dict[str, str]] = {
-    "max_building_height_m": "Maksymalna wysokość zabudowy",
-    "max_storeys": "Maksymalna liczba kondygnacji",
-    "max_building_coverage_percent": "Maksymalny udział powierzchni zabudowy",
-    "min_biologically_active_percent": "Minimalny udział powierzchni biologicznie czynnej",
-    "min_intensity": "Minimalny wskaźnik intensywności zabudowy",
-    "max_intensity": "Maksymalny wskaźnik intensywności zabudowy",
-    "roof_angle_min_deg": "Minimalny kąt nachylenia dachu",
-    "roof_angle_max_deg": "Maksymalny kąt nachylenia dachu",
-    "setback_m": "Nieprzekraczalna linia zabudowy",
-    "parking_minimum": "Minimalna liczba miejsc postojowych",
-    "min_building_coverage_percent": "Minimalny udział powierzchni zabudowy",
-    "min_plot_area_m2": "Minimalna powierzchnia działki",
-    "max_retail_sales_area_m2": "Maksymalna powierzchnia sprzedaży",
-}
+# Nazwy parametrów pochodzą ze wspólnego słownika (AU-302) — te same co w interfejsie.
+PARAMETER_LABELS: Final[Mapping[str, str]] = labels_category("parameter")
 
 DOCUMENT_URL_WITHOUT_CHANNEL: Final[str] = "nieznane"
 NO_DOCUMENT_URL: Final[str] = "brak adresu tekstu"

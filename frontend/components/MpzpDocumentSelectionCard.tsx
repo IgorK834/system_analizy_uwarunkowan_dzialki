@@ -80,7 +80,7 @@ export function MpzpDocumentSelectionCard({
           </div>
         )}
         <div>
-          <dt>Stan na dzień</dt>
+          <dt>Stan na</dt>
           <dd>{formatPlDate(selection.as_of) ?? selection.as_of}</dd>
         </div>
       </dl>
@@ -107,7 +107,7 @@ export function MpzpDocumentSelectionCard({
         <ul className="link-list" aria-label="Uwagi do wyboru dokumentu" data-testid="document-selection-notes">
           {notes.map((item) => (
             <li key={item.code} data-reason-code={item.code}>
-              {item.text} <span className="mono field-hint">{item.code}</span>
+              {item.text}
             </li>
           ))}
         </ul>

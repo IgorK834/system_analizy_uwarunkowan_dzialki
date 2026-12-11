@@ -6,6 +6,7 @@ import re
 
 import pytest
 
+from app.core.labels import load_labels
 from app.modules.reporting.domain import mpzp_texts as mt
 from app.services.mpzp_contract import STATUS_LABELS
 from tests.repo_structure import find_repo_root
@@ -65,7 +66,10 @@ def test_index_ref_and_reference_texts_match_the_interface() -> None:
 
 def test_status_and_parameter_labels_match_the_interface() -> None:
     source = _source("lib/mpzpContract.ts")
-    _assert_all_in([*STATUS_LABELS.values(), *mt.PARAMETER_LABELS.values()], source)
+    _assert_all_in([*STATUS_LABELS.values()], source)
+    # Nazwy parametrów pochodzą ze wspólnego słownika (AU-302): interfejs czyta ten sam plik JSON.
+    assert dict(mt.PARAMETER_LABELS) == dict(load_labels().category("parameter"))
+    assert "labels.pl.json" in _source("lib/labels.ts")
 
 
 def test_reference_mark_and_review_label_rules() -> None:

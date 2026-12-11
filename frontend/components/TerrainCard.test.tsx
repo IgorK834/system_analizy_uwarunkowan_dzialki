@@ -43,7 +43,7 @@ describe("TerrainCard", () => {
     expect(screen.getByTestId("relief-raster")).toHaveTextContent(
       "Raster DTM_PL-KRON86-NH_TIFF, układ wysokości PL-KRON86-NH, 105×105 px (bufor 2 m); algorytm horn1981-3x3-v1; GDAL 3.10.3",
     );
-    expect(screen.getByTestId("relief-source")).toHaveTextContent("NMT_WCS (DTM_PL-KRON86-NH_TIFF (WCS 2.0.1))");
+    expect(screen.getByTestId("relief-source")).toHaveTextContent("NMT — raster wysokości (WCS) (DTM_PL-KRON86-NH_TIFF (WCS 2.0.1))");
     expect(screen.getByText(/różnią się od usługi GetMinMaxByPolygon/)).toBeInTheDocument();
   });
 

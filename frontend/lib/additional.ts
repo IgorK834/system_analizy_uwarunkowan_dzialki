@@ -1,3 +1,4 @@
+import { label } from "@/lib/labels";
 import type { AdditionalConstraintsResult, AdditionalStatus } from "@/lib/types";
 
 const STATUS_LABELS: Record<AdditionalStatus, string> = {
@@ -33,7 +34,7 @@ export function additionalStatusLabel(status: AdditionalStatus | undefined): str
 
 export function additionalReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? code;
+  return REASON_LABELS[code] ?? label("reason", code);
 }
 
 export function additionalOrUnknown(value: AdditionalConstraintsResult | null | undefined): { categories: AdditionalConstraintsResult["categories"]; unknown: boolean } {

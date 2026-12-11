@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import {
   STATUS_LABELS,
@@ -49,9 +50,9 @@ describe("kontrakt stanu parametrów MPZP", () => {
       ["not_checked", "not_stated_in_text", "on_drawing", "stated", "unresolved"].sort(),
     );
     expect(parameterLabel("max_storeys")).toBe("Maksymalna liczba kondygnacji");
-    expect(parameterLabel("nieznany")).toBe("nieznany");
+    expect(parameterLabel("nieznany")).toBe(fallbackLabel("parameter"));
     expect(provisionLabel("permission")).toBe("Dopuszczenie");
-    expect(provisionLabel("inny")).toBe("inny");
+    expect(provisionLabel("inny")).toBe(fallbackLabel("default"));
   });
 
   it("zlicza statusy i rozpoznaje odpowiedź bez kontraktu", () => {

@@ -15,7 +15,7 @@ describe("SectionQualityMatrix", () => {
 
     const parcel = screen.getByTestId("quality-row-parcel");
     expect(within(parcel).getByText("sprawdzono")).toBeVisible();
-    expect(within(parcel).getByTestId("quality-source")).toHaveTextContent("ULDK (uldk)");
+    expect(within(parcel).getByTestId("quality-source")).toHaveTextContent("ULDK");
     expect(parcel).toHaveTextContent("2026");
 
     const transport = screen.getByTestId("quality-row-transport");
@@ -57,12 +57,13 @@ describe("SectionQualityMatrix", () => {
     expect(screen.getByTestId("quality-row-pog")).toHaveTextContent("2026-09-19");
   });
 
-  it("pokazuje kod nieznany dosłownie i myślnik przy pełnym wyniku bez powodów", () => {
+  it("pokazuje etykietę zastępczą zamiast nieznanego kodu i myślnik przy pełnym wyniku bez powodów", () => {
     const matrix = buildQualityMatrix();
     matrix.sections[0] = { ...matrix.sections[0], reason_codes: ["KOD_SPOZA_LEGENDY"] };
     render(<SectionQualityMatrix matrix={matrix} now={NOW} />);
 
-    expect(screen.getByTestId("quality-row-parcel")).toHaveTextContent("kod: KOD_SPOZA_LEGENDY");
+    expect(screen.getByTestId("quality-row-parcel")).toHaveTextContent("przyczyna bez opisu w słowniku");
+    expect(screen.getByTestId("quality-row-parcel")).not.toHaveTextContent("KOD_SPOZA_LEGENDY");
     expect(screen.getByTestId("quality-row-pog")).toHaveTextContent("—");
   });
 

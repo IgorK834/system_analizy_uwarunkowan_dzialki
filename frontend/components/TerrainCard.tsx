@@ -12,6 +12,7 @@ import {
   terrainStatusNote,
 } from "@/lib/terrain";
 import type { SourceMetadata, TerrainReliefResult, TerrainResult } from "@/lib/types";
+import { label as codeLabel } from "@/lib/labels";
 
 const PROFILE_WIDTH = 320;
 const PROFILE_HEIGHT = 110;
@@ -240,7 +241,7 @@ function SourceLine({ source, testId }: { source: SourceMetadata | null; testId:
   const fetched = formatPlDate(source.fetched_at);
   return (
     <p className="field-hint" data-testid={testId}>
-      Źródło: {source.source_name}
+      Źródło: {codeLabel("source", source.source_name)}
       {source.source_version ? ` (${source.source_version})` : ""}
       {fetched ? `, pobrano ${fetched}` : ""} · pewność {(source.confidence * 100).toFixed(0)}%
       {source.manual_review_required ? " · wymaga weryfikacji" : ""}

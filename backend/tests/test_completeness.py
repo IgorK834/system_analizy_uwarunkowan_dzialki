@@ -243,7 +243,7 @@ def test_mpzp_from_act_and_document_is_enough_for_complete_but_says_so() -> None
 
     assert mpzp.state == "checked" and mpzp.basis == "document_candidate"
     assert completeness.complete
-    assert any("assignment_method=document_candidate" in note and "bez lokalnego wektora" in note for note in completeness.notes)
+    assert any("bez lokalnego wektora" in note and "dokumentu" in note for note in completeness.notes)
     assert "Do weryfikacji ręcznej: MPZP" in completeness.headline  # kandydat z dokumentu pozostaje do weryfikacji
 
 

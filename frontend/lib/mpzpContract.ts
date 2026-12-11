@@ -1,3 +1,4 @@
+import { fallbackLabel, label, labelCategory } from "@/lib/labels";
 import type {
   MpzpDescriptiveProvision,
   MpzpParameterStatus,
@@ -20,21 +21,8 @@ export const STATUS_LABELS: Record<MpzpParameterStatusCode, string> = {
   not_checked: "nie sprawdzono",
 };
 
-export const PARAMETER_LABELS: Record<string, string> = {
-  max_building_height_m: "Maksymalna wysokość zabudowy",
-  max_storeys: "Maksymalna liczba kondygnacji",
-  max_building_coverage_percent: "Maksymalny udział powierzchni zabudowy",
-  min_biologically_active_percent: "Minimalny udział powierzchni biologicznie czynnej",
-  min_intensity: "Minimalny wskaźnik intensywności zabudowy",
-  max_intensity: "Maksymalny wskaźnik intensywności zabudowy",
-  roof_angle_min_deg: "Minimalny kąt nachylenia dachu",
-  roof_angle_max_deg: "Maksymalny kąt nachylenia dachu",
-  setback_m: "Nieprzekraczalna linia zabudowy",
-  parking_minimum: "Minimalna liczba miejsc postojowych",
-  min_building_coverage_percent: "Minimalny udział powierzchni zabudowy",
-  min_plot_area_m2: "Minimalna powierzchnia działki",
-  max_retail_sales_area_m2: "Maksymalna powierzchnia sprzedaży",
-};
+/** Nazwy parametrów pochodzą ze wspólnego słownika (AU-302) — te same co w raporcie PDF. */
+export const PARAMETER_LABELS: Record<string, string> = labelCategory("parameter");
 
 export const PROVISION_LABELS: Record<string, string> = {
   primary_use: "Przeznaczenie podstawowe",
@@ -48,11 +36,11 @@ export const PROVISION_LABELS: Record<string, string> = {
 };
 
 export function parameterLabel(name: string): string {
-  return PARAMETER_LABELS[name] ?? name;
+  return label("parameter", name);
 }
 
 export function provisionLabel(kind: string): string {
-  return PROVISION_LABELS[kind] ?? kind;
+  return PROVISION_LABELS[kind] ?? fallbackLabel("default");
 }
 
 /** Wartość parametru z jednostką; liczby w zapisie polskim. */

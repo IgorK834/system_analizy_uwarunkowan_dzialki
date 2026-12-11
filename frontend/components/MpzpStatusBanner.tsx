@@ -1,5 +1,6 @@
 import { agreementNote, channelStatusLabel, statusPresentation } from "@/lib/mpzpActs";
 import type { MpzpStatus } from "@/lib/types";
+import { label as codeLabel } from "@/lib/labels";
 
 /**
  * Rozłączny stan ustalenia MPZP (AU-103): „brak pokrycia”, „nie znaleziono”, „nie sprawdzono”, „wiele planów”
@@ -42,7 +43,7 @@ export function MpzpStatusBanner({ status }: { status: MpzpStatus | null | undef
             </p>
           )}
           <p className="result-preview">
-            Kod powodu: <span className="mono">{status.reason_code}</span>; reguła pierwszeństwa aktów:{" "}
+            {status.reason_code ? `Powód: ${codeLabel("reason", status.reason_code)}; r` : "R"}eguła pierwszeństwa aktów:{" "}
             <span className="mono">{status.precedence_rule_version}</span>.
           </p>
         </>

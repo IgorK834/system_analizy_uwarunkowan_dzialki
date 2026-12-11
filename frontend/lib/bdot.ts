@@ -1,3 +1,4 @@
+import { label } from "@/lib/labels";
 import type {
   BdotContextStatus,
   BuildingRelation,
@@ -78,7 +79,7 @@ export function bdotStatusLabel(status: BdotContextStatus): string {
 
 export function bdotReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? code;
+  return REASON_LABELS[code] ?? label("reason", code);
 }
 
 export function roadStatusNote(status: BdotContextStatus): string | null {

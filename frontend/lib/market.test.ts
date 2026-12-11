@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import {
   exclusionLabel,
@@ -29,15 +30,15 @@ describe("market", () => {
     expect(marketStatusLabel(undefined)).toBe("nie ustalono");
   });
 
-  it("kody powodów mają opis, a nieznany kod jest pokazany wprost", () => {
+  it("kody powodów mają opis, a nieznany kod ma etykietę zastępczą", () => {
     expect(marketReasonLabel("MARKET_SAMPLE_TOO_SMALL")).toContain("próba jest za mała");
     expect(marketReasonLabel("MARKET_SERVICE_TIMEOUT")).toContain("limicie czasu");
-    expect(marketReasonLabel("NIEZNANY")).toBe("NIEZNANY");
+    expect(marketReasonLabel("NIEZNANY")).toBe(fallbackLabel("reason"));
     expect(marketReasonLabel(null)).toBeNull();
     expect(exclusionLabel("MARKET_PARTIAL_SHARE")).toContain("udział ułamkowy");
-    expect(exclusionLabel("X")).toBe("X");
+    expect(exclusionLabel("X")).toBe(fallbackLabel("default"));
     expect(nonMarketLabel("sprzedazPrzetargowa")).toBe("sprzedaż przetargowa");
-    expect(nonMarketLabel("inna")).toBe("inna");
+    expect(nonMarketLabel("inna")).toBe(fallbackLabel("default"));
   });
 
   it("brak sekcji to „nie ustalono”, nigdy „brak transakcji”", () => {

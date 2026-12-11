@@ -249,7 +249,7 @@ def _notes(response: AnalyzeResponse, sections: list[CompletenessSection]) -> li
     mpzp = by_key["mpzp"]
     if mpzp.state == "checked" and mpzp.basis == "document_candidate":
         notes.append(
-            "MPZP ustalono z aktu i dokumentu (assignment_method=document_candidate), bez lokalnego wektora stref — "
+            "MPZP ustalono z aktu i dokumentu, bez lokalnego wektora stref — "
             "udział strefy w działce jest nieustalony."
         )
     if mpzp.state == "checked" and mpzp.basis == "no_match":

@@ -270,6 +270,6 @@ def test_unavailable_sources_are_visible_with_provenance_not_as_no_risk() -> Non
     text = _pdf_text(report.content)
     assert "źródło niedostępne" in text
     assert "NIE oznacza braku ryzyka" in text
-    assert "SERVICE_TIMEOUT" in text
+    assert "przekroczono limit czasu usługi" in text and "SERVICE_TIMEOUT" not in text
     _evidence("04-unavailable-response.json", body)
     _evidence("05-unavailable-report.pdf", report.content)

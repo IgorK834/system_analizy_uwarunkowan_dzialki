@@ -1,3 +1,4 @@
+import { label } from "@/lib/labels";
 import type { EgibResult, EgibStatus } from "@/lib/types";
 
 const STATUS_LABELS: Record<EgibStatus, string> = {
@@ -29,7 +30,7 @@ export function egibStatusLabel(status: EgibStatus | undefined, reason?: string 
 
 export function egibReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? code;
+  return REASON_LABELS[code] ?? label("reason", code);
 }
 
 /** Sekcja bez zapisu (starsza odpowiedź) jest „nie ustalono”, nigdy „brak użytku”. */

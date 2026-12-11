@@ -147,7 +147,7 @@ export const COMPLETENESS_CASES: Record<string, Completeness> = {
     "complete": true,
     "headline": "Sprawdzono wszystkie 7 sekcji w zakresie analizy. Poza zakresem: uzbrojenie terenu, droga i dostęp, relacja MPZP–POG. Do weryfikacji ręcznej: MPZP.",
     "notes": [
-      "MPZP ustalono z aktu i dokumentu (assignment_method=document_candidate), bez lokalnego wektora stref — udział strefy w działce jest nieustalony.",
+      "MPZP ustalono z aktu i dokumentu, bez lokalnego wektora stref — udział strefy w działce jest nieustalony.",
       "Uzbrojenie terenu: dostępny jest tylko podgląd pokrycia KIUT, bez analizy odległości do sieci."
     ],
     "sections": [

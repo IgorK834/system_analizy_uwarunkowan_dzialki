@@ -10,6 +10,7 @@ import {
 } from "@/lib/completeness";
 import { QUALITY_STATUS_LABELS } from "@/lib/quality";
 import type { AnalyzeResponse } from "@/lib/types";
+import { label as codeLabel } from "@/lib/labels";
 
 type CompletenessBarProps = {
   completeness: AnalyzeResponse["completeness"];
@@ -31,7 +32,7 @@ export function CompletenessBar({ completeness, status }: CompletenessBarProps) 
   if (value === null) {
     return (
       <div className="completeness completeness-legacy" data-testid="completeness-missing">
-        <span className="status-badge">{status}</span>
+        <span className="status-badge">{codeLabel("analysis_status", status)}</span>
         <p className="result-preview">
           Odpowiedź nie niesie paska kompletności (zapis sprzed jego wprowadzenia) — status nagłówkowy
           nie wskazuje, których sekcji brakuje.
@@ -97,7 +98,7 @@ export function CompletenessBar({ completeness, status }: CompletenessBarProps) 
               {basisLabel(item.basis) && <> — {basisLabel(item.basis)}</>}
               <small className="completeness-source">
                 {" "}
-                (status źródła: {QUALITY_STATUS_LABELS[item.quality_status] ?? item.quality_status}
+                (status źródła: {QUALITY_STATUS_LABELS[item.quality_status] ?? codeLabel("quality_status", item.quality_status)}
                 {item.manual_review_required && ", wymaga weryfikacji"})
               </small>
             </li>

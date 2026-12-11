@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { fallbackLabel } from "@/lib/labels";
 
 import { matchMethodLabel, permitsOrUnknown, permitsReasonLabel, permitsStatusLabel } from "@/lib/permits";
 
@@ -9,7 +10,7 @@ describe("permits", () => {
     expect(permitsStatusLabel("no_coverage", "PERMITS_NOT_APPLICABLE_NO_PARCEL")).toBe("nie dotyczy");
     expect(permitsStatusLabel(undefined)).toBe("nie ustalono");
     expect(permitsReasonLabel("PERMITS_CONTRACT_NOT_CONFIRMED")).toContain("to nie jest brak pozwoleń");
-    expect(permitsReasonLabel("X")).toBe("X");
+    expect(permitsReasonLabel("X")).toBe(fallbackLabel("reason"));
     expect(permitsReasonLabel(undefined)).toBeNull();
     expect(permitsOrUnknown(null)).toEqual({ status: "unknown", reason_code: "SECTION_NOT_RECORDED" });
   });

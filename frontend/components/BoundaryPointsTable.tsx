@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import type { BoundaryPointsTable as BoundaryPointsData } from "@/lib/types";
+import { label as codeLabel } from "@/lib/labels";
 
 /** Liczba wierzchołków widocznych bez rozwijania — obrys z ULDK bywa bardzo długi. */
 export const BOUNDARY_PREVIEW_ROWS = 12;
@@ -80,7 +81,7 @@ export function BoundaryPointsTable({ table }: { table: BoundaryPointsData | nul
         </p>
       )}
       <p className="result-preview" role="note">
-        Źródło: {table.source_name}, pobrano {fetched}; stan: {STATE_LABELS[table.geometry_state]}. {table.annotation}
+        Źródło: {codeLabel("source", table.source_name)}, pobrano {fetched}; stan: {STATE_LABELS[table.geometry_state]}. {table.annotation}
       </p>
     </details>
   );

@@ -71,7 +71,7 @@ def test_each_state_has_its_own_box_label_and_message_in_the_pdf(state: str) -> 
     shown, text = _callout(html)
     assert shown == state
     assert MPZP_STATUS_LABELS[state] in text and MPZP_STATUS_MESSAGES[state] in text
-    assert response.mpzp_status is not None and response.mpzp_status.reason_code in text
+    assert response.mpzp_status is not None and response.mpzp_status.reason_code not in text
     others = [label for key, label in MPZP_STATUS_LABELS.items() if key != state]
     assert not any(label in text for label in others), (state, text)
     pdf = _html_to_pdf(html)
@@ -111,7 +111,7 @@ def test_acts_table_lists_both_audit_acts_without_choosing_and_the_rejected_one_
     first = re.sub(r"\s+", " ", rows[0].get_text(" ", strip=True).replace(NBSP, " "))
     assert "nie ustalono (akt bez granicy w źródle)" in first
     assert "http://mpzp.gorakalwaria.pl/portal/mpzp/uch/IV_30_2024.pdf" in first
-    assert "wymaga weryfikacji" in first and "MPZP_ACT_OVERLAP_UNRESOLVED" in first
+    assert "wymaga weryfikacji" in first and "MPZP_ACT_OVERLAP_UNRESOLVED" not in first
     rejected = soup.select('tr[data-row="mpzp-rejected-act"]')
     assert len(rejected) == 1
     text = re.sub(r"\s+", " ", rejected[0].get_text(" ", strip=True).replace(NBSP, " "))

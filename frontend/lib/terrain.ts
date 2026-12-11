@@ -1,3 +1,4 @@
+import { label, labelCategory } from "@/lib/labels";
 import type {
   AspectDirection,
   TerrainAspectResult,
@@ -50,16 +51,7 @@ const REASON_LABELS: Record<string, string> = {
   INSUFFICIENT_VALID_WINDOW: "brak pełnego okna 3×3 z danymi",
 };
 
-const ASPECT_LABELS: Record<AspectDirection, string> = {
-  N: "północna",
-  NE: "północno-wschodnia",
-  E: "wschodnia",
-  SE: "południowo-wschodnia",
-  S: "południowa",
-  SW: "południowo-zachodnia",
-  W: "zachodnia",
-  NW: "północno-zachodnia",
-};
+const ASPECT_LABELS = labelCategory("aspect") as Record<AspectDirection, string>;
 
 export function terrainStatusLabel(status: TerrainStatus): string {
   return TERRAIN_STATUS_LABELS[status] ?? TERRAIN_STATUS_LABELS.unknown;
@@ -77,7 +69,7 @@ export function terrainStatusNote(terrain: TerrainResult): string | null {
 
 export function reasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? code;
+  return REASON_LABELS[code] ?? label("reason", code);
 }
 
 /** Wynik zastępczy dla odpowiedzi bez sekcji terrain (zapis sprzed BK-301). */

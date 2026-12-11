@@ -334,4 +334,4 @@ def test_descriptions_are_built_from_fields() -> None:
         "Forma ochrony przyrody: park krajobrazowy; „Park”; poziom niski; "
         "wyłącznie styk z granicą działki (bez wspólnej powierzchni)."
     )
-    assert nature_description("inna", None, None, None, None, False) == "Forma ochrony przyrody: inna."
+    assert nature_description("inna", None, None, None, None, False) == "Forma ochrony przyrody: forma ochrony bez opisu w słowniku."
