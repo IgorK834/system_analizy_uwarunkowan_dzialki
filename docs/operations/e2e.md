@@ -57,6 +57,7 @@ Adresy pochodzą z fixtures UUG (AU-113). Dokumenty uchwał to PDF zbudowane z r
 * Konteksty P2 (rynek RCN, dodatkowe ograniczenia PGI/GIOŚ/ekoportal) są w stosie E2E **wyłączone** zmiennymi środowiskowymi — nie mają zamrożonych odpowiedzi,
   a ich żądania byłyby naruszeniami. Scenariusze ich nie dotyczą.
 * Podgląd WMS planów zwraca przezroczysty kafel — mapa podstawowa i podkłady nie są sprawdzane pikselowo.
+* Podkład ortofotomapy (AU-305): backend dostaje zamrożone realne kafle JPEG GetTile (trasa `orto_tile`: z14 i z19 z Krakowa dla pozostałych zoomów); przeglądarka pobiera je przez proxy backendu, a kafle OSM nadal podstawia Playwright. Scenariusz `basemap.spec.ts` sprawdza przełączenie bez przeładowania, atrybucję, brak żądań do Geoportalu, ten sam kadr, zapamiętany wybór i uszkodzony zapis w localStorage; wzorzec `basemap-orto-desktop.png`.
 * Tryb ręcznego symbolu (`manual_zone_required`, `/analyze/resume`) **nie jest osiągalny z żadnego zapisanego HTML-a KIMPZP**: realne odpowiedzi z aktem rastrowym dają
   status „dostępny” (z dokumentem), a dokument bez symbolu — `MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL`. Scenariusz używa więc kontraktu JSON z testów jednostkowych
   (patrz tabela). Do rozstrzygnięcia przez właściciela: czy to zamierzone zachowanie produkcyjne.
@@ -65,17 +66,17 @@ Adresy pochodzą z fixtures UUG (AU-113). Dokumenty uchwał to PDF zbudowane z r
 
 ## Regresja wizualna
 
-Zrzuty w `frontend/e2e/__screenshots__/` (10 wzorców: desktop 1280×800 — stan początkowy, podpowiedzi, wynik, wielostrefowość, wynik częściowy, 404, formularz ręczny;
+Zrzuty w `frontend/e2e/__screenshots__/` (11 wzorców, w tym `basemap-orto-desktop.png`; pozostałe 10: desktop 1280×800 — stan początkowy, podpowiedzi, wynik, wielostrefowość, wynik częściowy, 404, formularz ręczny;
 mobile 375×812 — stan początkowy, podpowiedzi, wynik). Próg: `maxDiffPixelRatio` 0,002 i `threshold` 0,2 na piksel (`playwright.config.ts`). Deterministyczność:
 obraz Playwright z przypiętą wersją i zestawem czcionek, Chromium z programowym WebGL (SwiftShader), czas zamrożony na 2026-12-08 10:00 (strefa Europe/Warsaw, język pl-PL),
 `reducedMotion`, wstrzyknięty CSS wyłączający animacje i przejścia, kafle podstawowe lokalne. Wzorce odnawia się wyłącznie w tym samym obrazie
 (`E2E_ARGS=--update-snapshots`); zrzuty z innego systemu lub czcionek nie będą zgodne.
 
-## Scenariusze (25 testów)
+## Scenariusze (27 testów)
 
 Po identyfikatorze; po adresie (lista podpowiedzi widoczna i niezasłonięta wg `document.elementFromPoint`); klik na mapie; 404 oraz 5xx z kodem zgłoszenia równym `X-Request-ID`;
 ręczny symbol strefy; wielostrefowość; wynik częściowy (ISOK niedostępny — sekcja powodziowa to „brak danych”, nie „brak ograniczenia”); pobranie PDF i pakietu audytowego
-(SHA-256 z nagłówka, manifestu ZIP i obliczony; treść PDF zgodna z panelem i bazą); mobile 375×812; dwa testy blokady egressu; dwa testy zasłonięć kontrolek; determinizm; 10 testów wizualnych.
+(SHA-256 z nagłówka, manifestu ZIP i obliczony; treść PDF zgodna z panelem i bazą); mobile 375×812; dwa testy blokady egressu; dwa testy zasłonięć kontrolek; determinizm; podkład ortofotomapy (2 testy); 10 testów wizualnych.
 
 ## Znane uwagi
 

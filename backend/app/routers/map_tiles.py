@@ -64,6 +64,7 @@ from app.shared.provenance import is_verified_https_url
 from app.services.kiut_coverage import check_kiut_coverage_wgs84
 from app.services.wms_tiles import (
     InvalidTileCoordinatesError,
+    TileOutOfCoverageError,
     WmsTileProxy,
     WmsTilePreviewRegistry,
     WmsTileUnavailableError,
@@ -71,7 +72,7 @@ from app.services.wms_tiles import (
 )
 
 router = APIRouter(prefix="/api/v1/map", tags=["map-tiles"])
-PreviewSourceKey = Literal["mpzp", "pog", "kiut"]
+PreviewSourceKey = Literal["mpzp", "pog", "kiut", "orto"]
 
 _coverage_limit = rate_limit(settings.rate_limit_coverage_per_minute)
 # Kafle (WMS PNG i MVT) mapa pobiera seriami — osobny, wyższy próg (AU-006); metadane
@@ -83,6 +84,8 @@ _map_data_limit = rate_limit(settings.rate_limit_data_per_minute)
 
 class PreviewSourceResponse(BaseModel):
     source_key: PreviewSourceKey
+    #: ``overlay`` — nakładka (MPZP, POG, KIUT); ``basemap`` — podkład mapy (ortofotomapa).
+    kind: Literal["overlay", "basemap"] = "overlay"
     label: str
     attribution: str
     min_zoom: int
@@ -141,13 +144,15 @@ async def get_preview_sources(
     return [
         PreviewSourceResponse(
             source_key=cast(PreviewSourceKey, source.source_key),
+            kind=cast(Literal["overlay", "basemap"], source.kind),
             label=source.label,
             attribution=source.attribution,
             min_zoom=source.min_zoom,
             max_zoom=source.max_zoom,
             tile_size=source.tile_size,
             tile_url_template=(
-                f"/api/v1/map/tiles/{source.source_key}/{{z}}/{{x}}/{{y}}.png"
+                f"/api/v1/map/tiles/{source.source_key}/{{z}}/{{x}}/{{y}}"
+                f".{source.tile_extension}"
             ),
             legal_note=source.legal_note,
             info_url=source.info_url,
@@ -173,35 +178,38 @@ async def get_kiut_coverage(
     return await check_kiut_coverage_wgs84(lon, lat)
 
 
-@router.get(
-    "/tiles/{source}/{z}/{x}/{y}.png",
-    dependencies=[Depends(_tiles_limit)],
-    responses={
-        429: {"description": "Przekroczono limit zapytań o kafle (Retry-After)."},
-        200: {"content": {"image/png": {}}},
-        304: {"description": "Kafelek nie zmienił się od podanego ETag."},
-        422: {"description": "Nieprawidłowe współrzędne kafelka."},
-        503: {"description": "WMS i cache kafelków są niedostępne."},
-    },
-    description="Zwraca cache'owany kafelek z wybranej oficjalnej usługi WMS.",
-)
-async def get_wms_tile(
+async def _serve_tile(
     source: PreviewSourceKey,
+    extension: Literal["png", "jpg"],
     z: int,
     x: int,
     y: int,
     request: Request,
-    registry: Annotated[WmsTilePreviewRegistry, Depends(get_wms_tile_registry)],
+    registry: WmsTilePreviewRegistry,
 ) -> Response:
     proxy = registry.get(source)
+    if proxy.source.tile_extension != extension:
+        # ``/tiles/orto/….png`` i ``/tiles/mpzp/….jpg`` nie istnieją: format kafla wynika z rejestru źródeł.
+        raise HTTPException(status_code=404, detail="Nieznane źródło kafli dla tego formatu.")
     try:
         result = await _load_tile_until_disconnect(request, proxy, z, x, y)
     except InvalidTileCoordinatesError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except TileOutOfCoverageError as exc:
+        # Poza zasięgiem usługi: deterministyczny brak kafla (nie awaria) — przeglądarka może go zapamiętać.
+        raise HTTPException(
+            status_code=404,
+            detail=str(exc),
+            headers={"Cache-Control": "public, max-age=3600"},
+        ) from exc
     except WmsTileUnavailableError as exc:
         raise HTTPException(
             status_code=503,
-            detail=f"Nakładka {proxy.source.label} jest chwilowo niedostępna.",
+            detail=(
+                f"{'Podkład' if proxy.source.kind == 'basemap' else 'Nakładka'} "
+                f"{proxy.source.label} jest chwilowo niedostępna."
+            ),
+            headers={"Cache-Control": "no-store"},
         ) from exc
 
     if result is None:
@@ -212,7 +220,54 @@ async def get_wms_tile(
     headers = proxy.response_headers(result)
     if request.headers.get("if-none-match") == result.etag:
         return Response(status_code=304, headers=headers)
-    return Response(content=result.content, media_type="image/png", headers=headers)
+    return Response(content=result.content, media_type=result.media_type, headers=headers)
+
+
+_TILE_RESPONSES: dict[int | str, dict[str, object]] = {
+    429: {"description": "Przekroczono limit zapytań o kafle (Retry-After)."},
+    304: {"description": "Kafelek nie zmienił się od podanego ETag."},
+    404: {"description": "Źródło nie publikuje kafli w tym formacie albo kafel leży poza zasięgiem usługi."},
+    422: {"description": "Nieprawidłowe współrzędne kafelka."},
+    503: {"description": "Usługa źródłowa i cache kafelków są niedostępne."},
+}
+
+
+@router.get(
+    "/tiles/{source}/{z}/{x}/{y}.png",
+    dependencies=[Depends(_tiles_limit)],
+    responses={**_TILE_RESPONSES, 200: {"content": {"image/png": {}}}},
+    description="Zwraca cache'owany kafelek z wybranej oficjalnej usługi WMS.",
+)
+async def get_wms_tile(
+    source: PreviewSourceKey,
+    z: int,
+    x: int,
+    y: int,
+    request: Request,
+    registry: Annotated[WmsTilePreviewRegistry, Depends(get_wms_tile_registry)],
+) -> Response:
+    return await _serve_tile(source, "png", z, x, y, request, registry)
+
+
+@router.get(
+    "/tiles/{source}/{z}/{x}/{y}.jpg",
+    dependencies=[Depends(_tiles_limit)],
+    responses={**_TILE_RESPONSES, 200: {"content": {"image/jpeg": {}, "image/png": {}}}},
+    description=(
+        "Zwraca cache'owany kafelek podkładu ortofotomapy (WMTS Geoportalu, EPSG:3857, zoom 0–19, "
+        "siatka XYZ). Poza zasięgiem Polski usługa oddaje przezroczysty kafel PNG; typ odpowiedzi wynika z "
+        "zawartości kafla."
+    ),
+)
+async def get_basemap_tile(
+    source: PreviewSourceKey,
+    z: int,
+    x: int,
+    y: int,
+    request: Request,
+    registry: Annotated[WmsTilePreviewRegistry, Depends(get_wms_tile_registry)],
+) -> Response:
+    return await _serve_tile(source, "jpg", z, x, y, request, registry)
 
 
 # --- Wektorowe kafle POG z krajowego stanu rejestru (BK-401, ADR-026) ----------

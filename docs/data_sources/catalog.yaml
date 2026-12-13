@@ -334,6 +334,47 @@ sources:
       tests/fixtures/source_contracts/kiut_getcapabilities.xml. Proxy:
       app/services/wms_tiles.py.
 
+  - source_id: orto_wmts
+    name: "Ortofotomapa (WMTS, podkład mapy)"
+    owner: "Główny Urząd Geodezji i Kartografii (GUGiK) / Geoportal.gov.pl"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wmts
+    capabilities_url: >-
+      https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities
+    file_url: null
+    type_names: null
+    layers:
+      - ORTOFOTOMAPA
+    protocol_version: "1.0.0"
+    source_crs: "EPSG:3857"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      GetCapabilities deklaruje AccessConstraints „brak ograniczeń” oraz Fees:
+      korzystanie z usługi oznacza akceptację Regulaminu Geoportalu
+      (geoportal.gov.pl). Przy prezentacji podawane jest źródło (GUGiK /
+      Geoportal.gov.pl). Warunki dla wersji drukowanej (PDF) nie zostały
+      potwierdzone — patrz notes.
+    attribution: "Ortofotomapa: Główny Urząd Geodezji i Kartografii (GUGiK), Geoportal.gov.pl."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    last_manual_verification: 2026-12-11
+    notes: >-
+      Wyłącznie podkład prezentacyjny mapy interaktywnej (przełącznik OSM/ORTO,
+      AU-305); nie jest źródłem geometrii ani danych do obliczeń, a zdjęcia
+      pochodzą z różnych lat. Zweryfikowano 2026-12-11 (GetCapabilities i kafle):
+      zestaw macierzy EPSG:3857 zgodny z siatką XYZ (TileMatrix = zoom, TileCol =
+      x, TileRow = y), zoom 0–19, prostokąty pokrycia na zoom w
+      TileMatrixSetLimits, format image/jpeg; poza Polską usługa oddaje
+      przezroczysty PNG z nagłówkiem image/jpeg, a błędy jako HTTP 200 text/xml
+      (TileOutOfRange). Kafle REST `.../ORTO/REST/StandardResolution/tile/{z}/{y}/{x}`
+      z opisu zadania zwróciły 404 — proxy używa trybu KVP WMTS. Przycięty
+      kontrakt i kafle: tests/fixtures/source_contracts/orto_wmts_*. Proxy:
+      app/services/wms_tiles.py. Użycie jako podkładu w raporcie PDF (#334)
+      wymaga potwierdzenia warunków licencyjnych przez właściciela.
+
   - source_id: egib_geometry_warsaw
     name: "Działki EGiB Warszawy — geometria i atrybuty uwolnione"
     owner: "Urząd m.st. Warszawy / Biuro Geodezji i Katastru"

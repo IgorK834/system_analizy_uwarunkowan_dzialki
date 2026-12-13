@@ -2,6 +2,7 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MapView } from "@/components/MapView";
+import { BASEMAP_STORAGE_KEY, resetBasemapStore, setBasemap } from "@/lib/basemap";
 import {
   POG_INSPECT_LAYERS,
   POG_LAYER_IDS,
@@ -109,6 +110,7 @@ describe("MapView", () => {
     mapState.layers.clear();
     mapState.images.clear();
     Object.values(mapState.sourceApi).forEach((mock) => mock.mockClear());
+    resetBasemapStore();
   });
 
   afterEach(() => {
@@ -334,5 +336,84 @@ describe("MapView", () => {
     expect(onPogInspect).toHaveBeenCalledOnce();
     expect(onMapClick).toHaveBeenCalledWith(21, 52);
     expect(mapState.constructor).toHaveBeenCalledOnce();
+  });
+
+  describe("podkład mapy (AU-305)", () => {
+    const styleLayers = () =>
+      (mapState.constructor.mock.calls.at(-1)?.[0] as { style: { layers: Array<{ id: string; layout?: { visibility?: string } }>; sources: Record<string, unknown> } })
+        .style;
+
+    it("startuje z OSM: ORTO jest w stylu, ale ukryte; kafle ortofotomapy idą wyłącznie przez backend", () => {
+      render(<MapView />);
+
+      const style = styleLayers();
+      expect(style.layers.map((layer) => [layer.id, layer.layout?.visibility])).toEqual([
+        ["osm", "visible"],
+        ["orto", "none"],
+      ]);
+      expect(style.sources.orto).toMatchObject({
+        tiles: ["http://api.example.test/api/v1/map/tiles/orto/{z}/{x}/{y}.jpg"],
+        maxzoom: 19,
+        attribution: expect.stringContaining("GUGiK"),
+      });
+    });
+
+    it("zapamiętany wybór ORTO jest widoczny już w stylu początkowym", () => {
+      window.localStorage.setItem(BASEMAP_STORAGE_KEY, "orto");
+      render(<MapView />);
+
+      expect(styleLayers().layers.map((layer) => [layer.id, layer.layout?.visibility])).toEqual([
+        ["osm", "none"],
+        ["orto", "visible"],
+      ]);
+    });
+
+    it("przełączenie zmienia tylko widoczność warstw: bez setStyle, bez przebudowy mapy i bez utraty warstw POG", () => {
+      mapState.layers.set("osm", { id: "osm" });
+      mapState.layers.set("orto", { id: "orto" });
+      const state = buildPogState();
+      render(<MapView pogState={state} />);
+      act(() => lastHandler("load")());
+      const pogLayerCount = mapState.addLayer.mock.calls.length;
+      const addedSources = mapState.addSource.mock.calls.length;
+      mapState.setLayoutProperty.mockClear();
+
+      act(() => setBasemap("orto"));
+      expect(mapState.setLayoutProperty).toHaveBeenCalledWith("orto", "visibility", "visible");
+      expect(mapState.setLayoutProperty).toHaveBeenCalledWith("osm", "visibility", "none");
+
+      mapState.setLayoutProperty.mockClear();
+      act(() => setBasemap("osm"));
+      expect(mapState.setLayoutProperty).toHaveBeenCalledWith("osm", "visibility", "visible");
+      expect(mapState.setLayoutProperty).toHaveBeenCalledWith("orto", "visibility", "none");
+
+      // Mapa nie została odtworzona, warstwy i źródła POG nie zostały usunięte ani dodane ponownie.
+      expect(mapState.constructor).toHaveBeenCalledOnce();
+      expect(mapState.remove).not.toHaveBeenCalled();
+      expect(mapState.removeLayer).not.toHaveBeenCalled();
+      expect(mapState.removeSource).not.toHaveBeenCalled();
+      expect(mapState.addLayer.mock.calls.length).toBe(pogLayerCount);
+      expect(mapState.addSource.mock.calls.length).toBe(addedSources);
+    });
+
+    it("wybór dokonany przed załadowaniem stylu jest zastosowany po zdarzeniu load", () => {
+      mapState.layers.set("osm", { id: "osm" });
+      mapState.layers.set("orto", { id: "orto" });
+      render(<MapView />);
+      act(() => setBasemap("orto"));
+      expect(mapState.setLayoutProperty).not.toHaveBeenCalled();
+
+      act(() => lastHandler("load")());
+
+      expect(mapState.setLayoutProperty).toHaveBeenCalledWith("orto", "visibility", "visible");
+    });
+
+    it("bez konfiguracji adresu API styl ma tylko OSM, a mapa nadal działa", () => {
+      vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
+      window.localStorage.setItem(BASEMAP_STORAGE_KEY, "orto");
+      render(<MapView />);
+
+      expect(styleLayers().layers.map((layer) => [layer.id, layer.layout?.visibility])).toEqual([["osm", "visible"]]);
+    });
   });
 });

@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import type * as maplibregl from "maplibre-gl";
 
+import { BasemapSwitcher } from "@/components/BasemapSwitcher";
 import { ManualZonePanel } from "@/components/ManualZonePanel";
 import { MapViewLoader } from "@/components/MapViewLoader";
 import { PogCoveragePanel } from "@/components/PogCoveragePanel";
@@ -104,6 +105,7 @@ export default function HomePage() {
         />
         <SearchPanel loading={loading} onAnalyze={run} map={map} onDrawingChange={setDrawing} />
         <div className="map-controls">
+          <BasemapSwitcher />
           <PogMapPanel
             map={map}
             layerStatus={pogLayerStatus}

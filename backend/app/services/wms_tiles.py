@@ -4,6 +4,14 @@ Publiczne usługi WMS nie publikują użytecznych nagłówków cache, a każdy
 ``GetMap`` ma zauważalny koszt. Moduł normalizuje żądania do ``z/x/y``,
 przechowuje poprawne PNG na dysku, scala równoczesne cache miss i izoluje
 limity współbieżności MPZP, POG oraz KIUT.
+
+Ten sam proxy obsługuje podkład ortofotomapy ``orto`` (AU-305): usługa WMTS
+Geoportalu ma siatkę EPSG:3857 zgodną z XYZ (``TileMatrix`` = zoom, ``TileCol`` =
+x, ``TileRow`` = y), więc kafel mapuje się 1:1 na ``GetTile`` w trybie KVP. Różnice
+względem WMS: kafle to JPEG (poza zasięgiem Polski usługa oddaje przezroczysty PNG
+z nagłówkiem ``image/jpeg``, więc typ rozstrzyga sygnatura bajtów, nie nagłówek),
+błędy usługi wracają jako ``200 text/xml`` (``ExceptionReport``) i zasięg kafli jest
+ograniczony tabelą ``tile_limits`` z GetCapabilities.
 """
 
 from __future__ import annotations
@@ -31,9 +39,14 @@ PNG_SIGNATURE: Final[bytes] = b"\x89PNG\r\n\x1a\n"
 MAX_TILE_BYTES: Final[int] = 4 * 1024 * 1024
 PRUNE_INTERVAL_SECONDS: Final[float] = 300.0
 SOURCE_KEY_PATTERN: Final[re.Pattern[str]] = re.compile(r"^[a-z][a-z0-9_]*$")
+JPEG_SIGNATURE: Final[bytes] = b"\xff\xd8\xff"
 SUPPORTED_PREVIEW_SOURCE_KEYS: Final[frozenset[str]] = frozenset(
-    {"mpzp", "pog", "kiut"}
+    {"mpzp", "pog", "kiut", "orto"}
 )
+#: Zamknięta allowlista hostów upstreamu: rejestr źródeł nie może wskazać innego serwera niż usługi GUGiK/Geoportalu.
+UPSTREAM_HOST_SUFFIXES: Final[tuple[str, ...]] = (".gugik.gov.pl", ".geoportal.gov.pl")
+SOURCE_KINDS: Final[frozenset[str]] = frozenset({"overlay", "basemap"})
+SOURCE_PROTOCOLS: Final[frozenset[str]] = frozenset({"wms", "wmts"})
 
 TileCacheStatus = Literal["HIT", "MISS", "STALE"]
 
@@ -44,6 +57,10 @@ class InvalidTileCoordinatesError(ValueError):
 
 class WmsTileUnavailableError(RuntimeError):
     """Nie udało się uzyskać poprawnego kafelka ani wersji z cache."""
+
+
+class TileOutOfCoverageError(RuntimeError):
+    """Kafel leży poza zasięgiem usługi (``TileOutOfRange``) — to brak kafla, nie awaria."""
 
 
 class WmsPreviewConfigurationError(RuntimeError):
@@ -73,6 +90,19 @@ class WmsPreviewSource:
     catalog_status: str
     allowed_redirect_host_suffixes: tuple[str, ...] = ()
     max_redirects: int = 0
+    #: ``overlay`` — nakładka na podkład (MPZP, POG, KIUT); ``basemap`` — podkład mapy (ortofotomapa).
+    kind: str = "overlay"
+    protocol: str = "wms"
+    #: Rozszerzenie kafla w URL-u i w cache (``png`` dla WMS, ``jpg`` dla ortofotomapy).
+    tile_extension: str = "png"
+    #: WMTS: styl i zestaw macierzy (``TILEMATRIX`` = ``<zestaw>:<zoom>``).
+    wmts_style: str = ""
+    tile_matrix_set: str = ""
+    #: WMTS: ``(zoom, min_row, max_row, min_col, max_col)`` z ``TileMatrixSetLimits`` GetCapabilities.
+    tile_limits: tuple[tuple[int, int, int, int, int], ...] = ()
+    #: Nadpisanie TTL przeglądarki i limitu rozmiaru cache dla źródła (``None`` — ustawienia globalne ``MAP_TILE_*``).
+    browser_ttl_s: int | None = None
+    cache_max_bytes: int | None = None
 
     def __post_init__(self) -> None:
         if not SOURCE_KEY_PATTERN.fullmatch(self.source_key):
@@ -85,10 +115,33 @@ class WmsPreviewSource:
             )
         if not self.layers.strip():
             raise ValueError(f"Źródło {self.source_key} nie definiuje warstw WMS.")
-        if self.version != "1.1.1":
+        if self.kind not in SOURCE_KINDS or self.protocol not in SOURCE_PROTOCOLS:
+            raise ValueError(f"Źródło {self.source_key} ma nieobsługiwany rodzaj lub protokół.")
+        if self.protocol == "wms" and self.version != "1.1.1":
             raise ValueError(
                 f"Źródło {self.source_key} musi używać wspieranej wersji WMS 1.1.1."
             )
+        if self.protocol == "wmts":
+            if self.version != "1.0.0":
+                raise ValueError(
+                    f"Źródło {self.source_key} musi używać wspieranej wersji WMTS 1.0.0."
+                )
+            if self.tile_matrix_set != "EPSG:3857" or not self.wmts_style.strip():
+                raise ValueError(
+                    f"Źródło {self.source_key} musi definiować styl i zestaw macierzy EPSG:3857 "
+                    "(siatka zgodna z XYZ)."
+                )
+            if any(
+                len(row) != 5 or row[1] > row[2] or row[3] > row[4] or row[0] < 0
+                for row in self.tile_limits
+            ):
+                raise ValueError(f"Źródło {self.source_key} ma nieprawidłowe limity kafli.")
+        if self.tile_extension not in {"png", "jpg"}:
+            raise ValueError(f"Źródło {self.source_key} ma nieobsługiwane rozszerzenie kafla.")
+        if self.browser_ttl_s is not None and self.browser_ttl_s < 0:
+            raise ValueError(f"Źródło {self.source_key} ma nieprawidłowe TTL przeglądarki.")
+        if self.cache_max_bytes is not None and self.cache_max_bytes < 0:
+            raise ValueError(f"Źródło {self.source_key} ma nieprawidłowy limit cache.")
         if self.min_zoom < 0 or self.max_zoom < self.min_zoom:
             raise ValueError(f"Źródło {self.source_key} ma nieprawidłowy zakres zoomu.")
         if self.tile_size not in {256, 512}:
@@ -135,6 +188,8 @@ class WmsPreviewSource:
                 data["allowed_redirect_host_suffixes"] = tuple(
                     data["allowed_redirect_host_suffixes"]
                 )
+            if "tile_limits" in data:
+                data["tile_limits"] = tuple(tuple(row) for row in data["tile_limits"])
             return cls(source_key=source_key, **data)
         except (TypeError, ValueError) as exc:
             raise WmsPreviewConfigurationError(
@@ -156,7 +211,7 @@ def load_wms_preview_sources(path: str | Path) -> dict[str, WmsPreviewSource]:
         raise WmsPreviewConfigurationError("Rejestr źródeł WMS musi być obiektem JSON.")
     if set(raw) != SUPPORTED_PREVIEW_SOURCE_KEYS:
         raise WmsPreviewConfigurationError(
-            "Rejestr WMS musi definiować dokładnie źródła: kiut, mpzp, pog."
+            "Rejestr WMS musi definiować dokładnie źródła: kiut, mpzp, orto, pog."
         )
 
     sources: dict[str, WmsPreviewSource] = {}
@@ -165,8 +220,29 @@ def load_wms_preview_sources(path: str | Path) -> dict[str, WmsPreviewSource]:
             raise WmsPreviewConfigurationError(
                 "Każdy wpis rejestru WMS musi mieć tekstowy klucz i obiekt konfiguracji."
             )
-        sources[source_key] = WmsPreviewSource.from_mapping(source_key, source_raw)
+        source = WmsPreviewSource.from_mapping(source_key, source_raw)
+        _require_allowed_upstream_host(source)
+        sources[source_key] = source
     return sources
+
+
+def _require_allowed_upstream_host(source: WmsPreviewSource) -> None:
+    """Rejestr wczytany z pliku może wskazywać wyłącznie HTTPS-owe hosty GUGiK/Geoportalu (ochrona SSRF)."""
+
+    url = httpx.URL(source.base_url)
+    host = (url.host or "").lower()
+    if url.scheme != "https" or url.userinfo or not any(
+        host.endswith(suffix) for suffix in UPSTREAM_HOST_SUFFIXES
+    ):
+        raise WmsPreviewConfigurationError(
+            f"Źródło {source.source_key!r} wskazuje host spoza allowlisty upstreamów: {host or '?'}."
+        )
+
+
+def sniff_tile_media_type(content: bytes) -> str:
+    """Typ obrazu z sygnatury bajtów; usługa ortofotomapy potrafi oddać PNG z nagłówkiem ``image/jpeg``."""
+
+    return "image/jpeg" if content.startswith(JPEG_SIGNATURE) else "image/png"
 
 
 @dataclass(frozen=True)
@@ -175,6 +251,10 @@ class TileResult:
     etag: str
     cache_status: TileCacheStatus
     age_seconds: int
+
+    @property
+    def media_type(self) -> str:
+        return sniff_tile_media_type(self.content)
 
 
 @dataclass(frozen=True)
@@ -223,7 +303,8 @@ class WmsTileProxy:
         self._style_version = hashlib.sha256(
             (
                 f"{source.base_url}\n{source.layers}\n{source.tile_size}\n"
-                f"{source.version}"
+                f"{source.version}\n{source.protocol}\n{source.tile_matrix_set}\n"
+                f"{source.wmts_style}"
             ).encode("utf-8")
         ).hexdigest()[:16]
 
@@ -231,6 +312,7 @@ class WmsTileProxy:
         self._validate_zoom(z)
         # Walidacja x/y odbywa się również przed utworzeniem ścieżki cache.
         web_mercator_tile_bbox(z, x, y)
+        self._validate_coverage(z, x, y)
         key = f"{z}/{x}/{y}"
         path = self._tile_path(z, x, y)
         cached = await self._read_cached_tile(path)
@@ -287,7 +369,12 @@ class WmsTileProxy:
 
     def response_headers(self, result: TileResult) -> dict[str, str]:
         browser_ttl = min(
-            max(0, self.config.map_tile_browser_ttl_seconds),
+            max(
+                0,
+                self.source.browser_ttl_s
+                if self.source.browser_ttl_s is not None
+                else self.config.map_tile_browser_ttl_seconds,
+            ),
             self.source.fresh_ttl_s,
         )
         stale_while_revalidate = max(0, self.source.fresh_ttl_s - browser_ttl)
@@ -324,6 +411,22 @@ class WmsTileProxy:
                 f"{self.source.min_zoom}–{self.source.max_zoom}."
             )
 
+    def _validate_coverage(self, z: int, x: int, y: int) -> None:
+        """WMTS: kafel poza prostokątem pokrycia z GetCapabilities nie jest pobierany z upstreamu."""
+
+        for limit_z, min_row, max_row, min_col, max_col in self.source.tile_limits:
+            if limit_z == z:
+                if not (min_row <= y <= max_row and min_col <= x <= max_col):
+                    raise TileOutOfCoverageError(
+                        "Kafel leży poza zasięgiem usługi ortofotomapy."
+                    )
+                return
+
+    def _is_valid_image(self, content: bytes) -> bool:
+        if self.source.protocol == "wmts":
+            return content.startswith((JPEG_SIGNATURE, PNG_SIGNATURE))
+        return content.startswith(PNG_SIGNATURE)
+
     def _tile_path(self, z: int, x: int, y: int) -> Path:
         return (
             self.cache_dir
@@ -331,7 +434,7 @@ class WmsTileProxy:
             / self._style_version
             / str(z)
             / str(x)
-            / f"{y}.png"
+            / f"{y}.{self.source.tile_extension}"
         )
 
     def _lock_for(self, key: str) -> asyncio.Lock:
@@ -363,7 +466,7 @@ class WmsTileProxy:
                 "map_tile_cache_read_failed error_type=%s", type(exc).__name__
             )
             return None
-        if not content.startswith(PNG_SIGNATURE):
+        if not self._is_valid_image(content):
             await asyncio.to_thread(path.unlink, missing_ok=True)
             return None
         return _CachedTile(
@@ -373,9 +476,24 @@ class WmsTileProxy:
             fresh=age <= self.source.fresh_ttl_s,
         )
 
-    async def _fetch_upstream_tile(self, z: int, x: int, y: int) -> bytes:
+    def _upstream_params(self, z: int, x: int, y: int) -> dict[str, str]:
+        """Parametry żądania upstream budowane wyłącznie z zaufanej konfiguracji i liczb całkowitych z/x/y."""
+
+        if self.source.protocol == "wmts":
+            return {
+                "SERVICE": "WMTS",
+                "REQUEST": "GetTile",
+                "VERSION": self.source.version,
+                "LAYER": self.source.layers,
+                "STYLE": self.source.wmts_style,
+                "FORMAT": "image/jpeg",
+                "TILEMATRIXSET": self.source.tile_matrix_set,
+                "TILEMATRIX": f"{self.source.tile_matrix_set}:{z}",
+                "TILEROW": str(y),
+                "TILECOL": str(x),
+            }
         bbox = web_mercator_tile_bbox(z, x, y)
-        params = {
+        return {
             "service": "WMS",
             "version": self.source.version,
             "request": "GetMap",
@@ -389,6 +507,9 @@ class WmsTileProxy:
             "bbox": ",".join(f"{coordinate:.8f}" for coordinate in bbox),
         }
 
+    async def _fetch_upstream_tile(self, z: int, x: int, y: int) -> bytes:
+        params = self._upstream_params(z, x, y)
+
         last_error: Exception | None = None
         for attempt in range(2):
             started = time.perf_counter()
@@ -400,7 +521,9 @@ class WmsTileProxy:
                     )
                 content = response.content
                 content_type = response.headers.get("content-type", "").lower()
-                if "image/png" not in content_type or not content.startswith(
+                if self.source.protocol == "wmts":
+                    self._check_wmts_response(content, content_type)
+                elif "image/png" not in content_type or not content.startswith(
                     PNG_SIGNATURE
                 ):
                     raise WmsTileUnavailableError(
@@ -428,7 +551,7 @@ class WmsTileProxy:
                     y,
                 )
                 raise
-            except WmsTileUnavailableError:
+            except (WmsTileUnavailableError, TileOutOfCoverageError):
                 raise
             except httpx.HTTPStatusError as exc:
                 last_error = exc
@@ -450,6 +573,24 @@ class WmsTileProxy:
         raise WmsTileUnavailableError(
             f"Usługa kafelków {self.source.source_key.upper()} jest chwilowo niedostępna."
         ) from last_error
+
+    @staticmethod
+    def _check_wmts_response(content: bytes, content_type: str) -> None:
+        """Odpowiedź ``GetTile`` musi być obrazem; błąd usługi (``200 text/xml``) nigdy nie trafia do cache.
+
+        Nagłówek ``Content-Type`` bywa nieprawdziwy (PNG jako ``image/jpeg``), więc decyduje sygnatura bajtów.
+        """
+
+        if content.startswith((JPEG_SIGNATURE, PNG_SIGNATURE)):
+            if len(content) > MAX_TILE_BYTES:
+                raise WmsTileUnavailableError("Kafel WMTS przekracza limit rozmiaru.")
+            return
+        if b"TileOutOfRange" in content[:2048]:
+            raise TileOutOfCoverageError("Usługa WMTS: TileOutOfRange.")
+        raise WmsTileUnavailableError(
+            "Usługa WMTS nie zwróciła obrazu "
+            f"(Content-Type: {content_type.split(';')[0] or 'brak'})."
+        )
 
     async def _get_with_allowed_redirects(
         self, url: str, params: dict[str, str] | None
@@ -537,7 +678,7 @@ class WmsTileProxy:
                 content = await self._fetch_upstream_tile(z, x, y)
                 await asyncio.to_thread(self._write_tile_atomic, path, content)
                 self._schedule_prune()
-            except WmsTileUnavailableError:
+            except (WmsTileUnavailableError, TileOutOfCoverageError):
                 # Stary kafel pozostaje dostępny aż do stale TTL.
                 return
 
@@ -557,8 +698,14 @@ class WmsTileProxy:
         await asyncio.to_thread(
             self._prune_cache_sync,
             self.cache_dir / self.source.source_key,
-            max(0, self.config.map_tile_cache_max_bytes),
+            max(
+                0,
+                self.source.cache_max_bytes
+                if self.source.cache_max_bytes is not None
+                else self.config.map_tile_cache_max_bytes,
+            ),
             self.source.stale_ttl_s,
+            f"*.{self.source.tile_extension}",
         )
 
     @staticmethod
@@ -572,13 +719,15 @@ class WmsTileProxy:
             temporary.unlink(missing_ok=True)
 
     @staticmethod
-    def _prune_cache_sync(cache_dir: Path, max_bytes: int, stale_ttl: int) -> None:
+    def _prune_cache_sync(
+        cache_dir: Path, max_bytes: int, stale_ttl: int, pattern: str = "*.png"
+    ) -> None:
         if not cache_dir.exists():
             return
         now = time.time()
         files: list[tuple[Path, os.stat_result]] = []
         total_bytes = 0
-        for path in cache_dir.rglob("*.png"):
+        for path in cache_dir.rglob(pattern):
             try:
                 stat = path.stat()
             except OSError:
@@ -640,6 +789,19 @@ class WmsTilePreviewRegistry:
                         1, config.map_tile_upstream_max_concurrency
                     ),
                     read_timeout_s=config.map_tile_upstream_read_timeout_seconds,
+                )
+            # Podkład ortofotomapy ma własny TTL i limit cache (kafle JPEG są większe i zmieniają się rzadziej
+            # niż nakładki planistyczne); adres upstreamu pozostaje wyłącznie w rejestrze JSON.
+            if orto := loaded_sources.get("orto"):
+                loaded_sources["orto"] = replace(
+                    orto,
+                    fresh_ttl_s=config.orto_tile_cache_ttl_seconds,
+                    stale_ttl_s=max(
+                        config.orto_tile_stale_ttl_seconds,
+                        config.orto_tile_cache_ttl_seconds,
+                    ),
+                    browser_ttl_s=config.orto_tile_browser_ttl_seconds,
+                    cache_max_bytes=config.orto_tile_cache_max_bytes,
                 )
             self._sources = loaded_sources
         else:

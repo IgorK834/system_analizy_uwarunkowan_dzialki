@@ -158,6 +158,21 @@ describe("klient API", () => {
     );
   });
 
+  it("pomija podkład ortofotomapy i nieznane źródła na liście nakładek (AU-305)", async () => {
+    const overlay = { source_key: "mpzp", kind: "overlay", label: "MPZP" };
+    const legacy = { source_key: "kiut", label: "KIUT" };
+    fetchMock.mockResolvedValueOnce(
+      jsonResponse([
+        overlay,
+        { source_key: "orto", kind: "basemap", label: "Ortofotomapa" },
+        { source_key: "nowe", kind: "overlay", label: "Przyszłe" },
+        legacy,
+      ]),
+    );
+
+    await expect(getPreviewSources()).resolves.toEqual([overlay, legacy]);
+  });
+
   it("pobiera metadane bieżącego stanu krajowego POG, a 404 zamienia na brak danych", async () => {
     const state = buildPogState();
     fetchMock.mockResolvedValueOnce(jsonResponse(state));

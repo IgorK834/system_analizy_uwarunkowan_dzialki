@@ -190,6 +190,13 @@ class Settings(BaseSettings):
     map_tile_upstream_max_concurrency: int = 8
     map_tile_min_zoom: int = 11
     map_tile_max_zoom: int = 18
+    # Podkład ortofotomapy (AU-305): kafle JPEG z WMTS Geoportalu przez ten sam proxy i katalog cache co WMS.
+    # Zdjęcia aktualizuje się raz do roku (usługa deklaruje ``max-age`` 30 dni), więc kafel jest świeży tydzień,
+    # a przy awarii usługi podawany do 30 dni; osobny limit rozmiaru nie pozwala ortofotomapie wypchnąć kafli MPZP.
+    orto_tile_cache_ttl_seconds: int = 604_800
+    orto_tile_stale_ttl_seconds: int = 2_592_000
+    orto_tile_browser_ttl_seconds: int = 86_400
+    orto_tile_cache_max_bytes: int = 2 * 1024 * 1024 * 1024
     # Wektorowe kafle POG (BK-401) z lokalnego, wersjonowanego wydania PostGIS.
     # URL kafla jest przypięty do ``release_id``, więc przeglądarka może je
     # trzymać długo; limity chronią bazę przed kaflem całego kraju.

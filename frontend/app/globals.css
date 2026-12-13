@@ -2004,3 +2004,57 @@ td .manual-review {
 tr[data-needs-index-review="true"] > th:first-child {
   box-shadow: inset 4px 0 0 #704b0a;
 }
+
+/* AU-305: przełącznik podkładu mapy (OSM / ortofoto) — pierwszy element kolumny kontrolek mapy. Przyciski radio są
+   ukryte wizualnie, ale fokusowalne; pierścień fokusu rysuje etykieta (`:focus-within`). */
+.basemap-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid rgba(33, 53, 43, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px rgba(22, 41, 31, 0.13);
+  font-size: 0.82rem;
+}
+
+.basemap-switcher-title {
+  font-weight: 700;
+}
+
+.basemap-switcher-options {
+  display: flex;
+  gap: 4px;
+}
+
+.basemap-switcher-option {
+  position: relative;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.basemap-switcher-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.basemap-switcher-option:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.basemap-switcher-active {
+  border-color: var(--accent);
+  background: #edf7f1;
+  font-weight: 700;
+}

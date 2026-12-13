@@ -160,6 +160,19 @@ starszy kafel. Nagłówek `X-Tile-Cache` rozróżnia odpowiedzi `MISS`, `HIT` i
 
 Warstwy służą wyłącznie do podglądu. Brak obiektów nie potwierdza braku planu
 ani sieci, a KIUT nie jest używany do wyznaczania odległości do przyłączy.
+
+### Podkład ortofotomapy (OSM / ORTO)
+
+Przełącznik „Podkład mapy” przełącza OpenStreetMap i ortofotomapę Geoportalu
+(GUGiK) bez przeładowania strony; wybór jest pamiętany w `localStorage`
+(domyślnie OSM). Kafle ortofotomapy przeglądarka pobiera wyłącznie z backendu
+(`GET /api/v1/map/tiles/orto/{z}/{x}/{y}.jpg`), który proxy-uje WMTS Geoportalu
+(zoom 0–19, EPSG:3857) i zapisuje kafle w `map_tile_cache` (zmienne
+`ORTO_TILE_CACHE_TTL_SECONDS`, `ORTO_TILE_STALE_TTL_SECONDS`,
+`ORTO_TILE_BROWSER_TTL_SECONDS`, `ORTO_TILE_CACHE_MAX_BYTES`). Powyżej zoomu 19
+mapa powiększa kafle po stronie klienta. Atrybucja GUGiK / Geoportal jest
+widoczna przy aktywnym podkładzie ortofotomapy; szczegóły i licencja:
+`docs/data_sources/catalog.yaml` (`orto_wmts`).
 Źródła, ograniczenia i informacje o buforowaniu są stale widoczne w panelu
 warstw oraz w nocie strony.
 

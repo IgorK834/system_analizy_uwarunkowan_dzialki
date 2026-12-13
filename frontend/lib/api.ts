@@ -15,6 +15,7 @@ import type {
   PogFeatureDetails,
   PogTileState,
   PreviewSource,
+  PreviewSourceKey,
 } from "@/lib/types";
 
 type AnalyzeOptions = {
@@ -247,15 +248,23 @@ export async function resumeAnalysis(
   });
 }
 
+const OVERLAY_SOURCE_KEYS: readonly PreviewSourceKey[] = ["mpzp", "pog", "kiut"];
+
 export async function getPreviewSources(
   options: { signal?: AbortSignal } = {},
 ): Promise<PreviewSource[]> {
-  return requestJson<PreviewSource[]>(
+  const sources = await requestJson<Array<Omit<PreviewSource, "source_key" | "kind"> & { source_key: string; kind?: string }>>(
     `${getApiBaseUrl()}/api/v1/map/preview-sources`,
     {
       method: "GET",
       signal: options.signal,
     },
+  );
+  // Rejestr zawiera też podkład ortofotomapy (`kind: "basemap"`, AU-305) — obsługuje go przełącznik podkładów, a nie
+  // lista nakładek. Nieznany klucz jest pomijany, żeby nowe źródło backendu nie psuło panelu warstw.
+  return sources.filter(
+    (source): source is PreviewSource =>
+      source.kind !== "basemap" && OVERLAY_SOURCE_KEYS.includes(source.source_key as PreviewSourceKey),
   );
 }
 

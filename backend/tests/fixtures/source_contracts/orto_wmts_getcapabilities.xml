@@ -1,0 +1,554 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Capabilities xmlns="http://www.opengis.net/wmts/1.0"
+xmlns:ows="http://www.opengis.net/ows/1.1"
+xmlns:xlink="http://www.w3.org/1999/xlink"
+xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+xmlns:inspire_common="http://inspire.ec.europa.eu/schemas/common/1.0"
+xmlns:inspire_vs="http://inspire.ec.europa.eu/schemas/inspire_vs_ows11/1.0"
+version="1.0.0" 
+xsi:schemaLocation="http://www.opengis.net/wmts/1.0
+http://schemas.opengis.net/wmts/1.0/wmtsGetCapabilities_response.xsd
+http://inspire.ec.europa.eu/schemas/inspire_vs_ows11/1.0
+http://inspire.ec.europa.eu/schemas/inspire_vs_ows11/1.0/inspire_vs_ows_11.xsd">
+	<ows:ServiceIdentification>
+		<ows:Title>Usługa przeglądania ortofotomap dla obszaru Polski. Profil kafelkowany (WMTS)</ows:Title>
+		<ows:Abstract>Usługa przeglądania ortofotomap dla obszaru Polski. Dane udostępniane za pomocą tej usługi stanowią ortofotomapę wykonaną ze zdjęć lotniczych. Usługa wykorzystuje interfejs WMTS OGC w wersji 1.0.0.</ows:Abstract>
+		<ows:Keywords>
+			<ows:Keyword>WMTS</ows:Keyword>
+			<ows:Keyword>Tiled</ows:Keyword>
+			<ows:Keyword>Web Map Tile Service</ows:Keyword>
+			<ows:Keyword>Usługa przeglądania</ows:Keyword>
+			<ows:Keyword>Aerial ortoimagery</ows:Keyword>
+			<ows:Keyword>Aerial photography</ows:Keyword>
+			<ows:Keyword>Dane referencyjne</ows:Keyword>
+			<ows:Keyword>Fotografia terenu</ows:Keyword>
+			<ows:Keyword>Land image</ows:Keyword>
+			<ows:Keyword>Land photography</ows:Keyword>
+			<ows:Keyword>Obraz terenu</ows:Keyword>
+			<ows:Keyword>Orthoimagery</ows:Keyword>
+			<ows:Keyword>Ortofotogram</ows:Keyword>
+			<ows:Keyword>Ortofotomapa lotnicza</ows:Keyword>
+			<ows:Keyword>Ortofotomapa</ows:Keyword>
+			<ows:Keyword>Raster</ows:Keyword>
+			<ows:Keyword>Rastry</ows:Keyword>
+			<ows:Keyword>Referential data</ows:Keyword>
+			<ows:Keyword>Zdjęcie lotnicze</ows:Keyword>
+			<ows:Keyword>Sporządzanie ortoobrazów</ows:Keyword>
+		</ows:Keywords>
+		<ows:ServiceType>OGC WMTS</ows:ServiceType>
+		<ows:ServiceTypeVersion>1.0.0</ows:ServiceTypeVersion>
+		<ows:Fees>Korzystanie z usługi danych przestrzennych oznacza akceptację bez ograniczeń i zastrzeżeń Regulaminu dostępnego na stronie internetowej Geoportalu http://www.geoportal.gov.pl/</ows:Fees>
+		<ows:AccessConstraints>brak ograniczeń</ows:AccessConstraints> 
+	</ows:ServiceIdentification>
+	<ows:ServiceProvider>
+		<ows:ProviderName>Główny Urząd Geodezji i Kartografii</ows:ProviderName>
+		<ows:ProviderSite xlink:type="simple" xlink:href="www.geoportal.gov.pl"/>
+	</ows:ServiceProvider>
+	<ows:OperationsMetadata>
+		<ows:Operation name="GetCapabilities">
+			<ows:DCP>
+				<ows:HTTP>
+					<ows:Get xlink:href="https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?">
+						<ows:Constraint name="GetEncoding">
+							<ows:AllowedValues>
+								<ows:Value>KVP</ows:Value>
+							</ows:AllowedValues>
+						</ows:Constraint>
+					</ows:Get>
+				</ows:HTTP>
+			</ows:DCP>
+		</ows:Operation>
+		<ows:Operation name="GetTile">
+			<ows:DCP>
+				<ows:HTTP>
+					<ows:Get xlink:href="https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?">
+						<ows:Constraint name="GetEncoding">
+							<ows:AllowedValues>
+								<ows:Value>KVP</ows:Value>
+							</ows:AllowedValues>
+						</ows:Constraint>
+					</ows:Get>
+				</ows:HTTP>
+			</ows:DCP>
+		</ows:Operation>
+		<ows:Operation name="GetFeatureInfo">
+			<ows:DCP>
+				<ows:HTTP>
+					<ows:Get xlink:href="https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?">
+						<ows:Constraint name="GetEncoding">
+							<ows:AllowedValues>
+								<ows:Value>KVP</ows:Value>
+							</ows:AllowedValues>
+						</ows:Constraint>
+					</ows:Get>
+				</ows:HTTP>
+			</ows:DCP>
+		</ows:Operation>
+		<inspire_vs:ExtendedCapabilities>
+			<inspire_common:ResourceLocator>
+				<inspire_common:URL>https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?REQUEST=GetCapabilities&amp;SERVICE=WMTS</inspire_common:URL>
+				<inspire_common:MediaType>text/xml</inspire_common:MediaType>
+			</inspire_common:ResourceLocator>
+			<inspire_common:ResourceType>service</inspire_common:ResourceType>
+			<inspire_common:TemporalReference>
+				<inspire_common:DateOfPublication>2012-10-24</inspire_common:DateOfPublication>
+			</inspire_common:TemporalReference>
+			<inspire_common:Conformity>
+				<inspire_common:Specification xsi:type="inspire_common:citationInspireInteroperabilityRegulation_pol">
+					<inspire_common:Title>ROZPORZĄDZENIE KOMISJI (UE) NR 1089/2010 z dnia 23 listopada 2010 r. w sprawie wykonania dyrektywy 2007/2/WE Parlamentu Europejskiego i Rady w zakresie interoperacyjności zbiorów i usług danych przestrzennych</inspire_common:Title>
+					<inspire_common:DateOfPublication>2010-12-08</inspire_common:DateOfPublication>
+					<inspire_common:URI>OJ:L:2010:323:0011:0102:PL:PDF</inspire_common:URI>
+					<inspire_common:ResourceLocator>
+						<inspire_common:URL>http://eur-lex.europa.eu/LexUriServ/LexUriServ.do?uri=OJ:L:2010:323:0011:0102:PL:PDF</inspire_common:URL>
+						<inspire_common:MediaType>application/pdf</inspire_common:MediaType>
+					</inspire_common:ResourceLocator>
+				</inspire_common:Specification>
+				<inspire_common:Degree>notConformant</inspire_common:Degree>
+			</inspire_common:Conformity>
+			<inspire_common:MetadataPointOfContact>
+				<inspire_common:OrganisationName>Główny Urząd Geodezji i Kartografii</inspire_common:OrganisationName>
+				<inspire_common:EmailAddress>geoportal@geoportal.gov.pl</inspire_common:EmailAddress>
+			</inspire_common:MetadataPointOfContact>
+			<inspire_common:MetadataDate>2012-10-24</inspire_common:MetadataDate>
+			<inspire_common:SpatialDataServiceType>view</inspire_common:SpatialDataServiceType>
+			<inspire_common:MandatoryKeyword>
+				<inspire_common:KeywordValue>infoMapAccessService</inspire_common:KeywordValue>
+			</inspire_common:MandatoryKeyword>
+			<inspire_common:Keyword xsi:type="inspire_common:inspireTheme_pol">
+				<inspire_common:OriginatingControlledVocabulary>
+					<inspire_common:Title>GEMET - INSPIRE themes</inspire_common:Title>
+					<inspire_common:DateOfPublication>2008-06-01</inspire_common:DateOfPublication>
+				</inspire_common:OriginatingControlledVocabulary>
+				<inspire_common:KeywordValue>Użytkowanie terenu</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>WMTS</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Tiled</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>View service</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Web Map Tile Service</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Usługa przeglądania</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Aerial ortoimagery</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Aerial photography</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Dane referencyjne</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Fotografia terenu</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Land image</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Land photography</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Obraz terenu</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Orthoimagery</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Ortofotogram</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Ortofotomapa lotnicza</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Ortofotomapa</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Raster</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Rastry</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Referential data</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Zdjęcie lotnicze</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:Keyword>
+				<inspire_common:KeywordValue>Sporządzanie ortoobrazów</inspire_common:KeywordValue>
+			</inspire_common:Keyword>
+			<inspire_common:SupportedLanguages xmlns="http://inspire.ec.europa.eu/schemas/common/1.0">
+				<inspire_common:DefaultLanguage>
+					<inspire_common:Language>pol</inspire_common:Language>
+				</inspire_common:DefaultLanguage>
+			</inspire_common:SupportedLanguages>
+			<inspire_common:ResponseLanguage xmlns="http://inspire.ec.europa.eu/schemas/common/1.0">
+				<inspire_common:Language>pol</inspire_common:Language>
+			</inspire_common:ResponseLanguage>
+			<inspire_common:MetadataUrl>
+				<inspire_common:URL>https://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?SERVICE=CSW&amp;REQUEST=GetRecordById&amp;VERSION=2.0.2&amp;ID=8b61894c-5e89-4626-8353-9f00b302d2eb&amp;OUTPUTFORMAT=application/xml&amp;OUTPUTSCHEMA=http://www.isotc211.org/2005/gmd&amp;ELEMENTSETNAME=full</inspire_common:URL>
+				<inspire_common:MediaType>text/xml</inspire_common:MediaType>
+			</inspire_common:MetadataUrl>
+		</inspire_vs:ExtendedCapabilities>
+	</ows:OperationsMetadata>
+	<Contents>
+		<Layer>
+			<ows:Title>ORTOFOTOMAPA</ows:Title>
+			<ows:Abstract>Warstwa prezentująca ortofotomapę utworzoną ze zdjęć lotniczych.</ows:Abstract>
+			<ows:Keywords>
+				<ows:Keyword>Ortofotomapa</ows:Keyword>
+			</ows:Keywords>
+			<ows:WGS84BoundingBox>
+				<ows:LowerCorner>13.800 48.800</ows:LowerCorner>
+				<ows:UpperCorner>24.400 55.000</ows:UpperCorner>
+			</ows:WGS84BoundingBox>
+			<ows:Identifier>ORTOFOTOMAPA</ows:Identifier>
+			<ows:Metadata xlink:href="https://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?SERVICE=CSW&amp;REQUEST=GetRecordById&amp;VERSION=2.0.2&amp;ID=3ff66d63-96f5-4b5d-88dd-bdbf5eb45b4a&amp;OUTPUTFORMAT=application/xml&amp;OUTPUTSCHEMA=http://www.isotc211.org/2005/gmd&amp;ELEMENTSETNAME=full"/>
+			<Style isDefault="true">
+				<ows:Title>Styl domyślny dla ortofotomapy</ows:Title>
+				<ows:Identifier>default</ows:Identifier>		
+				<LegendURL format="image/png" xlink:href="https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution/legenda.png" /> 
+			</Style>
+			<Format>image/jpeg</Format>
+			<InfoFormat>text/html</InfoFormat>
+		    <InfoFormat>text/xml; subtype=gml/3.2</InfoFormat>
+		    <InfoFormat>application/gml+xml; version=3.2</InfoFormat>
+<TileMatrixSetLink>
+<TileMatrixSet>EPSG:3857</TileMatrixSet>
+<TileMatrixSetLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:0</TileMatrix>
+<MinTileRow>0</MinTileRow>
+<MaxTileRow>0</MaxTileRow>
+<MinTileCol>0</MinTileCol>
+<MaxTileCol>0</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:1</TileMatrix>
+<MinTileRow>0</MinTileRow>
+<MaxTileRow>0</MaxTileRow>
+<MinTileCol>1</MinTileCol>
+<MaxTileCol>1</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:2</TileMatrix>
+<MinTileRow>1</MinTileRow>
+<MaxTileRow>1</MaxTileRow>
+<MinTileCol>2</MinTileCol>
+<MaxTileCol>2</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:3</TileMatrix>
+<MinTileRow>2</MinTileRow>
+<MaxTileRow>2</MaxTileRow>
+<MinTileCol>4</MinTileCol>
+<MaxTileCol>4</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:4</TileMatrix>
+<MinTileRow>5</MinTileRow>
+<MaxTileRow>5</MaxTileRow>
+<MinTileCol>8</MinTileCol>
+<MaxTileCol>9</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:5</TileMatrix>
+<MinTileRow>10</MinTileRow>
+<MaxTileRow>11</MaxTileRow>
+<MinTileCol>17</MinTileCol>
+<MaxTileCol>18</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:6</TileMatrix>
+<MinTileRow>20</MinTileRow>
+<MaxTileRow>22</MaxTileRow>
+<MinTileCol>34</MinTileCol>
+<MaxTileCol>36</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:7</TileMatrix>
+<MinTileRow>40</MinTileRow>
+<MaxTileRow>44</MaxTileRow>
+<MinTileCol>68</MinTileCol>
+<MaxTileCol>72</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:8</TileMatrix>
+<MinTileRow>81</MinTileRow>
+<MaxTileRow>88</MaxTileRow>
+<MinTileCol>137</MinTileCol>
+<MaxTileCol>145</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:9</TileMatrix>
+<MinTileRow>162</MinTileRow>
+<MaxTileRow>176</MaxTileRow>
+<MinTileCol>275</MinTileCol>
+<MaxTileCol>291</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:10</TileMatrix>
+<MinTileRow>324</MinTileRow>
+<MaxTileRow>352</MaxTileRow>
+<MinTileCol>551</MinTileCol>
+<MaxTileCol>582</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:11</TileMatrix>
+<MinTileRow>648</MinTileRow>
+<MaxTileRow>704</MaxTileRow>
+<MinTileCol>1102</MinTileCol>
+<MaxTileCol>1164</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:12</TileMatrix>
+<MinTileRow>1297</MinTileRow>
+<MaxTileRow>1408</MaxTileRow>
+<MinTileCol>2205</MinTileCol>
+<MaxTileCol>2329</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:13</TileMatrix>
+<MinTileRow>2595</MinTileRow>
+<MaxTileRow>2816</MaxTileRow>
+<MinTileCol>4410</MinTileCol>
+<MaxTileCol>4658</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:14</TileMatrix>
+<MinTileRow>5191</MinTileRow>
+<MaxTileRow>5632</MaxTileRow>
+<MinTileCol>8820</MinTileCol>
+<MaxTileCol>9316</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:15</TileMatrix>
+<MinTileRow>10382</MinTileRow>
+<MaxTileRow>11265</MaxTileRow>
+<MinTileCol>17641</MinTileCol>
+<MaxTileCol>18632</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:16</TileMatrix>
+<MinTileRow>20765</MinTileRow>
+<MaxTileRow>22530</MaxTileRow>
+<MinTileCol>35282</MinTileCol>
+<MaxTileCol>37265</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:17</TileMatrix>
+<MinTileRow>41531</MinTileRow>
+<MaxTileRow>45061</MaxTileRow>
+<MinTileCol>70565</MinTileCol>
+<MaxTileCol>74530</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:18</TileMatrix>
+<MinTileRow>83063</MinTileRow>
+<MaxTileRow>90122</MaxTileRow>
+<MinTileCol>141131</MinTileCol>
+<MaxTileCol>149061</MaxTileCol>
+</TileMatrixLimits>
+<TileMatrixLimits>
+<TileMatrix>EPSG:3857:19</TileMatrix>
+<MinTileRow>166126</MinTileRow>
+<MaxTileRow>180245</MaxTileRow>
+<MinTileCol>282263</MinTileCol>
+<MaxTileCol>298123</MaxTileCol>
+</TileMatrixLimits>
+</TileMatrixSetLimits>
+</TileMatrixSetLink>
+</Layer>
+<TileMatrixSet>
+<ows:Identifier>EPSG:3857</ows:Identifier>
+<ows:SupportedCRS>urn:ogc:def:crs:EPSG::3857</ows:SupportedCRS>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:0</ows:Identifier>
+<ScaleDenominator>5.590822640263356E8</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>1</MatrixWidth>
+<MatrixHeight>1</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:1</ows:Identifier>
+<ScaleDenominator>2.795411320131673E8</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>2</MatrixWidth>
+<MatrixHeight>1</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:2</ows:Identifier>
+<ScaleDenominator>1.397705660065841E8</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>3</MatrixWidth>
+<MatrixHeight>2</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:3</ows:Identifier>
+<ScaleDenominator>6.988528300329159E7</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>5</MatrixWidth>
+<MatrixHeight>3</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:4</ows:Identifier>
+<ScaleDenominator>3.4942641501645796E7</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>10</MatrixWidth>
+<MatrixHeight>6</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:5</ows:Identifier>
+<ScaleDenominator>1.7471320750822898E7</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>19</MatrixWidth>
+<MatrixHeight>12</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:6</ows:Identifier>
+<ScaleDenominator>8735660.375411449</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>37</MatrixWidth>
+<MatrixHeight>23</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:7</ows:Identifier>
+<ScaleDenominator>4367830.1877057245</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>73</MatrixWidth>
+<MatrixHeight>45</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:8</ows:Identifier>
+<ScaleDenominator>2183915.093853335</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>146</MatrixWidth>
+<MatrixHeight>89</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:9</ows:Identifier>
+<ScaleDenominator>1091957.5469261948</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>292</MatrixWidth>
+<MatrixHeight>177</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:10</ows:Identifier>
+<ScaleDenominator>545978.7734635699</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>583</MatrixWidth>
+<MatrixHeight>353</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:11</ows:Identifier>
+<ScaleDenominator>272989.38673131244</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>1165</MatrixWidth>
+<MatrixHeight>705</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:12</ows:Identifier>
+<ScaleDenominator>136494.69336565622</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>2330</MatrixWidth>
+<MatrixHeight>1409</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:13</ows:Identifier>
+<ScaleDenominator>68247.34668282811</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>4659</MatrixWidth>
+<MatrixHeight>2817</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:14</ows:Identifier>
+<ScaleDenominator>34123.673341414054</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>9317</MatrixWidth>
+<MatrixHeight>5633</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:15</ows:Identifier>
+<ScaleDenominator>17061.8366711795</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>18633</MatrixWidth>
+<MatrixHeight>11266</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:16</ows:Identifier>
+<ScaleDenominator>8530.91833558975</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>37266</MatrixWidth>
+<MatrixHeight>22531</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:17</ows:Identifier>
+<ScaleDenominator>4265.459167322403</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>74531</MatrixWidth>
+<MatrixHeight>45062</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:18</ows:Identifier>
+<ScaleDenominator>2132.729584133673</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>149062</MatrixWidth>
+<MatrixHeight>90123</MatrixHeight>
+</TileMatrix>
+<TileMatrix>
+<ows:Identifier>EPSG:3857:19</ows:Identifier>
+<ScaleDenominator>1066.3647915943654</ScaleDenominator>
+<TopLeftCorner>-2.0037508342787E7 2.0037508342787E7</TopLeftCorner>
+<TileWidth>256</TileWidth>
+<TileHeight>256</TileHeight>
+<MatrixWidth>298124</MatrixWidth>
+<MatrixHeight>180246</MatrixHeight>
+</TileMatrix>
+</TileMatrixSet>
+	</Contents>
+</Capabilities>

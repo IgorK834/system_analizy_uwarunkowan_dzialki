@@ -5,6 +5,8 @@ import * as maplibregl from "maplibre-gl";
 import type { MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
+import { useBasemap } from "@/hooks/useBasemap";
+import { applyBasemap, getBasemap, ortoTilesUrl } from "@/lib/basemap";
 import { configureMapLibreWorker } from "@/lib/maplibreWorker";
 import {
   POLAND_CENTER,
@@ -71,6 +73,7 @@ export function MapView({
   const pogStateIdRef = useRef<number | null>(pogState?.state_id ?? null);
   const mapRemovedRef = useRef(false);
   const [readyMap, setReadyMap] = useState<maplibregl.Map | null>(null);
+  const [basemap] = useBasemap();
 
   useEffect(() => {
     onMapClickRef.current = onMapClick;
@@ -95,7 +98,12 @@ export function MapView({
     configureMapLibreWorker();
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: mapStyleWithGlyphs(window.location.origin),
+      // Podkład z zapamiętanego wyboru już w stylu początkowym: ukryty podkład nie pobiera kafli, więc przy wybranej
+      // ortofotomapie nie powstaje żadne żądanie do OSM (i odwrotnie).
+      style: mapStyleWithGlyphs(window.location.origin, {
+        basemap: getBasemap(),
+        ortoTilesUrl: ortoTilesUrl(),
+      }),
       center: POLAND_CENTER,
       zoom: POLAND_ZOOM,
       // Wprost utrwalamy zachowanie ważne dla wolnych WMS-ów: kafle ze
@@ -153,6 +161,12 @@ export function MapView({
       if (!mapRemovedRef.current) removePogLayers(readyMap);
     };
   }, [readyMap, pogState]);
+
+  // AU-305: przełączenie podkładu to wyłącznie zmiana widoczności dwóch warstw rastrowych — bez `setStyle`, więc
+  // nakładki WMS, warstwy POG, obrys działki, okna informacyjne i pozycja mapy zostają nietknięte.
+  useEffect(() => {
+    if (readyMap) applyBasemap(readyMap, basemap);
+  }, [readyMap, basemap]);
 
   const hasPogLayers = Boolean(readyMap && pogState);
 

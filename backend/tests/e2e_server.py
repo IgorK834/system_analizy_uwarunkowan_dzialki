@@ -234,8 +234,12 @@ def route_of(request: httpx.Request) -> str | None:
         return "uug"
     if request.url.host in DOCUMENT_HOSTS:
         return "document"
-    if request.url.params.get("request", "").lower() == "getmap" and (request.url.host, request.url.path) in WMS_PREVIEW_PATHS:
-        return "wms_tile"
+    operation = next((value for key, value in request.url.params.multi_items() if key.lower() == "request"), "").lower()
+    if (request.url.host, request.url.path) in WMS_PREVIEW_PATHS:
+        if operation == "getmap":
+            return "wms_tile"
+        if operation == "gettile":
+            return "orto_tile"
     return fm.route_of(request)
 
 
@@ -290,9 +294,19 @@ class FrozenUpstream:
             return self._nmt_rest(request)
         if route == "wms_tile":
             return fm.Reply(transparent_png(), content_type="image/png")
+        if route == "orto_tile":
+            return self._orto_tile(request)
         if route == "document":
             return fm.Reply(document_pdf(DOCUMENT_HOSTS[request.url.host]), content_type="application/pdf")
         return fm.HEALTHY[route](request)
+
+    @staticmethod
+    def _orto_tile(request: httpx.Request) -> fm.Reply:
+        """Podkład ortofotomapy (AU-305): realne kafle JPEG z GetTile Geoportalu (z14 i z19, Kraków) — niski zoom dostaje kafel z14."""
+        matrix = next((value for key, value in request.url.params.multi_items() if key.upper() == "TILEMATRIX"), "")
+        zoom = int(matrix.rsplit(":", 1)[-1]) if matrix.rsplit(":", 1)[-1].isdigit() else 0
+        name = "orto_wmts_tile_krakow_z19.jpg" if zoom >= 18 else "orto_wmts_tile_krakow_z14.jpg"
+        return fm.Reply((FIXTURES / "source_contracts" / name).read_bytes(), content_type="image/jpeg")
 
     def _uldk(self, request: httpx.Request) -> fm.Reply:
         params = request.url.params

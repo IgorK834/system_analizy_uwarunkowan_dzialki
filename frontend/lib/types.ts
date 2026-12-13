@@ -78,6 +78,8 @@ export type PreviewSourceKey = "mpzp" | "pog" | "kiut";
 /** Publiczny, bezpieczny kontrakt źródła podglądowego zwracany przez backend. */
 export type PreviewSource = {
   source_key: PreviewSourceKey;
+  /** Nakładki (MPZP, POG, KIUT); podkład ortofotomapy (`basemap`) jest odfiltrowany w `getPreviewSources`. */
+  kind?: "overlay";
   label: string;
   attribution: string;
   min_zoom: number;

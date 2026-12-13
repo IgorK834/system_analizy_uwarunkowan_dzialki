@@ -407,6 +407,7 @@
    "kimpzp": "KIMPZP",
    "mpzp_ru": "Rejestr Urbanistyczny (plany miejscowe)",
    "pog_wms": "Plany ogólne gmin (usługa podglądu)",
+   "orto_wmts": "Ortofotomapa (GUGiK, Geoportal)",
    "kiut_wms": "KIUT (GUGiK)",
    "egib_geometry_warsaw": "EGiB Warszawy — geometria działek",
    "gdos": "GDOŚ",

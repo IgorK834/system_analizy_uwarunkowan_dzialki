@@ -133,7 +133,7 @@ def test_default_registry_defines_all_preview_sources() -> None:
 
     sources = load_wms_preview_sources(config.wms_preview_sources_path)
 
-    assert set(sources) == {"mpzp", "pog", "kiut"}
+    assert set(sources) == {"mpzp", "pog", "kiut", "orto"}
     assert sources["kiut"].tile_size == 512
     assert (sources["kiut"].min_zoom, sources["kiut"].max_zoom) == (16, 20)
     assert sources["kiut"].allowed_redirect_host_suffixes == (".gugik.gov.pl",)
