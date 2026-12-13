@@ -1,5 +1,5 @@
 // Wspólne fixtures Playwrighta: determinizm (czas, animacje, kafle bazowe), blokada egressu i czysty stan backendu.
-import { expect, test as base, type Page, type Request } from "@playwright/test";
+import { expect, test as base, type Locator, type Page, type Request } from "@playwright/test";
 
 import { controlApi } from "./control";
 
@@ -125,6 +125,17 @@ export async function waitForStableRender(page: Page, selector: string): Promise
       { intervals: [300, 300, 500, 500], timeout: 20_000 },
     )
     .toBe(true);
+}
+
+/**
+ * Rozwija zwijaną sekcję panelu wyniku (AU-301: geometria, macierz jakości, źródła i ostrzeżenia są domyślnie zwinięte)
+ * i zwraca jej przycisk; sekcja już rozwinięta zostaje bez zmian.
+ */
+export async function openSection(card: Locator, name: string | RegExp): Promise<Locator> {
+  const toggle = card.getByRole("button", { name });
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  return toggle;
 }
 
 /** Otwiera aplikację i czeka na mapę (kontener MapLibre z płótnem). */

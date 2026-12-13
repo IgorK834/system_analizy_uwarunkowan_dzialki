@@ -1,5 +1,5 @@
 // Scenariusz 6: działka przecinana przez dwie strefy lokalnego wektora MPZP — udziały, strefa dominująca i zgodność z bazą.
-import { analyzeParcelId, expect, openApp, test } from "./support/fixtures";
+import { analyzeParcelId, expect, openApp, openSection, test } from "./support/fixtures";
 import { controlApi, PARCELS } from "./support/control";
 
 test("wielostrefowość: dwie strefy z udziałami sumującymi się do 100% i jedną dominującą", async ({ page }) => {
@@ -26,8 +26,10 @@ test("wielostrefowość: dwie strefy z udziałami sumującymi się do 100% i jed
   await expect(items.first()).toContainText("Sposób przypisania");
 
   // Ostrzeżenie o wielostrefowości wymaga weryfikacji i nie jest ukryte.
+  await openSection(card, /Ostrzeżenia/);
   await expect(card.getByRole("region", { name: "Ostrzeżenia" })).toContainText(/strefy|stref/);
 
+  await openSection(card, /Geometria/);
   const analysisId = Number(await card.getByText("ID analizy").locator("xpath=following-sibling::dd").innerText());
   const stored = await controlApi.dbAnalysis(analysisId);
   expect([...stored.zone_symbols].sort()).toEqual(["1MN", "2U"]);

@@ -23,4 +23,11 @@ test("źródło niedostępne: powódź oznaczona jako brak danych, nie jako brak
   await expect(card.getByRole("list", { name: "Wszystkie strefy MPZP działki" }).getByText("KP.1", { exact: true })).toBeVisible();
   await expect(card.getByTestId("completeness-headline")).toContainText("brak:");
   await expect(card.getByTestId("completeness-headline")).toContainText(/OUZ|POG|teren/);
+
+  // Karta podsumowania (AU-301): niedostępny ISOK to „czego nie wiemy” z powodem, a nie uspokajające zdanie w „co wiemy”.
+  const summary = card.getByTestId("result-summary");
+  await expect(summary.getByTestId("summary-unknown")).toContainText("Zagrożenie powodziowe");
+  await expect(summary.getByTestId("summary-unknown")).toContainText("brak wyniku nie oznacza braku ograniczeń");
+  await expect(summary.getByTestId("summary-known")).not.toContainText("Zagrożenie powodziowe");
+  await expect(summary.getByTestId("summary-known")).toContainText("KP.1");
 });

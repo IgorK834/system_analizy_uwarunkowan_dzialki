@@ -7,6 +7,7 @@ import type { MapViewProps } from "@/components/MapView";
 import { analyzeParcel, getPreviewSources, resumeAnalysis } from "@/lib/api";
 import type { PreviewSource } from "@/lib/types";
 import { buildAnalyzeResponse } from "@/test/fixtures";
+import { expandAllSections } from "@/test/sections";
 
 vi.mock("@/components/MapViewLoader", () => ({
   MapViewLoader: ({ onPogInspect }: MapViewProps) => (
@@ -141,6 +142,7 @@ describe("strona główna", () => {
     );
     expect(analyzeParcelMock).toHaveBeenCalledOnce();
     expect(await screen.findByText("analiza częściowa")).toBeVisible();
+    expandAllSections();
     expect(screen.getByText("77")).toBeVisible();
     expect(
       screen.getByRole("form", { name: "Ręczne podanie symbolu strefy MPZP" }),

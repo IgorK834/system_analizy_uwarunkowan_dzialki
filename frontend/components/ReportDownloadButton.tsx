@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { CollapsibleSection } from "@/components/CollapsibleSection";
 import { getAnalysisAuditPackage, getAnalysisReport } from "@/lib/api";
 import { saveBlob } from "@/lib/download";
 
@@ -110,48 +111,45 @@ export function ReportDownloadButton({
 
   return (
     <div className="report-download">
-      <button
-        className="primary-button report-download-button"
-        type="button"
-        disabled={analysisId == null || report.loading}
-        onClick={downloadReport}
-        aria-describedby={report.error ? "report-download-error" : undefined}
-      >
-        {report.loading ? "Generowanie raportu…" : "Pobierz raport PDF"}
-      </button>
+      <div className="report-download-actions">
+        <button
+          className="primary-button report-download-button"
+          type="button"
+          disabled={analysisId == null || report.loading}
+          onClick={downloadReport}
+          aria-describedby={report.error ? "report-download-error" : undefined}
+        >
+          {report.loading ? "Generowanie raportu…" : "Pobierz raport PDF"}
+        </button>
+        <button
+          className="secondary-button audit-package-button"
+          type="button"
+          disabled={analysisId == null || audit.loading}
+          onClick={downloadAuditPackage}
+          aria-describedby={audit.error ? "audit-package-error" : undefined}
+        >
+          {audit.loading ? "Przygotowanie pakietu…" : "Pobierz pakiet audytowy (ZIP)"}
+        </button>
+      </div>
       {analysisId == null ? (
         <p className="report-download-note">
           Raport będzie dostępny po zapisaniu analizy działki.
         </p>
       ) : (
-        <>
-          <p className="report-download-note">
-            {areaName
-              ? `Raport dla terenu: ${areaName}, analiza #${analysisId}.`
-              : `Raport dla działki ${parcelIdentifier ?? "aktualnie zaznaczonej"}, analiza #${analysisId}.`}
-          </p>
-          <p className="report-download-note" data-testid="report-scope-note">
-            {REPORT_SCOPE_NOTE}
-          </p>
-        </>
+        <p className="report-download-note">
+          {areaName
+            ? `Raport dla terenu: ${areaName}, analiza #${analysisId}.`
+            : `Raport dla działki ${parcelIdentifier ?? "aktualnie zaznaczonej"}, analiza #${analysisId}.`}
+        </p>
       )}
       {report.error && (
         <p id="report-download-error" className="report-download-error" role="alert">
           {report.error}
         </p>
       )}
-      <button
-        className="secondary-button audit-package-button"
-        type="button"
-        disabled={analysisId == null || audit.loading}
-        onClick={downloadAuditPackage}
-        aria-describedby={audit.error ? "audit-package-error" : undefined}
-      >
-        {audit.loading ? "Przygotowanie pakietu…" : "Pobierz pakiet audytowy (ZIP)"}
-      </button>
-      {analysisId != null && (
-        <p className="audit-package-note" data-testid="audit-package-note">
-          {AUDIT_PACKAGE_NOTE}
+      {audit.error && (
+        <p id="audit-package-error" className="report-download-error" role="alert">
+          {audit.error}
         </p>
       )}
       {packageSha && (
@@ -159,10 +157,15 @@ export function ReportDownloadButton({
           Suma SHA-256 paczki (poza archiwum): <span className="mono">{packageSha}</span>
         </p>
       )}
-      {audit.error && (
-        <p id="audit-package-error" className="report-download-error" role="alert">
-          {audit.error}
-        </p>
+      {analysisId != null && (
+        <CollapsibleSection title="Co zawierają raport i pakiet" headingLevel="none" testId="section-download-notes">
+          <p className="report-download-note" data-testid="report-scope-note">
+            {REPORT_SCOPE_NOTE}
+          </p>
+          <p className="audit-package-note" data-testid="audit-package-note">
+            {AUDIT_PACKAGE_NOTE}
+          </p>
+        </CollapsibleSection>
       )}
     </div>
   );

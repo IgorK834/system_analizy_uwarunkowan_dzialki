@@ -1,5 +1,5 @@
 // Scenariusz 1: wyszukanie → analiza → mapa → panel wyniku dla działki podanej identyfikatorem.
-import { analyzeParcelId, collectAnalyzeBodies, expect, openApp, test } from "./support/fixtures";
+import { analyzeParcelId, collectAnalyzeBodies, expect, openApp, openSection, test } from "./support/fixtures";
 import { controlApi, PARCELS } from "./support/control";
 
 test("analiza po identyfikatorze działki pokazuje strefę, status MPZP i źródła zgodne z bazą", async ({ page }) => {
@@ -18,12 +18,14 @@ test("analiza po identyfikatorze działki pokazuje strefę, status MPZP i źród
   await expect(card.getByTestId("mpzp-status-label")).toContainText("Ustalono akt MPZP");
 
   // Źródła i stan sekcji: ULDK, KIMPZP, ISOK i NMT odpowiedziały, a sekcje bez danych nie udają kompletnych.
+  await openSection(card, /^Źródła/);
   const sources = card.getByRole("region", { name: "Źródła danych" });
   await expect(sources).toContainText("ULDK");
   await expect(sources).toContainText("KIMPZP");
   await expect(card.getByTestId("completeness-headline")).toContainText("sekcji sprawdzono");
 
   // Dane w panelu = dane zapisane w PostGIS (odczyt wprost z bazy, nie z API).
+  await openSection(card, /Geometria/);
   const analysisId = Number(await card.getByText("ID analizy").locator("xpath=following-sibling::dd").innerText());
   const stored = await controlApi.dbAnalysis(analysisId);
   expect(stored.parcel_identifier).toBe(PARCELS.krakow);

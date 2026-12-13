@@ -9,6 +9,7 @@ import { ResultPanel } from "@/components/ResultPanel";
 import { BUILDINGS_CASES, ROAD_CASES } from "@/test/bdotFixtures";
 import { COMPLETENESS_CASES } from "@/test/completenessFixtures";
 import { buildAnalyzeResponse, buildPogResult, buildQualityMatrix } from "@/test/fixtures";
+import { expandAllSections } from "@/test/sections";
 
 function createMapMock() {
   const sources = new Map<string, { setData: ReturnType<typeof vi.fn> }>();
@@ -47,6 +48,7 @@ describe("ResultPanel", () => {
     const result = buildAnalyzeResponse({ section_quality: buildQualityMatrix() });
 
     render(<ResultPanel result={result} map={null} />);
+    expandAllSections();
 
     expect(screen.getByRole("heading", { name: "Kompletność i świeżość danych" })).toBeVisible();
     expect(screen.getByTestId("quality-matrix")).toBeVisible();
@@ -81,6 +83,7 @@ describe("ResultPanel", () => {
 
   it("nie udaje kompletności, gdy odpowiedź nie ma macierzy jakości", () => {
     render(<ResultPanel result={buildAnalyzeResponse()} map={null} />);
+    expandAllSections();
 
     expect(screen.getByTestId("quality-missing")).toBeVisible();
     expect(screen.queryByTestId("quality-matrix")).toBeNull();
@@ -172,6 +175,7 @@ describe("ResultPanel", () => {
     });
 
     render(<ResultPanel result={result} map={null} />);
+    expandAllSections();
 
     expect(screen.getByText(/obszarze zagrożenia powodziowego/)).toBeVisible();
     // Tytuł pozycji ryzyka to etykieta ze słownika, nie kod `flood_zone` (AU-302).
@@ -1035,6 +1039,7 @@ describe("ResultPanel — parametry geometryczne, pliki, skład terenu i EGiB (A
 
   it("oferuje pliki do pobrania tylko dla zapisanej analizy", () => {
     const { rerender } = render(<ResultPanel result={withArea()} map={null} />);
+    expandAllSections();
     expect(screen.getByRole("group", { name: "Pliki do pobrania z obrysem" })).toBeVisible();
     rerender(<ResultPanel result={withArea({ analysis_id: null, access_token: null })} map={null} />);
     expect(screen.queryByRole("group", { name: "Pliki do pobrania z obrysem" })).not.toBeInTheDocument();

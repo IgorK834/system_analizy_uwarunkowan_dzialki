@@ -1,7 +1,7 @@
 // Scenariusz 8: pobranie raportu PDF i pakietu audytowego ZIP — sumy SHA-256, manifest i zgodność treści z panelem i bazą.
 import { readFileSync } from "node:fs";
 
-import { analyzeParcelId, expect, openApp, test } from "./support/fixtures";
+import { analyzeParcelId, expect, openApp, openSection, test } from "./support/fixtures";
 import { controlApi, PARCELS } from "./support/control";
 import { readZip, sha256Hex } from "./support/zip";
 
@@ -11,6 +11,7 @@ test("raport PDF i pakiet audytowy: treść zgodna z panelem i bazą, suma SHA-2
   const card = page.locator("section.result-card");
   await expect(card).toBeVisible();
 
+  await openSection(card, /Geometria/);
   const analysisId = Number(await card.getByText("ID analizy").locator("xpath=following-sibling::dd").innerText());
   const stored = await controlApi.dbAnalysis(analysisId);
   const panelArea = await card.getByText("Powierzchnia", { exact: true }).locator("xpath=following-sibling::dd").innerText();

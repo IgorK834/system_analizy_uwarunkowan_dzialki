@@ -22,6 +22,8 @@ type SectionQualityMatrixProps = {
   matrix: Matrix | null | undefined;
   /** Punkt odniesienia ostrzeżenia o wieku „na dziś”; domyślnie chwila otwarcia widoku. */
   now?: Date;
+  /** W zwijanej sekcji panelu wyniku tytuł niesie przycisk nagłówka — sekcja nie powtarza własnego `<h3>`. */
+  embedded?: boolean;
 };
 
 /**
@@ -33,14 +35,15 @@ type SectionQualityMatrixProps = {
  * odróżnia stary pomiar, brak pokrycia i błąd źródła. Ostrzeżenie o wieku na dziś
  * jest osobne i nie zmienia zapisanej, historycznej oceny.
  */
-export function SectionQualityMatrix({ matrix, now }: SectionQualityMatrixProps) {
+export function SectionQualityMatrix({ matrix, now, embedded = false }: SectionQualityMatrixProps) {
+  const sectionClass = embedded ? "result-section result-section-flat" : "result-section";
   const [openedAt] = useState(() => new Date());
   const value = matrixOrNull(matrix);
 
   if (value === null) {
     return (
-      <section className="result-section" aria-label="Kompletność i świeżość danych">
-        <h3>Kompletność i świeżość danych</h3>
+      <section className={sectionClass} aria-label="Kompletność i świeżość danych">
+        {!embedded && <h3>Kompletność i świeżość danych</h3>}
         <p className="manual-review" data-testid="quality-missing">
           Odpowiedź nie zawiera macierzy kompletności i świeżości sekcji (zapis sprzed jej
           wprowadzenia). Brak informacji nie oznacza, że dane są aktualne ani kompletne.
@@ -52,8 +55,8 @@ export function SectionQualityMatrix({ matrix, now }: SectionQualityMatrixProps)
   const warnings = ageWarnings(value, now ?? openedAt);
 
   return (
-    <section className="result-section" aria-label="Kompletność i świeżość danych">
-      <h3>Kompletność i świeżość danych</h3>
+    <section className={sectionClass} aria-label="Kompletność i świeżość danych">
+      {!embedded && <h3>Kompletność i świeżość danych</h3>}
       <p className="result-preview" data-testid="quality-scope-note">
         Status i świeżość dotyczą każdej sekcji osobno — żaden zbiorczy status nie gwarantuje
         kompletności całej analizy. Ocena została zapisana z analizą (punkt odniesienia:{" "}

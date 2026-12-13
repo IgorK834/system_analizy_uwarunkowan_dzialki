@@ -1,0 +1,42 @@
+import { MpzpActsList } from "@/components/MpzpActsList";
+import { MpzpDiscoveryCard } from "@/components/MpzpDiscoveryCard";
+import { MpzpDocumentSelectionCard } from "@/components/MpzpDocumentSelectionCard";
+import { MpzpStatusBanner } from "@/components/MpzpStatusBanner";
+import { MpzpZoneCard } from "@/components/MpzpZoneCard";
+import type { MpzpActResult, MpzpDiscoverySection, MpzpStatus, MpzpZoneResult } from "@/lib/types";
+
+export function MpzpSection({
+  zones,
+  discovery,
+  acts,
+  status,
+}: {
+  zones: MpzpZoneResult[];
+  discovery: MpzpDiscoverySection | null;
+  acts: MpzpActResult[];
+  status: MpzpStatus | null;
+}) {
+  const hasActs = acts.length > 0 || (discovery?.acts.length ?? 0) > 0;
+  return (
+    <section className="result-section" aria-label="Strefy MPZP">
+      <h3>MPZP</h3>
+      <MpzpStatusBanner status={status} />
+      <MpzpDocumentSelectionCard selection={status?.document_selection} acts={acts} />
+      {zones.length === 0 && (
+        <p className="section-empty" data-testid="mpzp-zones-empty">
+          Nie ustalono stref MPZP przecinających działkę.
+          {hasActs ? " Poniżej akty planów wskazane przez źródła (akt nie jest strefą)." : ""}
+        </p>
+      )}
+      {zones.length > 0 && (
+        <ul className="result-list" aria-label="Wszystkie strefy MPZP działki">
+          {zones.map((zone, index) => (
+            <MpzpZoneCard key={zone.zone_id ?? `${zone.zone_symbol}-${index}`} zone={zone} />
+          ))}
+        </ul>
+      )}
+      <MpzpActsList acts={acts} rejected={status?.rejected_acts ?? []} />
+      {discovery && <MpzpDiscoveryCard discovery={discovery} />}
+    </section>
+  );
+}
