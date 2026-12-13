@@ -526,7 +526,8 @@ describe("Widok 3D — scenariusz końcowy BK-801 na prawdziwej stronie", () => 
     await screen.findByText(/Stan krajowy #42/);
     expect(screen.getByText(/nie obsługuje WebGL/)).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Widok mapy" })).toBeDisabled();
-    expect(mapState.layers.has(pogLayerId(POG_LAYER_IDS.zonesFill, "binding"))).toBe(true);
+    // Warstwy POG dochodzą asynchronicznie po opisie stanu krajowego — pod obciążeniem CI asercja bez czekania bywała za wczesna.
+    await waitFor(() => expect(mapState.layers.has(pogLayerId(POG_LAYER_IDS.zonesFill, "binding"))).toBe(true));
   });
 
   it("środek mapy poza gminami korpusu: przełączenie na 3D zostaje w 2D z wyjaśnieniem", async () => {
