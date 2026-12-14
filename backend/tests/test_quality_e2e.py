@@ -36,7 +36,7 @@ from app.schemas.source import SectionQualityMatrix, SourceMetadata
 from app.services.gdos import NatureProtectionSection
 from app.services.isok import FloodRiskSection, IsokServiceUnavailableError
 from app.services.persistence import build_analyze_response_from_analysis
-from app.services.report import generate_analysis_report_pdf
+from app.services.report import generate_analysis_annex_pdf, generate_analysis_report_pdf
 from tests import test_terrain_e2e as base
 from tests.test_terrain_e2e import (
     CONTROL,
@@ -227,9 +227,11 @@ def test_matrix_is_the_same_in_api_db_reread_cache_and_pdf() -> None:
         "aktualne wg reguły",
         "świeżość nieustalona",
         "brak potwierdzonego kontraktu",
-        matrix["policy_version"],
     ):
         assert expected in pdf_text, expected
+    with SessionLocal() as db:
+        annex_text = _pdf_text(generate_analysis_annex_pdf(analysis_id, db))
+    assert matrix["policy_version"] in annex_text  # wersja polityki jakości jest w Załączniku technicznym
     assert matrix["matrix_sha256"] in _squash(pdf_text)
     _write_evidence("bk-504-505/02-report.pdf", report.content)
 

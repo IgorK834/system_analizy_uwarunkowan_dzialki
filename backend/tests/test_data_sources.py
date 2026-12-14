@@ -644,3 +644,32 @@ def test_entry_is_immutable_snapshot() -> None:
     snapshot = copy.deepcopy(entry.model_dump())
     assert snapshot["source_id"] == "example_prod"
     assert entry.access_type is AccessType.REST
+
+
+# --- Zgoda na użycie w raporcie PDF (#334, D-01) -----------------------------
+
+
+def test_allowed_for_report_requires_basis_and_attribution() -> None:
+    entry = _valid_production_entry()
+    entry.update(allowed_for_report=True)
+    with pytest.raises(CatalogValidationError):
+        parse_catalog(_catalog_dict(entry))
+    entry.update(report_basis="Decyzja właściciela D-01.", report_attribution="Źródło: Przykładowy właściciel.")
+    assert parse_catalog(_catalog_dict(entry)).get("example_prod").allowed_for_report is True
+
+
+def test_allowed_for_report_defaults_to_false_and_rejects_non_production() -> None:
+    assert parse_catalog(_catalog_dict(_valid_production_entry())).get("example_prod").allowed_for_report is False
+    research = _valid_research_entry()
+    research.update(allowed_for_report=True, report_basis="x", report_attribution="y")
+    with pytest.raises(CatalogValidationError):
+        parse_catalog(_catalog_dict(research))
+
+
+def test_real_catalog_allows_orto_basemap_in_report_with_gugik_attribution() -> None:
+    entry = load_catalog().get("orto_wmts")
+    assert entry.allowed_for_report is True
+    assert entry.report_attribution == "Ortofotomapa: GUGiK, Geoportal.gov.pl"
+    assert "D-01" in (entry.report_basis or "")
+    others = [item.source_id for item in load_catalog().sources if item.allowed_for_report and item.source_id != "orto_wmts"]
+    assert others == []  # zgoda D-01 dotyczy wyłącznie ortofotomapy; OSM i inne źródła nie są dopuszczone

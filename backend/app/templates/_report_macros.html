@@ -1,0 +1,42 @@
+{# ---------- Makra ---------- #}
+{% macro kind(k) %}{% if k %}<span class="kind kind-{{ k }}">{{ {"source_fact": "fakt źródłowy", "computed": "wynik obliczenia", "approximation": "przybliżenie", "manual": "dane ręczne", "model_reading": "odczyt automatyczny"}[k] }}</span>{% endif %}{% endmacro %}
+{% macro chart_figure(c, css) %}
+{% if c.svg %}
+<figure class="chart-figure {{ css }}">{{ c.svg }}<figcaption>{{ c.caption }}</figcaption></figure>
+{% else %}
+<p class="empty">{{ c.note }}</p>
+{% endif %}
+{% endmacro %}
+{% macro na(value) %}{{ value if value is not none else not_specified }}{% endmacro %}
+{% macro source_line(src) %}{% if src %}{{ src.name }}{% if src.version %} ({{ src.version }}){% endif %}{% if src.fetched_at %}, pobrano {{ src.fetched_at }}{% endif %}{% if src.response_status %}, HTTP {{ src.response_status }}{% endif %}{% if src.release %}, wydanie #{{ src.release }}{% endif %}{% if src.confidence %}; pewność {{ src.confidence.pct }} ({{ src.confidence.label }}){% endif %}{% else %}{{ not_specified }}{% endif %}{% endmacro %}
+{% macro map_figure(map_id) %}
+{% set m = maps.get(map_id) %}
+{% if not m %}
+<p class="empty">Mapa niedostępna: {{ map_unavailable or "nie wygenerowano mapy." }}</p>
+{% elif m.status != "rendered" %}
+<p class="empty">{{ m.title }} — nie narysowano. {{ m.empty_reason }}</p>
+{% else %}
+<figure class="map" data-map="{{ m.id }}">
+  <img src="{{ m.data_uri }}" alt="{{ m.title }}" />
+  <figcaption>
+    <strong>{{ m.title }}.</strong> {{ m.mode_label }}.
+    <span data-map-part="basemap"><strong>Podkład:</strong> {% if m.basemap_used %}ortofotomapa ({{ m.basemap_attribution }}), pobrana {{ m.basemap_fetched_at or not_specified }}{% else %}<strong>brak</strong> — {{ m.basemap_absence }}{% endif %}.</span>
+    <span data-map-part="scale">Układ {{ m.crs }}; {{ m.scale_text }}; strzałka N wskazuje północ.</span>
+    <span data-map-part="as-of"><strong>Stan na:</strong> {% if m.data_dates %}{{ m.data_dates|join(", ") }}{% else %}{{ not_specified }}{% endif %}{% if m.layer_sources %}; źródła warstw: {{ m.layer_sources|join(", ") }}{% endif %}{% if m.data_release_ids %}; wydania danych #{{ m.data_release_ids|join(", #") }}{% endif %}.</span>
+    {% if m.style_version %}Styl POG {{ m.style_version }}{% if not m.style_from_analysis %} (analiza sprzed zapisu stylu — użyto bieżącego){% endif %}. {% endif %}
+    {% if not m.from_snapshot %}<strong>Mapa odtworzona z danych snapshotu — analiza sprzed zamrażania map.</strong>{% endif %}
+    <span class="tech">Skrót kontrolny mapy: {{ m.semantic_short }}…; PNG {{ m.png_sha_short }}…</span>
+  </figcaption>
+  {% if m.legend %}
+  <table class="legend" data-legend="{{ m.id }}">
+    {% for entry in m.legend %}
+    <tr><td style="width: 9mm">{% if entry.kind != "note" %}<span class="swatch{% if entry.line_dash %} swatch-dashed{% endif %}" style="background: {{ entry.fill or '#ffffff' }}; border-color: {{ entry.outline }};"></span>{% endif %}</td>
+        <td>{{ entry.label }}{% if entry.kind == "approximation" %} <span class="kind kind-approximation">przybliżenie</span>{% endif %}</td>
+        <td style="width: 45mm">{{ entry.pattern_label }}{% if entry.line_dash %}, obrys przerywany{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</figure>
+{% for note in m.notes %}<p class="note">{{ note }}</p>{% endfor %}
+{% endif %}
+{% endmacro %}

@@ -25,10 +25,12 @@ from app.schemas.analyze import AnalyzeResponse, RiskSectionResult, TerrainResul
 from app.schemas.source import SourceMetadata
 from app.services.report import (
     AnalysisRecordMeta,
+    _build_annex_context,
     _build_limitations,
     _build_report_context,
     _html_to_pdf,
     _offline_url_fetcher,
+    _render_annex_html,
     _render_report_html,
 )
 from app.services.report_map import render_report_maps
@@ -48,6 +50,16 @@ def _render(fixture: str) -> tuple[str, bytes]:
     record = AnalysisRecordMeta(result_contract_version="analysis-v9", data_release_ids=(7, 12),
                                 cache_signature="sig-123")
     html = _render_report_html(_build_report_context(response, maps, record))
+    return html, _html_to_pdf(html)
+
+
+@lru_cache(maxsize=8)
+def _render_annex(fixture: str) -> tuple[str, bytes]:
+    response, _ = load_fixture(fixture)
+    maps = render_report_maps(reference_snapshot(fixture, "zones"), basemap_dir="")
+    record = AnalysisRecordMeta(result_contract_version="analysis-v9", data_release_ids=(7, 12),
+                                cache_signature="sig-123")
+    html = _render_annex_html(_build_annex_context(response, maps, record))
     return html, _html_to_pdf(html)
 
 
@@ -86,8 +98,8 @@ def _rows(html: str, kind: str) -> list[list[str]]:
 
 def _sections(pdf: bytes) -> dict[int, str]:
     text = _text(pdf)
-    # Nagłówki w treści — za stroną tytułową (spis treści i rodzaje ustaleń).
-    cursor = text.find("Rodzaje ustaleń")
+    # Nagłówki w treści — za stroną tytułową (streszczenie, spis treści i jego objaśnienie).
+    cursor = text.find("Oznaczenia rodzajów ustaleń")
     positions = []
     for section in REPORT_SECTIONS:
         heading = f"{section.number}. {section.title}"
@@ -95,7 +107,7 @@ def _sections(pdf: bytes) -> dict[int, str]:
         assert index > cursor, heading
         positions.append((section.number, index))
         cursor = index
-    positions.append((11, text.find("Załącznik A. Mapowanie pól API", cursor)))
+    positions.append((11, len(text)))
     return {
         number: text[start:positions[i + 1][1]]
         for i, (number, start) in enumerate(positions[:-1])
@@ -123,7 +135,9 @@ def test_report_has_ten_sections_in_order_and_appendix() -> None:
     sections = _sections(pdf)
     assert list(sections) == list(range(1, 11))
     assert all(len(body) > 80 for body in sections.values())
-    assert "Załącznik A. Mapowanie pól API na elementy raportu" in text
+    # #334: mapowanie pól API i rejestr źródeł są w osobnym Załączniku technicznym, nie w raporcie głównym.
+    assert "Załącznik A. Mapowanie pól API" not in text
+    assert "Załączniku technicznym" in text
     assert "Spis treści" in text
     for label in ("fakt źródłowy", "wynik obliczenia", "przybliżenie", "dane ręczne"):
         assert label in text
@@ -296,14 +310,15 @@ def test_long_tables_keep_every_row_and_long_polish_text() -> None:
         header_pages = [
             number for number, page in enumerate(doc) if "Fragment dowodowy" in page.get_text()
         ]
-        mapping_pages = [
-            number for number, page in enumerate(doc) if "Pole API (wzorzec)" in page.get_text()
-        ]
         zone_header_pages = [
             number for number, page in enumerate(doc) if "Rodzaj strefy" in page.get_text()
         ]
     # Nagłówek długich tabel powtarza się na każdej stronie, na którą tabela przechodzi.
-    assert len(header_pages) >= 2 and len(mapping_pages) >= 2 and len(zone_header_pages) >= 2
+    assert len(header_pages) >= 2 and len(zone_header_pages) >= 2
+    _, annex = _render_annex("long_tables")
+    with _doc(annex) as annex_doc:
+        mapping_pages = [n for n, page in enumerate(annex_doc) if "Pole API (wzorzec)" in page.get_text()]
+    assert len(mapping_pages) >= 2  # nagłówek tabeli mapowania powtarza się w Załączniku technicznym
     _save_evidence("long_tables", pdf)
 
 
@@ -368,22 +383,30 @@ def test_maps_are_embedded_with_legend_scale_and_release_metadata() -> None:
     assert "Mapa 4. Strefy POG oraz OUZ, OZS i OSDIS." in text
     assert "Tryb tematyczny: Strefy planistyczne" in text
     assert "podziałka 10 m" in text and "EPSG:2180" in text
-    assert "wydania danych: #12" in text and "wydania danych: #7" in text
-    assert "pobrane 20.09.2026 09:29" in text
-    assert "neutralne (bez pobierania WMS)" in text
+    assert "wydania danych #" in _squash(text).replace("wydaniadanych#", "wydania danych #")
+    assert "Stan na: 20.09.2026 09:29" in text
+    assert "Podkład:brak" in _squash(text) or "Podkład: brak" in text  # jawna informacja o braku podkładu (#334)
     assert "OUZ — obszar uzupełnienia zabudowy" in text
     assert "ukośne kreskowanie" in text
 
 
-def test_provenance_section_lists_versions_releases_and_map_hashes() -> None:
+def test_main_report_keeps_only_compact_sources_and_points_to_annex() -> None:
     _, pdf = _render("multizone")
     section = _sections(pdf)[9]
-    assert "analysis-v9" in section and "report-v2/" in section
+    assert "Tabela 9.1" in section and "Załączniku technicznym" in section
+    assert "analysis-v9" not in section and "sig-123" not in section  # szczegóły techniczne są w załączniku
+
+
+def test_annex_lists_versions_releases_and_map_hashes() -> None:
+    _, annex = _render_annex("multizone")
+    section = _text(annex)
+    assert "Załącznik techniczny" in section and "Załącznik A. Mapowanie pól API" in section
+    assert "analysis-v9" in section and "report-v3/" in section
     assert "Wydania: #7, #12, #21." in section and "sig-123" in section
     snapshot = reference_snapshot("multizone", "zones")
     assert _squash(snapshot["semantic_sha256"]) in _squash(section)
     assert "zgodność z zapisem: tak" in section
-    assert "neutralne tło — PDF nie pobiera WMS/OSM/KIUT" in section
+    assert "brak podkładu" in section and "PDF nie pobiera WMS/WMTS/OSM" in section
     assert "c" * 63 + "3" in _squash(section)
 
 
@@ -395,7 +418,7 @@ def test_limitations_include_map_warnings_and_rebuilt_snapshot_notice() -> None:
     assert any("Analiza sprzed zamrażania map" in item for item in limitations)
     html = _render_report_html(_build_report_context(response, rebuilt))
     assert "Mapa odtworzona z danych snapshotu" in html
-    assert "odtworzona z danych snapshotu (analiza sprzed BK-503)" in html
+    assert "analiza sprzed zamrażania map" in html
 
 
 def test_template_escapes_untrusted_values() -> None:

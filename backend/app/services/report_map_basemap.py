@@ -119,13 +119,23 @@ def load_basemap_image(
     reference: Mapping[str, Any] | None,
     frame: Mapping[str, float],
     directory: str | None,
+    stored_png: bytes | None = None,
 ) -> tuple[Image.Image | None, str | None]:
-    """Wycina kadr z zapisanego podkładu; (obraz, adnotacja) — bez sieci."""
+    """Wycina kadr z zapisanego podkładu; (obraz, adnotacja) — bez sieci.
+
+    ``stored_png`` to ``analyses.report_basemap_png`` (podkład zszyty przy zapisie analizy, #334): używany, gdy
+    ``reference.store == "analysis"``; jego SHA-256 musi zgadzać się ze snapshotem. Inaczej szukamy w katalogu artefaktów.
+    """
     if not reference or reference.get("mode") != "artifact":
         return None, None
-    if not directory:
-        return None, BASEMAP_UNAVAILABLE_NOTE
-    content = _find_artifact_bytes(str(reference.get("sha256")), directory)
+    if reference.get("store") == "analysis":
+        content = stored_png if stored_png and hashlib.sha256(stored_png).hexdigest() == reference.get("sha256") else None
+        if content is None:
+            return None, BASEMAP_UNAVAILABLE_NOTE
+    else:
+        if not directory:
+            return None, BASEMAP_UNAVAILABLE_NOTE
+        content = _find_artifact_bytes(str(reference.get("sha256")), directory)
     if content is None:
         return None, BASEMAP_UNAVAILABLE_NOTE
     try:

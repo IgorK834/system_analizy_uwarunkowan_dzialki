@@ -72,7 +72,15 @@ from app.services.terrain import terrain_from_snapshot
 from app.services.mpzp_zones import ZONE_SYMBOL_ALLOWED_PATTERN, ZONE_SYMBOL_MAX_LENGTH
 from app.shared.act_identifier import bounded_act_identifier
 from app.shared.zone_symbol import ZONE_SYMBOL_RULES_VERSION
-from app.services.report_map_snapshot import build_report_map_snapshot
+from app.services.report_basemap_fetch import (
+    REASON_DISABLED,
+    REASON_FRAME,
+    STORE_ANALYSIS,
+    ReportBasemap,
+    basemap_from_stored,
+    neutral_reference,
+)
+from app.services.report_map_snapshot import build_report_map_snapshot, compute_report_frame
 from app.services.completeness import (
     build_completeness,
     completeness_from_snapshot,
@@ -313,6 +321,7 @@ def save_analysis(
     pending_plan_id: str | None = None,
     pending_zone_symbol_candidates: list[str] | None = None,
     pending_document: DocumentBlob | None = None,
+    report_basemap: ReportBasemap | None = None,
 ) -> Analysis:
     """Atomowo zapisuje wszystkie wypełnione sekcje ``AnalyzeResponse``.
 
@@ -499,7 +508,8 @@ def save_analysis(
 
         # BK-503: mapy raportu są zamrażane razem z analizą — raport nie
         # sięga później po bieżący stan źródeł ani bieżącą konfigurację.
-        analysis.report_map_snapshot = freeze_report_map_snapshot(result, parcel)
+        analysis.report_map_snapshot = freeze_report_map_snapshot(result, parcel, report_basemap)
+        analysis.report_basemap_png = report_basemap.png if report_basemap is not None else None
 
         for source_data in collect_source_records(result, context_result):
             db.add(
@@ -540,18 +550,39 @@ def save_analysis(
         raise
 
 
-def freeze_report_map_snapshot(result: AnalyzeResponse, parcel: Parcel) -> dict[str, Any] | None:
+def freeze_report_map_snapshot(
+    result: AnalyzeResponse, parcel: Parcel, basemap: ReportBasemap | None = None
+) -> dict[str, Any] | None:
     """Zamrożona specyfikacja map raportu albo ``None`` przy błędzie budowy.
 
     Błąd zamrożenia nie może wycofać zapisu analizy: mapa jest prezentacją,
     a nie ustaleniem. Raport takiej analizy odtwarza mapy ze snapshotu danych
     i jawnie oznacza brak zamrożonej konfiguracji.
+
+    ``basemap`` to podkład pobrany przed zapisem (#334). Gdy go nie ma, bo pobieranie jest wyłączone, snapshot
+    zapisuje jawny powód (``reason_code=disabled``), żeby raport nie milczał o neutralnym tle.
     """
+    if basemap is None and not settings.report_map_basemap_enabled and not settings.report_map_basemap_artifact_dir:
+        basemap = ReportBasemap(neutral_reference(REASON_DISABLED))
     try:
-        return build_report_map_snapshot(result, to_shape(parcel.geometry))
+        return build_report_map_snapshot(result, to_shape(parcel.geometry), basemap=basemap)
     except Exception:  # noqa: BLE001 - mapa jest opcjonalną prezentacją
         logger.exception("report_map_snapshot_freeze_failed parcel=%s", parcel.parcel_identifier)
         return None
+
+
+def _reusable_basemap(analysis: Analysis, response: AnalyzeResponse) -> ReportBasemap | None:
+    """Podkład zapisany z analizą, jeśli nadal obejmuje kadr (wznowienie nie pobiera kafli ponownie)."""
+    snapshot = analysis.report_map_snapshot or {}
+    reference = (snapshot.get("render_config") or {}).get("basemap")
+    if not isinstance(reference, dict):
+        return None
+    if reference.get("mode") != "artifact" or reference.get("store") != STORE_ANALYSIS:
+        # Brak podkładu (wyłączony, niedostępny, katalog artefaktów) zostaje tak, jak zapisano przy analizie.
+        return ReportBasemap(reference) if reference.get("mode") in {"neutral", "unavailable"} else None
+    frame = compute_report_frame(response, to_shape(analysis.parcel.geometry))
+    reused = basemap_from_stored(reference, analysis.report_basemap_png, frame)
+    return reused or ReportBasemap(neutral_reference(REASON_FRAME))
 
 
 def refresh_report_map_snapshot(analysis: Analysis, db: Session) -> None:
@@ -564,7 +595,9 @@ def refresh_report_map_snapshot(analysis: Analysis, db: Session) -> None:
     db.flush()
     db.expire(analysis)
     response = build_analyze_response_from_analysis(analysis, db)
-    analysis.report_map_snapshot = freeze_report_map_snapshot(response, analysis.parcel)
+    basemap = _reusable_basemap(analysis, response)
+    analysis.report_map_snapshot = freeze_report_map_snapshot(response, analysis.parcel, basemap)
+    analysis.report_basemap_png = basemap.png if basemap is not None else None
     matrix = build_section_quality(response.model_copy(update={"section_quality": None}))
     analysis.section_quality = quality_to_snapshot(matrix)
     analysis.completeness = completeness_to_snapshot(

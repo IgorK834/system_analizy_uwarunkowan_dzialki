@@ -22,6 +22,7 @@ from app.services.audit_package import AuditPackageNotFoundError, generate_audit
 from app.services.report import (
     AnalysisReportNotFoundError,
     AnalysisReportRenderError,
+    generate_analysis_annex_pdf,
     generate_analysis_report_pdf,
 )
 
@@ -81,6 +82,59 @@ def get_analysis_report(
     # Nazwa pliku zawiera tylko identyfikator liczbowy z walidowanej ścieżki,
     # więc Content-Disposition jest bezpieczny (brak wstrzyknięcia nagłówka).
     filename = f"raport_analizy_{analysis_id}.pdf"
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            **SENSITIVE_RESPONSE_HEADERS,
+        },
+    )
+
+
+@router.get(
+    "/{analysis_id}/annex",
+    responses={
+        200: {
+            "content": {"application/pdf": {}},
+            "description": "Załącznik techniczny raportu (PDF): rejestr źródeł, provenance map i mapowanie pól API.",
+        },
+        403: {"model": ErrorResponse},
+        404: {"model": ErrorResponse},
+        429: {"model": ErrorResponse},
+        500: {"model": ErrorResponse},
+    },
+    dependencies=[Depends(_report_limit), Depends(require_analysis_token)],
+    response_class=StreamingResponse,
+    description=(
+        "Generuje Załącznik techniczny do raportu PDF (#334): rejestr źródeł z adresami i sumami SHA-256, wydania danych, "
+        "wersje kontraktów, provenance map (w tym podkładu ortofotomapy) oraz mapowanie pól API na elementy raportu. "
+        "Jak raport główny powstaje wyłącznie z zapisanego snapshotu analizy (bez sieci), wymaga tego samego tokenu "
+        "dostępu i ma te same nagłówki prywatności. Endpoint ``GET /report/{id}`` nadal zwraca wyłącznie raport główny."
+    ),
+)
+def get_analysis_annex(
+    analysis_id: int = Path(
+        gt=0,
+        description="Identyfikator zapisanej analizy.",
+        examples=[123],
+    ),
+    db: Session = Depends(get_db),
+) -> StreamingResponse:
+    try:
+        pdf_bytes = generate_analysis_annex_pdf(analysis_id, db)
+    except AnalysisReportNotFoundError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail="Analiza o podanym identyfikatorze nie istnieje.",
+        ) from exc
+    except AnalysisReportRenderError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail="Nie udało się wygenerować załącznika technicznego.",
+        ) from exc
+
+    filename = f"zalacznik_techniczny_{analysis_id}.pdf"
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
         media_type="application/pdf",

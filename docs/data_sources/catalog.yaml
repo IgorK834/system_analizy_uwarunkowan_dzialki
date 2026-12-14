@@ -355,9 +355,17 @@ sources:
       GetCapabilities deklaruje AccessConstraints „brak ograniczeń” oraz Fees:
       korzystanie z usługi oznacza akceptację Regulaminu Geoportalu
       (geoportal.gov.pl). Przy prezentacji podawane jest źródło (GUGiK /
-      Geoportal.gov.pl). Warunki dla wersji drukowanej (PDF) nie zostały
-      potwierdzone — patrz notes.
+      Geoportal.gov.pl). Użycie w raporcie PDF
+      zatwierdzone decyzją właściciela D-01 (2026-12-13) — patrz report_basis.
     attribution: "Ortofotomapa: Główny Urząd Geodezji i Kartografii (GUGiK), Geoportal.gov.pl."
+    # D-01 (decyzja właściciela 2026-12-13, #334): ortofotomapa może być podkładem w raporcie PDF i w pakietach
+    # audytowych (prezentacja, nie redystrybucja danych), z podaną atrybucją.
+    allowed_for_report: true
+    report_basis: >-
+      Decyzja właściciela D-01 (2026-12-13) na podstawie GetCapabilities usługi WMTS: AccessConstraints
+      „brak ograniczeń”; Fees — korzystanie z usługi oznacza akceptację Regulaminu Geoportalu. Użycie wyłącznie
+      jako podkład rysunkowy (kafle pobierane przy zapisie analizy, zszyte i przeliczone do EPSG:2180), z atrybucją.
+    report_attribution: "Ortofotomapa: GUGiK, Geoportal.gov.pl"
     expected_update_interval: "not_published"
     sla: "not_published"
     last_manual_verification: 2026-12-11
@@ -373,7 +381,7 @@ sources:
       z opisu zadania zwróciły 404 — proxy używa trybu KVP WMTS. Przycięty
       kontrakt i kafle: tests/fixtures/source_contracts/orto_wmts_*. Proxy:
       app/services/wms_tiles.py. Użycie jako podkładu w raporcie PDF (#334)
-      wymaga potwierdzenia warunków licencyjnych przez właściciela.
+      zatwierdzone decyzją właściciela D-01 (2026-12-13).
 
   - source_id: egib_geometry_warsaw
     name: "Działki EGiB Warszawy — geometria i atrybuty uwolnione"

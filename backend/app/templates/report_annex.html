@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+{#- Załącznik techniczny raportu (#334, ADR-039): rejestr źródeł, provenance (w tym podkładu map) i mapowanie pól API.
+    Osobny plik PDF generowany z tego samego snapshotu analizy co raport główny, bez sieci. -#}
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<title>{{ annex_title }}</title>
+<style>
+{% include "_report_style.html" %}
+</style>
+</head>
+<body>
+
+<section class="cover annex-cover">
+  <h1>{{ annex_title }}</h1>
+  <div class="subtitle">{{ system_name }} — układ raportu {{ layout_version }}</div>
+  <table class="kv meta">
+    <tr><th>{{ subject_label }}</th><td><span class="parcel-id">{{ parcel_identifier if parcel_identifier else "działka nieustalona" }}</span></td></tr>
+    <tr><th>Identyfikator analizy</th><td>{{ analysis_id if analysis_id is not none else not_specified }}</td></tr>
+    <tr><th>Stan na (data analizy)</th><td>{{ analyzed_at or not_specified }}</td></tr>
+    <tr><th>Dokument główny</th><td>{{ title }} — ta sama analiza; Załącznik techniczny uzupełnia go o dane do weryfikacji i odtwarzalności, nie zmienia żadnego ustalenia.</td></tr>
+    <tr><th>Załącznik wygenerowano</th><td>{{ generated_at or not_specified }} — wyłącznie z zapisanego snapshotu analizy, bez ponownego pobierania źródeł.</td></tr>
+  </table>
+  <div class="toc">
+    <h3>Spis treści</h3>
+    <ol>
+      <li><a href="#annex-sources">Załącznik B. Rejestr źródeł i provenance</a></li>
+      <li><a href="#appendix-mapping">Załącznik A. Mapowanie pól API na elementy raportu</a></li>
+    </ol>
+  </div>
+</section>
+
+<section class="report-section" id="annex-sources">
+  <h2>Załącznik B. Rejestr źródeł i provenance</h2>
+<h3>Tabela B.1. Rejestr źródeł danych</h3>
+  {% if sources %}
+  <table class="data">
+    <colgroup><col style="width: 26%"><col style="width: 17%"><col style="width: 13%"><col style="width: 8%"><col style="width: 20%"><col style="width: 16%"></colgroup>
+    <thead><tr><th>Źródło</th><th>Wersja / wydanie</th><th>Pobrano</th><th>HTTP</th><th>SHA-256 artefaktu</th><th>Pewność / weryfikacja</th></tr></thead>
+    <tbody>
+    {% for source in sources %}
+      <tr data-row="source">
+        <td>{{ source.source_name|lbl("source") }}{% if source.source_url %}<br><span class="mono">{{ source.source_url }}</span>{% endif %}</td>
+        <td>{{ source.source_version or "—" }}{% if source.data_release_id %}<br>wydanie #{{ source.data_release_id }}{% endif %}{% if source.act_version %}<br><span class="mono">{{ source.act_version }}</span>{% endif %}</td>
+        <td>{{ source.fetched_at if source.fetched_at else "brak danych" }}</td>
+        <td>{{ source.response_status }}</td>
+        <td class="mono">{{ source.artifact_sha256 or "—" }}</td>
+        <td>{{ source.confidence_pct }} ({{ source.confidence_label }})<br><small>{{ "wymaga ręcznej weryfikacji" if source.manual_review_required else "nie wymaga weryfikacji" }}</small></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty">Dane niedostępne — brak zarejestrowanych źródeł dla tej analizy.</p>
+  {% endif %}
+  <h3>Tabela B.2. Wydania danych przypięte do analizy</h3>
+  {% if provenance.releases %}<p>Wydania: #{{ provenance.releases|join(", #") }}.</p>{% else %}<p class="note">Analiza nie korzystała z lokalnych wydań danych albo ich nie zapisano.</p>{% endif %}
+  {% if provenance.cache_signature %}<p class="note">Sygnatura stanu wydań: <span class="mono">{{ provenance.cache_signature }}</span></p>{% endif %}
+  <h3>Tabela B.3. Wersje kontraktów snapshotu</h3>
+  <table class="kv">
+    {% for label, value in provenance.contracts %}<tr><th>{{ label }}</th><td class="mono">{{ value }}</td></tr>{% endfor %}
+  </table>
+  <h3>Tabela B.4. Provenance map raportu</h3>
+  {% if provenance.maps %}
+  <table class="kv">
+    <tr><th>Pochodzenie specyfikacji</th><td>{% if provenance.maps.from_snapshot %}zamrożona przy zapisie analizy (zapisana specyfikacja map){% else %}odtworzona z danych snapshotu (analiza sprzed BK-503){% endif %}</td></tr>
+    <tr><th>Konfiguracja renderowania</th><td class="mono">{{ provenance.maps.config_version }}; tryb POG {{ provenance.maps.pog_theme }}; styl POG {{ provenance.maps.pog_style_version or "—" }}</td></tr>
+    <tr><th>Hash semantyczny (dane + konfiguracja)</th><td class="mono">{{ provenance.maps.semantic_sha256 }}{% if provenance.maps.from_snapshot %}<br>zgodność z zapisem: {{ "tak" if provenance.maps.integrity_ok else "NIE" }}{% endif %}</td></tr>
+    <tr><th>Środowisko renderowania</th><td><small>Pillow {{ provenance.maps.environment.pillow }}; font {{ provenance.maps.environment.font_family }} — {{ provenance.maps.environment.font_file }}</small>{% if provenance.maps.environment.font_sha256 %}<br><span class="mono">SHA-256 fontu: {{ provenance.maps.environment.font_sha256 }}</span>{% endif %}</td></tr>
+    <tr><th>Podkład</th><td>{% set bm = provenance.maps.basemap %}{% if bm.used %}ortofotomapa (WMTS Geoportalu, siatka EPSG:3857, kafle zszyte i przeliczone do EPSG:2180); zoom {{ bm.zoom }}, kafli: {{ bm.tile_count }}; pobrano {{ provenance.maps.basemap_fetched_at or not_specified }}; źródło: Ortofotomapa GUGiK (usługa WMTS Geoportalu)<br>Atrybucja: {{ bm.attribution }}<br><small>Podstawa użycia w raporcie: {{ bm.license }}</small><br><span class="mono">SHA-256 PNG podkładu: {{ bm.sha256 }}</span>{% if bm.tiles %}<br><small>Kafle (z/x/y — SHA-256):</small>{% for tile in bm.tiles %}<br><span class="mono">{{ tile.z }}/{{ tile.x }}/{{ tile.y }} — {{ tile.sha256 }}</span>{% endfor %}{% endif %}{% else %}<strong>brak podkładu</strong> — {{ bm.absence_text or "neutralne tło" }}; PDF nie pobiera WMS/WMTS/OSM{% endif %}</td></tr>
+  </table>
+  <table class="data">
+    <colgroup><col style="width: 45%"><col style="width: 15%"><col style="width: 40%"></colgroup>
+    <thead><tr><th>Mapa</th><th>Status</th><th>SHA-256 PNG (identyczne środowisko)</th></tr></thead>
+    <tbody>{% for image in provenance.maps.images %}<tr><td>{{ image.title }}</td><td>{{ "narysowana" if image.status == "rendered" else "pusta — powód w sekcji" }}</td><td class="mono">{{ image.sha256 or "—" }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p class="empty">Mapy nie zostały wygenerowane — brak provenance map.</p>
+  {% endif %}
+</section>
+
+<section class="report-section new-page" id="appendix-mapping">
+  <h2>Załącznik A. Mapowanie pól API na elementy raportu</h2>
+  <p class="note">Każde pole kontraktu <span class="mono">AnalyzeResponse</span> ma odpowiednik w raporcie albo jawne uzasadnienie pominięcia (wzorce: <span class="mono">[]</span> — element listy, <span class="mono">*</span> — dowolny ciąg). Kolumna „Ta analiza” podaje liczbę wartości obecnych oraz null/pustych w snapshocie.</p>
+  <table class="data">
+    <colgroup><col style="width: 30%"><col style="width: 6%"><col style="width: 36%"><col style="width: 12%"><col style="width: 16%"></colgroup>
+    <thead><tr><th>Pole API (wzorzec)</th><th>§</th><th>Element raportu / uzasadnienie pominięcia</th><th>Rodzaj</th><th>Ta analiza</th></tr></thead>
+    <tbody>
+    {% for row in field_mapping %}
+      <tr data-row="mapping"><td class="mono">{{ row.pattern }}</td><td>{{ row.section }}</td><td>{% if row.reason %}<em>pominięte:</em> {{ row.reason }}{% else %}{{ row.element }}{% endif %}</td><td>{{ row.kind }}</td><td><small>{{ row.presence }}</small></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>

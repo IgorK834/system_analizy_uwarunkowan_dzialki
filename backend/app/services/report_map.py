@@ -36,6 +36,7 @@ from app.modules.reporting.domain.map_snapshot import (
     validate_snapshot,
     verify_semantic_hash,
 )
+from app.services.report_basemap_fetch import describe_reference
 from app.services.report_map_basemap import load_basemap_image
 
 logger = logging.getLogger(__name__)
@@ -99,6 +100,7 @@ def render_report_maps(
     *,
     from_snapshot: bool = True,
     basemap_dir: str | None = None,
+    basemap_png: bytes | None = None,
 ) -> ReportMaps:
     """Renderuje wszystkie mapy snapshotu; nie wykonuje IO sieciowego."""
     validate_snapshot(snapshot)
@@ -117,16 +119,18 @@ def render_report_maps(
         basemap_ref,
         frame,
         basemap_dir if basemap_dir is not None else settings.report_map_basemap_artifact_dir,
+        basemap_png,
     )
     if basemap_note:
         warnings.append(basemap_note)
+    attribution = str(basemap_ref.get("attribution") or "") if basemap_image is not None else ""
     fonts = _load_fonts(str(config["font"]["file"]), str(config["font"]["bold_file"]),
                         int(config["font"]["size_px"]))
     maps: list[RenderedMap] = []
     for spec in snapshot["maps"]:
         png = None
         if spec.get("status") == "rendered":
-            png = _render_png(spec, config, frame, fonts, basemap_image)
+            png = _render_png(spec, config, frame, fonts, basemap_image, attribution)
         maps.append(
             RenderedMap(
                 id=spec["id"],
@@ -165,6 +169,7 @@ def render_report_maps(
         basemap={
             **basemap_ref,
             "used": basemap_image is not None,
+            "absence_text": None if basemap_image is not None else describe_reference(basemap_ref, note=basemap_note),
         },
         warnings=warnings,
     )
@@ -213,6 +218,7 @@ def _render_png(
     frame: Mapping[str, Any],
     fonts: _Fonts,
     basemap_image: Image.Image | None,
+    attribution: str = "",
 ) -> bytes:
     width, height = int(frame["width_px"]), int(frame["height_px"])
     if basemap_image is not None:
@@ -296,6 +302,8 @@ def _render_png(
 
     _draw_scale_bar(draw, frame, fonts)
     _draw_north_arrow(draw, width, fonts)
+    if attribution:
+        _draw_attribution(draw, width, height, attribution, fonts)
     draw.rectangle([0, 0, width - 1, height - 1], outline=(152, 162, 179, 255), width=1)
 
     buffer = io.BytesIO()
@@ -478,6 +486,15 @@ def _draw_scale_bar(draw: ImageDraw.ImageDraw, frame: Mapping[str, Any], fonts: 
     draw.text((x0, y0 - 4), "0", font=fonts.regular, fill=(26, 32, 39, 255), anchor="lb")
     draw.text((x0 + length_px + 6, y0 + 8), label, font=fonts.regular, fill=(26, 32, 39, 255),
               anchor="lb")
+
+
+def _draw_attribution(draw: ImageDraw.ImageDraw, width: int, height: int, text: str, fonts: _Fonts) -> None:
+    """Atrybucja podkładu w prawym dolnym rogu mapy (wymóg D-01: „Ortofotomapa: GUGiK, Geoportal.gov.pl”)."""
+    box = draw.textbbox((0, 0), text, font=fonts.regular)
+    w, h = box[2] - box[0], box[3] - box[1]
+    x1, y1 = width - 6, height - 6
+    draw.rectangle([x1 - w - 10, y1 - h - 8, x1, y1], fill=(255, 255, 255, 225), outline=(152, 162, 179, 255))
+    draw.text((x1 - 5, y1 - 4), text, font=fonts.regular, fill=(26, 32, 39, 255), anchor="rb")
 
 
 def _draw_north_arrow(draw: ImageDraw.ImageDraw, width: int, fonts: _Fonts) -> None:

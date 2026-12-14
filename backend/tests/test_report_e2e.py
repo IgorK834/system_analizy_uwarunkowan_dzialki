@@ -120,6 +120,12 @@ def _report(analysis_id: int) -> bytes:
     return response.content
 
 
+def _annex(analysis_id: int) -> bytes:
+    response = client.get(f"/report/{analysis_id}/annex?access_token={make_analysis_token(analysis_id)}")
+    assert response.status_code == 200, response.text
+    return response.content
+
+
 def _evidence(name: str, content: bytes | str) -> None:
     target = os.environ.get("REPORT_EVIDENCE_DIR")
     if not target:
@@ -183,9 +189,9 @@ def test_release_b_does_not_change_report_of_snapshot_a(
     report_a = _report(analysis_id)
     signature_a = _map_signature(snapshot_a)
     text_a = _pdf_text(report_a)
-    assert snapshot_a["semantic_sha256"] in _squash(text_a)
+    assert snapshot_a["semantic_sha256"] in _squash(_pdf_text(_annex(analysis_id)))  # skróty map są w Załączniku technicznym
     release_a = int(sopot_release["release_id"])  # type: ignore[call-overload]
-    assert f"wydania danych: #{release_a}" in text_a
+    assert f"#{release_a}" in _squash(text_a).replace("wydaniadanych", "")
     zone_a = pog_a.zones[0]
     assert _squash(zone_a.id) in _squash(text_a)
 
@@ -224,9 +230,9 @@ def test_release_b_does_not_change_report_of_snapshot_a(
     assert stored_a == snapshot_a
     assert _map_signature(stored_a) == signature_a
     text_again = _pdf_text(report_a_again)
-    assert snapshot_a["semantic_sha256"] in _squash(text_again)
+    assert snapshot_a["semantic_sha256"] in _squash(_pdf_text(_annex(analysis_id)))
     assert "33 m" not in text_again
-    assert f"wydania danych: #{release_b}" not in text_again
+    assert f"#{release_b}" not in text_again
     assert attempts == []
     digest = lambda pdf: sorted(  # noqa: E731
         hashlib.sha256(pymupdf.Pixmap(doc, image[0]).samples).hexdigest()

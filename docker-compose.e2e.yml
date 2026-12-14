@@ -64,6 +64,8 @@ services:
       MARKET_CONTEXT_ENABLED: "false"
       ADDITIONAL_CONSTRAINTS_ENABLED: "false"
       MAP_TILE_CACHE_DIR: /tmp/e2e-map-tiles
+      # Zamrożony upstream E2E nie obsługuje pobierania kafli przy zapisie analizy — raport ma wtedy jawny brak podkładu.
+      REPORT_MAP_BASEMAP_ENABLED: "false"
       TERRAIN_TILES_CACHE_DIR: /tmp/e2e-map-tiles/terrain
       IMPORT_ARTIFACT_STORAGE_DIR: /tmp/e2e-import-artifacts
       E2E_CONTROL_PORT: "9000"

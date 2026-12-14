@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, LargeBinary, String, Text, func
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, deferred, mapped_column, relationship
 
 from app.db.base import Base
 from app.models.types import ClippedString
@@ -60,6 +60,11 @@ class Analysis(Base):
     # NULL = zapis sprzed migracji 025; raport odtwarza wtedy mapy z danych
     # snapshotu analizy i bieżącej konfiguracji, z jawną adnotacją w PDF.
     report_map_snapshot: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # Podkład ortofoto map raportu (#334, ADR-039): PNG w EPSG:2180 zszyty z kafli WMTS przy zapisie analizy;
+    # opis (SHA-256, zasięg, zoom, licencja, atrybucja, data pobrania) leży w ``report_map_snapshot.render_config.basemap``.
+    # NULL = brak podkładu (wyłączony, niedostępny albo zapis sprzed migracji 049) — raport mówi to wprost.
+    # Ładowany leniwie: nie trafia do zapytań o analizę, tylko do renderowania map PDF.
+    report_basemap_png: Mapped[bytes | None] = deferred(mapped_column(LargeBinary, nullable=True))
     # Trwała macierz kompletności i świeżości sekcji (BK-504, ADR-011), wystawiona
     # przy zapisie analizy z jawnym punktem odniesienia (analyzed_at) i wersją
     # polityki. NULL = zapis sprzed migracji 026: odczyt odtwarza ocenę bieżącą

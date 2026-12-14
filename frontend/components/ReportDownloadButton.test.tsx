@@ -8,13 +8,15 @@ import {
   ReportDownloadButton,
 } from "@/components/ReportDownloadButton";
 
-const { getAnalysisReportMock, getAnalysisAuditPackageMock } = vi.hoisted(() => ({
+const { getAnalysisReportMock, getAnalysisAnnexMock, getAnalysisAuditPackageMock } = vi.hoisted(() => ({
   getAnalysisReportMock: vi.fn(),
+  getAnalysisAnnexMock: vi.fn(),
   getAnalysisAuditPackageMock: vi.fn(),
 }));
 
 vi.mock("@/lib/api", () => ({
   getAnalysisReport: getAnalysisReportMock,
+  getAnalysisAnnex: getAnalysisAnnexMock,
   getAnalysisAuditPackage: getAnalysisAuditPackageMock,
 }));
 
@@ -34,6 +36,7 @@ describe("ReportDownloadButton", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     getAnalysisReportMock.mockReset();
+    getAnalysisAnnexMock.mockReset();
     getAnalysisAuditPackageMock.mockReset();
     createObjectUrlMock.mockClear();
     revokeObjectUrlMock.mockClear();
@@ -67,8 +70,34 @@ describe("ReportDownloadButton", () => {
     const note = screen.getByTestId("report-scope-note");
     expect(note).toHaveTextContent(REPORT_SCOPE_NOTE);
     expect(note).toHaveTextContent(/10 sekcji/);
+    expect(note).toHaveTextContent(/załączniku?\s+technicznym|załącznik technicz/i);
     expect(note).toHaveTextContent(/zapisanego snapshotu analizy/);
     expect(note).toHaveTextContent(/nie zawiera oceny punktowej/);
+  });
+
+  it("pobiera załącznik techniczny jako osobny plik PDF tej samej analizy", async () => {
+    const user = userEvent.setup();
+    const pdf = new Blob(["%PDF-1.7 annex"], { type: "application/pdf" });
+    getAnalysisAnnexMock.mockResolvedValue(pdf);
+    render(<ReportDownloadButton analysisId={78} accessToken="token-78" parcelIdentifier="122101_1.0001.78" />);
+
+    await user.click(screen.getByRole("button", { name: "Pobierz załącznik techniczny (PDF)" }));
+
+    await waitFor(() => expect(getAnalysisAnnexMock).toHaveBeenCalledOnce());
+    expect(getAnalysisAnnexMock).toHaveBeenCalledWith(78, expect.objectContaining({ accessToken: "token-78" }));
+    expect(getAnalysisReportMock).not.toHaveBeenCalled();
+    expect(downloadedFilename).toBe("zalacznik_techniczny_78.pdf");
+  });
+
+  it("pokazuje błąd załącznika technicznego bez wpływu na pobieranie raportu głównego", async () => {
+    const user = userEvent.setup();
+    getAnalysisAnnexMock.mockRejectedValue(new Error("Nie udało się wygenerować załącznika technicznego PDF."));
+    render(<ReportDownloadButton analysisId={79} parcelIdentifier="TEST.79" />);
+
+    await user.click(screen.getByRole("button", { name: "Pobierz załącznik techniczny (PDF)" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("załącznika technicznego");
+    expect(screen.getByRole("button", { name: "Pobierz raport PDF" })).toBeEnabled();
   });
 
   it("pobiera raport bieżącego analysis_id i nadaje mu bezpieczną nazwę", async () => {

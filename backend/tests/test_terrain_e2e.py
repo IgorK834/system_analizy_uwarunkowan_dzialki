@@ -347,7 +347,7 @@ def test_control_measurement_survives_api_db_cache_and_pdf(
         "Siatka źródła wysokości 1 m",
         "Liczba punktów siatki 10000",
         "Rozdzielczość danych źródłowych 1 m",
-        "Spadek, ekspozycja i profil (raster NMT)",
+        "Spadek, ekspozycja i klasy nachylenia (raster NMT)",
         "umiarkowany (5–10%)",
         "DTM_PL-KRON86-NH_TIFF",
         "horn1981-3x3-v1",

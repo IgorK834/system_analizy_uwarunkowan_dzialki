@@ -1236,3 +1236,20 @@ Stan faktyczny w obrębie **synchronicznej** analizy (analiza asynchroniczna #33
   (`test/summaryFixtures.ts`). Istniejące testy, które czytały treść zwiniętych sekcji, rozwijają je (`test/sections.ts`). Nowe moduły w `coverage.include`. E2E: `e2e/result-summary.spec.ts` (układ domyślny i klawiatura), asercje karty w `partial-result.spec.ts`; specyfikacje czytające geometrię, źródła i ostrzeżenia rozwijają sekcje (`openSection`). Wzorce zrzutów wyniku odnowione (zob. `docs/operations/e2e.md`).
 * **Ograniczenia / otwarte:** kryterium „test użyteczności ≤ 10 s u ≥ 4 z 5 osób” należy do badania z udziałem ludzi (Task 27.4, #355) i **pozostaje otwarte**; stopniowanie ostrzeżeń to osobne zadanie (#329); nakładanie panelu wyniku na panel POG na mobile to #333; pełny redesign interfejsu planowany na koniec projektu.
   Do decyzji właściciela: czy zwijać także sekcje tematyczne (dziś tylko dane techniczne), limit 8 pozycji listy ręcznej weryfikacji, brzmienie zastrzeżeń. Bez ADR (brak zmiany architektury).
+
+## Task 24.x — Raport PDF v3: podkład ortofotomapy, wykresy, streszczenie, Załącznik techniczny (#334, 2026-12-13)
+
+Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny-i-podklad-map.md). Decyzje właściciela: D-01 (ortofotomapa w PDF z atrybucją „Ortofotomapa: GUGiK, Geoportal.gov.pl”), D-14 (etykiety #328 bez zmian).
+
+* **Podkład w snapshocie:** `services/report_basemap_fetch.py` (kafle przez `WmsTileProxy.get_tile`, zszycie i reprojekcja do EPSG:2180, PNG + SHA-256, referencja w `render_config.basemap`), kolumna `analyses.report_basemap_png` (migracja 049), pobranie w async orkiestratorze przed zapisem,
+  ponowne użycie przy wznowieniu. Flaga `REPORT_MAP_BASEMAP_ENABLED` (domyślnie `false` w kodzie, `true` w `docker-compose.yml`, `false` w stosie E2E), `REPORT_MAP_BASEMAP_TIMEOUT_SECONDS`, `REPORT_MAP_BASEMAP_MAX_TILES`. Katalog: `orto_wmts` ma `allowed_for_report: true` z podstawą D-01.
+  Awaria pobrania = mapa bez podkładu i jawna informacja pod mapą (powód z etykiety). Render PDF nie używa sieci.
+* **Mapy:** podkład lub jawny brak, legenda, podziałka, strzałka północy, układ, „Stan na” i źródła warstw w podpisie; atrybucja podkładu wrysowana w obraz; skróty techniczne przeniesione do załącznika.
+* **Wykresy** (`report_charts.py`): profil terenu (luki dla NoData), histogram klas nachylenia, róża ekspozycji — lokalne SVG; brak danych = jawna notatka (null ≠ 0).
+* **Streszczenie** na stronie 1 (`report_summary.py`, port `resultSummary.ts`): Co wiemy / Czego nie wiemy / Co sprawdzić ręcznie.
+* **Załącznik techniczny:** `GET /report/{id}/annex` (`zalacznik_techniczny_{id}.pdf`): rejestr źródeł, wydania, wersje kontraktów, provenance map z podkładem, mapowanie pól API (dawny Załącznik A). Frontend: przycisk „Pobierz załącznik techniczny (PDF)” w `ReportDownloadButton`; `GET /report/{id}` bez zmian adresu.
+* **Układ:** `report-v3/2026.12.13-1`; sekcje bez wymuszonych podziałów stron; podział `report.py` na `services/report_sections/*`. Raport główny ≤ 18 stron (test; wielostrefowy fixture 18 str., wynik częściowy dla 23/8 — 11 str.).
+* **Determinizm:** identyczne bajty PDF dla tego samego snapshotu i `export_at` (ustawienie `SOURCE_DATE_EPOCH` dla podzbiorów fontów); źródła niedeterminizmu w ADR-039.
+* **Bez zmiany kontraktu API** (`*_SCHEMA_VERSION`, `RESULT_CONTRACT_VERSION`, `field-mapping.md` bez zmian).
+* **Testy:** `test_report_v3.py`, `test_report_charts.py`, `test_report_summary.py`, `test_report_basemap_fetch.py`, `test_migration_049.py`, rozszerzenia `test_data_sources.py`, `test_report_pdf.py` (podkład w bazie, wznowienie), `ReportDownloadButton.test.tsx`, `api.test.ts`, E2E `downloads.spec.ts`.
+* **Ograniczenia / do decyzji:** OSM nie jest podkładem w PDF (brak serwerowej ścieżki i zgody); pakiet audytowy nie zawiera PNG podkładu ani załącznika; brak mapy BDOT (droga/budynki) dla kadrów większych niż działka; retencja kolumny z PNG; #329 poza zakresem.

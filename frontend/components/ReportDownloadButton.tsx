@@ -3,15 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 
 import { CollapsibleSection } from "@/components/CollapsibleSection";
-import { getAnalysisAuditPackage, getAnalysisReport } from "@/lib/api";
+import { getAnalysisAnnex, getAnalysisAuditPackage, getAnalysisReport } from "@/lib/api";
 import { saveBlob } from "@/lib/download";
 
 // Raport v2 (BK-501–503) powstaje wyłącznie z zapisanego snapshotu analizy;
 // mapy są renderowane z zamrożonych danych, bez pobierania WMS.
 export const REPORT_SCOPE_NOTE =
-  "PDF zawiera 10 sekcji (od identyfikacji działki po ograniczenia interpretacyjne) " +
-  "i powstaje wyłącznie z zapisanego snapshotu analizy — bez ponownego pobierania " +
-  "źródeł. Mapy są zamrożone z chwili analizy; raport nie zawiera oceny punktowej.";
+  "PDF zawiera streszczenie wyniku i 10 sekcji (od identyfikacji działki po ograniczenia " +
+  "interpretacyjne) i powstaje wyłącznie z zapisanego snapshotu analizy — bez ponownego " +
+  "pobierania źródeł. Mapy z podkładem ortofotomapy (jeśli udało się go pobrać), legendą, " +
+  "podziałką i strzałką północy są zamrożone z chwili analizy; raport nie zawiera oceny " +
+  "punktowej. Rejestr źródeł z sumami SHA-256 i mapowanie pól API są w osobnym załączniku " +
+  "technicznym (drugi plik PDF).";
 
 // Pakiet audytowy (BK-505): ZIP do niezależnej weryfikacji wyniku, geometrii i
 // pochodzenia danych bez ponownego odpytywania źródeł.
@@ -38,15 +41,19 @@ export function ReportDownloadButton({
   areaName = null,
 }: ReportDownloadButtonProps) {
   const [report, setReport] = useState<DownloadState>({ loading: false, error: null });
+  const [annex, setAnnex] = useState<DownloadState>({ loading: false, error: null });
   const [audit, setAudit] = useState<DownloadState>({ loading: false, error: null });
   const [packageSha, setPackageSha] = useState<string | null>(null);
   const reportRequestRef = useRef<AbortController | null>(null);
+  const annexRequestRef = useRef<AbortController | null>(null);
   const auditRequestRef = useRef<AbortController | null>(null);
 
   useEffect(
     () => () => {
       reportRequestRef.current?.abort();
       reportRequestRef.current = null;
+      annexRequestRef.current?.abort();
+      annexRequestRef.current = null;
       auditRequestRef.current?.abort();
       auditRequestRef.current = null;
     },
@@ -94,6 +101,17 @@ export function ReportDownloadButton({
     );
   }
 
+  function downloadAnnex() {
+    if (analysisId == null) return;
+    void run(
+      annexRequestRef,
+      setAnnex,
+      "Nie udało się pobrać załącznika technicznego.",
+      (signal) => getAnalysisAnnex(analysisId, { accessToken, signal }),
+      (pdf) => saveBlob(pdf, `zalacznik_techniczny_${analysisId}.pdf`),
+    );
+  }
+
   function downloadAuditPackage() {
     if (analysisId == null) return;
     setPackageSha(null);
@@ -122,6 +140,15 @@ export function ReportDownloadButton({
           {report.loading ? "Generowanie raportu…" : "Pobierz raport PDF"}
         </button>
         <button
+          className="secondary-button annex-download-button"
+          type="button"
+          disabled={analysisId == null || annex.loading}
+          onClick={downloadAnnex}
+          aria-describedby={annex.error ? "annex-download-error" : undefined}
+        >
+          {annex.loading ? "Generowanie załącznika…" : "Pobierz załącznik techniczny (PDF)"}
+        </button>
+        <button
           className="secondary-button audit-package-button"
           type="button"
           disabled={analysisId == null || audit.loading}
@@ -145,6 +172,11 @@ export function ReportDownloadButton({
       {report.error && (
         <p id="report-download-error" className="report-download-error" role="alert">
           {report.error}
+        </p>
+      )}
+      {annex.error && (
+        <p id="annex-download-error" className="report-download-error" role="alert">
+          {annex.error}
         </p>
       )}
       {audit.error && (

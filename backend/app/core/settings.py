@@ -221,6 +221,12 @@ class Settings(BaseSettings):
         "zones", "intensity", "building_coverage", "height", "biologically_active"
     ] = "zones"
     report_map_basemap_artifact_dir: str = ""
+    # #334 (D-01): podkład ortofoto do map raportu jest pobierany przez ``WmsTileProxy`` przy ZAPISIE analizy
+    # (nigdy przy generowaniu PDF), zszywany i przeliczany do EPSG:2180; bajty PNG leżą w ``analyses.report_basemap_png``.
+    # Domyślnie wyłączony (testy i środowiska bez sieci); docker-compose.yml włącza go dla usługi ``backend``.
+    report_map_basemap_enabled: bool = False
+    report_map_basemap_timeout_seconds: float = Field(default=20.0, gt=0.0)
+    report_map_basemap_max_tiles: int = Field(default=16, ge=1, le=64)
     # Pakiet audytowy analizy (BK-505, ADR-011): jawne limity liczby plików i
     # rozmiaru (po dekompresji). Przekroczenie kończy się odpowiedzią 413, a nie
     # okrojonym pakietem.

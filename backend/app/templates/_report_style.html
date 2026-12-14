@@ -1,0 +1,104 @@
+{#- Wspólne style raportu głównego i załącznika technicznego (#334). Treść dołączana do <style>. -#}
+  @page {
+    size: A4;
+    margin: 16mm 14mm 18mm 14mm;
+    @top-left { content: string(parcel-id); font-size: 7.5pt; color: #667085; }
+    @top-right { content: string(section-title); font-size: 7.5pt; color: #667085; }
+    @bottom-center {
+      content: "{{ system_name }} — strona " counter(page) " z " counter(pages);
+      font-size: 7.5pt; color: #667085;
+    }
+  }
+  @page :first { @top-left { content: none; } @top-right { content: none; } }
+  html { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; }
+  body { color: #1a2027; font-size: 9pt; line-height: 1.4; }
+  .parcel-id { string-set: parcel-id content(); }
+  h1 { font-size: 19pt; margin: 0 0 3mm 0; color: #0d5137; }
+  h2 { font-size: 13pt; margin: 0 0 2.5mm 0; padding-bottom: 1mm; color: #0d5137;
+       border-bottom: 1.2pt solid #0d5137; break-after: avoid; string-set: section-title content(); }
+  h3 { font-size: 10.5pt; margin: 4mm 0 1.5mm 0; color: #1a2027; break-after: avoid; }
+  h4 { font-size: 9.5pt; margin: 3mm 0 1mm 0; break-after: avoid; }
+  section.report-section { margin-top: 7mm; }
+  section.report-section.new-page { break-before: page; }
+  .result-summary { margin-top: 4mm; padding: 2.5mm 3.5mm; border: 1pt solid #0d5137; background: #f6faf8; }
+  .result-summary h2 { margin-top: 0; }
+  .summary-block h3 { margin-top: 2.5mm; }
+  .summary-known h3 { color: #0d5137; }
+  .summary-unknown h3 { color: #8f2525; }
+  .summary-manual h3 { color: #9a4a00; }
+  p { margin: 1mm 0; orphans: 3; widows: 3; }
+  .cover { padding-top: 4mm; }
+  .cover .subtitle { font-size: 11pt; color: #475467; }
+  .cover table.meta th { width: 38%; }
+  .toc { margin-top: 6mm; }
+  .toc ol { padding-left: 6mm; margin: 1mm 0; }
+  .toc li { margin: 0.8mm 0; }
+  .toc a { color: #1a2027; text-decoration: none; }
+  .toc a::after { content: leader(".") " " target-counter(attr(href), page); color: #475467; }
+  .status-badge { display: inline-block; padding: 0.4mm 2mm; border-radius: 2mm;
+                  background: #eef3f0; color: #0d5137; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 2.5mm 0; table-layout: fixed; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th, td { text-align: left; padding: 1.1mm 1.5mm; border-bottom: 0.6pt solid #d0d5dd;
+           vertical-align: top; overflow-wrap: anywhere; hyphens: auto; }
+  th { background: #f2f4f7; font-weight: bold; }
+  table.kv th { width: 36%; background: #f8f9fb; }
+  table.data th, table.data td { font-size: 7.8pt; }
+  table.data thead th { border-bottom: 1pt solid #98a2b3; }
+  td.num, th.num { text-align: right; }
+  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 6.8pt; overflow-wrap: anywhere; hyphens: manual; }
+  small { font-size: 7pt; color: #475467; }
+  .empty { color: #6b3a10; font-style: italic; background: #fff7ef; padding: 1.2mm 2mm;
+           border-left: 2pt solid #c96a1f; break-inside: avoid; }
+  .note { font-size: 8pt; color: #475467; }
+  .callout { background: #f8f9fb; border-left: 2pt solid #475467; padding: 1.4mm 2.4mm; margin: 1.5mm 0 2.5mm 0;
+             break-inside: avoid; font-size: 8.5pt; }
+  .callout[data-mpzp-status="available"] { border-left-color: #0d5137; }
+  .callout[data-mpzp-status="ambiguous"], .callout[data-mpzp-status="unavailable"] { border-left-color: #c96a1f; background: #fff7ef; }
+  .callout[data-mpzp-status="unknown"], .callout[data-mpzp-status="missing"], .callout[data-mpzp-status="no_coverage"] { border-left-color: #8f2525; }
+  .kind { display: inline-block; font-size: 6.5pt; padding: 0 1mm; border-radius: 1mm;
+          border: 0.5pt solid #98a2b3; color: #344054; }
+  .kind-source_fact { background: #eef4ff; }
+  .kind-computed { background: #ecfdf3; }
+  .kind-approximation { background: #fffaeb; }
+  .kind-manual { background: #fdeceb; }
+  .kind-model_reading { background: #efe9fb; }
+  .tag { display: inline-block; padding: 0 1.2mm; border-radius: 1mm; font-size: 6.8pt; }
+  .tag-info { background: #eef3f0; color: #0d5137; }
+  .tag-review { background: #fdeceb; color: #8f2525; }
+  .tag-cond { background: #e8f1fb; color: #1f4f8b; }
+  .tag-ai { background: #efe9fb; color: #43228a; border: 0.4pt solid #43228a; }
+  .tag-project { background: #fef0c7; color: #7a2e0e; border: 0.5pt dashed #7a2e0e; }
+  .st { font-weight: bold; hyphens: none; }
+  .st-available { color: #0d5137; }
+  .st-partial, .st-awaiting_input { color: #9a4a00; }
+  .st-no_coverage { color: #1f4e79; }
+  .st-unknown, .st-unavailable, .st-error, .st-out_of_scope { color: #8f2525; }
+  .fr-fresh { color: #0d5137; }
+  .fr-stale { color: #8f2525; font-weight: bold; }
+  .fr-unknown { color: #555; }
+  .tag-stale { background: #fdeceb; color: #8f2525; }
+  figure.map { margin: 2mm 0 3mm 0; break-inside: avoid; }
+  figure.map img { width: 150mm; display: block; border: 0.6pt solid #98a2b3; }
+  figure.map figcaption { font-size: 7.5pt; color: #344054; margin-top: 1mm; }
+  figure.map figcaption .tech { color: #667085; font-size: 6.5pt; }
+  table.legend { margin: 1mm 0 0 0; }
+  table.legend td { font-size: 7.5pt; padding: 0.6mm 1mm; border-bottom: none; }
+  .swatch { display: inline-block; width: 6mm; height: 3.5mm; border: 1.2pt solid #475467;
+            vertical-align: middle; }
+  .swatch-dashed { border-style: dashed; }
+  .disclaimer { margin-top: 5mm; padding: 2.5mm; border: 1pt solid #c96a1f;
+                background: #fff7ef; color: #6b3a10; break-inside: avoid; }
+  .manual-banner { margin: 5mm 0 0; padding: 2.5mm; border: 1.5pt solid #c43d3d;
+                   background: #fdeceb; color: #8f2525; font-weight: bold; }
+  .informational { font-size: 8pt; color: #475467; font-style: italic; }
+  ul.plain { margin: 1mm 0; padding-left: 5mm; }
+  ul.plain li { margin: 0.6mm 0; }
+  .evidence-text { font-size: 7.2pt; color: #344054; }
+  figure.chart-figure { margin: 1.5mm 0 2.5mm 0; break-inside: avoid; }
+  figure.chart-figure svg.chart { width: 100%; height: auto; border: 0.6pt solid #d0d5dd; }
+  figure.chart-rose svg.chart { width: 62mm; }
+  figure.chart-figure figcaption { font-size: 7.2pt; color: #344054; margin-top: 0.8mm; }
+  .charts-row { display: flex; gap: 4mm; align-items: flex-start; }
+  .charts-row > figure { flex: 1; margin: 0; }

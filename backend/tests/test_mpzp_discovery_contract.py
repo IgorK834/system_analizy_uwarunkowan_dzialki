@@ -19,7 +19,12 @@ from app.services.mpzp import (
     discovery_section,
 )
 from app.services.persistence import mpzp_discovery_from_snapshot
-from app.services.report import _build_report_context, _render_report_html
+from app.services.report import (
+    _build_annex_context,
+    _build_report_context,
+    _render_annex_html,
+    _render_report_html,
+)
 from app.services.section_quality import build_section_quality
 from app.modules.planning.infrastructure.kimpzp_feature_info import parse_kimpzp_feature_info
 from tests.report_map_reference import load_fixture
@@ -139,7 +144,8 @@ def test_report_lists_every_act_with_links_and_amendments_without_choosing() -> 
     assert "nie wybrano automatycznie" in table
     assert "MPZP_MULTIPLE_ACTS_AT_POINT" not in table  # kod przyczyny jest czytelną etykietą (AU-302)
     assert "w punkcie działki obowiązuje kilka aktów" in table
-    assert "Discovery MPZP (KIMPZP)" in html  # Tabela 9.3 — wersja kontraktu sekcji
+    # Wersja kontraktu sekcji jest w Załączniku technicznym (Tabela B.3).
+    assert "Discovery MPZP (KIMPZP)" in _render_annex_html(_build_annex_context(response, None))
 
 
 def test_report_states_no_coverage_as_missing_data_not_missing_plan() -> None:

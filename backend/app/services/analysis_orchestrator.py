@@ -153,6 +153,7 @@ from app.services.terrain import (
     terrain_sources,
     terrain_warnings,
 )
+from app.services.report_basemap_fetch import prefetch_report_basemap
 from app.services.persistence import (
     build_analyze_response_from_analysis,
     build_manual_zone_context,
@@ -485,6 +486,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         # Analiza wstrzymana zachowuje własny status; kompletność pokazuje, których sekcji jeszcze brakuje.
         with stage("quality_completeness"):
             response = with_completeness(with_section_quality(response), update_status=False)
+        report_basemap = await _timed("report_basemap", prefetch_report_basemap(response, parcel_geometry))
         saved = await _timed(
             "save_analysis",
             asyncio.to_thread(
@@ -494,6 +496,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                 parcel_geometry,
                 db,
                 context_result=context,
+                report_basemap=report_basemap,
                 database_status="waiting_for_zone_symbol",
                 pending_uchwala_url=discovery.uchwala_url,
                 pending_plan_id=discovery.plan_id,
@@ -602,6 +605,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     )
     with stage("quality_completeness"):
         response = with_completeness(with_section_quality(response))
+    report_basemap = await _timed("report_basemap", prefetch_report_basemap(response, parcel_geometry))
     saved = await _timed(
         "save_analysis",
         asyncio.to_thread(
@@ -611,6 +615,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             parcel_geometry,
             db,
             context_result=context,
+            report_basemap=report_basemap,
         ),
     )
     response = response.model_copy(update={"analysis_id": saved.id})

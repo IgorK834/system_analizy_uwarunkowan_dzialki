@@ -9,6 +9,7 @@ import {
   createAnalysisLinks,
   getAddressSuggestions,
   getCurrentPogTileState,
+  getAnalysisAnnex,
   getAnalysisAuditPackage,
   getAnalysisExport,
   getAnalysisExportPath,
@@ -308,6 +309,23 @@ describe("klient API", () => {
     fetchMock.mockResolvedValue(jsonResponse({ detail: "Brak dostępu do tej analizy." }, 403));
 
     await expect(createAnalysisLinks(42, "stary")).rejects.toMatchObject({ status: 403 });
+  });
+
+  it("pobiera załącznik techniczny z tego samego snapshotu: osobny adres, token w nagłówku, komunikaty o załączniku", async () => {
+    fetchMock.mockResolvedValue(pdfResponse());
+
+    const annex = await getAnalysisAnnex(42, { accessToken: "tok/en+1" });
+
+    expect(annex.type).toBe("application/pdf");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.example.test/report/42/annex",
+      expect.objectContaining({
+        method: "GET",
+        headers: { Accept: "application/pdf", "X-Analysis-Token": "tok/en+1" },
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(jsonResponse({ detail: "x" }, 403));
+    await expect(getAnalysisAnnex(42)).rejects.toThrow("Dostęp do załącznika technicznego");
   });
 
   it("pobiera raport bez tokenu, gdy analiza go nie zwróciła", async () => {

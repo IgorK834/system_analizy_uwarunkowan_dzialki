@@ -24,6 +24,7 @@ from app.services.report import (
     _build_report_context,
     _format_trimmed,
     _profile_context,
+    _relief_charts,
     _render_report_html,
     _terrain_context,
 )
@@ -100,10 +101,14 @@ def test_profile_context_breaks_line_on_nodata_and_handles_empty() -> None:
     gap = _profile_context(_relief(_flat_aspect(), _profile([100.0, 101.0, None, 100.5, 100.2])))
     empty = _profile_context(_relief(_flat_aspect(), _profile([None, None])))
 
-    assert gap is not None and len(gap["segments"]) == 2
-    assert gap["missing_count"] == 1
-    assert gap["max_label"] == "101 m" and gap["min_label"] == "100 m"
-    assert empty is not None and empty["segments"] == [] and empty["min_label"] is None
+    assert gap is not None and gap["missing_count"] == 1
+    assert gap["max_label"] == "101\u00a0m" and gap["min_label"] == "100\u00a0m"
+    assert empty is not None and empty["min_label"] is None and empty["missing_count"] == 2
+    # Wykres (#334): luka NoData przerywa linię; brak próbek daje jawną notę, nie wykres.
+    charts = _relief_charts(_relief(_flat_aspect(), _profile([100.0, 101.0, None, 100.5, 100.2])))
+    assert charts["profile"].svg is not None and str(charts["profile"].svg).count("<polyline") >= 2
+    no_data = _relief_charts(_relief(_flat_aspect(), _profile([None, None])))
+    assert no_data["profile"].svg is None and no_data["profile"].note
     assert _profile_context(_relief(_flat_aspect())) is None
 
 

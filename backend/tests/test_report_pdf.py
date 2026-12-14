@@ -63,6 +63,7 @@ from app.services.mpzp_fetch import DocumentBlob
 from app.services.persistence import save_analysis
 from app.services.report import (
     AnalysisReportNotFoundError,
+    generate_analysis_annex_pdf,
     generate_analysis_report_pdf,
 )
 
@@ -299,6 +300,7 @@ def _save(
     pending_plan_id: str | None = None,
     pending_zone_symbol_candidates: list[str] | None = None,
     pending_document: DocumentBlob | None = None,
+    report_basemap: object | None = None,
 ) -> int:
     with SessionLocal() as db:
         analysis = save_analysis(
@@ -312,6 +314,7 @@ def _save(
             pending_plan_id=pending_plan_id,
             pending_zone_symbol_candidates=pending_zone_symbol_candidates,
             pending_document=pending_document,
+            report_basemap=report_basemap,
         )
         return analysis.id
 
@@ -350,12 +353,16 @@ def test_full_analysis_pdf_contains_all_sections_and_polish_characters() -> None
 
     # Dziesięć sekcji raportu v2 (BK-501) w ustalonej kolejności.
     positions = [
-        text.find(f"{section.number}. {section.title}", text.find("Rodzaje ustaleń"))
+        text.find(f"{section.number}. {section.title}", text.find("Oznaczenia rodzajów ustaleń"))
         for section in REPORT_SECTIONS
     ]
     assert all(position > 0 for position in positions) and positions == sorted(positions)
     assert "Podgląd uzbrojenia terenu" in text
-    assert "Załącznik A. Mapowanie pól API" in text
+    # #334: mapowanie pól API jest w osobnym Załączniku technicznym.
+    assert "Załącznik A. Mapowanie pól API" not in text
+    with SessionLocal() as db:
+        annex_text = _extract_text(generate_analysis_annex_pdf(analysis_id, db))
+    assert "Załącznik A. Mapowanie pól API" in annex_text and "Rejestr źródeł" in annex_text
 
     # Polskie znaki muszą przetrwać ekstrakcję tekstu (font z polskim zestawem).
     assert "działki" in text
@@ -672,9 +679,12 @@ def test_report_is_generated_from_snapshot_with_network_blocked(
     assert response.content.startswith(_PDF_SIGNATURE)
     assert attempts == []
     text = _extract_text(response.content)
-    assert "neutralne (bez pobierania WMS)" in text
+    assert "Podkład:brak" in re.sub(r"\s+", "", text)  # jawna informacja o braku podkładu na mapie (#334)
     snapshot = _stored_snapshot(analysis_id)
-    assert snapshot["semantic_sha256"] in text.replace(" ", "")
+    annex = client.get(f"/report/{analysis_id}/annex?access_token={make_analysis_token(analysis_id)}")
+    assert annex.status_code == 200 and annex.content.startswith(_PDF_SIGNATURE)
+    assert attempts == []  # załącznik też powstaje bez sieci
+    assert snapshot["semantic_sha256"] in _extract_text(annex.content).replace(" ", "")
 
 
 def test_regenerated_report_keeps_frozen_map_after_config_change(
@@ -809,3 +819,67 @@ def _image_digests(pdf_bytes: bytes) -> list[str]:
                 pixmap = pymupdf.Pixmap(doc, image[0])
                 digests.append(hashlib.sha256(pixmap.samples).hexdigest())
     return sorted(set(digests))
+
+
+# --- Podkład ortofotomapy w snapshocie analizy (#334) ---
+
+
+def _stored_basemap(identifier: str):
+    import asyncio
+    from datetime import datetime, timezone
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from app.services.report_basemap_fetch import fetch_report_basemap
+    from app.services.report_map_snapshot import compute_report_frame
+
+    tile = (Path(__file__).parent / "fixtures" / "source_contracts" / "orto_wmts_tile_krakow_z19.jpg").read_bytes()
+
+    async def get_tile(z: int, x: int, y: int) -> SimpleNamespace:
+        return SimpleNamespace(content=tile)
+
+    response = _full_response(identifier)
+    frame = compute_report_frame(response, _GEOMETRY)
+    return response, asyncio.run(
+        fetch_report_basemap(frame, get_tile=get_tile, now=datetime(2026, 12, 13, 10, 0, tzinfo=timezone.utc))
+    )
+
+
+def test_basemap_is_persisted_with_the_analysis_and_used_by_report_and_annex_without_network() -> None:
+    identifier = f"{_PARCEL_PREFIX}BASEMAP"
+    response, basemap = _stored_basemap(identifier)
+    assert basemap.png is not None
+    analysis_id = _save(response, identifier, report_basemap=basemap)
+
+    with SessionLocal() as db:
+        analysis = db.get(Analysis, analysis_id)
+        assert analysis.report_basemap_png == basemap.png
+        reference = analysis.report_map_snapshot["render_config"]["basemap"]
+        assert reference["mode"] == "artifact" and reference["sha256"] == hashlib.sha256(basemap.png).hexdigest()
+        with patch("socket.socket.connect", side_effect=AssertionError("PDF nie może używać sieci")):
+            report = generate_analysis_report_pdf(analysis_id, db)
+            annex = generate_analysis_annex_pdf(analysis_id, db)
+    assert "Ortofotomapa: GUGiK, Geoportal.gov.pl" in _extract_text(report)
+    assert reference["sha256"] in _extract_text(annex).replace(" ", "")
+
+
+def test_report_without_basemap_states_the_reason_and_resume_keeps_the_stored_artifact() -> None:
+    from app.services.persistence import refresh_report_map_snapshot
+
+    identifier = f"{_PARCEL_PREFIX}BASEMAP_RESUME"
+    response, basemap = _stored_basemap(identifier)
+    analysis_id = _save(response, identifier, report_basemap=basemap)
+    with SessionLocal() as db:
+        analysis = db.get(Analysis, analysis_id)
+        before = analysis.report_basemap_png
+        refresh_report_map_snapshot(analysis, db)  # wznowienie nie pobiera kafli ponownie
+        db.commit()
+        assert analysis.report_basemap_png == before
+        assert analysis.report_map_snapshot["render_config"]["basemap"]["sha256"] == hashlib.sha256(before).hexdigest()
+
+    other = f"{_PARCEL_PREFIX}NO_BASEMAP"
+    analysis_id = _save(_full_response(other), other)
+    with SessionLocal() as db:
+        reference = db.get(Analysis, analysis_id).report_map_snapshot["render_config"]["basemap"]
+        assert reference["mode"] in {"neutral", "unavailable"}
+        assert db.get(Analysis, analysis_id).report_basemap_png is None

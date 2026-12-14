@@ -43,6 +43,7 @@ from app.modules.reporting.domain.map_snapshot import (
     semantic_hash,
     theme_class_for,
 )
+from app.services.report_basemap_fetch import ReportBasemap
 from app.services.report_map_basemap import select_basemap_artifact
 
 logger = logging.getLogger(__name__)
@@ -71,36 +72,51 @@ _OVERLAY_ORDER: tuple[tuple[str, str], ...] = (
 )
 
 
+def compute_report_frame(response: Any, parcel_geometry: BaseGeometry) -> dict[str, Any]:
+    """Kadr metryczny EPSG:2180 wspólny dla map raportu (i dla podkładu pobieranego przy zapisie analizy)."""
+    if parcel_geometry.is_empty:
+        raise ValueError("Nie można zamrozić mapy bez geometrii działki.")
+    cover = getattr(response, "land_cover", None)
+    context_bounds = parcel_geometry.buffer(200, quad_segs=16).bounds if cover and cover.features_geojson else parcel_geometry.bounds
+    frame: dict[str, Any] = dict(
+        fit_frame(
+            context_bounds,
+            width_px=MAP_IMAGE_WIDTH,
+            height_px=MAP_IMAGE_HEIGHT,
+            margin_ratio=MAP_BBOX_EXPANSION_RATIO,
+            min_span_m=MAP_MIN_SPAN_M,
+        )
+    )
+    frame["crs"] = "EPSG:2180"
+    frame["scale_bar"] = choose_scale_bar(frame["meters_per_pixel"], MAP_IMAGE_WIDTH * MAP_SCALE_BAR_MAX_FRACTION)
+    return frame
+
+
 def build_report_map_snapshot(
     response: Any,
     parcel_geometry: BaseGeometry,
     *,
     pog_theme: str | None = None,
     basemap_dir: str | None = None,
+    basemap: ReportBasemap | None = None,
     frozen_at: datetime | None = None,
 ) -> dict[str, Any]:
-    """Zamrożona specyfikacja wszystkich map raportu dla jednej analizy."""
-    if parcel_geometry.is_empty:
-        raise ValueError("Nie można zamrozić mapy bez geometrii działki.")
+    """Zamrożona specyfikacja wszystkich map raportu dla jednej analizy.
+
+    ``basemap`` (pobrany przy zapisie analizy, #334) ma pierwszeństwo przed artefaktem z katalogu
+    ``report_map_basemap_artifact_dir``; jego ``reference`` trafia do ``render_config.basemap`` (z SHA-256, licencją
+    i datą pobrania), a bajty PNG zapisuje wywołujący (``analyses.report_basemap_png``).
+    """
     theme_id = pog_theme or settings.report_map_pog_theme
-    cover = getattr(response, "land_cover", None)
-    context_bounds = parcel_geometry.buffer(200, quad_segs=16).bounds if cover and cover.features_geojson else parcel_geometry.bounds
-    frame = fit_frame(
-        context_bounds,
-        width_px=MAP_IMAGE_WIDTH,
-        height_px=MAP_IMAGE_HEIGHT,
-        margin_ratio=MAP_BBOX_EXPANSION_RATIO,
-        min_span_m=MAP_MIN_SPAN_M,
-    )
-    frame["crs"] = "EPSG:2180"  # type: ignore[assignment]
-    frame["scale_bar"] = choose_scale_bar(  # type: ignore[assignment]
-        frame["meters_per_pixel"], MAP_IMAGE_WIDTH * MAP_SCALE_BAR_MAX_FRACTION
-    )
-    basemap = select_basemap_artifact(
-        frame, basemap_dir if basemap_dir is not None else settings.report_map_basemap_artifact_dir
-    )
+    frame = compute_report_frame(response, parcel_geometry)
+    if basemap is not None:
+        basemap_reference: dict[str, Any] = dict(basemap.reference)
+    else:
+        basemap_reference = select_basemap_artifact(
+            frame, basemap_dir if basemap_dir is not None else settings.report_map_basemap_artifact_dir
+        )
     pog = getattr(response, "pog", None)
-    config = report_map_render_config(pog, theme_id, basemap)
+    config = report_map_render_config(pog, theme_id, basemap_reference)
     clip = (frame["min_x"], frame["min_y"], frame["max_x"], frame["max_y"])
     parcel_feature = _feature("parcel", "obrys działki", _clip(parcel_geometry, clip))
     parcel_layer = _layer("parcel", config["layer_styles"]["parcel"], [parcel_feature])

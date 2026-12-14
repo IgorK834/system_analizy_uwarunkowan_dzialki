@@ -16,7 +16,13 @@ from bs4 import BeautifulSoup
 
 from app.modules.reporting.domain.sections import QUALITY_SECTIONS
 from app.schemas.analyze import AnalyzeResponse
-from app.services.report import _build_report_context, _html_to_pdf, _render_report_html
+from app.services.report import (
+    _build_annex_context,
+    _build_report_context,
+    _html_to_pdf,
+    _render_annex_html,
+    _render_report_html,
+)
 from app.services.section_quality import build_section_quality
 from tests.report_map_reference import load_fixture
 from tests.test_report_v2 import NBSP, _sparse_response
@@ -200,7 +206,8 @@ def test_tampered_matrix_is_flagged() -> None:
 def test_policy_version_and_contract_are_listed_in_provenance() -> None:
     response, _ = load_fixture("multizone")
     assert response.section_quality is not None
-    html = _html(response, EXPORT_SOON)
+    ctx = _build_annex_context(response, None, export_at=EXPORT_SOON)
+    html = _render_annex_html(ctx)
     assert response.section_quality.policy_version in html
     assert "Macierz jakości sekcji" in html
 

@@ -373,7 +373,11 @@ def test_render_returns_png_per_map_with_legend_and_provenance(no_network: list[
     assert maps.integrity_ok and maps.from_snapshot
     assert maps.semantic_sha256 == maps.stored_semantic_sha256
     assert maps.environment["font_family"] == "DejaVu Sans"
-    assert maps.basemap == {"mode": "neutral", "used": False}
+    assert maps.basemap == {
+        "mode": "neutral",
+        "used": False,
+        "absence_text": "neutralne tło (zapis analizy nie zawiera podkładu)",
+    }
     pog = maps.by_id("pog")
     assert pog is not None
     labels = [entry["label"] for entry in pog.legend]

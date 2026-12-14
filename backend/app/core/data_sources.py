@@ -265,6 +265,11 @@ class DataSourceEntry(BaseModel):
     # BK-505: czy surowe (allowed) albo pochodne (allowed/derived_only) dane
     # źródła mogą trafić do pakietu audytowego. Domyślnie niepotwierdzona.
     redistribution: Redistribution = "unconfirmed"
+    # #334 (decyzja właściciela D-01): czy źródło może być użyte jako podkład w raporcie PDF. Zgoda dotyczy
+    # prezentacji (rysunek w raporcie), nie redystrybucji danych; wymaga podstawy i tekstu atrybucji.
+    allowed_for_report: bool = False
+    report_basis: str | None = None
+    report_attribution: str | None = None
 
     @model_validator(mode="after")
     def _validate_contract(self) -> DataSourceEntry:
@@ -336,6 +341,18 @@ class DataSourceEntry(BaseModel):
                     f"Źródło {self.source_id!r} ma status no_redistribution, więc "
                     "redistribution musi być 'forbidden'."
                 )
+        if self.allowed_for_report and not (
+            (self.report_basis or "").strip() and (self.report_attribution or "").strip()
+        ):
+            raise ValueError(
+                f"Źródło {self.source_id!r} ma allowed_for_report=true bez report_basis i report_attribution "
+                "(podstawa zgody i tekst atrybucji są obowiązkowe)."
+            )
+        if self.allowed_for_report and self.status is not SourceStatus.PRODUCTION:
+            raise ValueError(
+                f"Źródło {self.source_id!r} (status {self.status.value!r}) nie może mieć allowed_for_report=true "
+                "bez potwierdzonego kontraktu produkcyjnego."
+            )
         if self.redistribution in ("allowed", "derived_only") and (
             self.status is not SourceStatus.PRODUCTION
         ):

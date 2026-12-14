@@ -40,6 +40,18 @@ test("raport PDF i pakiet audytowy: treść zgodna z panelem i bazą, suma SHA-2
   // Sekcje niesprawdzone nie są w raporcie przedstawione jako „brak ograniczeń”.
   expect(text).not.toMatch(/brak ograniczeń dla działki|działka bez ograniczeń/i);
 
+  // --- Załącznik techniczny (#334): drugi PDF z tego samego snapshotu ----------------------------------------------
+  const annexDownload = page.waitForEvent("download");
+  await card.getByRole("button", { name: "Pobierz załącznik techniczny (PDF)" }).click();
+  const annexFile = await annexDownload;
+  expect(annexFile.suggestedFilename()).toBe(`zalacznik_techniczny_${analysisId}.pdf`);
+  const annex = readFileSync((await annexFile.path())!);
+  expect(annex.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+  const annexText = (await controlApi.pdfText(annex)).text;
+  expect(annexText).toContain("Załącznik techniczny");
+  expect(annexText).toContain("Załącznik A. Mapowanie pól API");
+  expect(text).not.toContain("Załącznik A. Mapowanie pól API");
+
   // --- ZIP -----------------------------------------------------------------------------------------------------
   const zipResponse = page.waitForResponse((r) => r.url().endsWith(`/report/${analysisId}/audit.zip`));
   const zipDownload = page.waitForEvent("download");

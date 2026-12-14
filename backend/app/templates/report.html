@@ -7,149 +7,66 @@
 <meta charset="utf-8" />
 <title>{{ title }}</title>
 <style>
-  @page {
-    size: A4;
-    margin: 16mm 14mm 18mm 14mm;
-    @top-left { content: string(parcel-id); font-size: 7.5pt; color: #667085; }
-    @top-right { content: string(section-title); font-size: 7.5pt; color: #667085; }
-    @bottom-center {
-      content: "{{ system_name }} — strona " counter(page) " z " counter(pages);
-      font-size: 7.5pt; color: #667085;
-    }
-  }
-  @page :first { @top-left { content: none; } @top-right { content: none; } }
-  html { font-family: "DejaVu Sans", "Liberation Sans", sans-serif; }
-  body { color: #1a2027; font-size: 9pt; line-height: 1.4; }
-  .parcel-id { string-set: parcel-id content(); }
-  h1 { font-size: 19pt; margin: 0 0 3mm 0; color: #0d5137; }
-  h2 { font-size: 13pt; margin: 0 0 2.5mm 0; padding-bottom: 1mm; color: #0d5137;
-       border-bottom: 1.2pt solid #0d5137; break-after: avoid; string-set: section-title content(); }
-  h3 { font-size: 10.5pt; margin: 4mm 0 1.5mm 0; color: #1a2027; break-after: avoid; }
-  h4 { font-size: 9.5pt; margin: 3mm 0 1mm 0; break-after: avoid; }
-  section.report-section { break-before: page; }
-  p { margin: 1mm 0; orphans: 3; widows: 3; }
-  .cover { padding-top: 18mm; }
-  .cover .subtitle { font-size: 11pt; color: #475467; }
-  .cover table.meta th { width: 38%; }
-  .toc { margin-top: 6mm; }
-  .toc ol { padding-left: 6mm; margin: 1mm 0; }
-  .toc li { margin: 0.8mm 0; }
-  .toc a { color: #1a2027; text-decoration: none; }
-  .toc a::after { content: leader(".") " " target-counter(attr(href), page); color: #475467; }
-  .status-badge { display: inline-block; padding: 0.4mm 2mm; border-radius: 2mm;
-                  background: #eef3f0; color: #0d5137; font-weight: bold; }
-  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 2.5mm 0; table-layout: fixed; }
-  thead { display: table-header-group; }
-  tr { break-inside: avoid; }
-  th, td { text-align: left; padding: 1.1mm 1.5mm; border-bottom: 0.6pt solid #d0d5dd;
-           vertical-align: top; overflow-wrap: anywhere; hyphens: auto; }
-  th { background: #f2f4f7; font-weight: bold; }
-  table.kv th { width: 36%; background: #f8f9fb; }
-  table.data th, table.data td { font-size: 7.8pt; }
-  table.data thead th { border-bottom: 1pt solid #98a2b3; }
-  td.num, th.num { text-align: right; }
-  .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 6.8pt; overflow-wrap: anywhere; hyphens: manual; }
-  small { font-size: 7pt; color: #475467; }
-  .empty { color: #6b3a10; font-style: italic; background: #fff7ef; padding: 1.2mm 2mm;
-           border-left: 2pt solid #c96a1f; break-inside: avoid; }
-  .note { font-size: 8pt; color: #475467; }
-  .callout { background: #f8f9fb; border-left: 2pt solid #475467; padding: 1.4mm 2.4mm; margin: 1.5mm 0 2.5mm 0;
-             break-inside: avoid; font-size: 8.5pt; }
-  .callout[data-mpzp-status="available"] { border-left-color: #0d5137; }
-  .callout[data-mpzp-status="ambiguous"], .callout[data-mpzp-status="unavailable"] { border-left-color: #c96a1f; background: #fff7ef; }
-  .callout[data-mpzp-status="unknown"], .callout[data-mpzp-status="missing"], .callout[data-mpzp-status="no_coverage"] { border-left-color: #8f2525; }
-  .kind { display: inline-block; font-size: 6.5pt; padding: 0 1mm; border-radius: 1mm;
-          border: 0.5pt solid #98a2b3; color: #344054; }
-  .kind-source_fact { background: #eef4ff; }
-  .kind-computed { background: #ecfdf3; }
-  .kind-approximation { background: #fffaeb; }
-  .kind-manual { background: #fdeceb; }
-  .kind-model_reading { background: #efe9fb; }
-  .tag { display: inline-block; padding: 0 1.2mm; border-radius: 1mm; font-size: 6.8pt; }
-  .tag-info { background: #eef3f0; color: #0d5137; }
-  .tag-review { background: #fdeceb; color: #8f2525; }
-  .tag-cond { background: #e8f1fb; color: #1f4f8b; }
-  .tag-ai { background: #efe9fb; color: #43228a; border: 0.4pt solid #43228a; }
-  .tag-project { background: #fef0c7; color: #7a2e0e; border: 0.5pt dashed #7a2e0e; }
-  .st { font-weight: bold; hyphens: none; }
-  .st-available { color: #0d5137; }
-  .st-partial, .st-awaiting_input { color: #9a4a00; }
-  .st-no_coverage { color: #1f4e79; }
-  .st-unknown, .st-unavailable, .st-error, .st-out_of_scope { color: #8f2525; }
-  .fr-fresh { color: #0d5137; }
-  .fr-stale { color: #8f2525; font-weight: bold; }
-  .fr-unknown { color: #555; }
-  .tag-stale { background: #fdeceb; color: #8f2525; }
-  figure.map { margin: 2mm 0 3mm 0; break-inside: avoid; }
-  figure.map img { width: 100%; border: 0.6pt solid #98a2b3; }
-  figure.map figcaption { font-size: 7.5pt; color: #344054; margin-top: 1mm; }
-  table.legend { margin: 1mm 0 0 0; }
-  table.legend td { font-size: 7.5pt; padding: 0.6mm 1mm; border-bottom: none; }
-  .swatch { display: inline-block; width: 6mm; height: 3.5mm; border: 1.2pt solid #475467;
-            vertical-align: middle; }
-  .swatch-dashed { border-style: dashed; }
-  .disclaimer { margin-top: 5mm; padding: 2.5mm; border: 1pt solid #c96a1f;
-                background: #fff7ef; color: #6b3a10; break-inside: avoid; }
-  .manual-banner { margin: 5mm 0 0; padding: 2.5mm; border: 1.5pt solid #c43d3d;
-                   background: #fdeceb; color: #8f2525; font-weight: bold; }
-  .informational { font-size: 8pt; color: #475467; font-style: italic; }
-  ul.plain { margin: 1mm 0; padding-left: 5mm; }
-  ul.plain li { margin: 0.6mm 0; }
-  .evidence-text { font-size: 7.2pt; color: #344054; }
-  svg.profile { width: 170mm; height: 42mm; }
+{% include "_report_style.html" %}
 </style>
 </head>
 <body>
 
-{# ---------- Makra ---------- #}
-{% macro kind(k) %}{% if k %}<span class="kind kind-{{ k }}">{{ {"source_fact": "fakt źródłowy", "computed": "wynik obliczenia", "approximation": "przybliżenie", "manual": "dane ręczne", "model_reading": "odczyt automatyczny"}[k] }}</span>{% endif %}{% endmacro %}
-{% macro na(value) %}{{ value if value is not none else not_specified }}{% endmacro %}
-{% macro source_line(src) %}{% if src %}{{ src.name }}{% if src.version %} ({{ src.version }}){% endif %}{% if src.fetched_at %}, pobrano {{ src.fetched_at }}{% endif %}{% if src.response_status %}, HTTP {{ src.response_status }}{% endif %}{% if src.release %}, wydanie #{{ src.release }}{% endif %}{% if src.confidence %}; pewność {{ src.confidence.pct }} ({{ src.confidence.label }}){% endif %}{% else %}{{ not_specified }}{% endif %}{% endmacro %}
-{% macro map_figure(map_id) %}
-{% set m = maps.get(map_id) %}
-{% if not m %}
-<p class="empty">Mapa niedostępna: {{ map_unavailable or "nie wygenerowano mapy." }}</p>
-{% elif m.status != "rendered" %}
-<p class="empty">{{ m.title }} — nie narysowano. {{ m.empty_reason }}</p>
-{% else %}
-<figure class="map">
-  <img src="{{ m.data_uri }}" alt="{{ m.title }}" />
-  <figcaption>
-    <strong>{{ m.title }}.</strong> {{ m.mode_label }}. Układ {{ m.crs }}; {{ m.scale_text }}. Kadr: {{ m.extent }}.
-    Dane: {% if m.data_dates %}pobrane {{ m.data_dates|join(", ") }}{% else %}data pobrania {{ not_specified }}{% endif %};
-    wydania danych: {% if m.data_release_ids %}#{{ m.data_release_ids|join(", #") }}{% else %}nie dotyczy{% endif %}.
-    {% if m.style_version %}Styl POG {{ m.style_version }}{% if not m.style_from_analysis %} (analiza sprzed zapisu stylu — użyto bieżącego){% endif %}. {% endif %}
-    Konfiguracja {{ m.config_version }}; hash semantyczny <span class="mono">{{ m.semantic_short }}…</span>; PNG <span class="mono">{{ m.png_sha_short }}…</span>.
-    Tło: {% if m.basemap_used %}zapisany artefakt podkładu{% if m.basemap_license %} ({{ m.basemap_license }}){% endif %}{% else %}neutralne (bez pobierania WMS){% endif %}.
-    {% if not m.from_snapshot %}<strong>Mapa odtworzona z danych snapshotu — analiza sprzed zamrażania map.</strong>{% endif %}
-  </figcaption>
-  {% if m.legend %}
-  <table class="legend">
-    {% for entry in m.legend %}
-    <tr><td style="width: 9mm">{% if entry.kind != "note" %}<span class="swatch{% if entry.line_dash %} swatch-dashed{% endif %}" style="background: {{ entry.fill or '#ffffff' }}; border-color: {{ entry.outline }};"></span>{% endif %}</td>
-        <td>{{ entry.label }}{% if entry.kind == "approximation" %} <span class="kind kind-approximation">przybliżenie</span>{% endif %}</td>
-        <td style="width: 45mm">{{ entry.pattern_label }}{% if entry.line_dash %}, obrys przerywany{% endif %}</td></tr>
-    {% endfor %}
-  </table>
-  {% endif %}
-</figure>
-{% for note in m.notes %}<p class="note">{{ note }}</p>{% endfor %}
-{% endif %}
-{% endmacro %}
+{% from "_report_macros.html" import kind, na, source_line, map_figure, chart_figure with context %}
 
-{# ---------- Strona tytułowa ---------- #}
+{# ---------- Strona tytułowa i streszczenie ---------- #}
 <section class="cover">
   <h1>{{ title }}</h1>
   <div class="subtitle">{{ system_name }} — układ raportu {{ layout_version }}</div>
   <table class="kv meta">
     <tr><th>{{ subject_label }}</th><td><span class="parcel-id">{{ parcel_identifier if parcel_identifier else "działka nieustalona" }}</span></td></tr>
     <tr><th>Identyfikator analizy</th><td>{{ analysis_id if analysis_id is not none else not_specified }}</td></tr>
-    <tr><th>Data analizy (stan danych)</th><td>{{ analyzed_at or not_specified }}</td></tr>
-    <tr><th>Status analizy</th><td><span class="status-badge">{{ status }}</span> — {{ status_label }}</td></tr>
+    <tr><th>Stan na (data analizy)</th><td>{{ analyzed_at or not_specified }}</td></tr>
+    <tr><th>Status analizy</th><td><span class="status-badge">{{ status_label }}</span></td></tr>
     {% if completeness %}<tr><th>Kompletność analizy</th><td data-completeness="{{ 'complete' if completeness.complete else 'partial' }}"><strong>{{ completeness.headline }}</strong></td></tr>{% endif %}
-    <tr><th>Raport wygenerowano</th><td>{{ generated_at or not_specified }} — wyłącznie z zapisanego snapshotu analizy, bez ponownego pobierania źródeł; mapy renderowane lokalnie.</td></tr>
+    <tr><th>Raport wygenerowano</th><td>{{ generated_at or not_specified }} — wyłącznie z zapisanego snapshotu analizy, bez ponownego pobierania źródeł; mapy renderowane lokalnie. Dane techniczne (rejestr źródeł, mapowanie pól API) są w osobnym Załączniku technicznym.</td></tr>
   </table>
+  {% if manual_zone_declared %}
+  <div class="manual-banner">UWAGA: symbol strefy podano ręcznie (odczyt użytkownika z podglądu rastrowego), bez wektorowej granicy strefy. Udział strefy w powierzchni działki jest nieustalony, a wszystkie zależne parametry wymagają weryfikacji.</div>
+  {% endif %}
+
+  <div class="result-summary" id="sec-result-summary" data-summary="result">
+    <h2>Streszczenie wyniku</h2>
+    <div class="summary-block summary-known" data-summary-block="known">
+      <h3>Co wiemy</h3>
+      {% if result_summary.known %}
+      <ul class="plain">
+        {% for line in result_summary.known %}<li data-topic="{{ line.topic }}"><strong>{{ line.title }}:</strong> {{ line.text }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="empty">Żaden obszar nie został ustalony — wszystkie wyniki są niewiadomymi (patrz niżej).</p>
+      {% endif %}
+    </div>
+    <div class="summary-block summary-unknown" data-summary-block="unknown">
+      <h3>Czego nie wiemy</h3>
+      {% if result_summary.unknown %}
+      <ul class="plain">
+        {% for item in result_summary.unknown %}<li data-topic="{{ item.id }}"><strong>{{ item.title }}:</strong> {{ item.reason }}</li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="note">Wszystkie obszary streszczenia mają wynik. Brak ograniczeń w wynikach nie jest dowodem ich braku w terenie.</p>
+      {% endif %}
+    </div>
+    <div class="summary-block summary-manual" data-summary-block="manual">
+      <h3>Co sprawdzić ręcznie</h3>
+      {% if result_summary.manual_shown %}
+      <ul class="plain">
+        {% for item in result_summary.manual_shown %}<li>{{ item.text }}{% if item.href %} — {{ item.link_label }}: <a href="{{ item.href }}"><span class="mono">{{ item.href }}</span></a>{% endif %}</li>{% endfor %}
+      </ul>
+      {% if result_summary.manual_hidden_count %}<p class="note">… i {{ result_summary.manual_hidden_count }} kolejnych — pełna lista ostrzeżeń w tabeli 8.4.</p>{% endif %}
+      {% else %}
+      <p class="note">Streszczenie nie wskazuje pozycji do ręcznej weryfikacji; pełna lista ostrzeżeń jest w tabeli 8.4.</p>
+      {% endif %}
+    </div>
+  </div>
+
   {% if completeness %}
+  <h3>Kompletność analizy</h3>
   <table class="data completeness-bar" data-table="completeness">
     <colgroup><col style="width: 32%"><col style="width: 17%"><col style="width: 51%"></colgroup>
     <thead><tr><th>Sekcja</th><th>Kompletność</th><th>Podstawa i status źródła</th></tr></thead>
@@ -163,20 +80,13 @@
   </table>
   {% for note in completeness.notes %}<p class="note">{{ note }}</p>{% endfor %}
   {% endif %}
-  {% if manual_zone_declared %}
-  <div class="manual-banner">UWAGA: symbol strefy podano ręcznie (odczyt użytkownika z podglądu rastrowego), bez wektorowej granicy strefy. Udział strefy w powierzchni działki jest nieustalony, a wszystkie zależne parametry wymagają weryfikacji.</div>
-  {% endif %}
   <div class="toc">
     <h3>Spis treści</h3>
     <ol>
       {% for item in sections %}<li><a href="#sec-{{ item.id }}">{{ item.title }}</a></li>{% endfor %}
-      <li style="list-style: none"><a href="#appendix-mapping">Załącznik A. Mapowanie pól API na elementy raportu</a></li>
     </ol>
+    <p class="note">Oznaczenia rodzajów ustaleń (fakt źródłowy, wynik obliczenia, przybliżenie, dane ręczne) objaśnia sekcja 10. Rejestr źródeł z adresami i sumami SHA-256 oraz mapowanie pól API są w Załączniku technicznym (osobny plik PDF).</p>
   </div>
-  <h3>Rodzaje ustaleń</h3>
-  <table class="kv">
-    {% for item in finding_kinds %}<tr><th>{{ kind(item.id) }}</th><td>{{ item.description }}</td></tr>{% endfor %}
-  </table>
   <p class="note">Brak wartości jest zapisywany jako „{{ not_specified }}” i nie jest równoznaczny z wartością 0. Status „sprawdzono” oznacza, że źródło odpowiedziało i wynik obliczono; brak danych nie jest dowodem braku ograniczenia.</p>
 </section>
 
@@ -823,8 +733,19 @@
   {% if terrain.note %}<p class="{{ 'note' if terrain.status == 'available' else 'empty' }}">{{ terrain.note }}</p>{% endif %}
   {% for warning in terrain.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
 
+  {% set charts = terrain.charts %}
+  <h3>Wykresy rzeźby terenu</h3>
+  {% if not (charts.profile.svg or charts.slope.svg or charts.aspect.svg) %}
+  <p class="empty">Wykresy (profil terenu, histogram nachyleń, róża ekspozycji): brak danych — nie obliczono pochodnych rastra NMT dla tej analizy. Brak wykresów nie oznacza terenu płaskiego.</p>
+  {% else %}
+  {{ chart_figure(charts.profile, "chart-profile") }}
+  <div class="charts-row">
+    <div style="flex: 1.6">{{ chart_figure(charts.slope, "chart-slope") }}</div>
+    <div style="flex: 1">{{ chart_figure(charts.aspect, "chart-rose") }}</div>
+  </div>
+  {% endif %}
   {% set relief = terrain.relief %}
-  <h3>Tabela 6.2. Spadek, ekspozycja i profil (raster NMT)</h3>
+  <h3>Tabela 6.2. Spadek, ekspozycja i klasy nachylenia (raster NMT)</h3>
   {% if not relief %}
   <p class="empty">Nie liczono pochodnych rastra NMT dla tej analizy — brak statystyk nie oznacza płaskiego terenu.</p>
   {% else %}
@@ -851,7 +772,7 @@
   <table class="data">
     <thead><tr><th>Klasa nachylenia</th><th>Zakres</th><th class="num">Piksele</th><th class="num">Pole [m²]</th><th class="num">Udział [%]</th></tr></thead>
     <tbody>
-    {% for item in relief.classes %}<tr><td>{{ item.label }} <span class="mono">({{ item.id }})</span></td><td>{{ item.range }}</td><td class="num">{{ item.pixels }}</td><td class="num">{{ item.area }}</td><td class="num">{{ item.share }}</td></tr>{% endfor %}
+    {% for item in relief.classes %}<tr><td>{{ item.label }} </td><td>{{ item.range }}</td><td class="num">{{ item.pixels }}</td><td class="num">{{ item.area }}</td><td class="num">{{ item.share }}</td></tr>{% endfor %}
     </tbody>
   </table>
   {% endif %}
@@ -864,16 +785,7 @@
   </p>
   {% endif %}
   {% if relief.profile %}
-  <h4>Tabela 6.4. Profil wysokościowy</h4>
-  <p>Profil: od {{ relief.profile.start }} do {{ relief.profile.end }} ({{ relief.profile.crs }}), długość {{ relief.profile.length }}, krok {{ relief.profile.step }}, {{ relief.profile.sample_count }} próbek ({{ relief.profile.inside_count }} w obrysie działki){% if relief.profile.missing_count %}, w tym {{ relief.profile.missing_count }} bez danych{% endif %}; metoda {{ relief.profile.method }}, interpolacja {{ relief.profile.interpolation }}.</p>
-  {% if relief.profile.segments %}
-  <svg class="profile" viewBox="0 0 {{ relief.profile.width }} {{ relief.profile.height }}" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="{{ relief.profile.width }}" height="{{ relief.profile.height }}" fill="#f9fafb" stroke="#d0d5dd"/>
-    {% for points in relief.profile.segments %}<polyline points="{{ points }}" fill="none" stroke="#155eef" stroke-width="2"/>{% endfor %}
-    <text x="10" y="18" font-size="11" fill="#475467">{{ relief.profile.max_label }}</text>
-    <text x="10" y="{{ relief.profile.height - 10 }}" font-size="11" fill="#475467">{{ relief.profile.min_label }}</text>
-  </svg>
-  {% endif %}
+  <p class="note">Profil: od {{ relief.profile.start }} do {{ relief.profile.end }} ({{ relief.profile.crs }}), długość {{ relief.profile.length }}, krok {{ relief.profile.step }}, {{ relief.profile.sample_count }} próbek ({{ relief.profile.inside_count }} w obrysie działki){% if relief.profile.missing_count %}, w tym {{ relief.profile.missing_count }} bez danych{% endif %}; interpolacja dwuliniowa.</p>
   {% endif %}
   {% if relief.raster %}
   <h4>Tabela 6.5. Raster źródłowy</h4>
@@ -1053,23 +965,20 @@
   {% endif %}
 </section>
 
-{# ---------- 9. Źródła i provenance ---------- #}
+{# ---------- 9. Źródła i provenance (skrót; pełny rejestr w Załączniku technicznym) ---------- #}
 <section class="report-section" id="sec-sources">
   <h2>{{ section.sources.number }}. {{ section.sources.title }}</h2>
-  <h3>Tabela 9.1. Rejestr źródeł danych</h3>
+  <h3>Tabela 9.1. Źródła danych użyte w analizie (skrót)</h3>
   {% if sources %}
   <table class="data">
-    <colgroup><col style="width: 26%"><col style="width: 17%"><col style="width: 13%"><col style="width: 8%"><col style="width: 20%"><col style="width: 16%"></colgroup>
-    <thead><tr><th>Źródło</th><th>Wersja / wydanie</th><th>Pobrano</th><th>HTTP</th><th>SHA-256 artefaktu</th><th>Pewność / weryfikacja</th></tr></thead>
+    <colgroup><col style="width: 40%"><col style="width: 22%"><col style="width: 38%"></colgroup>
+    <thead><tr><th>Źródło</th><th>Stan na (pobrano)</th><th>Pewność / weryfikacja</th></tr></thead>
     <tbody>
     {% for source in sources %}
       <tr data-row="source">
-        <td>{{ source.source_name|lbl("source") }}{% if source.source_url %}<br><span class="mono">{{ source.source_url }}</span>{% endif %}</td>
-        <td>{{ source.source_version or "—" }}{% if source.data_release_id %}<br>wydanie #{{ source.data_release_id }}{% endif %}{% if source.act_version %}<br><span class="mono">{{ source.act_version }}</span>{% endif %}</td>
+        <td>{{ source.source_name|lbl("source") }}</td>
         <td>{{ source.fetched_at if source.fetched_at else "brak danych" }}</td>
-        <td>{{ source.response_status }}</td>
-        <td class="mono">{{ source.artifact_sha256 or "—" }}</td>
-        <td>{{ source.confidence_pct }} ({{ source.confidence_label }})<br><small>{{ "wymaga ręcznej weryfikacji" if source.manual_review_required else "nie wymaga weryfikacji" }}</small></td>
+        <td>{{ source.confidence_pct }} ({{ source.confidence_label }}) — <small>{{ "wymaga ręcznej weryfikacji" if source.manual_review_required else "nie wymaga weryfikacji" }}</small></td>
       </tr>
     {% endfor %}
     </tbody>
@@ -1077,30 +986,7 @@
   {% else %}
   <p class="empty">Dane niedostępne — brak zarejestrowanych źródeł dla tej analizy.</p>
   {% endif %}
-  <h3>Tabela 9.2. Wydania danych przypięte do analizy</h3>
-  {% if provenance.releases %}<p>Wydania: #{{ provenance.releases|join(", #") }}.</p>{% else %}<p class="note">Analiza nie korzystała z lokalnych wydań danych albo ich nie zapisano.</p>{% endif %}
-  {% if provenance.cache_signature %}<p class="note">Sygnatura stanu wydań: <span class="mono">{{ provenance.cache_signature }}</span></p>{% endif %}
-  <h3>Tabela 9.3. Wersje kontraktów snapshotu</h3>
-  <table class="kv">
-    {% for label, value in provenance.contracts %}<tr><th>{{ label }}</th><td class="mono">{{ value }}</td></tr>{% endfor %}
-  </table>
-  <h3>Tabela 9.4. Provenance map raportu</h3>
-  {% if provenance.maps %}
-  <table class="kv">
-    <tr><th>Pochodzenie specyfikacji</th><td>{% if provenance.maps.from_snapshot %}zamrożona przy zapisie analizy (zapisana specyfikacja map){% else %}odtworzona z danych snapshotu (analiza sprzed BK-503){% endif %}</td></tr>
-    <tr><th>Konfiguracja renderowania</th><td class="mono">{{ provenance.maps.config_version }}; tryb POG {{ provenance.maps.pog_theme }}; styl POG {{ provenance.maps.pog_style_version or "—" }}</td></tr>
-    <tr><th>Hash semantyczny (dane + konfiguracja)</th><td class="mono">{{ provenance.maps.semantic_sha256 }}{% if provenance.maps.from_snapshot %}<br>zgodność z zapisem: {{ "tak" if provenance.maps.integrity_ok else "NIE" }}{% endif %}</td></tr>
-    <tr><th>Środowisko renderowania</th><td><small>Pillow {{ provenance.maps.environment.pillow }}; font {{ provenance.maps.environment.font_family }} — {{ provenance.maps.environment.font_file }}</small>{% if provenance.maps.environment.font_sha256 %}<br><span class="mono">SHA-256 fontu: {{ provenance.maps.environment.font_sha256 }}</span>{% endif %}</td></tr>
-    <tr><th>Podkład</th><td>{% if provenance.maps.basemap.used %}artefakt <span class="mono">{{ provenance.maps.basemap.sha256 }}</span>{% if provenance.maps.basemap.license %}; licencja {{ provenance.maps.basemap.license }}{% endif %}{% else %}neutralne tło — PDF nie pobiera WMS/OSM/KIUT{% endif %}</td></tr>
-  </table>
-  <table class="data">
-    <colgroup><col style="width: 45%"><col style="width: 15%"><col style="width: 40%"></colgroup>
-    <thead><tr><th>Mapa</th><th>Status</th><th>SHA-256 PNG (identyczne środowisko)</th></tr></thead>
-    <tbody>{% for image in provenance.maps.images %}<tr><td>{{ image.title }}</td><td>{{ "narysowana" if image.status == "rendered" else "pusta — powód w sekcji" }}</td><td class="mono">{{ image.sha256 or "—" }}</td></tr>{% endfor %}</tbody>
-  </table>
-  {% else %}
-  <p class="empty">Mapy nie zostały wygenerowane — brak provenance map.</p>
-  {% endif %}
+  <p class="note">Pełny rejestr źródeł (adresy, wersje i wydania, sumy SHA-256 artefaktów), wersje kontraktów snapshotu, provenance map (w tym podkładu ortofotomapy) oraz mapowanie pól API na elementy raportu znajdują się w <strong>Załączniku technicznym</strong> — osobnym pliku PDF pobieranym razem z raportem.</p>
 </section>
 
 {# ---------- 10. Ograniczenia interpretacyjne ---------- #}
@@ -1114,21 +1000,6 @@
     {% for item in finding_kinds %}<tr><th>{{ item.label }}</th><td>{{ item.description }}</td></tr>{% endfor %}
   </table>
   <div class="disclaimer">{{ disclaimer }}</div>
-</section>
-
-{# ---------- Załącznik A ---------- #}
-<section class="report-section" id="appendix-mapping">
-  <h2>Załącznik A. Mapowanie pól API na elementy raportu</h2>
-  <p class="note">Każde pole kontraktu <span class="mono">AnalyzeResponse</span> ma odpowiednik w raporcie albo jawne uzasadnienie pominięcia (wzorce: <span class="mono">[]</span> — element listy, <span class="mono">*</span> — dowolny ciąg). Kolumna „Ta analiza” podaje liczbę wartości obecnych oraz null/pustych w snapshocie.</p>
-  <table class="data">
-    <colgroup><col style="width: 30%"><col style="width: 6%"><col style="width: 36%"><col style="width: 12%"><col style="width: 16%"></colgroup>
-    <thead><tr><th>Pole API (wzorzec)</th><th>§</th><th>Element raportu / uzasadnienie pominięcia</th><th>Rodzaj</th><th>Ta analiza</th></tr></thead>
-    <tbody>
-    {% for row in field_mapping %}
-      <tr data-row="mapping"><td class="mono">{{ row.pattern }}</td><td>{{ row.section }}</td><td>{% if row.reason %}<em>pominięte:</em> {{ row.reason }}{% else %}{{ row.element }}{% endif %}</td><td>{{ row.kind }}</td><td><small>{{ row.presence }}</small></td></tr>
-    {% endfor %}
-    </tbody>
-  </table>
 </section>
 
 </body>

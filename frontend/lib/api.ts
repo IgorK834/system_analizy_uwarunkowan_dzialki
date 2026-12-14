@@ -387,14 +387,16 @@ export async function createAnalysisLinks(
   });
 }
 
-export async function getAnalysisReport(
+async function fetchAnalysisPdf(
+  path: string,
+  documentLabel: string,
   analysisId: number,
   options: { accessToken?: string | null; signal?: AbortSignal } = {},
 ): Promise<Blob> {
   let response: Response;
 
   try {
-    response = await fetch(`${getApiBaseUrl()}/report/${analysisId}`, {
+    response = await fetch(`${getApiBaseUrl()}/report/${analysisId}${path}`, {
       method: "GET",
       headers: { Accept: "application/pdf", ...analysisTokenHeader(options.accessToken) },
       signal: options.signal,
@@ -422,12 +424,12 @@ export async function getAnalysisReport(
       response.status === 404
         ? `Nie znaleziono zapisanej analizy.${detail ? ` ${detail}` : ""}`
         : response.status === 403
-          ? "Dostęp do raportu tej analizy wygasł lub jest nieprawidłowy. Uruchom analizę ponownie."
+          ? `Dostęp do ${documentLabel} tej analizy wygasł lub jest nieprawidłowy. Uruchom analizę ponownie.`
           : response.status === 429
             ? "Zbyt wiele żądań raportu. Spróbuj ponownie za chwilę."
             : response.status >= 500
-              ? withRequestId("Nie udało się wygenerować raportu PDF.", failure.requestId)
-              : `Nie udało się wygenerować raportu PDF.${detail ? ` ${detail}` : ""}`;
+              ? withRequestId(`Nie udało się wygenerować ${documentLabel} PDF.`, failure.requestId)
+              : `Nie udało się wygenerować ${documentLabel} PDF.${detail ? ` ${detail}` : ""}`;
     throw new ApiError(response.status, message, failure);
   }
 
@@ -456,6 +458,21 @@ export async function getAnalysisReport(
   }
 
   return blob;
+}
+
+export async function getAnalysisReport(
+  analysisId: number,
+  options: { accessToken?: string | null; signal?: AbortSignal } = {},
+): Promise<Blob> {
+  return fetchAnalysisPdf("", "raportu", analysisId, options);
+}
+
+/** Załącznik techniczny (#334): rejestr źródeł, provenance map i mapowanie pól API — osobny PDF z tego samego snapshotu. */
+export async function getAnalysisAnnex(
+  analysisId: number,
+  options: { accessToken?: string | null; signal?: AbortSignal } = {},
+): Promise<Blob> {
+  return fetchAnalysisPdf("/annex", "załącznika technicznego", analysisId, options);
 }
 
 export type AuditPackageDownload = {
