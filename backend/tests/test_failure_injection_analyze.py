@@ -349,7 +349,7 @@ def _dump(kind: str, name: str, text: str) -> None:
 
 
 def _sections_calls(harness: Harness) -> int:
-    """Liczba żądań do źródeł sekcji; ULDK jest pytane zawsze (identyfikacja poprzedza odczyt cache)."""
+    """Liczba żądań do źródeł sekcji; ULDK jest pomijane (od #380 trafienie w cache po id nie pyta ULDK)."""
     return sum(count for route, count in harness.upstream.calls.items() if route != "uldk")
 
 

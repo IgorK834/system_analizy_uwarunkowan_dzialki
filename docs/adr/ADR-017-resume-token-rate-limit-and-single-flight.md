@@ -76,7 +76,7 @@ Audyt 2026-10-05 wykazał trzy luki w tej samej warstwie dostępu do analiz:
   (identyfikator, punkt) robią po jednym zapytaniu ULDK, ale jedną analizę.
 - Awaria lidera: czekający nie dziedziczą jego błędu — jeden przejmuje rolę lidera (ponowna próba), reszta czeka na niego. Anulowanie
   lidera (rozłączony klient) nie liczy się jako błąd. Po drugim nieudanym liderze błąd jest propagowany, żeby deterministyczna
-  awaria nie mnożyła pracy. Oczekiwanie ma limit (`ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS`, 90 s): po nim `503
+  awaria nie mnożyła pracy. Oczekiwanie ma limit (`ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS`, 240 s od #380; wcześniej 90 s): po nim `503
   ANALYSIS_IN_PROGRESS` z `Retry-After` (ponowienie trafia w cache). Wybrano porażkę zamkniętą zamiast „po timeoutcie licz sam”,
   bo to właśnie ten wariant odtwarza wzmacnianie ruchu do usług rządowych.
 - Awaria samej blokady doradczej (brak połączenia, błąd zapytania) degraduje się do blokady w procesie z ostrzeżeniem i licznikiem

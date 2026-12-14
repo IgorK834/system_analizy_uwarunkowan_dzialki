@@ -36,6 +36,7 @@ from app.schemas.analyze import (
     MpzpActResult,
     MpzpStatus,
     MpzpZoneResult,
+    ParcelIdAnalyzeRequest,
     PogActResult,
     PogPinnedActVersion,
     PogResult,
@@ -210,6 +211,10 @@ async def run_analysis(
     ``waiting_for_zone_symbol``, ponieważ na nim opiera się istniejący endpoint
     ``POST /analyze/resume``.
 
+    Cache przed ULDK (#380, D-02): żądanie po identyfikatorze działki szuka ważnego wyniku w cache przed
+    identyfikacją; trafienie nie odpytuje ULDK (działa też przy jego awarii), a wynik zachowuje własne „Stan na”.
+    ULDK jest wołane przy chybieniu, ``force_refresh`` i żądaniach po współrzędnych/terenie złożonym.
+
     Single-flight (AU-007): trafienie w cache wraca od razu, bez blokady. Chybienie albo
     ``force_refresh`` wchodzi do blokady per ``parcel_identifier`` — równoległe żądania tej samej
     działki dostają wynik jednego lidera (``force_refresh`` też, o ile wynik powstał po jego
@@ -219,11 +224,25 @@ async def run_analysis(
     requested_at = datetime.now(timezone.utc)
     log_analysis_event("start", method=request.method)
 
+    # D-02 (#380): żądanie po identyfikatorze działki sprawdza cache PRZED identyfikacją w ULDK, więc gotowy
+    # wynik jest dostępny także przy awarii ULDK. Klucz cache to identyfikator z żądania; jeśli ULDK
+    # zwróci identyfikator w innej postaci, po identyfikacji cache jest sprawdzany jeszcze raz (niżej).
+    # Sesja SQLAlchemy jest synchroniczna, więc każde jej użycie biegnie w wątku roboczym
+    # (sekwencyjnie, nigdy równolegle) i nie blokuje pętli zdarzeń.
+    probed_identifier: str | None = None
+    if isinstance(request, ParcelIdAnalyzeRequest) and not force_refresh:
+        probed_identifier = request.parcel_identifier
+        early = await _timed("cache_lookup", asyncio.to_thread(get_cached_analysis, probed_identifier, db))
+        if early is not None:
+            return await _cached_response(early, db, probed_identifier, started)
+
+    # Żądania po współrzędnych (mapa, adres), teren złożony i obrys wymagają identyfikacji w ULDK: punkt nie
+    # ma stabilnego klucza cache (podział/scalenie działek zmienia, która działka go zawiera).
     lookup = await _timed("parcel_lookup", _resolve_parcel_shared(request))
     parcel_identifier = lookup.parcel_identifier
-    # Sesja SQLAlchemy jest synchroniczna, więc każde jej użycie biegnie w wątku
-    # roboczym (sekwencyjnie, nigdy równolegle) i nie blokuje pętli zdarzeń.
-    cached = await _timed("cache_lookup", asyncio.to_thread(get_cached_analysis, parcel_identifier, db))
+    cached: Analysis | None = None
+    if probed_identifier != parcel_identifier:  # to samo zapytanie o cache właśnie dało chybienie
+        cached = await _timed("cache_lookup", asyncio.to_thread(get_cached_analysis, parcel_identifier, db))
     if not should_refresh_analysis(force_refresh, cached):
         assert cached is not None
         return await _cached_response(cached, db, parcel_identifier, started)

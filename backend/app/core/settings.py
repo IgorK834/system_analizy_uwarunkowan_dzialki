@@ -407,9 +407,9 @@ class Settings(BaseSettings):
     trusted_proxy_count: int = Field(default=1, ge=1, le=10)
     # Single-flight analiz per działka (AU-007): równoległe identyczne żądania dzielą jedną analizę.
     # ``wait_seconds`` to maksymalne oczekiwanie na analizę tej samej działki (po nim 503 +
-    # Retry-After); ``cross_process`` dodaje sesyjną blokadę doradczą PostgreSQL dla wielu workerów.
+    # Retry-After); 240 s (D-03, #380) pokrywa zimną analizę (#353: p50 44–99 s, max ~200 s); ``cross_process`` dodaje sesyjną blokadę doradczą PostgreSQL dla wielu workerów.
     analysis_singleflight_enabled: bool = True
-    analysis_singleflight_wait_seconds: float = Field(default=90.0, gt=0)
+    analysis_singleflight_wait_seconds: float = Field(default=240.0, gt=0)
     analysis_singleflight_poll_seconds: float = Field(default=0.25, gt=0)
     analysis_singleflight_cross_process: bool = True
     # Pomiar czasu etapów i liczby żądań wychodzących w nagłówkach odpowiedzi (Task 27.2, ``app/core/timing.py``); domyślnie wyłączony.

@@ -168,6 +168,39 @@ async def test_waiter_times_out_without_hanging_and_leaves_the_leader_untouched(
     assert upstream_metrics.snapshot()["analysis_singleflight.timeout"] == 1
 
 
+def test_default_wait_limit_is_240_seconds_and_covers_a_cold_analysis() -> None:
+    """D-03 (#380): limit czekania jest dłuższy niż zimna analiza z pomiaru #353 (max ~200 s)."""
+    assert type(settings).model_fields["analysis_singleflight_wait_seconds"].default == 240.0
+
+
+@pytest.mark.asyncio
+async def test_waiter_is_allowed_to_wait_longer_than_90_seconds_and_gets_the_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Czekający dostaje budżet oczekiwania z ustawień (240 s > 90 s) i wynik lidera, a nie 503.
+
+    Prawdziwe oczekiwanie > 90 s jest niepraktyczne w teście, więc sprawdzamy limit przekazany do ``wait_for``
+    oraz to, że czekanie kończy się wynikiem lidera; zachowanie po przekroczeniu limitu pokrywa test timeoutu wyżej.
+    """
+    limits: list[float] = []
+    real_wait_for = asyncio.wait_for
+
+    async def recording_wait_for(awaitable, timeout=None):
+        limits.append(timeout)
+        return await real_wait_for(awaitable, timeout)
+
+    monkeypatch.setattr("app.services.singleflight.asyncio.wait_for", recording_wait_for)
+    flight = SingleFlight("analysis", poll_seconds=lambda: 0.02, cross_process=lambda: False, wait_seconds=lambda: 240.0)
+    work = _Counter(delay=0.3)
+    leader = asyncio.create_task(flight.run(KEY, work))
+    await asyncio.sleep(0.05)
+
+    shared = await flight.run(KEY, work)
+
+    assert shared == await leader == "wynik-1" and work.calls == 1
+    assert len(limits) == 1 and 90.0 < limits[0] <= 240.0
+
+
 @pytest.mark.asyncio
 async def test_cancelled_waiter_is_removed_and_does_not_affect_others() -> None:
     flight, work = _flight(), _Counter(delay=0.3)

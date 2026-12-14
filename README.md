@@ -791,7 +791,7 @@ docker compose run --rm --user root --entrypoint chown backend \
   samej działki dają jedną analizę — pierwsze żądanie liczy, pozostałe czekają i
   dostają jej wynik (to samo `analysis_id`), również z `force_refresh=true`.
   Między workerami działa sesyjna blokada doradcza PostgreSQL. Gdy trwająca analiza
-  tej samej działki nie skończy się w `ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS` (90 s),
+  tej samej działki nie skończy się w `ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS` (240 s),
   oczekujące żądanie dostaje `503 ANALYSIS_IN_PROGRESS` z `Retry-After` — ponowienie
   trafia już w cache. Kolejka (`analysis_singleflight_waiters`) i liczniki
   (`analysis_singleflight.leader|wait|takeover|timeout`) są w `GET /health/upstream`

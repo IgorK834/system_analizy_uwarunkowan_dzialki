@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
+import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
@@ -24,7 +25,7 @@ import respx
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, func, select
 
-from app.core.access_control import make_analysis_token
+from app.core.access_control import check_analysis_token
 from app.core.metrics import upstream_metrics
 from app.core.settings import settings
 from app.db.session import SessionLocal
@@ -220,9 +221,17 @@ def test_six_parallel_requests_for_a_new_parcel_run_one_analysis(
     assert upstreams.calls() == one_analysis
     assert upstreams.routes["uldk"].call_count == 1
     assert upstreams.routes["nmt"].call_count == 1
-    # Wszystkie odpowiedzi niosą ten sam wynik i ten sam token dostępu.
-    assert len({body["access_token"] for body in bodies}) == 1
-    assert bodies[0]["access_token"] == make_analysis_token(bodies[0]["analysis_id"])
+    # Wszystkie odpowiedzi niosą ten sam wynik. Token dostępu jest wystawiany przy serializacji KAŻDEJ odpowiedzi
+    # (``exp`` = teraz + TTL, w sekundach), więc na przełomie sekundy tokeny czekających mogą się różnić tylko
+    # czasem wygaśnięcia — to poprawne zachowanie, a nie błąd generowania. Porównujemy zatem istotę: każdy token
+    # jest ważny dla tej analizy, a terminy wygaśnięcia mieszczą się w oknie czasu trwania testu.
+    analysis_id = bodies[0]["analysis_id"]
+    for body in bodies:
+        verdict = check_analysis_token(analysis_id, body["access_token"])
+        assert verdict.valid and verdict.expires_at is not None, verdict
+    expiries = [check_analysis_token(analysis_id, body["access_token"]).expires_at for body in bodies]
+    assert max(expiries) - min(expiries) <= 5  # TTL ten sam, różnica = rozrzut chwil serializacji (zwykle 0–1 s)
+    assert abs(min(expiries) - (int(time.time()) + settings.access_token_ttl_seconds)) <= 10
     assert len({body["analyzed_at"] for body in bodies}) == 1
     counters = upstream_metrics.snapshot()
     assert counters["analysis_singleflight.leader"] == 1
@@ -238,8 +247,8 @@ def test_requests_after_the_leader_finished_are_cache_hits(upstreams: Upstreams)
 
     assert first.status_code == 200
     assert {response.json()["analysis_id"] for response in again} == {first.json()["analysis_id"]}
-    # Trafienie w cache wymaga tylko identyfikacji działki: jedno wspólne zapytanie ULDK dla trzech żądań.
-    assert upstreams.calls() == dict(after, uldk=after["uldk"] + 1)
+    # D-02 (#380): trafienie w cache po identyfikatorze działki nie odpytuje ULDK ani żadnego innego źródła.
+    assert upstreams.calls() == after
     assert _analysis_rows() == 1
 
 
@@ -442,3 +451,86 @@ def test_force_refresh_reuses_a_result_saved_after_the_request_by_another_worker
     assert second.json()["analysis_id"] == first.json()["analysis_id"]
     assert _analysis_rows() == 1
     assert upstreams.calls() == dict(sources_after_first, uldk=sources_after_first["uldk"] + 1)
+
+# --- Cache przed ULDK (#380, D-02) -------------------------------------------------------------
+
+
+def _uldk_down(upstreams: Upstreams) -> None:
+    upstreams.routes["uldk"].mock(side_effect=httpx.ConnectError("ULDK niedostępne (symulacja)"))
+    upstreams.routes["uldk"].reset()
+
+
+def test_cache_hit_by_parcel_id_makes_zero_uldk_calls(upstreams: Upstreams) -> None:
+    with TestClient(app) as client:
+        first = client.post("/analyze", json=PARCEL_REQUEST)
+        assert first.status_code == 200
+        upstreams.reset()
+        again = client.post("/analyze", json=PARCEL_REQUEST)
+
+    assert again.status_code == 200 and again.json()["analysis_id"] == first.json()["analysis_id"]
+    assert upstreams.calls() == {name: 0 for name in upstreams.calls()}  # żadne źródło, w tym ULDK
+    assert _analysis_rows() == 1
+
+
+def test_cache_hit_by_parcel_id_works_while_uldk_is_down_and_keeps_its_own_date(upstreams: Upstreams) -> None:
+    with TestClient(app) as client:
+        first = client.post("/analyze", json=PARCEL_REQUEST)
+        assert first.status_code == 200
+        _uldk_down(upstreams)
+        responses = [client.post("/analyze", json=PARCEL_REQUEST) for _ in range(3)]
+
+    for response in responses:
+        assert response.status_code == 200, response.text
+        assert response.json()["analysis_id"] == first.json()["analysis_id"]
+        assert response.json()["analyzed_at"] == first.json()["analyzed_at"]  # własne „Stan na”, bez przedłużania
+    assert upstreams.routes["uldk"].call_count == 0
+    assert _analysis_rows() == 1
+
+
+def test_cache_miss_with_uldk_down_is_still_a_controlled_503(upstreams: Upstreams) -> None:
+    _uldk_down(upstreams)
+
+    with TestClient(app) as client:
+        response = client.post("/analyze", json=PARCEL_REQUEST)
+
+    assert response.status_code == 503
+    assert response.json()["error"] == "UPSTREAM_UNAVAILABLE" and response.json()["request_id"]
+    assert upstreams.routes["uldk"].call_count >= 1
+    assert _analysis_rows() == 0
+
+
+def test_force_refresh_still_identifies_the_parcel_in_uldk(upstreams: Upstreams) -> None:
+    with TestClient(app) as client:
+        first = client.post("/analyze", json=PARCEL_REQUEST)
+        upstreams.reset()
+        refreshed = client.post("/analyze?force_refresh=true", json=PARCEL_REQUEST)
+        _uldk_down(upstreams)
+        failed = client.post("/analyze?force_refresh=true", json=PARCEL_REQUEST)
+        still_cached = client.post("/analyze", json=PARCEL_REQUEST)
+
+    assert refreshed.status_code == 200 and refreshed.json()["analysis_id"] != first.json()["analysis_id"]
+    assert failed.status_code == 503  # odświeżenie wymaga ULDK; stary wynik nie jest podawany jako „odświeżony”
+    assert still_cached.status_code == 200 and still_cached.json()["analysis_id"] == refreshed.json()["analysis_id"]
+
+
+def test_coordinate_request_still_identifies_the_parcel_even_when_a_result_is_cached(
+    upstreams: Upstreams,
+) -> None:
+    with TestClient(app) as client:
+        assert client.post("/analyze", json=PARCEL_REQUEST).status_code == 200
+        upstreams.reset()
+        by_point = client.post("/analyze", json={"method": "map", "lon": 21.0, "lat": 52.2})
+
+    assert by_point.status_code == 200
+    assert upstreams.routes["uldk"].call_count == 1  # punkt nie ma własnego klucza cache: identyfikacja w ULDK
+    assert upstreams.routes["nmt"].call_count == 0  # ale sam wynik pochodzi z cache
+    assert _analysis_rows() == 1
+
+
+def test_uldk_down_coordinate_request_is_503_even_with_a_cached_parcel(upstreams: Upstreams) -> None:
+    with TestClient(app) as client:
+        assert client.post("/analyze", json=PARCEL_REQUEST).status_code == 200
+        _uldk_down(upstreams)
+        by_point = client.post("/analyze", json={"method": "map", "lon": 21.0, "lat": 52.2})
+
+    assert by_point.status_code == 503  # brak identyfikacji punktu ≠ „brak ograniczeń” ani „wynik z cache”
