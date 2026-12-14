@@ -207,6 +207,7 @@
    "QUERY_TIMEOUT": "zapytanie do lokalnych danych przekroczyło limit czasu",
    "DATABASE_ERROR": "błąd zapytania do lokalnych danych",
    "TOO_MANY_CANDIDATES": "zbyt wiele obiektów w otoczeniu, by policzyć statystyki poprawnie",
+   "EMPTY_PARTITION": "wydanie danych ma zadeklarowane obiekty, ale tabela nie ma ich wierszy — import niepełny",
    "FEATURE_DISABLED": "sekcja wyłączona w konfiguracji",
    "SECTION_NOT_RECORDED": "zapis sprzed tej sekcji — brak informacji (nie oznacza braku obiektów)",
    "EGIB_CONTRACT_REQUIRED": "brak potwierdzonego kontraktu usługi WFS powiatu (EGiB) — danych nie pobrano",

@@ -23,6 +23,8 @@ REASON_DATABASE_ERROR: Final[str] = "DATABASE_ERROR"
 REASON_SOURCE_NOT_RUNNABLE: Final[str] = "SOURCE_NOT_RUNNABLE"
 REASON_UNEXPECTED_ERROR: Final[str] = "UNEXPECTED_ERROR"
 REASON_TOO_MANY_CANDIDATES: Final[str] = "TOO_MANY_CANDIDATES"
+# Wydanie deklaruje obiekty (liczniki w ``bdot_releases``), ale tabela nie ma dla niego wierszy: import niepełny albo wycięty.
+REASON_EMPTY_PARTITION: Final[str] = "EMPTY_PARTITION"
 
 
 @dataclass(frozen=True)

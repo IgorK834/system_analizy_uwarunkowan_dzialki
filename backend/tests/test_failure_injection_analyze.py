@@ -24,6 +24,8 @@ import os
 import re
 import types
 from collections import Counter
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -35,10 +37,11 @@ import pytest
 import respx
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, select, update
+from sqlalchemy import text as sql_text
 
 from app.core.access_control import make_analysis_token
 from app.core.settings import settings
-from app.db.session import SessionLocal
+from app.db.session import SessionLocal, engine
 from app.main import app
 from app.models.analysis import Analysis
 from app.models.analysis_pending_document import AnalysisPendingDocument
@@ -227,30 +230,83 @@ def _block_catalog(monkeypatch: pytest.MonkeyPatch, source: str) -> None:
             monkeypatch.setattr(module, "ensure_source_runnable", make(module.ensure_source_runnable))
 
 
-_BASELINE: dict[str, Any] = {}
+# Punkt odniesienia jest liczony osobno dla każdego profilu zasiewu bazy (``None`` = pusta baza testowa).
+_BASELINES: dict[str | None, dict[str, Any]] = {}
 
 
-def baseline(harness: Harness) -> dict[str, Any]:
+def baseline(harness: Harness, profile: str | None = None) -> dict[str, Any]:
     """Odpowiedź analizy zdrowej (wszystkie usługi odpowiadają poprawnie) i jej raport PDF — punkt odniesienia."""
-    if not _BASELINE:
+    if profile not in _BASELINES:
         saved = dict(harness.upstream.faults)
         harness.upstream.faults.clear()
         exchange = harness.post(force_refresh=True)
         assert exchange.status_code == 200, exchange.body
         body = exchange.body
-        _dump("pdf", "baseline.txt", harness.report_text(body["analysis_id"]))
-        _dump("json", "baseline.json", json.dumps(body, ensure_ascii=False, indent=1))
-        _BASELINE.update(
-            body=body,
-            fingerprint=fm.fingerprint(body),
-            warnings=fm.warning_codes(body),
-            pdf=harness.report_text(body["analysis_id"]),
-        )
+        suffix = f"-{profile}" if profile else ""
+        _dump("pdf", f"baseline{suffix}.txt", harness.report_text(body["analysis_id"]))
+        _dump("json", f"baseline{suffix}.json", json.dumps(body, ensure_ascii=False, indent=1))
+        _BASELINES[profile] = {
+            "body": body,
+            "fingerprint": fm.fingerprint(body),
+            "warnings": fm.warning_codes(body),
+            "pdf": harness.report_text(body["analysis_id"]),
+        }
         _cleanup()
         harness.upstream.faults.update(saved)
         harness.upstream.calls.clear()
         harness.upstream.unrouted.clear()
-    return _BASELINE
+    return _BASELINES[profile]
+
+
+# --- zasiew lokalnych źródeł (PostGIS) ----------------------------------------------------------------------------
+
+#: Środek działki kontrolnej (EPSG:2180): realny akt POG jest przesunięty tak, by jego strefa pokrywała działkę.
+_PARCEL_CENTRE = (637050.0, 486050.0)
+
+
+def _seed_pog(tmp_path: Path) -> None:
+    """Aktywny krajowy stan POG z realnym aktem (zamrożone odpowiedzi RU Sopotu) przesuniętym na działkę kontrolną."""
+    from dataclasses import replace
+
+    from shapely import affinity, from_wkt
+
+    from app.shared.geometry import GeometryPayload
+    from tests.test_pog_multi_commune import _publish, _real_sopot_act
+
+    act = _real_sopot_act()
+    zone = next(f for f in act.features if f.feature_type == "planning_zone")
+    point = from_wkt(zone.geometry.wkt).representative_point()
+    dx, dy = _PARCEL_CENTRE[0] - point.x, _PARCEL_CENTRE[1] - point.y
+
+    def move(geometry: GeometryPayload) -> GeometryPayload:
+        return GeometryPayload(affinity.translate(from_wkt(geometry.wkt), dx, dy).wkt)
+
+    moved = replace(
+        act,
+        boundary=move(act.boundary) if act.boundary is not None else None,
+        features=tuple(replace(f, geometry=move(f.geometry)) for f in act.features),
+    )
+    with SessionLocal() as db:
+        _publish(db, tmp_path, moved, label="failure-injection")
+
+
+@contextmanager
+def seeded_database(profile: str | None, tmp_path: Path) -> Iterator[None]:
+    """Lokalne źródła w stanie „zdrowym” na czas komórki: ``bdot`` (wydanie powiatu 1465) albo ``pog`` (stan krajowy)."""
+    from tests.bdot_support import import_package, purge_bdot
+
+    if profile == "bdot":
+        with SessionLocal() as db:
+            purge_bdot(db)
+            assert import_package(db, "1465", tmp_path).status == "succeeded"
+    elif profile == "pog":
+        _seed_pog(tmp_path)
+    try:
+        yield
+    finally:
+        if profile == "bdot":
+            with SessionLocal() as db:
+                purge_bdot(db)
 
 
 # --- wykonanie komórki ------------------------------------------------------------------------------------------
@@ -262,8 +318,26 @@ def observe(source: str, scenario: str, make_env, tmp_path: Path) -> fm.CellResu
         return fm.CellResult(source, scenario, applicable=False, na_reason=fault.reason)
 
     sd = fm.SOURCES[source]
+    profile = None if scenario == "no_local_data" else sd.seed
+    injector = fm.DbInjector(engine)
+    try:
+        with seeded_database(profile, tmp_path):
+            return _observe(source, scenario, make_env, fault, profile, injector)
+    finally:
+        injector.remove()
+
+
+def _observe(
+    source: str, scenario: str, make_env, fault: Any, profile: str | None, injector: fm.DbInjector
+) -> fm.CellResult:
+    sd = fm.SOURCES[source]
     harness = make_env(scenario, source)
-    base = baseline(harness)
+    base = baseline(harness, profile)
+    if scenario == "empty_partition":
+        with SessionLocal() as db:
+            for statement in fm.EMPTY_PARTITION_SQL[source]:
+                db.execute(sql_text(statement))
+            db.commit()
     asyncio.run(clear_kiut_coverage_cache())
     clear_ru_pog_query_cache()
     result = fm.CellResult(source, scenario, applicable=True)
@@ -279,7 +353,9 @@ def observe(source: str, scenario: str, make_env, tmp_path: Path) -> fm.CellResu
         harness.upstream.calls.clear()
 
     rows_before = harness.analysis_rows()
-    if fault is not None:
+    if isinstance(fault, fm.DbFault):
+        injector.install(fault)
+    elif fault is not None:
         harness.upstream.faults[sd.route or ""] = fault
     exchange = harness.post(force_refresh=scenario == "stale_cache")
     result.http_status = exchange.status_code
@@ -322,6 +398,7 @@ def observe(source: str, scenario: str, make_env, tmp_path: Path) -> fm.CellResu
     result.notes = (result.notes + f" pdf_len={len(text)}").strip()
     result.failures += _check_report(source, scenario, text, base["pdf"])
     harness.upstream.faults.clear()
+    injector.remove()
     # Błąd jest w pamięci procesu tylko na krótki, ujemny TTL (KIUT 5 min, POG — negative_ttl); symulujemy jego upływ.
     asyncio.run(clear_kiut_coverage_cache())
     clear_ru_pog_query_cache()
@@ -407,7 +484,15 @@ _FAILED_STATUSES: dict[str, set[str]] = {
     "bdot_buildings": {"no_coverage", "unavailable", "unknown"},
     "land_cover": {"no_coverage", "unavailable", "unknown"},
     "egib": {"no_coverage", "unavailable", "unknown"},
+    "bdot_release": {"no_coverage", "unavailable", "unknown"},
+    "accessibility": {"no_coverage", "unavailable", "unknown"},
+    "permits": {"no_coverage", "unavailable", "unknown"},
+    "mpzp_vector": {"no_local_zones", "unknown"},
 }
+# Awaria bazy (źródło lokalne istnieje, ale zapytanie do niego zawodzi): wyłącznie jawny stan nieustalenia — nigdy
+# ``no_match``, ``no_coverage`` (to „brak danych”, nie „błąd”) ani ``available``.
+_DB_FAILED_STATUSES: set[str] = {"unavailable", "unknown"}
+
 # Komórki, w których przyjęty kontrakt pozwala na inny stan niż „awaria” — każda jest jawnie opisana w README wyników.
 _DESIGN_EXCEPTIONS: dict[tuple[str, str], tuple[set[str], str]] = {
     ("kiut_preview", "empty_body"): (
@@ -437,8 +522,9 @@ _EXPECTED_CODES: dict[str, tuple[str, ...]] = {
     "bdot_buildings": ("NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE",),
     "land_cover": ("LAND_COVER_NO_ACTIVE_RELEASE",),
     "egib": ("EGIB_",),
+    "bdot_release": ("ROAD_CONTEXT_NO_ACTIVE_RELEASE",),
 }
-_NEEDS_CODE_EXCEPT = {"kiut_preview"}
+_NEEDS_CODE_EXCEPT = {"kiut_preview", "mpzp_vector", "accessibility", "permits"}
 
 
 def _risk_block(text: str, heading: str) -> str:
@@ -481,6 +567,8 @@ def _expected_text(source: str, scenario: str) -> str:
         return "available z zapasowych wysokości WCS + NMT_WARNING (bez zer)"
     if source == "mpzp_document":
         return "brak stref/parametrów z dokumentu + ostrzeżenie; sekcja MPZP nie jest ``available``"
+    if scenario in fm.DB_SCENARIOS:
+        return "/".join(sorted(_DB_FAILED_STATUSES)) + " + kod przyczyny (awaria bazy, nigdy no_match/no_coverage)"
     return "/".join(sorted(_FAILED_STATUSES[source]))
 
 
@@ -513,12 +601,15 @@ def _evaluate(
     skip_recovery = (scenario == "disallowed_source" and source in fm.ALLOWLIST_BY_SETTING) or scenario in {
         "catalog_guard",
         "no_local_data",
+        "empty_partition",
     }
     if not skip_recovery and not str(result.recovery_after_refresh).endswith(":baseline"):
         failures.append(f"po powrocie usługi analiza nie wraca do stanu zdrowego: {result.recovery_after_refresh}")
     view = fm.section_view(source, body)
     status = view.get("status")
     codes = result.reason_codes + result.new_warning_codes + fm.warning_codes(body)
+    if scenario in fm.DB_SCENARIOS or scenario == "stale_cache" and fm.SOURCES[source].db_tables:
+        return failures + _evaluate_db(source, scenario, result, view, body)
     if source == "nmt_rest":
         if view.get("min_height_m") in (None, 0, 0.0) or view.get("max_height_m") in (None, 0, 0.0):
             failures.append("NMT: zerowe/puste wysokości przy awarii REST")
@@ -552,6 +643,29 @@ def _evaluate(
         failures.append(f"sekcja {source}: brak oczekiwanego kodu przyczyny/ostrzeżenia ({_EXPECTED_CODES[source]})")
     quality_section = sd.quality_section
     if quality_section in {"flood", "nature", "pog"} and view.get("quality_status") == "available":
+        failures.append("macierz jakości sekcji twierdzi ``available``")
+    return failures
+
+
+def _evaluate_db(
+    source: str, scenario: str, result: fm.CellResult, view: dict[str, Any], body: dict[str, Any]
+) -> list[str]:
+    """Awaria bazy: sekcja ``unavailable``/``unknown`` z kodem przyczyny, bez ``no_match``/``available`` i bez zer."""
+    failures: list[str] = []
+    if source == "mpzp_vector":
+        if view.get("status") != "unknown":
+            failures.append("mpzp_vector: brak ostrzeżenia MPZP_VECTOR_QUERY_FAILED przy awarii zapytania")
+        return failures
+    if source == "bdot_release":
+        for key, value in view["siblings"].items():
+            if value not in _DB_FAILED_STATUSES:
+                failures.append(f"bdot_release: sekcja {key} ma stan {value!r} mimo awarii rejestru wydań")
+    status = view.get("status")
+    if status not in _DB_FAILED_STATUSES:
+        failures.append(f"sekcja {source}: stan {status!r}, oczekiwano {sorted(_DB_FAILED_STATUSES)}")
+    if not (result.reason_codes or result.new_warning_codes) and (source, scenario) != ("pog_local", "empty_partition"):
+        failures.append(f"sekcja {source}: brak kodu przyczyny i ostrzeżenia")
+    if view.get("quality_status") == "available":
         failures.append("macierz jakości sekcji twierdzi ``available``")
     return failures
 
@@ -699,3 +813,25 @@ def test_failures_are_cached_only_with_short_negative_ttl() -> None:
 
     assert kiut_coverage.KIUT_COVERAGE_UNKNOWN_CACHE_TTL_S <= 15 * 60
     assert settings.ru_pog_cache_negative_ttl_seconds <= 15 * 60
+
+
+# --- awaria całej bazy w trakcie żądania (bez źródła lokalnego do degradacji) ---------------------------------------
+
+
+@pytest.mark.parametrize("kind", ["connection_lost", "table_missing", "timeout"])
+def test_database_failure_of_the_analysis_store_is_a_controlled_503_not_a_raw_500(kind: str, make_env) -> None:
+    """Identyfikacja działki działa, ale magazyn analiz (cache/zapis) jest niedostępny: kontrolowany 503 z ``request_id``."""
+    harness = make_env("db_store", "uldk")
+    injector = fm.DbInjector(engine)
+    injector.install(fm.DbFault(kind, ("analyses",)))
+    try:
+        exchange = harness.post(force_refresh=True)
+    finally:
+        injector.remove()
+    assert injector.hits >= 1
+    assert exchange.status_code == 503, (exchange.status_code, exchange.body)
+    assert exchange.body["error"] == "DATABASE_UNAVAILABLE"
+    assert exchange.body["request_id"] and exchange.request_id == exchange.body["request_id"]
+    assert harness.analysis_rows() == 0
+    recovered = harness.post(force_refresh=True)
+    assert recovered.status_code == 200

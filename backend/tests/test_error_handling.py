@@ -493,3 +493,32 @@ def test_upstream_metrics_endpoint_requires_the_admin_key_and_lists_counters(
         "gauges": {"analysis_singleflight_waiters": 0, "lookup_singleflight_waiters": 0},
     }
     upstream_metrics.reset()
+
+
+class _PgError(Exception):
+    """Udaje wyjątek psycopg2 z atrybutem ``pgcode`` (SQLSTATE)."""
+
+    def __init__(self, pgcode: str) -> None:
+        super().__init__(f"pg error {pgcode}")
+        self.pgcode = pgcode
+
+
+@pytest.mark.parametrize(
+    ("pgcode", "status", "error"),
+    [
+        ("42P01", 503, "DATABASE_UNAVAILABLE"),  # brak relacji = awaria środowiska (np. niewykonana migracja)
+        ("42703", 500, INTERNAL_ERROR_CODE),  # nieznana kolumna = błąd kodu, nie „chwilowa niedostępność”
+        ("42601", 500, INTERNAL_ERROR_CODE),  # błąd składni SQL
+    ],
+)
+def test_programming_error_is_a_503_only_for_a_missing_relation(pgcode: str, status: int, error: str) -> None:
+    from sqlalchemy.exc import ProgrammingError
+
+    exc = ProgrammingError("SELECT 1", {}, _PgError(pgcode))
+    response = _post_with_failing_analysis(exc, headers={"Origin": ORIGIN})
+    assert response.status_code == status
+    body = response.json()
+    assert body["error"] == error
+    assert body["request_id"] == response.headers[REQUEST_ID_HEADER]
+    assert "SELECT" not in body["detail"]
+    assert response.headers.get("access-control-allow-origin") == ORIGIN

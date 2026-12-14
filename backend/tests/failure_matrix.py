@@ -247,6 +247,64 @@ class Fault:
 
 
 @dataclass(frozen=True)
+class DbFault:
+    """Awaria bazy dla źródła lokalnego: prawdziwy błąd PostgreSQL wywołany przez przepisanie instrukcji SQL.
+
+    Zdarzenie ``before_cursor_execute`` silnika podmienia każdą instrukcję odwołującą się do tabel źródła (i spełniającą
+    ``statement_filter``), więc błąd powstaje w serwerze bazy i przechodzi przez sterownik oraz SQLAlchemy tak jak w
+    produkcji: ``connection_lost`` kończy backend (``pg_terminate_backend``), ``table_missing`` odwołuje się do
+    nieistniejącej relacji (SQLSTATE 42P01), ``timeout`` ustawia ``statement_timeout`` 100 ms i uruchamia ``pg_sleep``
+    (SQLSTATE 57014).
+    """
+
+    kind: str  # connection_lost | table_missing | timeout
+    tables: tuple[str, ...]
+    statement_filter: str | None = None
+
+
+_SQL_CONTROL = re.compile(r"^\s*(SET|RESET|SHOW|BEGIN|COMMIT|ROLLBACK|SAVEPOINT|RELEASE|SELECT\s+set_config)\b", re.I)
+
+
+class DbInjector:
+    """Wstrzykiwanie awarii bazy do silnika SQLAlchemy; ``hits`` liczy przepisane instrukcje."""
+
+    def __init__(self, engine: Any) -> None:
+        self._engine = engine
+        self._hook: Callable[..., Any] | None = None
+        self.hits = 0
+
+    def install(self, fault: DbFault) -> None:
+        from sqlalchemy import event
+
+        self.remove()
+        tables = re.compile(r"\b(" + "|".join(re.escape(t) for t in fault.tables) + r")\b", re.I)
+        extra = re.compile(fault.statement_filter) if fault.statement_filter else None
+
+        def hook(conn, cursor, statement, parameters, context, executemany):  # type: ignore[no-untyped-def]
+            if _SQL_CONTROL.match(statement) or not tables.search(statement):
+                return statement, parameters
+            if extra is not None and not extra.search(statement):
+                return statement, parameters
+            self.hits += 1
+            if fault.kind == "table_missing":
+                return tables.sub(lambda m: m.group(1) + "__injected_missing", statement), parameters
+            if fault.kind == "timeout":
+                cursor.execute("SET LOCAL statement_timeout = 100")
+                return "SELECT pg_sleep(2)", {}
+            return "SELECT pg_terminate_backend(pg_backend_pid())", {}
+
+        event.listen(self._engine, "before_cursor_execute", hook, retval=True)
+        self._hook = hook
+
+    def remove(self) -> None:
+        if self._hook is not None:
+            from sqlalchemy import event
+
+            event.remove(self._engine, "before_cursor_execute", self._hook)
+            self._hook = None
+
+
+@dataclass(frozen=True)
 class NotApplicable:
     """Komórka N/A: scenariusz nie ma odpowiednika w tym źródle (uzasadnienie trafia do wyników)."""
 
@@ -269,6 +327,15 @@ SCENARIOS: Final[tuple[str, ...]] = (
     "catalog_guard",
     "stale_cache",
     "no_local_data",
+    "db_connection_lost",
+    "db_table_missing",
+    "db_query_timeout",
+    "empty_partition",
+)
+
+#: Scenariusze awarii bazy (PostGIS) dla źródeł lokalnych (#387, D-17); w macierzy zastępują komórki N/A.
+DB_SCENARIOS: Final[frozenset[str]] = frozenset(
+    {"db_connection_lost", "db_table_missing", "db_query_timeout", "empty_partition"}
 )
 
 SCENARIO_LABELS: Final[dict[str, str]] = {
@@ -287,6 +354,10 @@ SCENARIO_LABELS: Final[dict[str, str]] = {
     "catalog_guard": "źródło zablokowane przez guard katalogu",
     "stale_cache": "przeterminowany cache i awaria źródła",
     "no_local_data": "brak lokalnych danych (brak aktywnego wydania/kontraktu)",
+    "db_connection_lost": "baza niedostępna: zerwane połączenie w trakcie zapytania do źródła lokalnego",
+    "db_table_missing": "brak tabeli źródła lokalnego (UndefinedTable)",
+    "db_query_timeout": "przekroczony statement_timeout zapytania do źródła lokalnego",
+    "empty_partition": "aktywne wydanie bez wierszy (pusta partycja importu)",
 }
 
 HTML_ERROR_PAGE: Final[bytes] = (
@@ -403,6 +474,12 @@ class SourceDef:
     #: nazwa sekcji w ``section_quality.sections`` (albo ``None``)
     quality_section: str | None = None
     notes: str = ""
+    #: tabele PostGIS źródła lokalnego (wstrzykiwanie awarii bazy); puste = źródło nie leży w PostGIS
+    db_tables: tuple[str, ...] = ()
+    #: dodatkowy wzorzec instrukcji SQL (np. zapytania dostępności używają ``ST_MakePoint``, kontekst BDOT — ``ST_GeomFromText``)
+    db_filter: str | None = None
+    #: profil zasiewu bazy dla zdrowej analizy źródła (``bdot`` | ``pog`` | ``None`` = pusta baza)
+    seed: str | None = None
 
 
 SOURCES: Final[dict[str, SourceDef]] = {
@@ -450,12 +527,26 @@ SOURCES: Final[dict[str, SourceDef]] = {
                   frozenset({"mpzp_document", "mpzp_zones"}), "mpzp"),
         SourceDef("kiut_vector", "KIUT — wektor sieci (WFS, guard katalogu)", None, "local", None,
                   frozenset(), "utilities", "Źródło zablokowane w katalogu: zapytanie sieciowe nie powstaje."),
-        SourceDef("pog_local", "POG — lokalne wydanie PostGIS", None, "local", None, frozenset(), "pog"),
-        SourceDef("bdot_road", "BDOT10k — droga (lokalne wydanie)", None, "local", None, frozenset(), "transport"),
+        SourceDef("pog_local", "POG — lokalny stan krajowy PostGIS", None, "local", None, frozenset({"pog"}), "pog",
+                  db_tables=("pog_registry_states", "planning_features", "plan_boundaries"), seed="pog"),
+        SourceDef("bdot_road", "BDOT10k — droga (lokalne wydanie)", None, "local", None, frozenset({"road", "accessibility"}), "transport",
+                  db_tables=("bdot_roads",), db_filter="ST_GeomFromText", seed="bdot"),
         SourceDef("bdot_buildings", "BDOT10k — zabudowa sąsiednia (lokalne wydanie)", None, "local", None,
-                  frozenset(), "buildings"),
+                  frozenset({"buildings"}), "buildings", db_tables=("bdot_buildings",), db_filter="ST_GeomFromText",
+                  seed="bdot"),
         SourceDef("land_cover", "BDOT10k — pokrycie terenu i lasy (lokalne wydanie)", None, "local", None,
-                  frozenset(), "land_cover"),
+                  frozenset({"land_cover"}), "land_cover", db_tables=("bdot_landcover", "bdot_releases"),
+                  db_filter=r"'land_cover'|bdot_landcover", seed="bdot"),
+        SourceDef("bdot_release", "BDOT10k — rejestr wydań (wspólny dla drogi, zabudowy, pokrycia i dostępności)", None,
+                  "local", None, frozenset({"road", "buildings", "land_cover", "accessibility"}), "transport",
+                  db_tables=("bdot_releases",), seed="bdot"),
+        SourceDef("accessibility", "Dostępność — sieć dróg i punkty usług z BDOT10k (osobna sesja)", None, "local", None,
+                  frozenset({"accessibility", "road"}), None, db_tables=("bdot_releases", "bdot_roads", "bdot_network_features"),
+                  db_filter="ST_MakePoint", seed="bdot"),
+        SourceDef("permits", "Pozwolenia GUNB (lokalne partycje, osobna sesja)", None, "local", None,
+                  frozenset({"permits"}), None, db_tables=("permit_partitions", "building_permits")),
+        SourceDef("mpzp_vector", "MPZP — lokalne wydzielenia wektorowe (land_use_areas)", None, "local", None,
+                  frozenset(), "mpzp", db_tables=("land_use_areas",)),
         SourceDef("egib", "EGiB — dane ewidencyjne (kontrakt wymagany)", None, "local", None, frozenset(), "egib"),
     )
 }
@@ -488,11 +579,44 @@ CONTENT_TYPES: Final[dict[str, str]] = {
 }
 
 
-def fault_for(source: str, scenario: str, *, tmp_path: Path | None = None) -> Fault | NotApplicable | None:
+_POG_VERSIONS = (
+    "SELECT pav.id FROM planning_act_versions pav JOIN planning_acts pa ON pa.id = pav.planning_act_id WHERE pa.kind = 'pog'"
+)
+
+#: Pusta partycja importu: wydanie jest aktywne i opisuje swoją zawartość, ale tabela obiektów nie ma wierszy
+#: (wycięty lub niedokończony import). Instrukcje wykonuje test po policzeniu zdrowego punktu odniesienia.
+EMPTY_PARTITION_SQL: Final[dict[str, tuple[str, ...]]] = {
+    "bdot_road": ("DELETE FROM bdot_roads",),
+    "bdot_buildings": ("DELETE FROM bdot_buildings",),
+    "land_cover": (
+        "UPDATE bdot_releases SET class_stats = jsonb_set(class_stats, '{land_cover}', '{\"complete\": true}'::jsonb, true)",
+    ),
+    "accessibility": ("DELETE FROM bdot_roads", "DELETE FROM bdot_network_features"),
+    "pog_local": (
+        f"DELETE FROM planning_features WHERE planning_act_version_id IN ({_POG_VERSIONS})",
+        f"DELETE FROM plan_boundaries WHERE planning_act_version_id IN ({_POG_VERSIONS})",
+    ),
+}
+EMPTY_PARTITION_NA: Final[dict[str, str]] = {
+    "bdot_release": "rejestr wydań bez wiersza to brak aktywnego wydania (scenariusz ``no_local_data``)",
+    "permits": "partycja GUNB bez wierszy jest poprawnym importem (``rows_stored=0``) i daje ``no_match`` z pokryciem",
+    "mpzp_vector": "baza testowa nie zawiera wydzieleń wektorowych MPZP — pusta partycja jest stanem bazowym (``no_local_data``)",
+}
+
+
+def fault_for(source: str, scenario: str, *, tmp_path: Path | None = None) -> Fault | DbFault | NotApplicable | None:
     """Awaria dla komórki macierzy; ``None`` oznacza brak wstrzykiwania (komórki lokalne i guard katalogu)."""
     sd = SOURCES[source]
     if scenario == "stale_cache":
-        scenario = "timeout"
+        scenario = "db_query_timeout" if sd.db_tables else "timeout"
+    if scenario in DB_SCENARIOS:
+        if not sd.db_tables:
+            return NotApplicable("źródło nie leży w PostGIS (sieciowe albo zablokowane w katalogu) — brak zapytań do bazy")
+        if scenario == "empty_partition":
+            if source in EMPTY_PARTITION_SQL:
+                return None
+            return NotApplicable(EMPTY_PARTITION_NA.get(source, "brak odpowiednika pustej partycji dla tego źródła"))
+        return DbFault(scenario.removeprefix("db_"), sd.db_tables, sd.db_filter)
     if sd.route is None:
         if scenario in {"no_local_data"} or (scenario == "catalog_guard" and source == "kiut_vector"):
             return None
@@ -705,6 +829,8 @@ def fingerprint(j: dict[str, Any]) -> dict[str, Any]:
         "buildings": (j.get("neighbour_buildings") or {}).get("status"),
         "land_cover": (j.get("land_cover") or {}).get("status"),
         "egib": (j.get("egib") or {}).get("status"),
+        "accessibility": (j.get("accessibility") or {}).get("status"),
+        "permits": (j.get("permits") or {}).get("status"),
         "quality": quality,
     }
 
@@ -756,7 +882,7 @@ def section_view(source: str, j: dict[str, Any]) -> dict[str, Any]:
         view.update(status="unavailable" if not j.get("infrastructure") else "available", reason_codes=[])
     elif source == "pog_local":
         p = j.get("pog") or {}
-        view.update(status=p.get("status"), reason_codes=[])
+        view.update(status=p.get("status"), reason_codes=[p["reason_code"]] if p.get("reason_code") else [])
     elif source == "bdot_road":
         r = j.get("road_context") or {}
         view.update(status=r.get("status"), reason_codes=[r["reason_code"]] if r.get("reason_code") else [])
@@ -766,6 +892,18 @@ def section_view(source: str, j: dict[str, Any]) -> dict[str, Any]:
     elif source == "land_cover":
         r = j.get("land_cover") or {}
         view.update(status=r.get("status"), reason_codes=[r["reason_code"]] if r.get("reason_code") else [])
+    elif source in {"accessibility", "permits"}:
+        r = j.get(source) or {}
+        view.update(status=r.get("status"), reason_codes=[r["reason_code"]] if r.get("reason_code") else [])
+    elif source == "bdot_release":
+        r = j.get("road_context") or {}
+        view.update(status=r.get("status"), reason_codes=[r["reason_code"]] if r.get("reason_code") else [])
+        view["siblings"] = {
+            key: (j.get(key) or {}).get("status")
+            for key in ("road_context", "neighbour_buildings", "land_cover", "accessibility")
+        }
+    elif source == "mpzp_vector":
+        view.update(status=("unknown" if "MPZP_VECTOR_QUERY_FAILED" in warning_codes(j) else "no_local_zones"), reason_codes=[])
     elif source == "egib":
         r = j.get("egib") or {}
         view.update(status=r.get("status"), reason_codes=[r["reason_code"]] if r.get("reason_code") else [])
@@ -894,7 +1032,7 @@ def render_readme(results: list[CellResult]) -> str:
             na.setdefault(r.na_reason, []).append(f"{r.source}/{r.scenario}")
     failed = [r for r in cells if r.applicable and not r.passed]
     lines = [
-        "# Wstrzykiwanie awarii w pełnej ścieżce `/analyze` (BK-604, #352)",
+        "# Wstrzykiwanie awarii w pełnej ścieżce `/analyze` (BK-604, #352, #387)",
         "",
         "Plik jest **generowany** przez test; nie edytuj go ręcznie.",
         "",
@@ -919,6 +1057,20 @@ def render_readme(results: list[CellResult]) -> str:
         "Kryteria komórki: HTTP 200 (dla ULDK — kontrolowany błąd `ErrorResponse` z `request_id`, bez zapisu analizy), sekcja nie jest `no_match`/`available`,",
         "analiza nie jest `complete`, kod przyczyny/ostrzeżenie obecne, niezależne źródła nietknięte, snapshot z bazy równy odpowiedzi, drugie żądanie z cache",
         "(awaria nie jest ważnym pustym wynikiem), po powrocie usługi i `force_refresh` wynik wraca do zdrowego, a PDF z `/report/{id}` nie twierdzi „brak ograniczeń”.",
+        "",
+        "## Awarie bazy dla źródeł lokalnych (#387, D-17)",
+        "",
+        "Źródła lokalne (PostGIS: POG, BDOT10k — droga, zabudowa, pokrycie terenu, rejestr wydań, dostępność, pozwolenia GUNB, wektory MPZP)",
+        "mają zamiast komórek N/A prawdziwe scenariusze bazy. Błąd powstaje w serwerze PostgreSQL (zdarzenie `before_cursor_execute`",
+        "przepisuje instrukcje dotyczące tabel źródła): `db_connection_lost` = `pg_terminate_backend` w trakcie zapytania,",
+        "`db_table_missing` = SQLSTATE 42P01, `db_query_timeout` = `statement_timeout` (SQLSTATE 57014; także jako wariant `stale_cache`),",
+        "`empty_partition` = aktywne wydanie bez wierszy w tabeli obiektów, `no_local_data` = brak aktywnego wydania.",
+        "Zdrowy punkt odniesienia lokalnych źródeł jest zasiany realnymi danymi: wydanie BDOT10k powiatu 1465 (zamrożona paczka) i krajowy stan POG",
+        "z realnym aktem (zamrożone odpowiedzi RU Sopotu, przesunięty na działkę kontrolną). Oczekiwanie: `unavailable`/`unknown` z kodem przyczyny,",
+        "nigdy `no_match`/`no_coverage`/`available`; pozostałe źródła nietknięte; po powrocie bazy `force_refresh` wraca do stanu zdrowego.",
+        "Wyjątki: `pog_local/empty_partition` dostaje status `unknown` z tabeli decyzyjnej POG bez osobnego kodu przyczyny; komórki sieciowe",
+        "scenariuszy protokołowych (XML/HTML/ZIP/CRS/rozmiar/przekierowania) pozostają N/A dla źródeł lokalnych — nie mają odpowiednika w bazie.",
+        "Dodatkowo test `test_database_failure_of_the_analysis_store_is_a_controlled_503_not_a_raw_500` sprawdza awarię magazynu analiz (503 `DATABASE_UNAVAILABLE`).",
         "",
         "## Komórki N/A",
         "",

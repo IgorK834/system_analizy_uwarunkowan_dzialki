@@ -59,6 +59,7 @@ _RELEASES = text(
     ORDER BY br.teryt_powiat
     """
 )
+_ROADS_PRESENT = text("SELECT EXISTS (SELECT 1 FROM bdot_roads WHERE data_release_id = ANY(:ids))")
 _CLIPPED = text(
     """
     SELECT NOT ST_Covers(u.geom, ST_Buffer(ST_SetSRID(ST_MakePoint(:x, :y), 2180), :radius, 'quad_segs=8'))
@@ -293,6 +294,9 @@ def load_bdot_accessibility(
             rows = session.execute(
                 _ROADS, {"x": x, "y": y, "ids": ids, "in_operation": IN_OPERATION, "radius": radius_m}
             ).all()
+            if not rows and not session.execute(_ROADS_PRESENT, {"ids": ids}).scalar_one():
+                # Wydanie jest aktywne, ale tabela dróg nie ma dla niego wierszy: to niepełny import, nie „brak sieci”.
+                raise ProviderUnavailable("EMPTY_PARTITION")
             paths_included = all(bool(row[4]) for row in releases)
             path_rows = (
                 session.execute(_PATHS, {"x": x, "y": y, "ids": ids, "in_operation": IN_OPERATION, "radius": min(radius_m, PATH_RADIUS_M)}).all()

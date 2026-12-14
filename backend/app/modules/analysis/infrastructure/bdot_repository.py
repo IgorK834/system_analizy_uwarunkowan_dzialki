@@ -12,6 +12,7 @@ import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime
+from typing import Any
 
 from shapely import wkb as shapely_wkb
 from sqlalchemy import text
@@ -23,6 +24,7 @@ from app.modules.analysis.domain.bdot import (
     BDOT10K_SOURCE_ID,
     IN_OPERATION,
     BdotReleaseRef,
+    REASON_EMPTY_PARTITION,
     CoverageCheck,
 )
 from app.modules.analysis.domain.buildings import BuildingFootprint
@@ -54,6 +56,20 @@ _HAS_RELEASES = text(
         JOIN data_sources ds ON ds.id = dr.data_source_id
         WHERE ds.source_id = :source_id AND dr.is_active
     )
+    """
+)
+# Pusta partycja: liczniki wydania mówią, że obiekty istnieją, a tabela nie ma ich wierszy (wydanie nie może być wtedy
+# źródłem „brak drogi/budynków”). ``EXISTS`` kończy się na pierwszym wierszu, więc koszt jest stały.
+_ROADS_PARTITION_EMPTY = text(
+    """
+    SELECT (SELECT road_count FROM bdot_releases WHERE data_release_id = :release_id) > 0
+           AND NOT EXISTS (SELECT 1 FROM bdot_roads WHERE data_release_id = :release_id)
+    """
+)
+_BUILDINGS_PARTITION_EMPTY = text(
+    """
+    SELECT (SELECT building_count FROM bdot_releases WHERE data_release_id = :release_id) > 0
+           AND NOT EXISTS (SELECT 1 FROM bdot_buildings WHERE data_release_id = :release_id)
     """
 )
 _COVERAGE = text(
@@ -156,6 +172,14 @@ class PostgisBdotIndex:
             data_as_of=row["data_as_of"],
         )
 
+    def _ensure_partition_not_empty(self, statement: Any, release: BdotReleaseRef, operation: str) -> None:
+        """Wynik pusty jest wiarygodny tylko wtedy, gdy partycja wydania ma wiersze; inaczej to błąd indeksu."""
+        with self._guarded(operation):
+            empty = bool(self._session.execute(statement, {"release_id": release.data_release_id}).scalar_one())
+        if empty:
+            logger.warning("bdot_partition_empty operation=%s release_id=%d", operation, release.data_release_id)
+            raise BdotIndexError(f"Partycja wydania {release.data_release_id} nie ma wierszy ({operation}).", REASON_EMPTY_PARTITION)
+
     def has_active_releases(self) -> bool:
         with self._guarded("has_active_releases"):
             return bool(self._session.execute(_HAS_RELEASES, {"source_id": BDOT10K_SOURCE_ID}).scalar_one())
@@ -182,6 +206,8 @@ class PostgisBdotIndex:
                     "in_operation": IN_OPERATION,
                 },
             ).mappings().all()
+        if not rows:
+            self._ensure_partition_not_empty(_ROADS_PARTITION_EMPTY, release, "roads_partition")
         return [
             RoadCandidate(
                 road_id=str(row["local_id"]),
@@ -224,6 +250,8 @@ class PostgisBdotIndex:
                     "in_operation": IN_OPERATION,
                 },
             ).mappings().all()
+        if not rows:
+            self._ensure_partition_not_empty(_BUILDINGS_PARTITION_EMPTY, release, "buildings_partition")
         return [
             BuildingFootprint(
                 building_id=str(row["local_id"]),

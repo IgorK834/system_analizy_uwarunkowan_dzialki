@@ -55,6 +55,7 @@ const REASON_LABELS: Record<string, string> = {
   DATABASE_ERROR: "błąd zapytania do lokalnych danych",
   SOURCE_NOT_RUNNABLE: "kontrakt źródła niepotwierdzony w katalogu",
   TOO_MANY_CANDIDATES: "zbyt wiele budynków w otoczeniu, by policzyć statystyki",
+  EMPTY_PARTITION: "wydanie ma zadeklarowane obiekty, ale tabela nie ma ich wierszy (import niepełny)",
   FEATURE_DISABLED: "sekcja wyłączona w konfiguracji",
   UNEXPECTED_ERROR: "nieoczekiwany błąd",
   SECTION_NOT_RECORDED: "zapis sprzed tej sekcji",

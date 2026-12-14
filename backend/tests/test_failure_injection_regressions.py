@@ -46,3 +46,87 @@ def test_uldk_geometry_in_foreign_crs_is_rejected() -> None:
 
 def test_kiut_truncated_html_is_not_a_negative_answer() -> None:
     assert _parse_html("<html><body><table class='featureInfo'><tr><th>x</th></tr><tr><td>1") is None
+
+
+# --- #387: awaria bazy dla źródeł lokalnych -----------------------------------------------------------------------
+
+_PARCEL_WKT = "POLYGON((637000 486000,637100 486000,637100 486100,637000 486100,637000 486000))"
+
+
+def _install_bdot(tmp_path):  # type: ignore[no-untyped-def]
+    from app.db.session import SessionLocal
+    from tests.bdot_support import import_package, purge_bdot
+
+    with SessionLocal() as db:
+        purge_bdot(db)
+        assert import_package(db, "1465", tmp_path).status == "succeeded"
+
+
+def _purge_bdot() -> None:
+    from app.db.session import SessionLocal
+    from tests.bdot_support import purge_bdot
+
+    with SessionLocal() as db:
+        purge_bdot(db)
+
+
+@pytest.mark.integration
+def test_release_with_declared_roads_but_empty_partition_is_unavailable_not_no_road(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from shapely import from_wkt
+    from sqlalchemy import text
+
+    from app.db.session import SessionLocal
+    from app.modules.analysis.composition import analyze_road_context
+
+    parcel = from_wkt(_PARCEL_WKT)
+    _install_bdot(tmp_path)
+    try:
+        with SessionLocal() as db:
+            assert analyze_road_context(db, parcel).status == "available"
+            db.execute(text("DELETE FROM bdot_roads"))
+            db.commit()
+            outcome = analyze_road_context(db, parcel)
+        assert outcome.status == "unavailable" and outcome.reason_code == "EMPTY_PARTITION"
+    finally:
+        _purge_bdot()
+
+
+@pytest.mark.integration
+def test_release_with_declared_buildings_but_empty_partition_is_unavailable_not_no_buildings(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from shapely import from_wkt
+    from sqlalchemy import text
+
+    from app.db.session import SessionLocal
+    from app.modules.analysis.composition import analyze_building_context
+
+    parcel = from_wkt(_PARCEL_WKT)
+    _install_bdot(tmp_path)
+    try:
+        with SessionLocal() as db:
+            assert analyze_building_context(db, parcel).status == "available"
+            db.execute(text("DELETE FROM bdot_buildings"))
+            db.commit()
+            outcome = analyze_building_context(db, parcel)
+        assert outcome.status == "unavailable" and outcome.reason_code == "EMPTY_PARTITION"
+    finally:
+        _purge_bdot()
+
+
+@pytest.mark.integration
+def test_accessibility_with_active_release_but_no_road_rows_is_unavailable_not_no_network(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from sqlalchemy import text
+
+    from app.db.session import SessionLocal
+    from app.modules.analysis.infrastructure.accessibility_bdot import ProviderUnavailable, load_bdot_accessibility
+
+    _install_bdot(tmp_path)
+    try:
+        assert load_bdot_accessibility(SessionLocal, (637050.0, 486050.0)) is not None
+        with SessionLocal() as db:
+            db.execute(text("DELETE FROM bdot_roads"))
+            db.execute(text("DELETE FROM bdot_network_features"))
+            db.commit()
+        with pytest.raises(ProviderUnavailable):
+            load_bdot_accessibility(SessionLocal, (637050.0, 486050.0))
+    finally:
+        _purge_bdot()

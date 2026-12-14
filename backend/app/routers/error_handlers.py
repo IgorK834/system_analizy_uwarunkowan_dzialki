@@ -27,6 +27,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from sqlalchemy.exc import InterfaceError, OperationalError, ProgrammingError
+
 from app.core.request_id import (
     REQUEST_ID_HEADER,
     get_request_id,
@@ -61,6 +63,10 @@ INTERNAL_ERROR_DETAIL: Final[str] = (
 UPSTREAM_INVALID_RESPONSE_DETAIL: Final[str] = (
     "Usługa zewnętrzna zwróciła odpowiedź w nieoczekiwanym formacie. "
     "Spróbuj ponownie za chwilę."
+)
+
+DATABASE_UNAVAILABLE_DETAIL: Final[str] = (
+    "Baza danych jest chwilowo niedostępna. Spróbuj ponownie za chwilę; podaj kod zgłoszenia, jeśli błąd się powtarza."
 )
 
 # Nagłówki odpowiedzi widoczne dla JavaScriptu między originami (CORS ``expose_headers``).
@@ -119,6 +125,19 @@ DOMAIN_ERRORS: Final[tuple[DomainErrorRule, ...]] = (
     ),
     # AU-007: ta sama działka jest właśnie analizowana dłużej niż limit oczekiwania; wyjątek niesie ``Retry-After``.
     DomainErrorRule(SingleFlightTimeoutError, 503, "ANALYSIS_IN_PROGRESS"),
+    # Baza niedostępna (zerwane połączenie, ``statement_timeout``) poza sekcjami, które to degradują same
+    # (np. cache lub zapis analizy): kontrolowany 503 z ``request_id`` zamiast surowego 500; treść wyjątku
+    # (SQL, parametry) nie trafia do odpowiedzi. ``ProgrammingError`` ma osobny handler niżej.
+    DomainErrorRule(OperationalError, 503, "DATABASE_UNAVAILABLE", DATABASE_UNAVAILABLE_DETAIL),
+    DomainErrorRule(InterfaceError, 503, "DATABASE_UNAVAILABLE", DATABASE_UNAVAILABLE_DETAIL),
+)
+
+# ``ProgrammingError`` to zwykle błąd w kodzie (literówka w SQL, kolumna po migracji) — taki błąd
+# musi pozostać 500, a nie udawać chwilowej niedostępności. Za awarię środowiska uznajemy tylko
+# brak relacji (SQLSTATE 42P01, np. niewykonana migracja lub usunięta tabela).
+DATABASE_UNAVAILABLE_SQLSTATES: Final[frozenset[str]] = frozenset({"42P01"})
+_DATABASE_UNAVAILABLE_RULE: Final[DomainErrorRule] = DomainErrorRule(
+    ProgrammingError, 503, "DATABASE_UNAVAILABLE", DATABASE_UNAVAILABLE_DETAIL
 )
 
 
@@ -254,9 +273,18 @@ async def unhandled_exception_handler(request: Request, exc: Exception) -> Respo
     return response
 
 
+async def programming_error_handler(request: Request, exc: Exception) -> Response:
+    """``ProgrammingError``: 503 tylko dla brakującej relacji; każdy inny SQLSTATE to błąd kodu (500)."""
+    sqlstate = getattr(getattr(exc, "orig", None), "pgcode", None)
+    if sqlstate in DATABASE_UNAVAILABLE_SQLSTATES:
+        return await _domain_error_handler(_DATABASE_UNAVAILABLE_RULE)(request, exc)
+    return await unhandled_exception_handler(request, exc)
+
+
 def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)
     app.add_exception_handler(RequestValidationError, validation_exception_handler)
     for rule in DOMAIN_ERRORS:
         app.add_exception_handler(rule.exception, _domain_error_handler(rule))
+    app.add_exception_handler(ProgrammingError, programming_error_handler)
     app.add_exception_handler(Exception, unhandled_exception_handler)
