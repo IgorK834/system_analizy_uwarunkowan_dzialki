@@ -49,6 +49,7 @@ from app.core.data_sources import (
     ensure_source_runnable,
 )
 from app.schemas.analyze import SourceMetadata
+from app.shared.safe_xml import fromstring_safe
 
 logger = logging.getLogger(__name__)
 
@@ -395,7 +396,7 @@ def _parse_gml_networks(
     text: str, source_url: str, fetched_at: datetime | None
 ) -> list[NetworkFeature]:
     try:
-        root = ElementTree.fromstring(text)
+        root = fromstring_safe(text)
     except ElementTree.ParseError as exc:
         raise _MalformedKiutResponse("niepoprawny XML/GML") from exc
 

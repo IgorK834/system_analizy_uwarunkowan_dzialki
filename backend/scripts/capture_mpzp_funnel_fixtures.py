@@ -41,6 +41,8 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.shared.safe_xml import fromstring_safe  # noqa: E402  (jedyna droga parsowania XML z sieci, #382)
+
 CORPUS = BACKEND_DIR / "tests/fixtures/reference_corpus"
 CONTRACTS = BACKEND_DIR / "tests/fixtures/source_contracts"
 ALLOWED_HOSTS = frozenset({"mapy.geoportal.gov.pl", "rejestr-urbanistyczny.gov.pl"})
@@ -261,7 +263,7 @@ def main() -> int:
                 continue
             document_ids: list[str] = []
             drawing_ids: list[str] = []
-            root = ElementTree.fromstring(result["content"])
+            root = fromstring_safe(result["content"])
             for member in root:
                 for child in member:
                     act = parse_act(ElementTree.tostring(child, encoding="utf-8"))

@@ -17,6 +17,13 @@ gminne pliki APP/GML):
    rozmiaru rozpakowanego do spakowanego jest odrzucany, nawet jeśli mieści się
    w limicie sumarycznym.
 
+Limity rozmiaru i współczynnika kompresji są egzekwowane **strumieniowo**, na
+faktycznie wyprodukowanych bajtach (``ZipBudget``/``BoundedMemberReader``), a nie
+tylko z nagłówków: nagłówek ``file_size`` jest deklaracją atakującego, a bomba
+potrafi deklarować kilka kilobajtów i rozpakować się do gigabajtów (D-12, #382).
+Przerwanie następuje po pierwszym fragmencie, który przekracza limit, zanim
+dane trafią na dysk lub do pamięci w całości.
+
 Wszystkie limity są jawne (``ArchiveLimits``), aby żaden odbiorca nie polegał na
 magicznych liczbach ukrytych w kodzie (context.md pkt 12.10).
 """
@@ -31,6 +38,7 @@ import zlib
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
+from typing import Any
 
 # Domyślne, konserwatywne limity. 50 MB jest zgodne z limitem pojedynczego
 # dokumentu MPZP (app/services/mpzp_fetch.MPZP_MAX_DOCUMENT_SIZE_BYTES) i
@@ -77,6 +85,97 @@ DEFAULT_LIMITS = ArchiveLimits()
 # Uszkodzony strumień deflate (zlib.error), przedwczesny koniec danych (EOFError), nieobsługiwana metoda kompresji
 # (NotImplementedError) i wpis zaszyfrowany (RuntimeError z zipfile) to wada archiwum, nie błąd programu.
 _CORRUPT_ARCHIVE_ERRORS = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError)
+
+
+class ZipBudget:
+    """Łączny budżet bajtów po dekompresji wspólny dla wszystkich wpisów jednego archiwum.
+
+    Licznik rośnie o *faktycznie* odczytane bajty, więc fałszywe nagłówki nie pomagają
+    atakującemu. Jeden obiekt na archiwum.
+    """
+
+    def __init__(self, limits: ArchiveLimits) -> None:
+        self.limits = limits
+        self.consumed = 0
+
+    def charge(self, name: str, produced_in_entry: int, chunk: int, compressed_size: int) -> None:
+        """Rejestruje ``chunk`` bajtów wpisu ``name``; podnosi ``UnsafeArchiveError`` przy naruszeniu limitu."""
+        limits = self.limits
+        self.consumed += chunk
+        if produced_in_entry > limits.max_entry_uncompressed_bytes:
+            raise UnsafeArchiveError(
+                f"Wpis {name!r} po dekompresji przekracza limit {limits.max_entry_uncompressed_bytes} B."
+            )
+        if self.consumed > limits.max_total_uncompressed_bytes:
+            raise UnsafeArchiveError(
+                f"Rozpakowana zawartość archiwum przekracza limit {limits.max_total_uncompressed_bytes} B."
+            )
+        if (
+            produced_in_entry >= limits.compression_ratio_floor_bytes
+            and produced_in_entry > limits.max_compression_ratio * max(compressed_size, 1)
+        ):
+            raise UnsafeArchiveError(
+                f"Wpis {name!r} ma podejrzany współczynnik kompresji "
+                f"(limit {limits.max_compression_ratio:g}, zip bomb)."
+            )
+
+
+class BoundedMemberReader(io.RawIOBase):
+    """Strumień wpisu ZIP, który liczy bajty po dekompresji i przerywa po przekroczeniu limitów.
+
+    Mianownikiem współczynnika są bajty *faktycznie pobrane* z archiwum (``ZipExtFile._compress_left``),
+    a nie ``compress_size`` z nagłówka: atakujący może zawyżyć ten nagłówek (zaniżając stosunek) i dopełnić
+    wpis śmieciami, a mała, realna porcja deflate i tak rozpakuje się do gigabajtów. Gdy atrybut jest
+    niedostępny (inna wersja stdlib), używany jest rozmiar z nagłówka.
+    """
+
+    # Mały fragment ogranicza nadmiar: ``zipfile`` pobiera surowe bajty porcjami proporcjonalnymi do żądanego odczytu,
+    # więc przy limicie stosunku R bomba zdąży wyprodukować najwyżej ~R * CHUNK bajtów, zanim zostanie zatrzymana.
+    CHUNK = 16 * 1024
+
+    def __init__(self, archive: zipfile.ZipFile, info: zipfile.ZipInfo, name: str, budget: ZipBudget) -> None:
+        super().__init__()
+        self._source = archive.open(info)
+        self._name = name
+        self._budget = budget
+        self._compressed = info.compress_size
+        self._produced = 0
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer: Any) -> int:
+        view = memoryview(buffer).cast("B")
+        chunk = self._source.read(min(len(view), self.CHUNK))
+        if chunk:
+            self._produced += len(chunk)
+            remaining = getattr(self._source, "_compress_left", None)
+            pulled = self._compressed if remaining is None else self._compressed - remaining
+            self._budget.charge(self._name, self._produced, len(chunk), pulled)
+            view[: len(chunk)] = chunk
+        return len(chunk)
+
+    def close(self) -> None:
+        try:
+            source = getattr(self, "_source", None)
+            if source is not None:
+                source.close()
+        finally:
+            super().close()
+
+
+def read_member_bounded(
+    archive: zipfile.ZipFile, info: zipfile.ZipInfo, name: str, budget: ZipBudget
+) -> bytes:
+    """Czyta cały wpis do pamięci pod strumieniowym limitem rozmiaru i współczynnika kompresji."""
+    with BoundedMemberReader(archive, info, name, budget) as reader:
+        parts: list[bytes] = []
+        while True:
+            chunk = reader.read(BoundedMemberReader.CHUNK)
+            if not chunk:
+                break
+            parts.append(chunk)
+    return b"".join(parts)
 
 
 def safe_member_path(member_name: str) -> str | None:
@@ -202,6 +301,7 @@ def extract_zip(
     extracted: list[Path] = []
     try:
         with _open_zip(content) as archive:
+            budget = ZipBudget(limits)
             for info, safe_name in _iter_safe_infos(archive, limits, suffixes):
                 target = (destination_root / safe_name).resolve()
                 # Druga linia obrony: nawet po walidacji ścieżki upewniamy się,
@@ -214,8 +314,8 @@ def extract_zip(
                         f"Ścieżka wpisu {safe_name!r} wychodzi poza katalog docelowy."
                     )
                 target.parent.mkdir(parents=True, exist_ok=True)
-                with archive.open(info) as source, open(target, "wb") as handle:
-                    shutil.copyfileobj(source, handle, 1024 * 1024)
+                with BoundedMemberReader(archive, info, safe_name, budget) as source, open(target, "wb") as handle:
+                    shutil.copyfileobj(source, handle, BoundedMemberReader.CHUNK)
                 extracted.append(target)
     except _CORRUPT_ARCHIVE_ERRORS as exc:
         raise BadArchiveError("Zawartość nie jest poprawnym archiwum ZIP.") from exc
@@ -237,8 +337,9 @@ def read_zip_members(
     members: list[tuple[str, bytes]] = []
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
+            budget = ZipBudget(limits)
             for info, safe_name in _iter_safe_infos(archive, limits, suffixes):
-                members.append((safe_name, archive.read(info)))
+                members.append((safe_name, read_member_bounded(archive, info, safe_name, budget)))
     except _CORRUPT_ARCHIVE_ERRORS as exc:
         raise BadArchiveError("Zawartość nie jest poprawnym archiwum ZIP.") from exc
     return members

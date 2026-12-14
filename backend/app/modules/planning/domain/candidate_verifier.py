@@ -67,7 +67,7 @@ from app.modules.planning.domain.rules import (
     validate_planning_rule,
 )
 from app.modules.planning.domain.zone_blocks import DocumentStructureView, ZoneBlock
-from app.shared.numbers import NUMBER_PATTERN, parse_polish_number
+from app.shared.numbers import NUMBER_PATTERN, negative_sign_start, parse_polish_number
 from app.shared.zone_symbol import find_zone_symbol_mentions, same_zone_symbol
 
 VERIFIER_VERSION: Final[str] = "llm-candidate-verifier/1"
@@ -513,6 +513,9 @@ def derive_value(parameter: str, operator: str, raw_value: str, tail: str = "") 
         if normalized is None:
             raise _Rejected(G6, CODE_DOMAIN_INVALID)
         return DerivedValue(normalized.value, "word_number", (FLAG_NUMBER_WORD, *normalized.flags), (word,))
+    if any(negative_sign_start(raw_value, match.start()) is not None for match in matches):
+        # ``-5 m``: wartość ujemna nie jest poprawną wartością żadnego parametru planu i nie może przejść jako 5.
+        raise _Rejected(G6, CODE_DOMAIN_INVALID)
     numbers = tuple(parse_polish_number(match.group(0)) for match in matches)
     if operator == "range_upper":
         if len(numbers) < 2:

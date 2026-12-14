@@ -18,13 +18,14 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
-from xml.etree import ElementTree
 
 import httpx
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
+
+from app.shared.safe_xml import fromstring_safe  # noqa: E402  (jedyna droga parsowania XML z sieci, #382)
 
 from app.modules.imports.infrastructure.pog.csw_metadata import (  # noqa: E402
     parse_iso_records,
@@ -99,7 +100,7 @@ def _validate_getfeature(payload: bytes) -> None:
 
 
 def _validate_xsd(payload: bytes) -> None:
-    root = ElementTree.fromstring(payload)
+    root = fromstring_safe(payload)
     if root.tag != "{http://www.w3.org/2001/XMLSchema}schema":
         raise RuContractError("Odpowiedź nie jest schematem XML Schema.")
 

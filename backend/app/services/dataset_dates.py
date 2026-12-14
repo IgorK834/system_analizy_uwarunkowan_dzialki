@@ -8,6 +8,8 @@ from xml.etree import ElementTree as ET
 
 import httpx
 
+from app.shared.safe_xml import fromstring_safe
+
 
 def dataset_date(value: object, basis: str) -> dict[str, Any]:
     try:
@@ -22,7 +24,7 @@ def response_dataset_date(response: httpx.Response) -> dict[str, Any]:
     # ISO 19139: CI_Date odnosi się do zasobu; dateStamp jest datą metadanych, nie danych.
     if "xml" in response.headers.get("content-type", "").lower() and len(response.content) < 2_000_000:
         try:
-            root = ET.fromstring(response.content)
+            root = fromstring_safe(response.content)
             ns = {"gmd": "http://www.isotc211.org/2005/gmd", "gco": "http://www.isotc211.org/2005/gco"}
             for kind in ("revision", "publication", "creation"):
                 dates = []

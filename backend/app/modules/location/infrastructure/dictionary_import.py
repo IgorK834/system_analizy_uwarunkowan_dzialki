@@ -34,11 +34,14 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.core.archive_limits import archive_limits
 from app.core.data_sources import DataSourceEntry, ensure_source_runnable
 from app.core.settings import settings
 from app.db.session import SessionLocal
 from app.models.versioned import DataRelease, DataSource, ImportRun, SourceArtifact
 from app.modules.location.domain.normalization import fold_text
+from app.shared.safe_archive import BoundedMemberReader, UnsafeArchiveError, ZipBudget
+from app.shared.safe_xml import fromstring_safe, iterparse_safe
 
 SOURCE_ID = "prg_address_dictionary"
 IMPORTER_VERSION = "address-index/2"
@@ -134,7 +137,7 @@ def _clean(value: str | None) -> str | None:
 def parse_update_manifest(xml: bytes) -> UpdateManifest:
     """Parsuje odpowiedź SOAP bez zależności od konkretnego prefiksu namespace."""
     try:
-        root = ElementTree.fromstring(xml)
+        root = fromstring_safe(xml)
     except ElementTree.ParseError as exc:
         raise AddressIndexImportError("Manifest SOAP nie jest poprawnym XML.") from exc
 
@@ -181,7 +184,7 @@ def parse_update_manifest(xml: bytes) -> UpdateManifest:
 def parse_address_xml(stream: IO[bytes]) -> Iterator[AddressRecord]:
     """Strumieniowo odczytuje pełne/przyrostowe rekordy ``sln:adres``."""
     try:
-        iterator = ElementTree.iterparse(stream, events=("end",))
+        iterator = iterparse_safe(stream, events=("end",))
         for _, element in iterator:
             if _local_name(element.tag) != "adres":
                 continue
@@ -282,11 +285,21 @@ def iter_address_records_from_zip(
         if not xml_entries:
             raise AddressIndexImportError("Paczka nie zawiera pliku XML.")
 
+        # Nagłówki są tylko deklaracją: rozmiar po dekompresji i stopień kompresji liczymy strumieniowo na
+        # faktycznie wyprodukowanych bajtach, wspólnym budżetem dla całej paczki (D-12, #382).
+        budget = ZipBudget(
+            archive_limits(
+                max_total_uncompressed_bytes=max_uncompressed_bytes,
+                max_entries=max(len(archive.infolist()), 512),
+            )
+        )
         for info in xml_entries:
             try:
-                with archive.open(info) as stream:
+                with BoundedMemberReader(archive, info, info.filename, budget) as raw, io.BufferedReader(raw) as stream:
                     yield from parse_address_xml(stream)
-            except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError) as exc:
+            except UnsafeArchiveError as exc:
+                raise AddressIndexImportError(f"Paczka odrzucona: {exc}") from exc
+            except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError) as exc:
                 # Uszkodzony strumień (zły CRC, błąd deflate, nieobsługiwana kompresja) to kontrolowany błąd paczki.
                 raise AddressIndexImportError("Paczka zawiera uszkodzony wpis archiwum.") from exc
 

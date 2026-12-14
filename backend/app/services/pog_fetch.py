@@ -14,6 +14,7 @@ import logging
 import re
 import unicodedata
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Final, Literal, Sequence
@@ -28,6 +29,7 @@ from shapely.geometry import MultiPolygon, Polygon, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import transform
 
+from app.core.archive_limits import archive_limits
 from app.schemas.source import SourceMetadata, WarningMessage
 from app.services.mpzp_fetch import (
     MPZP_FETCH_TIMEOUT_S,
@@ -38,6 +40,8 @@ from app.services.mpzp_fetch import (
     _fetch_with_redirect_validation,
     _safe_zip_member_path,
 )
+from app.shared.safe_archive import UnsafeArchiveError, ZipBudget, read_member_bounded
+from app.shared.safe_xml import fromstring_safe
 
 logger = logging.getLogger(__name__)
 
@@ -280,7 +284,9 @@ def _extract_vector_entries_from_zip(content: bytes) -> list[tuple[str, bytes]]:
     try:
         with zipfile.ZipFile(io.BytesIO(content)) as archive:
             entries: list[tuple[str, bytes]] = []
-            total_uncompressed_size = 0
+            # Jeden budżet na archiwum: limit łączny i stopień kompresji liczone strumieniowo na faktycznie
+            # rozpakowanych bajtach, a nie z nagłówków (D-12, #382).
+            budget = ZipBudget(archive_limits(max_total_uncompressed_bytes=MPZP_MAX_DOCUMENT_SIZE_BYTES))
             for info in archive.infolist():
                 safe_name = _safe_zip_member_path(info.filename)
                 if safe_name is None:
@@ -289,23 +295,17 @@ def _extract_vector_entries_from_zip(content: bytes) -> list[tuple[str, bytes]]:
                     )
                 if info.is_dir() or not safe_name.lower().endswith(_VECTOR_EXTENSIONS):
                     continue
-                total_uncompressed_size += info.file_size
-                if total_uncompressed_size > MPZP_MAX_DOCUMENT_SIZE_BYTES:
-                    raise PogVectorSecurityError(
-                        "Rozpakowane dane POG przekraczają dozwolony limit rozmiaru."
-                    )
-                entry_content = archive.read(info)
-                if len(entry_content) > MPZP_MAX_DOCUMENT_SIZE_BYTES:
-                    raise PogVectorSecurityError(
-                        "Wpis danych POG przekracza dozwolony limit rozmiaru."
-                    )
+                try:
+                    entry_content = read_member_bounded(archive, info, safe_name, budget)
+                except UnsafeArchiveError as exc:
+                    raise PogVectorSecurityError(f"Archiwum POG odrzucone: {exc}") from exc
                 entries.append((safe_name, entry_content))
             if not entries:
                 raise PogVectorParseError(
                     "Archiwum nie zawiera pliku GML, XML, GeoJSON ani JSON."
                 )
             return entries
-    except zipfile.BadZipFile as exc:
+    except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError) as exc:
         raise PogVectorParseError("Archiwum danych POG jest uszkodzone.") from exc
 
 
@@ -378,7 +378,7 @@ def _geojson_crs(data: dict[str, object]) -> tuple[str, bool]:
 
 
 def _parse_gml(content: bytes) -> _ParsedVectorDocument:
-    root = ElementTree.fromstring(content)
+    root = fromstring_safe(content)
     default_crs = _first_srs_name(root)
     if default_crs is None:
         raise PogVectorParseError(

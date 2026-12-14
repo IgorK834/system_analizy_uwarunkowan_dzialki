@@ -22,6 +22,12 @@ import httpx
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
+_BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(_BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_DIR))
+
+from app.shared.safe_xml import fromstring_safe  # noqa: E402  (jedyna droga parsowania XML z sieci, #382)
+
 OUT = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "source_contracts"
 PARCEL = (567000.0, 244200.0, 567060.0, 244260.0)  # (E min, N min, E max, N max), EPSG:2180 — centrum Krakowa
 WINDOW = box(PARCEL[0] - 300, PARCEL[1] - 300, PARCEL[2] + 300, PARCEL[3] + 300)
@@ -42,7 +48,7 @@ def clip_gml(xml: bytes) -> bytes:
     """Przycina poligony każdej cechy do okna; cechy bez części w oknie są usuwane (posList: northing easting z)."""
     for prefix, uri in re.findall(rb'xmlns:(\w+)="([^"]+)"', xml):
         ET.register_namespace(prefix.decode(), uri.decode())
-    root = ET.fromstring(xml)
+    root = fromstring_safe(xml)
     for holder in list(root.iter("{http://www.opengis.net/wfs/2.0}member")):
         surface = next(holder.iter(f"{{{GML}}}MultiSurface"))
         pieces = []

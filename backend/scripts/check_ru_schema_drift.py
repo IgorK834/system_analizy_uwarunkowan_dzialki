@@ -41,6 +41,8 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.shared.safe_xml import iterparse_safe  # noqa: E402  (jedyna droga parsowania XML z sieci, #382)
+
 from app.core.ru_contracts import RuContractError, exception_report_message, parse_xml_root  # noqa: E402
 from app.modules.imports.infrastructure.ogc_client import OgcClient, OgcError  # noqa: E402
 
@@ -166,7 +168,7 @@ def parse_capabilities(content: bytes) -> CapabilitiesSnapshot:
     pending: dict[str, str] = {}
     names: list[str] = []
     try:
-        for event, item in ElementTree.iterparse(io.BytesIO(content), events=("start-ns", "start", "end")):
+        for event, item in iterparse_safe(io.BytesIO(content), events=("start-ns", "start", "end")):
             if event == "start-ns":
                 prefix, uri = item  # type: ignore[misc]
                 pending[prefix] = uri

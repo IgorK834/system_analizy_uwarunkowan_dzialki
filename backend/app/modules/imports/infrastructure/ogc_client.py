@@ -24,6 +24,7 @@ from app.core.ru_contracts import (
     exception_report_message,
     parse_xml_root,
 )
+from app.core.pinned_dns import BlockedAddressError, PinnedSyncBackend, PinningStats, pinned_transport
 from app.shared.provenance import Provenance
 
 
@@ -235,9 +236,18 @@ class OgcClient:
             write=config.read_timeout_seconds,
             pool=config.connect_timeout_seconds,
         )
-        self._client = client or httpx.Client(timeout=timeout, follow_redirects=False)
-        self._owns_client = client is None
         self._resolver = resolver or self._system_resolver
+        # Własny klient łączy się wyłącznie ze sprawdzonym adresem IP (DNS rebinding, D-12, #382); ten sam resolver
+        # służy kontroli URL i połączeniu, więc nazwa jest sprawdzana także w chwili łączenia.
+        self._pinning = PinningStats()
+        self._client = client or httpx.Client(
+            timeout=timeout,
+            follow_redirects=False,
+            transport=pinned_transport(
+                PinnedSyncBackend(lambda host, _port: list(self._resolver(host)), stats=self._pinning)
+            ),
+        )
+        self._owns_client = client is None
         self._sleep = sleep
         self._monotonic = monotonic
 
@@ -1450,6 +1460,23 @@ class OgcClient:
                         )
                 except OgcError:
                     raise
+                except httpx.ConnectError as exc:
+                    if isinstance(exc.__cause__, BlockedAddressError):
+                        # DNS rebinding: adres sprawdzony w chwili łączenia jest niepubliczny; to blokada
+                        # bezpieczeństwa, nie przejściowy błąd, więc bez ponowień (D-12, #382).
+                        raise self._transport_error(
+                            f"Host OGC rozwiązuje się do niedozwolonego IP: {exc.__cause__}",
+                            current_url,
+                            operation,
+                            started_at,
+                        ) from exc
+                    last_error = exc
+                    if attempt < self._config.retries:
+                        self._backoff(attempt, deadline, current_url, operation, started_at)
+                        continue
+                    raise self._transport_error(
+                        f"Nie udało się odczytać usługi OGC: {exc}", current_url, operation, started_at
+                    ) from exc
                 except (httpx.TimeoutException, httpx.TransportError) as exc:
                     last_error = exc
                     if attempt < self._config.retries:

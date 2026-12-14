@@ -27,6 +27,7 @@ import logging
 import re
 import socket
 import zipfile
+import zlib
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Final
@@ -35,7 +36,10 @@ from urllib.parse import urljoin, urlparse
 import httpx
 from bs4 import BeautifulSoup
 
+from app.core.archive_limits import archive_limits
 from app.schemas.analyze import SourceMetadata
+from app.core.pinned_dns import BlockedAddressError, PinnedAsyncBackend, pinned_async_transport
+from app.shared.safe_archive import UnsafeArchiveError, ZipBudget, read_member_bounded
 
 logger = logging.getLogger(__name__)
 
@@ -155,8 +159,12 @@ async def fetch_mpzp_document(uchwala_url: str) -> DocumentBlob:
     natomiast ``MpzpDocumentFetchError`` niedostępność albo uszkodzenie danych.
     Wyższe warstwy nie powinny łączyć tych dwóch kategorii błędów.
     """
+    # Transport z przypiętym adresem: nazwa rozwiązywana raz przy połączeniu, wszystkie adresy sprawdzone
+    # (is_global), połączenie z konkretnym IP, SNI/Host/certyfikat po nazwie (DNS rebinding, D-12, #382).
     async with httpx.AsyncClient(
-        timeout=MPZP_FETCH_TIMEOUT_S, follow_redirects=False
+        timeout=MPZP_FETCH_TIMEOUT_S,
+        follow_redirects=False,
+        transport=pinned_async_transport(PinnedAsyncBackend()),
     ) as client:
         return await _fetch_document_via_client(
             client, uchwala_url, html_hops_left=MPZP_MAX_HTML_HOPS
@@ -282,6 +290,12 @@ async def _fetch_with_redirect_validation(
 
                 content = await _read_body_with_size_limit(response)
                 return content, content_type, current_url
+        except httpx.ConnectError as exc:
+            if isinstance(exc.__cause__, BlockedAddressError):
+                # DNS rebinding: adres sprawdzony przy połączeniu jest niepubliczny, mimo że wcześniejsza kontrola
+                # nazwy przeszła. Połączenie nie powstało (D-12, #382).
+                raise MpzpDocumentSecurityError(str(exc.__cause__)) from exc
+            raise MpzpDocumentFetchError(f"Błąd sieciowy podczas pobierania dokumentu: {exc}") from exc
         except httpx.TimeoutException as exc:
             raise MpzpDocumentFetchError(
                 f"Przekroczono limit czasu podczas pobierania dokumentu: {exc}"
@@ -507,17 +521,23 @@ def _extract_best_pdf_from_zip(content: bytes) -> tuple[bytes, str]:
                     "Plik PDF wewnątrz archiwum przekracza maksymalny dozwolony "
                     "rozmiar."
                 )
-            pdf_bytes = archive.read(best_info)
-            if len(pdf_bytes) > MPZP_MAX_DOCUMENT_SIZE_BYTES:
-                raise MpzpDocumentSecurityError(
-                    "Rozpakowany plik PDF przekracza maksymalny dozwolony rozmiar."
+            # Limity rozmiaru i stopnia kompresji egzekwowane na faktycznie rozpakowanych bajtach (D-12, #382):
+            # nagłówek file_size to deklaracja źródła, a nie dowód.
+            try:
+                pdf_bytes = read_member_bounded(
+                    archive,
+                    best_info,
+                    best_name,
+                    ZipBudget(archive_limits(max_total_uncompressed_bytes=MPZP_MAX_DOCUMENT_SIZE_BYTES)),
                 )
+            except UnsafeArchiveError as exc:
+                raise MpzpDocumentSecurityError(f"Archiwum ZIP z dokumentem odrzucone: {exc}") from exc
             if not pdf_bytes.startswith(b"%PDF"):
                 raise MpzpDocumentSecurityError(
                     "Plik z rozszerzeniem PDF w archiwum nie ma sygnatury %PDF."
                 )
             return pdf_bytes, best_name
-    except zipfile.BadZipFile as exc:
+    except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError) as exc:
         raise MpzpDocumentFetchError(
             f"Nie udało się odczytać archiwum ZIP: {exc}"
         ) from exc

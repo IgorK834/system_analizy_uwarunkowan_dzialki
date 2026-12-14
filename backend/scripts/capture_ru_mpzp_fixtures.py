@@ -33,6 +33,8 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+from app.shared.safe_xml import fromstring_safe  # noqa: E402  (jedyna droga parsowania XML z sieci, #382)
+
 ULDK_URL = "https://uldk.gugik.gov.pl/"
 CORPUS = BACKEND_DIR / "tests/fixtures/reference_corpus"
 
@@ -146,7 +148,7 @@ def main() -> None:
                 save(acts_name, response, {"case": slug, "kind": "acts"})
                 payload = response.content
             # Dokumenty i rysunki wskazane przez akty z odpowiedzi.
-            root = ElementTree.fromstring(payload)
+            root = fromstring_safe(payload)
             document_ids: list[str] = []
             drawing_ids: list[str] = []
             for member in root:

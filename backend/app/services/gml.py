@@ -47,6 +47,8 @@ from pyproj import CRS, Transformer
 from shapely.geometry import MultiPoint, MultiPolygon, Point, Polygon, shape as shapely_shape
 from shapely.geometry.base import BaseGeometry
 
+from app.shared.safe_xml import fromstring_safe
+
 logger = logging.getLogger(__name__)
 
 # Kanoniczny układ obliczeniowy systemu. Parser celowo nie reprojektuje —
@@ -159,7 +161,7 @@ def parse_feature_collection(text: str, *, reproject: bool = False) -> list[GmlF
 
 def _parse_gml(text: str, *, reproject: bool = False) -> list[GmlFeature]:
     try:
-        root = ElementTree.fromstring(text)
+        root = fromstring_safe(text)
     except ElementTree.ParseError as exc:
         raise GmlResponseError(f"Odpowiedź nie jest poprawnym XML: {exc}") from exc
 

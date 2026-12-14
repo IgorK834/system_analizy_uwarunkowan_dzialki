@@ -346,6 +346,11 @@ class Settings(BaseSettings):
     mpzp_llm_health_ledger_ttl_seconds: float = Field(default=30.0, ge=0, le=3_600)
     # Endpointy Rejestru Urbanistycznego są wersjonowanym kontraktem katalogu
     # docs/data_sources/catalog.yaml. Nie dublujemy ich w zmiennych runtime.
+    # Limity ZIP z niezaufanych źródeł (MPZP/POG/słowniki/paczki BDOT10k), egzekwowane strumieniowo na
+    # faktycznie rozpakowanych bajtach (D-12, #382): maksymalny stosunek rozmiaru rozpakowanego do spakowanego
+    # pojedynczego wpisu oraz próg rozmiaru, poniżej którego wysoki stosunek jest nieszkodliwy.
+    archive_max_compression_ratio: float = Field(default=200.0, ge=1.0, le=10_000.0)
+    archive_compression_ratio_floor_bytes: int = Field(default=4 * 1024, ge=0)
     # Oficjalne słowniki off-line GUGiK zasilają lokalny indeks autocomplete.
     # Synchronizacja jest osobnym zadaniem utrzymaniowym; API nie pobiera paczek
     # w ścieżce żądania użytkownika.

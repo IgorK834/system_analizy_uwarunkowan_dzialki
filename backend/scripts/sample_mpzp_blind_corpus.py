@@ -60,7 +60,12 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from xml.etree import ElementTree
+
+_BACKEND_DIR = Path(__file__).resolve().parents[1]
+if str(_BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_DIR))
+
+from app.shared.safe_xml import fromstring_safe  # noqa: E402  (jedyna droga parsowania XML z sieci, #382)
 
 WFS_URL = "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs"
 TYPE_ACT = "app-mpzp:AktPlanowaniaPrzestrzennego"
@@ -245,7 +250,7 @@ def excluded_reason(
 
 def parse_acts(xml_bytes: bytes) -> tuple[list[dict[str, str]], int | None]:
     """Metadane aktów z odpowiedzi GetFeature (bez geometrii) i `numberMatched`."""
-    root = ElementTree.fromstring(xml_bytes)
+    root = fromstring_safe(xml_bytes)
     if root.tag.endswith("ExceptionReport"):
         message = " ".join(clean(node.text) for node in root.iter() if node.tag.endswith("ExceptionText"))
         raise RuntimeError(f"wyjątek usługi WFS: {message}")
@@ -275,7 +280,7 @@ def parse_acts(xml_bytes: bytes) -> tuple[list[dict[str, str]], int | None]:
 
 
 def parse_documents(xml_bytes: bytes) -> dict[str, dict[str, str]]:
-    root = ElementTree.fromstring(xml_bytes)
+    root = fromstring_safe(xml_bytes)
     if root.tag.endswith("ExceptionReport"):
         message = " ".join(clean(node.text) for node in root.iter() if node.tag.endswith("ExceptionText"))
         raise RuntimeError(f"wyjątek usługi WFS: {message}")

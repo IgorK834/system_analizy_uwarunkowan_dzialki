@@ -85,7 +85,14 @@ from app.modules.planning.domain.quantity_normalization import (
     engine_confidence,
     normalize_quantity,
 )
-from app.shared.numbers import NUMBER_PATTERN, NUMBER_WORD_PATTERN, parse_number_prefix, parse_number_word, parse_polish_number
+from app.shared.numbers import (
+    NUMBER_PATTERN,
+    NUMBER_WORD_PATTERN,
+    negative_sign_start,
+    parse_number_prefix,
+    parse_number_word,
+    parse_polish_number,
+)
 from app.shared.zone_symbol import split_symbol_range_token
 
 ENGINE_VERSION: Final[str] = f"quantity-engine/1.0+{LEXICON_VERSION}"
@@ -130,7 +137,8 @@ _POST_INTRODUCER: Final[re.Pattern[str]] = re.compile(
 _APPROXIMATE_BEFORE: Final[re.Pattern[str]] = re.compile(r"(?:\bok\.|około|\bca\b\.?)\s*$", re.IGNORECASE)
 _RANGE_LEAD_BEFORE: Final[re.Pattern[str]] = re.compile(r"\bod\s+$", re.IGNORECASE)
 # Zakres może być zawinięty w nowej linii (``od 30° do⏎50°``), więc separator toleruje białe znaki.
-_RANGE_CONNECTOR: Final[re.Pattern[str]] = re.compile(r"\s*(?P<sep>[–—−-]|do)\s*(?=\d)", re.IGNORECASE)
+# Po separatorze może wystąpić liczba ujemna (``od 1 do -3``); sam separator nie przyjmuje znaku (``5 - -3``).
+_RANGE_CONNECTOR: Final[re.Pattern[str]] = re.compile(r"\s*(?P<sep>[–—−-]|do)\s*(?=[-−]?\d)", re.IGNORECASE)
 # Liczba nie jest wartością, gdy zamyka numer pozycji listy (``4)``): w tekście z OCR znaczniki
 # list bywają w jednej linii z treścią.
 _NUMBER_TOKEN: Final[re.Pattern[str]] = re.compile(
@@ -595,6 +603,14 @@ def find_atoms(masked: str, start: int, end: int) -> list[Atom]:
         if _is_inline_list_number(masked, match, start):
             cursor = match.end()
             continue
+        # Znak minus należy do liczby (``-5 m``, ``−20%``, ``od -2 do 3``); myślnik zakresu (``5-10``) nie.
+        sign_at = negative_sign_start(masked, match.start())
+        if sign_at is not None and sign_at >= start:
+            number = -number
+            raw = masked[sign_at : match.start()] + raw
+            lead_start = sign_at
+        else:
+            lead_start = match.start()
         unit_kind, unit_text, atom_end, symbol = _detect_unit(masked, match.end(), end)
         raw_numbers = [raw]
         numbers = [number]
@@ -602,28 +618,30 @@ def find_atoms(masked: str, start: int, end: int) -> list[Atom]:
         connector = _RANGE_CONNECTOR.match(masked, atom_end)
         if connector is not None and match.end() <= atom_end:
             sep = connector.group("sep").lower()
-            lead_in = _RANGE_LEAD_BEFORE.search(masked[max(start, match.start() - 24) : match.start()]) is not None
+            lead_in = _RANGE_LEAD_BEFORE.search(masked[max(start, lead_start - 24) : lead_start]) is not None
             if sep != "do" or lead_in:
-                second = _NUMBER_TOKEN.match(masked, connector.end(), end)
+                second_sign = connector.end() if masked.startswith(("-", "\u2212"), connector.end()) else None
+                second = _NUMBER_TOKEN.match(masked, connector.end() + (1 if second_sign is not None else 0), end)
                 if second is not None:
                     second_kind, second_text, second_end, second_symbol = _detect_unit(masked, second.end(), end)
                     compatible = unit_kind == second_kind or UNIT_NONE in (unit_kind, second_kind)
                     if compatible:
                         try:
-                            numbers.append(parse_polish_number(second.group("num")))
+                            second_number = parse_polish_number(second.group("num"))
                         except ValueError:
                             numbers = [number]
                         else:
-                            raw_numbers.append(second.group("num"))
+                            numbers.append(-second_number if second_sign is not None else second_number)
+                            raw_numbers.append(("-" if second_sign is not None else "") + second.group("num"))
                             if unit_kind == UNIT_NONE:
                                 unit_kind, unit_text, symbol = second_kind, second_text, second_symbol
                             atom_end = second_end
                             range_style = "from_to" if sep == "do" else "dash"
-        atom_start = match.start()
+        atom_start = lead_start
         if range_style == "from_to":
             # ``od 30° do 45°``: zapis surowy zakresu zaczyna się od ``od``.
-            window_start = max(start, match.start() - 24)
-            lead = _RANGE_LEAD_BEFORE.search(masked[window_start : match.start()])
+            window_start = max(start, lead_start - 24)
+            lead = _RANGE_LEAD_BEFORE.search(masked[window_start:lead_start])
             if lead is not None:
                 atom_start = window_start + lead.start()
         parenthesized: float | None = None
@@ -636,7 +654,7 @@ def find_atoms(masked: str, start: int, end: int) -> list[Atom]:
                     parenthesized = None
                 else:
                     atom_end = paren.end()
-        approximate = _APPROXIMATE_BEFORE.search(masked[max(start, match.start() - 8) : match.start()]) is not None
+        approximate = _APPROXIMATE_BEFORE.search(masked[max(start, lead_start - 8) : lead_start]) is not None
         atoms.append(
             Atom(
                 start=atom_start,
@@ -724,9 +742,17 @@ class Frame:
     location_only: bool = False
 
 
+def _is_negative_number(masked: str, number_start: int, floor: int) -> bool:
+    """Czy liczba zaczynająca się w ``number_start`` ma przed sobą znak minus (ramki nie przyjmują ujemnych)."""
+    sign_at = negative_sign_start(masked, number_start)
+    return sign_at is not None and sign_at >= floor
+
+
 def _find_frames(masked: str, start: int, end: int) -> list[Frame]:
     frames: list[Frame] = []
     for match in _SETBACK_FRAME.finditer(masked, start, end):
+        if _is_negative_number(masked, match.start("num"), start):
+            continue
         try:
             number = parse_polish_number(match.group("num"))
         except ValueError:
@@ -752,6 +778,8 @@ def _find_frames(masked: str, start: int, end: int) -> list[Frame]:
             )
         )
     for match in _PARKING_FRAME.finditer(masked, start, end):
+        if _is_negative_number(masked, match.start("num"), start):
+            continue
         raw = match.group("num")
         number = parse_number_word(raw) if not raw[:1].isdigit() else None
         if number is None:
@@ -779,6 +807,8 @@ def _find_frames(masked: str, start: int, end: int) -> list[Frame]:
         )
     for match in _BIO_VALUE_FIRST.finditer(masked, start, end):
         number_start = match.start("num")
+        if _is_negative_number(masked, number_start, start):
+            continue
         percent_end = masked.index("%", match.end("num")) + 1
         op_found = _operator_before(masked, number_start, start)
         operator = op_found[0] if op_found else OP_MIN
@@ -920,6 +950,11 @@ def _build_matches(
     extra_qualifiers: tuple[Qualifier, ...] = (),
 ) -> list[QuantityMatch]:
     atom, noun, family = bound.atom, bound.noun, bound.family
+    if any(number < 0 for number in atom.numbers):
+        # Żadna rodzina parametrów planu (wysokość, kondygnacje, procenty, intensywność, kąt, odsunięcie,
+        # miejsca) nie ma wartości ujemnych: zapis ``-5 m`` albo ``od -2 do 3`` nie może zostać odczytany
+        # jako 5 ani jako jednostronne ``do 3``. Atom zajmuje swój zakres, więc jego liczb nikt nie dopasuje ponownie.
+        return []
     spec = PARAMETER_FAMILIES[family]
     flags: list[str] = []
     if noun.inherited:

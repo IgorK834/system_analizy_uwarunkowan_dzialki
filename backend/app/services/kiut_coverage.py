@@ -24,6 +24,7 @@ from shapely.geometry.base import BaseGeometry
 from app.schemas.analyze import UtilitiesPreviewResult
 from app.schemas.source import SourceMetadata
 from app.services.wms_tiles import WmsPreviewSource, wms_tile_registry
+from app.shared.safe_xml import fromstring_safe
 
 CoverageStatus = Literal["covered", "not_covered", "unknown"]
 
@@ -291,7 +292,7 @@ def _parse_xml(text: str) -> _ParsedCoverage | None:
     if not stripped:
         return _ParsedCoverage("not_covered")
     try:
-        root = ElementTree.fromstring(stripped)
+        root = fromstring_safe(stripped)
     except ElementTree.ParseError:
         return None
 

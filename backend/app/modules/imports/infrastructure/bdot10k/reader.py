@@ -36,6 +36,7 @@ from app.modules.imports.domain.bdot10k import (
 from app.shared.safe_archive import ArchiveLimits, extract_zip
 from app.modules.imports.domain.bdot_network import PATH_LAYER, STOP_LAYER
 from app.modules.imports.domain.powerlines import POWERLINE_LAYER
+from app.shared.safe_xml import iterparse_safe
 
 MB = 1024 * 1024
 # Realne paczki: 51–792 MB po rozpakowaniu, współczynnik kompresji 15–31. Limity zostawiają zapas, ale
@@ -154,9 +155,8 @@ def _read_layer(path: Path, columns: tuple[str, ...], layer: str) -> tuple[RawFe
         from pyogrio.raw import read
     except ImportError as exc:  # pragma: no cover - błąd obrazu
         raise Bdot10kReadError("Brak pyogrio. Zbuduj ponownie obraz backendu.") from exc
-    from xml.etree import ElementTree
     with path.open("rb") as stream:
-        starts = ElementTree.iterparse(stream, events=("start",))
+        starts = iterparse_safe(stream, events=("start",))
         _, root = next(starts)
         if next(starts, None) is None and root.tag == "{http://www.opengis.net/gml/3.2}FeatureCollection":
             return ()

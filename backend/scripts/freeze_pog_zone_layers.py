@@ -27,11 +27,12 @@ from typing import Any
 import httpx
 from shapely.geometry import mapping
 from shapely.ops import unary_union
-from xml.etree import ElementTree
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
+
+from app.shared.safe_xml import fromstring_safe  # noqa: E402  (jedyna droga parsowania XML z sieci, #382)
 
 from scripts.compare_centroid_intersection import (  # noqa: E402
     DEFAULT_CORPUS,
@@ -218,7 +219,7 @@ def fetch_zone_pages(client: httpx.Client, url: str, params: dict[str, str], out
         page_params = params | {"startIndex": str(start)}
         response = client.get(url, params=page_params, timeout=TIMEOUT_S)
         response.raise_for_status()
-        root = ElementTree.fromstring(response.content)
+        root = fromstring_safe(response.content)
         if root.tag.rsplit("}", 1)[-1] != "FeatureCollection":
             raise ValueError("RU did not return a WFS FeatureCollection")
         page = [] if root.attrib.get("numberMatched") == "0" else zones_from_gml(response.content)
