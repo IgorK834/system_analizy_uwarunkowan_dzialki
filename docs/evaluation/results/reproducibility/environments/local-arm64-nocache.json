@@ -1,0 +1,662 @@
+{
+  "cases": [
+    {
+      "analysis_id": 1,
+      "artifacts": {
+        "annex": {
+          "semantic": {
+            "fonts": [
+              "DejaVu-Sans",
+              "DejaVu-Sans-Bold",
+              "DejaVu-Sans-Mono",
+              "DejaVu-Sans-Oblique"
+            ],
+            "image_pixels_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "images": 0,
+            "metadata": {
+              "author": "",
+              "creationDate": "",
+              "creator": "",
+              "encryption": null,
+              "format": "PDF 1.7",
+              "keywords": "",
+              "modDate": "",
+              "producer": "WeasyPrint 70.0",
+              "subject": "",
+              "title": "Załącznik techniczny do raportu analizy uwarunkowań przestrzennych",
+              "trapped": ""
+            },
+            "pages": 15,
+            "text_sha256": "8af55824d841dd71c06de717464ee7f86b4d609141842d634ccae898c749d493"
+          },
+          "sha256": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0",
+          "size": 84098
+        },
+        "audit_zip": {
+          "content_sha256": "d40dae29541b92e45572dbe2fe0db5553882f0a269af73d3ae1158ec68fd0a85",
+          "entries": 22,
+          "sha256": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4",
+          "size": 40357
+        },
+        "report": {
+          "semantic": {
+            "fonts": [
+              "DejaVu-Sans",
+              "DejaVu-Sans-Bold",
+              "DejaVu-Sans-Mono",
+              "DejaVu-Sans-Mono-Oblique",
+              "DejaVu-Sans-Oblique"
+            ],
+            "image_pixels_sha256": "0ce54b2a4d383daf836e2d5da4272fddda91559adfd64e0fac39b2190100dfbb",
+            "images": 88,
+            "metadata": {
+              "author": "",
+              "creationDate": "",
+              "creator": "",
+              "encryption": null,
+              "format": "PDF 1.7",
+              "keywords": "",
+              "modDate": "",
+              "producer": "WeasyPrint 70.0",
+              "subject": "",
+              "title": "Raport analizy uwarunkowań przestrzennych działki",
+              "trapped": ""
+            },
+            "pages": 22,
+            "text_sha256": "c79ce7057bcd95bc84c795f9c74d2d1ce91494b8cc64e977b32d10a7b7cfce79"
+          },
+          "sha256": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a",
+          "size": 1737462
+        }
+      },
+      "case": "multizone_orto"
+    },
+    {
+      "analysis_id": 2,
+      "artifacts": {
+        "annex": {
+          "semantic": {
+            "fonts": [
+              "DejaVu-Sans",
+              "DejaVu-Sans-Bold",
+              "DejaVu-Sans-Mono",
+              "DejaVu-Sans-Oblique"
+            ],
+            "image_pixels_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "images": 0,
+            "metadata": {
+              "author": "",
+              "creationDate": "",
+              "creator": "",
+              "encryption": null,
+              "format": "PDF 1.7",
+              "keywords": "",
+              "modDate": "",
+              "producer": "WeasyPrint 70.0",
+              "subject": "",
+              "title": "Załącznik techniczny do raportu analizy uwarunkowań przestrzennych",
+              "trapped": ""
+            },
+            "pages": 15,
+            "text_sha256": "a29eae3d217415240af3cdb1c00e8ab81650b945d37543943929193540459650"
+          },
+          "sha256": "ac91cac2ffb028c2b1af27c4513b00ffef325b6316e3bc3f6774b17c908a0711",
+          "size": 82782
+        },
+        "audit_zip": {
+          "content_sha256": "bb987d04d69d34c517d0236ba5d43247f73ad009964af9520cbc861b125a31e8",
+          "entries": 15,
+          "sha256": "d28a245f6e4b5821dc5dd7d81aa34513927eda490936f512bc1ed6b3c5ee3fb2",
+          "size": 29278
+        },
+        "report": {
+          "semantic": {
+            "fonts": [
+              "DejaVu-Sans",
+              "DejaVu-Sans-Bold",
+              "DejaVu-Sans-Mono",
+              "DejaVu-Sans-Mono-Oblique",
+              "DejaVu-Sans-Oblique"
+            ],
+            "image_pixels_sha256": "78884bd1f7ee2c2adbfa529095c4f498191a33e6ebd074efd4661dd107d976cd",
+            "images": 15,
+            "metadata": {
+              "author": "",
+              "creationDate": "",
+              "creator": "",
+              "encryption": null,
+              "format": "PDF 1.7",
+              "keywords": "",
+              "modDate": "",
+              "producer": "WeasyPrint 70.0",
+              "subject": "",
+              "title": "Raport analizy uwarunkowań przestrzennych działki",
+              "trapped": ""
+            },
+            "pages": 15,
+            "text_sha256": "0aee1078d3096f8ef19a753faf41c36b7ed1d06ac6eac3dd44edcd5038ba9636"
+          },
+          "sha256": "7fccc58b972c64a49de04c4bdc13c89fa05d3de669487e35f58d45288f4336ca",
+          "size": 104758
+        }
+      },
+      "case": "partial_23_8_no_basemap"
+    }
+  ],
+  "checks": [
+    {
+      "artifact": "report",
+      "case": "multizone_orto",
+      "check": "a1_repeat_same_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a",
+      "sha256_b": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a"
+    },
+    {
+      "artifact": "report",
+      "case": "multizone_orto",
+      "check": "a2_fresh_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a",
+      "sha256_b": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a"
+    },
+    {
+      "artifact": "annex",
+      "case": "multizone_orto",
+      "check": "a1_repeat_same_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0",
+      "sha256_b": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0"
+    },
+    {
+      "artifact": "annex",
+      "case": "multizone_orto",
+      "check": "a2_fresh_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0",
+      "sha256_b": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0"
+    },
+    {
+      "artifact": "audit_zip",
+      "case": "multizone_orto",
+      "check": "a1_repeat_same_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4",
+      "sha256_b": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4"
+    },
+    {
+      "artifact": "audit_zip",
+      "case": "multizone_orto",
+      "check": "a2_fresh_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4",
+      "sha256_b": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4"
+    },
+    {
+      "artifact": "report",
+      "case": "partial_23_8_no_basemap",
+      "check": "a1_repeat_same_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "7fccc58b972c64a49de04c4bdc13c89fa05d3de669487e35f58d45288f4336ca",
+      "sha256_b": "7fccc58b972c64a49de04c4bdc13c89fa05d3de669487e35f58d45288f4336ca"
+    },
+    {
+      "artifact": "report",
+      "case": "partial_23_8_no_basemap",
+      "check": "a2_fresh_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "7fccc58b972c64a49de04c4bdc13c89fa05d3de669487e35f58d45288f4336ca",
+      "sha256_b": "7fccc58b972c64a49de04c4bdc13c89fa05d3de669487e35f58d45288f4336ca"
+    },
+    {
+      "artifact": "annex",
+      "case": "partial_23_8_no_basemap",
+      "check": "a1_repeat_same_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "ac91cac2ffb028c2b1af27c4513b00ffef325b6316e3bc3f6774b17c908a0711",
+      "sha256_b": "ac91cac2ffb028c2b1af27c4513b00ffef325b6316e3bc3f6774b17c908a0711"
+    },
+    {
+      "artifact": "annex",
+      "case": "partial_23_8_no_basemap",
+      "check": "a2_fresh_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "ac91cac2ffb028c2b1af27c4513b00ffef325b6316e3bc3f6774b17c908a0711",
+      "sha256_b": "ac91cac2ffb028c2b1af27c4513b00ffef325b6316e3bc3f6774b17c908a0711"
+    },
+    {
+      "artifact": "audit_zip",
+      "case": "partial_23_8_no_basemap",
+      "check": "a1_repeat_same_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "d28a245f6e4b5821dc5dd7d81aa34513927eda490936f512bc1ed6b3c5ee3fb2",
+      "sha256_b": "d28a245f6e4b5821dc5dd7d81aa34513927eda490936f512bc1ed6b3c5ee3fb2"
+    },
+    {
+      "artifact": "audit_zip",
+      "case": "partial_23_8_no_basemap",
+      "check": "a2_fresh_process",
+      "equal": true,
+      "expected": "equal",
+      "kind": "repeat",
+      "note": "",
+      "passed": true,
+      "sha256_a": "d28a245f6e4b5821dc5dd7d81aa34513927eda490936f512bc1ed6b3c5ee3fb2",
+      "sha256_b": "d28a245f6e4b5821dc5dd7d81aa34513927eda490936f512bc1ed6b3c5ee3fb2"
+    },
+    {
+      "artifact": "report",
+      "case": "multizone_orto",
+      "check": "c1_after_new_release",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a",
+      "sha256_b": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a"
+    },
+    {
+      "artifact": "report",
+      "case": "multizone_orto",
+      "check": "c2_after_rollback",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a",
+      "sha256_b": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a"
+    },
+    {
+      "artifact": "annex",
+      "case": "multizone_orto",
+      "check": "c1_after_new_release",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0",
+      "sha256_b": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0"
+    },
+    {
+      "artifact": "annex",
+      "case": "multizone_orto",
+      "check": "c2_after_rollback",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0",
+      "sha256_b": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0"
+    },
+    {
+      "artifact": "audit_zip",
+      "case": "multizone_orto",
+      "check": "c1_after_new_release",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4",
+      "sha256_b": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4"
+    },
+    {
+      "artifact": "audit_zip",
+      "case": "multizone_orto",
+      "check": "c2_after_rollback",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4",
+      "sha256_b": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4"
+    },
+    {
+      "artifact": "report",
+      "case": "partial_23_8_no_basemap",
+      "check": "c1_after_new_release",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "7fccc58b972c64a49de04c4bdc13c89fa05d3de669487e35f58d45288f4336ca",
+      "sha256_b": "7fccc58b972c64a49de04c4bdc13c89fa05d3de669487e35f58d45288f4336ca"
+    },
+    {
+      "artifact": "report",
+      "case": "partial_23_8_no_basemap",
+      "check": "c2_after_rollback",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "7fccc58b972c64a49de04c4bdc13c89fa05d3de669487e35f58d45288f4336ca",
+      "sha256_b": "7fccc58b972c64a49de04c4bdc13c89fa05d3de669487e35f58d45288f4336ca"
+    },
+    {
+      "artifact": "annex",
+      "case": "partial_23_8_no_basemap",
+      "check": "c1_after_new_release",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "ac91cac2ffb028c2b1af27c4513b00ffef325b6316e3bc3f6774b17c908a0711",
+      "sha256_b": "ac91cac2ffb028c2b1af27c4513b00ffef325b6316e3bc3f6774b17c908a0711"
+    },
+    {
+      "artifact": "annex",
+      "case": "partial_23_8_no_basemap",
+      "check": "c2_after_rollback",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "ac91cac2ffb028c2b1af27c4513b00ffef325b6316e3bc3f6774b17c908a0711",
+      "sha256_b": "ac91cac2ffb028c2b1af27c4513b00ffef325b6316e3bc3f6774b17c908a0711"
+    },
+    {
+      "artifact": "audit_zip",
+      "case": "partial_23_8_no_basemap",
+      "check": "c1_after_new_release",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "d28a245f6e4b5821dc5dd7d81aa34513927eda490936f512bc1ed6b3c5ee3fb2",
+      "sha256_b": "d28a245f6e4b5821dc5dd7d81aa34513927eda490936f512bc1ed6b3c5ee3fb2"
+    },
+    {
+      "artifact": "audit_zip",
+      "case": "partial_23_8_no_basemap",
+      "check": "c2_after_rollback",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "d28a245f6e4b5821dc5dd7d81aa34513927eda490936f512bc1ed6b3c5ee3fb2",
+      "sha256_b": "d28a245f6e4b5821dc5dd7d81aa34513927eda490936f512bc1ed6b3c5ee3fb2"
+    },
+    {
+      "artifact": "-",
+      "case": "*",
+      "check": "c3_old_analyses_keep_release_a",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "",
+      "sha256_b": ""
+    },
+    {
+      "artifact": "-",
+      "case": "*",
+      "check": "c3_new_analyses_point_to_release_b",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "",
+      "sha256_b": ""
+    },
+    {
+      "artifact": "-",
+      "case": "*",
+      "check": "c3_old_signature_is_not_current_after_publish",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "",
+      "sha256_b": ""
+    },
+    {
+      "artifact": "-",
+      "case": "*",
+      "check": "c3_rollback_restores_signature",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "",
+      "sha256_b": ""
+    },
+    {
+      "artifact": "-",
+      "case": "*",
+      "check": "c3_release_rows_kept_after_rollback",
+      "equal": true,
+      "expected": "equal",
+      "kind": "release",
+      "note": "",
+      "passed": true,
+      "sha256_a": "",
+      "sha256_b": ""
+    },
+    {
+      "artifact": "report",
+      "case": "multizone_orto",
+      "check": "n_control_source_date_epoch",
+      "equal": false,
+      "expected": "different",
+      "kind": "control_source_date_epoch",
+      "note": "SOURCE_DATE_EPOCH=1 zmienia znaczniki podzbiorów fontów",
+      "passed": true,
+      "sha256_a": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a",
+      "sha256_b": "7d5920f08584127a750459da97e1c7c42778249897816945bb7c97d40c5e89cb"
+    },
+    {
+      "artifact": "annex",
+      "case": "multizone_orto",
+      "check": "n_control_source_date_epoch",
+      "equal": false,
+      "expected": "different",
+      "kind": "control_source_date_epoch",
+      "note": "SOURCE_DATE_EPOCH=1 zmienia znaczniki podzbiorów fontów",
+      "passed": true,
+      "sha256_a": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0",
+      "sha256_b": "fd2bac1c7f6e0eb4d62d505d917af7160e018f97e36b69355453dccc0b4ded62"
+    },
+    {
+      "artifact": "report",
+      "case": "multizone_orto",
+      "check": "n_control_export_at",
+      "equal": false,
+      "expected": "different",
+      "kind": "control_export_at",
+      "note": "export_at wchodzi do znacznika „wygenerowano”",
+      "passed": true,
+      "sha256_a": "b78eb5c7c02fe1fe2d8f0ba9291b7dde6b829262cbad21edb71eb942986a708a",
+      "sha256_b": "318dff532155de721606d729b5cee87109f31dc1c3cb699def6097bef6fb7063"
+    },
+    {
+      "artifact": "annex",
+      "case": "multizone_orto",
+      "check": "n_control_export_at",
+      "equal": false,
+      "expected": "different",
+      "kind": "control_export_at",
+      "note": "export_at wchodzi do znacznika „wygenerowano”",
+      "passed": true,
+      "sha256_a": "49d7e7ea8ef6b1288a30c6d292beef1a3ff772310b78e4aea7babc030ba293e0",
+      "sha256_b": "ad86f16b05705b097620257886c275f2c1e32e6d29a0bd9aba17db4af8503f7a"
+    },
+    {
+      "artifact": "audit_zip",
+      "case": "multizone_orto",
+      "check": "n_control_export_at",
+      "equal": true,
+      "expected": "equal",
+      "kind": "control_export_at",
+      "note": "pakiet audytowy nie zależy od czasu eksportu",
+      "passed": true,
+      "sha256_a": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4",
+      "sha256_b": "ef11ef93303f38a74f4e9ed54c3f94b6e79c4ed57e7d8798398c8ffd4bdcf1a4"
+    },
+    {
+      "artifact": "-",
+      "case": "*",
+      "check": "offline_no_network_attempts",
+      "equal": true,
+      "expected": "equal",
+      "kind": "offline",
+      "note": "próby połączeń: 0",
+      "passed": true,
+      "sha256_a": "",
+      "sha256_b": ""
+    }
+  ],
+  "control_source_date_epoch_diff": {
+    "bytes": {
+      "differing_bytes": 1621827,
+      "first_offset": 103099,
+      "left_window": "\\UÅÖ5{ïs\u0010|ðF|Á\u0011¸dò\u0010ÐRóX¦ä\u0003ç\u0011P\u001eòÐ\u0010\bÑ[¦efd)",
+      "right_window": "\\UÅÖ5{ïs\u0010|ðF|Á\u0011¸dò\u0010ÐRóAX¦ä\u0003ç\u0011P\u001eòÐ\u0010\bÑÊ´Ì,¥R",
+      "size_left": 1737462,
+      "size_right": 1737463
+    },
+    "font_programs": {
+      "comparable": true,
+      "fonts": 5,
+      "fonts_with_differences": 5,
+      "max_differing_bytes_in_one_font": 12,
+      "same_font_program_lengths": true
+    },
+    "same_fonts": true,
+    "same_image_pixels": true,
+    "same_metadata": true,
+    "same_pages": true,
+    "same_text": true
+  },
+  "export_at": "2026-12-13T10:00:00+00:00",
+  "fingerprint": {
+    "font_files": {
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf": "a4c5bc453ca281d90ea079e596da7ae0dfeb5777497c29ec254e76d97ff6f890",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf": "57f73e11f51999432bf7ab22ce55b6f945d5eca1bf824404cfa9ec2e3718c84e",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf": "0d3c03d1b667192f91223660a3163325cf83132662fe4d9f7d6e596bf7a995c2",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-BoldOblique.ttf": "2084995adab143b149258f5944b7f863804796b753014526bd7f7915b1b20770",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Oblique.ttf": "710323dd803666c37988df68e736c233d96efdf5c770c8ee28f4c4f4b84fb32d",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf": "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf": "aac3f559445d23f0f567a243f91f3f6ad6cb4b5cafa1521a3479fffe0637f0bd",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf": "8cb29f7db250ebb2551a6ce2c1e0bfd5a0eb520e9e233370db0493e82e1f36f7"
+    },
+    "gdal": "3.12.4",
+    "machine": "aarch64",
+    "pango": "1.56.3",
+    "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.41",
+    "python": "3.13.16",
+    "python_packages": {
+      "fonttools": "4.65.0",
+      "pdfplumber": "0.11.10",
+      "pillow": "13.0.0",
+      "pydyf": "0.12.1",
+      "pymupdf": "1.28.2",
+      "pyogrio": "0.13.0",
+      "pyproj": "3.8.0",
+      "shapely": "2.1.2",
+      "weasyprint": "70.0"
+    },
+    "source_date_epoch_env": "1767225600",
+    "system_packages": {
+      "fonts-dejavu-core": "2.37-8",
+      "libfontconfig1": "2.15.0-2.3",
+      "libfreetype6": "2.13.3+dfsg-1+deb13u2",
+      "libgdal36": "3.10.3+dfsg-1",
+      "libgeos-c1t64": "3.13.1-1",
+      "libharfbuzz0b": "10.2.0-1+deb13u1",
+      "libpango-1.0-0": "1.56.3-1",
+      "libpangoft2-1.0-0": "1.56.3-1",
+      "libproj25": "9.6.0-1",
+      "zlib1g": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    },
+    "zlib_compiled": "1.3.1",
+    "zlib_runtime": "1.3.1"
+  },
+  "label": "local-arm64-nocache",
+  "network_attempts": [],
+  "release_scenario": {
+    "active_release_ids_a": [
+      1
+    ],
+    "active_release_ids_b": [
+      2
+    ],
+    "active_release_ids_rollback": [
+      1
+    ],
+    "cache_signature_a": "66afe2cc458006b7c5a953c4efbc3e1eaca2b6d3d0e7116bd1f9991d14d544d9",
+    "cache_signature_b": "2cecf835183e677189638158bfc09b006088a8a92ab441639a539cca525df58d",
+    "cache_signature_rollback": "66afe2cc458006b7c5a953c4efbc3e1eaca2b6d3d0e7116bd1f9991d14d544d9",
+    "new_analyses_point_to_release_b": true,
+    "new_analysis_ids": {
+      "multizone_orto": 3,
+      "partial_23_8_no_basemap": 4
+    },
+    "old_analyses_keep_release_a": true,
+    "old_signature_is_not_current_after_publish": true,
+    "release_a_id": 1,
+    "release_b_id": 2,
+    "release_rows_kept_after_rollback": 2,
+    "rollback_restores_signature": true
+  },
+  "schema": "reproducibility/1"
+}

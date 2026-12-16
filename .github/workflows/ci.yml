@@ -63,6 +63,32 @@ jobs:
             backend-test \
             pytest -m 'not docker_cli' --cov=app --cov-report=term-missing --cov-fail-under=80 -v
 
+      # #354 (BK-606, RQ5): odtwarzalność raportu, Załącznika technicznego i pakietu audytowego. Skrypt działa offline
+      # na zamrożonych fixtures (jednorazowa baza z migracjami), drukuje SHA-256 do logu i podsumowania zadania, a pliki
+      # `environments/ci-*.json` (wraz z odciskiem środowiska) są artefaktem do porównania z lokalnymi:
+      #   python backend/scripts/reproducibility_experiment.py compare --out <katalog z environments/*.json>
+      # Różnica skrótów względem uruchomienia lokalnego nie jest błędem kroku (inna architektura/biblioteki są
+      # opisane w docs/evaluation/results/reproducibility/README.md); błędem jest tylko niespełniona kontrola wewnątrz środowiska.
+      - name: Eksperyment odtwarzalności (hashe raportu, załącznika i pakietu audytowego)
+        run: |
+          mkdir -p repro-out
+          chmod 777 repro-out
+          docker compose --profile test run --rm \
+            -v "${{ github.workspace }}/repro-out:/out" \
+            backend-test \
+            python scripts/reproducibility_experiment.py run --label "ci-$(uname -m)" --out /out --artifacts /out/artifacts \
+            2>&1 | grep -v 'WARNI \[weasyprint\]' | tee repro-out/summary.txt
+          { echo '### Odtwarzalność (SHA-256)'; echo '```'; cat repro-out/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Wyślij wyniki eksperymentu odtwarzalności
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reproducibility-ci
+          path: repro-out/
+          retention-days: 30
+          if-no-files-found: warn
+
       - name: Zatrzymaj kontenery i usuń volumeny
         if: always()
         run: docker compose --profile test down -v
