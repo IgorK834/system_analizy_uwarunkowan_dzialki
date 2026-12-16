@@ -32,11 +32,19 @@ KimpzpInformatization = Literal["vector", "raster", "unknown"]
 
 KIMPZP_NO_SERVICE_FOR_AREA: Final[str] = "KIMPZP_NO_SERVICE_FOR_AREA"
 KIMPZP_NO_RESULT_FOR_AREA: Final[str] = "KIMPZP_NO_RESULT_FOR_AREA"
+KIMPZP_NO_RESULT_UNVERIFIED: Final[str] = "KIMPZP_NO_RESULT_UNVERIFIED"
 KIMPZP_SERVICE_ERROR: Final[str] = "KIMPZP_SERVICE_ERROR"
 KIMPZP_UNRECOGNIZED_RESPONSE: Final[str] = "KIMPZP_UNRECOGNIZED_RESPONSE"
 KIMPZP_EMPTY_RESPONSE: Final[str] = "KIMPZP_EMPTY_RESPONSE"
 KIMPZP_PARTIAL_SERVICE_ERROR: Final[str] = "KIMPZP_PARTIAL_SERVICE_ERROR"
 MPZP_MULTIPLE_ACTS_AT_POINT: Final[str] = "MPZP_MULTIPLE_ACTS_AT_POINT"
+
+# Usługi gminne, których „brak wyniku” w KIMPZP nie jest dowodem braku planu (klucze po ``fold_text``, tak jak
+# prefiks komunikatu „<gmina>: brak wyniku…”). Warszawa: od 2026-12-16 zbiorcza usługa zamiast ``<oms_error>``
+# zwraca „m. Warszawa: brak wyniku…” dla każdego punktu miasta (45/45 punktów siatki, także wewnątrz planu
+# w mocy z Rejestru Urbanistycznego), niezależnie od warstwy i wersji WMS. Wpis usuwa się po potwierdzeniu,
+# że usługa gminna znów zwraca akty (zob. docs/data_sources/mpzp_contracts.md).
+KIMPZP_UNVERIFIED_NO_RESULT_SERVICES: Final[frozenset[str]] = frozenset({"m. warszawa"})
 
 # Kolejność rozstrzygania statusu punktu złożonego z wielu odpowiedzi gminnych:
 # znaleziony akt wygrywa, a błąd usługi jest ważniejszy niż „brak wyniku”, bo

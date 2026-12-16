@@ -334,7 +334,7 @@ def test_bielsko_chain_from_the_frozen_ru_response() -> None:
 @pytest.mark.parametrize(
     ("slug", "html", "gate"),
     [
-        (WARSZAWA_EMPTY, "warszawa_146510_8.0502.1_3.html", "MPZP_SOURCE_UNAVAILABLE"),
+        (WARSZAWA_EMPTY, "regression/warszawa_146510_8.0502.1_3_oms_error.html", "MPZP_SOURCE_UNAVAILABLE"),
         (DYGOWO_EMPTY, "dygowo_321606_2.0029.362.html", "KIMPZP_NO_SERVICE_FOR_AREA"),
         (KRAKOW_DRAFT, "krakow_126105_9.0001.580_4.html", None),
     ],
@@ -352,7 +352,7 @@ def test_no_act_always_carries_a_code(slug: str, html: str, gate: str | None) ->
 
 
 def test_empty_ru_does_not_prove_the_absence_of_a_plan_but_nearby_acts_prove_the_feed() -> None:
-    _d, ru_empty, _r = _run(WARSZAWA_EMPTY, "warszawa_146510_8.0502.1_3.html")
+    _d, ru_empty, _r = _run(WARSZAWA_EMPTY, "regression/warszawa_146510_8.0502.1_3_oms_error.html")
     assert ru_empty.status == "no_match"
     assert "MPZP_RU_FEED_UNCONFIRMED" in ru_empty.reason_codes and "MPZP_RU_FEED_PRESENT" not in ru_empty.reason_codes
     _d, ru_nearby, _r = _run(GORA_KALWARIA, "gora_kalwaria_141801_4.0701.23_8.html")

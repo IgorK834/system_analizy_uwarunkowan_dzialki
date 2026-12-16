@@ -14,7 +14,9 @@ Każdy segment ma własny format; zaobserwowane (fixtures
 * komunikaty tekstowe: „brak serwisu dla wskazanego obszaru” (``no_coverage``),
   „<gmina>: brak wyniku dla wskazanego obszaru” (``no_match``);
 * błędy usług gminnych z HTTP 200: ``<oms_error>``, ``ServiceExceptionReport``
-  (``unavailable`` — nigdy „brak planu”).
+  (``unavailable`` — nigdy „brak planu”);
+* „brak wyniku” usługi z ``KIMPZP_UNVERIFIED_NO_RESULT_SERVICES`` (Warszawa od 2026-12-16): ``unknown``
+  z ``KIMPZP_NO_RESULT_UNVERIFIED`` — usługa odpowiada tak w całym mieście, więc to nie dowód braku planu.
 
 Parser nie podnosi wyjątków dla żadnego wejścia tekstowego: nierozpoznany
 segment daje status ``unknown`` z kodem ``KIMPZP_UNRECOGNIZED_RESPONSE``.
@@ -32,10 +34,12 @@ from bs4 import BeautifulSoup, Tag
 from app.modules.planning.domain.kimpzp_discovery import (
     KIMPZP_EMPTY_RESPONSE,
     KIMPZP_NO_RESULT_FOR_AREA,
+    KIMPZP_NO_RESULT_UNVERIFIED,
     KIMPZP_NO_SERVICE_FOR_AREA,
     KIMPZP_PARTIAL_SERVICE_ERROR,
     KIMPZP_SERVICE_ERROR,
     KIMPZP_UNRECOGNIZED_RESPONSE,
+    KIMPZP_UNVERIFIED_NO_RESULT_SERVICES,
     KimpzpAct,
     KimpzpAmendment,
     KimpzpPointResult,
@@ -235,6 +239,11 @@ def _parse_segment(segment: str) -> _Segment:
         if _NO_SERVICE in plain:
             return _Segment(status="no_coverage", reason=KIMPZP_NO_SERVICE_FOR_AREA)
         if _NO_RESULT in plain:
+            if plain.split(":", 1)[0].strip() in KIMPZP_UNVERIFIED_NO_RESULT_SERVICES:
+                # „Brak wyniku” usługi, która nie zwraca żadnych aktów w całym obszarze, nie jest „brakiem planu”.
+                return _Segment(
+                    status="unknown", reason=KIMPZP_NO_RESULT_UNVERIFIED, message=_short_text(segment)
+                )
             return _Segment(status="no_match", reason=KIMPZP_NO_RESULT_FOR_AREA)
         if soup.find(["html", "body", "head"]) is not None and not soup.get_text(" ").strip():
             # Pusty dokument HTML bez tabeli i bez treści: usługa nie zwróciła obiektów. Dokument z tekstem, którego

@@ -155,7 +155,7 @@ def test_removed_type_name_gives_readable_diff_with_both_shas(served: Served) ->
 
 def test_removed_crs_in_trimmed_kimpzp_capabilities_is_drift(served: Served) -> None:
     served.bodies["kimpzp.wms.capabilities"] = (
-        served.bodies["kimpzp.wms.capabilities"].decode().replace("<SRS>EPSG:2180</SRS>", "").encode()
+        served.bodies["kimpzp.wms.capabilities"].decode().replace("<CRS>EPSG:2180</CRS>", "").encode()
     )
 
     item = result(served.run(), "kimpzp.wms.capabilities")
@@ -219,7 +219,9 @@ def test_new_type_in_complete_fixture_is_drift_but_new_layer_in_trimmed_one_is_i
     ).encode()
     kim = served.bodies["kimpzp.wms.capabilities"].decode()
     served.bodies["kimpzp.wms.capabilities"] = kim.replace(
-        '<Layer queryable="0">', '<Layer queryable="0"><Name>nowa_warstwa</Name></Layer><Layer queryable="0">', 1
+        '<Layer queryable="0" opaque="0" cascaded="0">',
+        '<Layer queryable="0"><Name>nowa_warstwa</Name></Layer><Layer queryable="0" opaque="0" cascaded="0">',
+        1,
     ).encode()
 
     report = served.run()

@@ -17,7 +17,7 @@ w próbce); dla Kalet i Inowrocławia — wskazany punkt EPSG:2180.
 | `bielsko_biala_246101_1.0056.155_3.html` | Bielsko-Biała | `ServiceExceptionReport` (`LayerNotDefined`) z HTTP 200 | `unavailable` (`KIMPZP_SERVICE_ERROR`) — nie „brak planu” |
 | `pisz_281603_4.0001.496_5.html` | Pisz | QGIS Server: tabele „Layer” z zagnieżdżonymi obiektami `mpzp_meta`, `dod_info_*`, `mpzp` | `available`; akt `XXI/232/20`, symbol `2KDZ`; `dod_info_pow` (odwołanie do uchwały) nie jest aktem; nazwy plików (`…_tekst__gmina_pisz.pdf`) nie są linkami |
 | `legnica_026201_1.0009.1319_4.html` | Legnica | pionowe pary `<th>`/`<td>` (`numer`, `symbol`) | `available`; akt `XXVI/277/04`, symbol `22 KD G1/2(Z1/4)` |
-| `warszawa_146510_8.0502.1_3.html` | Warszawa | `<oms_error>` z HTTP 200 | `unavailable` (`KIMPZP_SERVICE_ERROR`) — nie „brak planu” |
+| `warszawa_146510_8.0502.1_3.html` | Warszawa | „m. Warszawa: brak wyniku dla wskazanego obszaru” (pobranie 2026-12-16, SHA-256 `bd23162e…0273`) | `unknown` (`KIMPZP_NO_RESULT_UNVERIFIED`) — nie `no_match`: usługa odpowiada tak w całym mieście |
 | `dygowo_321606_2.0029.362.html` | Dygowo | tekst „brak serwisu dla wskazanego obszaru” | `no_coverage` (`KIMPZP_NO_SERVICE_FOR_AREA`) |
 | `ruciane_nida_281604_5.0011.107.html` | Ruciane-Nida | tekst „Ruciane-Nida: brak wyniku dla wskazanego obszaru” | `no_match` (`KIMPZP_NO_RESULT_FOR_AREA`) |
 | `kalety_punkt_500000_300000.html` | Kalety | iGeoMap: dwa dokumenty z parami `<th>`/`<td>` (plan rastrowy) + segment „brak wyniku” drugiej usługi | `available`; akty `389/XLIII/2023` (obowiązuje od 2023-05-29) i `101/XII/2011`; `Numer planu` (`001`) i `Identyfikator` (UUID) nie są numerem uchwały; flaga wielu aktów |
@@ -33,5 +33,15 @@ Obserwacje z pobrania (2026-10-06):
   `tests/fixtures/reference_corpus/artifacts/evidence/real-001…/real-012…`), czyli błąd źródła wyglądał
   jak brak planu.
 - Komunikat „brak serwisu dla wskazanego obszaru” nie ma prefiksu gminy; „brak wyniku …” — ma.
+- Odświeżenie 2026-12-16 (#384, #390, D-11): usługa zwraca teraz WMS 1.3.0, a dla Warszawy „brak wyniku” zamiast
+  `<oms_error>`. Zbiorcza usługa ignoruje parametr `layers` (zapytanie o nieistniejącą warstwę daje tę samą odpowiedź), więc
+  zmiana `queryable` warstw `wektor-*` nie wpływa na wynik; kod pyta `plany_granice` (queryable=1). „Brak wyniku” Warszawy
+  nie jest wiarygodne: 45/45 punktów siatki miasta daje tę samą odpowiedź, także punkt wewnątrz planu w mocy z RU
+  (`PL.ZIPPZP.4021/146501-MPZP/3035037505`, parcela `146510_8.0504.1`). Dlatego parser mapuje ją na `unknown`
+  (`KIMPZP_UNVERIFIED_NO_RESULT_SERVICES`), a nie `no_match`. Pozostałe próbki nie zostały odświeżone (dryf semantyczny
+  zerowy; część odpowiedzi różni się tylko danymi, np. numerem obiektu w Krakowie).
+- Przypadki regresyjne w `regression/` (osobny `manifest.json` z SHA-256 i datą pobrania, poza monitorem dryfu):
+  `warszawa_146510_8.0502.1_3_oms_error.html` (pobranie 2026-10-06, SHA-256 `886e62a9…1f3b`, `<oms_error>` → `unavailable`;
+  usługa może do niego wrócić) i `kimpzp_getcapabilities_wmt_1.1.1_2026-10-06.xml` (SHA-256 `08527d42…214b`).
 - Odświeżenie: `python backend/scripts/capture_kimpzp_fixtures.py --force` (nadpisuje pliki i manifest);
   zmiana treści wymaga przeglądu oczekiwań w tej tabeli i w testach.

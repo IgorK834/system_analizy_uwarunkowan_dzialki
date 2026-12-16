@@ -59,7 +59,7 @@ CASES = {
     "ambiguous": (GORA_KALWARIA, "gora_kalwaria_141801_4.0701.23_8.html"),
     "available": (BIELSKO, "bielsko_biala_246101_1.0056.155_3.html"),
     "no_coverage": (DYGOWO_EMPTY, "dygowo_321606_2.0029.362.html"),
-    "unavailable": (WARSZAWA_EMPTY, "warszawa_146510_8.0502.1_3.html"),
+    "unavailable": (WARSZAWA_EMPTY, "regression/warszawa_146510_8.0502.1_3_oms_error.html"),
     "no_match": (WARSZAWA_EMPTY, "ruciane_nida_281604_5.0011.107.html"),
 }
 

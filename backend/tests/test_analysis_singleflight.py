@@ -153,7 +153,7 @@ def upstreams() -> Iterator[Upstreams]:
             side_effect=_slow_http(_fixture("uldk", "poprawna_146510_8.0502.1_3.txt"), 0.2)
         )
         routes["kimpzp"].mock(
-            side_effect=_slow_http(_fixture("kimpzp", "warszawa_146510_8.0502.1_3.html"), UPSTREAM_DELAY_S)
+            side_effect=_slow_http(_fixture("kimpzp", "regression/warszawa_146510_8.0502.1_3_oms_error.html"), UPSTREAM_DELAY_S)
         )
         routes["nmt"].mock(
             side_effect=_slow_http(_fixture("nmt_getminmaxbypolygon.txt"), UPSTREAM_DELAY_S)

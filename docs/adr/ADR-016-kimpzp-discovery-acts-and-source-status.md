@@ -55,6 +55,7 @@ musi być bezwzględnym `http(s)://` — nazwa pliku nie jest linkiem.
 |---|---|---|
 | co najmniej jeden akt lub symbol strefy | `available` | (`KIMPZP_PARTIAL_SERVICE_ERROR`, gdy część punktów/usług zawiodła) |
 | „<gmina>: brak wyniku dla wskazanego obszaru”, dokument HTML bez tabel | `no_match` | `KIMPZP_NO_RESULT_FOR_AREA` |
+| „m. Warszawa: brak wyniku…” (usługa gminna wymieniona w `KIMPZP_UNVERIFIED_NO_RESULT_SERVICES`; odpowiada tak w całym obszarze) | `unknown` | `KIMPZP_NO_RESULT_UNVERIFIED` |
 | „brak serwisu dla wskazanego obszaru” | `no_coverage` | `KIMPZP_NO_SERVICE_FOR_AREA` |
 | `<oms_error>`, `ServiceExceptionReport`, błąd HTTP/sieci wszystkich punktów | `unavailable` | `KIMPZP_SERVICE_ERROR` |
 | pusta lub nierozpoznana odpowiedź | `unknown` | `KIMPZP_EMPTY_RESPONSE` / `KIMPZP_UNRECOGNIZED_RESPONSE` |

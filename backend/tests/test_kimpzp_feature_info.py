@@ -14,6 +14,7 @@ import random
 import re
 from datetime import date
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 from bs4 import BeautifulSoup
@@ -51,7 +52,8 @@ EXPECTED: dict[str, tuple[str, list[str], tuple[str, ...], set[str]]] = {
     "bielsko_biala_246101_1.0056.155_3.html": ("unavailable", [], (), set()),
     "pisz_281603_4.0001.496_5.html": ("available", ["XXI/232/20"], ("2KDZ",), set()),
     "legnica_026201_1.0009.1319_4.html": ("available", ["XXVI/277/04"], ("22 KD G1/2(Z1/4)",), set()),
-    "warszawa_146510_8.0502.1_3.html": ("unavailable", [], (), set()),
+    # „m. Warszawa: brak wyniku…” w całym mieście: nie jest „brakiem planu” (zob. test niżej).
+    "warszawa_146510_8.0502.1_3.html": ("unknown", [], (), set()),
     "dygowo_321606_2.0029.362.html": ("no_coverage", [], (), set()),
     "ruciane_nida_281604_5.0011.107.html": ("no_match", [], (), set()),
     "kalety_punkt_500000_300000.html": ("available", ["389/XLIII/2023", "101/XII/2011"], (), set()),
@@ -93,6 +95,76 @@ def test_fixtures_are_unmodified_service_responses_listed_in_the_manifest() -> N
         assert entry["http_status"] == 200
         assert "request=GetFeatureInfo" in entry["request_url"]
         assert "layers=plany_granice" in entry["request_url"]
+
+
+REGRESSION = FIXTURES / "regression"
+OMS_ERROR = "warszawa_146510_8.0502.1_3_oms_error.html"
+CAPABILITIES = Path(__file__).parent / "fixtures" / "source_contracts" / "kimpzp_getcapabilities.xml"
+
+
+def test_regression_fixtures_keep_the_old_oms_error_response_with_sha256() -> None:
+    manifest = json.loads((REGRESSION / "manifest.json").read_text("utf-8"))["files"]
+    assert set(manifest) == {OMS_ERROR}
+    entry = manifest[OMS_ERROR]
+    content = (REGRESSION / OMS_ERROR).read_bytes()
+    assert hashlib.sha256(content).hexdigest() == entry["sha256"]
+    assert entry["fetched_at"].startswith("2026-10-06")
+    assert b"<oms_error>" in content
+    assert entry["regression_for"] == "warszawa_146510_8.0502.1_3.html"
+    old_caps = (REGRESSION / "kimpzp_getcapabilities_wmt_1.1.1_2026-10-06.xml").read_text("utf-8")
+    assert "<WMT_MS_Capabilities" in old_caps
+
+
+def test_old_oms_error_response_stays_unavailable_never_no_match() -> None:
+    result = parse_kimpzp_feature_info((REGRESSION / OMS_ERROR).read_text("utf-8"))
+
+    assert result.status == "unavailable"
+    assert result.reason_codes == ("KIMPZP_SERVICE_ERROR",)
+    assert not result.acts
+
+
+def test_warsaw_no_result_is_unknown_not_no_plan() -> None:
+    """Od 2026-12-16 usługa zwraca dla całej Warszawy „brak wyniku” (także w planie w mocy z RU)."""
+    result = parse_kimpzp_feature_info(_read("warszawa_146510_8.0502.1_3.html"))
+
+    assert result.status == "unknown"
+    assert result.reason_codes == ("KIMPZP_NO_RESULT_UNVERIFIED",)
+    assert not result.acts
+
+
+def test_no_result_of_a_normal_municipality_stays_no_match() -> None:
+    result = parse_kimpzp_feature_info(_read("ruciane_nida_281604_5.0011.107.html"))
+
+    assert result.status == "no_match"
+    assert result.reason_codes == ("KIMPZP_NO_RESULT_FOR_AREA",)
+
+
+def test_unverified_no_result_does_not_hide_an_act_from_another_service() -> None:
+    mixed = _read("warszawa_146510_8.0502.1_3.html") + _read("krakow_126105_9.0001.580_4.html")
+
+    result = parse_kimpzp_feature_info(mixed)
+
+    assert result.status == "available"
+    assert _numbers(result) == ["XII/131/11"]
+
+
+def test_wms_130_capabilities_keep_the_queried_layer_queryable() -> None:
+    """Warstwy ``wektor-*`` przestały być queryable, ale kod pyta ``plany_granice`` — ta musi pozostać queryable."""
+    from app.services.mpzp import _build_get_feature_info_params
+
+    root = ElementTree.fromstring(CAPABILITIES.read_bytes())
+    ns = {"w": "http://www.opengis.net/wms"}
+    layers = {
+        layer.findtext("w:Name", namespaces=ns): layer
+        for layer in root.iter("{http://www.opengis.net/wms}Layer")
+        if layer.findtext("w:Name", namespaces=ns)
+    }
+    queried = _build_get_feature_info_params(500000.0, 300000.0)
+    assert root.attrib["version"] == "1.3.0"
+    assert queried["layers"] == queried["query_layers"] == "plany_granice"
+    assert layers["plany_granice"].attrib["queryable"] == "1"
+    assert {layers[name].attrib["queryable"] for name in ("wektor-lin", "wektor-lzb", "wektor-pkt", "wektor-pow")} == {"0"}
+    assert "EPSG:2180" in {crs.text for crs in layers["plany_granice"].findall("w:CRS", ns)}
 
 
 @pytest.mark.parametrize("name", sorted(EXPECTED))

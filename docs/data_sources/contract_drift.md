@@ -8,7 +8,7 @@ kopiami w `backend/tests/fixtures` i zapisuje raport do przeglądu. Nigdy nie zm
 | Rodzina | Cele (identyfikator → zamrożony plik) |
 |---|---|
 | RU (`ru.*`) | `ru.wms_pog.capabilities`, `ru.wfs_pog.capabilities`, `ru.csw.capabilities`, `ru.wfs_pog.describe_feature_type`, `ru.app_schema.planowanie_przestrzenne_3_0` (`fixtures/ru`, adres z `ru/manifest.json`) oraz `ru.wfs_mpzp.capabilities` / `ru.wfs_mpzp.describe_feature_type` (`fixtures/source_contracts/mpzp`) |
-| KIMPZP (`kimpzp.*`) | `kimpzp.wms.capabilities` (przycięty fixture) i 10 próbek `GetFeatureInfo` z `source_contracts/kimpzp/manifest.json` (adres żądania z manifestu) |
+| KIMPZP (`kimpzp.*`) | `kimpzp.wms.capabilities` (fixture WMS 1.3.0 z 2026-12-16 bez bloku kontaktowego; stary 1.1.1 w `kimpzp/regression/`, poza monitorem) i 10 próbek `GetFeatureInfo` z `source_contracts/kimpzp/manifest.json` (adres żądania z manifestu) |
 | ULDK (`uldk.*`) | `uldk.sample.get_parcel_by_id` (`source_contracts/uldk/poprawna_146510_8.0502.1_3.txt`) |
 
 ## Jak porównuje
@@ -20,7 +20,7 @@ kopiami w `backend/tests/fixtures` i zapisuje raport do przeglądu. Nigdy nie zm
   SRID), a nie dane.
 * **SHA-256**: stary (zamrożony) i nowy (pobrany) trafiają do raportu. Inny skrót przy tej samej semantyce to wynik
   `cosmetic` (np. `updateSequence`, znaczniki czasu).
-* **Przycięte fixtures** (`kimpzp.wms.capabilities` jest ręcznie przycięty i zanonimizowany): usunięcia i zmiany są
+* **Przycięte fixtures** (`kimpzp.wms.capabilities` jest pozbawiony bloku kontaktowego): usunięcia i zmiany są
   dryfem, nowe elementy tylko informacją (`info_findings`).
 
 ## Wyniki celu (rozłączne)

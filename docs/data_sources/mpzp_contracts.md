@@ -251,5 +251,7 @@ dla 30 działek (razem ze starszymi nagraniami z `source_contracts/`):
 Wnioski: RU wskazuje akt przecinający działkę tylko dla Bielska-Białej (2 z 7; akty `LIII/749/1998` i `XIX/380/2025`, obie z łączem) i — bez aktu
 obowiązującego — Warszawy; dla pozostałych gmin korpusu RU jest puste, więc KIMPZP pozostaje jedynym źródłem numeru aktu (łącze do uchwały podaje tylko dla Krakowa).
 Warszawa i Bielsko-Biała to gminy, dla których KIMPZP zwraca błąd usługi z HTTP 200 — tor kończy się `MPZP_SOURCE_UNAVAILABLE`, a puste RU nie rozstrzyga,
-czy planu brak. Pojedynczy błąd RU (Warszawa 8.0309.1/4, HTTP 400 „Invalid request”) zapisano jako porażkę i nie powtarzano; odsetek ~3 % błędów RU na 27 działkach
+czy planu brak. **Aktualizacja 2026-12-16:** dla Warszawy usługa nie zwraca już `<oms_error>`, lecz „m. Warszawa: brak wyniku dla wskazanego obszaru” w całym mieście
+(45/45 punktów siatki, także w planie w mocy z RU; odpowiedź nie zależy od warstwy ani wersji WMS 1.1.1/1.3.0) — parser daje `unknown` (`KIMPZP_NO_RESULT_UNVERIFIED`), nigdy `no_match`;
+wpis jest w `KIMPZP_UNVERIFIED_NO_RESULT_SERVICES` i do usunięcia po potwierdzeniu, że usługa Warszawy znów zwraca akty. Stary `<oms_error>` jest przypadkiem regresyjnym (`kimpzp/regression/`). Pojedynczy błąd RU (Warszawa 8.0309.1/4, HTTP 400 „Invalid request”) zapisano jako porażkę i nie powtarzano; odsetek ~3 % błędów RU na 27 działkach
 jest zgodny z wcześniejszą obserwacją (~10 %, niewielka próba). Jedno `GetFeatureInfo` w `representative_point` nie zastępuje wielopunktowego odkrywania produkcyjnego.

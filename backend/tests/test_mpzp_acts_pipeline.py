@@ -230,7 +230,7 @@ async def test_no_coverage_state_reaches_the_response_and_the_quality_matrix() -
 
 @pytest.mark.asyncio
 async def test_kimpzp_error_with_empty_ru_is_unavailable_never_no_match() -> None:
-    response, _ = await _analyze(f"{_PREFIX}SERVICE_ERROR", WARSZAWA_EMPTY, "warszawa_146510_8.0502.1_3.html")
+    response, _ = await _analyze(f"{_PREFIX}SERVICE_ERROR", WARSZAWA_EMPTY, "regression/warszawa_146510_8.0502.1_3_oms_error.html")
     state = response.mpzp_status
     assert state is not None and state.status == "unavailable"
     quality = _quality(response, "mpzp")

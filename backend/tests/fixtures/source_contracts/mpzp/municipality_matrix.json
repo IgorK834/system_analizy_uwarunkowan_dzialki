@@ -29,8 +29,8 @@
       "kind": "GetCapabilities",
       "url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&request=GetCapabilities",
       "fixture": "../kimpzp_getcapabilities.xml",
-      "fetched_at": "2026-07-22",
-      "sha256": "08527d42d1c393d23887969dcc5a3b5c3fa5037958375e115f020eee9ff2214b"
+      "fetched_at": "2026-12-16",
+      "sha256": "ca2cbc72b45da181ede12847923be6c9f7351c3ad6ac8fc45fbb39cd491c8f4e"
     },
     {
       "source_id": "mpzp_pilot_krakow",

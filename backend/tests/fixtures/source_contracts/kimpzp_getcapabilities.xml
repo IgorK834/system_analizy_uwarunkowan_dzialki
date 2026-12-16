@@ -1,73 +1,462 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Zanonimizowany, przycięty fragment odpowiedzi GetCapabilities usługi WMS
-  KIMPZP (Krajowa Integracja MPZP), GUGiK / Geoportal.gov.pl.
-  Zachowano wyłącznie elementy potrzebne do potwierdzenia kontraktu użytego
-  w katalogu: wersję WMS, obsługiwany CRS EPSG:2180 oraz nazwy warstw,
-  w tym queryable warstwę `plany_granice` wykorzystywaną przez discovery.
-  Nie zawiera danych osobowych ani pełnej listy metadanych usługi.
+  Zamrożona odpowiedź GetCapabilities usługi WMS KIMPZP (Krajowa Integracja MPZP),
+  GUGiK / Geoportal.gov.pl: WMS 1.3.0 (usługa odpowiada 1.3.0 także na version=1.1.1),
+  pobrana 2026-12-16 (SHA-256 pełnej odpowiedzi: 59c224c98c59a805fa05493d495d4d9a9790698c3d5786c89827e53edcb8d840, 23800 B).
+  Jedyne przycięcie: usunięto blok ContactInformation (dane kontaktowe urzędu).
+  Poprzedni, przycięty fixture WMT_MS_Capabilities 1.1.1 (pobranie 2026-10-06) zachowano jako
+  regression/kimpzp_getcapabilities_wmt_1.1.1_2026-10-06.xml.
 -->
-<WMT_MS_Capabilities version="1.1.1">
-  <Service>
-    <Name>OGC:WMS</Name>
-    <Title>Krajowa Integracja Miejscowych Planow Zagospodarowania Przestrzennego</Title>
-    <OnlineResource xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego"/>
-  </Service>
-  <Capability>
-    <Request>
-      <GetCapabilities>
-        <Format>application/vnd.ogc.wms_xml</Format>
-      </GetCapabilities>
-      <GetMap>
-        <Format>image/png</Format>
-      </GetMap>
-      <GetFeatureInfo>
-        <Format>text/html</Format>
-      </GetFeatureInfo>
-    </Request>
-    <Layer>
-      <Title>KIMPZP</Title>
-      <SRS>EPSG:2180</SRS>
-      <Layer queryable="1">
-        <Name>plany_granice</Name>
-        <Title>Granice planow miejscowych</Title>
-        <SRS>EPSG:2180</SRS>
-      </Layer>
-      <Layer queryable="0">
-        <Name>raster</Name>
-        <Title>Rysunki rastrowe planow</Title>
-        <SRS>EPSG:2180</SRS>
-      </Layer>
-      <Layer queryable="1">
-        <Name>wektor-str</Name>
-        <Title>Strefy wektorowe</Title>
-        <SRS>EPSG:2180</SRS>
-      </Layer>
-      <Layer queryable="1">
-        <Name>wektor-lzb</Name>
-        <Title>Linie zabudowy</Title>
-        <SRS>EPSG:2180</SRS>
-      </Layer>
-      <Layer queryable="1">
-        <Name>wektor-lin</Name>
-        <Title>Obiekty liniowe</Title>
-        <SRS>EPSG:2180</SRS>
-      </Layer>
-      <Layer queryable="1">
-        <Name>wektor-pow</Name>
-        <Title>Obiekty powierzchniowe</Title>
-        <SRS>EPSG:2180</SRS>
-      </Layer>
-      <Layer queryable="1">
-        <Name>wektor-pkt</Name>
-        <Title>Obiekty punktowe</Title>
-        <SRS>EPSG:2180</SRS>
-      </Layer>
-      <Layer queryable="0">
-        <Name>granice</Name>
-        <Title>Granice administracyjne</Title>
-        <SRS>EPSG:2180</SRS>
-      </Layer>
-    </Layer>
-  </Capability>
-</WMT_MS_Capabilities>
+<WMS_Capabilities xmlns:inspire_vs="http://inspire.ec.europa.eu/schemas/inspire_vs/1.0" xmlns:inspire_common="http://inspire.ec.europa.eu/schemas/common/1.0" version="1.3.0" xmlns="http://www.opengis.net/wms" xmlns:ms="http://mapserver.gis.umn.edu/mapserver" xmlns:sld="http://www.opengis.net/sld" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd http://inspire.ec.europa.eu/schemas/inspire_vs/1.0 http://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd http://mapserver.gis.umn.edu/mapserver https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&amp;version=1.3.0&amp;request=GetSchemaExtension http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd">
+	<Service>
+		<Name>WMS</Name>
+		<Title>Krajowa Integracja Miejscowych Planów Zagospodarowania Przestrzennego</Title>
+		<Abstract>Usługa Krajowa Integracja Miejscowych Planów Zagospodarowania Przestrzennego jest usługą zbiorczą prezentacji miejscowych planów zagospodarowania przestrzennego prowadzonych w jednostkach samorządowych szczebla gminnego. W zależności od gminnych usług WMS dotyczących planów zagospodarowania przestrzennego w usłudze zbiorczej mogą być prezentowane plany wektorowe lub rastrowe. Mapa jednostek samorządowych, których usługa WMS została włączona do usługi zbiorczej znajduje się na stronie: https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego i jest na bieżąco aktualizowana w miarę pozyskiwania informacji o stanie usług gminnych.</Abstract>
+		<KeywordList>
+			<Keyword>WMS</Keyword>
+			<Keyword>GUGiK</Keyword>
+			<Keyword>MPZP</Keyword>
+			<Keyword>plany</Keyword>
+			<Keyword vocabulary="ISO">infoMapAccessService</Keyword>
+		</KeywordList>
+		<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?" xlink:type="simple"/>
+		<Fees>Brak opłat / none</Fees>
+		<AccessConstraints>NONE</AccessConstraints>
+		<MaxWidth>4096</MaxWidth>
+		<MaxHeight>4096</MaxHeight>
+	</Service>
+	<Capability>
+		<Request>
+			<GetCapabilities>
+				<Format>text/xml</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</GetCapabilities>
+			<GetMap>
+				<Format>image/png</Format>
+				<Format>image/jpeg</Format>
+				<Format>image/png; mode=8bit</Format>
+				<Format>image/tiff</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</GetMap>
+			<GetFeatureInfo>
+				<Format>text/html</Format>
+				<Format>application/vnd.ogc.gml</Format>
+				<Format>text/plain</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</GetFeatureInfo>
+			<sld:DescribeLayer>
+				<Format>text/xml</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</sld:DescribeLayer>
+			<sld:GetLegendGraphic>
+				<Format>image/png</Format>
+				<Format>image/jpeg</Format>
+				<Format>image/png; mode=8bit</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</sld:GetLegendGraphic>
+			<ms:GetStyles>
+				<Format>text/xml</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</ms:GetStyles>
+		</Request>
+		<Exception>
+			<Format>XML</Format>
+			<Format>INIMAGE</Format>
+			<Format>BLANK</Format>
+		</Exception>
+		<sld:UserDefinedSymbolization SupportSLD="1" UserLayer="0" UserStyle="1" RemoteWFS="0" InlineFeature="0" RemoteWCS="0"/>
+		<inspire_vs:ExtendedCapabilities>
+			<inspire_common:MetadataUrl>
+				<inspire_common:URL>http://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?request=GetRecordById&amp;service=CSW&amp;version=2.0.2&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;Id=﻿81710120-ba3a-22e1-afa6-0800200c9c21</inspire_common:URL>
+				<inspire_common:MediaType>application/vnd.ogc.csw.GetRecordByIdResponse_xml</inspire_common:MediaType>
+			</inspire_common:MetadataUrl>
+			<inspire_common:SupportedLanguages>
+				<inspire_common:DefaultLanguage>
+					<inspire_common:Language>pol</inspire_common:Language>
+				</inspire_common:DefaultLanguage>
+			</inspire_common:SupportedLanguages>
+			<inspire_common:ResponseLanguage>
+				<inspire_common:Language>pol</inspire_common:Language>
+			</inspire_common:ResponseLanguage>
+		</inspire_vs:ExtendedCapabilities>
+		<Layer>
+			<Title>Krajowa Integracja Miejscowych Planów Zagospodarowania Przestrzennego</Title>
+			<Abstract>Krajowa Integracja Miejscowych Planów Zagospodarowania Przestrzennego</Abstract>
+			<KeywordList>
+				<Keyword>WMS</Keyword>
+				<Keyword>GUGiK</Keyword>
+				<Keyword>MPZP</Keyword>
+				<Keyword>plany</Keyword>
+				<Keyword vocabulary="ISO">infoMapAccessService</Keyword>
+			</KeywordList>
+			<CRS>EPSG:2180</CRS>
+			<CRS>EPSG:4326</CRS>
+			<CRS>EPSG:3857</CRS>
+			<EX_GeographicBoundingBox>
+				<westBoundLongitude>13.8978</westBoundLongitude>
+				<eastBoundLongitude>24.6211</eastBoundLongitude>
+				<southBoundLatitude>48.9604</southBoundLatitude>
+				<northBoundLatitude>54.8378</northBoundLatitude>
+			</EX_GeographicBoundingBox>
+			<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+			<Attribution>
+				<Title>Serwer WMS</Title>
+				<LogoURL width="20" height="20">
+					<Format>image/png</Format>
+					<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp.png"/>
+				</LogoURL>
+			</Attribution>
+			<Layer queryable="0" opaque="0" cascaded="0">
+				<Name>plany</Name>
+				<Title>Mapa włączonych jednostek</Title>
+				<Abstract>Mapa włączonych do usługi jednostek gminnych</Abstract>
+				<CRS>EPSG:2180</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>EPSG:3857</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+				<Attribution>
+					<LogoURL width="20" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/integracja.png"/>
+					</LogoURL>
+				</Attribution>
+				<MetadataURL type="ISO19115:2003">
+					<Format>text/xml</Format>
+					<OnlineResource xlink:type="simple" xlink:href="http://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?request=GetRecordById&amp;service=CSW&amp;version=2.0.2&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;Id=576c357a-2c14-49af-ba24-8abf99074a11"/>
+				</MetadataURL>
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="99" height="35">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/mpzp/mpzp_wdroz.png"/>
+					</LegendURL>
+				</Style>
+				<MinScaleDenominator>50000</MinScaleDenominator>
+				<MaxScaleDenominator>5e+06</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="0">
+				<Name>plany_granice</Name>
+				<Title>Granice planów zgłoszonych do rejestru MPZP</Title>
+				<Abstract>Granice planów zgłoszonych do rejestru MPZP</Abstract>
+				<CRS>EPSG:2180</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>EPSG:3857</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+				<Attribution>
+					<LogoURL width="20" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/integracja.png"/>
+					</LogoURL>
+				</Attribution>
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="99" height="35">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?language=pol&amp;version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=plany_granice&amp;format=image/png&amp;STYLE=default"/>
+					</LegendURL>
+				</Style>
+				<MaxScaleDenominator>50000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="0" opaque="0" cascaded="1">
+				<Name>raster</Name>
+				<Title>Plany rastrowe</Title>
+				<CRS>EPSG:2180</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>EPSG:3857</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+				<Attribution>
+					<LogoURL width="20" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-ras.png"/>
+					</LogoURL>
+				</Attribution>
+				<MetadataURL type="ISO19115:2003">
+					<Format>text/xml</Format>
+					<OnlineResource xlink:type="simple" xlink:href="http://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?request=GetRecordById&amp;service=CSW&amp;version=2.0.2&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;Id=576c357a-2c14-49af-ba24-8abf99074a11"/>
+				</MetadataURL>
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="24" height="24">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-ras.png"/>
+					</LegendURL>
+				</Style>
+				<MaxScaleDenominator>10000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>wektor-str</Name>
+				<Title>Plany wektorowe-Strefy</Title>
+				<CRS>EPSG:2180</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>EPSG:3857</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+				<Attribution>
+					<LogoURL width="20" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-str.png"/>
+					</LogoURL>
+				</Attribution>
+				<MetadataURL type="ISO19115:2003">
+					<Format>text/xml</Format>
+					<OnlineResource xlink:type="simple" xlink:href="http://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?request=GetRecordById&amp;service=CSW&amp;version=2.0.2&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;Id=576c357a-2c14-49af-ba24-8abf99074a11"/>
+				</MetadataURL>
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="24" height="24">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-str.png"/>
+					</LegendURL>
+				</Style>
+				<MaxScaleDenominator>10000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="0" opaque="0" cascaded="1">
+				<Name>wektor-lzb</Name>
+				<Title>Plany wektorowe-Linie zabudowy</Title>
+				<CRS>EPSG:2180</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>EPSG:3857</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+				<Attribution>
+					<LogoURL width="20" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-lzb.png"/>
+					</LogoURL>
+				</Attribution>
+				<MetadataURL type="ISO19115:2003">
+					<Format>text/xml</Format>
+					<OnlineResource xlink:type="simple" xlink:href="http://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?request=GetRecordById&amp;service=CSW&amp;version=2.0.2&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;Id=576c357a-2c14-49af-ba24-8abf99074a11"/>
+				</MetadataURL>
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="24" height="24">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-lzb.png"/>
+					</LegendURL>
+				</Style>
+				<MaxScaleDenominator>5000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="0" opaque="0" cascaded="1">
+				<Name>wektor-pow</Name>
+				<Title>Plany wektorowe-Obiekty powierzchniowe</Title>
+				<CRS>EPSG:2180</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>EPSG:3857</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+				<Attribution>
+					<LogoURL width="20" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-pow.png"/>
+					</LogoURL>
+				</Attribution>
+				<MetadataURL type="ISO19115:2003">
+					<Format>text/xml</Format>
+					<OnlineResource xlink:type="simple" xlink:href="http://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?request=GetRecordById&amp;service=CSW&amp;version=2.0.2&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;Id=576c357a-2c14-49af-ba24-8abf99074a11"/>
+				</MetadataURL>
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="24" height="24">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-pow.png"/>
+					</LegendURL>
+				</Style>
+				<MaxScaleDenominator>5000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="0" opaque="0" cascaded="1">
+				<Name>wektor-lin</Name>
+				<Title>Plany wektorowe-Obiekty liniowe</Title>
+				<CRS>EPSG:2180</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>EPSG:3857</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+				<Attribution>
+					<LogoURL width="20" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-lin.png"/>
+					</LogoURL>
+				</Attribution>
+				<MetadataURL type="ISO19115:2003">
+					<Format>text/xml</Format>
+					<OnlineResource xlink:type="simple" xlink:href="http://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?request=GetRecordById&amp;service=CSW&amp;version=2.0.2&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;Id=576c357a-2c14-49af-ba24-8abf99074a11"/>
+				</MetadataURL>
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="24" height="24">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-lin.png"/>
+					</LegendURL>
+				</Style>
+				<MaxScaleDenominator>5000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="0" opaque="0" cascaded="1">
+				<Name>wektor-pkt</Name>
+				<Title>Plany wektorowe-Obiekty punktowe</Title>
+				<CRS>EPSG:2180</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>EPSG:3857</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+				<Attribution>
+					<LogoURL width="20" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-pkt.png"/>
+					</LogoURL>
+				</Attribution>
+				<MetadataURL type="ISO19115:2003">
+					<Format>text/xml</Format>
+					<OnlineResource xlink:type="simple" xlink:href="http://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?request=GetRecordById&amp;service=CSW&amp;version=2.0.2&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;Id=576c357a-2c14-49af-ba24-8abf99074a11"/>
+				</MetadataURL>
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="24" height="24">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-pkt.png"/>
+					</LegendURL>
+				</Style>
+				<MaxScaleDenominator>5000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="0" opaque="0" cascaded="1">
+				<Name>granice</Name>
+				<Title>Granice planów</Title>
+				<CRS>EPSG:2180</CRS>
+				<CRS>EPSG:4326</CRS>
+				<CRS>EPSG:3857</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180" minx="133223" miny="171677" maxx="774924" maxy="861883"/>
+				<Attribution>
+					<LogoURL width="20" height="20">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-gra.png"/>
+					</LogoURL>
+				</Attribution>
+				<MetadataURL type="ISO19115:2003">
+					<Format>text/xml</Format>
+					<OnlineResource xlink:type="simple" xlink:href="http://mapy.geoportal.gov.pl/wss/service/CSWINSP/guest/CSWStartup?request=GetRecordById&amp;service=CSW&amp;version=2.0.2&amp;outputschema=http://www.isotc211.org/2005/gmd&amp;elementsetname=full&amp;Id=576c357a-2c14-49af-ba24-8abf99074a11"/>
+				</MetadataURL>
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="24" height="24">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href=" https://opendata.geoportal.gov.pl/Geoportal/ikony/mpzp/mpzp-gra.png"/>
+					</LegendURL>
+				</Style>
+				<MinScaleDenominator>10000</MinScaleDenominator>
+				<MaxScaleDenominator>50000</MaxScaleDenominator>
+			</Layer>
+		</Layer>
+	</Capability>
+</WMS_Capabilities>

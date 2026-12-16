@@ -1,0 +1,20 @@
+{
+  "files": {
+    "warszawa_146510_8.0502.1_3_oms_error.html": {
+      "municipality": "Warszawa",
+      "parcel_identifier": "146510_8.0502.1/3",
+      "point_epsg2180": [
+        637639.122,
+        486867.68
+      ],
+      "description": "<oms_error> z HTTP 200 — błąd usługi gminnej (stan z 2026-10-06; przypadek regresyjny, usługa może do niego wrócić)",
+      "request_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=plany_granice&query_layers=plany_granice&srs=EPSG%3A2180&bbox=637638.622%2C486867.18%2C637639.622%2C486868.18&width=2&height=2&x=1&y=1&info_format=text%2Fhtml&feature_count=5",
+      "fetched_at": "2026-10-06T16:18:46+00:00",
+      "http_status": 200,
+      "content_type": "text/html",
+      "size_bytes": 125,
+      "sha256": "886e62a9233b637425bb5f60feb7761e64291678fc876d018e82039574b11f3b",
+      "regression_for": "warszawa_146510_8.0502.1_3.html"
+    }
+  }
+}

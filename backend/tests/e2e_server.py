@@ -118,7 +118,7 @@ def _build_cases() -> dict[str, ParcelCase]:
         WARSZAWA_PARCEL_ID: ParcelCase(
             WARSZAWA_PARCEL_ID,
             warszawa_uldk,
-            fm.contract_bytes("kimpzp/warszawa_146510_8.0502.1_3.html"),
+            fm.contract_bytes("kimpzp/regression/warszawa_146510_8.0502.1_3_oms_error.html"),
             _read(LONG_GEOMETRY / "real-001-146510-8-0502-1-3.nmt.txt"),
             _uldk_geometry(warszawa_uldk).buffer(2.0),
         ),

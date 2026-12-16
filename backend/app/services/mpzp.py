@@ -29,6 +29,7 @@ from app.core.settings import settings
 from app.services.dataset_dates import aggregate_dataset_dates, dataset_date
 from app.modules.planning.composition import kimpzp_feature_info_parser
 from app.modules.planning.domain.kimpzp_discovery import (
+    KIMPZP_NO_RESULT_UNVERIFIED,
     KIMPZP_NO_SERVICE_FOR_AREA,
     KIMPZP_PARTIAL_SERVICE_ERROR,
     MPZP_MULTIPLE_ACTS_AT_POINT,
@@ -346,7 +347,10 @@ def _discovery_issues(summary: KimpzpDiscoverySummary) -> list[DiscoveryIssue]:
             DiscoveryIssue(
                 code=MPZP_DISCOVERY_UNKNOWN,
                 message=(
-                    "Odpowiedź KIMPZP ma nierozpoznany format — nie ustalono, czy "
+                    "Usługa gminna w KIMPZP odpowiada „brak wyniku” dla całego obszaru, więc to nie jest "
+                    "dowód braku planu — nie ustalono, czy obowiązuje plan. Wymagana ręczna weryfikacja."
+                    if KIMPZP_NO_RESULT_UNVERIFIED in summary.reason_codes
+                    else "Odpowiedź KIMPZP ma nierozpoznany format — nie ustalono, czy "
                     "obowiązuje plan. Wymagana ręczna weryfikacja."
                 ),
             )

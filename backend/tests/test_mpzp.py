@@ -461,9 +461,26 @@ async def test_no_service_for_area_is_no_coverage_not_not_found() -> None:
 
 
 @pytest.mark.asyncio
+@respx.mock
+async def test_warsaw_no_result_is_unknown_with_manual_verification_not_no_plan() -> None:
+    respx.get(settings.kimpzp_wms_base_url).mock(
+        return_value=httpx.Response(200, text=_fixture("warszawa_146510_8.0502.1_3.html"))
+    )
+
+    result = await discover_mpzp(SMALL_SQUARE)
+
+    assert result.status == "unknown"
+    assert result.acts == []
+    assert result.reason_codes == ["KIMPZP_NO_RESULT_UNVERIFIED"]
+    assert [issue.code for issue in result.issues] == ["MPZP_DISCOVERY_UNKNOWN"]
+    assert "nie jest dowód braku planu" in result.issues[0].message
+    assert not any("Nie znaleziono miejscowego planu" in warning for warning in result.warnings)
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize(
     "fixture",
-    ["warszawa_146510_8.0502.1_3.html", "bielsko_biala_246101_1.0056.155_3.html"],
+    ["regression/warszawa_146510_8.0502.1_3_oms_error.html", "bielsko_biala_246101_1.0056.155_3.html"],
 )
 @respx.mock
 async def test_municipal_service_error_with_http_200_is_unavailable(fixture: str) -> None:

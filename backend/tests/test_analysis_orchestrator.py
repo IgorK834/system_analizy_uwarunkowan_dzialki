@@ -1057,7 +1057,7 @@ async def test_no_service_for_area_is_no_coverage_not_mpzp_not_found() -> None:
 @pytest.mark.asyncio
 async def test_municipal_service_error_is_unavailable_not_mpzp_not_found() -> None:
     response, _ = await _run_with_kimpzp_fixture(
-        f"{_PREFIX}SERVICE_ERROR", "warszawa_146510_8.0502.1_3.html"
+        f"{_PREFIX}SERVICE_ERROR", "regression/warszawa_146510_8.0502.1_3_oms_error.html"
     )
 
     assert response.mpzp_discovery is not None

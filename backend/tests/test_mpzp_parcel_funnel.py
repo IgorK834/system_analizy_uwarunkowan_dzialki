@@ -200,7 +200,7 @@ def test_live_observed_only_cases_show_pipeline_behaviour(live_runs: dict[str, A
     assert len(observed) == 29
     # nagrane odpowiedzi: 11 z 30 działek korpusu ma błąd usługi KIMPZP (Bielsko-Biała, Warszawa), RU nie wskazuje aktu w 26
     codes = [row["observation"]["production_gate_code"] for row in live_runs["v3"]["observed_only"]]
-    assert codes.count("MPZP_SOURCE_UNAVAILABLE") == 9
+    assert codes.count("MPZP_SOURCE_UNAVAILABLE") == 8  # Warszawa 146510_8.0502.1/3: od 2026-12-16 „unknown”, nie błąd
     assert observed["obs-warszawa-8-0309-1-4"]["ru"]["status"] == "unavailable"  # RU: HTTP 400 z raportem OWS
     # MP-05: RU wskazuje akt z łączem do tekstu i tor produkcyjny bierze z niego adres; symbolu żaden kanał nie podaje
     bielsko = observed["obs-bielsko-biala"]
@@ -212,8 +212,8 @@ def test_live_observed_only_cases_show_pipeline_behaviour(live_runs: dict[str, A
     assert gora["selected_act"] is None and gora["listed_acts"] == ["576/XLVII/2010", "IV/30/2024"]
     assert gora["production_gate_code"] == "MPZP_ACT_CHAIN_UNRESOLVED" and gora["chain_outcome"] == "unresolved"
     assert observed["obs-kalety"]["production_gate_code"] == "MPZP_ACT_CHAIN_UNRESOLVED"
-    assert observed["obs-warszawa"]["discovery"]["status"] == "unavailable"
-    assert observed["obs-warszawa"]["production_gate_code"] == "MPZP_SOURCE_UNAVAILABLE"
+    assert observed["obs-warszawa"]["discovery"]["status"] == "unknown"  # „m. Warszawa: brak wyniku” ≠ brak planu
+    assert observed["obs-warszawa"]["production_gate_code"] == "MPZP_NOT_DETERMINED"
     assert observed["obs-dygowo"]["discovery"]["status"] == "no_coverage"
     assert observed["obs-dygowo"]["production_gate_code"] == "KIMPZP_NO_SERVICE_FOR_AREA"
     assert observed["obs-ruciane-nida"]["production_gate_code"] == "MPZP_NO_ACT_AT_PARCEL"

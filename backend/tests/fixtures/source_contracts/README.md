@@ -7,7 +7,7 @@ weryfikowane wobec realnej struktury odpowiedzi usługi, a nie wymyślane.
 
 | Plik | Źródło | Zakres |
 |---|---|---|
-| `kimpzp_getcapabilities.xml` | KIMPZP (WMS), GUGiK | Przycięty GetCapabilities: wersja WMS 1.1.1, CRS EPSG:2180, nazwy warstw z warstwą queryable `plany_granice`. |
+| `kimpzp_getcapabilities.xml` | KIMPZP (WMS), GUGiK | GetCapabilities pobrany 2026-12-16 (WMS 1.3.0, `WMS_Capabilities`, SHA-256 pełnej odpowiedzi `59c224c9…d840`), bez bloku kontaktowego: CRS EPSG:2180, warstwa queryable `plany_granice`, warstwy `wektor-*` już nie queryable. Stary przycięty fixture WMT 1.1.1 z 2026-10-06: `kimpzp/regression/`. |
 | `kiut_getcapabilities.xml` | KIUT (WMS), GUGiK | Przycięty GetCapabilities zweryfikowany 2026-09-02: brak opłat i ograniczeń, warstwa pokrycia `gesut`, warstwy sieci oraz ich maksymalna skala 1:1000. |
 | `orto_wmts_getcapabilities.xml` | WMTS ortofotomapy, GUGiK (Geoportal) | Przycięty GetCapabilities z 2026-12-11: warstwa `ORTOFOTOMAPA` (image/jpeg), styl `default`, zestaw macierzy EPSG:3857 zgodny z siatką XYZ (zoom 0–19, 256 px) z `TileMatrixSetLimits` (prostokąty pokrycia Polski), `AccessConstraints: brak ograniczeń`, `Fees` z odesłaniem do regulaminu Geoportalu. Bez bloku kontaktowego. |
 | `orto_wmts_tile_krakow_z14.jpg` / `orto_wmts_tile_krakow_z19.jpg` | WMTS ortofotomapy | Realne kafle JPEG 256×256 (Kraków, Rynek) z `GetTile` (KVP): z14 (14 KB) i maksymalny zoom 19 (7 KB). |

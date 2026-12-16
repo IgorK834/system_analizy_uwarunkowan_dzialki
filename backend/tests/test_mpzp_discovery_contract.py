@@ -91,7 +91,7 @@ def test_contract_versions_are_bumped_for_the_new_section() -> None:
         ("gora_kalwaria_141801_4.0701.23_8.html", "partial", ["MPZP_ACT_WITHOUT_ZONE", "MPZP_MULTIPLE_ACTS_AT_POINT"]),
         ("inowroclaw_punkt_450000_550000.html", "partial", ["MPZP_ACT_WITHOUT_ZONE"]),
         ("dygowo_321606_2.0029.362.html", "no_coverage", ["KIMPZP_NO_SERVICE_FOR_AREA"]),
-        ("warszawa_146510_8.0502.1_3.html", "unavailable", ["MPZP_DISCOVERY_UNAVAILABLE"]),
+        ("regression/warszawa_146510_8.0502.1_3_oms_error.html", "unavailable", ["MPZP_DISCOVERY_UNAVAILABLE"]),
         ("ruciane_nida_281604_5.0011.107.html", "unknown", ["MPZP_NOT_DETERMINED"]),
     ],
 )

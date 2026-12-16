@@ -702,7 +702,7 @@ def _service_exception(source: str) -> Fault | NotApplicable:
     if source == "uldk":
         return raw_fault(contract_bytes("uldk/blad_z_komunikatem.txt"), "text/plain; charset=utf-8")
     if source == "kimpzp":
-        return raw_fault(contract_bytes("kimpzp/warszawa_146510_8.0502.1_3.html"), "text/html; charset=utf-8")
+        return raw_fault(contract_bytes("kimpzp/regression/warszawa_146510_8.0502.1_3_oms_error.html"), "text/html; charset=utf-8")
     if source == "ru_mpzp" or source == "ru_pog":
         return raw_fault(contract_bytes("ru_mpzp_acts/ows_exception_unknown_type.xml"), "text/xml")
     if source == "isok":

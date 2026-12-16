@@ -146,7 +146,7 @@ def test_no_coverage_in_kimpzp_and_nothing_in_ru_is_no_coverage_not_no_match() -
 
 
 def test_source_error_in_kimpzp_is_never_no_match_even_when_ru_answers_empty() -> None:
-    _, _, resolution = _run(WARSZAWA_EMPTY, "warszawa_146510_8.0502.1_3.html")
+    _, _, resolution = _run(WARSZAWA_EMPTY, "regression/warszawa_146510_8.0502.1_3_oms_error.html")
     state = _status(resolution)
     assert state.status == "unavailable" and state.reason_code == "MPZP_SOURCE_UNAVAILABLE"
     assert "MPZP_DISCOVERY_UNAVAILABLE" in state.reason_codes
