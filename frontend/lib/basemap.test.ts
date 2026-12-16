@@ -8,6 +8,9 @@ import {
   ORTO_MAX_ZOOM,
   applyBasemap,
   getBasemap,
+  getEffectiveBasemap,
+  isOrtoUnavailable,
+  markOrtoUnavailable,
   ortoTilesUrl,
   parseBasemap,
   readStoredBasemap,
@@ -120,6 +123,31 @@ describe("podkład mapy — stan i zapis wyboru", () => {
     unsubscribe();
     setBasemap("osm");
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("awaria ortofotomapy zmienia tylko widok, nie zapisany wybór; jawny wybór zdejmuje awarię", () => {
+    const listener = vi.fn();
+    subscribeBasemap(listener);
+    setBasemap("orto");
+    listener.mockClear();
+
+    markOrtoUnavailable();
+    markOrtoUnavailable();
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(isOrtoUnavailable()).toBe(true);
+    expect(getEffectiveBasemap()).toBe("osm");
+    expect(getBasemap()).toBe("orto");
+    expect(window.localStorage.getItem(BASEMAP_STORAGE_KEY)).toBe("orto");
+
+    setBasemap("orto");
+    expect(isOrtoUnavailable()).toBe(false);
+    expect(getEffectiveBasemap()).toBe("orto");
+    expect(listener).toHaveBeenCalledTimes(2);
+
+    markOrtoUnavailable();
+    setBasemap("osm");
+    expect(isOrtoUnavailable()).toBe(false);
+    expect(getEffectiveBasemap()).toBe("osm");
   });
 
   it("synchronizuje wybór z innej karty przez zdarzenie storage", () => {

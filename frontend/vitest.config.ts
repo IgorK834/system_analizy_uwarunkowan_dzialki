@@ -22,6 +22,7 @@ export default defineConfig({
         "lib/api.ts",
         "lib/mapStyle.ts",
         "lib/basemap.ts",
+        "lib/basemapFailure.ts",
         "lib/maplibreWorker.ts",
         "lib/layerStyles.ts",
         "lib/pogStatus.ts",

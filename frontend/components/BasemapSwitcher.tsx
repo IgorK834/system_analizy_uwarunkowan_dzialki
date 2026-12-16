@@ -1,47 +1,50 @@
 "use client";
 
-import { useBasemap } from "@/hooks/useBasemap";
-import { BASEMAP_LEGEND, BASEMAP_OPTIONS, parseBasemap } from "@/lib/basemap";
+import { useBasemap, useOrtoUnavailable } from "@/hooks/useBasemap";
+import {
+  BASEMAP_LEGEND,
+  BASEMAP_OPTIONS,
+  ORTO_FALLBACK_INFO,
+  ORTO_RETRY_LABEL,
+  ORTO_UNAVAILABLE_MESSAGE,
+} from "@/lib/basemap";
+
+const ORTO_OPTION = BASEMAP_OPTIONS.find((option) => option.id === "orto")!;
 
 /**
- * Przełącznik podkładu mapy OSM / ortofoto (AU-305). Natywne przyciski radio dają strzałki, Spację i grupowanie dla
- * czytników ekranu bez własnej obsługi klawiatury; stan trzyma `useBasemap`, a mapa (`MapView`) tylko go odczytuje,
- * więc przełączenie nie przebudowuje mapy ani nie traci nakładek, działki i okien informacyjnych.
+ * Przełącznik podkładu mapy (AU-305, #385): kompaktowa miniatura w prawym dolnym rogu mapy, nad atrybucją. To jeden
+ * przycisk-przełącznik „Ortofoto” (`aria-pressed`) — natywny przycisk daje Tab/Enter/Spację bez własnej obsługi
+ * klawiatury. Stan trzyma `useBasemap`, a mapa tylko go odczytuje, więc przełączenie nie przebudowuje mapy.
+ *
+ * Gdy kafle ortofotomapy zawodzą (D-06), mapa sama wraca do OSM, a przy przycisku pojawia się dyskretny komunikat z
+ * możliwością ponowienia; zapamiętany wybór użytkownika nie zmienia się.
  */
 export function BasemapSwitcher() {
   const [basemap, setBasemap] = useBasemap();
+  const unavailable = useOrtoUnavailable();
+  const ortoActive = basemap === "orto";
 
   return (
-    <fieldset className="basemap-switcher">
-      <legend className="visually-hidden">{BASEMAP_LEGEND}</legend>
-      <span className="basemap-switcher-title" aria-hidden="true">
-        {BASEMAP_LEGEND}
-      </span>
-      <div className="basemap-switcher-options">
-        {BASEMAP_OPTIONS.map((option) => (
-          <label
-            key={option.id}
-            className={
-              basemap === option.id
-                ? "basemap-switcher-option basemap-switcher-active"
-                : "basemap-switcher-option"
-            }
-            title={option.description}
-          >
-            <input
-              type="radio"
-              name="basemap"
-              value={option.id}
-              checked={basemap === option.id}
-              onChange={(event) => {
-                const next = parseBasemap(event.target.value);
-                if (next) setBasemap(next);
-              }}
-            />
-            <span>{option.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
+    <div className="basemap-corner" role="group" aria-label={BASEMAP_LEGEND}>
+      {unavailable && (
+        <div className="basemap-notice" role="status">
+          <strong>{ORTO_UNAVAILABLE_MESSAGE}</strong>
+          <span>{ORTO_FALLBACK_INFO}</span>
+          <button type="button" className="secondary-button" onClick={() => setBasemap("orto")}>
+            {ORTO_RETRY_LABEL}
+          </button>
+        </div>
+      )}
+      <button
+        type="button"
+        className="basemap-toggle"
+        aria-pressed={ortoActive}
+        title={ORTO_OPTION.description}
+        onClick={() => setBasemap(ortoActive ? "osm" : "orto")}
+      >
+        <span className="basemap-toggle-thumb" aria-hidden="true" />
+        <span className="basemap-toggle-label">{ORTO_OPTION.label}</span>
+      </button>
+    </div>
   );
 }

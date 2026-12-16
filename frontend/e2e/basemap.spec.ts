@@ -31,7 +31,7 @@ const tileKeys = (urls: string[], pattern: RegExp): Set<string> =>
     }),
   );
 
-const switcher = (page: Page) => page.getByRole("group", { name: "Podkład mapy" });
+const toggle = (page: Page) => page.getByRole("group", { name: "Podkład mapy" }).getByRole("button", { name: /Ortofoto/ });
 const attribution = (page: Page) => page.locator(".maplibregl-ctrl-attrib-inner");
 
 test("podkład mapy: przełącznik OSM/ORTO, atrybucja, proxy backendu i zapamiętany wybór", async ({ page }) => {
@@ -44,8 +44,7 @@ test("podkład mapy: przełącznik OSM/ORTO, atrybucja, proxy backendu i zapami�
   await waitForStableRender(page, ".map-canvas");
 
   // Domyślnie OSM: zaznaczony, z atrybucją OpenStreetMap i bez żadnego żądania o ortofotomapę.
-  await expect(switcher(page).getByRole("radio", { name: /Mapa/ })).toBeChecked();
-  await expect(switcher(page).getByRole("radio", { name: /Ortofoto/ })).not.toBeChecked();
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
   await expect(attribution(page)).toContainText("OpenStreetMap");
   await expect(attribution(page)).not.toContainText("Ortofotomapa");
   expect(tiles.orto, "ukryta ortofotomapa nie może pobierać kafli").toHaveLength(0);
@@ -71,7 +70,7 @@ test("podkład mapy: przełącznik OSM/ORTO, atrybucja, proxy backendu i zapami�
   });
 
   // --- ORTO ---
-  await switcher(page).getByRole("radio", { name: /Ortofoto/ }).check();
+  await toggle(page).click();
   await expect(attribution(page)).toContainText("Ortofotomapa: GUGiK, Geoportal.gov.pl");
   await expect(attribution(page)).not.toContainText("OpenStreetMap");
   await expect.poll(() => orthoResponses.length, { timeout: 20_000 }).toBeGreaterThan(0);
@@ -98,20 +97,20 @@ test("podkład mapy: przełącznik OSM/ORTO, atrybucja, proxy backendu i zapami�
   });
 
   // --- powrót do OSM ---
-  await switcher(page).getByRole("radio", { name: /Mapa/ }).check();
+  await toggle(page).click();
   await expect(attribution(page)).toContainText("OpenStreetMap");
   await expect(attribution(page)).not.toContainText("Ortofotomapa");
   expect(await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY)).toBe("osm");
   await expect(page.locator("section.result-card")).toBeVisible();
 
   // --- zapamiętany wybór po odświeżeniu: ORTO od pierwszego kafla, bez żądań do OSM ---
-  await switcher(page).getByRole("radio", { name: /Ortofoto/ }).check();
+  await toggle(page).click();
   await expect(attribution(page)).toContainText("Ortofotomapa: GUGiK, Geoportal.gov.pl");
   tiles.osm.length = 0;
   tiles.orto.length = 0;
   await page.reload();
   await expect(page.locator(".map-canvas canvas.maplibregl-canvas")).toBeVisible();
-  await expect(switcher(page).getByRole("radio", { name: /Ortofoto/ })).toBeChecked();
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
   await expect(attribution(page)).toContainText("Ortofotomapa: GUGiK, Geoportal.gov.pl");
   await expect.poll(() => tiles.orto.length, { timeout: 20_000 }).toBeGreaterThan(0);
   expect(tiles.osm, "po odświeżeniu z wybraną ortofotomapą OSM nie pobiera kafli").toHaveLength(0);
@@ -120,7 +119,7 @@ test("podkład mapy: przełącznik OSM/ORTO, atrybucja, proxy backendu i zapami�
   await page.evaluate((key) => window.localStorage.setItem(key, "{\"uszkodzony\":"), STORAGE_KEY);
   await page.reload();
   await expect(page.locator(".map-canvas canvas.maplibregl-canvas")).toBeVisible();
-  await expect(switcher(page).getByRole("radio", { name: /Mapa/ })).toBeChecked();
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
   await expect(attribution(page)).toContainText("OpenStreetMap");
 });
 
@@ -136,15 +135,68 @@ test("podkład mapy: przełącznik działa z klawiatury, a okno inspektora punkt
   const inspector = page.getByTestId("pog-inspector");
   await expect(inspector).toBeVisible();
 
-  // Fokus na wybranym przycisku grupy, strzałka w prawo wybiera ortofotomapę (natywna grupa radio).
-  await switcher(page).getByRole("radio", { name: /Mapa/ }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(switcher(page).getByRole("radio", { name: /Ortofoto/ })).toBeChecked();
+  // Fokus na przycisku przełącznika, Enter włącza ortofotomapę, Spacja wraca do OSM.
+  await toggle(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
   await expect(attribution(page)).toContainText("Ortofotomapa: GUGiK, Geoportal.gov.pl");
   await expect(inspector).toBeVisible();
 
-  await page.keyboard.press("ArrowLeft");
-  await expect(switcher(page).getByRole("radio", { name: /Mapa/ })).toBeChecked();
+  await page.keyboard.press("Space");
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
   await expect(attribution(page)).toContainText("OpenStreetMap");
   await expect(inspector).toBeVisible();
+});
+
+test("podkład mapy: awaria kafli ORTO (503) pokazuje komunikat i wraca do OSM bez zmiany zapamiętanego wyboru", async ({
+  page,
+}) => {
+  const tiles = trackTiles(page);
+  let failing = true;
+  await page.route(/\/api\/v1\/map\/tiles\/orto\//, (route) =>
+    failing
+      ? route.fulfill({
+          status: 503,
+          contentType: "application/json",
+          headers: { "access-control-allow-origin": "*" },
+          body: JSON.stringify({ error: { code: "UPSTREAM_UNAVAILABLE" } }),
+        })
+      : route.fallback(),
+  );
+  await openApp(page);
+  await waitForStableRender(page, ".map-canvas");
+  const notice = page.getByRole("status").filter({ hasText: "Ortofotomapa niedostępna" });
+  await expect(notice).toHaveCount(0);
+
+  await toggle(page).click();
+  expect(await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY)).toBe("orto");
+
+  // Seria błędów kafli: dyskretny komunikat i automatyczny powrót do OSM (przycisk niewciśnięty, atrybucja OSM).
+  await expect(notice).toBeVisible({ timeout: 20_000 });
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
+  await expect(attribution(page)).toContainText("OpenStreetMap");
+  await expect(attribution(page)).not.toContainText("Ortofotomapa");
+  expect(tiles.orto.length, "zapytania o kafle ORTO wystąpiły (i zawiodły)").toBeGreaterThan(0);
+
+  // Awaria nie jest wyborem użytkownika: zapis w localStorage zostaje „orto”.
+  expect(await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY)).toBe("orto");
+
+  // Po ukryciu źródła mapa nie dopytuje już o kafle ORTO (brak pętli żądań).
+  await page.waitForTimeout(1000);
+  const settled = tiles.orto.length;
+  await page.waitForTimeout(1500);
+  expect(tiles.orto.length).toBe(settled);
+
+  await expect(page).toHaveScreenshot("basemap-orto-unavailable-desktop.png", {
+    fullPage: false,
+    mask: [page.locator("time"), page.getByText(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/)],
+  });
+
+  // Ponowienie po przywróceniu usługi: ORTO wraca, komunikat znika.
+  failing = false;
+  await notice.getByRole("button", { name: "Spróbuj ponownie" }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(toggle(page)).toHaveAttribute("aria-pressed", "true");
+  await expect(attribution(page)).toContainText("Ortofotomapa: GUGiK, Geoportal.gov.pl");
+  expect(await page.evaluate((key) => window.localStorage.getItem(key), STORAGE_KEY)).toBe("orto");
 });

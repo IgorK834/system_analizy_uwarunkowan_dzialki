@@ -3,7 +3,16 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
-import { BASEMAP_STORAGE_KEY, getBasemap, resetBasemapStore, setBasemap } from "@/lib/basemap";
+import {
+  BASEMAP_STORAGE_KEY,
+  getBasemap,
+  getEffectiveBasemap,
+  markOrtoUnavailable,
+  resetBasemapStore,
+  setBasemap,
+} from "@/lib/basemap";
+
+const toggle = () => screen.getByRole("button", { name: /Ortofoto/ });
 
 describe("BasemapSwitcher", () => {
   beforeEach(() => {
@@ -15,52 +24,50 @@ describe("BasemapSwitcher", () => {
     resetBasemapStore();
   });
 
-  it("jest grupą z nazwą dostępną dla czytnika ekranu; domyślnie zaznaczony OSM", () => {
+  it("jest grupą z nazwą dostępną dla czytnika ekranu; domyślnie OSM (przycisk niewciśnięty)", () => {
     render(<BasemapSwitcher />);
 
-    const group = screen.getByRole("group", { name: "Podkład mapy" });
-    expect(group).toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: /Mapa/ })).toBeChecked();
-    expect(screen.getByRole("radio", { name: /Ortofoto/ })).not.toBeChecked();
+    expect(screen.getByRole("group", { name: "Podkład mapy" })).toBeInTheDocument();
+    expect(toggle()).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("kliknięcie przełącza podkład i zapisuje wybór w localStorage", async () => {
     const user = userEvent.setup();
     render(<BasemapSwitcher />);
 
-    await user.click(screen.getByRole("radio", { name: /Ortofoto/ }));
-
-    expect(screen.getByRole("radio", { name: /Ortofoto/ })).toBeChecked();
+    await user.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
     expect(getBasemap()).toBe("orto");
     expect(window.localStorage.getItem(BASEMAP_STORAGE_KEY)).toBe("orto");
 
-    await user.click(screen.getByRole("radio", { name: /Mapa/ }));
-    expect(getBasemap()).toBe("osm");
+    await user.click(toggle());
+    expect(toggle()).toHaveAttribute("aria-pressed", "false");
     expect(window.localStorage.getItem(BASEMAP_STORAGE_KEY)).toBe("osm");
   });
 
-  it("działa z klawiatury: Tab dochodzi do grupy, strzałka zmienia podkład", async () => {
+  it("działa z klawiatury: Tab dochodzi do przycisku, Enter i Spacja przełączają", async () => {
     const user = userEvent.setup();
     render(<BasemapSwitcher />);
 
     await user.tab();
-    expect(screen.getByRole("radio", { name: /Mapa/ })).toHaveFocus();
-    await user.keyboard("{ArrowRight}");
-
-    expect(screen.getByRole("radio", { name: /Ortofoto/ })).toBeChecked();
-    expect(getBasemap()).toBe("orto");
+    expect(toggle()).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
+    await user.keyboard(" ");
+    expect(toggle()).toHaveAttribute("aria-pressed", "false");
   });
 
   it("odtwarza zapamiętany wybór, a uszkodzony zapis daje OSM", () => {
     window.localStorage.setItem(BASEMAP_STORAGE_KEY, "orto");
     const { unmount } = render(<BasemapSwitcher />);
-    expect(screen.getByRole("radio", { name: /Ortofoto/ })).toBeChecked();
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
     unmount();
 
     resetBasemapStore();
     window.localStorage.setItem(BASEMAP_STORAGE_KEY, "{oops");
     render(<BasemapSwitcher />);
-    expect(screen.getByRole("radio", { name: /Mapa/ })).toBeChecked();
+    expect(toggle()).toHaveAttribute("aria-pressed", "false");
   });
 
   it("odświeża się, gdy wybór zmieni inny komponent (np. inna karta)", () => {
@@ -68,6 +75,27 @@ describe("BasemapSwitcher", () => {
 
     act(() => setBasemap("orto"));
 
-    expect(screen.getByRole("radio", { name: /Ortofoto/ })).toBeChecked();
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("awaria ortofotomapy: komunikat, powrót do OSM bez zmiany zapisanego wyboru, ponowienie", async () => {
+    const user = userEvent.setup();
+    window.localStorage.setItem(BASEMAP_STORAGE_KEY, "orto");
+    render(<BasemapSwitcher />);
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
+
+    act(() => markOrtoUnavailable());
+
+    expect(screen.getByRole("status")).toHaveTextContent("Ortofotomapa niedostępna");
+    expect(toggle()).toHaveAttribute("aria-pressed", "false");
+    expect(getEffectiveBasemap()).toBe("osm");
+    expect(getBasemap()).toBe("orto");
+    expect(window.localStorage.getItem(BASEMAP_STORAGE_KEY)).toBe("orto");
+
+    await user.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
+
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(toggle()).toHaveAttribute("aria-pressed", "true");
+    expect(getEffectiveBasemap()).toBe("orto");
   });
 });

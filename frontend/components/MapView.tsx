@@ -6,7 +6,13 @@ import type { MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { useBasemap } from "@/hooks/useBasemap";
-import { applyBasemap, getBasemap, ortoTilesUrl } from "@/lib/basemap";
+import {
+  applyBasemap,
+  getEffectiveBasemap,
+  markOrtoUnavailable,
+  ortoTilesUrl,
+} from "@/lib/basemap";
+import { createErrorTracker, isOrtoSourceError } from "@/lib/basemapFailure";
 import { configureMapLibreWorker } from "@/lib/maplibreWorker";
 import {
   POLAND_CENTER,
@@ -101,7 +107,7 @@ export function MapView({
       // Podkład z zapamiętanego wyboru już w stylu początkowym: ukryty podkład nie pobiera kafli, więc przy wybranej
       // ortofotomapie nie powstaje żadne żądanie do OSM (i odwrotnie).
       style: mapStyleWithGlyphs(window.location.origin, {
-        basemap: getBasemap(),
+        basemap: getEffectiveBasemap(),
         ortoTilesUrl: ortoTilesUrl(),
       }),
       center: POLAND_CENTER,
@@ -139,12 +145,25 @@ export function MapView({
       onMapReadyRef.current?.(map);
     };
 
+    // D-06: seria błędów kafli ortofotomapy (zdarzenie `error` źródła `orto`) zgłasza awarię — mapa wraca do OSM, a
+    // zapamiętany wybór użytkownika zostaje bez zmian. Błędy liczone są tylko, gdy ORTO jest właśnie pokazywane.
+    const ortoErrors = createErrorTracker();
+    const handleError = (event: object) => {
+      if (!isOrtoSourceError(event) || getEffectiveBasemap() !== "orto") return;
+      if (ortoErrors.record()) {
+        ortoErrors.reset();
+        markOrtoUnavailable();
+      }
+    };
+
     map.on("click", handleClick);
     map.on("load", handleLoad);
+    map.on("error", handleError);
 
     return () => {
       map.off("click", handleClick);
       map.off("load", handleLoad);
+      map.off("error", handleError);
       mapRemovedRef.current = true;
       setReadyMap(null);
       map.remove();

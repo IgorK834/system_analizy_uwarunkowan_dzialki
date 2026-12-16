@@ -28,6 +28,10 @@ export const BASEMAP_OPTIONS: ReadonlyArray<{ id: BasemapId; label: string; desc
 ];
 
 export const BASEMAP_LEGEND = "Podkład mapy";
+export const ORTO_UNAVAILABLE_MESSAGE = "Ortofotomapa niedostępna";
+export const ORTO_FALLBACK_INFO =
+  "Wyświetlana jest mapa OpenStreetMap. Zapamiętany wybór ortofotomapy nie został zmieniony.";
+export const ORTO_RETRY_LABEL = "Spróbuj ponownie";
 
 export const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 export const OSM_ATTRIBUTION =
@@ -87,6 +91,8 @@ function writeStoredBasemap(id: BasemapId): void {
 // --- magazyn stanu współdzielony przez przełącznik i mapę -------------------------------------------------------------
 
 let current: BasemapId | null = null;
+/** Awaria kafli ortofotomapy (D-06): stan tylko w pamięci strony — nigdy nie trafia do `localStorage`. */
+let ortoFailed = false;
 const listeners = new Set<() => void>();
 let storageListening = false;
 
@@ -109,13 +115,35 @@ export function getBasemap(): BasemapId {
   return current;
 }
 
-/** Ustawia podkład i zapisuje wybór; nieznana wartość jest ignorowana. */
+/**
+ * Podkład faktycznie pokazywany na mapie: wybór użytkownika, a przy awarii kafli ortofotomapy — OSM. Zapamiętany wybór
+ * (`getBasemap`) pozostaje bez zmian.
+ */
+export function getEffectiveBasemap(): BasemapId {
+  return getBasemap() === "orto" && ortoFailed ? DEFAULT_BASEMAP : getBasemap();
+}
+
+/** Czy kafle ortofotomapy uznano za niedostępne (seria błędów); wtedy mapa pokazuje OSM. */
+export function isOrtoUnavailable(): boolean {
+  return ortoFailed;
+}
+
+/** Zgłasza awarię ortofotomapy: przełącza widok na OSM bez zapisu w `localStorage`. */
+export function markOrtoUnavailable(): void {
+  if (ortoFailed) return;
+  ortoFailed = true;
+  notify();
+}
+
+/** Ustawia podkład i zapisuje wybór; nieznana wartość jest ignorowana. Jawny wybór użytkownika zdejmuje stan awarii. */
 export function setBasemap(next: BasemapId): void {
   const id = parseBasemap(next);
   if (id === null) return;
   const previous = getBasemap();
+  const wasFailed = ortoFailed;
+  ortoFailed = false;
   writeStoredBasemap(id);
-  if (id === previous) return;
+  if (id === previous && !wasFailed) return;
   current = id;
   notify();
 }
@@ -138,6 +166,7 @@ export function subscribeBasemap(listener: () => void): () => void {
 /** Tylko testy: powrót do stanu sprzed pierwszego odczytu magazynu. */
 export function resetBasemapStore(): void {
   current = null;
+  ortoFailed = false;
   listeners.clear();
   if (storageListening && typeof window !== "undefined") {
     window.removeEventListener("storage", handleStorageEvent);

@@ -2,7 +2,15 @@ import { act, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MapView } from "@/components/MapView";
-import { BASEMAP_STORAGE_KEY, resetBasemapStore, setBasemap } from "@/lib/basemap";
+import {
+  BASEMAP_STORAGE_KEY,
+  getBasemap,
+  getEffectiveBasemap,
+  isOrtoUnavailable,
+  resetBasemapStore,
+  setBasemap,
+} from "@/lib/basemap";
+import { ORTO_ERROR_THRESHOLD } from "@/lib/basemapFailure";
 import {
   POG_INSPECT_LAYERS,
   POG_LAYER_IDS,
@@ -406,6 +414,38 @@ describe("MapView", () => {
       act(() => lastHandler("load")());
 
       expect(mapState.setLayoutProperty).toHaveBeenCalledWith("orto", "visibility", "visible");
+    });
+
+    it("seria błędów kafli ORTO przełącza widok na OSM bez zmiany zapisanego wyboru; błędy innych źródeł nie liczą się", () => {
+      mapState.layers.set("osm", { id: "osm" });
+      mapState.layers.set("orto", { id: "orto" });
+      window.localStorage.setItem(BASEMAP_STORAGE_KEY, "orto");
+      const { unmount } = render(<MapView />);
+      act(() => lastHandler("load")());
+      const onError = lastHandler("error");
+
+      for (let i = 0; i < 10; i += 1) act(() => onError({ sourceId: "pog-zones", error: new Error("503") }));
+      expect(getEffectiveBasemap()).toBe("orto");
+
+      for (let i = 0; i < ORTO_ERROR_THRESHOLD - 1; i += 1) act(() => onError({ sourceId: "orto" }));
+      expect(getEffectiveBasemap()).toBe("orto");
+      act(() => onError({ sourceId: "orto" }));
+
+      expect(getEffectiveBasemap()).toBe("osm");
+      expect(getBasemap()).toBe("orto");
+      expect(window.localStorage.getItem(BASEMAP_STORAGE_KEY)).toBe("orto");
+      expect(mapState.setLayoutProperty).toHaveBeenCalledWith("osm", "visibility", "visible");
+      expect(mapState.setLayoutProperty).toHaveBeenCalledWith("orto", "visibility", "none");
+
+      unmount();
+      expect(mapState.off).toHaveBeenCalledWith("error", expect.any(Function));
+    });
+
+    it("błędy ORTO przy aktywnym OSM są ignorowane", () => {
+      render(<MapView />);
+      const onError = lastHandler("error");
+      for (let i = 0; i < ORTO_ERROR_THRESHOLD + 2; i += 1) act(() => onError({ sourceId: "orto" }));
+      expect(isOrtoUnavailable()).toBe(false);
     });
 
     it("bez konfiguracji adresu API styl ma tylko OSM, a mapa nadal działa", () => {

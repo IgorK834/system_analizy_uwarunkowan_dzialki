@@ -104,8 +104,8 @@ export default function HomePage() {
           pogStatusFilter={pogPreferences.statusFilter}
         />
         <SearchPanel loading={loading} onAnalyze={run} map={map} onDrawingChange={setDrawing} />
+        <BasemapSwitcher />
         <div className="map-controls">
-          <BasemapSwitcher />
           <PogMapPanel
             map={map}
             layerStatus={pogLayerStatus}

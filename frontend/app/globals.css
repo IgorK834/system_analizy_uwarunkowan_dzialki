@@ -357,7 +357,8 @@ input:disabled {
 
 .analysis-card {
   right: 20px;
-  bottom: 20px;
+  /* #385: jak `.result-stack` — dolny prawy róg należy do przełącznika podkładu. */
+  bottom: 104px;
   width: min(440px, calc(100% - 40px));
   padding: 18px;
 }
@@ -482,7 +483,8 @@ td .manual-review {
   z-index: 7;
   top: 20px;
   right: 20px;
-  bottom: 20px;
+  /* #385: dolny prawy róg należy do przełącznika podkładu (`.basemap-corner`). */
+  bottom: 104px;
   width: min(440px, calc(100% - 40px));
   display: flex;
   flex-direction: column;
@@ -1355,7 +1357,8 @@ td .manual-review {
   .map-controls {
     left: 10px;
     bottom: 10px;
-    width: calc(100% - 20px);
+    /* #385: prawy margines 84 px zostawia róg przełącznikowi podkładu (64 px + odstęp). */
+    width: calc(100% - 94px);
     max-height: 45vh;
   }
 
@@ -2086,56 +2089,69 @@ tr[data-needs-index-review="true"] > th:first-child {
   box-shadow: inset 4px 0 0 #704b0a;
 }
 
-/* AU-305: przełącznik podkładu mapy (OSM / ortofoto) — pierwszy element kolumny kontrolek mapy. Przyciski radio są
-   ukryte wizualnie, ale fokusowalne; pierścień fokusu rysuje etykieta (`:focus-within`). */
-.basemap-switcher {
+/* AU-305 / #385: przełącznik podkładu — miniatura w prawym dolnym rogu mapy, nad atrybucją MapLibre (ok. 24 px).
+   Leży nad stosem wyniku (z-index 7), któremu `bottom` zostawia dla niej miejsce. Komunikat o awarii ortofotomapy
+   rośnie w górę od przycisku. */
+.basemap-corner {
+  position: absolute;
+  z-index: 8;
+  right: 10px;
+  bottom: 30px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-  margin: 0;
-  padding: 7px 10px;
-  border: 1px solid rgba(33, 53, 43, 0.18);
-  border-radius: 12px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.basemap-toggle {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  width: 64px;
+  padding: 4px;
+  border: 2px solid #fff;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.96);
-  box-shadow: 0 8px 24px rgba(22, 41, 31, 0.13);
-  font-size: 0.82rem;
-}
-
-.basemap-switcher-title {
+  box-shadow: 0 4px 14px rgba(22, 41, 31, 0.28);
+  color: var(--ink, #17261f);
+  font-size: 0.68rem;
   font-weight: 700;
-}
-
-.basemap-switcher-options {
-  display: flex;
-  gap: 4px;
-}
-
-.basemap-switcher-option {
-  position: relative;
-  padding: 5px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--surface);
   cursor: pointer;
 }
 
-.basemap-switcher-option input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-  opacity: 0;
-}
-
-.basemap-switcher-option:focus-within {
+.basemap-toggle:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
 
-.basemap-switcher-active {
+.basemap-toggle[aria-pressed="true"] {
   border-color: var(--accent);
-  background: #edf7f1;
-  font-weight: 700;
+}
+
+.basemap-toggle-thumb {
+  width: 100%;
+  height: 34px;
+  border-radius: 6px;
+  background:
+    radial-gradient(circle at 28% 40%, #5f7a3c 0 22%, transparent 24%),
+    radial-gradient(circle at 70% 65%, #3d5a30 0 26%, transparent 28%),
+    linear-gradient(135deg, #8a9a6a, #6b7d52 55%, #a79a7c);
+}
+
+.basemap-notice {
+  display: grid;
+  gap: 4px;
+  max-width: min(260px, calc(100vw - 20px));
+  padding: 9px 11px;
+  border: 1px solid rgba(33, 53, 43, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.98);
+  box-shadow: 0 8px 24px rgba(22, 41, 31, 0.18);
+  font-size: 0.78rem;
+}
+
+.basemap-notice .secondary-button {
+  justify-self: start;
+  padding: 5px 10px;
+  font-size: 0.78rem;
 }
