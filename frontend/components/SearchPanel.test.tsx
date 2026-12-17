@@ -398,9 +398,11 @@ describe("SearchPanel — teren złożony (AU-211)", () => {
   it("nie pozwala dodać 21. działki", async () => {
     const { user } = await openArea();
     const input = screen.getByLabelText("Identyfikator kolejnej działki");
+    // Wklejanie zamiast pisania znak po znaku: 20 × ~16 naciśnięć przekraczało limit 5 s na obciążonej maszynie.
     for (let n = 1; n <= 20; n += 1) {
       await user.clear(input);
-      await user.type(input, `141801_4.0701.${n}`);
+      await user.click(input);
+      await user.paste(`141801_4.0701.${n}`);
       await user.click(screen.getByRole("button", { name: "Dodaj działkę" }));
     }
     expect(screen.getByTestId("area-count")).toHaveTextContent("Działek: 20 / 20");

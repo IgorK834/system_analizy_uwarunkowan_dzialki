@@ -1,4 +1,4 @@
-"""Podkład ortofoto map raportu zapisany z analizą (#334, ADR-040, decyzja właściciela D-01).
+"""Podkład ortofoto map raportu zapisany z analizą (#334, ADR-039, decyzja właściciela D-01).
 
 ``analyses.report_basemap_png`` — PNG w EPSG:2180 zszyty z kafli WMTS przy zapisie analizy; jego SHA-256, zasięg, zoom,
 licencja, atrybucja i data pobrania są w ``report_map_snapshot.render_config.basemap``. Kolumna jest nullable: wiersze
