@@ -244,6 +244,9 @@ class Settings(BaseSettings):
     ocr_memory_mb: int = Field(default=1536, ge=128, le=16384)
     ocr_max_concurrency: int = Field(default=2, ge=1, le=16)
     ocr_queue_timeout_s: float = Field(default=60.0, gt=0, le=900)
+    # Globalny limit OCR między procesami aplikacji (#381, D-10): ``OCR_MAX_CONCURRENCY`` slotów jako sesyjne
+    # blokady doradcze PostgreSQL. Baza niedostępna = degradacja do semafora lokalnego (z ostrzeżeniem).
+    ocr_global_limit_enabled: bool = True
     ocr_max_page_pixels: int = Field(default=40_000_000, ge=1_000_000)
     # Ekstrakcja warstwy tekstowej PDF: dokument większy niż próg idzie do procesu potomnego z tymi
     # samymi limitami; mniejszy jest czytany w wątku (limit stron obowiązuje w obu przypadkach).

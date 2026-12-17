@@ -3,9 +3,10 @@
 Każde zadanie działa w osobnym procesie potomnym z limitami zasobów
 (``RLIMIT_AS``/``RLIMIT_CPU`` na Linuksie), limitem czasu zegarowego (po nim
 cała grupa procesów, razem z podprocesem ``tesseract``, jest zabijana) oraz
-ograniczoną współbieżnością: najwyżej ``max_concurrency`` zadań naraz, kolejne
-czekają w kolejce co najwyżej ``queue_timeout_seconds`` i dopiero wtedy są
-odrzucane. Pętla zdarzeń API nigdy nie wykonuje pracy CPU dokumentu.
+ograniczoną współbieżnością: najwyżej ``max_concurrency`` zadań naraz — w procesie
+(semafor) i globalnie we wszystkich procesach aplikacji (sloty z blokad doradczych
+PostgreSQL, ``ocr_slots``; #381) — kolejne czekają w kolejce co najwyżej
+``queue_timeout_seconds`` i dopiero wtedy są odrzucane. Pętla zdarzeń API nigdy nie wykonuje pracy CPU dokumentu.
 
 Każde przekroczenie limitu kończy się wyjątkiem z rodziny
 ``DocumentLimitError`` — wywołujący zamienia go na wynik ``partial`` z kodem
@@ -28,6 +29,7 @@ from functools import lru_cache
 from typing import Any, Callable, TypeVar
 
 from app.core.metrics import upstream_metrics
+from app.modules.documents.infrastructure.ocr_slots import GlobalOcrSlots, OcrSlotTimeoutError
 
 T = TypeVar("T")
 
@@ -93,6 +95,10 @@ class WorkerLimits:
     queue_timeout_seconds: float = 60.0
     # Limit pikseli jednej strony po rasteryzacji (A3 w 300 dpi ~ 17 Mpx).
     max_page_pixels: int = 40_000_000
+    # Globalny limit między procesami (PostgreSQL, #381). W samym obiekcie domyślnie wyłączony, a włączany
+    # z ustawień (``OCR_GLOBAL_LIMIT_ENABLED``), żeby testy jednostkowe workera bez bazy były hermetyczne.
+    global_limit: bool = False
+    slot_poll_seconds: float = 0.25
 
     @classmethod
     def from_settings(cls) -> "WorkerLimits":
@@ -106,6 +112,7 @@ class WorkerLimits:
             max_concurrency=settings.ocr_max_concurrency,
             queue_timeout_seconds=settings.ocr_queue_timeout_s,
             max_page_pixels=settings.ocr_max_page_pixels,
+            global_limit=settings.ocr_global_limit_enabled,
         )
 
 
@@ -147,6 +154,9 @@ class ProcessDocumentWorker:
         self._slots: weakref.WeakKeyDictionary[
             asyncio.AbstractEventLoop, asyncio.Semaphore
         ] = weakref.WeakKeyDictionary()
+        self._global_slots = GlobalOcrSlots(
+            lambda: self.limits.max_concurrency, self.limits.slot_poll_seconds
+        )
 
     def _semaphore(self) -> asyncio.Semaphore:
         loop = asyncio.get_running_loop()
@@ -162,6 +172,7 @@ class ProcessDocumentWorker:
         *args: Any,
     ) -> T:
         semaphore = self._semaphore()
+        deadline = time.monotonic() + self.limits.queue_timeout_seconds
         try:
             if semaphore.locked():
                 await asyncio.wait_for(
@@ -175,6 +186,23 @@ class ProcessDocumentWorker:
             raise DocumentWorkerBusyError(
                 "Kolejka kosztownych dokumentów jest pełna."
             ) from exc
+        try:
+            if not self.limits.global_limit:
+                return await self._measured(function, args)
+            # Globalny slot (PostgreSQL) zwalniany w ``finally`` menedżera kontekstu: także przy anulowaniu
+            # i awarii procesu potomnego. Czas oczekiwania na semafor wlicza się w ``queue_timeout_seconds``.
+            try:
+                async with self._global_slots.hold(deadline):
+                    return await self._measured(function, args)
+            except OcrSlotTimeoutError as exc:
+                upstream_metrics.increment("ocr.outcome.busy")
+                raise DocumentWorkerBusyError(
+                    "Kolejka kosztownych dokumentów jest pełna."
+                ) from exc
+        finally:
+            semaphore.release()
+
+    async def _measured(self, function: Callable[..., T], args: tuple[Any, ...]) -> T:
         started = time.monotonic()
         outcome = "ok"
         try:
@@ -186,7 +214,6 @@ class ProcessDocumentWorker:
             outcome = "error"
             raise
         finally:
-            semaphore.release()
             upstream_metrics.increment("ocr.runs")
             upstream_metrics.increment(
                 "ocr.duration_ms_total",
