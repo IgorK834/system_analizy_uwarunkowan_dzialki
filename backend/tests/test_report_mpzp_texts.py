@@ -30,13 +30,21 @@ def _assert_all_in(texts: list[str], source: str) -> None:
     assert missing == []
 
 
+def _assert_reasons_from_shared_dictionary(notes: dict[str, str], frontend_module: str) -> None:
+    """Powody są w słowniku (#386): PDF czyta go, a moduł frontendu nie trzyma własnych kopii tekstów."""
+    reasons = load_labels().category("reason")
+    assert notes and all(reasons[code] == text for code, text in notes.items())
+    source = _source(frontend_module)
+    assert 'label("reason"' in source
+    assert not any(_squash(text) in source for text in notes.values())
+
+
 def test_chain_texts_match_the_interface() -> None:
     source = _source("lib/mpzpChain.ts", "components/MpzpDocumentSelectionCard.tsx")
     texts = [
         *mt.CHANNEL_LABELS.values(),
         *mt.OUTCOME_LABELS.values(),
         *mt.OUTCOME_MESSAGES.values(),
-        *mt.REASON_CODE_NOTES.values(),
         *mt.STEP_ROLE_LABELS.values(),
         *mt.STEP_STATE_LABELS.values(),
         mt.AMENDED_TEXT_NOTE,
@@ -47,6 +55,7 @@ def test_chain_texts_match_the_interface() -> None:
     ]
     _assert_all_in(texts, source)
     assert set(mt.OUTCOME_LABELS) == set(mt.OUTCOME_MESSAGES)
+    _assert_reasons_from_shared_dictionary(mt.REASON_CODE_NOTES, "lib/mpzpChain.ts")
 
 
 def test_index_ref_and_reference_texts_match_the_interface() -> None:
@@ -55,13 +64,13 @@ def test_index_ref_and_reference_texts_match_the_interface() -> None:
         *mt.REVIEW_LABELS.values(),
         *mt.REVIEW_EXPLANATIONS.values(),
         *mt.REFERENCE_ROLE_TEXT.values(),
-        *mt.REASON_HINTS.values(),
         mt.REFERENCES_NOT_FOLLOWED_HINT,
         "z wyjątku",
         "zakres wg",
         "strona nieustalona",
     ]
     _assert_all_in(texts, source)
+    _assert_reasons_from_shared_dictionary(mt.REASON_HINTS, "lib/mpzpReference.ts")
 
 
 def test_status_and_parameter_labels_match_the_interface() -> None:

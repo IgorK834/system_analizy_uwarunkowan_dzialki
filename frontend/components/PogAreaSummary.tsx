@@ -18,15 +18,6 @@ import { label as codeLabel } from "@/lib/labels";
 const AREA = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 3, maximumFractionDigits: 3 });
 const SHARE = new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-export const INCOMPLETE_REASON_LABELS: Record<string, string> = {
-  no_boundary: "brak granicy aktu w źródle — udziałów nie obliczono (to nie jest 100%)",
-  no_zones: "brak stref w danych aktu",
-  missing_area: "luka: część obszaru aktu nie ma przypisanej strefy",
-  overlapping_zones: "strefy nakładają się na siebie",
-  zones_outside_boundary: "część stref leży poza granicą aktu",
-  share_sum_out_of_tolerance: "suma udziałów odbiega od 100% ponad tolerancję",
-};
-
 export function formatSqkm(value: number): string {
   return `${AREA.format(value)} km²`;
 }
@@ -270,7 +261,7 @@ function SummaryBody({ summary }: { summary: PogAreaSummaryValue }) {
         <p className="pog-area-summary-partial" role="note" data-testid="pog-area-partial">
           <strong>Dane niepełne.</strong>{" "}
           {summary.incomplete_reasons
-            .map((reason) => INCOMPLETE_REASON_LABELS[reason] ?? codeLabel("reason", reason))
+            .map((reason) => codeLabel("reason", reason))
             .join("; ")}
           .
         </p>

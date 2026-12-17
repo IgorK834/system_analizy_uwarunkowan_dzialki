@@ -46,21 +46,6 @@ const BUILDINGS_STATUS_NOTES: Record<Exclude<BdotContextStatus, "available">, st
     "Zapisany wynik pochodzi sprzed sekcji zabudowy sąsiedniej. Brak informacji nie oznacza braku budynków.",
 };
 
-const REASON_LABELS: Record<string, string> = {
-  SEARCH_RADIUS_EXHAUSTED: "największy sprawdzony promień bez drogi",
-  SEARCH_AREA_PARTIALLY_OUTSIDE_COVERAGE: "obszar wyszukiwania wykracza poza zaimportowany powiat",
-  NO_ACTIVE_RELEASE: "nie zaimportowano żadnego wydania BDOT10k",
-  OUTSIDE_COVERAGE: "działka poza zaimportowanymi powiatami",
-  QUERY_TIMEOUT: "zapytanie przekroczyło limit czasu",
-  DATABASE_ERROR: "błąd zapytania do lokalnych danych",
-  SOURCE_NOT_RUNNABLE: "kontrakt źródła niepotwierdzony w katalogu",
-  TOO_MANY_CANDIDATES: "zbyt wiele budynków w otoczeniu, by policzyć statystyki",
-  EMPTY_PARTITION: "wydanie ma zadeklarowane obiekty, ale tabela nie ma ich wierszy (import niepełny)",
-  FEATURE_DISABLED: "sekcja wyłączona w konfiguracji",
-  UNEXPECTED_ERROR: "nieoczekiwany błąd",
-  SECTION_NOT_RECORDED: "zapis sprzed tej sekcji",
-};
-
 export const ROAD_RELATION_LABELS: Record<RoadRelation, string> = {
   intersects: "oś jezdni przecina działkę",
   touches: "oś jezdni styka się z granicą działki",
@@ -80,7 +65,7 @@ export function bdotStatusLabel(status: BdotContextStatus): string {
 
 export function bdotReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? label("reason", code);
+  return label("reason", code);
 }
 
 export function roadStatusNote(status: BdotContextStatus): string | null {

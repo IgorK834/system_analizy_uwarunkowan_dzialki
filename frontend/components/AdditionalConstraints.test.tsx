@@ -58,7 +58,7 @@ describe("AdditionalConstraints", () => {
     };
     const { rerender } = render(<AdditionalConstraints value={failed} />);
     const item = screen.getByTestId("additional-hydrogeology");
-    expect(item).toHaveTextContent("usługa niedostępna (usługa nie odpowiedziała w limicie czasu)");
+    expect(item).toHaveTextContent("usługa niedostępna (usługa źródłowa nie odpowiedziała w limicie czasu)");
     expect(item).toHaveTextContent("Nie sprawdzono warstw: LZWP");
     expect(item).not.toHaveTextContent("brak przecięcia");
     rerender(<AdditionalConstraints value={null} />);

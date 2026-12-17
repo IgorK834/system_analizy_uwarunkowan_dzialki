@@ -60,7 +60,7 @@ describe("terrain presentation", () => {
   });
 
   it("tłumaczy kody przyczyn i zachowuje nieznane", () => {
-    expect(reasonLabel("SERVICE_TIMEOUT")).toMatch(/nie odpowiedziała/);
+    expect(reasonLabel("SERVICE_TIMEOUT")).toBe("przekroczono limit czasu usługi");
     expect(reasonLabel("NEW_CODE")).toBe(fallbackLabel("reason"));
     expect(reasonLabel(null)).toBeNull();
   });

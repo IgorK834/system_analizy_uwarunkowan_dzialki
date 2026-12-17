@@ -1,3 +1,4 @@
+import { label } from "@/lib/labels";
 import type { AreaPartLayer, PolygonGeometry } from "@/lib/types";
 
 /** Limity terenu złożonego (AU-211) — te same co w backendzie (`app/schemas/area.py`). */
@@ -111,14 +112,6 @@ export function validateDraft(points: readonly LonLat[]): string | null {
   return null;
 }
 
-const LAYER_REASONS: Record<string, string> = {
-  ZONES_NOT_ESTABLISHED: "stref nie ustalono",
-  ZONES_WITHOUT_GEOMETRY: "strefy bez geometrii wektorowej — rozbicia nie wyznaczono",
-  SECTION_NOT_AVAILABLE: "sekcja niedostępna",
-  BREAKDOWN_FAILED: "obliczenie rozbicia nie powiodło się",
-  BREAKDOWN_NOT_COMPUTED: "rozbicia nie wyliczono",
-};
-
 /** Tekst rozbicia warstwy na część terenu; brak rozbicia nigdy nie jest pokazany jako zerowy udział. */
 export function partLayerText(layer: AreaPartLayer): string {
   if (layer.status === "available") {
@@ -127,6 +120,6 @@ export function partLayerText(layer: AreaPartLayer): string {
       .join("; ");
   }
   if (layer.status === "no_match") return "żadna ustalona strefa nie obejmuje części";
-  const reason = layer.reason_code ? (LAYER_REASONS[layer.reason_code] ?? layer.reason_code) : "brak powodu";
+  const reason = layer.reason_code ? label("reason", layer.reason_code) : "brak powodu";
   return `nie ustalono — ${reason}`;
 }

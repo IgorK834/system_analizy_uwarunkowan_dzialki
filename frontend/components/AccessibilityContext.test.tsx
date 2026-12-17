@@ -50,7 +50,7 @@ describe("AccessibilityContext", () => {
     const { rerender } = render(<AccessibilityContext value={nowhere} />);
     expect(screen.getByTestId("accessibility-mode-car")).toHaveTextContent("punkt startu nie leży w zasięgu sieci");
     rerender(<AccessibilityContext value={null} />);
-    expect(screen.getByTestId("accessibility-status")).toHaveTextContent("nie ustalono — zapis sprzed sekcji");
+    expect(screen.getByTestId("accessibility-status")).toHaveTextContent("nie ustalono — zapis sprzed tej sekcji — brak informacji (nie oznacza braku obiektów)");
   });
 
   it("punkty usług z BDOT10k mają kategorię i podtyp zamiast nazwy; izochrona sięgająca brzegu sieci jest oznaczona jako zaniżona", () => {

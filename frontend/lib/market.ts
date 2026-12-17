@@ -9,32 +9,6 @@ const STATUS_LABELS: Record<MarketStatus, string> = {
   unknown: "nie ustalono",
 };
 
-const REASON_LABELS: Record<string, string> = {
-  MARKET_CONTRACT_REQUIRED: "brak potwierdzonego kontraktu źródła w katalogu",
-  MARKET_NO_COVERAGE: "usługa nie ma transakcji tego powiatu",
-  MARKET_NOT_APPLICABLE_NO_PARCEL: "teren z wielokąta nie ma identyfikatora działki — nie wiadomo, którego powiatu dotyczy",
-  MARKET_NO_TRANSACTIONS_IN_SCOPE: "w jawnym oknie czasu i promieniu rejestr nie zawiera transakcji tego rodzaju",
-  MARKET_SAMPLE_TOO_SMALL: "próba jest za mała, by pokazać statystyki",
-  MARKET_RESULT_LIMIT_EXCEEDED: "zbyt wiele transakcji w zakresie — zawęź promień; nie liczono statystyk z uciętej próby",
-  MARKET_SERVICE_TIMEOUT: "usługa nie odpowiedziała w limicie czasu",
-  MARKET_SERVICE_ERROR: "usługa zwróciła błąd",
-  MARKET_CONTRACT_MISMATCH: "odpowiedź usługi nie spełnia oczekiwanego kontraktu",
-  MARKET_AREA_UNIT_MISMATCH: "jednostka powierzchni w odpowiedzi nie zgadza się z geometrią — nie liczono cen",
-  FEATURE_DISABLED: "funkcja wyłączona na serwerze",
-  SECTION_NOT_RECORDED: "zapis sprzed sekcji rynku — brak informacji",
-  SNAPSHOT_SCHEMA_INVALID: "zapis sekcji nie spełnia kontraktu",
-  UNEXPECTED_ERROR: "nieoczekiwany błąd",
-};
-
-const EXCLUSION_LABELS: Record<string, string> = {
-  MARKET_PARTIAL_SHARE: "udział ułamkowy (cena nie dotyczy całej nieruchomości)",
-  MARKET_NO_DENOMINATOR_AREA: "brak powierzchni właściwej dla rodzaju",
-  MARKET_NO_PROPERTY_PRICE: "brak ceny nieruchomości",
-  MARKET_RIGHT_NOT_OWNERSHIP: "prawo inne niż własność (np. użytkowanie wieczyste)",
-  MARKET_UNIT_WITH_APPURTENANT_PREMISES: "lokal z pomieszczeniami przynależnymi (cena obejmuje także je)",
-  MARKET_NOT_FREE_MARKET: "transakcja poza wolnym rynkiem",
-};
-
 const NON_MARKET_LABELS: Record<string, string> = {
   sprzedazBezprzetargowa: "sprzedaż bezprzetargowa",
   sprzedazPrzetargowa: "sprzedaż przetargowa",
@@ -49,11 +23,11 @@ export function marketStatusLabel(status: MarketStatus | undefined): string {
 
 export function marketReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? label("reason", code);
+  return label("reason", code);
 }
 
 export function exclusionLabel(code: string): string {
-  return EXCLUSION_LABELS[code] ?? fallbackLabel("default");
+  return label("reason", code);
 }
 
 export function nonMarketLabel(code: string): string {

@@ -51,7 +51,7 @@ describe("TerrainCard", () => {
     render(<TerrainCard terrain={NO_COVERAGE_TERRAIN} />);
 
     expect(screen.getByTestId("terrain-status")).toHaveTextContent(
-      "brak pokrycia danymi NMT (usługa zwróciła znacznik braku danych)",
+      "brak pokrycia danymi NMT (usługa potwierdziła brak pokrycia obszaru)",
     );
     expect(screen.queryByTestId("terrain-height-difference")).not.toBeInTheDocument();
     expect(screen.getByTestId("terrain-note")).toHaveTextContent("brak pokrycia nie oznacza płaskiego terenu");
@@ -63,7 +63,7 @@ describe("TerrainCard", () => {
     render(<TerrainCard terrain={TIMEOUT_TERRAIN} />);
 
     expect(screen.getByTestId("terrain-status")).toHaveAttribute("data-status", "unavailable");
-    expect(screen.getByTestId("terrain-status")).toHaveTextContent("nie odpowiedziała w wymaganym czasie");
+    expect(screen.getByTestId("terrain-status")).toHaveTextContent("przekroczono limit czasu usługi");
     expect(screen.getByTestId("terrain-source")).toHaveTextContent("pewność 0% · wymaga weryfikacji");
     expect(screen.getByTestId("relief-unavailable")).toHaveTextContent(
       "Spadku, ekspozycji i profilu nie policzono — pomiar niedostępny (raster przekracza limit rozmiaru). Brak statystyk nie oznacza płaskiego terenu.",
@@ -75,7 +75,7 @@ describe("TerrainCard", () => {
     render(<TerrainCard terrain={undefined} />);
 
     expect(screen.getByTestId("terrain-status")).toHaveAttribute("data-status", "unknown");
-    expect(screen.getByTestId("terrain-status")).toHaveTextContent("brak informacji w zapisanym wyniku (zapis sprzed sekcji NMT)");
+    expect(screen.getByTestId("terrain-status")).toHaveTextContent("brak informacji w zapisanym wyniku (zapis sprzed wprowadzenia sekcji)");
     expect(screen.getByTestId("terrain-source")).toHaveTextContent("Brak metadanych źródła NMT.");
     expect(screen.queryByTestId("terrain-min")).not.toBeInTheDocument();
   });

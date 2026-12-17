@@ -48,7 +48,7 @@ describe("PermitContext", () => {
     expect(screen.getByTestId("permit-status")).toHaveTextContent("nie dotyczy");
     expect(screen.queryByText(/Pozwoleń nie ustalono w pełni/)).not.toBeInTheDocument();
     rerender(<PermitContext value={null} />);
-    expect(screen.getByTestId("permit-status")).toHaveTextContent("nie ustalono — zapis sprzed sekcji");
+    expect(screen.getByTestId("permit-status")).toHaveTextContent("nie ustalono — zapis sprzed tej sekcji — brak informacji (nie oznacza braku obiektów)");
     rerender(<PermitContext value={buildPermitsResult({ official_url: "javascript:alert(1)" })} />);
     expect(screen.queryByTestId("permit-official-link")).not.toBeInTheDocument();
   });

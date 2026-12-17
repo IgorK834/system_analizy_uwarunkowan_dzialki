@@ -1,3 +1,4 @@
+import { hasLabel, label } from "@/lib/labels";
 import type {
   MpzpActChannel,
   MpzpActResult,
@@ -46,23 +47,8 @@ export function outcomeTone(outcome: MpzpDocumentSelection["outcome"]): "ok" | "
   return outcome === "ready" ? "ok" : "warn";
 }
 
-export const REASON_CODE_NOTES: Record<string, string> = {
-  MPZP_ACT_CHAIN_UNRESOLVED: "Łańcuch aktów nierozstrzygnięty: akty mogą się nakładać, dane nie wskazują obowiązującego.",
-  MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS: "Akty obejmują rozłączne części działki — brak jednego tekstu dla całej działki.",
-  MPZP_ACT_TEXT_MAY_BE_AMENDED:
-    "Obowiązują zmiany planu, a tekst jednolity nie jest dostępny: odczytano uchwałę bazową, więc wartości mogą być nieaktualne.",
-  MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL: "Uchwała jest znana, ale symbolu strefy działki nie ustalono.",
-  MPZP_DOCUMENT_OR_SYMBOL_MISSING: "Brak adresu dokumentu w żadnym kanale.",
-  MPZP_ACT_NOT_IN_RU:
-    "Plan wskazuje KIMPZP, a Rejestr Urbanistyczny go nie zawiera (gmina mogła go nie zasilić) — to nie jest brak planu.",
-  MPZP_ACT_SUPERSEDED_BY_REPEAL: "Akt został uchylony uchwałą wskazaną w Rejestrze Urbanistycznym.",
-  MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED:
-    "Dokument uchylający nie pasuje do żadnego aktu na działce — nie rozstrzyga, wymaga weryfikacji.",
-  MPZP_ACT_DOCUMENT_KIND_OTHER: "Adres dokumentu to dokument ogólny, nie wprost uchwała uchwalająca.",
-};
-
 export function reasonCodeNote(code: string): string | null {
-  return REASON_CODE_NOTES[code] ?? null;
+  return hasLabel("reason", code) ? label("reason", code) : null;
 }
 
 const ROLE_LABELS: Record<MpzpChainStep["role"], string> = {

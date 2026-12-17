@@ -36,7 +36,7 @@ describe("market", () => {
     expect(marketReasonLabel("NIEZNANY")).toBe(fallbackLabel("reason"));
     expect(marketReasonLabel(null)).toBeNull();
     expect(exclusionLabel("MARKET_PARTIAL_SHARE")).toContain("udział ułamkowy");
-    expect(exclusionLabel("X")).toBe(fallbackLabel("default"));
+    expect(exclusionLabel("X")).toBe(fallbackLabel("reason"));
     expect(nonMarketLabel("sprzedazPrzetargowa")).toBe("sprzedaż przetargowa");
     expect(nonMarketLabel("inna")).toBe(fallbackLabel("default"));
   });

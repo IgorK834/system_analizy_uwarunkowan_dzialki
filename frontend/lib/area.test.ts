@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { fallbackLabel } from "@/lib/labels";
 import {
   AREA_LIMITS,
   approximateAreaHa,
@@ -84,7 +85,7 @@ describe("partLayerText", () => {
     expect(partLayerText(layer({ status: "no_match" }))).toBe("żadna ustalona strefa nie obejmuje części");
     expect(partLayerText(layer({ reason_code: "ZONES_NOT_ESTABLISHED" }))).toBe("nie ustalono — stref nie ustalono");
     expect(partLayerText(layer({ reason_code: "ZONES_WITHOUT_GEOMETRY" }))).toMatch(/bez geometrii wektorowej/);
-    expect(partLayerText(layer({ reason_code: "COS_NOWEGO" }))).toBe("nie ustalono — COS_NOWEGO");
+    expect(partLayerText(layer({ reason_code: "COS_NOWEGO" }))).toBe(`nie ustalono — ${fallbackLabel("reason")}`);
     expect(partLayerText(layer({ reason_code: null }))).toBe("nie ustalono — brak powodu");
   });
 });

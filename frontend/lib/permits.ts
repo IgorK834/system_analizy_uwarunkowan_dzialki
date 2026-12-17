@@ -9,21 +9,6 @@ const STATUS_LABELS: Record<PermitsStatus, string> = {
   unknown: "nie ustalono",
 };
 
-const REASON_LABELS: Record<string, string> = {
-  PERMITS_CONTRACT_NOT_CONFIRMED:
-    "kanał plików GUNB nie jest potwierdzony w katalogu źródeł — źródła nie odczytano; to nie jest brak pozwoleń",
-  PERMITS_PARTITION_NOT_IMPORTED:
-    "plik GUNB dla tego województwa nie został zaimportowany — pokrycie nieznane; to nie jest brak pozwoleń",
-  PERMITS_NO_DOCUMENTS_FOR_PARCEL:
-    "w zaimportowanych plikach GUNB nie ma dokumentów tej działki — to nie oznacza braku pozwoleń (zob. ograniczenia)",
-  PERMITS_STORE_UNAVAILABLE: "baza zaimportowanych plików jest niedostępna — nie ustalono; to nie jest brak pozwoleń",
-  FEATURE_DISABLED: "sekcja wyłączona w konfiguracji",
-  PERMITS_NOT_APPLICABLE_NO_PARCEL: "teren z wielokąta nie ma identyfikatora działki — nie ma po czym szukać pozwoleń",
-  SECTION_NOT_RECORDED: "zapis sprzed sekcji — brak informacji",
-  SNAPSHOT_SCHEMA_INVALID: "zapis sekcji nie spełnia kontraktu",
-  UNEXPECTED_ERROR: "nieoczekiwany błąd",
-};
-
 const METHOD_LABELS: Record<PermitItem["match_method"], string> = {
   parcel_id: "zgodny identyfikator działki (pewne)",
   address_candidate: "zgodny adres (kandydat, niepewne)",
@@ -37,7 +22,7 @@ export function permitsStatusLabel(status: PermitsStatus | undefined, reason?: s
 
 export function permitsReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? label("reason", code);
+  return label("reason", code);
 }
 
 export function matchMethodLabel(method: PermitItem["match_method"]): string {

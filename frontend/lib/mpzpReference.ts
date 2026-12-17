@@ -1,3 +1,4 @@
+import { hasLabel, label } from "@/lib/labels";
 import type { MpzpParameterStatus, MpzpReferenceRole, MpzpReferenceTrace } from "@/lib/types";
 
 /**
@@ -32,18 +33,9 @@ export function pageText(page: number | null): string {
   return page != null ? `str. ${page}` : "strona nieustalona";
 }
 
-export const REASON_HINTS: Record<string, string> = {
-  ON_DRAWING_REFERENCE:
-    "Uchwała odsyła do rysunku planu — wartości nie odczytano z tekstu. Sprawdź ją na rysunku planu.",
-  NOT_IN_SECTION_OR_REFERENCED_TEXT:
-    "Parametru nie ma ani w sekcji strefy, ani w przepisach, do których sekcja odsyła. To nie znaczy, że uchwała niczego nie ogranicza.",
-  REFERENCE_NOT_RESOLVED:
-    "Uchwała odsyła do przepisu, którego nie udało się jednoznacznie odnaleźć — wartości nie ustalono. Sprawdź odwołanie w uchwale.",
-};
-
 /** Tekst dla kodu powodu; zastrzeżenie, gdy odwołań nie rozwiązywano, a brak wartości nie jest dowodem. */
 export function reasonHint(item: MpzpParameterStatus): string | null {
-  if (item.reason_code && REASON_HINTS[item.reason_code]) return REASON_HINTS[item.reason_code];
+  if (item.reason_code && hasLabel("reason", item.reason_code)) return label("reason", item.reason_code);
   if (item.status === "not_stated_in_text" && !item.references_followed) {
     return "Odwołań (§, ust., rysunek) nie rozwiązywano — brak wartości nie dowodzi, że uchwała nie ustala jej gdzie indziej.";
   }

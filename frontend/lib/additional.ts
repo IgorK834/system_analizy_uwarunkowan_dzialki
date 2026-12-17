@@ -10,31 +10,13 @@ const STATUS_LABELS: Record<AdditionalStatus, string> = {
   research: "research — poza wnioskami",
 };
 
-const REASON_LABELS: Record<string, string> = {
-  ADDITIONAL_CATEGORY_RESEARCH_ONLY: "brak potwierdzonego kontraktu źródła — klasy nie oceniano; brak oceny nie oznacza braku ograniczenia",
-  ADDITIONAL_SOURCE_NOT_RUNNABLE: "źródło nie ma potwierdzonego kontraktu w katalogu — danych nie pobrano",
-  ADDITIONAL_SERVICE_TIMEOUT: "usługa nie odpowiedziała w limicie czasu",
-  ADDITIONAL_SERVICE_ERROR: "usługa zwróciła błąd",
-  ADDITIONAL_CONTRACT_MISMATCH: "odpowiedź usługi nie spełnia oczekiwanego kontraktu",
-  ADDITIONAL_NOT_APPLICABLE: "brak danych wejściowych do obliczenia klasy",
-  ADDITIONAL_NO_COVERAGE: "działka leży poza zasięgiem źródła (np. atlasu geologiczno-inżynierskiego) — brak danych, nie „brak warunków”",
-  ADDITIONAL_NO_STATION_IN_RADIUS: "brak stacji pomiarowej w promieniu — to nie oznacza czystego powietrza",
-  ADDITIONAL_PARTIAL_COVERAGE: "źródło pokrywa tylko część działki",
-  SUNLIGHT_SLOPE_UNAVAILABLE: "brak spadku i ekspozycji z NMT — bez współczynnika nachylenia (nie znaczy: teren płaski)",
-  SUNLIGHT_ASPECT_DISPERSED: "ekspozycja rozproszona — bez współczynnika nachylenia",
-  FEATURE_DISABLED: "funkcja wyłączona na serwerze",
-  SECTION_NOT_RECORDED: "zapis sprzed sekcji — brak informacji",
-  SNAPSHOT_SCHEMA_INVALID: "zapis sekcji nie spełnia kontraktu",
-  UNEXPECTED_ERROR: "nieoczekiwany błąd",
-};
-
 export function additionalStatusLabel(status: AdditionalStatus | undefined): string {
   return STATUS_LABELS[status ?? "unknown"];
 }
 
 export function additionalReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? label("reason", code);
+  return label("reason", code);
 }
 
 export function additionalOrUnknown(value: AdditionalConstraintsResult | null | undefined): { categories: AdditionalConstraintsResult["categories"]; unknown: boolean } {

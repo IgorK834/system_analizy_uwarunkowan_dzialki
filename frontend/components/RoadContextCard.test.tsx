@@ -44,12 +44,12 @@ describe("RoadContextCard", () => {
   it("brak pokrycia i awaria zapytania nie pokazują żadnej odległości", () => {
     const { rerender } = render(<RoadContextCard road={ROAD_CASES.no_coverage} />);
     expect(screen.getByTestId("road-status")).toHaveTextContent("brak pokrycia");
-    expect(screen.getByTestId("road-status")).toHaveTextContent("brak pokrycia danymi BDOT10k (działka poza zaimportowanymi powiatami)");
+    expect(screen.getByTestId("road-status")).toHaveTextContent("brak pokrycia danymi BDOT10k (obszar poza zasięgiem danych)");
     expect(screen.getByTestId("road-status-note")).toHaveTextContent("Brak danych nie oznacza braku drogi");
     expect(screen.queryByTestId("road-distance")).not.toBeInTheDocument();
 
     rerender(<RoadContextCard road={ROAD_CASES.unavailable} />);
-    expect(screen.getByTestId("road-status")).toHaveTextContent("źródło niedostępne (zapytanie przekroczyło limit czasu)");
+    expect(screen.getByTestId("road-status")).toHaveTextContent("źródło niedostępne (zapytanie do lokalnych danych przekroczyło limit czasu)");
     expect(screen.getByTestId("road-status-note")).toHaveTextContent("wynik nie oznacza braku drogi");
     expect(screen.queryByTestId("road-distance")).not.toBeInTheDocument();
     expect(screen.getByTestId("road-note")).toHaveTextContent(ROAD_ACCESS_DISCLAIMER);

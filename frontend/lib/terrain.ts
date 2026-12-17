@@ -29,28 +29,6 @@ const TERRAIN_STATUS_NOTES: Record<Exclude<TerrainStatus, "available">, string> 
     "Zapisany wynik pochodzi sprzed sekcji rzeźby terenu i nie zawiera pomiaru NMT. Brak informacji nie oznacza płaskiego terenu.",
 };
 
-const REASON_LABELS: Record<string, string> = {
-  SERVICE_TIMEOUT: "usługa nie odpowiedziała w wymaganym czasie",
-  SERVICE_HTTP_ERROR: "błąd HTTP usługi",
-  SERVICE_REPORTED_ERROR: "usługa zgłosiła błąd w odpowiedzi",
-  SERVICE_ERROR: "usługa odrzuciła zapytanie",
-  INVALID_RESPONSE: "odpowiedź bez wysokości",
-  NO_COVERAGE_SENTINEL: "usługa zwróciła znacznik braku danych",
-  LEGACY_SNAPSHOT: "zapis sprzed sekcji NMT",
-  UNEXPECTED_ERROR: "nieoczekiwany błąd",
-  MISSING_MEASUREMENT: "brak pomiaru w wyniku sekcji",
-  SOURCE_NOT_RUNNABLE: "kontrakt źródła niepotwierdzony w katalogu",
-  CONTRACT_MISMATCH: "odpowiedź niezgodna z kontraktem WCS",
-  RASTER_TOO_LARGE: "raster przekracza limit rozmiaru",
-  RASTER_CRS_MISMATCH: "raster w nieoczekiwanym układzie współrzędnych",
-  RASTER_GRID_INVALID: "siatka rastra niezgodna z żądaniem",
-  RASTER_DECODE_ERROR: "nie udało się odczytać GeoTIFF",
-  OUTSIDE_COVERAGE: "działka poza zasięgiem pokrycia",
-  NO_DATA_IN_PARCEL: "brak danych rastra w obrysie działki",
-  PARCEL_BELOW_RESOLUTION: "działka mniejsza niż piksel rastra",
-  INSUFFICIENT_VALID_WINDOW: "brak pełnego okna 3×3 z danymi",
-};
-
 const ASPECT_LABELS = labelCategory("aspect") as Record<AspectDirection, string>;
 
 export function terrainStatusLabel(status: TerrainStatus): string {
@@ -69,7 +47,7 @@ export function terrainStatusNote(terrain: TerrainResult): string | null {
 
 export function reasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? label("reason", code);
+  return label("reason", code);
 }
 
 /** Wynik zastępczy dla odpowiedzi bez sekcji terrain (zapis sprzed BK-301). */

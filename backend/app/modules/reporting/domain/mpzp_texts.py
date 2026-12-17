@@ -43,24 +43,21 @@ OUTCOME_MESSAGES: Final[dict[str, str]] = {
     "no_act": "Żaden kanał nie wskazał aktu MPZP, który mógłby obowiązywać na działce.",
 }
 
-REASON_CODE_NOTES: Final[dict[str, str]] = {
-    "MPZP_ACT_CHAIN_UNRESOLVED": "Łańcuch aktów nierozstrzygnięty: akty mogą się nakładać, dane nie wskazują obowiązującego.",
-    "MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS": "Akty obejmują rozłączne części działki — brak jednego tekstu dla całej działki.",
-    "MPZP_ACT_TEXT_MAY_BE_AMENDED": (
-        "Obowiązują zmiany planu, a tekst jednolity nie jest dostępny: odczytano uchwałę bazową, więc wartości mogą być "
-        "nieaktualne."
-    ),
-    "MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL": "Uchwała jest znana, ale symbolu strefy działki nie ustalono.",
-    "MPZP_DOCUMENT_OR_SYMBOL_MISSING": "Brak adresu dokumentu w żadnym kanale.",
-    "MPZP_ACT_NOT_IN_RU": (
-        "Plan wskazuje KIMPZP, a Rejestr Urbanistyczny go nie zawiera (gmina mogła go nie zasilić) — to nie jest brak planu."
-    ),
-    "MPZP_ACT_SUPERSEDED_BY_REPEAL": "Akt został uchylony uchwałą wskazaną w Rejestrze Urbanistycznym.",
-    "MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED": (
-        "Dokument uchylający nie pasuje do żadnego aktu na działce — nie rozstrzyga, wymaga weryfikacji."
-    ),
-    "MPZP_ACT_DOCUMENT_KIND_OTHER": "Adres dokumentu to dokument ogólny, nie wprost uchwała uchwalająca.",
-}
+# Notki powodów łańcucha aktów i podpowiedzi odwołań pochodzą ze wspólnego słownika (kategoria ``reason``, #386):
+# UI, PDF i eksporty mają jedno brzmienie, a frontend nie trzyma własnej mapy.
+_CHAIN_NOTE_CODES: Final[tuple[str, ...]] = (
+    "MPZP_ACT_CHAIN_UNRESOLVED",
+    "MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS",
+    "MPZP_ACT_TEXT_MAY_BE_AMENDED",
+    "MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL",
+    "MPZP_DOCUMENT_OR_SYMBOL_MISSING",
+    "MPZP_ACT_NOT_IN_RU",
+    "MPZP_ACT_SUPERSEDED_BY_REPEAL",
+    "MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED",
+    "MPZP_ACT_DOCUMENT_KIND_OTHER",
+)
+_REASON_LABELS: Final[Mapping[str, str]] = labels_category("reason")
+REASON_CODE_NOTES: Final[dict[str, str]] = {code: _REASON_LABELS[code] for code in _CHAIN_NOTE_CODES}
 
 AMENDED_TEXT_NOTE: Final[str] = (
     "Obowiązują zmiany planu, a tekst jednolity nie jest dostępny: odczytano uchwałę bazową, więc wartości mogą być "
@@ -99,17 +96,8 @@ REFERENCE_ROLE_TEXT: Final[dict[str, str]] = {
 }
 
 REASON_HINTS: Final[dict[str, str]] = {
-    "ON_DRAWING_REFERENCE": (
-        "Uchwała odsyła do rysunku planu — wartości nie odczytano z tekstu. Sprawdź ją na rysunku planu."
-    ),
-    "NOT_IN_SECTION_OR_REFERENCED_TEXT": (
-        "Parametru nie ma ani w sekcji strefy, ani w przepisach, do których sekcja odsyła. To nie znaczy, że uchwała "
-        "niczego nie ogranicza."
-    ),
-    "REFERENCE_NOT_RESOLVED": (
-        "Uchwała odsyła do przepisu, którego nie udało się jednoznacznie odnaleźć — wartości nie ustalono. Sprawdź "
-        "odwołanie w uchwale."
-    ),
+    code: _REASON_LABELS[code]
+    for code in ("ON_DRAWING_REFERENCE", "NOT_IN_SECTION_OR_REFERENCED_TEXT", "REFERENCE_NOT_RESOLVED")
 }
 REFERENCES_NOT_FOLLOWED_HINT: Final[str] = (
     "Odwołań (§, ust., rysunek) nie rozwiązywano — brak wartości nie dowodzi, że uchwała nie ustala jej gdzie indziej."

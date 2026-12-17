@@ -40,7 +40,7 @@ describe("EgibCard (rzeczywiste odpowiedzi API)", () => {
 
   it("odpowiedź sprzed AU-212 jest nieustalona", () => {
     render(<EgibCard value={null} />);
-    expect(screen.getByTestId("egib-status")).toHaveTextContent("nie ustalono — zapis sprzed sekcji EGiB");
+    expect(screen.getByTestId("egib-status")).toHaveTextContent("nie ustalono — zapis sprzed tej sekcji — brak informacji (nie oznacza braku obiektów)");
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 

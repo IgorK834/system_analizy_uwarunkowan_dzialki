@@ -79,7 +79,7 @@ describe("MarketContext", () => {
 
   it("starsza odpowiedź bez sekcji jest „nie ustalono”", () => {
     render(<MarketContext value={null} />);
-    expect(screen.getByTestId("market-status")).toHaveTextContent("nie ustalono — zapis sprzed sekcji rynku");
+    expect(screen.getByTestId("market-status")).toHaveTextContent("nie ustalono — zapis sprzed tej sekcji — brak informacji (nie oznacza braku obiektów)");
     expect(screen.getByRole("note")).toHaveTextContent("nie wycena działki");
   });
 });

@@ -9,29 +9,13 @@ const STATUS_LABELS: Record<AccessibilityStatus, string> = {
   unknown: "nie ustalono",
 };
 
-const REASON_LABELS: Record<string, string> = {
-  ACCESSIBILITY_CONTRACT_NOT_CONFIRMED:
-    "źródło sieci (BDOT10k) nie jest potwierdzone w katalogu źródeł — nie uruchomiono żadnego modelu",
-  ACCESSIBILITY_NO_NETWORK_COVERAGE:
-    "brak aktywnego wydania BDOT10k w otoczeniu punktu startu — dostępności nie policzono (to nie jest brak usług)",
-  ACCESSIBILITY_STOPS_NOT_IMPORTED: "przystanki nie są importowane (klasa BDOT10k) — kategoria niepoliczona, to nie jest brak przystanków",
-  FEATURE_DISABLED: "sekcja wyłączona w konfiguracji",
-  ACCESSIBILITY_NOT_APPLICABLE_NO_PARCEL: "brak punktu startu dla tego terenu",
-  ACCESSIBILITY_START_NOT_SNAPPABLE: "punkt startu nie leży w zasięgu sieci dostępnej dla trybu",
-  ACCESSIBILITY_NO_ROUTE: "brak połączenia po sieci z celem",
-  ACCESSIBILITY_PROVIDER_ERROR: "źródło sieci nie odpowiedziało poprawnie albo wyczerpano limit zapytań",
-  SECTION_NOT_RECORDED: "zapis sprzed sekcji — brak informacji",
-  SNAPSHOT_SCHEMA_INVALID: "zapis sekcji nie spełnia kontraktu",
-  UNEXPECTED_ERROR: "nieoczekiwany błąd",
-};
-
 export function accessibilityStatusLabel(status: AccessibilityStatus | undefined): string {
   return STATUS_LABELS[status ?? "unknown"];
 }
 
 export function accessibilityReasonLabel(code: string | null | undefined): string | null {
   if (!code) return null;
-  return REASON_LABELS[code] ?? label("reason", code);
+  return label("reason", code);
 }
 
 export function accessibilityOrUnknown(
