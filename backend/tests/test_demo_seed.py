@@ -128,6 +128,25 @@ def test_demo_communes_are_three_to_five_with_consistent_codes() -> None:
     assert len({c.terc for c in DEMO_COMMUNES}) == len(DEMO_COMMUNES)
 
 
+def test_warsaw_is_in_the_demo_plan_with_consistent_codes() -> None:
+    """D-19 (#389): Warszawa jest gminą demo; Cieszyn i Sejny zostają w planie."""
+    by_terc = {c.terc: c for c in DEMO_COMMUNES}
+
+    warsaw = by_terc["146501"]
+    assert warsaw.teryt == "1465011" and warsaw.name == "Warszawa" and warsaw.city == "Warszawa"
+    assert {"240301", "200901"} <= set(by_terc)
+    assert covers("1465", warsaw.teryt) and not covers("2461", warsaw.teryt)
+
+
+def test_seed_addresses_syncs_the_warsaw_scope_with_the_other_demo_scopes() -> None:
+    scopes = [c.teryt for c in DEMO_COMMUNES]
+    assert "1465011" in scopes
+
+    synced, missing = merge_address_scopes([], scopes)
+
+    assert synced == scopes and missing == scopes
+
+
 @pytest.mark.parametrize(("terc", "teryt"), [("24610", "2461011"), ("246101", "246101"), ("246101", "2462011"), ("24610a", "24610a1")])
 def test_commune_rejects_inconsistent_codes(terc: str, teryt: str) -> None:
     with pytest.raises(ValueError):
@@ -135,7 +154,7 @@ def test_commune_rejects_inconsistent_codes(terc: str, teryt: str) -> None:
 
 
 def test_terc_arguments_repeat_flag_per_commune() -> None:
-    assert terc_arguments(DEMO_COMMUNES) == ["--terc", "246101", "--terc", "026201", "--terc", "240301", "--terc", "200901"]
+    assert terc_arguments(DEMO_COMMUNES) == ["--terc", "246101", "--terc", "026201", "--terc", "146501", "--terc", "240301", "--terc", "200901"]
 
 
 def test_covers_is_prefix_based() -> None:
@@ -164,7 +183,7 @@ def test_seed_pog_maps_exit_codes(code: int, status: str) -> None:
     result = seed_pog(DEMO_COMMUNES, run, lambda _m: None, Clock())
     assert result.status == status and result.detail["exit_code"] == code
     assert calls[0][:4] == ["python", "-m", "app.modules.imports", "pog-national"]
-    assert calls[0].count("--terc") == 4 and "200901" in calls[0]
+    assert calls[0].count("--terc") == 5 and "200901" in calls[0] and "146501" in calls[0]
 
 
 def test_seed_addresses_imports_when_index_is_empty() -> None:
@@ -175,12 +194,12 @@ def test_seed_addresses_imports_when_index_is_empty() -> None:
     assert result.status == "ok" and result.detail["release_status"] == "published"
     args = calls[0]
     assert args[3:6] == ["sync", "--mode", "full"]
-    assert [args[i + 1] for i, v in enumerate(args) if v == "--scope"] == ["2461011", "0262011", "2403011", "2009011"]
+    assert [args[i + 1] for i, v in enumerate(args) if v == "--scope"] == ["2461011", "0262011", "1465011", "2403011", "2009011"]
 
 
 def test_seed_addresses_skips_when_active_release_covers_demo() -> None:
     api = FakeApi()
-    api.address_scopes = ["24", "02", "20"]
+    api.address_scopes = ["24", "02", "14", "20"]
     run, calls = _runner()
     result = seed_addresses(DEMO_COMMUNES, run, api, lambda _m: None, Clock())
     assert result.status == "skipped" and result.detail["reason"] == "already_covered" and calls == []
@@ -192,7 +211,7 @@ def test_seed_addresses_never_narrows_an_existing_wider_index() -> None:
     run, calls = _runner()
     result = seed_addresses(DEMO_COMMUNES, run, api, lambda _m: None, Clock())
     assert result.status == "ok"
-    assert [calls[0][i + 1] for i, v in enumerate(calls[0]) if v == "--scope"] == ["24", "0262011", "2009011"]
+    assert [calls[0][i + 1] for i, v in enumerate(calls[0]) if v == "--scope"] == ["24", "0262011", "1465011", "2009011"]
 
 
 def test_seed_addresses_fails_on_nonzero_exit_or_unknown_release_status() -> None:
@@ -251,7 +270,7 @@ def test_verify_flags_map_not_ready_and_unreachable_apis() -> None:
     broken = FakeApi()
     broken.fail = {"/api/v1/map/pog/state", "/api/v1/coverage", "/api/v1/search"}
     checks = verify(DEMO_COMMUNES, broken, lambda _m: None)
-    assert not any(c.ok for c in checks) and len(checks) == 1 + 4 + 1 + 4
+    assert not any(c.ok for c in checks) and len(checks) == 1 + 5 + 1 + 5
 
 
 def test_verify_flags_index_not_ready_or_missing_scope() -> None:

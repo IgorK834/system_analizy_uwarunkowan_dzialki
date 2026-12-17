@@ -33,13 +33,16 @@ class DemoCommune:
             raise ValueError(f"TERYT {self.teryt!r} musi mieć 7 cyfr i zaczynać się od TERC {self.terc}")
 
 
-# Dwie gminy korpusu referencyjnego z obszaru widoku 3D (ADR-032), które mają bieżący akt POG w Rejestrze Urbanistycznym,
-# oraz dwie miasta z aktem POG (`binding`) o małym słowniku adresowym. Pozostałe gminy obszaru 3D nie mogą być gminami demo:
-# Kraków, Pisz, Ruciane-Nida i Czarny Bór nie mają aktu POG w RU (wykaz z 2026-12-08), a Warszawa ma POG, ale jej paczka
-# adresowa przekracza limit 2 GiB po rozpakowaniu (ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES). Uzasadnienie: docs/operations/demo.md.
+# Trzy gminy korpusu referencyjnego z obszaru widoku 3D (ADR-032), które mają akt POG w Rejestrze Urbanistycznym (Bielsko-Biała,
+# Legnica, Warszawa), oraz dwa miasta spoza korpusu z aktem POG (`binding`) o małym słowniku adresowym. Pozostałe gminy obszaru 3D
+# nie mogą być gminami demo: Kraków, Pisz, Ruciane-Nida i Czarny Bór nie mają aktu POG w RU (wykaz z 2026-12-08). Paczka adresowa
+# Warszawy ma ok. 3,4 GiB po rozpakowaniu, więc przekracza domyślny limit 2 GiB (ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES);
+# decyzja właściciela D-19: limit jest podniesiony wyłącznie w środowisku usługi `demo-seed` (docker-compose.yml). Uzasadnienie
+# i pomiary: docs/operations/demo.md.
 DEMO_COMMUNES: tuple[DemoCommune, ...] = (
     DemoCommune("246101", "2461011", "Bielsko-Biała", "Bielsko-Biała", "korpus: 7 działek; przewodnik dla recenzenta; obszar 3D"),
     DemoCommune("026201", "0262011", "Legnica", "Legnica", "korpus: 5 działek; obszar 3D"),
+    DemoCommune("146501", "1465011", "Warszawa", "Warszawa", "korpus: 4 działki; badanie wydajności (#353); obszar 3D; największy słownik adresowy"),
     DemoCommune("240301", "2403011", "Cieszyn", "Cieszyn", "poza korpusem; sąsiad Bielska-Białej; POG obowiązujący"),
     DemoCommune("200901", "2009011", "Sejny", "Sejny", "poza korpusem; mała gmina miejska; POG obowiązujący"),
 )

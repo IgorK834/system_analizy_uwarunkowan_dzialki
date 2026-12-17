@@ -132,6 +132,29 @@ def test_zip_parser_rejects_zip_slip_and_size_limit() -> None:
         )
 
 
+def test_package_over_the_default_style_limit_imports_under_a_raised_limit_with_realistic_ratio() -> None:
+    """#389: ta sama paczka jest odrzucona przy limicie rozmiaru, a przyjęta po jego podniesieniu; stopień kompresji
+    realnej paczki Warszawy (ok. 16) jest daleko poniżej limitu 200, więc podniesienie samego rozmiaru wystarcza."""
+    rows = "".join(
+        f"<sln:adres><pktPrgIIPPn>PL.PZGIK.200</pktPrgIIPPn><pktPrgIIPId>a-{index}</pktPrgIIPId>"
+        f"<pktPrgIIPWersja>2026-07-23T10:00:00+02:00</pktPrgIIPWersja><pktNumer>{index}</pktNumer>"
+        f"<pktStatus>istniejacy</pktStatus><pktX>{450000 + index * 7.31:.2f}</pktX><pktY>{550000 + index * 3.17:.2f}</pktY>"
+        f"<ulNazwaGlowna>Ulica {index % 211}</ulNazwaGlowna><ulIdTeryt>{10000 + index % 211}</ulIdTeryt>"
+        f"<miejscNazwa>Warszawa</miejscNazwa><miejscIdTeryt>0918123</miejscIdTeryt></sln:adres>"
+        for index in range(1, 1501)
+    )
+    xml = f'<sln:lista-adresow xmlns:sln="http://gugik.gov.pl/schemas/slowniki-schema/1.0">{rows}</sln:lista-adresow>'
+    payload = _zip_with_xml(xml)
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        info = archive.infolist()[0]
+        uncompressed, ratio = info.file_size, info.file_size / info.compress_size
+
+    assert ratio < 200
+    with pytest.raises(AddressIndexImportError, match="limit"):
+        list(iter_address_records_from_zip(payload, max_uncompressed_bytes=uncompressed - 1))
+    assert len(list(iter_address_records_from_zip(payload, max_uncompressed_bytes=2 * uncompressed))) == 1500
+
+
 def test_package_url_is_fail_closed_to_official_host() -> None:
     _validate_package_url("https://mapy.geoportal.gov.pl/sln/data.zip")
     with pytest.raises(AddressIndexImportError):

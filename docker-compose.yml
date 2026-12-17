@@ -291,7 +291,7 @@ services:
         "full",
       ]
 
-  # AU-014: jedna komenda zasila demo — import POG gmin demonstracyjnych (Bielsko-Biała, Legnica, Cieszyn, Sejny), indeks adresowy
+  # AU-014: jedna komenda zasila demo — import POG gmin demonstracyjnych (Bielsko-Biała, Legnica, Warszawa, Cieszyn, Sejny), indeks adresowy
   # ograniczony do ich TERYT i kontrola przez API backendu. Idempotentne; kod wyjścia != 0 przy niepełnym imporcie.
   # Uruchomienie: `docker compose --profile demo run --rm demo-seed` albo `scripts/demo_seed.sh` (docs/operations/demo.md).
   demo-seed:
@@ -316,7 +316,10 @@ services:
       ADDRESS_INDEX_CONNECT_TIMEOUT_SECONDS: ${ADDRESS_INDEX_CONNECT_TIMEOUT_SECONDS:-5}
       ADDRESS_INDEX_READ_TIMEOUT_SECONDS: ${ADDRESS_INDEX_READ_TIMEOUT_SECONDS:-60}
       ADDRESS_INDEX_MAX_PACKAGE_BYTES: ${ADDRESS_INDEX_MAX_PACKAGE_BYTES:-536870912}
-      ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES: ${ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES:-2147483648}
+      # #389 (D-19): paczka adresowa Warszawy ma ok. 3,4 GiB po rozpakowaniu (stopień kompresji ok. 16, limit ARCHIVE_MAX_COMPRESSION_RATIO
+      # = 200 jej nie dotyczy). Limit 4 GiB obowiązuje WYŁĄCZNIE tu; pozostałe usługi zostają przy 2 GiB. Własna zmienna, aby
+      # ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES ustawione dla innych usług nie zawężało ani nie rozszerzało limitu demo.
+      ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES: ${DEMO_ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES:-4294967296}
       ADDRESS_INDEX_IMPORT_BATCH_SIZE: ${ADDRESS_INDEX_IMPORT_BATCH_SIZE:-5000}
     depends_on:
       db:

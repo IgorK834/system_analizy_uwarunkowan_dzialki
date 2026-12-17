@@ -106,12 +106,13 @@ ten sam SHA-256 daje to samo wydanie (import idempotentny), a nowa paczka powiat
 
 <a id="dane-demonstracyjne"></a>
 **3. Dane demonstracyjne (jedna komenda, AU-014).** `scripts/demo_seed.sh` (albo `docker compose --profile demo run --rm demo-seed`
-przy już działającym `docker compose up`) zasila bazę czterema gminami demo — **Bielsko-Biała, Legnica** (korpus referencyjny, obszar widoku 3D) oraz **Cieszyn i Sejny**
+przy już działającym `docker compose up`) zasila bazę pięcioma gminami demo — **Bielsko-Biała, Legnica, Warszawa** (korpus referencyjny, obszar widoku 3D) oraz **Cieszyn i Sejny**
 (miasta z obowiązującym aktem POG w Rejestrze Urbanistycznym): importuje ich POG (`pog-national --terc …`), buduje
 indeks adresowy ograniczony do ich TERYT i **sprawdza przez API**, że gminy mają stan `imported` na mapie POG, a podpowiedzi
 „Miasto, Ulica N” i „Ulica N Miasto” pochodzą z lokalnego indeksu. Polecenie jest idempotentne (drugie uruchomienie niczego nie pobiera
 ponownie) i kończy się kodem ≠ 0 przy niepełnym imporcie (`3` — ponów to samo polecenie). Pomiary czasu, wybór gmin i rozwiązywanie
-problemów: [docs/operations/demo.md](docs/operations/demo.md).
+problemów: [docs/operations/demo.md](docs/operations/demo.md). Słownik adresowy Warszawy ma ok. 3,4 GiB po rozpakowaniu, dlatego limit
+`ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES` jest podniesiony do 4 GiB **wyłącznie** w usłudze `demo-seed` (inne usługi: 2 GiB).
 
 ```bash
 scripts/demo_seed.sh                  # start bazy i backendu + zasilenie + kontrola; postęp na stderr, wynik: jedna linia JSON

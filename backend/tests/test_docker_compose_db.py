@@ -1,5 +1,6 @@
 """Testy konfiguracji usługi db w docker-compose.yml."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -159,3 +160,53 @@ def test_env_example_and_compose_expose_the_single_flight_settings(repo_root: Pa
         "ANALYSIS_SINGLEFLIGHT_CROSS_PROCESS",
     ):
         assert str(environment[variable]).startswith("${" + variable + ":-")
+
+
+# --- #389 (D-19): wyższy limit rozpakowania słownika adresowego wyłącznie dla demo-seed -----------------------------------
+
+
+_WARSAW_ADDRESS_PACKAGE_UNCOMPRESSED_BYTES = 3_621_871_055  # pomiar 2026-12-17: adr-f--157.zip gminy 1465011, nagłówek ZIP
+_DEMO_LIMIT_VARIABLE = "DEMO_ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES"
+
+
+def _default_of(value: object) -> int:
+    """Wartość domyślna ze składni `${NAZWA:-domyślna}` albo liczba wpisana wprost."""
+    match = re.fullmatch(r"\$\{[A-Z_0-9]+:-(\d+)\}", str(value))
+    return int(match.group(1)) if match else int(str(value))
+
+
+def test_only_demo_seed_has_the_raised_uncompressed_address_limit(compose: dict) -> None:
+    from app.core.settings import Settings
+
+    default = Settings(_env_file=None).address_index_max_uncompressed_bytes
+    limits = {
+        name: _default_of(service["environment"]["ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES"])
+        for name, service in compose["services"].items()
+        if isinstance(service.get("environment"), dict) and "ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES" in service["environment"]
+    }
+
+    assert default == 2 * 1024**3
+    assert "demo-seed" in limits and "backend" in limits
+    assert {name: limit for name, limit in limits.items() if limit != default} == {"demo-seed": 4 * 1024**3}
+
+
+def test_demo_seed_limit_has_its_own_variable_and_fits_the_warsaw_package(compose: dict) -> None:
+    demo = get_service(compose, "demo-seed")["environment"]
+    backend = get_service(compose, "backend")["environment"]
+
+    assert demo["ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES"].startswith("${" + _DEMO_LIMIT_VARIABLE + ":-")
+    assert _DEMO_LIMIT_VARIABLE not in str(backend)
+    assert _default_of(demo["ADDRESS_INDEX_MAX_UNCOMPRESSED_BYTES"]) > _WARSAW_ADDRESS_PACKAGE_UNCOMPRESSED_BYTES
+
+
+def test_compression_ratio_limit_is_not_relaxed_anywhere_in_compose(repo_root: Path) -> None:
+    """Paczka Warszawy ma stopień kompresji ok. 16 (limit 200), więc nic nie podnosi ARCHIVE_MAX_COMPRESSION_RATIO."""
+    compose = load_compose(repo_root)
+    configured = {
+        name
+        for name, service in compose["services"].items()
+        if "ARCHIVE_MAX_COMPRESSION_RATIO" in (service.get("environment") or {})
+    }
+
+    assert configured == set()
+    assert _WARSAW_ADDRESS_PACKAGE_UNCOMPRESSED_BYTES / 223_497_866 < 200
