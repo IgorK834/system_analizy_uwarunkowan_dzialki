@@ -29,6 +29,8 @@ _UTILITIES_LABELS: dict[str, str] = {
     "not_covered": "KIUT nie potwierdził publikacji danych GESUT przez powiat",
     "unknown": "nie udało się sprawdzić pokrycia powiatu",
 }
+# D-15: pusta odpowiedź usługi to „brak danych z usługi” — nigdy „brak sieci”.
+_UTILITIES_EMPTY_LABEL: Final[str] = "brak danych z usługi (pusta odpowiedź KIUT) — pokrycie powiatu nieustalone"
 
 
 def _utilities_preview_context(response: AnalyzeResponse) -> dict[str, Any] | None:
@@ -37,7 +39,10 @@ def _utilities_preview_context(response: AnalyzeResponse) -> dict[str, Any] | No
         return None
     return {
         "coverage_status": preview.coverage_status,
-        "coverage_label": _UTILITIES_LABELS[preview.coverage_status],
+        "coverage_label": _UTILITIES_EMPTY_LABEL
+        if preview.reason_code == "KIUT_EMPTY_RESPONSE"
+        else _UTILITIES_LABELS[preview.coverage_status],
+        "empty_response": preview.reason_code == "KIUT_EMPTY_RESPONSE",
         "county_name": preview.county_name,
         "layer_available": _format_bool(preview.layer_available),
         "note": preview.note,

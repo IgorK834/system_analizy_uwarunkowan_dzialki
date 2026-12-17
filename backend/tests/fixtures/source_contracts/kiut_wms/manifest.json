@@ -1,0 +1,46 @@
+{
+  "service": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu",
+  "captured_on": "2026-12-16",
+  "method": "GET, read-only GetFeatureInfo (WMS 1.1.1, layer gesut, EPSG:2180)",
+  "cases": {
+    "empty_html_shell": {
+      "file": "empty_html_shell.html",
+      "point_epsg2180": [
+        250000,
+        530000
+      ],
+      "info_format": "text/html",
+      "http_status": 200,
+      "content_type": "text/xml",
+      "bytes": 496,
+      "sha256": "86609569f5233b6189cb9c564a2ee95a176728038de7bede55458ac4c3ae1071",
+      "note": "Pusta odpowiedź HTTP 200: szkielet HTML bez tabeli i bez obiektów (zero cech w odpowiedzi)."
+    },
+    "source_returned_no_results": {
+      "file": "source_returned_no_results.txt",
+      "point_epsg2180": [
+        250000,
+        380000
+      ],
+      "info_format": "text/xml",
+      "http_status": 200,
+      "content_type": "text/xml",
+      "bytes": 109,
+      "sha256": "f786ed50d438c93d28e0896fe806d26b30175ffc4ade098c8dc41bf02ed239d6",
+      "note": "Tekst „usługa źródłowa nie zwróciła wyników” (HTTP 200, Content-Type text/xml, treść nie jest XML)."
+    },
+    "no_source_service": {
+      "file": "no_source_service.txt",
+      "point_epsg2180": [
+        100000,
+        100000
+      ],
+      "info_format": "text/xml",
+      "http_status": 200,
+      "content_type": "text/xml",
+      "bytes": 47,
+      "sha256": "4322c2738b4dc67a6b10ed359bcbc20aa0bb51d564491bb8a7a05641a3e3ffc5",
+      "note": "Tekst „Brak usługi źródłowej na wskazanym terenie” (HTTP 200, Content-Type text/xml, treść nie jest XML)."
+    }
+  }
+}

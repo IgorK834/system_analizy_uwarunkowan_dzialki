@@ -6,8 +6,9 @@ Moduł zawiera definicję macierzy (źródła, scenariusze, komórki N/A z uzasa
 wychodzące przechodzi przez ``respx`` — żaden adapter, parser ani warstwa orkiestracji nie jest zastąpiona atrapą.
 
 Bazą „zdrowych” odpowiedzi są nieprzetworzone fixtures z ``tests/fixtures`` (kontrakty źródeł: ULDK, KIMPZP, RU,
-ISOK, GDOŚ, NMT REST i WCS). Wyjątki opisane w README wyników: odpowiedź KIUT ``GetFeatureInfo`` (brak zamrożonej
-realnej odpowiedzi — treść z ``test_kiut_coverage``), dokument uchwały (PDF zbudowany z realnego tekstu uchwały
+ISOK, GDOŚ, NMT REST i WCS; pusta odpowiedź KIUT ``GetFeatureInfo`` to realna, zamrożona odpowiedź z 2026-12-16,
+``fixtures/source_contracts/kiut_wms``). Wyjątki opisane w README wyników: „zdrowa” odpowiedź KIUT z pokryciem powiatu
+(tabela z ``test_kiut_coverage`` — usługa nie publikowała w dniu zamrożenia żadnego pokrytego powiatu), dokument uchwały (PDF zbudowany z realnego tekstu uchwały
 XII/131/11 ze zbioru ``mpzp_live``, bo PDF-ów nie ma w repozytorium) oraz treści awarii, których usługi nie
 udostępniają na żądanie (ucięcie, HTML zamiast XML, przeciążenie): są wyprowadzane z realnych odpowiedzi tej samej usługi.
 """
@@ -635,6 +636,9 @@ def fault_for(source: str, scenario: str, *, tmp_path: Path | None = None) -> Fa
         return reset_fault()
     if scenario == "http_5xx":
         return status_fault(503)
+    if scenario == "empty_body" and source == "kiut_preview":
+        # Realna pusta odpowiedź HTTP 200 KIUT (szkielet HTML bez obiektów) — D-15: ``unknown``, nie ``not_covered``.
+        return raw_fault(contract_bytes("kiut_wms/empty_html_shell.html"), "text/html; charset=utf-8")
     if scenario == "empty_body":
         return empty_fault(ct, only=only if source in {"nmt_wcs"} else None)
     if scenario == "html_instead_of_xml":
@@ -875,7 +879,7 @@ def section_view(source: str, j: dict[str, Any]) -> dict[str, Any]:
             )
     elif source == "kiut_preview":
         u = j.get("utilities_preview") or {}
-        view.update(status=u.get("coverage_status"), reason_codes=[])
+        view.update(status=u.get("coverage_status"), reason_codes=[u["reason_code"]] if u.get("reason_code") else [])
     elif source == "mpzp_document":
         view.update(status=_zone_document_state(j), reason_codes=[])
     elif source == "kiut_vector":
@@ -1032,7 +1036,7 @@ def render_readme(results: list[CellResult]) -> str:
             na.setdefault(r.na_reason, []).append(f"{r.source}/{r.scenario}")
     failed = [r for r in cells if r.applicable and not r.passed]
     lines = [
-        "# Wstrzykiwanie awarii w pełnej ścieżce `/analyze` (BK-604, #352, #387)",
+        "# Wstrzykiwanie awarii w pełnej ścieżce `/analyze` (BK-604, #352, #387, #383)",
         "",
         "Plik jest **generowany** przez test; nie edytuj go ręcznie.",
         "",
@@ -1071,6 +1075,16 @@ def render_readme(results: list[CellResult]) -> str:
         "Wyjątki: `pog_local/empty_partition` dostaje status `unknown` z tabeli decyzyjnej POG bez osobnego kodu przyczyny; komórki sieciowe",
         "scenariuszy protokołowych (XML/HTML/ZIP/CRS/rozmiar/przekierowania) pozostają N/A dla źródeł lokalnych — nie mają odpowiednika w bazie.",
         "Dodatkowo test `test_database_failure_of_the_analysis_store_is_a_controlled_503_not_a_raw_500` sprawdza awarię magazynu analiz (503 `DATABASE_UNAVAILABLE`).",
+        "",
+        "## Pusta odpowiedź KIUT i `force_refresh` a ujemny cache (#383, D-15, D-16)",
+        "",
+        "`kiut_preview/empty_body` używa REALNEJ odpowiedzi KIUT z 2026-12-16 (`fixtures/source_contracts/kiut_wms/empty_html_shell.html`, HTTP 200,",
+        "SHA-256 w `manifest.json`): pusty szkielet HTML bez obiektów. Oczekiwanie: status `unknown` z kodem `KIUT_EMPTY_RESPONSE` (nigdy `not_covered`),",
+        "a tabela KIUT w PDF mówi „brak danych z usługi” i nie zawiera sformułowań o braku sieci/ograniczeń. Wcześniej ta komórka była wyjątkiem projektowym",
+        "(`not_covered`). Odzyskiwanie po awarii NIE czyści już pamięci podręcznej procesu: zapamiętana awaria (KIUT `unknown` 5 min, błąd RU POG `negative_ttl`)",
+        "jest omijana wyłącznie przez `force_refresh=true`, a zwykłe żądanie w oknie TTL pozostaje chronione (testy `test_kiut_coverage`, `test_ru_pog_cache`).",
+        "Jedyny wyjątek to `ru_pog/wrong_crs`: odpowiedź RU w złym układzie jest przyjmowana jako poprawna i zapamiętywana jako wpis DODATNI",
+        "(`force_refresh` omija tylko wpisy ujemne), więc test czyści cache RU ręcznie. To osobna luka walidacji CRS odpowiedzi RU POG — do decyzji właściciela.",
         "",
         "## Komórki N/A",
         "",

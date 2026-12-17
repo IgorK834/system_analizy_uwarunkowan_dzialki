@@ -2008,6 +2008,14 @@ class UtilitiesPreviewResult(BaseModel):
         ),
         json_schema_extra={"example": True},
     )
+    reason_code: str | None = Field(
+        default=None,
+        description=(
+            "Kod przyczyny statusu unknown (np. KIUT_EMPTY_RESPONSE — usługa zwróciła pustą odpowiedź HTTP 200, "
+            "brak danych z usługi). Dla innych statusów null."
+        ),
+        json_schema_extra={"example": None},
+    )
     note: str = Field(
         description=("Nota wyjaśniająca ograniczenia podglądu. Nie zawiera odległości ani liczby obiektów sieciowych."),
     )
@@ -2019,6 +2027,8 @@ class UtilitiesPreviewResult(BaseModel):
     def validate_layer_available(self) -> Self:
         if self.layer_available != (self.coverage_status == "covered"):
             raise ValueError("layer_available musi być True wyłącznie dla statusu covered")
+        if self.reason_code is not None and self.coverage_status != "unknown":
+            raise ValueError("reason_code jest dozwolony wyłącznie dla statusu unknown")
         return self
 
 

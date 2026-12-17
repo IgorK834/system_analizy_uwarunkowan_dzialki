@@ -161,7 +161,10 @@ function kiutCoverageStatus(result?: AnalyzeResponse | null): string {
   const labels = {
     covered: `Pokrycie powiatu${county}: publikuje dane GESUT w KIUT.`,
     not_covered: `Pokrycie powiatu${county}: KIUT nie potwierdził publikacji danych GESUT.`,
-    unknown: `Pokrycie powiatu${county}: nie udało się sprawdzić.`,
+    unknown:
+      preview.reason_code === "KIUT_EMPTY_RESPONSE"
+        ? `Pokrycie powiatu${county}: brak danych z usługi.`
+        : `Pokrycie powiatu${county}: nie udało się sprawdzić.`,
   };
   return `${labels[preview.coverage_status]} ${preview.note}`;
 }

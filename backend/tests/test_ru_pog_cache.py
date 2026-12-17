@@ -311,3 +311,29 @@ def test_parallel_analyses_of_the_same_tile_send_one_request() -> None:
     assert sum(budget.used for budget in budgets) == 1  # tylko lider zużył budżet
     assert sorted(item.origin for item in results) == ["network", "shared", "shared", "shared"]
     assert metrics[METRIC_DEDUP_WAIT] == 3
+
+
+def test_force_refresh_bypasses_only_negative_entries_and_keeps_normal_requests_protected() -> None:
+    """D-16 (#383): wpis ujemny chroni zwykłe żądania w TTL, ``force_refresh`` pobiera na nowo; wpis dodatni zostaje."""
+    from app.shared.refresh_policy import negative_cache_bypass
+
+    cache: TtlQueryCache[str] = TtlQueryCache(max_entries=4, clock=FakeClock())
+    calls: list[str] = []
+
+    def failing() -> str:
+        calls.append("fail")
+        return "blad"
+
+    def healthy() -> str:
+        calls.append("ok")
+        return "dane"
+
+    kwargs = {"ttl_of": lambda _v: 60.0, "is_negative": lambda v: v == "blad"}
+    assert cache.get_or_fetch("k", failing, **kwargs) == ("blad", "miss")
+    assert cache.get_or_fetch("k", healthy, **kwargs) == ("blad", "hit")  # zwykłe żądanie: nadal chronione
+    assert calls == ["fail"]
+    with negative_cache_bypass(True):
+        assert cache.get_or_fetch("k", healthy, **kwargs) == ("dane", "miss")
+        assert cache.get_or_fetch("k", failing, **kwargs) == ("dane", "hit")  # wpis dodatni obowiązuje
+    assert calls == ["fail", "ok"]
+    assert cache.get_or_fetch("k", failing, **kwargs) == ("dane", "hit")

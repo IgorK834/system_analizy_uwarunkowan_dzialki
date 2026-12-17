@@ -199,6 +199,7 @@
    "KIUT_COVERAGE_NOT_CHECKED": "nie sprawdzono pokrycia KIUT",
    "KIUT_COUNTY_NOT_PUBLISHED": "powiat nie publikuje GESUT w KIUT",
    "KIUT_COVERAGE_UNKNOWN": "nie rozstrzygnięto pokrycia KIUT",
+   "KIUT_EMPTY_RESPONSE": "usługa KIUT zwróciła pustą odpowiedź — brak danych z usługi",
    "KIUT_PREVIEW_ONLY": "podgląd nie jest geometrią sieci — brak odległości i liczby sieci",
    "NO_SOURCE_CONTRACT": "brak potwierdzonego kontraktu źródła danych",
    "SEARCH_RADIUS_EXHAUSTED": "w największym sprawdzonym promieniu nic nie znaleziono (nie dowodzi braku obiektu)",

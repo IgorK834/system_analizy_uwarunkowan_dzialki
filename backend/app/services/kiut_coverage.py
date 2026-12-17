@@ -4,6 +4,11 @@ Usługa rozdziela informację o dostępności podglądu od analizy wektorowej
 GESUT. Wynik ``not_covered`` powstaje wyłącznie po poprawnej odpowiedzi WMS,
 która jednoznacznie nie zawiera cechy. Timeout, błąd HTTP lub nierozpoznawalna
 odpowiedź zawsze dają ``unknown`` — nigdy fałszywe ``not_covered``.
+
+Pusta odpowiedź HTTP 200 (brak treści, szkielet HTML bez obiektów, tabela bez wierszy albo pusta kolekcja cech) nie
+dowodzi niczego o powiecie (D-15, #383): wynik to ``unknown`` z kodem przyczyny ``KIUT_EMPTY_RESPONSE``, nigdy
+``not_covered``. ``unknown`` jest zapamiętywany krótko (ujemny cache); żądanie z ``force_refresh=true`` go pomija
+(D-16), a wpis dodatni (``covered``/``not_covered``) obowiązuje także wtedy.
 """
 
 from __future__ import annotations
@@ -23,6 +28,7 @@ from shapely.geometry.base import BaseGeometry
 
 from app.schemas.analyze import UtilitiesPreviewResult
 from app.schemas.source import SourceMetadata
+from app.shared.refresh_policy import negative_cache_bypassed
 from app.services.wms_tiles import WmsPreviewSource, wms_tile_registry
 from app.shared.safe_xml import fromstring_safe
 
@@ -31,6 +37,8 @@ CoverageStatus = Literal["covered", "not_covered", "unknown"]
 KIUT_COVERAGE_CACHE_TTL_S: Final[float] = 24 * 60 * 60
 KIUT_COVERAGE_MAX_RESPONSE_BYTES: Final[int] = 1024 * 1024
 KIUT_COVERAGE_UNKNOWN_CACHE_TTL_S: Final[float] = 5 * 60
+#: Kod przyczyny ``unknown`` po pustej odpowiedzi HTTP 200 (etykieta w ``shared/labels.pl.json``, grupa ``reason``).
+REASON_EMPTY_RESPONSE: Final[str] = "KIUT_EMPTY_RESPONSE"
 _TO_PUWG = Transformer.from_crs("EPSG:4326", "EPSG:2180", always_xy=True)
 _NO_FEATURE_PHRASES: Final[tuple[str, ...]] = (
     "brak wyników",
@@ -51,7 +59,7 @@ _COUNTY_FIELD_MARKERS: Final[tuple[str, ...]] = (
 
 @dataclass(frozen=True)
 class _ParsedCoverage:
-    status: Literal["covered", "not_covered"]
+    status: Literal["covered", "not_covered", "empty"]
     county_name: str | None = None
 
 
@@ -170,6 +178,7 @@ async def _fetch_coverage(
 ) -> UtilitiesPreviewResult:
     fetched_at = datetime.now(timezone.utc)
     last_status: int | None = None
+    empty_seen = False
 
     for info_format in ("text/xml", "text/html"):
         try:
@@ -204,6 +213,10 @@ async def _fetch_coverage(
         else:
             parsed = _parse_html(response.text) or _parse_xml(response.text)
 
+        if parsed is not None and parsed.status == "empty":
+            # Pusta treść nie rozstrzyga pokrycia; drugi format może jeszcze zwrócić cechy.
+            empty_seen = True
+            continue
         if parsed is not None:
             return _result(
                 parsed.status,
@@ -213,6 +226,8 @@ async def _fetch_coverage(
                 county_name=parsed.county_name,
             )
 
+    if empty_seen:
+        return _result("unknown", source, fetched_at, last_status, reason_code=REASON_EMPTY_RESPONSE)
     return _result("unknown", source, fetched_at, last_status)
 
 
@@ -244,12 +259,14 @@ def _get_feature_info_params(
 def _parse_html(text: str) -> _ParsedCoverage | None:
     stripped = text.strip()
     if not stripped:
-        return _ParsedCoverage("not_covered")
+        return _ParsedCoverage("empty")
 
     if stripped.casefold().count("<table") != stripped.casefold().count("</table>"):
         # Ucięta odpowiedź (niedomknięta tabela) nie dowodzi braku cechy.
         return None
     soup = BeautifulSoup(stripped, "html.parser")
+    for hidden in soup(["style", "script", "head", "title"]):
+        hidden.decompose()
     visible_text = " ".join(soup.stripped_strings)
     normalized_text = _normalize(visible_text)
     if any(phrase in normalized_text for phrase in _NO_FEATURE_PHRASES):
@@ -281,8 +298,9 @@ def _parse_html(text: str) -> _ParsedCoverage | None:
 
     if saw_data_cell:
         return _ParsedCoverage("covered", _county_from_records(records))
-    if soup.find("table") is not None:
-        return _ParsedCoverage("not_covered")
+    if soup.find("table") is not None or not visible_text:
+        # Tabela bez wierszy z danymi albo szkielet HTML bez żadnej treści: odpowiedź jest pusta (D-15).
+        return _ParsedCoverage("empty")
     # Nietabelaryczny HTML nie stanowi wystarczającego dowodu żadnego stanu.
     return None
 
@@ -290,7 +308,7 @@ def _parse_html(text: str) -> _ParsedCoverage | None:
 def _parse_xml(text: str) -> _ParsedCoverage | None:
     stripped = text.strip()
     if not stripped:
-        return _ParsedCoverage("not_covered")
+        return _ParsedCoverage("empty")
     try:
         root = fromstring_safe(stripped)
     except ElementTree.ParseError:
@@ -314,7 +332,7 @@ def _parse_xml(text: str) -> _ParsedCoverage | None:
         return _ParsedCoverage("covered", _county_from_xml(root))
 
     if root_name in {"featurecollection", "msgmloutput", "featureinforesponse"}:
-        return _ParsedCoverage("not_covered")
+        return _ParsedCoverage("empty")
     return None
 
 
@@ -355,6 +373,7 @@ def _result(
     response_status: int | None,
     *,
     county_name: str | None = None,
+    reason_code: str | None = None,
 ) -> UtilitiesPreviewResult:
     notes = {
         "covered": (
@@ -373,11 +392,19 @@ def _result(
             "obliczania odległości."
         ),
     }
+    note = notes[status]
+    if reason_code == REASON_EMPTY_RESPONSE:
+        note = (
+            "Usługa KIUT zwróciła pustą odpowiedź — brak danych z usługi. Pokrycie powiatu pozostaje nieustalone; "
+            "pusta odpowiedź nie jest potwierdzeniem żadnego stanu. Informację należy zweryfikować u gestora "
+            "lub w powiecie. Podgląd nie służy do obliczania odległości."
+        )
     return UtilitiesPreviewResult(
         coverage_status=status,
         county_name=county_name,
         layer_available=status == "covered",
-        note=notes[status],
+        reason_code=reason_code,
+        note=note,
         source=SourceMetadata(
             source_id="kiut_wms",
             source_name="KIUT (GUGiK)",
@@ -405,6 +432,10 @@ async def _get_cached(cache_key: str | None) -> UtilitiesPreviewResult | None:
         if entry is None:
             return None
         if entry.expires_at <= time.monotonic():
+            _coverage_cache.pop(cache_key, None)
+            return None
+        if entry.result.coverage_status == "unknown" and negative_cache_bypassed():
+            # ``force_refresh`` (D-16): zapamiętana niepewność nie blokuje nowego zapytania; wpis dodatni obowiązuje.
             _coverage_cache.pop(cache_key, None)
             return None
         return entry.result.model_copy(deep=True)

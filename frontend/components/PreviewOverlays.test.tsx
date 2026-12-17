@@ -426,6 +426,34 @@ describe("PreviewOverlays", () => {
     expect(screen.getByText(new RegExp(note))).toBeVisible();
   });
 
+  it("pusta odpowiedź KIUT (D-15) to „brak danych z usługi”, bez sformułowań o braku sieci", async () => {
+    const note =
+      "Usługa KIUT zwróciła pustą odpowiedź — brak danych z usługi. Pokrycie powiatu pozostaje nieustalone.";
+    const result = buildAnalyzeResponse({
+      utilities_preview: {
+        coverage_status: "unknown",
+        county_name: null,
+        layer_available: false,
+        reason_code: "KIUT_EMPTY_RESPONSE",
+        note,
+        source: {
+          source_name: "KIUT (GUGiK)",
+          source_url: "https://info.example.test/kiut",
+          fetched_at: "2026-12-16T10:00:00Z",
+          response_status: 200,
+          confidence: 0,
+          manual_review_required: true,
+        },
+      },
+    });
+
+    render(<PreviewOverlays result={result} map={map} />);
+
+    const status = await screen.findByText(/Pokrycie powiatu: brak danych z usługi/);
+    expect(status).toBeVisible();
+    expect(status.textContent ?? "").not.toMatch(/brak(u)?\s+(sieci|ogranicze)/i);
+  });
+
   it("przy błędzie rejestru zachowuje mapę i stałą notę informacyjną", async () => {
     getPreviewSourcesMock.mockRejectedValue(new Error("503"));
 

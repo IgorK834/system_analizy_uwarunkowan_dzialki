@@ -110,7 +110,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=103202"
+   "notes": "pdf_len=64192"
   },
   {
    "source": "accessibility",
@@ -138,7 +138,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=103202"
+   "notes": "pdf_len=64192"
   },
   {
    "source": "accessibility",
@@ -166,7 +166,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=103202"
+   "notes": "pdf_len=64192"
   },
   {
    "source": "accessibility",
@@ -243,7 +243,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=103376"
+   "notes": "pdf_len=64233"
   },
   {
    "source": "accessibility",
@@ -365,7 +365,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "accessibility",
@@ -441,7 +441,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=103202"
+   "notes": "pdf_len=64192"
   },
   {
    "source": "accessibility",
@@ -589,7 +589,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106139"
+   "notes": "pdf_len=66961"
   },
   {
    "source": "bdot_buildings",
@@ -617,7 +617,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106139"
+   "notes": "pdf_len=66961"
   },
   {
    "source": "bdot_buildings",
@@ -645,7 +645,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106139"
+   "notes": "pdf_len=66961"
   },
   {
    "source": "bdot_buildings",
@@ -721,7 +721,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=105536"
+   "notes": "pdf_len=66477"
   },
   {
    "source": "bdot_buildings",
@@ -843,7 +843,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "bdot_buildings",
@@ -919,7 +919,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106139"
+   "notes": "pdf_len=66961"
   },
   {
    "source": "bdot_buildings",
@@ -1070,7 +1070,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102119"
+   "notes": "pdf_len=62898"
   },
   {
    "source": "bdot_release",
@@ -1101,7 +1101,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102119"
+   "notes": "pdf_len=62898"
   },
   {
    "source": "bdot_release",
@@ -1132,7 +1132,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102119"
+   "notes": "pdf_len=62898"
   },
   {
    "source": "bdot_release",
@@ -1326,7 +1326,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "bdot_release",
@@ -1405,7 +1405,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102119"
+   "notes": "pdf_len=62898"
   },
   {
    "source": "bdot_release",
@@ -1553,7 +1553,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106461"
+   "notes": "pdf_len=67383"
   },
   {
    "source": "bdot_road",
@@ -1581,7 +1581,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106461"
+   "notes": "pdf_len=67383"
   },
   {
    "source": "bdot_road",
@@ -1609,7 +1609,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106461"
+   "notes": "pdf_len=67383"
   },
   {
    "source": "bdot_road",
@@ -1686,7 +1686,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=103376"
+   "notes": "pdf_len=64233"
   },
   {
    "source": "bdot_road",
@@ -1808,7 +1808,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "bdot_road",
@@ -1884,7 +1884,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106461"
+   "notes": "pdf_len=67383"
   },
   {
    "source": "bdot_road",
@@ -2270,7 +2270,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "egib",
@@ -2442,7 +2442,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101295"
+   "notes": "pdf_len=62423"
   },
   {
    "source": "gdos",
@@ -2566,7 +2566,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101356"
+   "notes": "pdf_len=62494"
   },
   {
    "source": "gdos",
@@ -2594,7 +2594,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101645"
+   "notes": "pdf_len=62578"
   },
   {
    "source": "gdos",
@@ -2646,7 +2646,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101645"
+   "notes": "pdf_len=62578"
   },
   {
    "source": "gdos",
@@ -2674,7 +2674,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101304"
+   "notes": "pdf_len=62433"
   },
   {
    "source": "gdos",
@@ -2702,7 +2702,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101645"
+   "notes": "pdf_len=62578"
   },
   {
    "source": "gdos",
@@ -2730,7 +2730,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101641"
+   "notes": "pdf_len=62578"
   },
   {
    "source": "gdos",
@@ -2782,7 +2782,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101361"
+   "notes": "pdf_len=62504"
   },
   {
    "source": "gdos",
@@ -2810,7 +2810,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101645"
+   "notes": "pdf_len=62578"
   },
   {
    "source": "gdos",
@@ -2838,7 +2838,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101319"
+   "notes": "pdf_len=62453"
   },
   {
    "source": "gdos",
@@ -2866,7 +2866,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101319"
+   "notes": "pdf_len=62453"
   },
   {
    "source": "gdos",
@@ -2894,7 +2894,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101645"
+   "notes": "pdf_len=62578"
   },
   {
    "source": "isok",
@@ -2946,7 +2946,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102332"
+   "notes": "pdf_len=63291"
   },
   {
    "source": "isok",
@@ -3070,7 +3070,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102357"
+   "notes": "pdf_len=63362"
   },
   {
    "source": "isok",
@@ -3098,7 +3098,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102538"
+   "notes": "pdf_len=63446"
   },
   {
    "source": "isok",
@@ -3150,7 +3150,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102538"
+   "notes": "pdf_len=63446"
   },
   {
    "source": "isok",
@@ -3178,7 +3178,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102341"
+   "notes": "pdf_len=63301"
   },
   {
    "source": "isok",
@@ -3206,7 +3206,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102538"
+   "notes": "pdf_len=63446"
   },
   {
    "source": "isok",
@@ -3234,7 +3234,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102538"
+   "notes": "pdf_len=63446"
   },
   {
    "source": "isok",
@@ -3286,7 +3286,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102398"
+   "notes": "pdf_len=63372"
   },
   {
    "source": "isok",
@@ -3314,7 +3314,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102538"
+   "notes": "pdf_len=63446"
   },
   {
    "source": "isok",
@@ -3342,7 +3342,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102356"
+   "notes": "pdf_len=63321"
   },
   {
    "source": "isok",
@@ -3370,7 +3370,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102356"
+   "notes": "pdf_len=63321"
   },
   {
    "source": "isok",
@@ -3398,7 +3398,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102538"
+   "notes": "pdf_len=63446"
   },
   {
    "source": "kimpzp",
@@ -3450,7 +3450,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97660"
+   "notes": "pdf_len=58761"
   },
   {
    "source": "kimpzp",
@@ -3574,7 +3574,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100413"
+   "notes": "pdf_len=61562"
   },
   {
    "source": "kimpzp",
@@ -3602,7 +3602,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=96212"
+   "notes": "pdf_len=57471"
   },
   {
    "source": "kimpzp",
@@ -3654,7 +3654,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=96212"
+   "notes": "pdf_len=57471"
   },
   {
    "source": "kimpzp",
@@ -3682,7 +3682,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100193"
+   "notes": "pdf_len=61174"
   },
   {
    "source": "kimpzp",
@@ -3710,7 +3710,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=96212"
+   "notes": "pdf_len=57471"
   },
   {
    "source": "kimpzp",
@@ -3738,7 +3738,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=96468"
+   "notes": "pdf_len=57619"
   },
   {
    "source": "kimpzp",
@@ -3790,7 +3790,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97735"
+   "notes": "pdf_len=58836"
   },
   {
    "source": "kimpzp",
@@ -3818,7 +3818,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=96468"
+   "notes": "pdf_len=57619"
   },
   {
    "source": "kimpzp",
@@ -3846,7 +3846,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97685"
+   "notes": "pdf_len=58786"
   },
   {
    "source": "kimpzp",
@@ -3874,7 +3874,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97685"
+   "notes": "pdf_len=58786"
   },
   {
    "source": "kimpzp",
@@ -3902,7 +3902,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=96468"
+   "notes": "pdf_len=57619"
   },
   {
    "source": "kiut_preview",
@@ -3950,7 +3950,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102495"
+   "notes": "pdf_len=63382"
   },
   {
    "source": "kiut_preview",
@@ -4070,21 +4070,23 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102497"
+   "notes": "pdf_len=63392"
   },
   {
    "source": "kiut_preview",
    "scenario": "empty_body",
    "applicable": true,
    "na_reason": "",
-   "expected": "not_covered (kontrakt źródła)",
+   "expected": "unknown",
    "http_status": 200,
    "error_code": null,
    "analysis_status": "partial",
-   "section_status": "not_covered",
-   "reason_codes": [],
+   "section_status": "unknown",
+   "reason_codes": [
+    "KIUT_EMPTY_RESPONSE"
+   ],
    "new_warning_codes": [],
-   "quality_status": "no_coverage",
+   "quality_status": "unknown",
    "snapshot_matches_response": true,
    "cache_second_request": "hit:same_status",
    "recovery_after_refresh": "covered:baseline",
@@ -4094,7 +4096,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102531"
+   "notes": "pdf_len=63874"
   },
   {
    "source": "kiut_preview",
@@ -4142,7 +4144,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102497"
+   "notes": "pdf_len=63392"
   },
   {
    "source": "kiut_preview",
@@ -4166,7 +4168,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102497"
+   "notes": "pdf_len=63392"
   },
   {
    "source": "kiut_preview",
@@ -4190,7 +4192,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102497"
+   "notes": "pdf_len=63392"
   },
   {
    "source": "kiut_preview",
@@ -4214,7 +4216,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102497"
+   "notes": "pdf_len=63392"
   },
   {
    "source": "kiut_preview",
@@ -4262,7 +4264,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102497"
+   "notes": "pdf_len=63392"
   },
   {
    "source": "kiut_preview",
@@ -4286,7 +4288,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102497"
+   "notes": "pdf_len=63392"
   },
   {
    "source": "kiut_preview",
@@ -4310,7 +4312,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102495"
+   "notes": "pdf_len=63382"
   },
   {
    "source": "kiut_preview",
@@ -4334,7 +4336,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102495"
+   "notes": "pdf_len=63382"
   },
   {
    "source": "kiut_preview",
@@ -4358,7 +4360,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102497"
+   "notes": "pdf_len=63392"
   },
   {
    "source": "kiut_vector",
@@ -4382,7 +4384,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "kiut_vector",
@@ -4694,7 +4696,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "kiut_vector",
@@ -4914,7 +4916,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106281"
+   "notes": "pdf_len=67187"
   },
   {
    "source": "land_cover",
@@ -4942,7 +4944,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106281"
+   "notes": "pdf_len=67187"
   },
   {
    "source": "land_cover",
@@ -4970,7 +4972,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106281"
+   "notes": "pdf_len=67187"
   },
   {
    "source": "land_cover",
@@ -5046,7 +5048,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106360"
+   "notes": "pdf_len=67285"
   },
   {
    "source": "land_cover",
@@ -5168,7 +5170,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "land_cover",
@@ -5244,7 +5246,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=106281"
+   "notes": "pdf_len=67187"
   },
   {
    "source": "land_cover",
@@ -5342,7 +5344,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97901"
+   "notes": "pdf_len=59177"
   },
   {
    "source": "mpzp_document",
@@ -5368,7 +5370,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97901"
+   "notes": "pdf_len=59177"
   },
   {
    "source": "mpzp_document",
@@ -5466,7 +5468,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97901"
+   "notes": "pdf_len=59177"
   },
   {
    "source": "mpzp_document",
@@ -5492,7 +5494,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97901"
+   "notes": "pdf_len=59177"
   },
   {
    "source": "mpzp_document",
@@ -5542,7 +5544,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102032"
+   "notes": "pdf_len=63093"
   },
   {
    "source": "mpzp_document",
@@ -5568,7 +5570,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97901"
+   "notes": "pdf_len=59177"
   },
   {
    "source": "mpzp_document",
@@ -5595,7 +5597,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=98231"
+   "notes": "pdf_len=59433"
   },
   {
    "source": "mpzp_document",
@@ -5669,7 +5671,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97901"
+   "notes": "pdf_len=59177"
   },
   {
    "source": "mpzp_document",
@@ -5719,7 +5721,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97901"
+   "notes": "pdf_len=59177"
   },
   {
    "source": "mpzp_document",
@@ -5745,7 +5747,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=97901"
+   "notes": "pdf_len=59177"
   },
   {
    "source": "mpzp_document",
@@ -5867,7 +5869,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102650"
+   "notes": "pdf_len=63519"
   },
   {
    "source": "mpzp_vector",
@@ -5893,7 +5895,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102650"
+   "notes": "pdf_len=63519"
   },
   {
    "source": "mpzp_vector",
@@ -5919,7 +5921,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102650"
+   "notes": "pdf_len=63519"
   },
   {
    "source": "mpzp_vector",
@@ -6111,7 +6113,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "mpzp_vector",
@@ -6185,7 +6187,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102650"
+   "notes": "pdf_len=63519"
   },
   {
    "source": "mpzp_vector",
@@ -6283,7 +6285,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102279"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6405,7 +6407,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102279"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6431,7 +6433,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102345"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6481,7 +6483,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102345"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6507,7 +6509,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102279"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6533,7 +6535,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102345"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6559,7 +6561,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102345"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6609,7 +6611,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102345"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6635,7 +6637,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102345"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6661,7 +6663,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102279"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6687,7 +6689,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102279"
+   "notes": "pdf_len=63069"
   },
   {
    "source": "nmt_rest",
@@ -6739,7 +6741,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100099"
+   "notes": "pdf_len=60813"
   },
   {
    "source": "nmt_wcs",
@@ -6767,7 +6769,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100256"
+   "notes": "pdf_len=60817"
   },
   {
    "source": "nmt_wcs",
@@ -6891,7 +6893,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100178"
+   "notes": "pdf_len=60801"
   },
   {
    "source": "nmt_wcs",
@@ -6919,7 +6921,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100642"
+   "notes": "pdf_len=60954"
   },
   {
    "source": "nmt_wcs",
@@ -6971,7 +6973,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100545"
+   "notes": "pdf_len=60962"
   },
   {
    "source": "nmt_wcs",
@@ -6999,7 +7001,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100264"
+   "notes": "pdf_len=60789"
   },
   {
    "source": "nmt_wcs",
@@ -7027,7 +7029,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101064"
+   "notes": "pdf_len=61370"
   },
   {
    "source": "nmt_wcs",
@@ -7055,7 +7057,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100809"
+   "notes": "pdf_len=61216"
   },
   {
    "source": "nmt_wcs",
@@ -7107,7 +7109,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100353"
+   "notes": "pdf_len=60779"
   },
   {
    "source": "nmt_wcs",
@@ -7135,7 +7137,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100533"
+   "notes": "pdf_len=60837"
   },
   {
    "source": "nmt_wcs",
@@ -7163,7 +7165,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100176"
+   "notes": "pdf_len=60794"
   },
   {
    "source": "nmt_wcs",
@@ -7191,7 +7193,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100176"
+   "notes": "pdf_len=60794"
   },
   {
    "source": "nmt_wcs",
@@ -7219,7 +7221,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=100599"
+   "notes": "pdf_len=60921"
   },
   {
    "source": "permits",
@@ -7317,7 +7319,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102424"
+   "notes": "pdf_len=63293"
   },
   {
    "source": "permits",
@@ -7343,7 +7345,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102424"
+   "notes": "pdf_len=63293"
   },
   {
    "source": "permits",
@@ -7369,7 +7371,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102424"
+   "notes": "pdf_len=63293"
   },
   {
    "source": "permits",
@@ -7563,7 +7565,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "permits",
@@ -7637,7 +7639,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102424"
+   "notes": "pdf_len=63293"
   },
   {
    "source": "permits",
@@ -7784,7 +7786,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102620"
+   "notes": "pdf_len=63616"
   },
   {
    "source": "pog_local",
@@ -7811,7 +7813,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102620"
+   "notes": "pdf_len=63616"
   },
   {
    "source": "pog_local",
@@ -7838,7 +7840,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102620"
+   "notes": "pdf_len=63616"
   },
   {
    "source": "pog_local",
@@ -7910,7 +7912,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "pog_local",
@@ -8030,7 +8032,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102442"
+   "notes": "pdf_len=63311"
   },
   {
    "source": "pog_local",
@@ -8105,7 +8107,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102620"
+   "notes": "pdf_len=63616"
   },
   {
    "source": "pog_local",
@@ -8177,7 +8179,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101250"
+   "notes": "pdf_len=62462"
   },
   {
    "source": "ru_mpzp",
@@ -8204,7 +8206,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101977"
+   "notes": "pdf_len=62930"
   },
   {
    "source": "ru_mpzp",
@@ -8327,7 +8329,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101977"
+   "notes": "pdf_len=62930"
   },
   {
    "source": "ru_mpzp",
@@ -8354,7 +8356,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102007"
+   "notes": "pdf_len=62960"
   },
   {
    "source": "ru_mpzp",
@@ -8405,7 +8407,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102007"
+   "notes": "pdf_len=62960"
   },
   {
    "source": "ru_mpzp",
@@ -8432,7 +8434,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101977"
+   "notes": "pdf_len=62930"
   },
   {
    "source": "ru_mpzp",
@@ -8459,7 +8461,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102007"
+   "notes": "pdf_len=62960"
   },
   {
    "source": "ru_mpzp",
@@ -8486,7 +8488,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101977"
+   "notes": "pdf_len=62930"
   },
   {
    "source": "ru_mpzp",
@@ -8537,7 +8539,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101999"
+   "notes": "pdf_len=62952"
   },
   {
    "source": "ru_mpzp",
@@ -8564,7 +8566,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101981"
+   "notes": "pdf_len=62934"
   },
   {
    "source": "ru_mpzp",
@@ -8591,7 +8593,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101977"
+   "notes": "pdf_len=62930"
   },
   {
    "source": "ru_mpzp",
@@ -8618,7 +8620,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=101977"
+   "notes": "pdf_len=62930"
   },
   {
    "source": "ru_mpzp",
@@ -8645,7 +8647,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102449"
+   "notes": "pdf_len=63387"
   },
   {
    "source": "ru_pog",
@@ -8672,7 +8674,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102460"
+   "notes": "pdf_len=63470"
   },
   {
    "source": "ru_pog",
@@ -8698,7 +8700,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102387"
+   "notes": "pdf_len=63238"
   },
   {
    "source": "ru_pog",
@@ -8820,7 +8822,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102350"
+   "notes": "pdf_len=63201"
   },
   {
    "source": "ru_pog",
@@ -8846,7 +8848,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102350"
+   "notes": "pdf_len=63201"
   },
   {
    "source": "ru_pog",
@@ -8896,7 +8898,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102350"
+   "notes": "pdf_len=63201"
   },
   {
    "source": "ru_pog",
@@ -8922,7 +8924,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102387"
+   "notes": "pdf_len=63238"
   },
   {
    "source": "ru_pog",
@@ -8948,7 +8950,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102350"
+   "notes": "pdf_len=63201"
   },
   {
    "source": "ru_pog",
@@ -8974,7 +8976,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102350"
+   "notes": "pdf_len=63201"
   },
   {
    "source": "ru_pog",
@@ -9024,7 +9026,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102350"
+   "notes": "pdf_len=63201"
   },
   {
    "source": "ru_pog",
@@ -9050,7 +9052,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102350"
+   "notes": "pdf_len=63201"
   },
   {
    "source": "ru_pog",
@@ -9076,7 +9078,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102387"
+   "notes": "pdf_len=63238"
   },
   {
    "source": "ru_pog",
@@ -9102,7 +9104,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102387"
+   "notes": "pdf_len=63238"
   },
   {
    "source": "ru_pog",
@@ -9130,7 +9132,7 @@
    "foreign_host_requests": 0,
    "passed": true,
    "failures": [],
-   "notes": "pdf_len=102830"
+   "notes": "pdf_len=63681"
   },
   {
    "source": "uldk",

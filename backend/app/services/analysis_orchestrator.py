@@ -83,6 +83,7 @@ from app.services.egib import build_egib_result, egib_sources, egib_warnings, mi
 from app.services.optional_contexts import finalize_optional_contexts, start_network_contexts
 from app.services.initiation import resolve_parcel
 from app.services.parcel_response import build_parcel_geometry_response
+from app.shared.refresh_policy import negative_cache_bypass
 from app.services.kiut_coverage import (
     check_kiut_coverage_for_geometry,
     unknown_kiut_coverage_result,
@@ -219,7 +220,20 @@ async def run_analysis(
     ``force_refresh`` wchodzi do blokady per ``parcel_identifier`` — równoległe żądania tej samej
     działki dostają wynik jednego lidera (``force_refresh`` też, o ile wynik powstał po jego
     żądaniu), a inny worker, który czekał na blokadę, najpierw ponownie sprawdza cache.
+
+    ``force_refresh`` pomija także ujemne wpisy cache źródeł (D-16, #383): zapamiętana awaria Rejestru Urbanistycznego
+    albo ``unknown`` pokrycia KIUT nie blokuje nowego zapytania. Zwykłe żądanie w oknie TTL nadal jest chronione, a
+    limity zapytań i single-flight działają bez zmian.
     """
+    with negative_cache_bypass(force_refresh):
+        return await _run_analysis(request, db, force_refresh)
+
+
+async def _run_analysis(
+    request: AnalyzeInputRequest,
+    db: Session,
+    force_refresh: bool,
+) -> AnalyzeResponse:
     started = time.monotonic()
     requested_at = datetime.now(timezone.utc)
     log_analysis_event("start", method=request.method)

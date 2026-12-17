@@ -399,9 +399,12 @@ def _observe(
     result.failures += _check_report(source, scenario, text, base["pdf"])
     harness.upstream.faults.clear()
     injector.remove()
-    # Błąd jest w pamięci procesu tylko na krótki, ujemny TTL (KIUT 5 min, POG — negative_ttl); symulujemy jego upływ.
-    asyncio.run(clear_kiut_coverage_cache())
-    clear_ru_pog_query_cache()
+    # Zapamiętana awaria (KIUT 5 min, POG — negative_ttl) NIE jest czyszczona: ``force_refresh`` ma ją ominąć (D-16, #383).
+    if (source, scenario) == ("ru_pog", "wrong_crs"):
+        # Wyjątek: odpowiedź w złym układzie jest dziś przyjmowana jako poprawna (wpis DODATNI w cache zapytań RU,
+        # a ``force_refresh`` omija tylko wpisy ujemne). To osobna luka walidacji CRS (opisana w README wyników),
+        # nie zapamiętana awaria, więc dla tej komórki czyścimy cache ręcznie.
+        clear_ru_pog_query_cache()
     recovered = harness.post(force_refresh=True)
     if recovered.status_code == 200:
         rec_view = fm.section_view(source, recovered.body)
@@ -495,11 +498,6 @@ _DB_FAILED_STATUSES: set[str] = {"unavailable", "unknown"}
 
 # Komórki, w których przyjęty kontrakt pozwala na inny stan niż „awaria” — każda jest jawnie opisana w README wyników.
 _DESIGN_EXCEPTIONS: dict[tuple[str, str], tuple[set[str], str]] = {
-    ("kiut_preview", "empty_body"): (
-        {"not_covered"},
-        "Pusta odpowiedź HTTP 200 GetFeatureInfo to w kontrakcie KIUT brak cechy (test_kiut_coverage); wynik ma "
-        "adnotację, że nie dowodzi braku sieci. Decyzja właściciela: czy pusta treść ma być ``unknown``.",
-    ),
     ("nmt_wcs", "service_exception_200"): (
         {"no_coverage"},
         "ExtentError WCS (żądane okno poza zasięgiem pokrycia) jest brakiem pokrycia, nie awarią; pochodne rastra "
@@ -552,7 +550,14 @@ def _check_report(source: str, scenario: str, text: str, base_text: str) -> list
         failures.append("raport: brak komunikatu o błędzie/nieustaleniu MPZP")
     if source == "ru_pog" and "niedostępne" not in flat:
         failures.append("raport: brak komunikatu o niedostępności POG")
-    if source == "kiut_preview" and scenario not in {"empty_body"} and "Nieudałosięsprawdzićpokrycia" not in flat:
+    if source == "kiut_preview" and scenario == "empty_body":
+        # D-15: pusta odpowiedź to „brak danych z usługi”; tabela KIUT w PDF nie może mówić o braku sieci/ograniczeń.
+        block = flat.split("Tabela7.1.", 1)[-1].split("Tabela7.2.", 1)[0]
+        if "brakdanychzusługi" not in block:
+            failures.append("raport: pusta odpowiedź KIUT bez komunikatu „brak danych z usługi”")
+        if re.search(r"brak(u)?(sieci|ogranicze)", block, re.IGNORECASE):
+            failures.append("raport: tabela KIUT dla pustej odpowiedzi mówi o braku sieci/ograniczeń")
+    elif source == "kiut_preview" and "Nieudałosięsprawdzićpokrycia" not in flat:
         failures.append("raport: brak komunikatu, że pokrycia KIUT nie sprawdzono")
     return failures
 
@@ -641,6 +646,8 @@ def _evaluate(
         any(c.startswith(prefix) for prefix in _EXPECTED_CODES[source]) for c in codes
     ):
         failures.append(f"sekcja {source}: brak oczekiwanego kodu przyczyny/ostrzeżenia ({_EXPECTED_CODES[source]})")
+    if (source, scenario) == ("kiut_preview", "empty_body") and "KIUT_EMPTY_RESPONSE" not in result.reason_codes:
+        failures.append("kiut_preview: pusta odpowiedź bez kodu przyczyny KIUT_EMPTY_RESPONSE")
     quality_section = sd.quality_section
     if quality_section in {"flood", "nature", "pog"} and view.get("quality_status") == "available":
         failures.append("macierz jakości sekcji twierdzi ``available``")

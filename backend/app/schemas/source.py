@@ -222,7 +222,7 @@ def warnings_from_domain_messages(
 
 # 1.1 (Task 23.3): nowa sekcja ``buildings`` (zabudowa sąsiednia) w macierzy; ``transport`` ma teraz źródło (BDOT10k).
 # 1.4 (AU-212): sekcja ``egib`` (nieosobowe dane ewidencyjne) w macierzy; źródło ``egib_powiat_wfs``.
-QUALITY_RESULT_SCHEMA_VERSION = "1.4"
+QUALITY_RESULT_SCHEMA_VERSION = "1.5"
 
 SectionKey = Literal[
     "parcel",

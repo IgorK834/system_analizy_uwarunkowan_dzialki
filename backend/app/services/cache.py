@@ -54,6 +54,7 @@ _CACHEABLE_STATUSES: Final[tuple[str, ...]] = ("complete", "partial")
 # ``MPZP_RESULT_SCHEMA_VERSION``; od PV3-14 sygnatura zawiera też tryb i wersję parsera
 # (``mpzp_parser_signature``), więc zmiana trybu albo wersji parsera sama w sobie jest chybieniem.
 # AU-109/AU-111: terrain 1.1 (WCS nadrzędny), quality 1.2 (stan danych + podstawa wieku).
+# #383 (D-15): quality 1.5 — pusta odpowiedź KIUT to ``unknown`` z kodem ``KIUT_EMPTY_RESPONSE`` (wcześniej ``not_covered``).
 # AU-210/AU-211/AU-212: geometry 1.1 (długość, szerokość, współczynnik kształtu, tabela wierzchołków), area 1.0 (skład terenu)
 # i egib 1.0 (nieosobowe dane ewidencyjne). BK-802…BK-805: ctx 1.0 (opcjonalne konteksty P2 w jednym wersjonowanym pakiecie).
 RESULT_CONTRACT_VERSION: Final[str] = (

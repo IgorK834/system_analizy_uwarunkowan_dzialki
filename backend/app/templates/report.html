@@ -816,9 +816,14 @@
     <tr><th>Źródło</th><td>{{ source_line(utilities_preview.source) }}</td></tr>
   </table>
   <p>{{ utilities_preview.note }}</p>
+  {% if utilities_preview.empty_response %}
+  <p><strong>Raport nie zawiera odległości ani liczby sieci wyliczonych z podglądu WMS.</strong>
+     Usługa KIUT nie przekazała danych dla tego punktu, więc nie rozstrzyga on niczego o działce; PDF nie osadza rastra WMS.</p>
+  {% else %}
   <p><strong>Raport nie zawiera odległości ani liczby sieci wyliczonych z podglądu WMS.</strong>
      <strong>Nie da się na podstawie podglądu WMS stwierdzić, czy konkretna sieć leży na działce.</strong>
      Brak linii na obrazie nie oznacza braku sieci; PDF nie osadza rastra WMS.</p>
+  {% endif %}
   {% else %}
   <p class="empty">Nie sprawdzono pokrycia KIUT dla tego snapshotu. Brak danych nie oznacza braku sieci.</p>
   {% endif %}

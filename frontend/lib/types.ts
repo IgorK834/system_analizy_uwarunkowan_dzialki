@@ -1017,6 +1017,8 @@ export type UtilitiesPreviewResult = {
   county_name: string | null;
   /** True oznacza potwierdzoną publikację GESUT dla powiatu, nie obecność sieci. */
   layer_available: boolean;
+  /** Kod przyczyny statusu `unknown` (np. `KIUT_EMPTY_RESPONSE` — pusta odpowiedź usługi); w pozostałych `null`. */
+  reason_code?: string | null;
   /** Nota poglądowa; nigdy nie zawiera wyliczonych odległości ani liczby sieci. */
   note: string;
   source: SourceMetadata;

@@ -488,6 +488,8 @@ def _utilities(response: AnalyzeResponse) -> _Draft:
         return _Draft("partial", preview.source, False, ["KIUT_PREVIEW_ONLY"])
     if preview.coverage_status == "not_covered":
         return _Draft("no_coverage", preview.source, False, ["KIUT_COUNTY_NOT_PUBLISHED"])
+    if preview.reason_code:
+        return _Draft("unknown", preview.source, False, ["KIUT_COVERAGE_UNKNOWN", preview.reason_code])
     return _Draft("unknown", preview.source, False, ["KIUT_COVERAGE_UNKNOWN"])
 
 

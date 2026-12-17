@@ -497,7 +497,7 @@ def test_record_from_before_au104_is_reconstructed_and_labelled() -> None:
 
 def test_result_contract_version_changes_the_cache_signature() -> None:
     assert "+completeness-v1.3" in RESULT_CONTRACT_VERSION and "+road-v1.0" in RESULT_CONTRACT_VERSION
-    assert "+buildings-v1.1" in RESULT_CONTRACT_VERSION and "+quality-v1.4" in RESULT_CONTRACT_VERSION
+    assert "+buildings-v1.1" in RESULT_CONTRACT_VERSION and "+quality-v1.5" in RESULT_CONTRACT_VERSION
     # AU-210/211/212: geometria, skład terenu i EGiB są częścią kontraktu wyniku, więc zmieniają sygnaturę cache.
     assert all(part in RESULT_CONTRACT_VERSION for part in ("+geometry-v1.1", "+area-v1.0", "+egib-v1.0"))
     assert RESULT_CONTRACT_VERSION.endswith("completeness-v1.3")

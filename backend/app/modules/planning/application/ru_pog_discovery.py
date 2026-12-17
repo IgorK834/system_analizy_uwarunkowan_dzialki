@@ -31,6 +31,7 @@ from app.modules.planning.application.ports import (
     RuPogFeaturesSource,
 )
 from app.modules.planning.domain.pog_discovery import ERROR_BUDGET_EXCEEDED, Bbox, PogFeatureType, tile_key
+from app.shared.refresh_policy import negative_cache_bypassed
 
 T = TypeVar("T")
 MetricsSink = Callable[[str, int], None]
@@ -86,6 +87,7 @@ class ThreadSafeRequestBudget:
 class _Entry(Generic[T]):
     value: T
     expires_at: float
+    negative: bool = False
 
 
 class _InFlight:
@@ -124,18 +126,23 @@ class TtlQueryCache(Generic[T]):
         fetch: Callable[[], T],
         *,
         ttl_of: Callable[[T], float],
+        is_negative: Callable[[T], bool] | None = None,
         wait_seconds: float = DEDUP_WAIT_SECONDS,
     ) -> tuple[T, CacheOrigin]:
         """Wartość z cache, wynik cudzego pobrania albo własne pobranie.
 
         ``ttl_of`` zwraca czas życia wyniku w sekundach; ``0`` oznacza „nie zapamiętuj”. Wyjątek z ``fetch`` nie jest
         zapamiętywany, a czekający pobierają wtedy dane sami (jeden z nich zostaje liderem).
+
+        ``is_negative`` oznacza wpis jako ujemny (zapamiętana awaria). Żądanie z ``force_refresh`` (D-16) pomija
+        ujemny wpis i pobiera dane na nowo; deduplikacja równoległych pobrań nadal obowiązuje.
         """
         deadline = self._clock() + wait_seconds
+        skip_negative = negative_cache_bypassed()
         while True:
             with self._lock:
                 entry = self._entries.get(key)
-                if entry is not None and entry.expires_at > self._clock():
+                if entry is not None and entry.expires_at > self._clock() and not (skip_negative and entry.negative):
                     self._entries.move_to_end(key)
                     return entry.value, "hit"
                 if entry is not None:
@@ -153,7 +160,9 @@ class TtlQueryCache(Generic[T]):
                     ttl = ttl_of(value)
                     if ttl > 0:
                         with self._lock:
-                            self._entries[key] = _Entry(value, self._clock() + ttl)
+                            self._entries[key] = _Entry(
+                                value, self._clock() + ttl, negative=bool(is_negative and is_negative(value))
+                            )
                             self._entries.move_to_end(key)
                             while len(self._entries) > self._max_entries:
                                 self._entries.popitem(last=False)
@@ -204,6 +213,7 @@ class CachedRuPogFeaturesSource:
             tile_key(feature_type, tile),
             lambda: self._inner.fetch_features(feature_type, tile, budget),
             ttl_of=self._ttl_of,
+            is_negative=lambda value: value.error_code is not None,
         )
         if origin == "miss":
             # Liczba żądań to licznik samego wywołania adaptera (budżet jest wspólny dla równoległych typów).

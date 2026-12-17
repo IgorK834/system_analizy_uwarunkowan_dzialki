@@ -1,4 +1,4 @@
-# Wstrzykiwanie awarii w pełnej ścieżce `/analyze` (BK-604, #352, #387)
+# Wstrzykiwanie awarii w pełnej ścieżce `/analyze` (BK-604, #352, #387, #383)
 
 Plik jest **generowany** przez test; nie edytuj go ręcznie.
 
@@ -37,6 +37,16 @@ nigdy `no_match`/`no_coverage`/`available`; pozostałe źródła nietknięte; po
 Wyjątki: `pog_local/empty_partition` dostaje status `unknown` z tabeli decyzyjnej POG bez osobnego kodu przyczyny; komórki sieciowe
 scenariuszy protokołowych (XML/HTML/ZIP/CRS/rozmiar/przekierowania) pozostają N/A dla źródeł lokalnych — nie mają odpowiednika w bazie.
 Dodatkowo test `test_database_failure_of_the_analysis_store_is_a_controlled_503_not_a_raw_500` sprawdza awarię magazynu analiz (503 `DATABASE_UNAVAILABLE`).
+
+## Pusta odpowiedź KIUT i `force_refresh` a ujemny cache (#383, D-15, D-16)
+
+`kiut_preview/empty_body` używa REALNEJ odpowiedzi KIUT z 2026-12-16 (`fixtures/source_contracts/kiut_wms/empty_html_shell.html`, HTTP 200,
+SHA-256 w `manifest.json`): pusty szkielet HTML bez obiektów. Oczekiwanie: status `unknown` z kodem `KIUT_EMPTY_RESPONSE` (nigdy `not_covered`),
+a tabela KIUT w PDF mówi „brak danych z usługi” i nie zawiera sformułowań o braku sieci/ograniczeń. Wcześniej ta komórka była wyjątkiem projektowym
+(`not_covered`). Odzyskiwanie po awarii NIE czyści już pamięci podręcznej procesu: zapamiętana awaria (KIUT `unknown` 5 min, błąd RU POG `negative_ttl`)
+jest omijana wyłącznie przez `force_refresh=true`, a zwykłe żądanie w oknie TTL pozostaje chronione (testy `test_kiut_coverage`, `test_ru_pog_cache`).
+Jedyny wyjątek to `ru_pog/wrong_crs`: odpowiedź RU w złym układzie jest przyjmowana jako poprawna i zapamiętywana jako wpis DODATNI
+(`force_refresh` omija tylko wpisy ujemne), więc test czyści cache RU ręcznie. To osobna luka walidacji CRS odpowiedzi RU POG — do decyzji właściciela.
 
 ## Komórki N/A
 
