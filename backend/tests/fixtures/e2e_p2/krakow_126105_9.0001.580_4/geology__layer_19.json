@@ -1,0 +1,1 @@
+{"displayFieldName":"OBECNOSC","fieldAliases":{"OBECNOSC":"Wystepowanie pustek"},"geometryType":"esriGeometryPolygon","spatialReference":{"wkid":2180,"latestWkid":2180},"fields":[{"name":"OBECNOSC","type":"esriFieldTypeString","alias":"Wystepowanie pustek","length":1}],"features":[]}

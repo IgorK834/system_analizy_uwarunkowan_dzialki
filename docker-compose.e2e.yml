@@ -61,10 +61,13 @@ services:
       RU_MPZP_ACTS_ENABLED: "true"
       RU_POG_DISCOVERY_ENABLED: "true"
       TERRAIN_RELIEF_ENABLED: "true"
-      # Konteksty P2 z własnymi źródłami (RCN, PGI, GIOŚ, hałas) nie mają zamrożonych odpowiedzi w tym stosie — wyłączone,
-      # żeby żadne żądanie poza zbiorem nie powstawało (kontrakty tych źródeł pokrywają testy backendu).
-      MARKET_CONTEXT_ENABLED: "false"
-      ADDITIONAL_CONSTRAINTS_ENABLED: "false"
+      # Konteksty P2 (#388, D-18) są włączone: rynek RCN, dodatkowe uwarunkowania (GZWP, hałas, geologia, GIOŚ), dostępność
+      # i pozwolenia. Źródła sieciowe odpowiadają zamrożonymi odpowiedziami (backend/tests/fixtures/e2e_p2), a lokalne
+      # (BDOT10k, GUNB) czytają dane zasiane przy starcie serwera E2E.
+      MARKET_CONTEXT_ENABLED: "true"
+      ADDITIONAL_CONSTRAINTS_ENABLED: "true"
+      PERMITS_CONTEXT_ENABLED: "true"
+      ACCESSIBILITY_CONTEXT_ENABLED: "true"
       MAP_TILE_CACHE_DIR: /tmp/e2e-map-tiles
       # Zamrożony upstream E2E nie obsługuje pobierania kafli przy zapisie analizy — raport ma wtedy jawny brak podkładu.
       REPORT_MAP_BASEMAP_ENABLED: "false"

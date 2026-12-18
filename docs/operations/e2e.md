@@ -1,7 +1,7 @@
 # Operacje: E2E w przeglądarce i regresja wizualna (BK-701, AU-310)
 
 Playwright steruje prawdziwym frontendem (build produkcyjny Next.js), który rozmawia z prawdziwym backendem na PostGIS. Wszystkie usługi zewnętrzne
-(ULDK, UUG, KIMPZP, Rejestr Urbanistyczny, ISOK, GDOŚ, NMT REST/WCS, KIUT, WMS podglądu, dokumenty uchwał) odpowiadają zamrożonymi odpowiedziami,
+(ULDK, UUG, KIMPZP, Rejestr Urbanistyczny, ISOK, GDOŚ, NMT REST/WCS, KIUT, WMS podglądu, dokumenty uchwał oraz źródła kontekstów P2: RCN, GZWP, hałas, atlas geologiczny, GIOŚ) odpowiadają zamrożonymi odpowiedziami,
 a kafle mapy podstawowej są lokalne. Stos nie ma dostępu do internetu.
 
 ```bash
@@ -49,13 +49,45 @@ pojawia się w `/__e2e/violations`.
 | `141801_4.0701.9999/9` | realna odpowiedź ULDK „brak wyników” | 404 |
 | `246101_1.0056.503/1` | ULDK HTTP 503 (jak w macierzy awarii) | 5xx z `request_id` |
 
-Dopasowanie działki do żądania KIMPZP/NMT wynika z jej obrysu (`region`), więc klik na mapie i wybór adresu trafiają w tę samą zamrożoną działkę.
+Konteksty P2 (#388, D-18) mają osobny katalog zamrożonych danych (niżej). Dopasowanie działki do żądania KIMPZP/NMT wynika z jej obrysu (`region`), więc klik na mapie i wybór adresu trafiają w tę samą zamrożoną działkę.
 Adresy pochodzą z fixtures UUG (AU-113). Dokumenty uchwał to PDF zbudowane z realnych stron (`mpzp_live`).
+
+## Konteksty P2 (#388)
+
+**Źródła sieciowe** (`backend/tests/e2e_p2.py`, fixtures `backend/tests/fixtures/e2e_p2/krakow_126105_9.0001.580_4/`): rzeczywiste odpowiedzi usług dla działki
+`126105_9.0001.580/4` zapisane skryptem `backend/scripts/capture_e2e_p2_fixtures.py` (kilkadziesiąt żądań tylko do odczytu, uruchamiany ręcznie z internetem;
+`manifest.json` ma czas pobrania, adres, status, Content-Type, rozmiar i SHA-256 odpowiedzi surowej). Pobranie: 2026-12-17.
+
+| Trasa (`/__e2e/faults`, `/__e2e/calls`) | Usługa | Wynik dla działki |
+|---|---|---|
+| `rcn` | RCN, WFS GUGiK (liczba wierszy powiatu + `GetFeature` z filtrem) | 29 wierszy, 7 obserwacji wolnego rynku, 1 z ceną → statystyki ukryte (`MARKET_SAMPLE_TOO_SMALL`) |
+| `gzwp` | GZWP, WFS PGI (3 warstwy) | puste kolekcje → „brak przecięcia” |
+| `noise` | mapy akustyczne 2017, WFS Ekoportal (do 14 warstw; Lden, potem Lnight) | patrz „Hałas” poniżej |
+| `geology` | atlas geologiczno-inżynierski PIG-PIB (REST, 7 warstw) | dane odczytane |
+| `air` | GIOŚ (lista stacji + `getIndex` 3 stacji) | dane odczytane |
+
+* **Dopasowanie bez obwiedni:** klucz odpowiedzi to warstwa (`typeNames`, numer warstwy atlasu, ścieżka GIOŚ), a działkę wskazuje środek obszaru zapytania (`region` z `e2e_server.CASES`).
+* **Działki bez zestawu P2** (Warszawa, Góra Kalwaria): źródło sieciowe P2 odpowiada HTTP 503, więc sekcja ma status „usługa niedostępna” (nigdy „brak przecięcia”/„brak transakcji”); żądanie nie jest naruszeniem. Powód: zamrożenie realnych odpowiedzi dla każdej działki
+  (zwłaszcza hałasu aglomeracji warszawskiej) nie było zakresem #388.
+* **Czas:** `reference_date` rynku jest zamrożona na dzień pobrania (`optional_contexts.datetime` w procesie E2E), żeby okno 24 miesięcy nie przesuwało się z kalendarzem.
+* **Awarie P2:** `POST /__e2e/faults` z `source` ∈ {`rcn`,`gzwp`,`noise`,`geology`,`air`} i `scenario=http_5xx` (HTTP 503 usługi); `reset` czyści też pamięć podręczną warstw hałasu.
+* **Hałas:** usługa Ekoportalu bywa przeciążona (warstwy dróg zwracały HTTP 400 `ExceptionReport` po ok. minucie; warstwa nocna głównych dróg ma w tym obszarze ok. 270 MB, ponad limit adaptera 8 MB — pominięta w zestawie, bo adapter jej nie zażąda
+  przy braku trafienia Lden). Zamrożony zestaw to wynik jednego, kompletnego przebiegu w dniu pobrania.
+
+**Dane lokalne** (zasiane przy starcie serwera E2E, `seed_bdot_krakow`, `seed_permits`):
+
+* **BDOT10k powiat Kraków (1261)** — wycinek realnej paczki GML z `tests/fixtures/bdot10k/1261`, importowany produkcyjnym `run_bdot10k_import`. Zasila drogę, zabudowę sąsiednią (budynki na mapie), dostępność (sieć dróg i punkty usług);
+  pokrycie terenu/lasy nie ma danych w tej paczce (`forests` = brak pokrycia). Zmienia to cztery wzorce zrzutów odnowione w #388 (`result-krakow-desktop`, `result-krakow-mobile`, `result-partial-desktop`, `basemap-orto-desktop`): nagłówek „6 z 11 sekcji sprawdzono” (było 4; 5 vs 3 w wyniku częściowym — droga i zabudowa sąsiednia mają dane) i budynki sąsiednie narysowane na mapie. Pozostałe wzorce bez zmian.
+* **GUNB** — realne próbki plików zbiorczych (Małopolska decyzje, zgłoszenia 2016–2021 i 2022+) importowane produkcyjnym `import_partition`. **Jedyna modyfikacja:** numer działki jednej realnej decyzji
+  (`0001/265/1`, decyzja 570/2016) zastąpiono numerem działki E2E (`0001/580/4`), bo próbka nie ma decyzji dla zamrożonej działki; dokument jest więc realny w treści, ale przypisany działce E2E. Pozostałe wiersze dotyczą innych działek.
+  Dla Warszawy (województwo mazowieckie bez pliku decyzji) wynik to „nie dotyczy”/brak pokrycia.
+
+**Scenariusze** (`frontend/e2e/p2-contexts.spec.ts`): wszystkie sekcje P2 dostępne; jedno źródło P2 niedostępne (RCN, potem GZWP — sekcja „usługa niedostępna”, reszta wyniku bez zmian); działka bez zestawu P2; trzy zrzuty
+(`result-p2-krakow-desktop`, `result-p2-permits-desktop`, `result-p2-additional-desktop`).
 
 ## Zakres i ograniczenia (stan faktyczny)
 
-* Konteksty P2 (rynek RCN, dodatkowe ograniczenia PGI/GIOŚ/ekoportal) są w stosie E2E **wyłączone** zmiennymi środowiskowymi — nie mają zamrożonych odpowiedzi,
-  a ich żądania byłyby naruszeniami. Scenariusze ich nie dotyczą.
+* Konteksty P2 są **włączone** (`MARKET_CONTEXT_ENABLED`, `ADDITIONAL_CONSTRAINTS_ENABLED`, `PERMITS_CONTEXT_ENABLED`, `ACCESSIBILITY_CONTEXT_ENABLED` w `docker-compose.e2e.yml`; #388, D-18) — patrz „Konteksty P2”. Ręczny wybór strefy MPZP nie jest częścią tego zakresu (D-18).
 * Podgląd WMS planów zwraca przezroczysty kafel — mapa podstawowa i podkłady nie są sprawdzane pikselowo.
 * Panel wyniku (AU-301): karta „Podsumowanie” jest domyślnie rozwinięta, a Geometria, Kompletność i świeżość danych, Źródła i Ostrzeżenia są zwinięte (przyciski `aria-expanded`). Scenariusze czytające te sekcje rozwijają je helperem `openSection` (`e2e/support/fixtures.ts`); `result-summary.spec.ts` sprawdza układ domyślny i obsługę klawiaturą. Wzorce `result-krakow-desktop/mobile`, `result-multi-zone-desktop`, `result-partial-desktop`, `manual-zone-desktop` i `basemap-orto-desktop` odnowiono (zmienił się układ panelu wyniku).
 * Podkład ortofotomapy (AU-305): backend dostaje zamrożone realne kafle JPEG GetTile (trasa `orto_tile`: z14 i z19 z Krakowa dla pozostałych zoomów); przeglądarka pobiera je przez proxy backendu, a kafle OSM nadal podstawia Playwright. Scenariusz `basemap.spec.ts` sprawdza przełączenie bez przeładowania, atrybucję, brak żądań do Geoportalu, ten sam kadr, zapamiętany wybór i uszkodzony zapis w localStorage; wzorzec `basemap-orto-desktop.png`.
@@ -67,17 +99,17 @@ Adresy pochodzą z fixtures UUG (AU-113). Dokumenty uchwał to PDF zbudowane z r
 
 ## Regresja wizualna
 
-Zrzuty w `frontend/e2e/__screenshots__/` (11 wzorców, w tym `basemap-orto-desktop.png`; pozostałe 10: desktop 1280×800 — stan początkowy, podpowiedzi, wynik, wielostrefowość, wynik częściowy, 404, formularz ręczny;
+Zrzuty w `frontend/e2e/__screenshots__/` (15 wzorców, w tym `basemap-orto-desktop.png` i `basemap-orto-unavailable-desktop.png` oraz trzy zrzuty sekcji P2 `result-p2-*-desktop.png`; pozostałe 10: desktop 1280×800 — stan początkowy, podpowiedzi, wynik, wielostrefowość, wynik częściowy, 404, formularz ręczny;
 mobile 375×812 — stan początkowy, podpowiedzi, wynik). Próg: `maxDiffPixelRatio` 0,002 i `threshold` 0,2 na piksel (`playwright.config.ts`). Deterministyczność:
 obraz Playwright z przypiętą wersją i zestawem czcionek, Chromium z programowym WebGL (SwiftShader), czas zamrożony na 2026-12-08 10:00 (strefa Europe/Warsaw, język pl-PL),
 `reducedMotion`, wstrzyknięty CSS wyłączający animacje i przejścia, kafle podstawowe lokalne. Wzorce odnawia się wyłącznie w tym samym obrazie
 (`E2E_ARGS=--update-snapshots`); zrzuty z innego systemu lub czcionek nie będą zgodne.
 
-## Scenariusze (27 testów)
+## Scenariusze (35 testów)
 
 Po identyfikatorze; po adresie (lista podpowiedzi widoczna i niezasłonięta wg `document.elementFromPoint`); klik na mapie; 404 oraz 5xx z kodem zgłoszenia równym `X-Request-ID`;
 ręczny symbol strefy; wielostrefowość; wynik częściowy (ISOK niedostępny — sekcja powodziowa to „brak danych”, nie „brak ograniczenia”); pobranie PDF i pakietu audytowego
-(SHA-256 z nagłówka, manifestu ZIP i obliczony; treść PDF zgodna z panelem i bazą); mobile 375×812; dwa testy blokady egressu; dwa testy zasłonięć kontrolek; determinizm; podkład ortofotomapy (2 testy); 10 testów wizualnych.
+(SHA-256 z nagłówka, manifestu ZIP i obliczony; treść PDF zgodna z panelem i bazą); mobile 375×812; dwa testy blokady egressu; dwa testy zasłonięć kontrolek; determinizm; podkład ortofotomapy (2 testy); 10 testów wizualnych; konteksty P2 (3 scenariusze + 3 zrzuty, #388).
 
 ## Znane uwagi
 

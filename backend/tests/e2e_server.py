@@ -46,6 +46,7 @@ from shapely.geometry import Point
 from shapely.geometry.base import BaseGeometry
 from sqlalchemy import text
 
+from tests import e2e_p2
 from tests import failure_matrix as fm
 
 TESTS_DIR: Final[Path] = Path(__file__).resolve().parent
@@ -72,6 +73,13 @@ MISSING_PARCEL_ID: Final[str] = "141801_4.0701.9999/9"
 UNAVAILABLE_PARCEL_ID: Final[str] = "246101_1.0056.503/1"
 
 
+#: Zestawy odpowiedzi P2 (rynek RCN, GZWP, hałas, geologia, GIOŚ) — jeden na działkę korpusu, która je ma.
+P2_PACK_KRAKOW: Final[str] = "krakow_126105_9.0001.580_4"
+P2_PACKS: Final[dict[str, e2e_p2.P2Pack]] = {P2_PACK_KRAKOW: e2e_p2.load_pack(P2_PACK_KRAKOW)}
+#: Działka bez zamrożonych odpowiedzi P2: jawna niedostępność źródła (nie „brak danych w źródle”, nie naruszenie).
+_P2_NOT_FROZEN: Final[fm.Reply] = fm.Reply(b"Service Unavailable", status=503, content_type="text/plain")
+
+
 @dataclass(frozen=True)
 class ParcelCase:
     """Działka z zamrożonym zestawem odpowiedzi: ULDK (ID i punkt), KIMPZP, NMT REST."""
@@ -83,6 +91,8 @@ class ParcelCase:
     #: Obszar w EPSG:2180: ``GetParcelByXY`` oraz zapytania KIMPZP/NMT o punkt lub obrys w tym obszarze dotyczą tej działki
     #: (klik na mapie, adres, discovery); poza obszarami ULDK odpowiada realnym „brak wyników”.
     region: BaseGeometry | None = None
+    #: Zestaw zamrożonych odpowiedzi źródeł sieciowych kontekstów P2 (``tests/e2e_p2.py``); ``None`` = brak (HTTP 503).
+    p2: str | None = None
 
 
 def _read(path: Path) -> bytes:
@@ -114,6 +124,7 @@ def _build_cases() -> dict[str, ParcelCase]:
             _read(LONG_GEOMETRY / "real-005-126105-9-0001-580-4.nmt.txt"),
             # Obszar 600 m wokół obrysu obejmuje środek obwiedni (klik po dopasowaniu mapy) i punkt adresu „Floriańska 3”.
             _uldk_geometry(krakow_uldk).buffer(600.0),
+            P2_PACK_KRAKOW,
         ),
         WARSZAWA_PARCEL_ID: ParcelCase(
             WARSZAWA_PARCEL_ID,
@@ -234,6 +245,9 @@ def route_of(request: httpx.Request) -> str | None:
         return "uug"
     if request.url.host in DOCUMENT_HOSTS:
         return "document"
+    p2_route = e2e_p2.route_of(request)
+    if p2_route is not None:
+        return p2_route
     operation = next((value for key, value in request.url.params.multi_items() if key.lower() == "request"), "").lower()
     if (request.url.host, request.url.path) in WMS_PREVIEW_PATHS:
         if operation == "getmap":
@@ -292,6 +306,8 @@ class FrozenUpstream:
             return self._kimpzp(request)
         if route == "nmt_rest":
             return self._nmt_rest(request)
+        if route in e2e_p2.P2_ROUTES:
+            return self._p2(route, request)
         if route == "wms_tile":
             return fm.Reply(transparent_png(), content_type="image/png")
         if route == "orto_tile":
@@ -368,6 +384,49 @@ class FrozenUpstream:
             return fm.Reply(case.kimpzp, content_type=kind)
         return fm.healthy_kimpzp()
 
+    @staticmethod
+    def _p2_point(route: str, request: httpx.Request) -> tuple[float, float] | None:
+        """Środek obszaru zapytania P2 w EPSG:2180 (E, N) albo ``None``, gdy żądanie nie niesie położenia."""
+        params = {key.lower(): value for key, value in request.url.params.multi_items()}
+        if route == "rcn":
+            lower = re.search(r"<gml:lowerCorner>(-?[\d.]+) (-?[\d.]+)</gml:lowerCorner>", params.get("filter", ""))
+            upper = re.search(r"<gml:upperCorner>(-?[\d.]+) (-?[\d.]+)</gml:upperCorner>", params.get("filter", ""))
+            if lower and upper:  # kolejność osi (northing easting)
+                return ((float(lower[2]) + float(upper[2])) / 2, (float(lower[1]) + float(upper[1])) / 2)
+            teryt = re.search(r"TERYT</fes:ValueReference><fes:Literal>(\d+)<", params.get("filter", ""))
+            if teryt and teryt[1] == "1261":  # ``resultType=hits`` niesie tylko powiat: Kraków (zestaw P2 Krakowa)
+                return next((c.region.centroid.x, c.region.centroid.y) for c in CASES.values() if c.p2 and c.region is not None)
+            return None
+        if route in ("gzwp", "noise") and params.get("bbox"):
+            parts = [float(p) for p in params["bbox"].split(",")[:4]]  # northing, easting, northing, easting
+            return ((parts[1] + parts[3]) / 2, (parts[0] + parts[2]) / 2)
+        if route == "geology" and params.get("geometry"):
+            parts = [float(p) for p in params["geometry"].split(",")[:4]]  # easting, northing, easting, northing
+            return ((parts[0] + parts[2]) / 2, (parts[1] + parts[3]) / 2)
+        return None
+
+    def _p2(self, route: str, request: httpx.Request) -> fm.Reply:
+        """Zamrożona odpowiedź źródła P2: zestaw wskazuje obszar żądania; działka bez zestawu → HTTP 503 (bez naruszenia).
+
+        Lista stacji GIOŚ jest krajowa i niezależna od położenia, a ``getIndex`` czyta się dla stacji najbliższych działce:
+        stacja spoza zestawu to to samo „brak zamrożonych danych”.
+        """
+        if route == "air":
+            pack: e2e_p2.P2Pack | None = P2_PACKS[P2_PACK_KRAKOW]
+        else:
+            point = self._p2_point(route, request)
+            case = _case_at(*point) if point is not None else None
+            pack = P2_PACKS.get(case.p2) if case is not None and case.p2 else None
+        if pack is None:
+            return _P2_NOT_FROZEN
+        try:
+            frozen = pack.lookup(route, request)
+        except LookupError:
+            if route == "air":
+                return _P2_NOT_FROZEN
+            raise
+        return fm.Reply(frozen.body, status=frozen.status, content_type=frozen.content_type)
+
     def _nmt_rest(self, request: httpx.Request) -> fm.Reply:
         case = self._case_for_point(request)
         if case is not None and case.nmt_rest is not None:
@@ -380,6 +439,26 @@ class FrozenUpstream:
 
 def _fake_addrinfo(host: str, _port: Any = None, *_a: Any, **_k: Any) -> list[tuple[Any, ...]]:
     return [(2, 1, 6, "", (fm.PUBLIC_IP, 0))]
+
+
+def _freeze_optional_contexts_clock() -> None:
+    """Data odniesienia kontekstów P2 = dzień pobrania odpowiedzi RCN: okno 24 miesięcy nie przesuwa się z czasem.
+
+    Zamrożone transakcje mają daty z okna policzonego w dniu pobrania; z żywym zegarem po dwóch latach wypadłyby z okna
+    i wynik E2E zmieniłby się bez zmiany kodu. Dotyczy tylko procesu E2E (``optional_contexts.datetime``).
+    """
+    from datetime import datetime, timezone
+
+    from app.services import optional_contexts
+
+    frozen = datetime.fromisoformat(P2_PACKS[P2_PACK_KRAKOW].reference_date).replace(hour=12, tzinfo=timezone.utc)
+
+    class FrozenDateTime(datetime):
+        @classmethod
+        def now(cls, tz=None):  # type: ignore[no-untyped-def]
+            return frozen.astimezone(tz) if tz else frozen.replace(tzinfo=None)
+
+    optional_contexts.datetime = FrozenDateTime  # type: ignore[misc,assignment]
 
 
 def install(upstream: FrozenUpstream) -> respx.MockRouter:
@@ -396,6 +475,11 @@ def install(upstream: FrozenUpstream) -> respx.MockRouter:
     settings.ru_mpzp_acts_enabled = True
     settings.ru_pog_discovery_enabled = True
     settings.terrain_relief_enabled = True
+    settings.market_context_enabled = True
+    settings.additional_constraints_enabled = True
+    settings.permits_context_enabled = True
+    settings.accessibility_context_enabled = True
+    _freeze_optional_contexts_clock()
     router = respx.mock(assert_all_called=False, assert_all_mocked=False)
     router.start()
     router.route().mock(side_effect=upstream)
@@ -438,12 +522,22 @@ def make_control_app(upstream: FrozenUpstream) -> FastAPI:
         from app.services.kiut_coverage import clear_kiut_coverage_cache
 
         await clear_kiut_coverage_cache()
+        from app.modules.analysis.infrastructure.additional import noise
+
+        noise.DEFAULT_CACHE = noise.LayerCache()  # odpowiedzi warstw hałasu z poprzedniego testu nie mogą maskować awarii
         clear_ru_pog_query_cache()
         upstream.reset()
         return {"status": "reset"}
 
     @control.post("/__e2e/faults")
     def set_fault(body: FaultRequest) -> dict[str, Any]:
+        if body.source in e2e_p2.P2_ROUTES:
+            # Źródła P2 poza macierzą awarii BK-604: ``http_5xx`` = HTTP 503 usługi (jak ULDK/ISOK w macierzy).
+            if body.scenario != "http_5xx":
+                raise HTTPException(422, "źródła P2 obsługują wyłącznie scenariusz http_5xx")
+            with upstream._lock:
+                upstream.faults[body.source] = fm.Fault(_P2_NOT_FROZEN, note=f"P2 {body.source} niedostępne")
+            return {"route": body.source, "scenario": body.scenario}
         if body.source not in fm.SOURCES:
             raise HTTPException(404, f"nieznane źródło {body.source!r}")
         fault = fm.fault_for(body.source, body.scenario)
@@ -581,6 +675,68 @@ def seed_multizone_plan(artifact_dir: Path) -> None:
         raise RuntimeError(f"import lokalnego wektora MPZP nie powiódł się: {result.status}")
 
 
+#: Realna decyzja z próbki plików GUNB (Małopolska, 2016): numer działki w próbce to ``0001 / 265/1`` w jednostce Kraków-Śródmieście.
+_GUNB_ORIGINAL_PARCEL: Final[bytes] = b'"126105_9";"0001";"265/1"'
+_GUNB_E2E_PARCEL: Final[bytes] = b'"126105_9";"0001";"580/4"'
+
+
+def seed_permits(work_dir: Path) -> None:
+    """Lokalny pakiet pozwoleń GUNB: realne próbki plików zbiorczych (Małopolska decyzje, zgłoszenia 2016–2021 i 2022+).
+
+    Pliki idą produkcyjnym ``import_partition`` do PostGIS (tak jak import z harmonogramu, tylko ze źródłem lokalnym). Jedyna
+    zmiana wobec próbki: numer działki jednej realnej decyzji (``0001/265/1``) zastąpiono numerem działki E2E
+    (``0001/580/4``), bo próbka nie zawiera żadnej decyzji dla zamrożonej działki — dokument jest więc **realny w treści, ale
+    przypisany do działki E2E**. Reszta próbki dotyczy innych działek (dowód, że dopasowanie jest po numerze działki).
+    """
+    import hashlib
+    import zipfile
+    from datetime import datetime, timezone
+
+    from app.db.session import SessionLocal
+    from app.modules.imports.application.gunb_import import LocalFile, RemoteFile, import_partition
+    from app.modules.imports.domain.gunb_permits import PartitionSpec, partition_by_key
+    from app.modules.imports.infrastructure.gunb_files import SqlPermitRepository
+
+    samples = FIXTURES / "source_contracts" / "gunb"
+    modified = datetime(2026, 11, 5, tzinfo=timezone.utc)
+
+    class LocalPermitFiles:
+        def head(self, spec: PartitionSpec) -> RemoteFile:
+            return RemoteFile(f"local://e2e/{spec.file_name}", None, modified, None)
+
+        def download(self, spec: PartitionSpec, directory: Path) -> LocalFile:
+            data = (samples / ("decisions_sample.csv" if spec.kind == "decision" else "notifications_sample.csv")).read_bytes()
+            if spec.kind == "decision":
+                if _GUNB_ORIGINAL_PARCEL not in data:
+                    raise RuntimeError("próbka GUNB nie zawiera decyzji do przypisania działce E2E")
+                data = data.replace(_GUNB_ORIGINAL_PARCEL, _GUNB_E2E_PARCEL)
+            path = directory / spec.file_name
+            with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("wynik.csv", data)
+            return LocalFile(path, f"local://e2e/{spec.file_name}", hashlib.sha256(path.read_bytes()).hexdigest(), path.stat().st_size, modified, None)
+
+    repository = SqlPermitRepository(SessionLocal)
+    for key in ("woj-12", "zgl-2016-2021", "zgl-2022-up"):
+        result = import_partition(partition_by_key(key), LocalPermitFiles(), repository, work_dir, force=True)
+        if result.status != "imported":  # pragma: no cover - błąd środowiska
+            raise RuntimeError(f"import pozwoleń {key} nie powiódł się: {result.status}")
+
+
+def seed_bdot_krakow(artifact_dir: Path) -> None:
+    """Lokalne wydanie BDOT10k powiatu Kraków (1261): wycinek realnej paczki GML z ``tests/fixtures/bdot10k/1261``.
+
+    Zasila lokalne konteksty: droga, zabudowa sąsiednia, pokrycie terenu i dostępność (sieć dróg i punkty usług). Import idzie
+    produkcyjnym przypadkiem użycia ``run_bdot10k_import``; działka E2E z Krakowa jest pierwszym przypadkiem wzorca ``expected.json``.
+    """
+    from app.db.session import SessionLocal
+    from tests.bdot_support import import_package
+
+    with SessionLocal() as session:
+        outcome = import_package(session, "1261", artifact_dir)
+    if outcome.status != "succeeded":  # pragma: no cover - błąd środowiska
+        raise RuntimeError(f"import BDOT10k 1261 nie powiódł się: {outcome.status}")
+
+
 async def serve(app: Any, port: int) -> None:
     import uvicorn
 
@@ -593,7 +749,10 @@ async def main() -> None:
 
     upstream = FrozenUpstream()
     install(upstream)
-    seed_multizone_plan(Path(os.environ.get("IMPORT_ARTIFACT_STORAGE_DIR", "/tmp/e2e-import-artifacts")))
+    artifact_dir = Path(os.environ.get("IMPORT_ARTIFACT_STORAGE_DIR", "/tmp/e2e-import-artifacts"))
+    seed_multizone_plan(artifact_dir)
+    seed_bdot_krakow(artifact_dir)
+    seed_permits(artifact_dir / "permits-work")
     control_port = int(os.environ.get("E2E_CONTROL_PORT", "9000"))
     await asyncio.gather(serve(api, 8000), serve(make_control_app(upstream), control_port))
 
