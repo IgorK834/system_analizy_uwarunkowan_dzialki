@@ -10,6 +10,13 @@ name: Live smoke
 # i do podsumowania zadania. Workflow niczego nie zapisuje w repozytorium: żeby śledzić wynik, pobierz
 # artefakt i zacommituj pliki do `docs/evaluation/results/live-smoke/<data>.{md,json}` — kolejny przebieg
 # porówna się z najnowszym zacommitowanym raportem JSON z tego katalogu.
+#
+# Rejestr awarii KIMPZP per gmina (Task 28.9): krok „Rejestr awarii KIMPZP” dopisuje wynik przebiegu do rejestru
+# `kimpzp-outages.json`. Trwałość między przebiegami bez sekretów i bez pushy: rejestr jest osobnym artefaktem
+# `kimpzp-outage-register`; kolejny przebieg pobiera go z ostatniego przebiegu, który go zapisał
+# (`gh run download` domyślnym tokenem, uprawnienie `actions: read`), a gdy artefaktu nie ma (retencja 90 dni,
+# pierwszy przebieg) — bierze plik początkowy z repozytorium `docs/operations/kimpzp-outages.json`.
+# Błąd rejestru nie zmienia wyniku smoke (osobny krok `continue-on-error`) i nigdy nie znaczy „brak awarii”.
 'on':
   workflow_dispatch:
     inputs:
@@ -28,6 +35,7 @@ name: Live smoke
 
 permissions:
   contents: read
+  actions: read  # pobranie artefaktu rejestru z poprzednich przebiegów
 
 concurrency:
   group: live-smoke
@@ -116,6 +124,59 @@ jobs:
             docs/evaluation/results/live-smoke/${{ env.RUN_DATE }}.json
             docs/evaluation/results/live-smoke/reference-corpus-live/
             backend.log
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Rejestr awarii KIMPZP (per gmina, lista > 14 dni do zgłoszenia)
+        id: register
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p outage-register/prev outage-register/out
+          seed="docs/operations/kimpzp-outages.json"
+          prev="outage-register/prev/kimpzp-outages.json"
+          source="plik początkowy z repozytorium"
+          for run_id in $(gh run list --workflow live-smoke.yml --status completed --limit 12 \
+              --json databaseId --jq '.[].databaseId' 2>/dev/null); do
+            if [ "$run_id" = "${{ github.run_id }}" ]; then continue; fi
+            rm -rf outage-register/dl
+            if gh run download "$run_id" --name kimpzp-outage-register --dir outage-register/dl >/dev/null 2>&1 \
+                && [ -f outage-register/dl/kimpzp-outages.json ]; then
+              cp outage-register/dl/kimpzp-outages.json "$prev"
+              source="artefakt przebiegu $run_id"
+              break
+            fi
+          done
+          if [ ! -f "$prev" ]; then cp "$seed" "$prev"; fi
+          echo "Źródło poprzedniego rejestru: $source"
+          status=0
+          python3 backend/scripts/kimpzp_outage_register.py \
+            --smoke-json "${RESULTS_DIR}/${RUN_DATE}.json" \
+            --register-in "$prev" \
+            --register-out outage-register/out/kimpzp-outages.json \
+            --summary-out outage-register/out/kimpzp-outage-report.md \
+            --run-id "${{ github.run_id }}" > /dev/null || status=$?
+          if [ -f outage-register/out/kimpzp-outage-report.md ]; then
+            cat outage-register/out/kimpzp-outage-report.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## Rejestr awarii usług KIMPZP: NIEDOSTĘPNY (stan awarii nieznany, to nie znaczy: brak awarii)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "Poprzedni rejestr: $source" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            echo "::error::Rejestr awarii KIMPZP nie został zaktualizowany (kod $status) — stan awarii nieznany."
+          fi
+          exit "$status"
+
+      - name: Artefakt rejestru awarii KIMPZP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kimpzp-outage-register
+          path: |
+            outage-register/out/kimpzp-outages.json
+            outage-register/out/kimpzp-outage-report.md
           if-no-files-found: warn
           retention-days: 90
 

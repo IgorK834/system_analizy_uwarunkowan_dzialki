@@ -40,7 +40,8 @@ def test_it_runs_on_demand_and_weekly_but_never_on_push_or_pull_request(workflow
 
 
 def test_it_has_read_only_permissions_and_does_not_touch_git(workflow: dict) -> None:
-    assert workflow["permissions"] == {"contents": "read"}
+    # `actions: read` tylko do pobrania artefaktu rejestru awarii KIMPZP z poprzednich przebiegów (bez zapisu).
+    assert workflow["permissions"] == {"contents": "read", "actions": "read"}
     commands = _commands(workflow)
     for forbidden in ("git push", "git commit", "git config", "gh pr", "gh api"):
         assert forbidden not in commands, forbidden
@@ -80,3 +81,24 @@ def test_the_results_directory_is_tracked_not_ignored(repo: Path) -> None:
     ignore = (repo / ".gitignore").read_text(encoding="utf-8")
 
     assert "live-smoke" not in ignore and "docs/evaluation" not in ignore
+
+
+def test_the_outage_register_step_never_masks_the_smoke_result_and_persists_via_artifacts(workflow: dict) -> None:
+    steps = workflow["jobs"]["live-smoke"]["steps"]
+    register = next(step for step in steps if "kimpzp_outage_register.py" in str(step.get("run", "")))
+    assert register["if"] == "always()"
+    assert register["continue-on-error"] is True  # błąd rejestru nie zmienia wyniku smoke
+    assert "GITHUB_STEP_SUMMARY" in register["run"]
+    assert "gh run download" in register["run"] and "docs/operations/kimpzp-outages.json" in register["run"]
+    assert register["env"]["GH_TOKEN"] == "${{ github.token }}"  # domyślny token, bez sekretów
+
+    smoke_index = next(i for i, step in enumerate(steps) if step.get("id") == "smoke")
+    assert steps.index(register) > smoke_index
+    upload = next(
+        step
+        for step in steps
+        if str(step.get("uses", "")).startswith("actions/upload-artifact")
+        and step["with"]["name"] == "kimpzp-outage-register"
+    )
+    assert upload["if"] == "always()"
+    assert "kimpzp-outages.json" in upload["with"]["path"]
