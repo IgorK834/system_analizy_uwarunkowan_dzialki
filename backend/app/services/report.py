@@ -261,7 +261,17 @@ def _build_report_context(
         "infrastructure": [_infrastructure_context(item) for item in response.infrastructure],
         "quality": _quality_context(response, quality, domains, export_time),
         "sources": [_source_context(source) for source in response.sources],
+        **_message_terms(),
         "limitations": _build_limitations(response, maps),
+    }
+
+
+def _message_terms() -> dict[str, str]:
+    """Opisy poziomów komunikatów i metryki pewności (#329) ze wspólnego słownika."""
+    return {
+        "severity_help": terms_term("warning_severity_help"),
+        "confidence_metric": terms_term("confidence_metric"),
+        "confidence_help": terms_term("confidence_metric_help"),
     }
 
 
@@ -290,6 +300,7 @@ def _build_annex_context(
         "parcel_identifier": _cover_subject(response),
         "subject_label": "Teren" if response.area_composition is not None else "Działka",
         "sources": [_source_context(source) for source in response.sources],
+        **_message_terms(),
         "provenance": _provenance_context(response, maps, record, quality),
         "field_mapping": _field_mapping_context(response),
     }

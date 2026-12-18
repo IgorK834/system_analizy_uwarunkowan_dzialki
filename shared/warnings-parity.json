@@ -1,0 +1,58 @@
+{
+ "schema": "warnings-parity/1",
+ "description": "Wspólne przypadki dla grupowania ostrzeżeń i deduplikacji źródeł (#329): sprawdzane przez backend (app/schemas/warning_consolidation.py) i frontend (lib/warnings.ts). Przypadek 23_8 odtwarza ostrzeżenia z audytu 2026-10 dla działki 141801_4.0701.23/8 (9 ostrzeżeń); oryginalna odpowiedź audytu nie zachowała się w repozytorium.",
+ "cases": [
+  {
+   "name": "23_8_audit",
+   "warnings": [
+    {"code": "MPZP_MULTIPLE_ACTS_AT_POINT", "message": "W punkcie działki obowiązuje więcej niż jeden plan miejscowy; akt nie został wybrany automatycznie.", "severity": "warning", "source_name": "mpzp"},
+    {"code": "OUZ_DATA_UNAVAILABLE", "message": "Brak danych geometrycznych OUZ nie potwierdza położenia działki poza OUZ.", "severity": "error", "source_name": "ouz"},
+    {"code": "POG_SCENARIO_UNKNOWN", "message": "Brak potwierdzonego, obowiązującego POG wymaga ręcznej weryfikacji w Rejestrze Urbanistycznym.", "severity": "error", "source_name": "pog"},
+    {"code": "ISOK_WARNING", "message": "isok_review: Wynik wymaga ręcznej weryfikacji.", "severity": "warning", "source_name": "isok"},
+    {"code": "GDOS_WARNING", "message": "gdos_review: Wynik wymaga ręcznej weryfikacji.", "severity": "warning", "source_name": "gdos"},
+    {"code": "NMT_WARNING", "message": "nmt_review: Wynik wymaga ręcznej weryfikacji", "severity": "warning", "source_name": "nmt"},
+    {"code": "KIUT_WARNING", "message": "kiut_review: WYNIK  wymaga ręcznej weryfikacji.", "severity": "warning", "source_name": "kiut"},
+    {"code": "MPZP_POG_COMPATIBILITY_UNKNOWN", "message": "Wynik wymaga ręcznej weryfikacji.", "severity": "warning", "source_name": "planning_compatibility"},
+    {"code": "POG_REVIEW", "message": "pog_review: Wynik wymaga ręcznej weryfikacji.", "severity": "warning", "source_name": "pog"}
+   ],
+   "sources": [
+    {"source_id": "uldk", "source_name": "ULDK", "data_release_id": null, "act_version": null, "confidence": 0.95, "manual_review_required": false},
+    {"source_id": "gdos", "source_name": "GDOŚ", "data_release_id": null, "act_version": null, "confidence": 0.85, "manual_review_required": false},
+    {"source_id": "isok", "source_name": "ISOK", "data_release_id": null, "act_version": null, "confidence": 0.9, "manual_review_required": false},
+    {"source_id": "gdos", "source_name": "GDOŚ", "data_release_id": null, "act_version": null, "confidence": 0.85, "manual_review_required": false},
+    {"source_id": null, "source_name": "KIUT (GUGiK)", "data_release_id": null, "act_version": null, "confidence": 0.8, "manual_review_required": false},
+    {"source_id": null, "source_name": "KIUT (GUGiK)", "data_release_id": null, "act_version": null, "confidence": 0.8, "manual_review_required": false}
+   ],
+   "expected_warnings": [
+    {"code": "MPZP_MULTIPLE_ACTS_AT_POINT", "codes": ["MPZP_MULTIPLE_ACTS_AT_POINT"], "severity": "warning", "sections": ["mpzp"]},
+    {"code": "OUZ_DATA_UNAVAILABLE", "codes": ["OUZ_DATA_UNAVAILABLE"], "severity": "info", "sections": ["ouz"]},
+    {"code": "POG_SCENARIO_UNKNOWN", "codes": ["POG_SCENARIO_UNKNOWN"], "severity": "warning", "sections": ["pog"]},
+    {"code": "ISOK_WARNING", "codes": ["ISOK_WARNING", "GDOS_WARNING", "NMT_WARNING", "KIUT_WARNING", "MPZP_POG_COMPATIBILITY_UNKNOWN", "POG_REVIEW"], "severity": "warning", "sections": ["isok", "gdos", "nmt", "kiut", "planning_compatibility", "pog"], "message": "Wynik wymaga ręcznej weryfikacji."}
+   ],
+   "expected_source_names": ["ULDK", "GDOŚ", "ISOK", "KIUT (GUGiK)"],
+   "expected_summary_warning_items": [
+    "Brak potwierdzonego, obowiązującego POG wymaga ręcznej weryfikacji w Rejestrze Urbanistycznym.",
+    "Wynik wymaga ręcznej weryfikacji."
+   ]
+  },
+  {
+   "name": "severity_is_the_highest_of_the_group_and_caps_apply_to_state_codes",
+   "warnings": [
+    {"code": "A", "message": "Źródło nie odpowiedziało.", "severity": "warning", "source_name": "isok"},
+    {"code": "B", "message": "źródło nie odpowiedziało", "severity": "error", "source_name": "gdos"},
+    {"code": "POG_VECTOR_DATA_REQUIRED", "message": "Brak danych wektorowych APP/GML.", "severity": "error", "source_name": "pog"}
+   ],
+   "sources": [
+    {"source_id": "pog_app", "source_name": "RU", "data_release_id": 7, "act_version": null, "confidence": 0.9, "manual_review_required": false},
+    {"source_id": "pog_app", "source_name": "RU", "data_release_id": 8, "act_version": null, "confidence": 0.9, "manual_review_required": false},
+    {"source_id": "pog_app", "source_name": "RU", "data_release_id": 8, "act_version": null, "confidence": 0.4, "manual_review_required": true}
+   ],
+   "expected_warnings": [
+    {"code": "A", "codes": ["A", "B"], "severity": "error", "sections": ["isok", "gdos"]},
+    {"code": "POG_VECTOR_DATA_REQUIRED", "codes": ["POG_VECTOR_DATA_REQUIRED"], "severity": "warning", "sections": ["pog"]}
+   ],
+   "expected_source_names": ["RU", "RU"],
+   "expected_source_confidence": [0.9, 0.4]
+  }
+ ]
+}

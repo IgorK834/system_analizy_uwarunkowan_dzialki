@@ -55,6 +55,8 @@ export default defineConfig({
         "lib/pogCoverage.ts",
         "lib/terrain3d.ts",
         "lib/resultSummary.ts",
+        "lib/warnings.ts",
+        "lib/confidence.ts",
         "lib/resultMapLayers.ts",
         "hooks/useAnalyzeParcel.ts",
         "hooks/useResumeAnalysis.ts",

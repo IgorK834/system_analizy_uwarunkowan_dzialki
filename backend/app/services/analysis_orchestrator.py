@@ -48,6 +48,7 @@ from app.schemas.area import AreaComposition
 from app.schemas.egib import EgibResult
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
 from app.schemas.source import SourceMetadata, warnings_from_domain_messages
+from app.schemas.warning_consolidation import unique_sources
 from app.services.land_cover import build_land_cover, missing_land_cover
 from app.modules.analysis.composition import analyze_land_cover
 from app.services.bdot_context import (
@@ -2256,20 +2257,8 @@ def _geometry_warnings(
 def _unique_sources(
     sources: Sequence[SourceMetadata | None],
 ) -> list[SourceMetadata]:
-    unique: list[SourceMetadata] = []
-    keys: set[tuple[str, str | None, datetime | None] | tuple[str, str]] = set()
-    for source in sources:
-        if source is None:
-            continue
-        key = (
-            ("source_id", source.source_id)
-            if source.source_id
-            else (source.source_name, source.source_url, source.fetched_at)
-        )
-        if key not in keys:
-            keys.add(key)
-            unique.append(source)
-    return unique
+    """Źródła bez duplikatów po ``source_id`` + ``data_release_id`` (#329); reguła wspólna z ``AnalyzeResponse``."""
+    return unique_sources(sources)
 
 
 def _log_completion(

@@ -11,6 +11,7 @@
  *  - każda etykieta pochodzi ze wspólnego słownika (`lib/labels.ts`), nigdy surowy kod.
  */
 import { capitalizeFirst, label as codeLabel, plainWarning } from "@/lib/labels";
+import { consolidateWarnings } from "@/lib/warnings";
 import { actLinks, statusPresentation } from "@/lib/mpzpActs";
 import { legalStatusShort, coverageStatusLabel } from "@/lib/pogStatus";
 import { QUALITY_SECTION_LABELS } from "@/lib/quality";
@@ -134,7 +135,7 @@ function pogZoneName(zone: PogResult["zones"][number]): string {
 function pogOutcome(result: AnalyzeResponse): TopicOutcome {
   const pog = result.pog;
   if (!pog) {
-    const noLocal = result.warnings.some((warning) => warning.code === "NO_LOCAL_RELEASE");
+    const noLocal = result.warnings.some((warning) => (warning.codes ?? [warning.code]).includes("NO_LOCAL_RELEASE"));
     return {
       unknown: noLocal ? "POG nie ma lokalnych danych dla tej gminy (to nie oznacza braku planu)" : "źródło nie zwróciło wyniku POG dla tej działki",
     };
@@ -381,8 +382,8 @@ export function buildResultSummary(result: AnalyzeResponse): ResultSummaryModel 
     });
   }
 
-  // Ostrzeżenia o weryfikacji: powtórzenia (ten sam tekst po usunięciu prefiksu reguły) zbijane do jednej pozycji.
-  for (const warning of result.warnings) {
+  // Ostrzeżenia o weryfikacji: ta sama grupowanie co w liście ostrzeżeń (#329) — jedna pozycja na treść.
+  for (const warning of consolidateWarnings(result.warnings)) {
     if (!/weryfikac/i.test(warning.message)) continue;
     addManual({ id: `warning:${normalizeWarning(warning.message)}`, text: plainWarning(warning.message), href: null, linkLabel: null });
   }

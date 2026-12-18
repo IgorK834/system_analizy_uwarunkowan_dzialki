@@ -28,7 +28,11 @@ from app.schemas.egib import EGIB_RESULT_SCHEMA_VERSION
 from app.schemas.optional_contexts import OPTIONAL_CONTEXTS_SCHEMA_VERSION
 from app.schemas.land_cover import LAND_COVER_RESULT_SCHEMA_VERSION
 from app.schemas.bdot_context import BUILDINGS_RESULT_SCHEMA_VERSION, ROAD_RESULT_SCHEMA_VERSION
-from app.schemas.source import COMPLETENESS_RESULT_SCHEMA_VERSION, QUALITY_RESULT_SCHEMA_VERSION
+from app.schemas.source import (
+    COMPLETENESS_RESULT_SCHEMA_VERSION,
+    QUALITY_RESULT_SCHEMA_VERSION,
+    WARNINGS_RESULT_SCHEMA_VERSION,
+)
 from app.modules.planning.domain.extraction_contract import PROMPT_VERSION, SCHEMA_VERSION
 from app.services.mpzp_parser import MPZP_PARSER_VERSION
 from app.services.mpzp_parser_blocks import MPZP_PARSER_VERSION_BLOCKS
@@ -68,6 +72,7 @@ RESULT_CONTRACT_VERSION: Final[str] = (
     f"+egib-v{EGIB_RESULT_SCHEMA_VERSION}"
     f"+ctx-v{OPTIONAL_CONTEXTS_SCHEMA_VERSION}"
     f"+risk-v{RISK_RESULT_SCHEMA_VERSION}"
+    f"+warnings-v{WARNINGS_RESULT_SCHEMA_VERSION}"
     f"+quality-v{QUALITY_RESULT_SCHEMA_VERSION}"
     f"+completeness-v{COMPLETENESS_RESULT_SCHEMA_VERSION}"
 )

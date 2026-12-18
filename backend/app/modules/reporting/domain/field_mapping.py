@@ -468,7 +468,7 @@ FIELD_MAPPINGS: Final[tuple[FieldMapping, ...]] = (
        "Strona 1 — liczba sprawdzonych sekcji, zakres, wersja reguły i pochodzenie kompletności; "
        "tabela 9.3 — wersja reguły", "metadata"),
     _m("headline", "parcel", "Strona 1 — komunikat nagłówkowy kompletności (wiersz „Kompletność analizy”)", "metadata"),
-    _m("warnings[].*", "quality", "Tabela 8.4 — ostrzeżenia analizy (kod, poziom, źródło, treść)",
+    _m("warnings[].*", "quality", "Tabela 8.4 — ostrzeżenia analizy (kody, poziom, sekcje, treść; ostrzeżenia o tej samej treści zgrupowane)",
        "metadata"),
     _m("sources[].*", "sources", _SOURCES_TABLE, "source_fact"),
     _omit("access_token", "sources",

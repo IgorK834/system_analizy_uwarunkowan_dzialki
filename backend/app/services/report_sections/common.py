@@ -74,14 +74,22 @@ def _source_brief(source: SourceMetadata | None) -> dict[str, Any] | None:
     }
 
 
+def _code_labels(codes: Iterable[str]) -> list[str]:
+    """Etykiety kodów zgrupowanego ostrzeżenia bez powtórzeń; zastępcza etykieta „bez opisu” tylko, gdy nie ma żadnej innej."""
+    fallback = labels_label("reason", None)
+    unique = list(dict.fromkeys(labels_label("reason", code) for code in codes))
+    return [item for item in unique if item != fallback] or unique
+
+
 def _warning_context(warning: WarningMessage) -> dict[str, Any]:
-    labels = {"info": "informacja", "warning": "ostrzeżenie", "error": "błąd"}
     return {
         "code": warning.code,
         "message": warning.message,
         "severity": warning.severity,
-        "severity_label": labels.get(warning.severity, warning.severity),
+        "severity_label": labels_label("warning_severity", warning.severity),
         "source_name": warning.source_name,
+        "sections": [labels_label("source", name) for name in warning.sections],
+        "labels": _code_labels(warning.codes),
         "label": labels_label("reason", warning.code),
     }
 

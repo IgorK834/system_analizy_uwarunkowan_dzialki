@@ -149,6 +149,14 @@ def _polygonal_geometry(geometry: BaseGeometry) -> BaseGeometry | None:
     return None
 
 
+# #329: ``error`` to awaria systemu/źródła. Błędne progi i geometria działki to błąd wejścia analizy; brak danych OUZ
+# jest stanem informacyjnym (większość gmin nie ma OUZ), a nieużyteczna geometria OUZ — ostrzeżeniem.
+_UNKNOWN_SEVERITY: dict[str, Literal["info", "warning", "error"]] = {
+    "OUZ_DATA_UNAVAILABLE": "info",
+    "OUZ_GEOMETRY_UNAVAILABLE": "warning",
+}
+
+
 def _unknown_result(code: str, message: str) -> OuzStatusResult:
     return OuzStatusResult(
         status="unknown",
@@ -158,7 +166,7 @@ def _unknown_result(code: str, message: str) -> OuzStatusResult:
         touches_ouz_boundary=False,
         manual_review_required=True,
         legal_disclaimer=OUZ_LEGAL_DISCLAIMER,
-        warnings=[_warning(code, message, severity="error")],
+        warnings=[_warning(code, message, severity=_UNKNOWN_SEVERITY.get(code, "error"))],
     )
 
 

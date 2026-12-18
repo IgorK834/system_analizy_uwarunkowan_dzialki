@@ -257,8 +257,8 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `completeness.headline` | 1 | Strona 1 — komunikat nagłówkowy kompletności | metadane |
 | `completeness.*` | 1 | Strona 1 — liczba sprawdzonych sekcji, zakres, wersja reguły i pochodzenie kompletności; tabela 9.3 — wersja reguły | metadane |
 | `headline` | 1 | Strona 1 — komunikat nagłówkowy kompletności (wiersz „Kompletność analizy”) | metadane |
-| `warnings[].*` | 8 | Tabela 8.4 — ostrzeżenia analizy (kod, poziom, źródło, treść) | metadane |
+| `warnings[].*` | 8 | Tabela 8.4 — ostrzeżenia analizy (kody, poziom, sekcje, treść; ostrzeżenia o tej samej treści zgrupowane) | metadane |
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1483.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 1485.

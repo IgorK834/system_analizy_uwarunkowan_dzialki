@@ -160,6 +160,7 @@ def analyze_pog_vectors(
             pog_vector_data.source_metadata,
             "POG_INVALID_PARCEL_GEOMETRY",
             "Geometria działki nie pozwala na powierzchniową analizę POG.",
+            severity="error",
         )
     if parcel is not parcel_geometry:
         warnings.append(
@@ -174,6 +175,7 @@ def analyze_pog_vectors(
             pog_vector_data.source_metadata,
             "POG_VECTOR_DATA_REQUIRED",
             "Brak danych wektorowych APP/GML; WMS nie wystarcza do precyzyjnej analizy POG.",
+            severity="warning",  # brak danych to nie awaria (#329)
             inherited_warnings=pog_vector_data.warnings,
         )
 
@@ -536,6 +538,7 @@ def _unknown_analysis(
     code: str,
     message: str,
     *,
+    severity: Literal["info", "warning", "error"] = "error",
     inherited_warnings: list[WarningMessage] | None = None,
 ) -> PogAnalysisResult:
     return PogAnalysisResult(
@@ -556,7 +559,7 @@ def _unknown_analysis(
         source_metadata=source_metadata.model_copy(
             update={"confidence": 0.0, "manual_review_required": True}
         ),
-        warnings=[_warning(code, message, severity="error")]
+        warnings=[_warning(code, message, severity=severity)]
         + list(inherited_warnings or []),
     )
 

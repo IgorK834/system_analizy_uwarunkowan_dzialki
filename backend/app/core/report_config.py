@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from app.shared.labels import label as shared_label
 from app.core.pog_presentation import (
     PogPresentationError,
     load_pog_presentation,
@@ -39,10 +40,11 @@ REPORT_SYSTEM_NAME: str = "System analizy uwarunkowań przestrzennych działki"
 CONFIDENCE_HIGH_THRESHOLD: float = 0.8
 CONFIDENCE_MEDIUM_THRESHOLD: float = 0.5
 
-CONFIDENCE_LABEL_HIGH: str = "wysoka"
-CONFIDENCE_LABEL_MEDIUM: str = "średnia"
-CONFIDENCE_LABEL_LOW: str = "niska"
-CONFIDENCE_LABEL_REVIEW: str = "wymaga weryfikacji"
+# Etykiety pasm pochodzą ze wspólnego słownika (kategoria ``confidence_band``, #329), tak samo jak w interfejsie.
+CONFIDENCE_LABEL_HIGH: str = shared_label("confidence_band", "high")
+CONFIDENCE_LABEL_MEDIUM: str = shared_label("confidence_band", "medium")
+CONFIDENCE_LABEL_LOW: str = shared_label("confidence_band", "low")
+CONFIDENCE_LABEL_REVIEW: str = shared_label("confidence_band", "review")
 
 
 def describe_confidence(

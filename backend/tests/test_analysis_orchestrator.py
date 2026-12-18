@@ -790,7 +790,8 @@ async def test_unexpected_context_and_discovery_errors_are_degraded() -> None:
 
     assert response.status == "partial"
     assert any(warning.code == "MPZP_DISCOVERY_ERROR" for warning in response.warnings)
-    assert sum(warning.source_name == "isok" for warning in response.warnings) == 1
+    # #329: identyczne komunikaty sekcji kontekstu są jednym wpisem z listą sekcji (isok nie znika, nie jest zdublowany).
+    assert sum("isok" in warning.sections for warning in response.warnings) == 1
 
 
 # --- tryby parsera MPZP (PV3-14) -----------------------------------------------------------------------

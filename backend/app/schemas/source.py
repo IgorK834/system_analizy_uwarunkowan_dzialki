@@ -171,6 +171,11 @@ class FormalDocumentSource(BaseModel):
         return self
 
 
+# 1.0 (#329): ``WarningMessage.codes`` i ``sections`` (ostrzeżenia o tej samej treści zgrupowane w jedno), ``sources``
+# bez duplikatów po ``source_id`` + ``data_release_id``, poziomy komunikatów o ustalonej semantyce.
+WARNINGS_RESULT_SCHEMA_VERSION = "1.0"
+
+
 class WarningMessage(BaseModel):
     code: str = Field(
         description="Krótki identyfikator ostrzeżenia.",
@@ -184,16 +189,39 @@ class WarningMessage(BaseModel):
     )
     severity: Literal["info", "warning", "error"] = Field(
         description=(
-            "Poziom istotności: info dla informacji poglądowej, warning dla "
-            "danych częściowych, error dla danych niedostępnych lub błędu sekcji."
+            "Poziom komunikatu (#329): info — stan do wiadomości, w tym brak danych w źródle, który nie jest awarią; "
+            "warning — wynik częściowy albo wymagający uwagi; error — wyłącznie awaria źródła lub systemu "
+            "(wynik sekcji nieustalony). Brak danych nigdy nie jest poziomem error."
         ),
         json_schema_extra={"example": "warning"},
     )
     source_name: str | None = Field(
         default=None,
-        description="Nazwa sekcji lub źródła, którego dotyczy ostrzeżenie.",
+        description="Nazwa sekcji lub źródła, którego dotyczy ostrzeżenie (przy ostrzeżeniu zgrupowanym — pierwszej z nich).",
         json_schema_extra={"example": "isok"},
     )
+    codes: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Wszystkie kody zgrupowanych ostrzeżeń o tej samej treści (#329); zawsze zawiera ``code``. "
+            "Logika oparta na kodach sprawdza tę listę, nie tylko ``code``."
+        ),
+    )
+    sections: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Sekcje lub źródła, których dotyczy ostrzeżenie o tej treści (#329), w kolejności pierwszego wystąpienia; "
+            "puste, gdy ostrzeżenie nie wskazuje sekcji."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def ensure_codes_and_sections(self) -> "WarningMessage":
+        if self.code not in self.codes:
+            self.codes = [self.code, *self.codes]
+        if self.source_name and self.source_name not in self.sections:
+            self.sections = [self.source_name, *self.sections]
+        return self
 
 
 def warnings_from_domain_messages(

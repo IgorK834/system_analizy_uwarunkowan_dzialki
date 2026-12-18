@@ -479,7 +479,7 @@
     {% if pog.coverage_evidence %}<tr><th>Podstawa zakresu danych</th><td>{{ pog.coverage_evidence.source_name }}{% if pog.coverage_evidence.raw_value %} — {{ pog.coverage_evidence.raw_value }}{% endif %}{% if pog.coverage_evidence.confirmed_at %}, {{ pog.coverage_evidence.confirmed_at }}{% endif %}{% if pog.coverage_evidence.reference %}<br><span class="mono">{{ pog.coverage_evidence.reference }}</span>{% endif %}</td></tr>{% endif %}
     {% if pog.legacy_zone %}<tr><th>Strefa dominująca (zapis v1)</th><td>{{ pog.legacy_zone.zone }}{% if pog.legacy_zone.area_ratio %} — {{ pog.legacy_zone.area_ratio }}{% endif %} <small>(snapshot sprzed kontraktu wszystkich stref)</small></td></tr>{% endif %}
     <tr><th>Uchwała</th><td>{{ pog.uchwala_nr or not_specified }}{% if pog.uchwala_date %} z {{ pog.uchwala_date }}{% endif %}</td></tr>
-    <tr><th>Pewność i weryfikacja</th><td>{% if pog.confidence %}{{ pog.confidence.pct }} ({{ pog.confidence.label }}){% else %}{{ not_specified }}{% endif %}{% if pog.manual_review_required %} <span class="tag tag-review">wynik POG wymaga ręcznej weryfikacji</span>{% endif %}</td></tr>
+    <tr><th>{{ confidence_metric }}</th><td>{% if pog.confidence %}{{ pog.confidence.pct }} ({{ pog.confidence.label }}){% else %}{{ not_specified }}{% endif %}{% if pog.manual_review_required %} <span class="tag tag-review">wynik POG wymaga ręcznej weryfikacji</span>{% endif %}</td></tr>
   </table>
   {% for note in pog.status_notes %}<p class="note">{{ note }}</p>{% endfor %}
 
@@ -958,13 +958,14 @@
   {% if quality.warnings %}
   <table class="data">
     <colgroup><col style="width: 14%"><col style="width: 22%"><col style="width: 16%"><col style="width: 48%"></colgroup>
-    <thead><tr><th>Poziom</th><th>Kod</th><th>Źródło</th><th>Treść</th></tr></thead>
+    <thead><tr><th>Poziom</th><th>Kod</th><th>Sekcje</th><th>Treść</th></tr></thead>
     <tbody>
     {% for warning in quality.warnings %}
-      <tr><td>{{ warning.severity_label }}</td><td>{{ warning.code|lbl("reason") }}</td><td>{{ (warning.source_name|lbl("source")) if warning.source_name else "—" }}</td><td>{{ warning.message }}</td></tr>
+      <tr><td>{{ warning.severity_label }}</td><td>{{ warning.labels|join("; ") }}</td><td>{{ warning.sections|join(", ") if warning.sections else "—" }}</td><td>{{ warning.message }}</td></tr>
     {% endfor %}
     </tbody>
   </table>
+  <p class="note">{{ severity_help }}</p>
   {% else %}
   <p class="note">Analiza nie zapisała ostrzeżeń.</p>
   {% endif %}
@@ -977,17 +978,18 @@
   {% if sources %}
   <table class="data">
     <colgroup><col style="width: 40%"><col style="width: 22%"><col style="width: 38%"></colgroup>
-    <thead><tr><th>Źródło</th><th>Stan na (pobrano)</th><th>Pewność / weryfikacja</th></tr></thead>
+    <thead><tr><th>Źródło</th><th>Stan na (pobrano)</th><th>{{ confidence_metric }}</th></tr></thead>
     <tbody>
     {% for source in sources %}
       <tr data-row="source">
         <td>{{ source.source_name|lbl("source") }}</td>
         <td>{{ source.fetched_at if source.fetched_at else "brak danych" }}</td>
-        <td>{{ source.confidence_pct }} ({{ source.confidence_label }}) — <small>{{ "wymaga ręcznej weryfikacji" if source.manual_review_required else "nie wymaga weryfikacji" }}</small></td>
+        <td>{{ source.confidence_pct }} ({{ source.confidence_label }})</td>
       </tr>
     {% endfor %}
     </tbody>
   </table>
+  <p class="note">{{ confidence_help }}</p>
   {% else %}
   <p class="empty">Dane niedostępne — brak zarejestrowanych źródeł dla tej analizy.</p>
   {% endif %}

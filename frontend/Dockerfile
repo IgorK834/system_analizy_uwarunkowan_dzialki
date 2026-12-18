@@ -13,6 +13,7 @@ COPY --from=shared pog-presentation.json /workspace/shared/pog-presentation.json
 COPY --from=shared labels.pl.json /workspace/shared/labels.pl.json
 # PV3-04: reguły symbolu strefy i przypadki zgodności wspólne z backendem.
 COPY --from=shared zone-symbol-rules.json /workspace/shared/zone-symbol-rules.json
+COPY --from=shared warnings-parity.json /workspace/shared/warnings-parity.json
 COPY . .
 
 FROM source AS build

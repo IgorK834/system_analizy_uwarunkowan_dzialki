@@ -1,13 +1,17 @@
 {
  "schema": "labels/1",
- "version": "2026-12-11.1",
+ "version": "2026-12-17.1",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
   "gdos_full": "Generalna Dyrekcja Ochrony Środowiska (GDOŚ)",
   "release": "Wydanie",
   "as_of": "Stan na",
-  "generic_note": "brak opisu w słowniku"
+  "generic_note": "brak opisu w słowniku",
+  "warning_severity_help": "Informacja — stan do wiadomości (np. brak danych w źródle, który nie jest awarią). Ostrzeżenie — wynik częściowy albo wymagający uwagi. Błąd źródła lub systemu — awaria źródła albo analizy, wynik sekcji jest nieustalony. Brak danych nie jest błędem i nie oznacza braku ograniczeń.",
+  "warning_sections": "Dotyczy sekcji",
+  "confidence_metric": "Pewność danych źródła",
+  "confidence_metric_help": "Pewność danych źródła (0–100%) ocenia wiarygodność samej odpowiedzi źródła, nie pewność wniosku prawnego. Gdy wynik wymaga ręcznej weryfikacji, zamiast opisu słownego pokazujemy „wymaga weryfikacji”."
  },
  "fallbacks": {
   "default": "wartość bez opisu w słowniku",
@@ -23,7 +27,9 @@
   "freshness": "świeżość bez opisu w słowniku",
   "reason": "przyczyna bez opisu w słowniku (szczegóły w danych źródła)",
   "chain_outcome": "rozstrzygnięcie bez opisu w słowniku",
-  "distance_reference": "punkt odniesienia odległości bez opisu w słowniku"
+  "distance_reference": "punkt odniesienia odległości bez opisu w słowniku",
+  "warning_severity": "poziom komunikatu bez opisu w słowniku",
+  "confidence_band": "poziom pewności bez opisu w słowniku"
  },
  "categories": {
   "risk_type": {
@@ -406,7 +412,11 @@
    "missing_area": "luka: część obszaru aktu nie ma przypisanej strefy",
    "overlapping_zones": "strefy nakładają się na siebie",
    "zones_outside_boundary": "część stref leży poza granicą aktu",
-   "share_sum_out_of_tolerance": "suma udziałów odbiega od 100% ponad tolerancję"
+   "share_sum_out_of_tolerance": "suma udziałów odbiega od 100% ponad tolerancję",
+   "OUZ_DATA_UNAVAILABLE": "brak danych OUZ w źródle (nie potwierdza położenia poza OUZ)",
+   "OUZ_GEOMETRY_UNAVAILABLE": "dane OUZ bez użytecznej geometrii",
+   "POG_SCENARIO_UNKNOWN": "brak potwierdzonego, obowiązującego planu ogólnego",
+   "POG_VECTOR_DATA_REQUIRED": "brak danych wektorowych planu ogólnego"
   },
   "source": {
    "prg_commune_boundaries": "PRG — granice gmin",
@@ -495,6 +505,17 @@
    "parcel_polygon_to_carriageway_axis": "od obrysu działki do osi jezdni",
    "parcel_polygon_to_building_footprint": "od obrysu działki do obrysu budynku",
    "parcel_polygon_to_forest_polygon": "od obrysu działki do granicy lasu"
+  },
+  "warning_severity": {
+   "info": "Informacja",
+   "warning": "Ostrzeżenie",
+   "error": "Błąd źródła lub systemu"
+  },
+  "confidence_band": {
+   "high": "wysoka",
+   "medium": "średnia",
+   "low": "niska",
+   "review": "wymaga weryfikacji"
   }
  }
 }

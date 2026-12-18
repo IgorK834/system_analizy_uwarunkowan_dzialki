@@ -551,7 +551,7 @@ def _scenario_unknown_warning() -> WarningMessage:
     return _warning(
         "POG_SCENARIO_UNKNOWN",
         "Brak potwierdzonego, obowiązującego POG wymaga ręcznej weryfikacji w Rejestrze Urbanistycznym.",
-        severity="error",
+        severity="warning",
     )
 
 

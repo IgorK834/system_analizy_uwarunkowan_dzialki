@@ -34,6 +34,7 @@ from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFER
 from app.core.access_control import make_analysis_token
 from app.core.request_id import get_request_id
 
+from app.schemas.warning_consolidation import consolidate_warnings, unique_sources
 from app.schemas.source import (
     CatalogMetadataSource,
     Completeness,
@@ -2798,9 +2799,16 @@ class AnalyzeResponse(BaseModel):
         json_schema_extra={"example": []},
     )
     sources: list[SourceMetadata] = Field(
-        description="Wszystkie zewnętrzne źródła danych użyte w analizie.",
+        description="Wszystkie zewnętrzne źródła danych użyte w analizie, bez duplikatów po source_id i data_release_id.",
         json_schema_extra={"example": []},
     )
+
+    @model_validator(mode="after")
+    def consolidate_warnings_and_sources(self) -> Self:
+        """#329: jedno ostrzeżenie na treść (z listą sekcji) i jedno źródło na ``source_id`` + wydanie danych."""
+        self.warnings = consolidate_warnings(self.warnings)
+        self.sources = unique_sources(self.sources)
+        return self
 
     @computed_field(  # type: ignore[prop-decorator]
         description=(

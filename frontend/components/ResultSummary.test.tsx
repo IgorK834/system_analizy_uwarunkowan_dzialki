@@ -242,13 +242,14 @@ describe("ResultPanel — układ z kartą podsumowania (AU-301)", () => {
     expect(within(group).getByRole("button", { name: /Pliki z obrysem/ })).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("nic nie zniknęło: po rozwinięciu pełna lista ostrzeżeń zachowuje powtórzenia, które karta zbija", () => {
+  it("po rozwinięciu lista ostrzeżeń ma jeden wpis na treść z listą sekcji (#329), tak jak karta", () => {
     const result = fullResult();
-    result.warnings = [warning("mpzp_a: Wynik wymaga ręcznej weryfikacji."), warning("pog_b: Wynik wymaga ręcznej weryfikacji.")];
+    result.warnings = [warning("mpzp_a: Wynik wymaga ręcznej weryfikacji."), warning("pog_b: Wynik wymaga ręcznej weryfikacji.", "POG_REVIEW", "pog")];
     render(<ResultPanel result={result} map={null} />);
     expandAllSections();
     const section = screen.getByRole("region", { name: "Ostrzeżenia" });
-    expect(within(section).getAllByText("Wynik wymaga ręcznej weryfikacji.")).toHaveLength(2);
+    expect(within(section).getAllByText("Wynik wymaga ręcznej weryfikacji.")).toHaveLength(1);
+    expect(within(section).getByTestId("warning-sections")).toHaveTextContent("Dotyczy sekcji: miejscowy plan zagospodarowania przestrzennego, plan ogólny gminy");
     expect(screen.getByRole("region", { name: "Geometria działki" })).toBeVisible();
     expect(screen.getByRole("region", { name: "Źródła danych" })).toBeVisible();
     expect(screen.getByRole("region", { name: "Kompletność i świeżość danych" })).toBeVisible();

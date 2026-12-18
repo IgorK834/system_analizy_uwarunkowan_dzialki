@@ -36,7 +36,7 @@
   {% if sources %}
   <table class="data">
     <colgroup><col style="width: 26%"><col style="width: 17%"><col style="width: 13%"><col style="width: 8%"><col style="width: 20%"><col style="width: 16%"></colgroup>
-    <thead><tr><th>Źródło</th><th>Wersja / wydanie</th><th>Pobrano</th><th>HTTP</th><th>SHA-256 artefaktu</th><th>Pewność / weryfikacja</th></tr></thead>
+    <thead><tr><th>Źródło</th><th>Wersja / wydanie</th><th>Pobrano</th><th>HTTP</th><th>SHA-256 artefaktu</th><th>{{ confidence_metric }}</th></tr></thead>
     <tbody>
     {% for source in sources %}
       <tr data-row="source">
@@ -45,7 +45,7 @@
         <td>{{ source.fetched_at if source.fetched_at else "brak danych" }}</td>
         <td>{{ source.response_status }}</td>
         <td class="mono">{{ source.artifact_sha256 or "—" }}</td>
-        <td>{{ source.confidence_pct }} ({{ source.confidence_label }})<br><small>{{ "wymaga ręcznej weryfikacji" if source.manual_review_required else "nie wymaga weryfikacji" }}</small></td>
+        <td>{{ source.confidence_pct }} ({{ source.confidence_label }})</td>
       </tr>
     {% endfor %}
     </tbody>

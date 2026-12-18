@@ -12,7 +12,7 @@ Reguły domenowe (te same co w karcie):
 * status nagłówkowy analizy (kompletność, AU-104) ma pierwszeństwo: sekcja uznana tam za brakującą nie może być
   przedstawiona jako ustalona;
 * każda etykieta pochodzi ze wspólnego słownika (``shared/labels.pl.json``), nigdy surowy kod;
-* powtórzone ostrzeżenia o weryfikacji są zbijane do jednej pozycji (#329 — poziomy ostrzeżeń — nie jest tu robione).
+* powtórzone ostrzeżenia o weryfikacji są zbijane do jednej pozycji tą samą regułą co lista ostrzeżeń (#329).
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ from typing import Final
 
 from app.modules.reporting.domain.sections import QUALITY_SECTIONS
 from app.schemas.analyze import AnalyzeResponse, MpzpZoneResult, PogResult, RiskSectionResult
+from app.schemas.warning_consolidation import consolidate_warnings
 from app.services.report_sections.common import _format_trimmed
 from app.shared.labels import capitalize_first, label as code_label, plain_warning
 from app.shared.planning_status import COVERAGE_STATUS_LABELS_PL
@@ -186,7 +187,7 @@ def _pog_zone_name(zone: object) -> str:
 def _pog_outcome(response: AnalyzeResponse) -> _Outcome:
     pog: PogResult | None = response.pog
     if pog is None:
-        no_local = any(warning.code == "NO_LOCAL_RELEASE" for warning in response.warnings)
+        no_local = any("NO_LOCAL_RELEASE" in warning.codes for warning in response.warnings)
         return _Outcome(
             unknown=(
                 "POG nie ma lokalnych danych dla tej gminy (to nie oznacza braku planu)"
@@ -436,8 +437,8 @@ def build_result_summary(response: AnalyzeResponse) -> ResultSummary:
             )
         )
 
-    # Ostrzeżenia o weryfikacji: powtórzenia (ten sam tekst po usunięciu prefiksu reguły) zbijane do jednej pozycji.
-    for warning in response.warnings:
+    # Ostrzeżenia o weryfikacji: to samo grupowanie co w liście ostrzeżeń (#329) — jedna pozycja na treść.
+    for warning in consolidate_warnings(response.warnings):
         if not re.search(r"weryfikac", warning.message, flags=re.IGNORECASE):
             continue
         add_manual(ManualItem(f"warning:{_normalize_warning(warning.message)}", plain_warning(warning.message)))

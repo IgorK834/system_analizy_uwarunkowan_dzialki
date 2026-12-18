@@ -299,7 +299,7 @@ def _apply_resume(
         retained_warnings = [
             warning
             for warning in (analysis.warnings or [])
-            if warning.get("code") not in _RECOMPUTED_WARNING_CODES
+            if not _RECOMPUTED_WARNING_CODES.intersection([warning.get("code"), *(warning.get("codes") or [])])
         ]
         analysis.warnings = [
             *retained_warnings,

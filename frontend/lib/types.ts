@@ -94,8 +94,13 @@ export type PreviewSource = {
 export type WarningMessage = {
   code: string;
   message: string;
+  /** `error` to wyłącznie awaria źródła lub systemu; brak danych to `info` albo `warning` (#329). */
   severity: "info" | "warning" | "error";
   source_name: string | null;
+  /** Kody wszystkich zgrupowanych ostrzeżeń o tej samej treści (zawiera `code`). */
+  codes?: string[];
+  /** Sekcje, których dotyczy ostrzeżenie o tej treści. */
+  sections?: string[];
 };
 
 export type GeometryMetrics = {

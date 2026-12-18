@@ -184,7 +184,7 @@ def _mpzp(response: AnalyzeResponse, quality: SectionQuality) -> tuple[str, str 
             # Dwie sprzeczne wartości w jednym akcie, z których parser nie wybiera: strefa jest, ale jej parametr
             # wymaga rozstrzygnięcia przez człowieka — to wynik niepełny, nie sprawdzenie.
             return "missing", None, ["MPZP_PARAMETER_CONFLICT"]
-        warning_codes = {warning.code for warning in response.warnings}
+        warning_codes = {code for warning in response.warnings for code in warning.codes}
         blocking = sorted(
             warning_codes & (_LLM_DEGRADATION_WARNINGS | (_VECTOR_COVERAGE_WARNINGS if "vector_intersection" in methods else set()))
         )

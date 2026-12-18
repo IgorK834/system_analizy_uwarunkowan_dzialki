@@ -1,0 +1,14 @@
+Tabela 8.4. Ostrzeżenia zapisane w analizie
+Poziom | Kod | Sekcje | Treść
+Ostrzeżenie | w punkcie działki obowiązuje kilka aktów — aktu nie wybrano automatycznie | miejscowy plan zagospodarowania przestrzennego | W punkcie działki obowiązuje więcej niż jeden plan miejscowy; akt nie został wybrany automatycznie.
+Informacja | brak danych OUZ w źródle (nie potwierdza położenia poza OUZ) | obszar uzupełnienia zabudowy (plan ogólny) | Brak danych geometrycznych OUZ nie potwierdza położenia działki poza OUZ.
+Ostrzeżenie | brak potwierdzonego, obowiązującego planu ogólnego | plan ogólny gminy | Brak potwierdzonego, obowiązującego POG wymaga ręcznej weryfikacji w Rejestrze Urbanistycznym.
+Ostrzeżenie | nie ustalono relacji między MPZP a planem ogólnym | ISOK, GDOŚ, NMT, KIUT, ocena relacji MPZP–POG, plan ogólny gminy | Wynik wymaga ręcznej weryfikacji.
+Informacja — stan do wiadomości (np. brak danych w źródle, który nie jest awarią). Ostrzeżenie — wynik częściowy albo wymagający uwagi. Błąd źródła lub systemu — awaria źródła albo analizy, wynik sekcji jest nieustalony. Brak danych nie jest błędem i nie oznacza braku ograniczeń.
+Tabela 9.1. Źródła danych użyte w analizie (skrót)
+Źródło | Stan na (pobrano) | Pewność danych źródła
+ULDK | brak danych | 95,0% (wysoka)
+GDOŚ | brak danych | 85,0% (wysoka)
+ISOK | brak danych | 90,0% (wysoka)
+KIUT (GUGiK) | brak danych | 80,0% (wysoka)
+Pewność danych źródła (0–100%) ocenia wiarygodność samej odpowiedzi źródła, nie pewność wniosku prawnego. Gdy wynik wymaga ręcznej weryfikacji, zamiast opisu słownego pokazujemy „wymaga weryfikacji”.
