@@ -150,7 +150,9 @@ def test_compose_builds_runtime_for_the_stack_and_test_target_only_under_a_profi
     assert services["address-index-sync"]["build"]["target"] == "runtime"
     assert services["backend-test"]["build"]["target"] == "test"
     assert services["backend-test"]["profiles"] == ["test"]
-    assert services["backend-test"]["environment"] == services["backend"]["environment"]
+    # #339: backend nie migruje w entrypoincie (usługa `migrate`); backend-test migruje, więc różni je tylko RUN_MIGRATIONS.
+    backend_environment = {k: v for k, v in services["backend"]["environment"].items() if k != "RUN_MIGRATIONS"}
+    assert services["backend-test"]["environment"] == backend_environment
     assert DIGEST.search(services["db"]["image"])
 
 

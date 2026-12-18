@@ -1,4 +1,9 @@
-"""Jeden, bezpieczny domyślnie limiter zapytań w oknie stałym (in-process, AU-006).
+"""Jeden, bezpieczny domyślnie limiter zapytań w oknie stałym (AU-006, wspólny między procesami: #339).
+
+Domyślnie liczniki są we wspólnej tabeli PostgreSQL (``app/core/rate_limit_store.py``), więc limit obowiązuje
+łącznie wszystkie workery i kontenery z jedną bazą (``RATE_LIMIT_BACKEND=postgres``). Gdy baza jest
+niedostępna, limiter przechodzi (bez wyjątku i bez 500) na licznik lokalny procesu — patrz ``_decide``;
+``RATE_LIMIT_BACKEND=memory`` wymusza sam licznik lokalny (testy, pojedynczy proces bez bazy).
 
 Chroni publiczne endpointy przed nadużyciem. Liczba śledzonych kluczy jest
 ograniczona (eksmisja najstarszego), aby uniknąć nieograniczonej kardynalności.
@@ -15,8 +20,10 @@ i próg z ``settings``. Klucz klienta to adres połączenia (``request.client``)
 
 from __future__ import annotations
 
+import asyncio
 import ipaddress
 import logging
+import sys
 import time
 from collections import OrderedDict
 from collections.abc import Awaitable, Callable
@@ -25,6 +32,8 @@ from functools import lru_cache
 
 from fastapi import HTTPException, Query, Request
 
+from app.core.metrics import upstream_metrics
+from app.core.rate_limit_store import SharedWindowStore, shared_store
 from app.core.settings import settings
 
 
@@ -38,12 +47,18 @@ class FixedWindowRateLimiter:
     """Limiter w oknie stałym: max ``limit`` żądań na ``window_seconds`` na klucz."""
 
     def __init__(
-        self, limit: int, window_seconds: float, max_tracked_keys: int = 10_000
+        self,
+        limit: int,
+        window_seconds: float,
+        max_tracked_keys: int = 10_000,
+        name: str = "",
     ) -> None:
         if limit <= 0 or window_seconds <= 0:
             raise ValueError("limit i window_seconds muszą być dodatnie.")
         self._limit = limit
         self._window = window_seconds
+        # Nazwa polityki = klucz licznika we wspólnej tabeli (taka sama we wszystkich procesach tego wydania).
+        self.name = name
         self._max_tracked_keys = max_tracked_keys
         # klucz -> (początek_okna, licznik)
         self._windows: OrderedDict[str, tuple[float, int]] = OrderedDict()
@@ -182,10 +197,48 @@ def client_key(request: Request) -> str:
     return _bucket(peer) if peer is not None else "unknown"
 
 
-def _enforce(limiter: FixedWindowRateLimiter, request: Request) -> None:
+def _policy_name(explicit: str | None) -> str:
+    """Nazwa polityki: jawna albo ``moduł:linia`` miejsca utworzenia limitera (stała w obrębie wydania)."""
+    if explicit:
+        return explicit
+    frame = sys._getframe(2)
+    return f"{frame.f_globals.get('__name__', '?')}:{frame.f_lineno}"
+
+
+def _decide_shared(
+    store: SharedWindowStore, limiter: FixedWindowRateLimiter, key: str
+) -> RateLimitDecision | None:
+    """Decyzja ze wspólnego licznika albo ``None`` (baza niedostępna → licznik lokalny)."""
+    result = store.hit(limiter.name, key, limiter._window)
+    if result is None:
+        return None
+    hits, seconds_left = result
+    if hits <= limiter._limit:
+        return RateLimitDecision(allowed=True, retry_after_seconds=0)
+    return RateLimitDecision(allowed=False, retry_after_seconds=max(1, int(seconds_left) + 1))
+
+
+async def _decide(limiter: FixedWindowRateLimiter, key: str) -> RateLimitDecision:
+    """Wspólny licznik PostgreSQL; przy awarii bazy licznik lokalny procesu (nigdy wyjątek, nigdy „bez limitu”).
+
+    Polityka błędu (#339, ADR-041): dla WSZYSTKICH klas endpointów degradacja do limitu lokalnego (fail-soft):
+    efektywny limit rośnie wtedy najwyżej do N × próg (N = liczba procesów), a żądania nie są odrzucane z powodu
+    awarii samego limitera. Endpointy zależne od bazy i tak zwrócą 503 ``DATABASE_UNAVAILABLE`` same.
+    """
+    if settings.rate_limit_backend == "postgres":
+        store = shared_store()
+        if store is not None:
+            decision = await asyncio.to_thread(_decide_shared, store, limiter, key)
+            if decision is not None:
+                return decision
+            upstream_metrics.increment("rate_limit.degraded")
+    return limiter.check(key)
+
+
+async def _enforce(limiter: FixedWindowRateLimiter, request: Request) -> None:
     if not settings.rate_limit_enabled:
         return
-    decision = limiter.check(client_key(request))
+    decision = await _decide(limiter, client_key(request))
     if not decision.allowed:
         raise HTTPException(
             status_code=429,
@@ -194,7 +247,7 @@ def _enforce(limiter: FixedWindowRateLimiter, request: Request) -> None:
         )
 
 
-def rate_limit(limit: int) -> Callable[[Request], Awaitable[None]]:
+def rate_limit(limit: int, name: str | None = None) -> Callable[[Request], Awaitable[None]]:
     """Zależność FastAPI: ``limit`` żądań na minutę na klienta (429 po przekroczeniu).
 
     Zależność jest ``async``, więc limiter działa wyłącznie w wątku pętli
@@ -202,19 +255,19 @@ def rate_limit(limit: int) -> Callable[[Request], Awaitable[None]]:
     dostępny jako atrybut ``limiter`` zależności (testy ustawiają próg i sprawdzają
     pokrycie tras).
     """
-    limiter = FixedWindowRateLimiter(limit=limit, window_seconds=_WINDOW_SECONDS)
+    limiter = FixedWindowRateLimiter(limit=limit, window_seconds=_WINDOW_SECONDS, name=_policy_name(name))
     _LIMITERS.append(limiter)
 
     async def dependency(request: Request) -> None:
-        _enforce(limiter, request)
+        await _enforce(limiter, request)
 
     dependency.limiter = limiter  # type: ignore[attr-defined]
     return dependency
 
 
-def rate_limit_refresh(limit: int) -> Callable[[Request, bool], Awaitable[None]]:
+def rate_limit_refresh(limit: int, name: str | None = None) -> Callable[[Request, bool], Awaitable[None]]:
     """Jak ``rate_limit``, ale liczy tylko żądania z ``force_refresh=true``."""
-    limiter = FixedWindowRateLimiter(limit=limit, window_seconds=_WINDOW_SECONDS)
+    limiter = FixedWindowRateLimiter(limit=limit, window_seconds=_WINDOW_SECONDS, name=_policy_name(name))
     _LIMITERS.append(limiter)
 
     async def dependency(
@@ -222,13 +275,20 @@ def rate_limit_refresh(limit: int) -> Callable[[Request, bool], Awaitable[None]]
         force_refresh: bool = Query(False, include_in_schema=False),
     ) -> None:
         if force_refresh:
-            _enforce(limiter, request)
+            await _enforce(limiter, request)
 
     dependency.limiter = limiter  # type: ignore[attr-defined]
     return dependency
 
 
 def reset_all_rate_limiters() -> None:
-    """Czyści liczniki wszystkich limiterów utworzonych przez ``rate_limit*``."""
+    """Czyści liczniki lokalne wszystkich limiterów utworzonych przez ``rate_limit*``."""
     for limiter in _LIMITERS:
         limiter.reset()
+
+
+def reset_shared_rate_limit_counters() -> None:
+    """Czyści wspólne liczniki w bazie (testy i operatorzy po zmianie progów)."""
+    store = shared_store()
+    if store is not None:
+        store.clear()

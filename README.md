@@ -35,7 +35,7 @@ Po uruchomieniu całego zestawu frontend jest dostępny pod adresem
 
 ### Stan po pierwszym uruchomieniu
 
-Po `docker compose up --build` baza zawiera tylko schemat (migracje uruchamia entrypoint backendu): **nie ma żadnych
+Po `docker compose up --build` baza zawiera tylko schemat (migracje wykonuje usługa `migrate` pod blokadą doradczą; wiele workerów i replik: `docs/operations/deployment.md`): **nie ma żadnych
 zaimportowanych danych**. Aplikacja działa, ale w stanie ograniczonym. Pomiar na czystych wolumenach i żywych usługach
 (2026-10-08, kontener `backend` z kodem z drzewa roboczego):
 

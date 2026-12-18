@@ -7,6 +7,7 @@ from app.core.logging import configure_logging
 from app.core.request_id import RequestIdMiddleware
 from app.core.response_headers import SensitiveResponseHeadersMiddleware
 from app.core.settings import settings
+from app.core.startup_checks import check_startup
 from app.core.timing import TimingMiddleware, install_httpx_counter
 from app.modules.location.api.router import router as address_search_router
 from app.modules.documents.api.router import router as documents_router
@@ -26,6 +27,8 @@ from app.routers.terrain_tiles import router as terrain_tiles_router
 from app.services.wms_tiles import wms_tile_registry
 
 configure_logging()
+# #339: odmowa startu przy wielu procesach lub profilu production bez stałego klucza tokenów oraz przy puli ponad budżet.
+check_startup()
 
 
 @asynccontextmanager

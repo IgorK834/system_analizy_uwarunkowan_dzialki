@@ -46,6 +46,16 @@ x-backend-environment: &backend-environment
     MPZP_LLM_DRIFT_STATE_FILE: ${MPZP_LLM_DRIFT_STATE_FILE:-/var/lib/dzialki/llm-drift.json}
     GEMINI_API_KEY: ${GEMINI_API_KEY:-}
     RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+    # #339 (ADR-041): liczniki wspólne w PostgreSQL (limit łączny dla wszystkich workerów i replik); `memory` = licznik procesu.
+    RATE_LIMIT_BACKEND: ${RATE_LIMIT_BACKEND:-postgres}
+    RATE_LIMIT_DB_TIMEOUT_SECONDS: ${RATE_LIMIT_DB_TIMEOUT_SECONDS:-1}
+    RATE_LIMIT_DB_COOLDOWN_SECONDS: ${RATE_LIMIT_DB_COOLDOWN_SECONDS:-5}
+    # #339: profil i liczba procesów API. `APP_ENV=production` i WEB_CONCURRENCY > 1 wymagają stałego ACCESS_TOKEN_SECRET(S).
+    APP_ENV: ${APP_ENV:-development}
+    WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
+    DB_POOL_SIZE: ${DB_POOL_SIZE:-}
+    DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-}
+    DB_CONNECTION_BUDGET: ${DB_CONNECTION_BUDGET:-80}
     RATE_LIMIT_ANALYZE_PER_MINUTE: ${RATE_LIMIT_ANALYZE_PER_MINUTE:-20}
     RATE_LIMIT_REFRESH_PER_MINUTE: ${RATE_LIMIT_REFRESH_PER_MINUTE:-5}
     RATE_LIMIT_REPORT_PER_MINUTE: ${RATE_LIMIT_REPORT_PER_MINUTE:-30}
@@ -121,6 +131,27 @@ services:
       timeout: 5s
       retries: 10
 
+  # #339 (ADR-041): migracje jako osobny krok wdrożenia. Jednorazowy kontener wykonuje `alembic upgrade head` pod blokadą
+  # doradczą PostgreSQL (`app.db.migrate`); usługi aplikacyjne czekają na jego sukces i same nie migrują (RUN_MIGRATIONS=false),
+  # więc N replik backendu nie ściga się o schemat. Ręcznie: `docker compose run --rm migrate`. Bez tej usługi (np. stos E2E,
+  # `backend-test`) entrypoint nadal migruje, ale także pod tą samą blokadą.
+  migrate:
+    image: dzialki-backend-runtime
+    build:
+      context: ./backend
+      target: runtime
+      additional_contexts:
+        shared: ./shared
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://app:app@db:5432/dzialki}
+      MIGRATE_LOCK_TIMEOUT_SECONDS: ${MIGRATE_LOCK_TIMEOUT_SECONDS:-600}
+      RUN_MIGRATIONS: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "-m", "app.db.migrate"]
+    restart: "no"
+
   backend:
     image: dzialki-backend-runtime
     build:
@@ -131,10 +162,14 @@ services:
       # ten sam plik trafia do obrazu frontendu.
       additional_contexts:
         shared: ./shared
-    environment: *backend-environment
+    environment:
+      <<: *backend-environment
+      RUN_MIGRATIONS: "false"
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "8000:8000"
     volumes:
@@ -190,6 +225,7 @@ services:
         shared: ./shared
     # Własne, minimalne środowisko: usługa importu nie potrzebuje kluczy LLM ani limitów API (klucz Gemini tylko dla backendu).
     environment:
+      RUN_MIGRATIONS: "false"
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://app:app@db:5432/dzialki}
       IMPORT_ARTIFACT_STORAGE_DIR: /var/lib/dzialki/import-artifacts
       IMPORT_WFS_CONCURRENCY: ${IMPORT_WFS_CONCURRENCY:-4}
@@ -202,6 +238,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     volumes:
       - import_artifacts:/var/lib/dzialki/import-artifacts
       - ./docs:/app/docs:ro
@@ -222,6 +260,7 @@ services:
       additional_contexts:
         shared: ./shared
     environment:
+      RUN_MIGRATIONS: "false"
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://app:app@db:5432/dzialki}
       IMPORT_ARTIFACT_STORAGE_DIR: /var/lib/dzialki/import-artifacts
       IMPORT_WFS_CONCURRENCY: ${IMPORT_WFS_CONCURRENCY:-4}
@@ -241,6 +280,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     volumes:
       - import_artifacts:/var/lib/dzialki/import-artifacts
       - ./docs:/app/docs:ro
@@ -268,6 +309,7 @@ services:
       additional_contexts:
         shared: ./shared
     environment:
+      RUN_MIGRATIONS: "false"
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://app:app@db:5432/dzialki}
       ADDRESS_DICTIONARY_SOAP_URL: ${ADDRESS_DICTIONARY_SOAP_URL:-https://mapy.geoportal.gov.pl/wss/service/SLNOFF/guest/slowniki-offline}
       ADDRESS_INDEX_TERYT_SCOPES: ${ADDRESS_INDEX_TERYT_SCOPES:-02,04,06,08,10,12,14,16,18,20,22,24,26,28,30,32}
@@ -279,6 +321,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     volumes:
       - ./docs:/app/docs:ro
     command:
@@ -305,6 +349,7 @@ services:
     # Własne, minimalne środowisko (jak pog-sync i address-index-sync): import POG i słowników adresowych oraz kontrola przez API —
     # bez kluczy LLM i limitów API (klucz Gemini tylko dla backendu).
     environment:
+      RUN_MIGRATIONS: "false"
       DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://app:app@db:5432/dzialki}
       DEMO_API_BASE_URL: ${DEMO_API_BASE_URL:-http://backend:8000}
       IMPORT_ARTIFACT_STORAGE_DIR: /var/lib/dzialki/import-artifacts
@@ -324,6 +369,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
       backend:
         condition: service_healthy
     volumes:

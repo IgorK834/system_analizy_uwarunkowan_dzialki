@@ -48,7 +48,8 @@ def test_backend_container_runs_alembic_before_starting_api() -> None:
     entrypoint = (backend_dir / "docker-entrypoint.sh").read_text(encoding="utf-8")
 
     assert 'ENTRYPOINT ["dzialki-entrypoint"]' in dockerfile
-    assert "alembic upgrade head" in entrypoint
+    assert "python -m app.db.migrate" in entrypoint
+    assert "RUN_MIGRATIONS" in entrypoint
     assert 'exec "$@"' in entrypoint
 
 

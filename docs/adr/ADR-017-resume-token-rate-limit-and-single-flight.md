@@ -52,7 +52,7 @@ Audyt 2026-10-05 wykazał trzy luki w tej samej warstwie dostępu do analiz:
   `test_env_example_*` pilnuje wartości, README opisuje, kiedy włączać. Lokalny, ignorowany `.env` został poprawiony ręcznie.
 - Pokrycie wszystkich tras pilnuje `tests/test_rate_limit_coverage.py`: lista operacji pochodzi z OpenAPI, więc nowy endpoint
   bez limitera wywraca test; każda operacja ma też test 429 z `Retry-After`.
-- Konsekwencja przyjęta świadomie: limiter pozostaje w procesie (N workerów = N × limit). Rozproszony limiter (Redis) jest
+- Konsekwencja przyjęta świadomie (zastąpiona w #339, ADR-041: liczniki są teraz wspólne w PostgreSQL): limiter pozostaje w procesie (N workerów = N × limit). Rozproszony limiter (Redis) jest
   osobnym zadaniem; `docker-compose.yml` nadal publikuje port 8000 na wszystkich interfejsach — samo wyłączenie zaufania do
   nagłówka usuwa obejście, a zawężenie wiązania portu zostaje decyzją właściciela.
 

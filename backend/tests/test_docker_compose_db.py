@@ -210,3 +210,56 @@ def test_compression_ratio_limit_is_not_relaxed_anywhere_in_compose(repo_root: P
 
     assert configured == set()
     assert _WARSAW_ADDRESS_PACKAGE_UNCOMPRESSED_BYTES / 223_497_866 < 200
+
+
+# --- #339: migracje jako osobny krok, wspólny limiter, wielu workerów ---
+
+_MIGRATING_SERVICES = ("backend", "pog-sync", "import-scheduler", "address-index-sync", "demo-seed")
+
+
+def test_migrate_service_runs_the_locked_migration_once_and_does_not_restart(compose: dict) -> None:
+    migrate = get_service(compose, "migrate")
+
+    assert migrate["command"] == ["python", "-m", "app.db.migrate"]
+    assert migrate["restart"] == "no"
+    assert migrate["environment"]["RUN_MIGRATIONS"] == "false"
+    assert migrate["depends_on"]["db"]["condition"] == "service_healthy"
+    assert "profiles" not in migrate  # startuje z `docker compose up` bez profilu
+
+
+@pytest.mark.parametrize("name", _MIGRATING_SERVICES)
+def test_application_services_wait_for_migrate_and_do_not_migrate_themselves(compose: dict, name: str) -> None:
+    service = get_service(compose, name)
+
+    assert service["depends_on"]["migrate"]["condition"] == "service_completed_successfully"
+    assert service["environment"]["RUN_MIGRATIONS"] == "false"
+
+
+def test_test_service_and_e2e_stack_keep_migrating_in_the_entrypoint(compose: dict, repo_root: Path) -> None:
+    """``backend-test`` i stos E2E nie mają usługi ``migrate``: entrypoint migruje (pod blokadą doradczą)."""
+    assert "RUN_MIGRATIONS" not in compose["services"]["backend-test"]["environment"]
+    import yaml
+
+    e2e = yaml.safe_load((repo_root / "docker-compose.e2e.yml").read_text(encoding="utf-8"))
+    assert "migrate" not in e2e["services"]
+    assert "RUN_MIGRATIONS" not in e2e["services"]["backend"]["environment"]
+
+
+def test_compose_exposes_the_shared_limiter_and_multi_worker_settings(compose: dict) -> None:
+    environment = get_service(compose, "backend")["environment"]
+
+    assert environment["RATE_LIMIT_BACKEND"] == "${RATE_LIMIT_BACKEND:-postgres}"
+    assert environment["APP_ENV"] == "${APP_ENV:-development}"
+    assert environment["WEB_CONCURRENCY"] == "${WEB_CONCURRENCY:-1}"
+    assert "DB_POOL_SIZE" in environment and "DB_CONNECTION_BUDGET" in environment
+
+
+def test_env_example_matches_the_new_defaults(repo_root: Path) -> None:
+    from app.core.settings import Settings
+
+    assignments = _env_assignments(repo_root)
+    defaults = Settings(_env_file=None)
+
+    assert assignments["RATE_LIMIT_BACKEND"] == defaults.rate_limit_backend
+    assert assignments["APP_ENV"] == defaults.app_env
+    assert int(assignments["WEB_CONCURRENCY"]) == defaults.web_concurrency

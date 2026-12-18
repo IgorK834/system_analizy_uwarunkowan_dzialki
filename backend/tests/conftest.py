@@ -93,6 +93,14 @@ def reset_pog_state_caches() -> None:
 
 
 @pytest.fixture(autouse=True)
+def rate_limit_memory_backend(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Testy limitera zwykle używają licznika lokalnego procesu (bez bazy i bez współdzielenia stanu między testami);
+    wspólny licznik PostgreSQL (#339) sprawdza ``test_rate_limit_shared`` — ustawia ``rate_limit_backend`` sam."""
+    if request.module.__name__.rsplit(".", 1)[-1] != "test_rate_limit_shared":
+        monkeypatch.setattr(settings, "rate_limit_backend", "memory")
+
+
+@pytest.fixture(autouse=True)
 def reset_rate_limiters() -> None:
     """Liczniki limitów są globalne w procesie — testy nie mogą się nimi dzielić."""
     reset_all_rate_limiters()

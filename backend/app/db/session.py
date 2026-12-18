@@ -7,11 +7,20 @@ from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import NullPool
 
 from app.core.settings import settings
+from app.core.startup_checks import detected_workers, pool_sizing
 
 
 # Kontenery bazy i backendu mogą restartować się niezależnie, więc sprawdzamy
 # połączenie przed użyciem i unikamy pracy na przeterminowanych socketach.
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+# #339: pula wymiarowana liczbą procesów API (budżet połączeń: ``app/core/startup_checks.py``).
+_pool_size, _max_overflow = pool_sizing(settings, detected_workers())
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+    pool_size=_pool_size,
+    max_overflow=_max_overflow,
+    pool_timeout=settings.db_pool_timeout_seconds,
+)
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

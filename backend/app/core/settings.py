@@ -381,6 +381,16 @@ class Settings(BaseSettings):
     # Zgodność wstecz: pojedynczy sekret jest traktowany jak lista z jednym kluczem ``default``.
     # Pusta lista i pusty sekret = losowy klucz procesu (tokeny znikają po restarcie).
     access_token_secret: str = ""
+    # Profil uruchomienia (#339): ``production`` wymaga stałego klucza tokenów (``ACCESS_TOKEN_SECRET(S)``) — inaczej
+    # aplikacja nie startuje. To samo dotyczy liczby procesów > 1 (``WEB_CONCURRENCY`` albo ``--workers N``).
+    app_env: str = "development"
+    web_concurrency: int = Field(default=1, ge=1, le=64)
+    # Pula połączeń żądań na proces (``None`` = wyliczona z ``db_connection_budget`` i liczby procesów, patrz
+    # ``app/core/startup_checks.py``). Budżet to górna granica połączeń wszystkich procesów API do bazy.
+    db_pool_size: int | None = Field(default=None, ge=1, le=100)
+    db_max_overflow: int | None = Field(default=None, ge=0, le=200)
+    db_pool_timeout_seconds: float = Field(default=30.0, gt=0)
+    db_connection_budget: int = Field(default=80, ge=4)
     # Okres ważności tokenu z pola ``access_token`` odpowiedzi analizy i linków „Udostępnij” oraz
     # bezpośrednich pobrań z ``POST /analyze/{id}/links`` (sekundy). Token po ``exp`` daje 403.
     access_token_ttl_seconds: int = Field(default=30 * 24 * 3600, ge=60)
@@ -390,8 +400,13 @@ class Settings(BaseSettings):
     admin_api_keys: str = ""
     # Limity zapytań na klienta w oknie 60 s dla kosztownych endpointów (każda
     # analiza odpytuje zewnętrzne usługi GIS, raport uruchamia WeasyPrint).
-    # Limiter jest in-process: przy N workerach efektywny limit to N × wartość.
+    # Liczniki są wspólne dla wszystkich workerów i kontenerów z jedną bazą (``rate_limit_backend=postgres``, #339,
+    # ADR-041); ``memory`` = licznik lokalny procesu (N workerów = N × wartość; testy i uruchomienia bez bazy).
+    # Przy awarii bazy limiter przechodzi na licznik lokalny (bez 500) i nie ponawia prób przez ``cooldown``.
     rate_limit_enabled: bool = True
+    rate_limit_backend: Literal["postgres", "memory"] = "postgres"
+    rate_limit_db_timeout_seconds: float = Field(default=1.0, gt=0, le=30)
+    rate_limit_db_cooldown_seconds: float = Field(default=5.0, ge=0, le=600)
     rate_limit_analyze_per_minute: int = Field(default=20, ge=1)
     rate_limit_refresh_per_minute: int = Field(default=5, ge=1)
     rate_limit_report_per_minute: int = Field(default=30, ge=1)
@@ -472,6 +487,12 @@ class Settings(BaseSettings):
     @classmethod
     def empty_limit_means_unlimited(cls, value: Any) -> Any:
         # ``MPZP_LLM_DAILY_TOKEN_LIMIT=`` (pusty) znaczy „bez limitu”, a nie 0.
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("db_pool_size", "db_max_overflow", mode="before")
+    @classmethod
+    def blank_pool_value_means_derived(cls, value: Any) -> Any:
+        # ``DB_POOL_SIZE=`` (pusty, jak w docker-compose.yml) = wartość wyliczona z budżetu połączeń.
         return None if isinstance(value, str) and not value.strip() else value
 
     @field_validator("access_token_secrets")
