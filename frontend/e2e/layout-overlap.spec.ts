@@ -1,12 +1,13 @@
 // Regresja układu: żadna kontrolka panelu wyszukiwania nie jest zasłonięta przez panel warstw POG (desktop i mobile),
 // w każdej zakładce. Uzupełnia sprawdzenie listy podpowiedzi (Task 21.8) o pozostałe przyciski panelu.
-import { expect, openApp, test } from "./support/fixtures";
+import { expect, openApp, openSearch, test } from "./support/fixtures";
 import { coveredSearchControls } from "./support/layout";
 
 const TABS = ["Mapa", "Adres", "Identyfikator działki", "Teren"] as const;
 
 async function expectNoCoveredControls(page: import("@playwright/test").Page): Promise<void> {
   await openApp(page);
+  await openSearch(page);
   for (const tab of TABS) {
     await page.getByRole("tab", { name: tab }).click();
     await expect(page.getByRole("tab", { name: tab })).toHaveAttribute("aria-selected", "true");

@@ -99,21 +99,21 @@ Adresy pochodzą z fixtures UUG (AU-113). Dokumenty uchwał to PDF zbudowane z r
 
 ## Regresja wizualna
 
-Zrzuty w `frontend/e2e/__screenshots__/` (15 wzorców, w tym `basemap-orto-desktop.png` i `basemap-orto-unavailable-desktop.png` oraz trzy zrzuty sekcji P2 `result-p2-*-desktop.png`; pozostałe 10: desktop 1280×800 — stan początkowy, podpowiedzi, wynik, wielostrefowość, wynik częściowy, 404, formularz ręczny;
+Zrzuty w `frontend/e2e/__screenshots__/` (21 wzorców, w tym `basemap-orto-desktop.png` i `basemap-orto-unavailable-desktop.png`, trzy zrzuty sekcji P2 `result-p2-*-desktop.png` oraz sześć zrzutów układu mobilnego/tabletowego z `mobile-sheet.spec.ts` (#333: `search-open-mobile`, `result-sheet-collapsed-mobile`, `result-sheet-full-mobile`, `layers-sheet-mobile`, `initial-tablet`, `result-krakow-tablet`); pozostałe 10: desktop 1280×800 — stan początkowy, podpowiedzi, wynik, wielostrefowość, wynik częściowy, 404, formularz ręczny;
 mobile 375×812 — stan początkowy, podpowiedzi, wynik). Próg: `maxDiffPixelRatio` 0,002 i `threshold` 0,2 na piksel (`playwright.config.ts`). Deterministyczność:
 obraz Playwright z przypiętą wersją i zestawem czcionek, Chromium z programowym WebGL (SwiftShader), czas zamrożony na 2026-12-08 10:00 (strefa Europe/Warsaw, język pl-PL),
 `reducedMotion`, wstrzyknięty CSS wyłączający animacje i przejścia, kafle podstawowe lokalne. Wzorce odnawia się wyłącznie w tym samym obrazie
 (`E2E_ARGS=--update-snapshots`); zrzuty z innego systemu lub czcionek nie będą zgodne.
 
-## Scenariusze (35 testów)
+## Scenariusze (44 testy)
 
 Po identyfikatorze; po adresie (lista podpowiedzi widoczna i niezasłonięta wg `document.elementFromPoint`); klik na mapie; 404 oraz 5xx z kodem zgłoszenia równym `X-Request-ID`;
 ręczny symbol strefy; wielostrefowość; wynik częściowy (ISOK niedostępny — sekcja powodziowa to „brak danych”, nie „brak ograniczenia”); pobranie PDF i pakietu audytowego
-(SHA-256 z nagłówka, manifestu ZIP i obliczony; treść PDF zgodna z panelem i bazą); mobile 375×812; dwa testy blokady egressu; dwa testy zasłonięć kontrolek; determinizm; podkład ortofotomapy (2 testy); 10 testów wizualnych; konteksty P2 (3 scenariusze + 3 zrzuty, #388).
+(SHA-256 z nagłówka, manifestu ZIP i obliczony; treść PDF zgodna z panelem i bazą); mobile 375×812 (test z AU-305 + 7 scenariuszy arkuszy dolnych) i tablet 768×1024 (2 scenariusze, #333); dwa testy blokady egressu; dwa testy zasłonięć kontrolek; determinizm; podkład ortofotomapy (2 testy); 10 testów wizualnych; konteksty P2 (3 scenariusze + 3 zrzuty, #388).
 
 ## Znane uwagi
 
 * Test zasłonięć znalazł błąd produkcyjny: na pulpicie 1280×800 przycisk „Dodaj do terenu” w panelu wyszukiwania był przykryty przez panel POG. Poprawiono
   `max-height` kontrolek mapy (`frontend/app/globals.css`).
-* Na mobile stos wyniku (z-index 7) nachodzi na górę panelu POG: `max-height` kontrolek mapy (45vh) przekracza rezerwę 160 px. Niezmienione — decyzja o układzie należy do właściciela.
+* ~~Na mobile stos wyniku nachodził na panel POG~~ — rozwiązane w #333 (D-20): poniżej 768 px wynik i panel POG leżą w osobnych arkuszach dolnych, a `mobile-sheet.spec.ts` pilnuje braku nakładania, proporcji mapy (>= 50% wysokości), celów dotykowych >= 44 px i klawiatury. Panel wyszukiwania na mobile jest schowany za paskiem „Znajdź działkę” — helper `openSearch` (`e2e/support/fixtures.ts`) otwiera go, a `analyzeParcelId` wywołuje go sam.
 * Dla Krakowa NMT zwraca `NMT_RELIEF_WARNING` (siatka WCS nie zgadza się z zamrożonym REST) — to znane zachowanie zamrożonych danych, nie błąd.

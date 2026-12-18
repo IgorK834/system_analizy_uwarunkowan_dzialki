@@ -145,8 +145,18 @@ export async function openApp(page: Page): Promise<void> {
   await expect(page.locator(".map-canvas canvas.maplibregl-canvas")).toBeVisible();
 }
 
+/**
+ * Układ mobilny (AU-307): panel wyszukiwania jest schowany za paskiem „Znajdź działkę”. Otwiera go, jeśli pasek istnieje
+ * (poniżej 768 px) i jest zwinięty; na pulpicie nic nie robi.
+ */
+export async function openSearch(page: Page): Promise<void> {
+  const toggle = page.getByRole("button", { name: "Znajdź działkę", exact: true });
+  if ((await toggle.count()) > 0 && (await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
+}
+
 /** Wpisuje identyfikator w zakładce „Identyfikator działki” i uruchamia analizę; zwraca po pojawieniu się wyniku. */
 export async function analyzeParcelId(page: Page, parcelId: string): Promise<void> {
+  await openSearch(page);
   await page.getByRole("tab", { name: "Identyfikator działki" }).click();
   await page.getByLabel("Identyfikator działki", { exact: true }).fill(parcelId);
   await page.getByRole("button", { name: "Analizuj działkę" }).click();

@@ -4,7 +4,7 @@
 import type { Locator, Page } from "@playwright/test";
 
 import { controlApi, PARCELS } from "./support/control";
-import { analyzeParcelId, expect, openApp, test, waitForStableRender } from "./support/fixtures";
+import { analyzeParcelId, expect, openApp, openSearch, test, waitForStableRender } from "./support/fixtures";
 
 /** Elementy z wartością zależną od chwili uruchomienia (znaczniki czasu backendu w formacie ISO). */
 function volatile(page: Page): Locator[] {
@@ -77,6 +77,7 @@ test.describe("regresja wizualna — mobile 375×812", () => {
 
   test("lista podpowiedzi adresowych", async ({ page }) => {
     await openApp(page);
+    await openSearch(page);
     await page.getByRole("tab", { name: "Adres" }).click();
     await page.getByLabel("Adres", { exact: true }).fill("Kraków Floriańska 3");
     await expect(page.getByRole("listbox")).toBeVisible();

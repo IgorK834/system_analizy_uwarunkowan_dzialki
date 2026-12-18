@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import type * as maplibregl from "maplibre-gl";
 
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
+import { BottomSheet, type SheetState } from "@/components/BottomSheet";
 import { ManualZonePanel } from "@/components/ManualZonePanel";
 import { MapViewLoader } from "@/components/MapViewLoader";
 import { PogCoveragePanel } from "@/components/PogCoveragePanel";
@@ -16,10 +17,14 @@ import { Terrain3DControls } from "@/components/Terrain3DControls";
 import { useAnalyzeParcel } from "@/hooks/useAnalyzeParcel";
 import { usePogTileActivity } from "@/hooks/usePogTileActivity";
 import { usePogMapPreferences, usePogTileState } from "@/hooks/usePogTileState";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useResumeAnalysis } from "@/hooks/useResumeAnalysis";
 import { useTerrain3d } from "@/hooks/useTerrain3d";
 import { derivePogLayerStatus } from "@/lib/pogLayerState";
-import type { PogPointQuery } from "@/lib/types";
+import type { AnalyzeRequest, PogPointQuery } from "@/lib/types";
+
+const LEGAL_NOTE =
+  "Warstwy MPZP, POG i uzbrojenia są podglądem oficjalnych usług publicznych, a wektorowa mapa POG pokazuje zapisany lokalny stan danych zaimportowanych gmin. Brak obiektów na mapie nie potwierdza braku planu ani sieci.";
 
 export default function HomePage() {
   const { loading, error, result, run, reset, setResult } = useAnalyzeParcel();
@@ -50,6 +55,48 @@ export default function HomePage() {
   const [inspection, setInspection] = useState<PogPointQuery | null>(null);
   // AU-211: podczas rysowania wielokąta kliknięcia mapy dodają wierzchołki i nie otwierają inspektora.
   const [drawing, setDrawing] = useState(false);
+
+  // AU-307: poniżej 768 px mapa jest pełnoekranowa, a wynik i warstwy leżą w arkuszach dolnych.
+  const isMobile = useIsMobile();
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [layersState, setLayersState] = useState<SheetState>("half");
+  const [resultState, setResultState] = useState<SheetState>("half");
+  // Nowy wynik albo nowy obiekt do sprawdzenia otwiera arkusz wyniku do połowy (ustawiane podczas renderu, bez efektu).
+  const resultKey = `${result?.analysis_id ?? (result ? "result" : "")}|${inspection ? `${inspection.lon},${inspection.lat}` : ""}`;
+  const [seenResultKey, setSeenResultKey] = useState(resultKey);
+  if (seenResultKey !== resultKey) {
+    setSeenResultKey(resultKey);
+    if (resultKey !== "|") setResultState("half");
+  }
+  const layersButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  const toggleSearch = useCallback(() => {
+    if (!searchOpen) {
+      // Panel wyszukiwania nie może nachodzić na arkusze: otwarcie zwija wynik i zamyka warstwy.
+      setResultState("collapsed");
+      setLayersOpen(false);
+    }
+    setSearchOpen(!searchOpen);
+  }, [searchOpen]);
+
+  const toggleLayers = useCallback(() => {
+    if (!layersOpen) setSearchOpen(false);
+    setLayersOpen(!layersOpen);
+  }, [layersOpen]);
+
+  const closeLayers = useCallback(() => {
+    setLayersOpen(false);
+    layersButtonRef.current?.focus();
+  }, []);
+
+  const handleAnalyze = useCallback(
+    (payload: AnalyzeRequest) => {
+      setSearchOpen(false);
+      return run(payload);
+    },
+    [run],
+  );
 
   const { retry: retryState } = pogState;
   const { retry: retryTiles } = pogTiles;
@@ -84,6 +131,74 @@ export default function HomePage() {
     [result, resumeAnalysis, setResult],
   );
 
+  const hasResultContent = Boolean(inspection || result);
+
+  const resultContent = (
+    <>
+      {inspection && (
+        <PogFeatureInspector
+          query={inspection}
+          layerStatus={pogLayerStatus}
+          statusFilter={pogPreferences.statusFilter}
+          statusFilterLabel={STATUS_FILTER_LABELS[pogPreferences.statusFilter]}
+          analyzing={loading}
+          onAnalyze={handleAnalyzePoint}
+          onClose={() => setInspection(null)}
+        />
+      )}
+
+      {result && <ResultPanel result={result} map={map} />}
+
+      {result?.manual_zone_required && (
+        <ManualZonePanel
+          key={result.analysis_id ?? "manual-zone"}
+          result={result}
+          loading={resumeAnalysis.loading}
+          error={resumeAnalysis.error}
+          onSubmit={handleResumeSubmit}
+        />
+      )}
+
+      {result && (
+        <button type="button" className="secondary-button result-clear-button" onClick={reset}>
+          Wyczyść wynik
+        </button>
+      )}
+    </>
+  );
+
+  const layerControls = (
+    <>
+      <PogMapPanel
+        map={map}
+        layerStatus={pogLayerStatus}
+        theme={pogPreferences.theme}
+        onThemeChange={pogPreferences.setTheme}
+        statusFilter={pogPreferences.statusFilter}
+        onStatusFilterChange={pogPreferences.setStatusFilter}
+        onRetry={handlePogRetry}
+        retrying={pogState.retrying}
+      />
+      <Terrain3DControls controller={terrain3d} pogState={pogState.state} />
+      <PogCoveragePanel />
+      <PreviewOverlays result={result} map={map} />
+    </>
+  );
+
+  const resultSummary = result
+    ? (result.area_composition?.display_name ?? result.parcel?.parcel_identifier ?? "Działka")
+    : "Obiekt planu ogólnego";
+
+  // Który arkusz jest teraz widoczny — od tego zależy, ile miejsca przy dolnej krawędzi mapy zajmuje arkusz
+  // (atrybucja mapy i przełącznik podkładu leżą nad nim).
+  const visibleSheet: SheetState | "none" = !isMobile
+    ? "none"
+    : layersOpen
+      ? layersState
+      : hasResultContent
+        ? resultState
+        : "none";
+
   return (
     <main className="app-shell">
       <header className="app-header">
@@ -94,7 +209,7 @@ export default function HomePage() {
         <p>Wynik ma charakter informacyjny i wymaga weryfikacji.</p>
       </header>
 
-      <div className="workspace">
+      <div className="workspace" data-sheet={visibleSheet}>
         <MapViewLoader
           onMapReady={handleMapReady}
           onPogInspect={setInspection}
@@ -103,23 +218,38 @@ export default function HomePage() {
           pogTheme={pogPreferences.theme}
           pogStatusFilter={pogPreferences.statusFilter}
         />
-        <SearchPanel loading={loading} onAnalyze={run} map={map} onDrawingChange={setDrawing} />
-        <BasemapSwitcher />
-        <div className="map-controls">
-          <PogMapPanel
-            map={map}
-            layerStatus={pogLayerStatus}
-            theme={pogPreferences.theme}
-            onThemeChange={pogPreferences.setTheme}
-            statusFilter={pogPreferences.statusFilter}
-            onStatusFilterChange={pogPreferences.setStatusFilter}
-            onRetry={handlePogRetry}
-            retrying={pogState.retrying}
-          />
-          <Terrain3DControls controller={terrain3d} pogState={pogState.state} />
-          <PogCoveragePanel />
-          <PreviewOverlays result={result} map={map} />
+        {isMobile && (
+          <div className="mobile-bar">
+            <button
+              type="button"
+              className="mobile-bar-search"
+              aria-expanded={searchOpen}
+              aria-controls="search-slot"
+              onClick={toggleSearch}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M15.5 15.5 21 21" />
+              </svg>
+              <span>Znajdź działkę</span>
+            </button>
+            <button
+              ref={layersButtonRef}
+              type="button"
+              className="mobile-bar-layers"
+              aria-expanded={layersOpen}
+              aria-controls="layers-sheet"
+              onClick={toggleLayers}
+            >
+              Warstwy
+            </button>
+          </div>
+        )}
+        <div id="search-slot" className="search-slot" hidden={isMobile && !searchOpen}>
+          <SearchPanel loading={loading} onAnalyze={handleAnalyze} map={map} onDrawingChange={setDrawing} />
         </div>
+        <BasemapSwitcher />
+        {!isMobile && <div className="map-controls">{layerControls}</div>}
 
         {loading && (
           <div className="analysis-card analysis-loading" role="status">
@@ -138,50 +268,41 @@ export default function HomePage() {
           </div>
         )}
 
-        {(inspection || result) && (
-          <div className="result-stack">
-            {inspection && (
-              <PogFeatureInspector
-                query={inspection}
-                layerStatus={pogLayerStatus}
-                statusFilter={pogPreferences.statusFilter}
-                statusFilterLabel={STATUS_FILTER_LABELS[pogPreferences.statusFilter]}
-                analyzing={loading}
-                onAnalyze={handleAnalyzePoint}
-                onClose={() => setInspection(null)}
-              />
-            )}
-
-            {result && <ResultPanel result={result} map={map} />}
-
-            {result?.manual_zone_required && (
-              <ManualZonePanel
-                key={result.analysis_id ?? "manual-zone"}
-                result={result}
-                loading={resumeAnalysis.loading}
-                error={resumeAnalysis.error}
-                onSubmit={handleResumeSubmit}
-              />
-            )}
-
-            {result && (
-              <button
-                type="button"
-                className="secondary-button result-clear-button"
-                onClick={reset}
+        {isMobile ? (
+          <>
+            {hasResultContent && (
+              <BottomSheet
+                className="result-sheet"
+                title="Wynik analizy"
+                summary={resultSummary}
+                state={resultState}
+                onStateChange={setResultState}
+                suppressed={layersOpen}
               >
-                Wyczyść wynik
-              </button>
+                <div className="result-stack-content">{resultContent}</div>
+              </BottomSheet>
             )}
-          </div>
+            <BottomSheet
+              className="layers-sheet"
+              title="Warstwy mapy i panel POG"
+              state={layersState}
+              onStateChange={setLayersState}
+              onClose={closeLayers}
+              closeLabel="Zamknij warstwy"
+              hidden={!layersOpen}
+              focusOnOpen
+            >
+              <div id="layers-sheet" className="map-controls map-controls-sheet">
+                {layerControls}
+              </div>
+              <p className="preview-legal-footer">{LEGAL_NOTE}</p>
+            </BottomSheet>
+          </>
+        ) : (
+          hasResultContent && <div className="result-stack">{resultContent}</div>
         )}
       </div>
-      <footer className="preview-legal-footer">
-        Warstwy MPZP, POG i uzbrojenia są podglądem oficjalnych usług
-        publicznych, a wektorowa mapa POG pokazuje zapisany lokalny stan
-        danych zaimportowanych gmin. Brak obiektów na mapie nie potwierdza
-        braku planu ani sieci.
-      </footer>
+      {!isMobile && <footer className="preview-legal-footer">{LEGAL_NOTE}</footer>}
     </main>
   );
 }

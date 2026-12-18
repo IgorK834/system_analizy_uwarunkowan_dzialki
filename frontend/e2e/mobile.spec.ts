@@ -1,5 +1,5 @@
 // Scenariusz 9: widok mobilny 375×812 — brak poziomego przewijania strony, lista podpowiedzi niezasłonięta, wynik czytelny.
-import { analyzeParcelId, expect, openApp, test } from "./support/fixtures";
+import { analyzeParcelId, expect, openApp, openSearch, test } from "./support/fixtures";
 import { PARCELS } from "./support/control";
 import { suggestionsAreUncovered } from "./support/layout";
 
@@ -13,6 +13,7 @@ test("mobile 375×812: podpowiedzi adresu nie są przykryte, a wynik mieści si�
   await openApp(page);
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
 
+  await openSearch(page);
   await page.getByRole("tab", { name: "Adres" }).click();
   await page.getByLabel("Adres", { exact: true }).fill("Kraków Floriańska 3");
   await expect(page.getByRole("listbox")).toBeVisible();

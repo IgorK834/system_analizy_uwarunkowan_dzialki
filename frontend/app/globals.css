@@ -1312,54 +1312,184 @@ td .manual-review {
   margin-top: 6px;
 }
 
-@media (max-width: 680px) {
-  .app-header {
-    min-height: 66px;
-    padding: 10px 16px;
+/* AU-307 / D-20: układ mobilny (< 768 px). Mapa jest pełnoekranowa; wyszukiwanie to kompaktowy pasek, a wynik i panel POG
+   leżą w osobnych arkuszach dolnych (BottomSheet) — nic nie nachodzi na siebie, bo każdy arkusz zajmuje dolną krawędź
+   mapy, a w danej chwili widoczny jest jeden. Struktura DOM zależy od `useIsMobile` (page.tsx); te reguły to wygląd. */
+.search-slot {
+  display: contents;
+}
+
+.search-slot[hidden] {
+  display: none;
+}
+
+/* Tablet (768–1023 px): panel wyszukiwania po lewej i stos wyniku po prawej nie mieszczą się w 430 + 440 px. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .search-panel,
+  .map-controls {
+    width: min(360px, calc(50% - 30px));
   }
 
+  .result-stack,
+  .analysis-card {
+    width: min(360px, calc(50% - 30px));
+  }
+}
+
+@media (max-width: 767px) {
+  .app-header {
+    min-height: 48px;
+    padding: 6px 14px;
+  }
+
+  .app-header .eyebrow,
   .app-header p {
     display: none;
   }
 
+  .app-header h1 {
+    font-size: 1.05rem;
+  }
+
+  .app-shell {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
   .workspace {
-    min-height: calc(100vh - 66px);
+    --sheet-inset: 0px;
+    height: calc(100vh - 48px);
+    height: calc(100dvh - 48px);
+    min-height: 0;
+  }
+
+  /* Dolna krawędź mapy (atrybucja MapLibre) i przełącznik podkładu jadą nad widocznym arkuszem. */
+  .workspace[data-sheet="collapsed"] {
+    --sheet-inset: 60px;
+  }
+
+  .workspace[data-sheet="half"] {
+    --sheet-inset: 40%;
+  }
+
+  .workspace[data-sheet="full"] .basemap-corner {
+    visibility: hidden;
+  }
+
+  .workspace .maplibregl-ctrl-bottom-right,
+  .workspace .maplibregl-ctrl-bottom-left {
+    bottom: var(--sheet-inset);
+  }
+
+  .workspace .maplibregl-ctrl-top-right {
+    top: 66px;
+  }
+
+  /* Przełącznik podkładu: lewy górny róg pod paskiem — prawy dolny zajmuje atrybucja MapLibre, która po zawinięciu
+     (długi tekst źródeł) jest wysoka na kilka linii. */
+  .workspace .basemap-corner {
+    top: 66px;
+    left: 10px;
+    right: auto;
+    bottom: auto;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  /* Cele dotykowe >= 44 px (WCAG 2.5.8 / 2.5.5): przyciski, zakładki, pola, podsumowania i etykiety pól wyboru. */
+  .workspace :is(button, summary, select, .tab),
+  .workspace input:not([type="checkbox"], [type="radio"], [type="hidden"]) {
+    min-height: 44px;
+  }
+
+  .workspace label:has(> input[type="checkbox"], > input[type="radio"]),
+  .workspace .checkbox-label {
+    display: flex;
+    gap: 8px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .workspace .maplibregl-ctrl-group button,
+  .workspace .maplibregl-ctrl .maplibregl-ctrl-attrib-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .workspace .maplibregl-ctrl-attrib.maplibregl-compact {
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  /* Powiększony przycisk atrybucji nie może powielać ikony „i” (obraz tła jest domyślnie kafelkowany). */
+  .workspace .maplibregl-ctrl .maplibregl-ctrl-attrib-button {
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+
+  .mobile-bar {
+    position: absolute;
+    z-index: 9;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    gap: 8px;
+    padding: 4px;
+    border: 1px solid rgba(33, 53, 43, 0.15);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 8px 24px rgba(19, 43, 31, 0.2);
+  }
+
+  .mobile-bar button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .mobile-bar-search {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+  }
+
+  .mobile-bar button[aria-expanded="true"] {
+    color: #fff;
+    border-color: var(--accent-dark);
+    background: var(--accent);
   }
 
   .search-panel {
-    top: 10px;
+    z-index: 9;
+    top: 66px;
     left: 10px;
     width: calc(100% - 20px);
-    padding: 15px;
+    padding: 14px;
   }
 
-  .analysis-card {
+  /* Lista podpowiedzi adresu to popover — panel adresu nie może przycinać (overflow); przewija się tylko zakładka „Teren”. */
+  .search-panel-area {
+    max-height: calc(100% - 66px - 70px);
+  }
+
+  .search-panel h2 {
+    margin-bottom: 10px;
+  }
+
+  .analysis-card:not(.result-card) {
+    z-index: 9;
+    top: 66px;
     right: 10px;
-    bottom: 160px;
+    bottom: auto;
     width: calc(100% - 20px);
-  }
-
-  .result-stack {
-    top: 10px;
-    right: 10px;
-    bottom: 160px;
-    width: calc(100% - 20px);
-  }
-
-  .planning-overlay-control {
-    left: 10px;
-    bottom: 10px;
-    width: calc(100% - 20px);
-    padding: 11px;
-    max-height: 45vh;
-  }
-
-  .map-controls {
-    left: 10px;
-    bottom: 10px;
-    /* #385: prawy margines 84 px zostawia róg przełącznikowi podkładu (64 px + odstęp). */
-    width: calc(100% - 94px);
-    max-height: 45vh;
   }
 
   .tabs {
@@ -1369,6 +1499,152 @@ td .manual-review {
   .tab {
     padding-inline: 5px;
     font-size: 0.74rem;
+  }
+
+  /* Arkusz dolny: trzy wysokości (zwinięty / połowa / pełny). Mapa nad połową ma >= 50% wysokości ekranu. */
+  .bottom-sheet {
+    position: absolute;
+    z-index: 7;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(33, 53, 43, 0.15);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+    background: rgba(255, 255, 255, 0.99);
+    box-shadow: 0 -8px 28px rgba(19, 43, 31, 0.2);
+    transition: height 0.18s ease;
+  }
+
+  .bottom-sheet[hidden],
+  .bottom-sheet[data-suppressed] {
+    display: none;
+  }
+
+  .bottom-sheet[data-state="collapsed"] {
+    height: 60px;
+  }
+
+  .bottom-sheet[data-state="half"] {
+    height: 40%;
+  }
+
+  .bottom-sheet[data-state="full"] {
+    height: calc(100% - 66px);
+  }
+
+  .bottom-sheet-header {
+    flex: none;
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    padding: 0 6px 0 0;
+  }
+
+  .bottom-sheet-handle {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 12px 2px;
+    border: 0;
+    border-radius: 16px 0 0 0;
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+    touch-action: none;
+  }
+
+  .bottom-sheet-grabber {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 2px;
+    background: #aebcb4;
+  }
+
+  .bottom-sheet-title {
+    flex: none;
+    font-weight: 750;
+    font-size: 0.92rem;
+  }
+
+  .bottom-sheet-summary {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bottom-sheet-action {
+    flex: none;
+    width: 44px;
+    min-height: 44px;
+    align-self: center;
+    margin-top: 8px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .bottom-sheet-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 12px 12px;
+  }
+
+  .bottom-sheet[data-state="collapsed"] .bottom-sheet-body {
+    display: none;
+  }
+
+  .result-stack-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bottom-sheet .analysis-card {
+    position: static;
+    width: 100%;
+    padding: 4px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .map-controls-sheet {
+    position: static;
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .bottom-sheet .preview-legal-footer {
+    margin: 12px 0 0;
+    padding: 10px 0 0;
+    text-align: left;
+  }
+
+  .planning-overlay-control {
+    padding: 11px;
   }
 }
 
