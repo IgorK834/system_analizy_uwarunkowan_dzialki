@@ -28,6 +28,7 @@ from app.schemas.analyze import (
     AnalyzeResumeRequest,
     ErrorResponse,
 )
+from app.services.analysis_retention import not_found_error, touch_analysis
 from app.services.analysis_resume import (
     AnalysisResumeDocumentError,
     AnalysisResumeNotFoundError,
@@ -145,9 +146,7 @@ async def analyze_resume(
             db,
         )
     except AnalysisResumeNotFoundError as exc:
-        raise HTTPException(
-            status_code=404, detail="Analiza o podanym identyfikatorze nie istnieje."
-        ) from exc
+        raise not_found_error(db, request.analysis_id) from exc
     except AnalysisResumeStateError as exc:
         raise HTTPException(
             status_code=409,
@@ -192,9 +191,8 @@ def create_analysis_links(
     db: Session = Depends(get_db),
 ) -> AnalysisLinksResponse:
     if db.get(Analysis, analysis_id) is None:
-        raise HTTPException(
-            status_code=404, detail="Analiza o podanym identyfikatorze nie istnieje."
-        )
+        raise not_found_error(db, analysis_id)
+    touch_analysis(db, analysis_id)
     purpose = (request or AnalysisLinksRequest()).purpose
     token, expires_at = issue_link_token(
         analysis_id, purpose, presented_expires_at=presented_expires_at
@@ -243,9 +241,7 @@ def get_pending_document(
     db: Session = Depends(get_db),
 ) -> Response:
     if db.get(Analysis, analysis_id) is None:
-        raise HTTPException(
-            status_code=404, detail="Analiza o podanym identyfikatorze nie istnieje."
-        )
+        raise not_found_error(db, analysis_id)
     document = db.scalar(
         select(AnalysisPendingDocument).where(
             AnalysisPendingDocument.analysis_id == analysis_id

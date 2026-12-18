@@ -438,6 +438,17 @@ class Settings(BaseSettings):
     # Pomiar czasu etapów i liczby żądań wychodzących w nagłówkach odpowiedzi (Task 27.2, ``app/core/timing.py``); domyślnie wyłączony.
     request_timing_enabled: bool = False
     import_artifact_storage_dir: str = "/tmp/dzialki-import-artifacts"
+    # Retencja danych (#342, ADR-042; ``python -m app.maintenance purge``). Analizy: usuwane po tylu dniach bez odczytu
+    # (``last_accessed_at``, a bez niego ``analyzed_at``); 365 = 12 miesięcy. Kafle: pliki w katalogu cache kafli starsze
+    # niż tyle dni (powyżej najdłuższego ``*_TILE_STALE_TTL_SECONDS`` = 30 dni). Artefakty importu: pliki oryginałów
+    # wydań starszych niż aktywne − N (tyle poprzednich wydań na źródło i zakres zostaje) i starsze niż minimalny wiek.
+    # Liczniki limitera: wiersze ``rate_limit_counters`` starsze niż tyle godzin. Partia: tyle analiz na jedną transakcję.
+    retention_analysis_days: int = Field(default=365, ge=30, le=3_650)
+    retention_tile_cache_days: int = Field(default=45, ge=2, le=3_650)
+    retention_import_artifact_keep_releases: int = Field(default=2, ge=0, le=50)
+    retention_import_artifact_min_age_days: int = Field(default=30, ge=1, le=3_650)
+    retention_rate_limit_counter_hours: int = Field(default=24, ge=1, le=8_760)
+    retention_batch_size: int = Field(default=200, ge=1, le=10_000)
     # Import z WFS (AU-106, ADR-024): liczba równoległych żądań stron (limit grzeczności wobec Rejestru
     # Urbanistycznego, który zwraca strony po 10 obiektów i nie honoruje większego ``count``) oraz odstęp
     # komunikatów postępu na stderr.

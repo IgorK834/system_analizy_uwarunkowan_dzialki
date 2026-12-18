@@ -42,6 +42,7 @@ from app.services.geometry import (
     CoordinatesOutsidePolandError,
     InvalidParcelGeometryError,
 )
+from app.services.analysis_retention import AnalysisExpiredError
 from app.services.area_geometry import AreaLimitExceededError, InvalidAreaGeometryError
 from app.services.initiation import AddressNotFoundError
 from app.services.mpzp_zones import InvalidZoneSymbolError
@@ -112,6 +113,8 @@ DOMAIN_ERRORS: Final[tuple[DomainErrorRule, ...]] = (
     DomainErrorRule(InvalidZoneSymbolError, 422, "INVALID_ZONE_SYMBOL"),
     DomainErrorRule(AddressNotFoundError, 404, "ADDRESS_NOT_FOUND"),
     DomainErrorRule(ParcelNotFoundError, 404, "PARCEL_NOT_FOUND"),
+    # Retencja (#342, ADR-042): analizę usunęło czyszczenie; komunikat o wygaśnięciu zamiast „nie istnieje”.
+    DomainErrorRule(AnalysisExpiredError, 404, "ANALYSIS_EXPIRED"),
     DomainErrorRule(UldkServiceUnavailableError, 503, "UPSTREAM_UNAVAILABLE"),
     DomainErrorRule(GeocodingServiceUnavailableError, 503, "UPSTREAM_UNAVAILABLE"),
     DomainErrorRule(

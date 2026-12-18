@@ -1412,3 +1412,11 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Procedura:** `docs/operations/kimpzp-outages.md` (kto: właściciel, nigdy automat; kanał z Task 28.5 pkt 4; szablon tymczasowy do czasu #374).
 * **Testy:** `backend/tests/test_kimpzp_outage_register.py` (3 zamrożone przebiegi, próg 13/14/15 dni, Warszawa, failure injection: uszkodzony plik, zmiana schematu, pusty wynik, brak pliku, wyjątek), rozszerzony `test_live_smoke_workflow.py`.
 * **Ograniczenia:** rejestr obejmuje tylko 7 gmin korpusu; nie wykonano przebiegu workflow (kroku `gh run download` w Actions nie zweryfikowano na żywo; ścieżkę rejestru sprawdzono lokalnie na artefaktach); bez zmiany kontraktu API.
+
+## Task 25.5 — retencja danych i czyszczenie (#342, AU-405, 2026-12-18)
+
+* **Polecenie:** `python -m app.maintenance purge [--dry-run] [--only …]` (`backend/app/maintenance/`): jedna linia JSON z `found`/`deleted` per kategoria (`analyses`, `rate_limit_counters`, `llm_cache`, `tile_cache`, `import_artifacts`), kody wyjścia 0/1/2/3. Progi w ustawieniach (`RETENTION_*`, `.env.example`; domyślnie analizy 365 dni, kafle 45 dni, zachowane wydania importu: aktywne + 2, liczniki 24 h, partia 200). Usługa Compose `retention-purge` (profil `maintenance`) i linia cron w `docs/operations/retention.md`; nie dodano do `import-scheduler`.
+* **Analizy:** migracja `051_analysis_retention` — `analyses.last_accessed_at` (ustawiane co najwyżej raz na dobę przy odczycie wyniku i trafieniu w cache analizy) oraz `analysis_tombstones`. Po usunięciu raport, załącznik, pakiet audytowy, eksport, linki, dokument przypięty i wznowienie zwracają `404 ANALYSIS_EXPIRED` z `request_id`. Blokada doradcza wyklucza nakładanie się czyszczeń; analizy usuwane partiami (`SKIP LOCKED`).
+* **Pliki importu:** kasowane są tylko pliki oryginałów (wiersze `source_artifacts` zostają jako dowód pochodzenia), wyłącznie dla wydań spoza „aktywne + N”, starszych niż 30 dni i niewskazywanych przez rastry, dokumenty ani słownik adresów. Katalog kafli NMT jest pomijany.
+* **Nie zrobiono:** deduplikacji analiz o tej samej sygnaturze (unieważniłaby linki użytkowników; ADR-042 pkt 7); oceny DPIA. Nota o danych osobowych: ADR-042 (adres z formularza nie jest zapisywany w analizie).
+* **Dokumentacja:** ADR-042, `docs/operations/retention.md`. `AnalyzeResponse` bez zmian.

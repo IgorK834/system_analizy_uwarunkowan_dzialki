@@ -301,6 +301,40 @@ services:
       service: import-scheduler
     command: ["python", "-m", "app.modules.imports", "scheduler", "run", "--source", "bdot10k"]
 
+  # #342 (ADR-042): retencja danych — `docker compose --profile maintenance run --rm retention-purge [--dry-run]`; cron: docs/operations/retention.md.
+  # Wolumeny kafli i artefaktów importu są te same co w backendzie; progi: zmienne RETENTION_* (domyślne w `app/core/settings.py`).
+  retention-purge:
+    profiles: ["maintenance"]
+    image: dzialki-backend-runtime
+    build:
+      context: ./backend
+      target: runtime
+      additional_contexts:
+        shared: ./shared
+    environment:
+      RUN_MIGRATIONS: "false"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://app:app@db:5432/dzialki}
+      MAP_TILE_CACHE_DIR: /var/cache/dzialki/map-tiles
+      TERRAIN_TILES_CACHE_DIR: /var/cache/dzialki/map-tiles/terrain
+      IMPORT_ARTIFACT_STORAGE_DIR: /var/lib/dzialki/import-artifacts
+      RETENTION_ANALYSIS_DAYS: ${RETENTION_ANALYSIS_DAYS:-365}
+      RETENTION_TILE_CACHE_DAYS: ${RETENTION_TILE_CACHE_DAYS:-45}
+      RETENTION_IMPORT_ARTIFACT_KEEP_RELEASES: ${RETENTION_IMPORT_ARTIFACT_KEEP_RELEASES:-2}
+      RETENTION_IMPORT_ARTIFACT_MIN_AGE_DAYS: ${RETENTION_IMPORT_ARTIFACT_MIN_AGE_DAYS:-30}
+      RETENTION_RATE_LIMIT_COUNTER_HOURS: ${RETENTION_RATE_LIMIT_COUNTER_HOURS:-24}
+      RETENTION_BATCH_SIZE: ${RETENTION_BATCH_SIZE:-200}
+      MPZP_LLM_CACHE_RETENTION_DAYS: ${MPZP_LLM_CACHE_RETENTION_DAYS:-180}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - map_tile_cache:/var/cache/dzialki/map-tiles
+      - import_artifacts:/var/lib/dzialki/import-artifacts
+    command: ["python", "-m", "app.maintenance", "purge"]
+    restart: "no"
+
   address-index-sync:
     profiles: ["maintenance"]
     build:

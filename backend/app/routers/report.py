@@ -18,6 +18,7 @@ from app.modules.reporting.domain.audit_package import (
 )
 from app.modules.reporting.infrastructure.archive import iter_archive
 from app.schemas.analyze import ErrorResponse
+from app.services.analysis_retention import not_found_error, touch_analysis
 from app.services.audit_package import AuditPackageNotFoundError, generate_audit_package
 from app.services.report import (
     AnalysisReportNotFoundError,
@@ -68,10 +69,7 @@ def get_analysis_report(
     try:
         pdf_bytes = generate_analysis_report_pdf(analysis_id, db)
     except AnalysisReportNotFoundError as exc:
-        raise HTTPException(
-            status_code=404,
-            detail="Analiza o podanym identyfikatorze nie istnieje.",
-        ) from exc
+        raise not_found_error(db, analysis_id) from exc
     except AnalysisReportRenderError as exc:
         # Nie ujawniamy szczegółów WeasyPrint, ścieżek plikowych ani stack trace.
         raise HTTPException(
@@ -79,6 +77,7 @@ def get_analysis_report(
             detail="Nie udało się wygenerować raportu PDF.",
         ) from exc
 
+    touch_analysis(db, analysis_id)
     # Nazwa pliku zawiera tylko identyfikator liczbowy z walidowanej ścieżki,
     # więc Content-Disposition jest bezpieczny (brak wstrzyknięcia nagłówka).
     filename = f"raport_analizy_{analysis_id}.pdf"
@@ -124,16 +123,14 @@ def get_analysis_annex(
     try:
         pdf_bytes = generate_analysis_annex_pdf(analysis_id, db)
     except AnalysisReportNotFoundError as exc:
-        raise HTTPException(
-            status_code=404,
-            detail="Analiza o podanym identyfikatorze nie istnieje.",
-        ) from exc
+        raise not_found_error(db, analysis_id) from exc
     except AnalysisReportRenderError as exc:
         raise HTTPException(
             status_code=500,
             detail="Nie udało się wygenerować załącznika technicznego.",
         ) from exc
 
+    touch_analysis(db, analysis_id)
     filename = f"zalacznik_techniczny_{analysis_id}.pdf"
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
@@ -196,10 +193,7 @@ def get_analysis_audit_package(
     try:
         archive = generate_audit_package(analysis_id, db)
     except AuditPackageNotFoundError as exc:
-        raise HTTPException(
-            status_code=404,
-            detail="Analiza o podanym identyfikatorze nie istnieje.",
-        ) from exc
+        raise not_found_error(db, analysis_id) from exc
     except AuditExportLimitError as exc:
         raise HTTPException(
             status_code=413,
@@ -212,6 +206,7 @@ def get_analysis_audit_package(
             detail="Nie udało się przygotować pakietu audytowego.",
         ) from exc
 
+    touch_analysis(db, analysis_id)
     filename = f"analiza_{analysis_id}_pakiet_audytowy.zip"
     return StreamingResponse(
         iter_archive(archive),

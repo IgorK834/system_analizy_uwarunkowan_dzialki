@@ -61,6 +61,7 @@ from app.services.bdot_context import (
     failed_neighbour_buildings,
     failed_road_context,
 )
+from app.services.analysis_retention import touch_analysis
 from app.services.cache import (
     get_analysis_completed_since,
     get_cached_analysis,
@@ -302,6 +303,7 @@ async def _resolve_parcel_shared(request: AnalyzeInputRequest) -> ParcelLookupRe
 
 async def _cached_response(cached: Analysis, db: Session, parcel_identifier: str, started: float) -> AnalyzeResponse:
     response = await _timed("cache_response_build", asyncio.to_thread(build_analyze_response_from_analysis, cached, db))
+    await asyncio.to_thread(touch_analysis, db, cached.id)  # retencja (#342): trafienie w cache to odczyt analizy
     elapsed_ms = _elapsed_ms(started)
     log_analysis_event(
         "cache_hit",

@@ -33,6 +33,8 @@ class Analysis(Base):
         DateTime(timezone=True),
         server_default=func.now(),
     )
+    # Ostatni odczyt wyniku (retencja, #342, migracja 051); NULL = brak odczytu po zapisie (liczy się ``analyzed_at``).
+    last_accessed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[str] = mapped_column(String(30), nullable=False)
     cache_valid_until: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True),

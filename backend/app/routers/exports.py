@@ -14,6 +14,7 @@ from app.core.settings import settings
 from app.db.session import get_db
 from app.modules.reporting.application.exports import ExportNotSupportedError
 from app.schemas.analyze import ErrorResponse
+from app.services.analysis_retention import not_found_error, touch_analysis
 from app.services.exports import ExportAnalysisNotFoundError, generate_export
 
 logger = logging.getLogger(__name__)
@@ -68,10 +69,11 @@ def get_analysis_export(
     try:
         export = generate_export(analysis_id, export_format, crs, db)
     except ExportAnalysisNotFoundError as exc:
-        raise HTTPException(status_code=404, detail="Analiza o podanym identyfikatorze nie istnieje.") from exc
+        raise not_found_error(db, analysis_id) from exc
     except ExportNotSupportedError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
+    touch_analysis(db, analysis_id)
     # Nazwa pliku składa się z liczby z walidowanej ścieżki i stałych nazw, więc Content-Disposition jest bezpieczny.
     filename = f"analiza_{analysis_id}_{export.name}"
     return Response(
