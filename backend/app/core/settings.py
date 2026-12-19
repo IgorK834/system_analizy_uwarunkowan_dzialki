@@ -398,6 +398,11 @@ class Settings(BaseSettings):
     # Klucze operatorów endpointów administracyjnych: ``operator:klucz,...``.
     # Puste = endpointy administracyjne wyłączone.
     admin_api_keys: str = ""
+    # Obserwowalność (#341, Task 25.4). ``GET /metrics`` wymaga nagłówka ``Authorization: Bearer <METRICS_TOKEN>``; pusty token
+    # wyłącza endpoint (404, fail closed) — metryki nigdy nie są publiczne. Token ma co najmniej 16 znaków.
+    metrics_token: SecretStr | None = None
+    # Format logów: ``json`` (jedna linia JSON na rekord, z ``request_id``) albo ``text`` (czytelny w terminalu dewelopera).
+    log_format: Literal["json", "text"] = "json"
     # Limity zapytań na klienta w oknie 60 s dla kosztownych endpointów (każda
     # analiza odpytuje zewnętrzne usługi GIS, raport uruchamia WeasyPrint).
     # Liczniki są wspólne dla wszystkich workerów i kontenerów z jedną bazą (``rate_limit_backend=postgres``, #339,
@@ -505,6 +510,17 @@ class Settings(BaseSettings):
     def blank_pool_value_means_derived(cls, value: Any) -> Any:
         # ``DB_POOL_SIZE=`` (pusty, jak w docker-compose.yml) = wartość wyliczona z budżetu połączeń.
         return None if isinstance(value, str) and not value.strip() else value
+
+    @field_validator("metrics_token", mode="before")
+    @classmethod
+    def validate_metrics_token(cls, value: Any) -> Any:
+        # ``METRICS_TOKEN=`` (pusty, jak w docker-compose.yml) = endpoint wyłączony; krótki token to błąd konfiguracji.
+        if value is None or (isinstance(value, str) and not value.strip()):
+            return None
+        raw = value.get_secret_value() if isinstance(value, SecretStr) else str(value)
+        if len(raw.strip()) < 16:
+            raise ValueError("METRICS_TOKEN musi mieć co najmniej 16 znaków (albo być pusty, aby wyłączyć /metrics).")
+        return value
 
     @field_validator("access_token_secrets")
     @classmethod

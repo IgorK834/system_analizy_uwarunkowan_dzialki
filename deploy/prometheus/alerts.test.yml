@@ -1,0 +1,239 @@
+# Test reguł `alerts.yml` (promtool test rules). Serie wejściowe odtwarzają wstrzykniętą awarię źródła, skok 5xx,
+# wolne wypalanie budżetu błędu i przekroczenie budżetu RU oraz przebieg zdrowy, w którym żaden alarm nie może zadziałać.
+rule_files:
+  - alerts.yml
+
+evaluation_interval: 1m
+
+tests:
+  # Awaria źródła RU: 90% żądań kończy się 5xx, ULDK działa poprawnie.
+  - name: injected_source_failure_fires_source_unavailable
+    interval: 1m
+    input_series:
+      - series: 'dzialki_source_requests_total{source="ru",outcome="5xx"}'
+        values: '0+9x20'
+      - series: 'dzialki_source_requests_total{source="ru",outcome="2xx"}'
+        values: '0+1x20'
+      - series: 'dzialki_source_requests_total{source="uldk",outcome="2xx"}'
+        values: '0+10x20'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: SourceUnavailable
+        exp_alerts: []   # warunek spełniony, ale `for: 5m` jeszcze nie minęło
+      - eval_time: 12m
+        alertname: SourceUnavailable
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              slo: source-availability
+              source: ru
+            exp_annotations:
+              summary: "Źródło ru niedostępne (90% żądań nieudanych)"
+              description: "Analizy zwracają dla sekcji tego źródła status unavailable/error — nigdy brak ograniczeń. Sprawdź docs/operations/kimpzp-outages.md."
+
+  # Timeouty i błędy transportu liczą się jak 5xx.
+  - name: timeouts_count_as_source_failure
+    interval: 1m
+    input_series:
+      - series: 'dzialki_source_requests_total{source="isok",outcome="timeout"}'
+        values: '0+5x20'
+      - series: 'dzialki_source_requests_total{source="isok",outcome="2xx"}'
+        values: '0+1x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: SourceUnavailable
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              slo: source-availability
+              source: isok
+            exp_annotations:
+              summary: "Źródło isok niedostępne (83.33% żądań nieudanych)"
+              description: "Analizy zwracają dla sekcji tego źródła status unavailable/error — nigdy brak ograniczeń. Sprawdź docs/operations/kimpzp-outages.md."
+
+  # Skok 5xx w analizach: 40% odpowiedzi to 5xx.
+  - name: analysis_5xx_spike
+    interval: 1m
+    input_series:
+      - series: 'dzialki_http_requests_total{route="/analyze",method="POST",status_class="2xx"}'
+        values: '0+6x20'
+      - series: 'dzialki_http_requests_total{route="/analyze",method="POST",status_class="5xx"}'
+        values: '0+4x20'
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: AnalysisServerErrorSpike
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              slo: analysis-availability
+            exp_annotations:
+              summary: "Skok odpowiedzi 5xx z analizy działek (40% w 5 min)"
+              description: "Udział 5xx w POST /analyze przekracza 5%. Sprawdź logi po request_id i panel źródeł (docs/operations/slo.md)."
+
+  # Budżet RU: dwa przekroczenia w oknie.
+  - name: ru_budget_exceeded
+    interval: 1m
+    input_series:
+      - series: 'dzialki_ru_budget_exceeded_total'
+        values: '0 0 0 0 0 2 2 2 2 2 2 2'
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: RuRequestBudgetExceeded
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              slo: ru-request-budget
+            exp_annotations:
+              summary: "Przekroczony budżet żądań do Rejestru Urbanistycznego (2 analiz w 15 min)"
+              description: "Analiza próbowała wysłać więcej żądań niż RU_POG_REQUEST_BUDGET; wynik POG jest oznaczony jako niepełny."
+
+  # Degradacja limitera.
+  - name: rate_limit_degraded
+    interval: 1m
+    input_series:
+      - series: 'dzialki_rate_limit_degraded_total'
+        values: '0 0 0 3 6 9 12 15 18 21'
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: RateLimitDegraded
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              slo: platform
+            exp_annotations:
+              summary: "Limiter zapytań działa na liczniku lokalnym (degradacja wspólnego licznika w PostgreSQL)"
+              description: "Efektywny limit rośnie do N x próg (N = liczba workerów). Sprawdź dostępność bazy."
+
+  # Przebieg zdrowy: ani jeden alarm.
+  - name: healthy_traffic_fires_nothing
+    interval: 1m
+    input_series:
+      - series: 'dzialki_http_requests_total{route="/analyze",method="POST",status_class="2xx"}'
+        values: '0+10x80'
+      - series: 'dzialki_http_requests_total{route="/analyze",method="POST",status_class="4xx"}'
+        values: '0+1x80'
+      - series: 'dzialki_source_requests_total{source="ru",outcome="2xx"}'
+        values: '0+10x80'
+      - series: 'dzialki_source_requests_total{source="ru",outcome="4xx"}'
+        values: '0+10x80'
+      - series: 'dzialki_ru_budget_exceeded_total'
+        values: '0x80'
+      - series: 'up{job="dzialki-backend"}'
+        values: '1x80'
+    alert_rule_test:
+      - eval_time: 70m
+        alertname: SourceUnavailable
+        exp_alerts: []
+      - eval_time: 70m
+        alertname: AnalysisServerErrorSpike
+        exp_alerts: []
+      - eval_time: 70m
+        alertname: AnalysisAvailabilitySloBurn
+        exp_alerts: []
+      - eval_time: 70m
+        alertname: RuRequestBudgetExceeded
+        exp_alerts: []
+      - eval_time: 70m
+        alertname: BackendMetricsDown
+        exp_alerts: []
+
+  # Backend przestaje odpowiadać na scrape.
+  - name: backend_down
+    interval: 1m
+    input_series:
+      - series: 'up{job="dzialki-backend"}'
+        values: '1 1 1 0 0 0 0 0'
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: BackendMetricsDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              slo: platform
+              job: dzialki-backend
+            exp_annotations:
+              summary: "Prometheus nie może odczytać /metrics backendu"
+              description: "Backend nie działa albo token METRICS_TOKEN w Prometheusie jest nieprawidłowy (401)."
+
+  # Wolne wypalanie budżetu błędu: 3% analiz z 5xx przez ponad godzinę.
+  - name: availability_slo_burn
+    interval: 1m
+    input_series:
+      - series: 'dzialki_http_requests_total{route="/analyze",method="POST",status_class="2xx"}'
+        values: '0+97x120'
+      - series: 'dzialki_http_requests_total{route="/analyze",method="POST",status_class="5xx"}'
+        values: '0+3x120'
+    alert_rule_test:
+      - eval_time: 100m
+        alertname: AnalysisAvailabilitySloBurn
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              slo: analysis-availability
+            exp_annotations:
+              summary: "SLO dostępności analiz naruszone w skali godziny (3% 5xx)"
+              description: "Mniej niż 99% analiz bez 5xx w ostatniej godzinie (docs/operations/slo.md)."
+
+  # Sekcje źródła w większości niedostępne (status z macierzy jakości), choć analizy kończą się 200.
+  - name: sections_of_one_source_unavailable
+    interval: 1m
+    input_series:
+      - series: 'dzialki_section_results_total{section="flood",source="isok",status="unavailable"}'
+        values: '0+3x40'
+      - series: 'dzialki_section_results_total{section="flood",source="isok",status="available"}'
+        values: '0+1x40'
+      - series: 'dzialki_section_results_total{section="terrain",source="nmt",status="available"}'
+        values: '0+4x40'
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: SourceSectionsUnavailable
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              slo: source-availability
+              source: isok
+            exp_annotations:
+              summary: "Sekcje źródła isok w większości niedostępne (75%)"
+              description: "Ponad połowa sekcji tego źródła w ostatnich 15 min ma status unavailable lub error."
+
+  # SLO opóźnienia: p95 analiz powyżej 20 s (większość obserwacji w przedziale 20-60 s).
+  - name: slow_analyses_breach_the_latency_slo
+    interval: 1m
+    input_series:
+      - series: 'dzialki_http_request_duration_seconds_bucket{route="/analyze",method="POST",le="5"}'
+        values: '0+1x60'
+      - series: 'dzialki_http_request_duration_seconds_bucket{route="/analyze",method="POST",le="20"}'
+        values: '0+2x60'
+      - series: 'dzialki_http_request_duration_seconds_bucket{route="/analyze",method="POST",le="60"}'
+        values: '0+10x60'
+      - series: 'dzialki_http_request_duration_seconds_bucket{route="/analyze",method="POST",le="+Inf"}'
+        values: '0+10x60'
+      - series: 'dzialki_http_requests_total{route="/analyze",method="POST",status_class="2xx"}'
+        values: '0+10x60'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: AnalysisLatencyP95AboveSlo
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              slo: analysis-latency
+            exp_annotations:
+              summary: "p95 czasu analizy powyżej 20 s (57.5s)"
+              description: "Sprawdź czasy etapów (dzialki_stage_duration_seconds) i źródła z rosnącym czasem odpowiedzi."
+
+  # Szybkie analizy (p95 < 20 s) nie uruchamiają alarmu opóźnienia.
+  - name: fast_analyses_meet_the_latency_slo
+    interval: 1m
+    input_series:
+      - series: 'dzialki_http_request_duration_seconds_bucket{route="/analyze",method="POST",le="5"}'
+        values: '0+9x60'
+      - series: 'dzialki_http_request_duration_seconds_bucket{route="/analyze",method="POST",le="20"}'
+        values: '0+10x60'
+      - series: 'dzialki_http_request_duration_seconds_bucket{route="/analyze",method="POST",le="+Inf"}'
+        values: '0+10x60'
+      - series: 'dzialki_http_requests_total{route="/analyze",method="POST",status_class="2xx"}'
+        values: '0+10x60'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: AnalysisLatencyP95AboveSlo
+        exp_alerts: []

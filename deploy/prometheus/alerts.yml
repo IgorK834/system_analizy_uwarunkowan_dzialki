@@ -1,0 +1,135 @@
+# Reguły Prometheus dla SLO analiz (#341, Task 25.4; docs/operations/slo.md).
+# Metryki pochodzą z `GET /metrics` backendu (backend/app/core/metrics.py). Test reguł: `alerts.test.yml`
+# (`promtool test rules alerts.test.yml`, uruchamiany w kontenerze — patrz docs/operations/slo.md).
+groups:
+  - name: dzialki-analysis-slo
+    rules:
+      # Udział odpowiedzi 5xx wśród analiz (POST /analyze). SLO: >= 99% analiz bez 5xx, czyli budżet błędu 1%.
+      - record: dzialki:analyze_5xx_ratio:rate5m
+        expr: |
+          sum(rate(dzialki_http_requests_total{route="/analyze",method="POST",status_class="5xx"}[5m]))
+          /
+          sum(rate(dzialki_http_requests_total{route="/analyze",method="POST"}[5m]))
+      - record: dzialki:analyze_5xx_ratio:rate1h
+        expr: |
+          sum(rate(dzialki_http_requests_total{route="/analyze",method="POST",status_class="5xx"}[1h]))
+          /
+          sum(rate(dzialki_http_requests_total{route="/analyze",method="POST"}[1h]))
+      - record: dzialki:analyze_duration_seconds:p95_15m
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(dzialki_http_request_duration_seconds_bucket{route="/analyze",method="POST"}[15m])))
+
+      # Skok 5xx: ponad 5% analiz w 5 minut przy co najmniej 3 błędach (próg wolumenu chroni przed jednym trafieniem).
+      - alert: AnalysisServerErrorSpike
+        expr: |
+          dzialki:analyze_5xx_ratio:rate5m > 0.05
+          and
+          sum(increase(dzialki_http_requests_total{route="/analyze",method="POST",status_class="5xx"}[5m])) >= 3
+        for: 2m
+        labels:
+          severity: critical
+          slo: analysis-availability
+        annotations:
+          summary: "Skok odpowiedzi 5xx z analizy działek ({{ $value | humanizePercentage }} w 5 min)"
+          description: "Udział 5xx w POST /analyze przekracza 5%. Sprawdź logi po request_id i panel źródeł (docs/operations/slo.md)."
+
+      # Wolne wypalanie budżetu błędu: SLO 99% przekroczone w skali godziny.
+      - alert: AnalysisAvailabilitySloBurn
+        expr: |
+          dzialki:analyze_5xx_ratio:rate1h > 0.01
+          and
+          sum(increase(dzialki_http_requests_total{route="/analyze",method="POST"}[1h])) >= 20
+        for: 15m
+        labels:
+          severity: warning
+          slo: analysis-availability
+        annotations:
+          summary: "SLO dostępności analiz naruszone w skali godziny ({{ $value | humanizePercentage }} 5xx)"
+          description: "Mniej niż 99% analiz bez 5xx w ostatniej godzinie (docs/operations/slo.md)."
+
+      # SLO opóźnienia: p95 analizy synchronicznej <= 20 s.
+      - alert: AnalysisLatencyP95AboveSlo
+        expr: |
+          dzialki:analyze_duration_seconds:p95_15m > 20
+          and
+          sum(increase(dzialki_http_requests_total{route="/analyze",method="POST"}[15m])) >= 10
+        for: 15m
+        labels:
+          severity: warning
+          slo: analysis-latency
+        annotations:
+          summary: "p95 czasu analizy powyżej 20 s ({{ $value | humanizeDuration }})"
+          description: "Sprawdź czasy etapów (dzialki_stage_duration_seconds) i źródła z rosnącym czasem odpowiedzi."
+
+  - name: dzialki-sources
+    rules:
+      # Niedostępność źródła: ponad połowa żądań wychodzących do źródła kończy się 5xx, timeoutem albo błędem
+      # transportu (min. 3 żądania w 5 min). Źródło `other` (hosty spoza katalogu) jest pomijane.
+      - alert: SourceUnavailable
+        expr: |
+          (
+            sum by (source) (rate(dzialki_source_requests_total{source!="other",outcome=~"5xx|timeout|error"}[5m]))
+            /
+            sum by (source) (rate(dzialki_source_requests_total{source!="other"}[5m]))
+          ) > 0.5
+          and on (source)
+          sum by (source) (increase(dzialki_source_requests_total{source!="other"}[5m])) >= 3
+        for: 5m
+        labels:
+          severity: critical
+          slo: source-availability
+        annotations:
+          summary: "Źródło {{ $labels.source }} niedostępne ({{ $value | humanizePercentage }} żądań nieudanych)"
+          description: "Analizy zwracają dla sekcji tego źródła status unavailable/error — nigdy brak ograniczeń. Sprawdź docs/operations/kimpzp-outages.md."
+
+      # Wynik sekcji: źródło z katalogu zwraca sekcje ze statusem unavailable/error w większości analiz.
+      - alert: SourceSectionsUnavailable
+        expr: |
+          (
+            sum by (source) (increase(dzialki_section_results_total{source!="none",status=~"unavailable|error"}[15m]))
+            /
+            sum by (source) (increase(dzialki_section_results_total{source!="none"}[15m]))
+          ) > 0.5
+          and on (source)
+          sum by (source) (increase(dzialki_section_results_total{source!="none"}[15m])) >= 3
+        for: 10m
+        labels:
+          severity: warning
+          slo: source-availability
+        annotations:
+          summary: "Sekcje źródła {{ $labels.source }} w większości niedostępne ({{ $value | humanizePercentage }})"
+          description: "Ponad połowa sekcji tego źródła w ostatnich 15 min ma status unavailable lub error."
+
+      # Budżet żądań do Rejestru Urbanistycznego (RU_POG_REQUEST_BUDGET, Task 22.5): każde przekroczenie to sygnał.
+      - alert: RuRequestBudgetExceeded
+        expr: increase(dzialki_ru_budget_exceeded_total[15m]) > 0
+        labels:
+          severity: warning
+          slo: ru-request-budget
+        annotations:
+          summary: "Przekroczony budżet żądań do Rejestru Urbanistycznego ({{ $value | humanize }} analiz w 15 min)"
+          description: "Analiza próbowała wysłać więcej żądań niż RU_POG_REQUEST_BUDGET; wynik POG jest oznaczony jako niepełny."
+
+  - name: dzialki-platform
+    rules:
+      # Wspólny limiter (PostgreSQL) niedostępny: limity działają lokalnie w procesie (ADR-041).
+      - alert: RateLimitDegraded
+        expr: increase(dzialki_rate_limit_degraded_total[10m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+          slo: platform
+        annotations:
+          summary: "Limiter zapytań działa na liczniku lokalnym (degradacja wspólnego licznika w PostgreSQL)"
+          description: "Efektywny limit rośnie do N x próg (N = liczba workerów). Sprawdź dostępność bazy."
+
+      - alert: BackendMetricsDown
+        expr: up{job="dzialki-backend"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          slo: platform
+        annotations:
+          summary: "Prometheus nie może odczytać /metrics backendu"
+          description: "Backend nie działa albo token METRICS_TOKEN w Prometheusie jest nieprawidłowy (401)."

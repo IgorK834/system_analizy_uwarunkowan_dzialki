@@ -56,3 +56,6 @@ frontend/tmp/
 
 # Logi zadań cyklicznych MPZP (scripts/install_mpzp_cron.sh)
 /logs/
+
+# Token scrape'u Prometheusa (deploy/docker-compose.observability.yml)
+deploy/prometheus/metrics_token

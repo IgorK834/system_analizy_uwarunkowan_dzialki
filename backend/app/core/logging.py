@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import re
+from datetime import datetime, timezone
 from logging.config import dictConfig
 from typing import Final
 from urllib.parse import unquote_plus
 
 from app.core.request_id import RequestIdLogFilter, get_request_id
+from app.core.settings import settings
 
 ANALYSIS_LOGGER_NAME: Final[str] = "app.analysis"
+# Atrybuty ``extra`` z zestrukturyzowaną postacią zdarzenia analizy (formatter JSON); tekst komunikatu się nie zmienia.
+ANALYSIS_EVENT_ATTR: Final[str] = "analysis_event"
+ANALYSIS_FIELDS_ATTR: Final[str] = "analysis_fields"
 
 _ALLOWED_ANALYSIS_FIELDS: Final[frozenset[str]] = frozenset(
     {
@@ -50,7 +56,7 @@ _SECRET_PATTERNS: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"(?i)([?&](?:key|api_key|apikey|token|access_token|signature)=)[^&\s\"']+"),
     # Lista kluczy ``kid:sekret,kid2:sekret2`` — przecinek należy do wartości (AU-012).
     re.compile(r"(?i)(access_token_secrets[\"']?\s*[:=]\s*[\"']?)[^\s\"';}]+"),
-    re.compile(r"(?i)((?:gemini_api_key|api_key|access_token_secret|admin_api_keys)[\"']?\s*[:=]\s*[\"']?)[^\s\"',;}]+"),
+    re.compile(r"(?i)((?:gemini_api_key|api_key|access_token_secret|admin_api_keys|metrics_token)[\"']?\s*[:=]\s*[\"']?)[^\s\"',;}]+"),
 )
 
 
@@ -129,6 +135,41 @@ def install_access_log_mask() -> None:
         access_logger.addFilter(AccessTokenMaskFilter())
 
 
+# #341: atrybuty standardowego ``LogRecord`` — wszystko inne w rekordzie to pola dodane przez ``extra=``.
+_STANDARD_RECORD_ATTRS: Final[frozenset[str]] = frozenset(
+    logging.LogRecord("", 0, "", 0, "", None, None).__dict__
+) | {"message", "asctime", "request_id", "taskName", ANALYSIS_EVENT_ATTR, ANALYSIS_FIELDS_ATTR}
+
+
+class JsonFormatter(logging.Formatter):
+    """Jeden obiekt JSON na rekord: ``ts``, ``level``, ``logger``, ``request_id``, ``message`` (+ ``event``/``fields``/``exc``).
+
+    Komunikat i tekst wyjątku są już zredagowane przez ``SecretRedactionFilter`` (filtr handlera działa przed formatterem);
+    pola ``extra`` redagujemy tu ponownie. ``request_id`` łączy wpis z odpowiedzią widzianą przez klienta (AU-003).
+    """
+
+    def format(self, record: logging.LogRecord) -> str:
+        payload: dict[str, object] = {
+            "ts": datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat(timespec="milliseconds"),
+            "level": record.levelname,
+            "logger": record.name,
+            "request_id": getattr(record, "request_id", None) or "-",
+            "message": redact_secrets(record.getMessage()),
+        }
+        event = getattr(record, ANALYSIS_EVENT_ATTR, None)
+        if event is not None:
+            payload["event"] = event
+            payload["fields"] = getattr(record, ANALYSIS_FIELDS_ATTR, {})
+        extra = {key: value for key, value in record.__dict__.items() if key not in _STANDARD_RECORD_ATTRS}
+        if extra:
+            payload["extra"] = extra
+        if record.exc_text:
+            payload["exc"] = redact_secrets(record.exc_text)
+        elif record.exc_info and record.exc_info[1] is not None:
+            payload["exc"] = redact_secrets(self.formatException(record.exc_info))
+        return json.dumps(payload, ensure_ascii=False, default=lambda value: redact_secrets(str(value)))
+
+
 def configure_logging() -> None:
     """Konfiguruje wspólny format bez wyłączania loggerów bibliotek/aplikacji; redaguje sekrety."""
     dictConfig(
@@ -143,12 +184,13 @@ def configure_logging() -> None:
                 "default": {
                     # AU-003: ``request_id`` łączy wpis logu z odpowiedzią błędu widzianą przez klienta.
                     "format": "%(asctime)s %(levelname)s %(name)s [%(request_id)s] %(message)s",
-                }
+                },
+                "json": {"()": JsonFormatter},
             },
             "handlers": {
                 "console": {
                     "class": "logging.StreamHandler",
-                    "formatter": "default",
+                    "formatter": "json" if settings.log_format == "json" else "default",
                     "stream": "ext://sys.stdout",
                     "filters": ["request_id", "redact_secrets"],
                 }
@@ -184,4 +226,6 @@ def log_analysis_event(event: str, **fields: object) -> None:
     message = f"analysis_event={event}"
     if details:
         message = f"{message} {details}"
-    logging.getLogger(ANALYSIS_LOGGER_NAME).info(message)
+    logging.getLogger(ANALYSIS_LOGGER_NAME).info(
+        message, extra={ANALYSIS_EVENT_ATTR: event, ANALYSIS_FIELDS_ATTR: dict(sorted(safe_fields.items()))}
+    )

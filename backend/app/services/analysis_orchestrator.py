@@ -24,6 +24,7 @@ from shapely import from_wkt, make_valid
 from shapely.geometry.base import BaseGeometry
 from sqlalchemy.orm import Session
 
+from app.core import metrics as prom_metrics
 from app.core.logging import log_analysis_event
 from app.core.network_rules import load_network_rules
 from app.core.settings import settings
@@ -305,6 +306,7 @@ async def _cached_response(cached: Analysis, db: Session, parcel_identifier: str
     response = await _timed("cache_response_build", asyncio.to_thread(build_analyze_response_from_analysis, cached, db))
     await asyncio.to_thread(touch_analysis, db, cached.id)  # retencja (#342): trafienie w cache to odczyt analizy
     elapsed_ms = _elapsed_ms(started)
+    prom_metrics.observe_analysis("hit", response.status, time.monotonic() - started)
     log_analysis_event(
         "cache_hit",
         cache="hit",
@@ -2268,6 +2270,11 @@ def _log_completion(
     parcel_identifier: str,
     response: AnalyzeResponse,
 ) -> None:
+    # #341: licznik i czas świeżej analizy oraz wynik każdej sekcji per źródło i status (metryki Prometheus).
+    prom_metrics.observe_analysis("miss", response.status, time.monotonic() - started)
+    if response.section_quality is not None:
+        for item in response.section_quality.sections:
+            prom_metrics.observe_section(item.section, item.source_id, item.status)
     log_analysis_event(
         "complete",
         parcel_identifier=parcel_identifier,

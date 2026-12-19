@@ -47,6 +47,10 @@ Domyślnie (`RUN_MIGRATIONS` nieustawione = `true`) entrypoint obrazu woła ten 
 
 Procesy API: `procesy × (pool_size + max_overflow + 4 połączenia limitera) ≤ DB_CONNECTION_BUDGET`. Bez `DB_POOL_SIZE`/`DB_MAX_OVERFLOW` pula jest wyliczana z budżetu (1 proces: 5 + 10 jak domyślne SQLAlchemy; 4: 5 + 10; 8: 2 + 4; 16: 1 + 1). Jawne wartości ponad budżet = odmowa startu z opisem. Poza budżetem są krótkotrwałe połączenia blokad doradczych (single-flight analiz, sloty OCR, blokada migracji, harmonogramy importu) — dlatego budżet ma 20 połączeń zapasu względem 100 domyślnego `max_connections`; przy wielu replikach zsumuj budżety wszystkich kontenerów albo podnieś `max_connections`. Sesyjne blokady wymagają bezpośredniego połączenia z PostgreSQL (nie przez pgbouncer w trybie transaction pooling).
 
+## Metryki i logi (#341)
+
+`GET /metrics` (Prometheus) jest wyłączony bez `METRICS_TOKEN` (min. 16 znaków) i wymaga `Authorization: Bearer <token>`; nie wystawiaj go przez publiczny proxy. Logi są domyślnie w JSON (`LOG_FORMAT=json`, z `request_id`). SLO, alarmy, dashboard i opcjonalny stos Prometheus + Grafana (`deploy/docker-compose.observability.yml`, poza domyślnym stosem): `docs/operations/slo.md`.
+
 ## Czego to nie obejmuje
 
 * Pozostałe limity w procesie: `MPZP_LLM_MAX_CONCURRENCY` / `MPZP_LLM_MAX_REQUESTS_PER_MINUTE` (N × wartość, patrz `mpzp-llm.md`), `MAP_TILE_UPSTREAM_MAX_CONCURRENCY` i cache pamięciowe — poza zakresem #339.

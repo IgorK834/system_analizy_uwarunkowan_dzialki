@@ -1,0 +1,662 @@
+{
+  "uid": "dzialki-slo",
+  "title": "Dzialki - SLO, etapy i zrodla",
+  "tags": [
+    "dzialki",
+    "slo"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "description": "SLO z docs/operations/slo.md: >= 99% analiz bez 5xx, p95 <= 20 s. Metryki z GET /metrics (#341).",
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "SLO analiz",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "title": "Analizy bez 5xx (SLO >= 99%)",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 6,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "1 - ((sum(increase(dzialki_http_requests_total{route=\"/analyze\",method=\"POST\",status_class=\"5xx\"}[$__range])) or vector(0)) / sum(increase(dzialki_http_requests_total{route=\"/analyze\",method=\"POST\"}[$__range])))",
+          "legendFormat": "",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 0.99
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Udział odpowiedzi POST /analyze bez 5xx w wybranym zakresie czasu. Cel: >= 99%."
+    },
+    {
+      "id": 3,
+      "title": "p95 czasu analizy (SLO <= 20 s)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 1,
+        "w": 9,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(dzialki_http_request_duration_seconds_bucket{route=\"/analyze\",method=\"POST\"}[$__rate_interval])))",
+          "legendFormat": "p95",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "unit": "s",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 20
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "p95 czasu obsługi POST /analyze (synchronicznie). Cel: <= 20 s."
+    },
+    {
+      "id": 4,
+      "title": "Analizy wg klasy statusu",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 1,
+        "w": 9,
+        "h": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "sum by (status_class) (rate(dzialki_http_requests_total{route=\"/analyze\",method=\"POST\"}[$__rate_interval]))",
+          "legendFormat": "{{status_class}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 5,
+      "title": "Udział 5xx w analizach (5 min)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "dzialki:analyze_5xx_ratio:rate5m",
+          "legendFormat": "5 min",
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "dzialki:analyze_5xx_ratio:rate1h",
+          "legendFormat": "1 h",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.01
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Reguły nagrywające z deploy/prometheus/alerts.yml. Linia: budżet błędu 1%."
+    },
+    {
+      "id": 6,
+      "title": "Analizy: świeże vs z cache, wg statusu",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 7,
+        "w": 12,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "sum by (cache, status) (rate(dzialki_analyses_total[$__rate_interval]))",
+          "legendFormat": "{{cache}} / {{status}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 7,
+      "type": "row",
+      "title": "Etapy orkiestratora",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 8,
+      "title": "p95 czasu etapu",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, stage) (rate(dzialki_stage_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{stage}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Etapy mogą się zagnieżdżać (np. mpzp_zones_total obejmuje etapy MPZP) i nakładać; suma nie jest czasem analizy."
+    },
+    {
+      "id": 9,
+      "title": "p95 czasu analizy w orkiestratorze",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 15,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, cache) (rate(dzialki_analysis_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{cache}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 10,
+      "type": "row",
+      "title": "Źródła zewnętrzne",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 11,
+      "title": "Żądania do źródeł wg wyniku",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "sum by (source, outcome) (rate(dzialki_source_requests_total[$__rate_interval]))",
+          "legendFormat": "{{source}} {{outcome}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 12,
+      "title": "Udział nieudanych żądań per źródło (5xx, timeout, error)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 25,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "sum by (source) (rate(dzialki_source_requests_total{outcome=~\"5xx|timeout|error\"}[$__rate_interval])) / sum by (source) (rate(dzialki_source_requests_total[$__rate_interval]))",
+          "legendFormat": "{{source}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Alarm SourceUnavailable: > 50% przez 5 min."
+    },
+    {
+      "id": 13,
+      "title": "p95 czasu odpowiedzi źródła",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le, source) (rate(dzialki_source_request_duration_seconds_bucket[$__rate_interval])))",
+          "legendFormat": "{{source}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 14,
+      "title": "Wyniki sekcji per źródło i status",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 33,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "sum by (source, status) (increase(dzialki_section_results_total[$__rate_interval]))",
+          "legendFormat": "{{source}} {{status}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "Status jakości sekcji świeżych analiz (available, partial, no_coverage, unavailable, error...)."
+    },
+    {
+      "id": 15,
+      "type": "row",
+      "title": "Budżety i limity",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 16,
+      "title": "Przekroczenia budżetu żądań RU",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 42,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "increase(dzialki_ru_budget_exceeded_total[$__rate_interval])",
+          "legendFormat": "analizy z przekroczeniem",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {},
+      "description": "RU_POG_REQUEST_BUDGET (Task 22.5). Każda wartość > 0 uruchamia alarm RuRequestBudgetExceeded."
+    },
+    {
+      "id": 17,
+      "title": "Degradacja limitera (licznik lokalny)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 42,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "increase(dzialki_rate_limit_degraded_total[$__rate_interval])",
+          "legendFormat": "degradacje",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 18,
+      "title": "Zdarzenia upstream (top 10)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 42,
+        "w": 8,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "topk(10, sum by (event) (increase(dzialki_events_total[$__rate_interval])))",
+          "legendFormat": "{{event}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {}
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 19,
+      "title": "Odpowiedzi API wg trasy i klasy statusu",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "dzialki-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "dzialki-prometheus"
+          },
+          "expr": "sum by (route, status_class) (rate(dzialki_http_requests_total[$__rate_interval]))",
+          "legendFormat": "{{route}} {{status_class}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {},
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}

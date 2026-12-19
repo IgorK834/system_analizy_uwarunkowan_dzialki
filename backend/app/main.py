@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.logging import configure_logging
+from app.core.metrics_http import MetricsMiddleware
 from app.core.request_id import RequestIdMiddleware
 from app.core.response_headers import SensitiveResponseHeadersMiddleware
 from app.core.settings import settings
@@ -18,6 +19,7 @@ from app.routers.error_handlers import EXPOSED_RESPONSE_HEADERS, register_error_
 from app.routers.geocode import router as geocode_router
 from app.routers.health import router as health_router
 from app.routers.map_tiles import router as map_tiles_router
+from app.routers.metrics import router as metrics_router
 from app.routers.mpzp_review import router as mpzp_review_router
 from app.routers.operations import router as operations_router
 from app.routers.pog_coverage import router as pog_coverage_router
@@ -75,9 +77,12 @@ app.add_middleware(SensitiveResponseHeadersMiddleware)
 # identyfikator ze ``scope["state"]``.
 app.add_middleware(RequestIdMiddleware)
 
+# #341: metryki Prometheus (żądania HTTP per trasa i wychodzące per źródło); ``GET /metrics`` jest za tokenem.
+install_httpx_counter()
+app.add_middleware(MetricsMiddleware)
+
 # Task 27.2 (BK-605): opcjonalny pomiar etapów i żądań wychodzących; dodany jako ostatni, więc najbardziej zewnętrzny.
 if settings.request_timing_enabled:
-    install_httpx_counter()
     app.add_middleware(TimingMiddleware)
 
 register_error_handlers(app)
@@ -88,6 +93,7 @@ app.include_router(exports_router)
 app.include_router(coverage_router)
 app.include_router(pog_coverage_router)
 app.include_router(health_router)
+app.include_router(metrics_router)
 app.include_router(geocode_router)
 app.include_router(map_tiles_router)
 app.include_router(terrain_tiles_router)

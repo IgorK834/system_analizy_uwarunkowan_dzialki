@@ -1,0 +1,17 @@
+# Konfiguracja Prometheusa dla opcjonalnego stosu obserwowalności (#341; deploy/docker-compose.observability.yml).
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: dzialki-backend
+    metrics_path: /metrics
+    # `/metrics` wymaga `Authorization: Bearer <METRICS_TOKEN>`; token czytany z pliku (sekret Dockera), nie z konfiguracji.
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/metrics_token
+    static_configs:
+      - targets: ["backend:8000"]

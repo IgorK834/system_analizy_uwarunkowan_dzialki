@@ -1,9 +1,10 @@
 """Opcjonalny pomiar czasu etapów żądania i liczby żądań wychodzących (Task 27.2 / BK-605).
 
-To NIE jest system metryk z Task 25.4 (#341): moduł nie ma agregacji w czasie, eksportera ani alarmów. Służy badaniu
+Ślad żądania (nagłówki poniżej) NIE jest systemem metryk: agregację i eksport Prometheus (#341) robi ``app/core/metrics.py``, a ten moduł tylko
+przekazuje tam czasy etapów i żądań wychodzących. Ślad służy badaniu
 wydajności (``backend/scripts/benchmark_analyze.py``) i diagnozie pojedynczego żądania. Domyślnie jest wyłączony
-(``REQUEST_TIMING_ENABLED=false``): bez śladu w kontekście ``stage()`` to jedno odczytanie ``ContextVar``, a ``httpx`` nie jest
-opakowywany.
+(``REQUEST_TIMING_ENABLED=false``): bez śladu ``stage()`` i opakowanie ``httpx`` zapisują wyłącznie metryki Prometheus (kilka
+mikrosekund na wywołanie), bez nagłówków odpowiedzi.
 
 Po włączeniu middleware zakłada ślad (``AnalysisTrace``) w ``ContextVar`` żądania. ``asyncio.to_thread`` i wątki Starlette
 kopiują kontekst, a ślad jest obiektem współdzielonym (zapis pod blokadą), więc etapy z wątków roboczych i z zadań
@@ -35,6 +36,8 @@ from typing import Any, Final
 import httpx
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from app.core import metrics
 
 SERVER_TIMING_HEADER: Final[str] = "Server-Timing"
 UPSTREAM_COUNT_HEADER: Final[str] = "X-Upstream-Requests"
@@ -127,9 +130,6 @@ def stage(name: str) -> Iterator[None]:
     ``Server-Timing``: litery, cyfry, ``_``, ``.``, ``-``).
     """
     trace = _trace_var.get()
-    if trace is None:
-        yield
-        return
     token = _stage_var.set(name)
     start = time.perf_counter()
     try:
@@ -137,7 +137,10 @@ def stage(name: str) -> Iterator[None]:
     finally:
         end = time.perf_counter()
         _stage_var.reset(token)
-        trace.record_stage(name, start, end)
+        if trace is not None:
+            trace.record_stage(name, start, end)
+        # #341: histogram etapu trafia do Prometheusa także bez śladu (``REQUEST_TIMING_ENABLED=false``).
+        metrics.observe_stage(name, end - start)
 
 
 class TimingMiddleware:
@@ -171,6 +174,20 @@ class TimingMiddleware:
 _install_lock = threading.Lock()
 
 
+def _record_outgoing(
+    request: httpx.Request, started: float, response: httpx.Response | None, error: BaseException | None
+) -> None:
+    """Zapisuje żądanie wychodzące w śladzie żądania (jeśli jest) i w metrykach Prometheus (#341); nigdy nie rzuca."""
+    duration = time.perf_counter() - started
+    try:
+        trace = _trace_var.get()
+        if trace is not None:
+            trace.record_upstream(_stage_var.get() or UNATTRIBUTED_STAGE, request.url.host, duration)
+        metrics.observe_outgoing(request.url.host, duration, response.status_code if response is not None else None, error)
+    except Exception:  # noqa: BLE001 - pomiar nie może zmienić wyniku żądania
+        pass
+
+
 def install_httpx_counter() -> None:
     """Opakowuje ``httpx.AsyncClient.send`` i ``httpx.Client.send`` tak, by żądania trafiały do śladu bieżącego żądania.
 
@@ -184,25 +201,31 @@ def install_httpx_counter() -> None:
 
         @functools.wraps(original_async)
         async def send_async(self: httpx.AsyncClient, request: httpx.Request, **kwargs: Any) -> httpx.Response:
-            trace = _trace_var.get()
-            if trace is None:
-                return await original_async(self, request, **kwargs)
             started = time.perf_counter()
+            response: httpx.Response | None = None
+            error: BaseException | None = None
             try:
-                return await original_async(self, request, **kwargs)
+                response = await original_async(self, request, **kwargs)
+                return response
+            except BaseException as exc:
+                error = exc
+                raise
             finally:
-                trace.record_upstream(_stage_var.get() or UNATTRIBUTED_STAGE, request.url.host, time.perf_counter() - started)
+                _record_outgoing(request, started, response, error)
 
         @functools.wraps(original_sync)
         def send_sync(self: httpx.Client, request: httpx.Request, **kwargs: Any) -> httpx.Response:
-            trace = _trace_var.get()
-            if trace is None:
-                return original_sync(self, request, **kwargs)
             started = time.perf_counter()
+            response: httpx.Response | None = None
+            error: BaseException | None = None
             try:
-                return original_sync(self, request, **kwargs)
+                response = original_sync(self, request, **kwargs)
+                return response
+            except BaseException as exc:
+                error = exc
+                raise
             finally:
-                trace.record_upstream(_stage_var.get() or UNATTRIBUTED_STAGE, request.url.host, time.perf_counter() - started)
+                _record_outgoing(request, started, response, error)
 
         send_async._timing_wrapped = True  # type: ignore[attr-defined]
         send_sync._timing_wrapped = True  # type: ignore[attr-defined]
