@@ -193,13 +193,15 @@ jobs:
       PUBLIC_ORIGIN: https://localhost:8443
       PUBLIC_HTTP_PORT: '8080'
       PUBLIC_HTTPS_PORT: '8443'
-      SECRETS_DIR: ${{ runner.temp }}/dzialki-secrets
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Wygeneruj sekrety jednorazowe
-        run: scripts/prod-secrets-init.sh "$SECRETS_DIR"
+        # Kontekst `runner` nie jest dostępny w `env` zadania, więc katalog sekretów ustala krok.
+        run: |
+          echo "SECRETS_DIR=$RUNNER_TEMP/dzialki-secrets" >> "$GITHUB_ENV"
+          scripts/prod-secrets-init.sh "$RUNNER_TEMP/dzialki-secrets"
 
       - name: Zweryfikuj konfigurację Compose profilu produkcyjnego
         run: docker compose --env-file /dev/null config --quiet
