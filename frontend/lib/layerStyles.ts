@@ -7,6 +7,8 @@
  * MapLibre, i komponentem, który renderuje jej legendę.
  */
 
+import { label } from "@/lib/labels";
+
 // --- Działka (obrys z ULDK) ---
 // Kolor zbliżony do palety --accent z globals.css, ale z wyższym kontrastem
 // na warstwie rastrowej OSM, żeby obrys był czytelny na różnych podłożach.
@@ -49,16 +51,35 @@ export const PROTECTION_ZONE_SOURCE_ID = "protection-zone-source";
 export const PROTECTION_ZONE_FILL_LAYER_ID = "protection-zone-fill-layer";
 export const PROTECTION_ZONE_LINE_LAYER_ID = "protection-zone-line-layer";
 
-// --- Ryzyka środowiskowe i przestrzenne ---
-export const RISK_FILL_COLOR = "#7b3fb3";
-export const RISK_LINE_COLOR = "#54277d";
-export const RISK_FILL_OPACITY = 0.2;
-export const RISK_LINE_WIDTH = 2;
-export const RISK_SOURCE_ID = "risk-source";
-export const RISK_FILL_LAYER_ID = "risk-fill-layer";
-export const RISK_LINE_LAYER_ID = "risk-line-layer";
-export const RISK_POINT_LAYER_ID = "risk-point-layer";
+// --- Strefy zalewowe (sekcja `flood`): morski (turkus), z etykietą typu i odległości od działki ---
+export const FLOOD_FILL_COLOR = "#00677a";
+export const FLOOD_LINE_COLOR = "#00424f";
+export const FLOOD_FILL_OPACITY = 0.2;
+export const FLOOD_LINE_WIDTH = 2;
+export const FLOOD_SOURCE_ID = "flood-source";
+export const FLOOD_FILL_LAYER_ID = "flood-fill-layer";
+export const FLOOD_LINE_LAYER_ID = "flood-line-layer";
+export const FLOOD_POINT_LAYER_ID = "flood-point-layer";
+export const FLOOD_LABEL_LAYER_ID = "flood-label-layer";
+
+// --- Formy ochrony przyrody (sekcja `nature`): fiolet, z etykietą nazwy formy ---
+export const NATURE_FILL_COLOR = "#7b3fb3";
+export const NATURE_LINE_COLOR = "#54277d";
+export const NATURE_FILL_OPACITY = 0.2;
+export const NATURE_LINE_WIDTH = 2;
+export const NATURE_SOURCE_ID = "nature-source";
+export const NATURE_FILL_LAYER_ID = "nature-fill-layer";
+export const NATURE_LINE_LAYER_ID = "nature-line-layer";
+export const NATURE_POINT_LAYER_ID = "nature-point-layer";
+export const NATURE_LABEL_LAYER_ID = "nature-label-layer";
 export const RISK_POINT_RADIUS = 6;
+
+/** Właściwość cechy GeoJSON z tekstem etykiety na mapie (wypełnia ją `riskMapFeatures`). */
+export const MAP_LABEL_PROPERTY = "map_label";
+/** Krój pisma dostępny w `public/map-fonts` (te same glify co etykiety POG). */
+export const MAP_LABEL_FONT = "Open Sans Semibold";
+export const MAP_LABEL_TEXT_COLOR = "#1b1b1b";
+export const MAP_LABEL_HALO_COLOR = "#ffffff";
 
 // --- Akty MPZP z Rejestru Urbanistycznego (AU-101): część działki objęta aktem i granica aktu ---
 // Akt nie jest strefą, więc kolor różni się od stref/ryzyk; granica jest przerywana (kontekst), a część
@@ -105,6 +126,12 @@ export const BUILDINGS_SOURCE_ID = "neighbour-buildings-source";
 export const BUILDINGS_FILL_LAYER_ID = "neighbour-buildings-fill-layer";
 export const BUILDINGS_LINE_LAYER_ID = "neighbour-buildings-line-layer";
 
+// --- Pokrycie terenu BDOT10k ---
+export const LAND_COVER_LEGEND_COLOR = "#4d7a2a";
+export const LAND_COVER_SOURCE_ID = "land-cover-source";
+export const LAND_COVER_FILL_LAYER_ID = "land-cover-fill";
+export const LAND_COVER_LINE_LAYER_ID = "land-cover-line";
+
 // --- Nakładka WMS MPZP (KIMPZP) ---
 export const MPZP_WMS_SOURCE_ID = "mpzp-wms-source";
 export const MPZP_WMS_LAYER_ID = "mpzp-wms-layer";
@@ -135,19 +162,22 @@ export const OVERLAY_OPACITY = 0.55;
 // Cienkie linie sieci KIUT wymagają wysokiego krycia, aby nie zlewać się z tłem.
 export const KIUT_OVERLAY_OPACITY = 0.95;
 
-export type LayerId =
-  | "parcel"
-  | "buildable_area"
-  | "networks"
-  | "protection_zones"
-  | "risks"
-  | "mpzp_acts"
-  | "road_context"
-  | "neighbour_buildings"
-  | "land_cover"
-  | "mpzp_wms"
-  | "pog_wms"
-  | "kiut_wms";
+/** Warstwy wyniku analizy (GeoJSON z odpowiedzi API) — każda ma przełącznik, wpis legendy i stan „brak geometrii”. */
+export const RESULT_LAYER_IDS = [
+  "parcel",
+  "buildable_area",
+  "networks",
+  "protection_zones",
+  "risk_flood",
+  "risk_nature",
+  "mpzp_acts",
+  "road_context",
+  "neighbour_buildings",
+  "land_cover",
+] as const;
+export type ResultLayerId = (typeof RESULT_LAYER_IDS)[number];
+
+export type LayerId = ResultLayerId | "mpzp_wms" | "pog_wms" | "kiut_wms";
 
 export type LayerLegendEntry = {
   id: LayerId;
@@ -155,64 +185,53 @@ export type LayerLegendEntry = {
   color: string;
 };
 
-// Legenda pokazywana obok przełączników w LayerToggle — jedno miejsce prawdy
-// dla nazw domenowych i kolorów, zgodnie z wymogiem context.md, żeby każda
-// warstwa mapowa miała nazwę domenową i kolor legendy.
-export const LAYER_LEGEND: Record<LayerId, LayerLegendEntry> = {
-  parcel: { id: "parcel", label: "Obrys działki", color: PARCEL_FILL_COLOR },
-  buildable_area: {
-    id: "buildable_area",
-    label: "Obszar zabudowy (przybliżenie techniczne)",
-    color: BUILDABLE_AREA_FILL_COLOR,
-  },
-  networks: {
-    id: "networks",
-    label: "Sieci uzbrojenia terenu",
-    color: NETWORK_COLOR,
-  },
-  protection_zones: {
-    id: "protection_zones",
-    label: "Strefy ochronne sieci",
-    color: PROTECTION_ZONE_FILL_COLOR,
-  },
-  risks: {
-    id: "risks",
-    label: "Ryzyka i formy ochrony",
-    color: RISK_FILL_COLOR,
-  },
-  mpzp_acts: {
-    id: "mpzp_acts",
-    label: "Granice aktów MPZP (Rejestr Urbanistyczny)",
-    color: MPZP_ACT_FILL_COLOR,
-  },
-  road_context: {
-    id: "road_context",
-    label: "Najbliższa droga (oś jezdni, BDOT10k)",
-    color: ROAD_LINE_COLOR,
-  },
-  land_cover: {id: "land_cover", label: "Pokrycie terenu i orientacyjne bufory lasu (BDOT10k)", color: "#739b43"},
-  neighbour_buildings: {
-    id: "neighbour_buildings",
-    label: "Budynki w sąsiedztwie (BDOT10k)",
-    color: BUILDINGS_FILL_COLOR,
-  },
-  mpzp_wms: {
-    id: "mpzp_wms",
-    label: "MPZP (nakładka WMS, KIMPZP)",
-    color: "#2a5db0",
-  },
-  pog_wms: {
-    id: "pog_wms",
-    label: "Plan Ogólny Gminy (nakładka WMS)",
-    color: "#7a3fae",
-  },
-  kiut_wms: {
-    id: "kiut_wms",
-    label: "Uzbrojenie terenu (nakładka WMS, KIUT)",
-    color: "#147d86",
-  },
+/** Kolory legendy — jedyne miejsce, z którego korzystają i paint warstwy, i przełącznik (swatch). */
+const LAYER_COLORS: Record<LayerId, string> = {
+  parcel: PARCEL_FILL_COLOR,
+  buildable_area: BUILDABLE_AREA_FILL_COLOR,
+  networks: NETWORK_COLOR,
+  protection_zones: PROTECTION_ZONE_FILL_COLOR,
+  risk_flood: FLOOD_FILL_COLOR,
+  risk_nature: NATURE_FILL_COLOR,
+  mpzp_acts: MPZP_ACT_FILL_COLOR,
+  road_context: ROAD_LINE_COLOR,
+  neighbour_buildings: BUILDINGS_FILL_COLOR,
+  land_cover: LAND_COVER_LEGEND_COLOR,
+  mpzp_wms: "#2a5db0",
+  pog_wms: "#7a3fae",
+  kiut_wms: "#147d86",
 };
 
+/**
+ * Identyfikatory warstw MapLibre każdego wpisu legendy: przełącznik ukrywa dokładnie te warstwy, które rysuje
+ * dany wpis (jedno źródło prawdy zamiast list w hooku). Nakładki WMS zarządza PreviewOverlays.
+ */
+export const RESULT_MAP_LAYER_IDS: Record<ResultLayerId, readonly string[]> = {
+  parcel: [PARCEL_FILL_LAYER_ID, PARCEL_LINE_LAYER_ID],
+  buildable_area: [BUILDABLE_AREA_FILL_LAYER_ID, BUILDABLE_AREA_LINE_LAYER_ID],
+  networks: [NETWORK_LINE_LAYER_ID],
+  protection_zones: [PROTECTION_ZONE_FILL_LAYER_ID, PROTECTION_ZONE_LINE_LAYER_ID],
+  risk_flood: [FLOOD_FILL_LAYER_ID, FLOOD_LINE_LAYER_ID, FLOOD_POINT_LAYER_ID, FLOOD_LABEL_LAYER_ID],
+  risk_nature: [NATURE_FILL_LAYER_ID, NATURE_LINE_LAYER_ID, NATURE_POINT_LAYER_ID, NATURE_LABEL_LAYER_ID],
+  mpzp_acts: [MPZP_ACT_FILL_LAYER_ID, MPZP_ACT_LINE_LAYER_ID, MPZP_ACT_BOUNDARY_LAYER_ID],
+  road_context: [ROAD_LINE_LAYER_ID, ROAD_LINK_LINE_LAYER_ID],
+  neighbour_buildings: [BUILDINGS_FILL_LAYER_ID, BUILDINGS_LINE_LAYER_ID],
+  land_cover: [LAND_COVER_FILL_LAYER_ID, LAND_COVER_LINE_LAYER_ID],
+};
+
+// Legenda pokazywana obok przełączników w LayerToggle — nazwy domenowe pochodzą ze wspólnego słownika
+// (`shared/labels.pl.json`, kategoria `map_layer`), kolory z `LAYER_COLORS`.
+export const LAYER_LEGEND = Object.fromEntries(
+  (Object.keys(LAYER_COLORS) as LayerId[]).map((id) => [
+    id,
+    { id, label: label("map_layer", id), color: LAYER_COLORS[id] } satisfies LayerLegendEntry,
+  ]),
+) as Record<LayerId, LayerLegendEntry>;
+
+/** Tekst stanu „brak geometrii” warstwy (kategoria `map_layer_note` wspólnego słownika). */
+export function layerNote(code: string): string {
+  return label("map_layer_note", code);
+}
 
 export const LAND_COVER_COLORS: Record<string, string> = {
   OT_PTWP_A: "#61a5d8", OT_PTZB_A: "#b78274", OT_PTLZ_A: "#387c45", OT_PTRK_A: "#91ad69",

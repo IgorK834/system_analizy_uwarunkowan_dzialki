@@ -25,8 +25,24 @@ import {
   BUILDABLE_AREA_LINE_LAYER_ID,
   BUILDABLE_AREA_LINE_WIDTH,
   BUILDABLE_AREA_SOURCE_ID,
+  FLOOD_FILL_COLOR,
+  FLOOD_FILL_LAYER_ID,
+  FLOOD_FILL_OPACITY,
+  FLOOD_LABEL_LAYER_ID,
+  FLOOD_LINE_COLOR,
+  FLOOD_LINE_LAYER_ID,
+  FLOOD_LINE_WIDTH,
+  FLOOD_POINT_LAYER_ID,
+  FLOOD_SOURCE_ID,
+  LAND_COVER_FILL_LAYER_ID,
+  LAND_COVER_LINE_LAYER_ID,
+  LAND_COVER_SOURCE_ID,
   LAYER_LEGEND,
   LAND_COVER_COLORS,
+  MAP_LABEL_FONT,
+  MAP_LABEL_HALO_COLOR,
+  MAP_LABEL_PROPERTY,
+  MAP_LABEL_TEXT_COLOR,
   MPZP_ACT_BOUNDARY_COLOR,
   MPZP_ACT_BOUNDARY_DASH,
   MPZP_ACT_BOUNDARY_LAYER_ID,
@@ -39,6 +55,15 @@ import {
   MPZP_ACT_LINE_LAYER_ID,
   MPZP_ACT_LINE_WIDTH,
   MPZP_ACT_SOURCE_ID,
+  NATURE_FILL_COLOR,
+  NATURE_FILL_LAYER_ID,
+  NATURE_FILL_OPACITY,
+  NATURE_LABEL_LAYER_ID,
+  NATURE_LINE_COLOR,
+  NATURE_LINE_LAYER_ID,
+  NATURE_LINE_WIDTH,
+  NATURE_POINT_LAYER_ID,
+  NATURE_SOURCE_ID,
   NETWORK_COLOR,
   NETWORK_FILL_LAYER_ID,
   NETWORK_LINE_LAYER_ID,
@@ -58,15 +83,9 @@ import {
   PROTECTION_ZONE_LINE_LAYER_ID,
   PROTECTION_ZONE_LINE_WIDTH,
   PROTECTION_ZONE_SOURCE_ID,
-  RISK_FILL_COLOR,
-  RISK_FILL_LAYER_ID,
-  RISK_FILL_OPACITY,
-  RISK_LINE_COLOR,
-  RISK_LINE_LAYER_ID,
-  RISK_LINE_WIDTH,
-  RISK_POINT_LAYER_ID,
+  RESULT_LAYER_IDS,
+  RESULT_MAP_LAYER_IDS,
   RISK_POINT_RADIUS,
-  RISK_SOURCE_ID,
   ROAD_FILL_LAYER_ID,
   ROAD_LINE_COLOR,
   ROAD_LINE_LAYER_ID,
@@ -78,6 +97,8 @@ import {
   ROAD_LINK_LINE_WIDTH,
   ROAD_LINK_SOURCE_ID,
   ROAD_SOURCE_ID,
+  type ResultLayerId,
+  layerNote,
 } from "@/lib/layerStyles";
 import { buildingMapFeatures, roadMapLayers } from "@/lib/bdot";
 import { actMapLayers } from "@/lib/mpzpActs";
@@ -88,25 +109,30 @@ import {
   setLayerVisibility,
   toFeatureCollection,
 } from "@/lib/resultMapLayers";
-import type { AnalyzeResponse } from "@/lib/types";
+import { riskLayerInfo, riskMapFeatures } from "@/lib/riskLayers";
+import type { AnalyzeResponse, LayerState } from "@/lib/types";
+
+type LayerAvailability = { present: boolean; noteCode: string; state?: LayerState };
+
+const MAP_LABEL_OPTIONS = {
+  labelField: MAP_LABEL_PROPERTY,
+  labelFont: MAP_LABEL_FONT,
+  labelColor: MAP_LABEL_TEXT_COLOR,
+  labelHaloColor: MAP_LABEL_HALO_COLOR,
+};
 
 /**
  * Warstwy wyniku analizy na mapie: dodawanie/usuwanie źródeł GeoJSON, dopasowanie widoku do działki i stan
- * przełączników warstw. Zwraca pozycje legendy przełączników i obsługę ich zmiany.
+ * przełączników warstw. Zwraca pozycje legendy przełączników i obsługę ich zmiany. Legenda, kolory i identyfikatory
+ * warstw MapLibre pochodzą z `lib/layerStyles.ts` (jedno źródło stylu), a teksty ze wspólnego słownika etykiet.
  */
 export function useResultMapLayers(
   result: AnalyzeResponse,
   map: maplibregl.Map | null,
 ): { toggleItems: LayerToggleItem[]; handleToggleChange: (id: string, checked: boolean) => void } {
-  const [parcelVisible, setParcelVisible] = useState(true);
-  const [buildableAreaVisible, setBuildableAreaVisible] = useState(true);
-  const [networksVisible, setNetworksVisible] = useState(true);
-  const [protectionZonesVisible, setProtectionZonesVisible] = useState(true);
-  const [risksVisible, setRisksVisible] = useState(true);
-  const [mpzpActsVisible, setMpzpActsVisible] = useState(true);
-  const [roadVisible, setRoadVisible] = useState(true);
-  const [coverVisible, setCoverVisible] = useState(true);
-  const [buildingsVisible, setBuildingsVisible] = useState(true);
+  const [visible, setVisible] = useState<Record<ResultLayerId, boolean>>(
+    () => Object.fromEntries(RESULT_LAYER_IDS.map((id) => [id, true])) as Record<ResultLayerId, boolean>,
+  );
   const layersReadyRef = useRef(false);
   const fittedResultRef = useRef<{
     map: maplibregl.Map;
@@ -129,9 +155,22 @@ export function useResultMapLayers(
       ),
     [result.infrastructure],
   );
-  const risksGeojson = useMemo(
-    () => toFeatureCollection(result.risks.map((item) => item.geometry_geojson)),
+  // Ryzyka: strefy zalewowe i formy ochrony przyrody to osobne warstwy z etykietami (typ/nazwa i odległość).
+  const floodGeojson = useMemo(
+    () => toFeatureCollection(riskMapFeatures(result.risks, "flood")),
     [result.risks],
+  );
+  const natureGeojson = useMemo(
+    () => toFeatureCollection(riskMapFeatures(result.risks, "nature")),
+    [result.risks],
+  );
+  const floodInfo = useMemo(
+    () => riskLayerInfo("flood", result.risks, result.risk_sections ?? []),
+    [result.risks, result.risk_sections],
+  );
+  const natureInfo = useMemo(
+    () => riskLayerInfo("nature", result.risks, result.risk_sections ?? []),
+    [result.risks, result.risk_sections],
   );
   // Akty MPZP (AU-101): granica aktu w oknie wokół działki (kontekst) i część działki objęta aktem.
   const mpzpActLayers = useMemo(() => actMapLayers(result.mpzp_acts ?? []), [result.mpzp_acts]);
@@ -175,21 +214,38 @@ export function useResultMapLayers(
     // dodawane wcześniej przez PreviewOverlays, a warstwy wynikowe układamy od
     // powierzchniowych ryzyk do najważniejszego obrysu działki na samej górze.
     addOrUpdateGeojsonLayer(map, {
-      sourceId: "land-cover-source", fillLayerId: "land-cover-fill", lineLayerId: "land-cover-line",
+      sourceId: LAND_COVER_SOURCE_ID, fillLayerId: LAND_COVER_FILL_LAYER_ID, lineLayerId: LAND_COVER_LINE_LAYER_ID,
       geojson: coverGeojson, fillColor: ["match", ["get", "class_code"],
         ...Object.entries(LAND_COVER_COLORS).flat(), "#34732d"] as unknown as maplibregl.ExpressionSpecification, fillOpacity: 0.25, lineColor: "#426529", lineWidth: 1,
     });
     addOrUpdateGeojsonLayer(map, {
-      sourceId: RISK_SOURCE_ID,
-      fillLayerId: RISK_FILL_LAYER_ID,
-      lineLayerId: RISK_LINE_LAYER_ID,
-      circleLayerId: RISK_POINT_LAYER_ID,
-      geojson: risksGeojson,
-      fillColor: RISK_FILL_COLOR,
-      fillOpacity: RISK_FILL_OPACITY,
-      lineColor: RISK_LINE_COLOR,
-      lineWidth: RISK_LINE_WIDTH,
-      circleColor: RISK_FILL_COLOR,
+      sourceId: FLOOD_SOURCE_ID,
+      fillLayerId: FLOOD_FILL_LAYER_ID,
+      lineLayerId: FLOOD_LINE_LAYER_ID,
+      circleLayerId: FLOOD_POINT_LAYER_ID,
+      labelLayerId: FLOOD_LABEL_LAYER_ID,
+      ...MAP_LABEL_OPTIONS,
+      geojson: floodGeojson,
+      fillColor: FLOOD_FILL_COLOR,
+      fillOpacity: FLOOD_FILL_OPACITY,
+      lineColor: FLOOD_LINE_COLOR,
+      lineWidth: FLOOD_LINE_WIDTH,
+      circleColor: FLOOD_FILL_COLOR,
+      circleRadius: RISK_POINT_RADIUS,
+    });
+    addOrUpdateGeojsonLayer(map, {
+      sourceId: NATURE_SOURCE_ID,
+      fillLayerId: NATURE_FILL_LAYER_ID,
+      lineLayerId: NATURE_LINE_LAYER_ID,
+      circleLayerId: NATURE_POINT_LAYER_ID,
+      labelLayerId: NATURE_LABEL_LAYER_ID,
+      ...MAP_LABEL_OPTIONS,
+      geojson: natureGeojson,
+      fillColor: NATURE_FILL_COLOR,
+      fillOpacity: NATURE_FILL_OPACITY,
+      lineColor: NATURE_LINE_COLOR,
+      lineWidth: NATURE_LINE_WIDTH,
+      circleColor: NATURE_FILL_COLOR,
       circleRadius: RISK_POINT_RADIUS,
     });
     addOrUpdateGeojsonLayer(map, {
@@ -315,10 +371,18 @@ export function useResultMapLayers(
         lineLayerId: PROTECTION_ZONE_LINE_LAYER_ID,
       });
       removeGeojsonLayer(map, {
-        sourceId: RISK_SOURCE_ID,
-        fillLayerId: RISK_FILL_LAYER_ID,
-        lineLayerId: RISK_LINE_LAYER_ID,
-        circleLayerId: RISK_POINT_LAYER_ID,
+        sourceId: NATURE_SOURCE_ID,
+        fillLayerId: NATURE_FILL_LAYER_ID,
+        lineLayerId: NATURE_LINE_LAYER_ID,
+        circleLayerId: NATURE_POINT_LAYER_ID,
+        labelLayerId: NATURE_LABEL_LAYER_ID,
+      });
+      removeGeojsonLayer(map, {
+        sourceId: FLOOD_SOURCE_ID,
+        fillLayerId: FLOOD_FILL_LAYER_ID,
+        lineLayerId: FLOOD_LINE_LAYER_ID,
+        circleLayerId: FLOOD_POINT_LAYER_ID,
+        labelLayerId: FLOOD_LABEL_LAYER_ID,
       });
       removeGeojsonLayer(map, {
         sourceId: BUILDINGS_SOURCE_ID,
@@ -345,7 +409,11 @@ export function useResultMapLayers(
         fillLayerId: `${MPZP_ACT_BOUNDARY_LAYER_ID}-unused-fill`,
         lineLayerId: MPZP_ACT_BOUNDARY_LAYER_ID,
       });
-      removeGeojsonLayer(map, {sourceId: "land-cover-source", fillLayerId: "land-cover-fill", lineLayerId: "land-cover-line"});
+      removeGeojsonLayer(map, {
+        sourceId: LAND_COVER_SOURCE_ID,
+        fillLayerId: LAND_COVER_FILL_LAYER_ID,
+        lineLayerId: LAND_COVER_LINE_LAYER_ID,
+      });
       layersReadyRef.current = false;
     };
   }, [
@@ -354,7 +422,8 @@ export function useResultMapLayers(
     buildableAreaGeojson,
     networksGeojson,
     protectionZonesGeojson,
-    risksGeojson,
+    floodGeojson,
+    natureGeojson,
     mpzpActGeojson,
     mpzpActBoundaryGeojson,
     roadAxisGeojson,
@@ -387,163 +456,69 @@ export function useResultMapLayers(
     fittedResultRef.current = { map, resultKey };
   }, [map, parcelGeojson, result.analysis_id, result.analyzed_at, result.parcel]);
 
+  // Widoczność każdej warstwy wynikowej to stan przełącznika; efekt działa też po ponownym dodaniu warstw
+  // (zmiana wyniku), więc wyłączona warstwa nie wraca po odświeżeniu geometrii.
   useEffect(() => {
     if (!map || !layersReadyRef.current) return;
-    setLayerVisibility(map, [PARCEL_FILL_LAYER_ID, PARCEL_LINE_LAYER_ID], parcelVisible);
-  }, [map, parcelVisible]);
+    for (const id of RESULT_LAYER_IDS) setLayerVisibility(map, [...RESULT_MAP_LAYER_IDS[id]], visible[id]);
+  }, [
+    map,
+    visible,
+    parcelGeojson,
+    buildableAreaGeojson,
+    networksGeojson,
+    protectionZonesGeojson,
+    floodGeojson,
+    natureGeojson,
+    mpzpActGeojson,
+    mpzpActBoundaryGeojson,
+    roadAxisGeojson,
+    roadLinkGeojson,
+    buildingsGeojson,
+    coverGeojson,
+  ]);
 
-  useEffect(() => {
-    if (!map || !layersReadyRef.current) return;
-    setLayerVisibility(
-      map,
-      [BUILDABLE_AREA_FILL_LAYER_ID, BUILDABLE_AREA_LINE_LAYER_ID],
-      buildableAreaVisible,
-    );
-  }, [map, buildableAreaVisible]);
+  // Dostępność geometrii każdej warstwy: brak geometrii to osobny stan z przyczyną, a nie pusta warstwa.
+  const availability: Record<ResultLayerId, LayerAvailability> = {
+    parcel: { present: Boolean(parcelGeojson), noteCode: "parcel" },
+    buildable_area: { present: Boolean(buildableAreaGeojson), noteCode: "buildable_area" },
+    networks: { present: Boolean(networksGeojson), noteCode: "networks" },
+    protection_zones: { present: Boolean(protectionZonesGeojson), noteCode: "protection_zones" },
+    risk_flood: {
+      present: Boolean(floodGeojson) && floodInfo.hasGeometry,
+      noteCode: floodInfo.noteCode ?? "risk_no_geometry",
+      state: floodInfo.state ?? undefined,
+    },
+    risk_nature: {
+      present: Boolean(natureGeojson) && natureInfo.hasGeometry,
+      noteCode: natureInfo.noteCode ?? "risk_no_geometry",
+      state: natureInfo.state ?? undefined,
+    },
+    mpzp_acts: { present: Boolean(mpzpActGeojson || mpzpActBoundaryGeojson), noteCode: "mpzp_acts" },
+    road_context: { present: Boolean(roadAxisGeojson), noteCode: "road_context" },
+    neighbour_buildings: { present: Boolean(buildingsGeojson), noteCode: "neighbour_buildings" },
+    land_cover: { present: Boolean(coverGeojson), noteCode: "land_cover" },
+  };
 
-  useEffect(() => {
-    if (!map || !layersReadyRef.current) return;
-    setLayerVisibility(map, [NETWORK_LINE_LAYER_ID], networksVisible);
-  }, [map, networksVisible]);
-
-  useEffect(() => {
-    if (!map || !layersReadyRef.current) return;
-    setLayerVisibility(
-      map,
-      [PROTECTION_ZONE_FILL_LAYER_ID, PROTECTION_ZONE_LINE_LAYER_ID],
-      protectionZonesVisible,
-    );
-  }, [map, protectionZonesVisible]);
-
-  useEffect(() => {
-    if (!map || !layersReadyRef.current) return;
-    setLayerVisibility(
-      map,
-      [RISK_FILL_LAYER_ID, RISK_LINE_LAYER_ID, RISK_POINT_LAYER_ID],
-      risksVisible,
-    );
-  }, [map, risksVisible]);
-
-  useEffect(() => {
-    if (!map || !layersReadyRef.current) return;
-    setLayerVisibility(
-      map,
-      [MPZP_ACT_FILL_LAYER_ID, MPZP_ACT_LINE_LAYER_ID, MPZP_ACT_BOUNDARY_LAYER_ID],
-      mpzpActsVisible,
-    );
-  }, [map, mpzpActsVisible]);
-
-  useEffect(() => {
-    if (!map || !layersReadyRef.current) return;
-    setLayerVisibility(map, [ROAD_LINE_LAYER_ID, ROAD_LINK_LINE_LAYER_ID], roadVisible);
-  }, [map, roadVisible]);
-
-  useEffect(() => {
-    if (!map || !layersReadyRef.current) return;
-    setLayerVisibility(map, [BUILDINGS_FILL_LAYER_ID, BUILDINGS_LINE_LAYER_ID], buildingsVisible);
-  }, [map, buildingsVisible]);
-
-  useEffect(() => {
-    if (map) setLayerVisibility(map, ["land-cover-fill", "land-cover-line"], coverVisible);
-  }, [map, coverVisible, coverGeojson]);
-
-  const toggleItems: LayerToggleItem[] = [
-    {
-      id: "parcel",
-      label: LAYER_LEGEND.parcel.label,
-      color: LAYER_LEGEND.parcel.color,
-      checked: Boolean(parcelGeojson) && parcelVisible,
-      disabled: !parcelGeojson,
-      disabledReason: !parcelGeojson ? "Brak geometrii działki w wyniku analizy." : undefined,
-    },
-    {
-      id: "buildable_area",
-      label: LAYER_LEGEND.buildable_area.label,
-      color: LAYER_LEGEND.buildable_area.color,
-      checked: Boolean(buildableAreaGeojson) && buildableAreaVisible,
-      disabled: !buildableAreaGeojson,
-      disabledReason: !buildableAreaGeojson
-        ? "Geometria obszaru zabudowy jest niedostępna dla tej działki (odsunięcie zredukowało obszar do zera)."
-        : undefined,
-    },
-    {
-      id: "networks",
-      label: LAYER_LEGEND.networks.label,
-      color: LAYER_LEGEND.networks.color,
-      checked: Boolean(networksGeojson) && networksVisible,
-      disabled: !networksGeojson,
-      disabledReason: !networksGeojson
-        ? "Brak geometrii sieci dla tej analizy."
-        : undefined,
-    },
-    {
-      id: "protection_zones",
-      label: LAYER_LEGEND.protection_zones.label,
-      color: LAYER_LEGEND.protection_zones.color,
-      checked: Boolean(protectionZonesGeojson) && protectionZonesVisible,
-      disabled: !protectionZonesGeojson,
-      disabledReason: !protectionZonesGeojson
-        ? "Brak efektywnych stref ochronnych dla tej analizy."
-        : undefined,
-    },
-    {
-      id: "mpzp_acts",
-      label: LAYER_LEGEND.mpzp_acts.label,
-      color: LAYER_LEGEND.mpzp_acts.color,
-      checked: Boolean(mpzpActGeojson || mpzpActBoundaryGeojson) && mpzpActsVisible,
-      disabled: !mpzpActGeojson && !mpzpActBoundaryGeojson,
-      disabledReason:
-        !mpzpActGeojson && !mpzpActBoundaryGeojson
-          ? "Brak granicy aktu MPZP dla tej analizy (akt znany tylko z KIMPZP nie ma granicy w źródle)."
-          : undefined,
-    },
-    {
-      id: "road_context",
-      label: LAYER_LEGEND.road_context.label,
-      color: LAYER_LEGEND.road_context.color,
-      checked: Boolean(roadAxisGeojson) && roadVisible,
-      disabled: !roadAxisGeojson,
-      disabledReason: !roadAxisGeojson
-        ? "Brak osi najbliższej drogi dla tej analizy (brak pokrycia danymi BDOT10k, pusty zasięg albo awaria zapytania)."
-        : undefined,
-    },
-    {
-      id: "land_cover", label: LAYER_LEGEND.land_cover.label, color: LAYER_LEGEND.land_cover.color,
-      checked: Boolean(coverGeojson) && coverVisible, disabled: !coverGeojson,
-      disabledReason: !coverGeojson ? "Brak geometrii pokrycia terenu dla tej analizy." : undefined,
-    },
-    {
-      id: "neighbour_buildings",
-      label: LAYER_LEGEND.neighbour_buildings.label,
-      color: LAYER_LEGEND.neighbour_buildings.color,
-      checked: Boolean(buildingsGeojson) && buildingsVisible,
-      disabled: !buildingsGeojson,
-      disabledReason: !buildingsGeojson
-        ? "Brak obrysów budynków dla tej analizy (brak pokrycia danymi BDOT10k albo brak budynków w sąsiedztwie)."
-        : undefined,
-    },
-    {
-      id: "risks",
-      label: LAYER_LEGEND.risks.label,
-      color: LAYER_LEGEND.risks.color,
-      checked: Boolean(risksGeojson) && risksVisible,
-      disabled: !risksGeojson,
-      disabledReason: !risksGeojson
-        ? "Brak geometrii ryzyk dla tej analizy."
-        : undefined,
-    },
-  ];
+  // Kolejność przełączników = kolejność w `RESULT_LAYER_IDS`, ale ryzyka stoją po budynkach jak dotąd.
+  const toggleItems: LayerToggleItem[] = RESULT_LAYER_IDS.map((id) => {
+    const entry = availability[id];
+    return {
+      id,
+      label: LAYER_LEGEND[id].label,
+      color: LAYER_LEGEND[id].color,
+      checked: entry.present && visible[id],
+      disabled: !entry.present,
+      noGeometry: !entry.present,
+      disabledReason: entry.present ? undefined : layerNote(entry.noteCode),
+      state: entry.present ? undefined : entry.state,
+    };
+  });
 
   function handleToggleChange(id: string, checked: boolean) {
-    if (id === "parcel") setParcelVisible(checked);
-    if (id === "buildable_area") setBuildableAreaVisible(checked);
-    if (id === "networks") setNetworksVisible(checked);
-    if (id === "protection_zones") setProtectionZonesVisible(checked);
-    if (id === "risks") setRisksVisible(checked);
-    if (id === "mpzp_acts") setMpzpActsVisible(checked);
-    if (id === "road_context") setRoadVisible(checked);
-    if (id === "land_cover") setCoverVisible(checked);
-    if (id === "neighbour_buildings") setBuildingsVisible(checked);
+    if ((RESULT_LAYER_IDS as readonly string[]).includes(id)) {
+      setVisible((current) => ({ ...current, [id as ResultLayerId]: checked }));
+    }
   }
 
   return { toggleItems, handleToggleChange };

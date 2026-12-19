@@ -762,6 +762,17 @@ td .manual-review {
   line-height: 1.4;
 }
 
+.layer-toggle-no-geometry {
+  display: inline-block;
+  margin: 3px 0 0 9px;
+  padding: 1px 7px;
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 650;
+  border: 1px dashed var(--muted);
+  border-radius: 999px;
+}
+
 .layer-toggle-status {
   margin: 4px 0 0;
   color: var(--muted);

@@ -23,7 +23,8 @@ import {
   POG_WMS_LAYER_ID,
   POG_WMS_SOURCE_ID,
   PROTECTION_ZONE_FILL_LAYER_ID,
-  RISK_FILL_LAYER_ID,
+  FLOOD_FILL_LAYER_ID,
+  NATURE_FILL_LAYER_ID,
 } from "@/lib/layerStyles";
 import { coverageStatusLabel, legalStatusShort } from "@/lib/pogStatus";
 import type {
@@ -62,7 +63,8 @@ const SOURCE_LAYER_IDS: Record<
 };
 
 const RESULT_FOREGROUND_LAYER_IDS = [
-  RISK_FILL_LAYER_ID,
+  FLOOD_FILL_LAYER_ID,
+  NATURE_FILL_LAYER_ID,
   PROTECTION_ZONE_FILL_LAYER_ID,
   NETWORK_LINE_LAYER_ID,
   BUILDABLE_AREA_FILL_LAYER_ID,

@@ -89,13 +89,19 @@ export type GeojsonLayerConfig = {
   circleLayerId?: string;
   circleColor?: string;
   circleRadius?: number;
+  /** Etykiety cech (warstwa `symbol`): tekst z właściwości `labelField`, np. nazwa formy ochrony i odległość. */
+  labelLayerId?: string;
+  labelField?: string;
+  labelFont?: string;
+  labelColor?: string;
+  labelHaloColor?: string;
 };
 
 export function addOrUpdateGeojsonLayer(map: maplibregl.Map, config: GeojsonLayerConfig): void {
-  const { sourceId, fillLayerId, lineLayerId, circleLayerId, geojson } = config;
+  const { sourceId, fillLayerId, lineLayerId, circleLayerId, labelLayerId, geojson } = config;
 
   if (!geojson) {
-    removeGeojsonLayer(map, { sourceId, fillLayerId, lineLayerId, circleLayerId });
+    removeGeojsonLayer(map, { sourceId, fillLayerId, lineLayerId, circleLayerId, labelLayerId });
     return;
   }
 
@@ -149,6 +155,27 @@ export function addOrUpdateGeojsonLayer(map: maplibregl.Map, config: GeojsonLaye
       },
     });
   }
+
+  if (labelLayerId && config.labelField) {
+    map.addLayer({
+      id: labelLayerId,
+      type: "symbol",
+      source: sourceId,
+      layout: {
+        "text-field": ["get", config.labelField],
+        "text-font": [config.labelFont ?? "Open Sans Semibold"],
+        "text-size": 12,
+        "text-max-width": 10,
+        "text-anchor": "center",
+        "text-allow-overlap": false,
+      },
+      paint: {
+        "text-color": config.labelColor ?? "#1b1b1b",
+        "text-halo-color": config.labelHaloColor ?? "#ffffff",
+        "text-halo-width": 1.6,
+      },
+    });
+  }
 }
 
 export function removeGeojsonLayer(
@@ -158,8 +185,12 @@ export function removeGeojsonLayer(
     fillLayerId: string;
     lineLayerId: string;
     circleLayerId?: string;
+    labelLayerId?: string;
   },
 ): void {
+  if (config.labelLayerId && map.getLayer(config.labelLayerId)) {
+    map.removeLayer(config.labelLayerId);
+  }
   if (config.circleLayerId && map.getLayer(config.circleLayerId)) {
     map.removeLayer(config.circleLayerId);
   }

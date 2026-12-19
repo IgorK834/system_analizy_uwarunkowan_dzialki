@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as maplibregl from "maplibre-gl";
 
@@ -603,13 +603,13 @@ describe("ResultPanel", () => {
       expect.objectContaining({ type: "geojson" }),
     );
     expect(map.addSource).toHaveBeenCalledWith(
-      "risk-source",
+      "flood-source",
       expect.objectContaining({ type: "geojson" }),
     );
     const resultLayerOrder = map.addLayer.mock.calls.map(
       ([layer]) => (layer as { id: string }).id,
     );
-    expect(resultLayerOrder.indexOf("risk-fill-layer")).toBeLessThan(
+    expect(resultLayerOrder.indexOf("flood-fill-layer")).toBeLessThan(
       resultLayerOrder.indexOf("protection-zone-fill-layer"),
     );
     expect(resultLayerOrder.indexOf("protection-zone-fill-layer")).toBeLessThan(
@@ -623,7 +623,7 @@ describe("ResultPanel", () => {
       screen.getByRole("switch", { name: /Strefy ochronne sieci/ }),
     );
     await user.click(
-      screen.getByRole("switch", { name: /Ryzyka i formy ochrony/ }),
+      screen.getByRole("switch", { name: /Strefy zalewowe/ }),
     );
 
     expect(map.setLayoutProperty).toHaveBeenCalledWith(
@@ -637,7 +637,7 @@ describe("ResultPanel", () => {
       "none",
     );
     expect(map.setLayoutProperty).toHaveBeenCalledWith(
-      "risk-fill-layer",
+      "flood-fill-layer",
       "visibility",
       "none",
     );
@@ -716,6 +716,124 @@ describe("ResultPanel", () => {
     expect(screen.getByRole("switch", { name: /Najbliższa droga/ })).toBeDisabled();
     expect(screen.getByRole("switch", { name: /Budynki w sąsiedztwie/ })).toBeDisabled();
     expect(map.addSource).not.toHaveBeenCalledWith("road-context-source", expect.anything());
+  });
+
+  it("formy ochrony przyrody i strefy zalewowe to osobne warstwy z etykietami z nazwą i odległością (Task 24.11)", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+    const polygon = {
+      type: "Feature",
+      geometry: { type: "Polygon", coordinates: [[[19, 50], [19.001, 50], [19.001, 50.001], [19, 50]]] },
+      properties: {},
+    };
+    const source = {
+      source_name: "GDOŚ",
+      source_url: null,
+      fetched_at: null,
+      response_status: null,
+      confidence: 0.9,
+      manual_review_required: false,
+    };
+    const result = buildAnalyzeResponse({
+      risks: [
+        {
+          risk_type: "natura_2000",
+          section: "nature",
+          name: "Dolina Dłubni",
+          proximity_status: "near",
+          distance_m: 128.4,
+          description: "Obszar w pobliżu.",
+          geometry_geojson: polygon,
+          source,
+        },
+      ],
+    });
+
+    render(<ResultPanel result={result} map={map} />);
+
+    expect(map.addSource).toHaveBeenCalledWith("nature-source", expect.objectContaining({ type: "geojson" }));
+    const nature = (map.addSource.mock.calls as unknown as [string, unknown][]).find(([id]) => id === "nature-source")![1] as {
+      data: { features: { properties: { map_label: string } }[] };
+    };
+    expect(nature.data.features[0].properties.map_label).toBe("Obszar Natura 2000: Dolina Dłubni · 128 m od działki");
+    const labelLayer = map.addLayer.mock.calls
+      .map(([layer]) => layer as { id: string; type: string; layout?: Record<string, unknown> })
+      .find((layer) => layer.id === "nature-label-layer")!;
+    expect(labelLayer.type).toBe("symbol");
+    expect(labelLayer.layout?.["text-field"]).toEqual(["get", "map_label"]);
+
+    // Strefy zalewowe nie mają geometrii w tym wyniku: warstwa wyłączona z powodem, a nie pusta.
+    expect(map.addSource).not.toHaveBeenCalledWith("flood-source", expect.anything());
+    const flood = screen.getByRole("switch", { name: /Strefy zalewowe/ });
+    expect(flood).toBeDisabled();
+    expect(flood).toHaveAccessibleDescription(/nie sprawdzono/i);
+    expect(within(flood.closest("li")!).getByText("brak geometrii")).toBeVisible();
+
+    const natureToggle = screen.getByRole("switch", { name: /Formy ochrony przyrody/ });
+    expect(natureToggle).toBeEnabled();
+    expect(natureToggle).toHaveAttribute("aria-checked", "true");
+    await user.click(natureToggle);
+    for (const id of ["nature-fill-layer", "nature-line-layer", "nature-point-layer", "nature-label-layer"]) {
+      expect(map.setLayoutProperty).toHaveBeenCalledWith(id, "visibility", "none");
+    }
+  });
+
+  it("niedostępna sekcja ryzyka nie jest pokazana jak brak obiektów: stan „awaria warstwy” i nota", () => {
+    const result = buildAnalyzeResponse({
+      risks: [],
+      risk_sections: [
+        {
+          schema_version: "1",
+          section: "flood",
+          status: "unavailable",
+          reason_code: "SERVICE_TIMEOUT",
+          relation: "unknown",
+          feature_count: null,
+          intersecting_feature_count: null,
+          boundary_feature_count: null,
+          near_feature_count: null,
+          union_intersection_area_sqm: null,
+          union_intersection_pct: null,
+          feature_ids: [],
+          nearest_distance_m: null,
+          proximities: [],
+          preliminary_assessment: null,
+          source: null,
+          warnings: [],
+        },
+        {
+          schema_version: "1",
+          section: "nature",
+          status: "available",
+          reason_code: null,
+          relation: "none_within_radius",
+          feature_count: 0,
+          intersecting_feature_count: 0,
+          boundary_feature_count: 0,
+          near_feature_count: 0,
+          union_intersection_area_sqm: null,
+          union_intersection_pct: null,
+          feature_ids: [],
+          nearest_distance_m: null,
+          proximities: [],
+          preliminary_assessment: null,
+          source: null,
+          warnings: [],
+        },
+      ],
+    });
+
+    render(<ResultPanel result={result} map={map} />);
+
+    const flood = screen.getByRole("switch", { name: /Strefy zalewowe/ });
+    expect(flood).toBeDisabled();
+    expect(flood).toHaveAccessibleDescription(/niedostępne.*nie oznacza braku ograniczeń/);
+    expect(flood.closest("li")!.querySelector("[data-layer-state]")).toHaveAttribute("data-layer-state", "error");
+
+    const nature = screen.getByRole("switch", { name: /Formy ochrony przyrody/ });
+    expect(nature).toBeDisabled();
+    expect(nature).toHaveAccessibleDescription(/nie wykryto obiektów w sprawdzonym promieniu/);
+    expect(nature.closest("li")!.querySelector("[data-layer-state]")).toBeNull();
   });
 
   it("ConfidenceBadge pokazuje komunikat braku metadanych, gdy źródło POG jest null", () => {

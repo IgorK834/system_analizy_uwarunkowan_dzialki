@@ -58,6 +58,7 @@ export default defineConfig({
         "lib/warnings.ts",
         "lib/confidence.ts",
         "lib/resultMapLayers.ts",
+        "lib/riskLayers.ts",
         "hooks/useAnalyzeParcel.ts",
         "hooks/useResumeAnalysis.ts",
         "hooks/usePogTileState.ts",

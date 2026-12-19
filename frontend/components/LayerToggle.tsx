@@ -1,5 +1,6 @@
 "use client";
 
+import { term } from "@/lib/labels";
 import { LAYER_STATE_LABELS } from "@/lib/layerState";
 import type { LayerState } from "@/lib/types";
 
@@ -19,6 +20,8 @@ export type LayerToggleItem = {
   checked: boolean;
   disabled?: boolean;
   disabledReason?: string;
+  /** Warstwa bez geometrii w wyniku analizy: zamiast pustej warstwy pokazujemy tekst „brak geometrii”. */
+  noGeometry?: boolean;
   status?: string;
   /**
    * Stan warstwy (BK-406) — osobno od statusu prawnego i od włączenia
@@ -33,6 +36,14 @@ export type LayerToggleProps = {
   legendLabel?: string;
 };
 
+function describedBy(item: LayerToggleItem): string | undefined {
+  const ids = [
+    item.disabled && item.disabledReason ? `layer-note-${item.id}` : null,
+    item.state ? `layer-state-${item.id}` : null,
+  ].filter(Boolean);
+  return ids.length > 0 ? ids.join(" ") : undefined;
+}
+
 export function LayerToggle({
   items,
   onChange,
@@ -43,13 +54,14 @@ export function LayerToggle({
       <legend>{legendLabel}</legend>
       <ul className="layer-toggle-list">
         {items.map((item) => (
-          <li key={item.id} className="layer-toggle-item">
+          <li key={item.id} className="layer-toggle-item" data-layer-id={item.id}>
             <button
               type="button"
               role="switch"
               aria-checked={item.checked}
               disabled={item.disabled}
               title={item.disabled ? item.disabledReason : undefined}
+              aria-describedby={describedBy(item)}
               className={
                 item.checked
                   ? "layer-toggle-button layer-toggle-active"
@@ -64,11 +76,18 @@ export function LayerToggle({
               />
               <span>{item.label}</span>
             </button>
+            {item.noGeometry && (
+              <span className="layer-toggle-no-geometry" data-no-geometry="true">
+                {term("no_geometry")}
+              </span>
+            )}
             {item.disabled && item.disabledReason && (
-              <p className="layer-toggle-disabled-reason">{item.disabledReason}</p>
+              <p id={`layer-note-${item.id}`} className="layer-toggle-disabled-reason">
+                {item.disabledReason}
+              </p>
             )}
             {item.state && (
-              <p className="layer-toggle-state">
+              <p id={`layer-state-${item.id}`} className="layer-toggle-state">
                 Stan warstwy:{" "}
                 <span
                   className={`layer-state-chip layer-state-chip-${item.state}`}

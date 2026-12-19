@@ -1,5 +1,6 @@
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
-import { capitalizeFirst, hasLabel, label as codeLabel } from "@/lib/labels";
+import { label as codeLabel } from "@/lib/labels";
+import { riskTitle } from "@/lib/riskLayers";
 import type { RiskResult, RiskSectionResult } from "@/lib/types";
 
 const RISK_SECTION_LABEL: Record<RiskSectionResult["section"], string> = {
@@ -13,12 +14,6 @@ function proximityText(item: RiskSectionResult["proximities"][number]): string {
     return `${item.distance_m.toLocaleString("pl-PL", { maximumFractionDigits: 1 })} m od granicy działki`;
   }
   return `brak obiektu w promieniu ${item.search_radius_m.toLocaleString("pl-PL")} m`;
-}
-
-/** Tytuł pozycji ryzyka: etykieta typu ryzyka (albo formy ochrony) ze wspólnego słownika, nie surowy kod. */
-function riskTitle(item: RiskResult): string {
-  const category = hasLabel("risk_type", item.risk_type) || !item.protection_type ? "risk_type" : "protection_type";
-  return capitalizeFirst(codeLabel(category, category === "risk_type" ? item.risk_type : item.protection_type));
 }
 
 export function RisksSection({

@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-17.1",
+ "version": "2026-12-19.1",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -11,7 +11,10 @@
   "warning_severity_help": "Informacja — stan do wiadomości (np. brak danych w źródle, który nie jest awarią). Ostrzeżenie — wynik częściowy albo wymagający uwagi. Błąd źródła lub systemu — awaria źródła albo analizy, wynik sekcji jest nieustalony. Brak danych nie jest błędem i nie oznacza braku ograniczeń.",
   "warning_sections": "Dotyczy sekcji",
   "confidence_metric": "Pewność danych źródła",
-  "confidence_metric_help": "Pewność danych źródła (0–100%) ocenia wiarygodność samej odpowiedzi źródła, nie pewność wniosku prawnego. Gdy wynik wymaga ręcznej weryfikacji, zamiast opisu słownego pokazujemy „wymaga weryfikacji”."
+  "confidence_metric_help": "Pewność danych źródła (0–100%) ocenia wiarygodność samej odpowiedzi źródła, nie pewność wniosku prawnego. Gdy wynik wymaga ręcznej weryfikacji, zamiast opisu słownego pokazujemy „wymaga weryfikacji”.",
+  "no_geometry": "brak geometrii",
+  "map_label_intersects": "przecina działkę",
+  "map_label_distance_suffix": "m od działki"
  },
  "fallbacks": {
   "default": "wartość bez opisu w słowniku",
@@ -29,7 +32,9 @@
   "chain_outcome": "rozstrzygnięcie bez opisu w słowniku",
   "distance_reference": "punkt odniesienia odległości bez opisu w słowniku",
   "warning_severity": "poziom komunikatu bez opisu w słowniku",
-  "confidence_band": "poziom pewności bez opisu w słowniku"
+  "confidence_band": "poziom pewności bez opisu w słowniku",
+  "map_layer": "warstwa mapy bez nazwy w słowniku",
+  "map_layer_note": "brak geometrii warstwy z przyczyn bez opisu w słowniku"
  },
  "categories": {
   "risk_type": {
@@ -516,6 +521,36 @@
    "medium": "średnia",
    "low": "niska",
    "review": "wymaga weryfikacji"
+  },
+  "map_layer": {
+   "parcel": "Obrys działki",
+   "buildable_area": "Obszar zabudowy (przybliżenie techniczne)",
+   "networks": "Sieci uzbrojenia terenu",
+   "protection_zones": "Strefy ochronne sieci",
+   "risk_flood": "Strefy zalewowe (z odległością od działki)",
+   "risk_nature": "Formy ochrony przyrody (z nazwami)",
+   "mpzp_acts": "Granice aktów MPZP (Rejestr Urbanistyczny)",
+   "road_context": "Najbliższa droga (oś jezdni, BDOT10k)",
+   "neighbour_buildings": "Budynki w sąsiedztwie 50 m (BDOT10k)",
+   "land_cover": "Pokrycie terenu i orientacyjne bufory lasu (BDOT10k)",
+   "mpzp_wms": "MPZP (nakładka WMS, KIMPZP)",
+   "pog_wms": "Plan Ogólny Gminy (nakładka WMS)",
+   "kiut_wms": "Uzbrojenie terenu (nakładka WMS, KIUT)"
+  },
+  "map_layer_note": {
+   "parcel": "Brak geometrii działki w wyniku analizy.",
+   "buildable_area": "Geometria obszaru zabudowy jest niedostępna dla tej działki (odsunięcie zredukowało obszar do zera).",
+   "networks": "Brak geometrii sieci dla tej analizy.",
+   "protection_zones": "Brak efektywnych stref ochronnych dla tej analizy.",
+   "mpzp_acts": "Brak granicy aktu MPZP dla tej analizy (akt znany tylko z KIMPZP nie ma granicy w źródle).",
+   "road_context": "Brak osi najbliższej drogi dla tej analizy (brak pokrycia danymi BDOT10k, pusty zasięg albo awaria zapytania).",
+   "neighbour_buildings": "Brak obrysów budynków dla tej analizy (brak pokrycia danymi BDOT10k albo brak budynków w sąsiedztwie).",
+   "land_cover": "Brak geometrii pokrycia terenu dla tej analizy.",
+   "risk_unavailable": "Dane tej sekcji są niedostępne (awaria lub brak odpowiedzi źródła) — to nie oznacza braku ograniczeń; geometrii nie pokazano.",
+   "risk_unknown": "Wynik tej sekcji jest nieustalony — to nie oznacza braku ograniczeń; geometrii nie pokazano.",
+   "risk_none_within_radius": "Źródło odpowiedziało, ale nie wykryto obiektów w sprawdzonym promieniu — nie ma czego rysować.",
+   "risk_no_geometry": "Wynik opisuje obiekty bez geometrii (odległości i opisy są w sekcji Ryzyka).",
+   "risk_not_checked": "Sekcji nie sprawdzono dla tej analizy."
   }
  }
 }
