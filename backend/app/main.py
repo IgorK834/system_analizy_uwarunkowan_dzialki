@@ -43,6 +43,10 @@ app = FastAPI(
     title=settings.app_title,
     version=settings.app_version,
     lifespan=lifespan,
+    # #340: w profilu production dokumentacja API jest wyłączona (404).
+    docs_url="/docs" if settings.docs_enabled else None,
+    redoc_url="/redoc" if settings.docs_enabled else None,
+    openapi_url="/openapi.json" if settings.docs_enabled else None,
 )
 
 app.add_middleware(

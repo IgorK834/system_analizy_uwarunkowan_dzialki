@@ -1,0 +1,65 @@
+# #340 (AU-403): reverse proxy profilu produkcyjnego (docker-compose.prod.yml) — jedyny punkt wejścia z zewnątrz.
+#
+# * Jedna domena i jedno źródło (origin): frontend i API są pod tym samym adresem, więc przeglądarka nie robi
+#   żądań między źródłami (CORS jest tylko dodatkowym ograniczeniem backendu). Ścieżki API trafiają do backendu,
+#   reszta (w tym /docs, /redoc, /openapi.json) do frontendu, który dla nich zwraca 404; backend dodatkowo
+#   wyłącza dokumentację sam (APP_ENV=production, `API_DOCS_ENABLED`).
+# * TLS: `CADDY_TLS=internal` (domyślnie) — wewnętrzny urząd Caddy (samopodpisany; CI i próby lokalne). Na serwerze
+#   publicznym ustaw `CADDY_TLS=<adres e-mail>`: Caddy pobierze certyfikat Let's Encrypt dla PUBLIC_HOST (porty 80 i 443
+#   muszą być osiągalne z internetu). Własny certyfikat: zamontuj pliki i zmień dyrektywę `tls` na `tls cert.pem key.pem`.
+# * Caddy nadpisuje X-Forwarded-For adresem połączenia klienta (nie ma `trusted_proxies`), więc klient nie wstrzyknie
+#   własnego adresu do limitera backendu (TRUSTED_PROXY_COUNT=1).
+# * CSP: MapLibre GL 6 uruchamia worker z `blob:` i pobiera kafle (fetch + obraz) z OpenStreetMap; kafle ortofotomapy,
+#   glify i API są z własnej domeny. `'unsafe-inline'` w script-src jest konieczne dla wstawianych przez Next.js skryptów
+#   rozruchowych (strony statyczne nie mają nonce), w style-src — dla stylów MapLibre/React; `unsafe-eval` nie jest potrzebne.
+{
+	# Interfejs administracyjny tylko wewnątrz kontenera (healthcheck); nie jest publikowany.
+	admin 127.0.0.1:2019
+
+	# HTTP/3 (UDP) nie jest publikowane przez Compose, więc nie jest też ogłaszane w Alt-Svc.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$PUBLIC_HOST} {
+	tls {$CADDY_TLS:internal}
+
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		# `?` — tylko gdy backend nie ustawił własnej wartości (raporty i tokeny: `no-referrer`, AU-012).
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "accelerometer=(), camera=(), geolocation=(), gyroscope=(), microphone=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; font-src 'self' data:; connect-src 'self' https://tile.openstreetmap.org; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+		-Server
+		-X-Powered-By
+		defer
+	}
+
+	# Tokeny dostępu (`?access_token=` w adresie, nagłówki X-Analysis-Token i X-Admin-Key) nie mogą trafić do dziennika proxy.
+	log {
+		output stdout
+		format filter {
+			wrap json
+			request>uri query {
+				replace access_token REDACTED
+			}
+			request>headers>X-Analysis-Token replace REDACTED
+			request>headers>X-Admin-Key replace REDACTED
+		}
+	}
+
+	@backend path /api/* /analyze /analyze/* /report/* /geocode /geocode/* /health /health/live /health/ready
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

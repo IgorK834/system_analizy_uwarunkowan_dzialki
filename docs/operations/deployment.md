@@ -8,7 +8,7 @@ Jak uruchomić backend w więcej niż jednym procesie (`uvicorn --workers N`, `W
 2. **Migracje osobnym krokiem.** `docker compose up` uruchamia najpierw jednorazową usługę `migrate` (`python -m app.db.migrate`); `backend`, `pog-sync`, `import-scheduler*`, `address-index-sync` i `demo-seed` czekają na jej sukces (`service_completed_successfully`) i mają `RUN_MIGRATIONS=false`. Ręcznie: `docker compose run --rm migrate`. W pipeline'ie wdrożeniowym uruchom `migrate` przed rozsunięciem replik.
 3. **Wspólny limiter** (`RATE_LIMIT_BACKEND=postgres`, domyślnie): jeden limit na klienta i politykę dla wszystkich procesów i kontenerów z tą samą bazą.
 4. **Pula połączeń.** Ustaw `DB_CONNECTION_BUDGET` poniżej `max_connections` bazy (domyślnie 80 przy 100) i liczbę procesów (`WEB_CONCURRENCY`); pula jest wyliczana automatycznie.
-5. Za reverse proxy ustaw `RATE_LIMIT_TRUST_FORWARDED_FOR`, `RATE_LIMIT_TRUSTED_PROXIES`, `TRUSTED_PROXY_COUNT` (patrz `.env.example`).
+5. Wdrożenie publiczne: nakładka `docker-compose.prod.yml` (sekcja „Profil produkcyjny” poniżej) ustawia to wszystko za proxy Caddy. Ręcznie za własnym proxy ustaw `RATE_LIMIT_TRUST_FORWARDED_FOR`, `RATE_LIMIT_TRUSTED_PROXIES`, `TRUSTED_PROXY_COUNT` (patrz `.env.example`).
 
 Przykład (4 procesy w jednym kontenerze):
 
@@ -17,6 +17,39 @@ ACCESS_TOKEN_SECRETS="k1:$(openssl rand -hex 32)" WEB_CONCURRENCY=4 docker compo
 ```
 
 Kilka replik: `docker compose up -d --scale backend=3` wymaga zdjęcia stałego mapowania portu `8000:8000` (np. przez proxy / własny plik override); każda replika dzieli liczniki, blokady single-flight i sloty OCR przez bazę.
+
+## Profil produkcyjny (#340, ADR-043)
+
+`docker-compose.yml` to stos deweloperski (porty `8000`, `3000`, `127.0.0.1:5432`, dane `app:app`, `/docs` włączone). Wdrożenie publiczne używa nakładki `docker-compose.prod.yml`:
+
+```bash
+export PUBLIC_HOST=dzialki.example.pl PUBLIC_ORIGIN=https://dzialki.example.pl CADDY_TLS=admin@example.pl   # Let's Encrypt
+scripts/prod-secrets-init.sh ./secrets          # db_password, database_url, access_token_secrets (nie nadpisuje istniejących)
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
+scripts/check_security_headers.sh https://dzialki.example.pl   # kontrola po wdrożeniu (bez --insecure przy prawdziwym certyfikacie)
+```
+
+Nie czytaj `.env` z danymi deweloperskimi (`--env-file /dev/null` albo osobny plik produkcyjny); `PUBLIC_HOST` i `PUBLIC_ORIGIN` są wymagane (Compose przerywa bez nich). `PUBLIC_ORIGIN` jest wbudowany w obraz frontendu (`NEXT_PUBLIC_API_BASE_URL`): po zmianie domeny przebuduj `frontend`.
+
+**Co zmienia nakładka**
+
+| Obszar | Zachowanie |
+| --- | --- |
+| Porty hosta | tylko `caddy` (`PUBLIC_HTTP_PORT`=80, `PUBLIC_HTTPS_PORT`=443); `db`, `backend`, `frontend` bez portów (dostępne tylko w sieci Docker) |
+| TLS | Caddy; `CADDY_TLS=internal` (domyślnie, samopodpisany; CI i próby) albo adres e-mail dla Let's Encrypt (porty 80 i 443 osiągalne z internetu). Własny certyfikat: zamontuj pliki i zmień `tls` w `deploy/Caddyfile` |
+| Routing | jedna domena: `/api/*`, `/analyze*`, `/report/*`, `/geocode*`, `/health`, `/health/live`, `/health/ready` → backend; reszta → frontend. `/health/llm`, `/health/upstream`, `/health/imports` i `/docs`, `/redoc`, `/openapi.json` nie są wystawione |
+| Dokumentacja API | `APP_ENV=production` wyłącza `/docs`, `/redoc`, `/openapi.json` (404); `API_DOCS_ENABLED=true` włącza ją jawnie (np. wewnętrzne środowisko stagingowe) |
+| CORS | `BACKEND_CORS_ORIGINS=${PUBLIC_ORIGIN}`; przy starcie w produkcji ostrzeżenie w logu, jeśli lista zawiera cokolwiek poza `https://` |
+| Limiter | `RATE_LIMIT_TRUST_FORWARDED_FOR=true`, `RATE_LIMIT_TRUSTED_PROXIES` (`TRUSTED_PROXY_NETWORKS`, domyślnie sieci prywatne), `TRUSTED_PROXY_COUNT=1`; ustawiane wyłącznie tutaj. Caddy nadpisuje `X-Forwarded-For` |
+| Sekrety | pliki w `SECRETS_DIR` → `/run/secrets/*`; kontenery czytają `DATABASE_URL_FILE`, `ACCESS_TOKEN_SECRETS_FILE` (obsługiwane też `ACCESS_TOKEN_SECRET_FILE`, `ADMIN_API_KEYS_FILE`, `GEMINI_API_KEY_FILE`); baza `POSTGRES_PASSWORD_FILE`. `ADMIN_API_KEYS` i `GEMINI_API_KEY` można nadal podać zmienną środowiska albo dodać plik i `*_FILE` we własnej nakładce |
+| Pozostałe usługi | `migrate`, `retention-purge`, `pog-sync`, `import-scheduler*`, `address-index-sync`, `demo-seed` czytają adres bazy z tego samego sekretu (`docker compose -f … -f … --profile maintenance run --rm retention-purge`) |
+| Proces | `restart: unless-stopped`, `no-new-privileges`; logi dostępu Caddy bez `access_token`, `X-Analysis-Token`, `X-Admin-Key` |
+
+**Nagłówki** (ustawia Caddy na każdej odpowiedzi, także 404): HSTS 2 lata z `includeSubDomains` i `preload` (decyzja właściciela 2026-12-19; zgłoszenie domeny na hstspreload.org po uruchomieniu produkcji), `nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` (raporty zostają `no-referrer`), `X-Frame-Options: DENY`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, CSP z `frame-ancestors 'none'`, `worker-src 'self' blob:` (worker MapLibre), kafle z `https://tile.openstreetmap.org` jako jedynym zewnętrznym źródłem. Akceptowane ograniczenie: `'unsafe-inline'` w `script-src`/`style-src` (Next.js i MapLibre; ADR-043). Nowe zewnętrzne źródło w przeglądarce wymaga dopisania do CSP w `deploy/Caddyfile` — przeglądarka zgłosi je jako `securitypolicyviolation`.
+
+**Kontrola** `scripts/check_security_headers.sh [--insecure] [--http-url URL] [--compose 'docker compose …'] [--closed-ports '8000 3000 5432'] URL` sprawdza nagłówki (HSTS ≥ 6 mies., `nosniff`, Referrer-Policy, CSP bez `unsafe-eval`/wildcardów/`http:`, brak `Server` z wersją i `X-Powered-By`) na `/`, `/health/ready` i odpowiedziach 404, status 404 dla `/docs`, `/redoc`, `/openapi.json` (przez proxy i wprost z kontenera backendu), przekierowanie HTTP → HTTPS, porty hosta (tylko `caddy`) i zamknięte porty. Kod 0 = bez błędów i ostrzeżeń; ostrzeżenie też daje kod 1. W CI: zadanie `production-profile` (`.github/workflows/ci.yml`), lokalnie ta sama sekwencja na portach 18080/18443 (`PUBLIC_HTTP_PORT`, `PUBLIC_HTTPS_PORT`, `PUBLIC_ORIGIN=https://localhost:18443`, `PUBLIC_HOST=localhost`).
+
+**Rotacja i odzyskiwanie.** Zmiana `access_token_secrets` unieważnia wydane tokeny (do czasu użycia listy `kid:sekret,kid2:sekret2` — ADR-041); zmiana hasła bazy wymaga `ALTER USER` w działającej bazie i zgodnej zmiany obu plików (`db_password`, `database_url`) — sama zmiana pliku nie zmienia hasła istniejącego wolumenu `postgres_data`.
 
 ## Wspólny limiter
 

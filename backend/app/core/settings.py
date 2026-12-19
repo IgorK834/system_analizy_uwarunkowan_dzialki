@@ -384,6 +384,9 @@ class Settings(BaseSettings):
     # Profil uruchomienia (#339): ``production`` wymaga stałego klucza tokenów (``ACCESS_TOKEN_SECRET(S)``) — inaczej
     # aplikacja nie startuje. To samo dotyczy liczby procesów > 1 (``WEB_CONCURRENCY`` albo ``--workers N``).
     app_env: str = "development"
+    # #340: dokumentacja API (``/docs``, ``/redoc``, ``/openapi.json``). ``None`` = włączona poza profilem ``production``
+    # (tam 404); jawne ``true``/``false`` nadpisuje domyślną.
+    api_docs_enabled: bool | None = None
     web_concurrency: int = Field(default=1, ge=1, le=64)
     # Pula połączeń żądań na proces (``None`` = wyliczona z ``db_connection_budget`` i liczby procesów, patrz
     # ``app/core/startup_checks.py``). Budżet to górna granica połączeń wszystkich procesów API do bazy.
@@ -552,6 +555,12 @@ class Settings(BaseSettings):
             # była czytelna także bez znajomości składni JSON dla list.
             return [origin.strip() for origin in value.split(",") if origin.strip()]
         return value
+
+    @property
+    def docs_enabled(self) -> bool:
+        if self.api_docs_enabled is not None:
+            return self.api_docs_enabled
+        return self.app_env.strip().lower() not in {"production", "prod"}
 
 
 settings = Settings()

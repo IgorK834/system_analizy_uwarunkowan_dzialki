@@ -6,6 +6,8 @@ ANALIZA_ARCHITEKTURY_I_PLAN.md
 .env
 .env.*
 !.env.example
+# Pliki sekretów profilu produkcyjnego (scripts/prod-secrets-init.sh)
+/secrets/
 backend/.env
 backend/.env.*
 !backend/.env.example

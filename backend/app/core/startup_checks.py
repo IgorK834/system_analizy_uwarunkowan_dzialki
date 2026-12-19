@@ -12,6 +12,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 import sys
 from collections.abc import Sequence
@@ -19,6 +20,8 @@ from typing import Final
 
 from app.core.rate_limit_store import RATE_LIMIT_POOL_OVERFLOW, RATE_LIMIT_POOL_SIZE
 from app.core.settings import Settings, settings
+
+logger = logging.getLogger(__name__)
 
 _WORKERS_ARG: Final = re.compile(r"^(?:--workers|-w)(?:=(\d+))?$")
 _DEFAULT_POOL_SIZE: Final[int] = 5
@@ -63,6 +66,27 @@ def connection_budget_used(config: Settings, workers: int) -> int:
     return workers * (pool + overflow + _RATE_LIMIT_CONNECTIONS)
 
 
+def production_warnings(config: Settings = settings) -> list[str]:
+    """Ostrzeżenia profilu ``production`` (#340): CORS szerszy niż adresy HTTPS albo zaufane proxy bez listy sieci.
+
+    Zwraca listę komunikatów (pustą poza profilem production); ``check_startup`` zapisuje je w logu, nie odmawia startu.
+    """
+    if config.app_env.strip().lower() not in {"production", "prod"}:
+        return []
+    found: list[str] = []
+    insecure = [origin for origin in config.backend_cors_origins if origin == "*" or not origin.startswith("https://")]
+    if insecure:
+        found.append(
+            "BACKEND_CORS_ORIGINS w profilu production powinno zawierać wyłącznie adresy https:// własnej domeny "
+            f"(znaleziono: {', '.join(insecure)})."
+        )
+    if config.rate_limit_trust_forwarded_for and not config.rate_limit_trusted_proxies.strip():
+        found.append(
+            "RATE_LIMIT_TRUST_FORWARDED_FOR=true bez RATE_LIMIT_TRUSTED_PROXIES: X-Forwarded-For jest ignorowany."
+        )
+    return found
+
+
 def check_startup(config: Settings = settings, argv: Sequence[str] | None = None) -> None:
     """Rzuca ``StartupConfigurationError``, gdy start byłby niebezpieczny; woła ją ``app.main`` przy imporcie."""
     workers = detected_workers(config, argv)
@@ -75,6 +99,8 @@ def check_startup(config: Settings = settings, argv: Sequence[str] | None = None
             "każdego procesu, więc tokeny dostępu byłyby odrzucane przez innych workerów i znikały po restarcie. "
             "Ustaw stały sekret, np. `openssl rand -hex 32`."
         )
+    for warning in production_warnings(config):
+        logger.warning(warning)
     used = connection_budget_used(config, workers)
     if used > config.db_connection_budget:
         pool, overflow = pool_sizing(config, workers)

@@ -178,3 +178,47 @@ jobs:
       - name: Usuń zasoby stosu E2E
         if: always()
         run: docker compose -p dzialki-e2e --env-file /dev/null -f docker-compose.e2e.yml down -v --remove-orphans
+
+  # #340 (AU-403): profil produkcyjny (docker-compose.prod.yml) uruchomiony lokalnie z samopodpisanym TLS (Caddy `tls internal`).
+  # Kontrola: nagłówki bezpieczeństwa bez ostrzeżeń, `/docs` i `/openapi.json` = 404, porty na hoście tylko proxy, backend,
+  # baza i frontend zamknięte. Bez internetu poza pobraniem obrazów; własny projekt Compose, sekrety jednorazowe w katalogu tymczasowym.
+  production-profile:
+    name: Profil produkcyjny — nagłówki i wystawienie portów
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: dzialki-prod-ci
+      COMPOSE_FILE: docker-compose.yml:docker-compose.prod.yml
+      PUBLIC_HOST: localhost
+      PUBLIC_ORIGIN: https://localhost:8443
+      PUBLIC_HTTP_PORT: '8080'
+      PUBLIC_HTTPS_PORT: '8443'
+      SECRETS_DIR: ${{ runner.temp }}/dzialki-secrets
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Wygeneruj sekrety jednorazowe
+        run: scripts/prod-secrets-init.sh "$SECRETS_DIR"
+
+      - name: Zweryfikuj konfigurację Compose profilu produkcyjnego
+        run: docker compose --env-file /dev/null config --quiet
+
+      - name: Uruchom stos produkcyjny
+        run: docker compose --env-file /dev/null up -d --build --wait
+
+      - name: Sprawdź nagłówki, dokumentację API i porty
+        run: |
+          scripts/check_security_headers.sh --insecure \
+            --http-url http://localhost:8080 \
+            --compose 'docker compose --env-file /dev/null' \
+            --closed-ports '8000 3000 5432' \
+            https://localhost:8443
+
+      - name: Logi stosu po porażce
+        if: failure()
+        run: docker compose --env-file /dev/null logs --no-color --tail 200
+
+      - name: Usuń zasoby stosu produkcyjnego
+        if: always()
+        run: docker compose --env-file /dev/null down -v --remove-orphans

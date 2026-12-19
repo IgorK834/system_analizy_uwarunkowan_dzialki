@@ -1,0 +1,141 @@
+# #340 (AU-403): utwardzony profil produkcyjny — nakładka na docker-compose.yml.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
+#
+# Co zmienia względem stosu deweloperskiego (opis i lista kontrolna: docs/operations/deployment.md, „Profil produkcyjny"):
+# * jedyny publikowany port to proxy Caddy (80/443, TLS); baza, backend i frontend nie mają portów na hoście (`ports: !reset []`);
+# * dokumentacja API (`/docs`, `/redoc`, `/openapi.json`) wyłączona (`APP_ENV=production` => 404), CORS = jedna domena HTTPS;
+# * `RATE_LIMIT_TRUST_FORWARDED_FOR=true` + `RATE_LIMIT_TRUSTED_PROXIES` + `TRUSTED_PROXY_COUNT=1` ustawione tylko tutaj
+#   (port backendu nie jest dostępny z pominięciem proxy; Caddy nadpisuje X-Forwarded-For);
+# * sekrety w plikach (`SECRETS_DIR`, domyślnie `./secrets`; `scripts/prod-secrets-init.sh`) montowanych jako /run/secrets/*,
+#   a nie w zmiennych środowiska ani w obrazach; baza nie używa hasła `app`.
+# Wymagane zmienne: PUBLIC_HOST (nazwa domeny, np. dzialki.example.pl) i PUBLIC_ORIGIN (https://<PUBLIC_HOST>[:port]).
+x-prod-service: &prod-service
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+# Wspólne dla każdej usługi z obrazem backendu: adres bazy z pliku sekretu (ma pierwszeństwo przed DATABASE_URL, patrz
+# docker-entrypoint.sh), więc domyślne dane `app:app` z docker-compose.yml nigdy nie trafiają do produkcji.
+x-prod-db-env: &prod-db-env
+  DATABASE_URL: ""
+  DATABASE_URL_FILE: /run/secrets/database_url
+
+services:
+  db:
+    <<: *prod-service
+    # Brak portów na hoście (w dev: 127.0.0.1:5432). Hasło z pliku sekretu (obraz postgres obsługuje *_FILE natywnie).
+    ports: !reset []
+    environment:
+      POSTGRES_PASSWORD: !reset null
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+
+  migrate:
+    environment:
+      <<: *prod-db-env
+    secrets: [database_url]
+
+  backend:
+    <<: *prod-service
+    ports: !reset []
+    environment:
+      <<: *prod-db-env
+      APP_ENV: production
+      # Dokumentacja API wyłączona (też przez APP_ENV=production); `API_DOCS_ENABLED=true` włącza ją świadomie (staging).
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      BACKEND_CORS_ORIGINS: ${PUBLIC_ORIGIN:?ustaw PUBLIC_ORIGIN, np. https://dzialki.example.pl}
+      ACCESS_TOKEN_SECRET: ""
+      ACCESS_TOKEN_SECRETS: ""
+      ACCESS_TOKEN_SECRETS_FILE: /run/secrets/access_token_secrets
+      RATE_LIMIT_TRUST_FORWARDED_FOR: "true"
+      # Backend widzi połączenie z adresu proxy w sieci Docker; porty hosta są zamknięte, więc w tej sieci łączy się tylko
+      # własny stos. Zawęż do podsieci projektu, jeśli jest znana (`docker network inspect <projekt>_default`).
+      RATE_LIMIT_TRUSTED_PROXIES: ${TRUSTED_PROXY_NETWORKS:-172.16.0.0/12,10.0.0.0/8,192.168.0.0/16}
+      TRUSTED_PROXY_COUNT: "1"
+    secrets: [database_url, access_token_secrets]
+
+  frontend:
+    <<: *prod-service
+    ports: !reset []
+    build:
+      args:
+        # Ten sam adres co strona (jedno źródło): API jest za tym samym proxy, więc przeglądarka nie robi żądań między źródłami.
+        NEXT_PUBLIC_API_BASE_URL: ${PUBLIC_ORIGIN:?ustaw PUBLIC_ORIGIN}
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${PUBLIC_ORIGIN:?ustaw PUBLIC_ORIGIN}
+
+  # Usługi opcjonalne (profile) używają tej samej bazy; adres bazy z pliku sekretu.
+  retention-purge:
+    environment:
+      <<: *prod-db-env
+    secrets: [database_url]
+
+  pog-sync:
+    environment:
+      <<: *prod-db-env
+    secrets: [database_url]
+
+  import-scheduler:
+    environment:
+      <<: *prod-db-env
+    secrets: [database_url]
+
+  import-scheduler-gunb:
+    environment:
+      <<: *prod-db-env
+    secrets: [database_url]
+
+  import-scheduler-bdot:
+    environment:
+      <<: *prod-db-env
+    secrets: [database_url]
+
+  demo-seed:
+    environment:
+      <<: *prod-db-env
+    secrets: [database_url]
+
+  address-index-sync:
+    environment:
+      <<: *prod-db-env
+    secrets: [database_url]
+
+  caddy:
+    <<: *prod-service
+    # Obraz przypięty digestem (indeks wieloplatformowy); aktualizacja przypięcia jest ręczna.
+    image: caddy:2.10-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?ustaw PUBLIC_HOST, np. dzialki.example.pl}
+      # `internal` = samopodpisany urząd Caddy; na serwerze publicznym ustaw adres e-mail (Let's Encrypt).
+      CADDY_TLS: ${CADDY_TLS:-internal}
+    ports:
+      - "${PUBLIC_HTTP_PORT:-80}:80"
+      - "${PUBLIC_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+secrets:
+  db_password:
+    file: ${SECRETS_DIR:-./secrets}/db_password
+  database_url:
+    file: ${SECRETS_DIR:-./secrets}/database_url
+  access_token_secrets:
+    file: ${SECRETS_DIR:-./secrets}/access_token_secrets
+
+volumes:
+  caddy_data:
+  caddy_config:
