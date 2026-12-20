@@ -116,7 +116,7 @@ do wykresu liczby aktów niezweryfikowanych. Katalog `/var/log/dzialki` trzeba z
 
 | Metoda | Ścieżka | Opis |
 |---|---|---|
-| `GET` | `/api/v1/operations/mpzp-review/queue?limit&offset&teryt_prefix` | wartości `needs_review` aktywnych wersji: cytat, strona, zakres znaków, adres dokumentu, powody; `counts` wg statusu |
+| `GET` | `/api/v1/operations/mpzp-review/queue?limit&offset&teryt_prefix&sort` | wartości `needs_review` aktywnych wersji: cytat, strona, zakres znaków, adres dokumentu, powody, `page_quality`, `has_evidence`, `act_request_count`; `sort` = `default` (akt/strefa) \| `page_quality` (najsłabsza strona najpierw) \| `act_traffic` (najczęściej zgłaszany akt najpierw); `counts` wg statusu |
 | `POST` | `/api/v1/operations/mpzp-review/values/{id}/decision` | `{"action": "approve\|reject\|correct\|reopen", "reason": "…", "normalized_value"?, "unit"?}`; operator z klucza; 422 — brak uzasadnienia/zła korekta, 409 — wartość nieistnieje albo wersja nieaktywna |
 | `GET` | `/api/v1/operations/mpzp-review/values/{id}/evidence.png` | MP-08: wycinek strony skanu z wartością (pas pełnej szerokości wokół `evidence_region`); dokument pobierany ponownie i sprawdzany skrótem wersji — 404 wartość nie ze skanu / bez obszaru, 409 dokument zmieniony, 502 dokument niedostępny; obraz nie jest zapisywany |
 

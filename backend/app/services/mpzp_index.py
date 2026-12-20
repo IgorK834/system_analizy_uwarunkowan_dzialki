@@ -774,9 +774,11 @@ def serve_or_enqueue(
     return None
 
 
-def review_queue_entries(session: Session, *, limit: int = 50, offset: int = 0, teryt_prefix: str = "") -> list[Any]:
+def review_queue_entries(
+    session: Session, *, limit: int = 50, offset: int = 0, teryt_prefix: str = "", sort: str = "default"
+) -> list[Any]:
     """Wartości ``needs_review`` aktywnych wersji (kolejka przeglądu) — cienka warstwa dla CLI i API."""
-    return PostgresMpzpIndexRepository(session).review_queue(limit=limit, offset=offset, teryt_prefix=teryt_prefix)
+    return PostgresMpzpIndexRepository(session).review_queue(limit=limit, offset=offset, teryt_prefix=teryt_prefix, sort=sort)
 
 
 def review_counts(session: Session) -> dict[str, int]:

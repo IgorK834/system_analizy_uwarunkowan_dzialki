@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useState } from "react";
 
 import {
@@ -68,7 +69,10 @@ export default function OperationsPage() {
           <span className="eyebrow">Operacje</span>
           <h1>Import krajowy — panel operacyjny</h1>
         </div>
-        <p>Dostęp wyłącznie z kluczem administracyjnym. Pokrycie pochodzi z rzeczywistych wyników partycji.</p>
+        <p>
+          Dostęp wyłącznie z kluczem administracyjnym. Pokrycie pochodzi z rzeczywistych wyników partycji.{" "}
+          <Link href="/operations/mpzp-review">Kolejka przeglądu wartości MPZP</Link>
+        </p>
       </header>
 
       <form

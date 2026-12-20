@@ -60,11 +60,8 @@ export class OperationsError extends Error {
   }
 }
 
-async function request<T>(path: string, adminKey: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(getApiResourceUrl(path), {
-    ...init,
-    headers: { "X-Admin-Key": adminKey, ...(init.body ? { "Content-Type": "application/json" } : {}) },
-  });
+/** Zamienia odpowiedź błędu (401/403 albo inna niepoprawna) na `OperationsError`; poprawna odpowiedź przechodzi bez zmian. */
+export async function assertAdminResponse(response: Response): Promise<void> {
   if (response.status === 401 || response.status === 403) {
     throw new OperationsError("Brak dostępu: klucz administracyjny jest nieprawidłowy albo panel jest wyłączony.", response.status);
   }
@@ -78,6 +75,20 @@ async function request<T>(path: string, adminKey: string, init: RequestInit = {}
     }
     throw new OperationsError(detail, response.status);
   }
+}
+
+/** Żądanie z kluczem w nagłówku `X-Admin-Key` (nigdy w adresie); `init` nie może nadpisać nagłówków klucza. */
+export function adminFetch(path: string, adminKey: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(getApiResourceUrl(path), {
+    ...init,
+    cache: "no-store",
+    headers: { "X-Admin-Key": adminKey, ...(init.body ? { "Content-Type": "application/json" } : {}) },
+  });
+}
+
+async function request<T>(path: string, adminKey: string, init: RequestInit = {}): Promise<T> {
+  const response = await adminFetch(path, adminKey, init);
+  await assertAdminResponse(response);
   return (await response.json()) as T;
 }
 

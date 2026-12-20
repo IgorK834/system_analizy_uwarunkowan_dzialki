@@ -197,6 +197,18 @@ class ReviewQueueEntry:
     confidence: float | None
     document_url: str
     read_at: datetime
+    extraction_method: str | None = None
+    has_evidence: bool = False
+    page_quality: str | None = None  # good | weak | unreadable (tylko skany); None = nie dotyczy
+    act_request_count: int = 0  # suma zgłoszeń aktu w kolejce indeksowania („ruch” aktu)
+
+
+REVIEW_QUEUE_SORTS: dict[str, str] = {
+    "default": "a.act_key, z.zone_symbol, val.id",
+    # najgorsza jakość strony najpierw (nieczytelna → słaba → dobra/nie dotyczy), potem ruch aktu
+    "page_quality": "page_rank, act_request_count DESC, a.act_key, z.zone_symbol, val.id",
+    "act_traffic": "act_request_count DESC, page_rank, a.act_key, z.zone_symbol, val.id",
+}
 
 
 def _version(row: RowMapping) -> IndexedVersion:
@@ -823,20 +835,33 @@ class PostgresMpzpIndexRepository:
     # --- kolejka przeglądu --------------------------------------------------------------------------------------------
 
     def review_queue(
-        self, *, limit: int = 50, offset: int = 0, teryt_prefix: str = "", statuses: Sequence[str] = ("needs_review",)
+        self,
+        *,
+        limit: int = 50,
+        offset: int = 0,
+        teryt_prefix: str = "",
+        statuses: Sequence[str] = ("needs_review",),
+        sort: str = "default",
     ) -> list[ReviewQueueEntry]:
+        order_by = REVIEW_QUEUE_SORTS[sort]  # klucz ze słownika, nigdy tekst od wywołującego
         rows = self._session.execute(
             text(
                 """
                 SELECT val.id AS value_id, a.act_key, a.teryt, v.id AS version_id, z.zone_symbol, val.parameter_name,
                        val.review_status, val.review_flags, val.value_number, val.value_text, val.unit, val.raw_value,
-                       val.page_number, val.quote, val.char_start, val.char_end, val.confidence, v.document_url, v.read_at
+                       val.page_number, val.quote, val.char_start, val.char_end, val.confidence, v.document_url, v.read_at,
+                       v.extraction_method, (val.payload ? 'evidence_region') AS has_evidence,
+                       CASE WHEN val.review_flags ? 'ocr_page_unreadable' THEN 0
+                            WHEN val.review_flags ? 'ocr_page_weak' THEN 1 ELSE 2 END AS page_rank,
+                       COALESCE((SELECT SUM(q.request_count) FROM mpzp_index_queue q WHERE q.act_key = a.act_key), 0) AS act_request_count
                 FROM mpzp_index_values val
                 JOIN mpzp_index_zones z ON z.id = val.zone_id
                 JOIN mpzp_index_versions v ON v.id = z.version_id AND v.status = 'active'
                 JOIN mpzp_index_acts a ON a.id = v.act_id
                 WHERE val.review_status = ANY(:statuses) AND COALESCE(a.teryt, '') LIKE :prefix
-                ORDER BY a.act_key, z.zone_symbol, val.id LIMIT :limit OFFSET :offset
+                ORDER BY """
+                + order_by
+                + """ LIMIT :limit OFFSET :offset
                 """
             ),
             {"statuses": list(statuses), "prefix": f"{teryt_prefix}%", "limit": limit, "offset": offset},
@@ -861,6 +886,12 @@ class PostgresMpzpIndexRepository:
                 confidence=row["confidence"],
                 document_url=row["document_url"],
                 read_at=row["read_at"],
+                extraction_method=row["extraction_method"],
+                has_evidence=bool(row["has_evidence"]) and row["extraction_method"] == "ocr",
+                page_quality=(
+                    {0: "unreadable", 1: "weak", 2: "good"}[row["page_rank"]] if row["extraction_method"] == "ocr" else None
+                ),
+                act_request_count=int(row["act_request_count"]),
             )
             for row in rows
         ]

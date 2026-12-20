@@ -2,7 +2,7 @@
 
 Tylko dla operatora z kluczem ``X-Admin-Key`` (jak panel importów BK-806): bez skonfigurowanego ``ADMIN_API_KEYS`` endpointy są
 wyłączone (fail closed), a decyzja zapisuje w dzienniku operatora wyprowadzonego z klucza — nie pole wpisane przez wywołującego.
-Limit zapytań działa przed sprawdzeniem klucza. UI przeglądu jest poza zakresem pierwszego przyrostu.
+Limit zapytań działa przed sprawdzeniem klucza. UI przeglądu: ``frontend/app/operations/mpzp-review`` (#377).
 """
 
 from __future__ import annotations
@@ -43,8 +43,9 @@ def review_queue(
     limit: Annotated[int, Query(ge=1, le=200)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
     teryt_prefix: Annotated[str, Query(max_length=7, pattern=r"^\d*$")] = "",
+    sort: Annotated[Literal["default", "page_quality", "act_traffic"], Query(description="default: akt/strefa; page_quality: najsłabsza strona skanu najpierw; act_traffic: najczęściej zgłaszany akt najpierw.")] = "default",
 ) -> dict[str, Any]:
-    entries = review_queue_entries(db, limit=limit, offset=offset, teryt_prefix=teryt_prefix)
+    entries = review_queue_entries(db, limit=limit, offset=offset, teryt_prefix=teryt_prefix, sort=sort)
     return {"entries": [asdict(item) for item in entries], "counts": review_counts(db)}
 
 

@@ -44,6 +44,7 @@ export default defineConfig({
         "lib/accessibility.ts",
         "lib/permits.ts",
         "lib/operations.ts",
+        "lib/mpzpReview.ts",
         "lib/download.ts",
         "lib/pogZones.ts",
         "lib/pogThemes.ts",
@@ -132,6 +133,9 @@ export default defineConfig({
         "app/page.tsx",
         "app/a/[id]/page.tsx",
         "app/operations/page.tsx",
+        "app/operations/mpzp-review/page.tsx",
+        "components/MpzpReviewQueue.tsx",
+        "components/MpzpReviewDetail.tsx",
       ],
       thresholds: {
         lines: 80,

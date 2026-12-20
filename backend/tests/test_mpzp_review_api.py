@@ -93,3 +93,43 @@ def test_evidence_image_needs_the_admin_key_and_is_404_for_a_text_pdf_value(inde
     response = client.get(f"{BASE}/values/{value_id}/evidence.png", headers=HEADERS)
     assert response.status_code == 404 and "skanu" in response.json()["detail"]
     assert client.get(f"{BASE}/values/999999999/evidence.png", headers=HEADERS).status_code == 404
+
+
+def test_queue_sorts_by_page_quality_and_act_traffic_and_exposes_evidence_fields(indexed: str) -> None:
+    """#377: sortowanie po stronie serwera (stronicowanie nie psuje kolejności) i pola do wyświetlenia w UI."""
+    client = TestClient(app)
+    params = {"teryt_prefix": "1261059", "limit": 200}
+    base = [item for item in client.get(f"{BASE}/queue", params=params, headers=HEADERS).json()["entries"] if item["act_key"] == indexed]
+    assert len(base) == 2 and base[0]["act_request_count"] == 0 and base[0]["page_quality"] is None and base[0]["has_evidence"] is False
+    first, second = base[0]["value_id"], base[1]["value_id"]
+    with SessionLocal() as db:
+        db.execute(text("UPDATE mpzp_index_versions SET extraction_method = 'ocr' WHERE id = :v"), {"v": base[0]["version_id"]})
+        db.execute(text("UPDATE mpzp_index_values SET review_flags = '[\"ocr_page_weak\"]'::jsonb WHERE id = :i"), {"i": first})
+        db.execute(
+            text(
+                "UPDATE mpzp_index_values SET review_flags = '[\"ocr_page_unreadable\"]'::jsonb, "
+                "payload = payload || '{\"evidence_region\": {\"page_number\": 8, \"top\": 10, \"height\": 20}}'::jsonb WHERE id = :i"
+            ),
+            {"i": second},
+        )
+        db.execute(
+            text("INSERT INTO mpzp_index_queue (act_key, teryt, spec, reason, request_count) VALUES (:k, '1261059', '{}'::jsonb, 'test', 7)"),
+            {"k": indexed},
+        )
+        db.commit()
+    try:
+        by_quality = client.get(f"{BASE}/queue", params={**params, "sort": "page_quality"}, headers=HEADERS).json()["entries"]
+        mine = [item for item in by_quality if item["act_key"] == indexed]
+        assert [item["value_id"] for item in mine] == [second, first]
+        assert [item["page_quality"] for item in mine] == ["unreadable", "weak"]
+        assert [item["has_evidence"] for item in mine] == [True, False]
+        assert {item["act_request_count"] for item in mine} == {7} and {item["extraction_method"] for item in mine} == {"ocr"}
+        by_traffic = client.get(f"{BASE}/queue", params={**params, "sort": "act_traffic"}, headers=HEADERS).json()["entries"]
+        assert by_traffic[0]["act_key"] == indexed  # jedyny akt z ruchem jest pierwszy
+        paged = client.get(f"{BASE}/queue", params={**params, "sort": "page_quality", "limit": 1}, headers=HEADERS).json()["entries"]
+        assert [item["value_id"] for item in paged] == [second] or paged[0]["page_quality"] == "unreadable"
+        assert client.get(f"{BASE}/queue", params={"sort": "losowo"}, headers=HEADERS).status_code == 422
+    finally:
+        with SessionLocal() as db:
+            db.execute(text("DELETE FROM mpzp_index_queue WHERE act_key = :k"), {"k": indexed})
+            db.commit()

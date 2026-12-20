@@ -21,6 +21,20 @@ export type DbAnalysis = {
   source_ids: string[];
 };
 
+export type DbReviewEvent = {
+  value_id: number;
+  actor: string;
+  action: string;
+  from_status: string;
+  to_status: string;
+  reason: string;
+  correction: Record<string, unknown> | null;
+  parameter_name: string;
+};
+
+/** Klucz recenzenta stosu E2E (`ADMIN_API_KEYS` w docker-compose.e2e.yml); nie działa nigdzie poza tym stosem. */
+export const REVIEW_KEY = "e2e-review-key";
+
 export const controlApi = {
   waitUntilReady: async (timeoutMs = 60_000): Promise<void> => {
     const deadline = Date.now() + timeoutMs;
@@ -50,6 +64,8 @@ export const controlApi = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ url }),
     }),
+  seedMpzpReview: () => control<{ act_key: string; values: number }>("/__e2e/mpzp-review/seed", { method: "POST" }),
+  mpzpReviewEvents: async () => (await control<{ events: DbReviewEvent[] }>("/__e2e/mpzp-review/events")).events,
   dbAnalysis: (id: number) => control<DbAnalysis>(`/__e2e/db/analysis/${id}`),
   pdfText: (pdf: Buffer) =>
     control<{ pages: number; text: string }>("/__e2e/pdf-text", {

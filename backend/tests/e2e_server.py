@@ -507,6 +507,71 @@ def reset_database() -> None:
         db.commit()
 
 
+REVIEW_ACT_KEY: Final[str] = "e2e-mpzp-review-krakow"
+#: Wartości kolejki przeglądu (#377): (parametr, strefa, wartość, jednostka, cytat, jakość strony, górna krawędź obszaru dowodu).
+REVIEW_SEED: Final[tuple[tuple[str, str, float, str, str, str, float], ...]] = (
+    ("max_building_height", "1MN", 12.0, "m", "wysokość zabudowy nie większa niż 12 m", "unreadable", 120.0),
+    ("max_intensity", "1MN", 1.2, "", "intensywność zabudowy do 1,2", "weak", 260.0),
+    ("max_building_coverage_pct", "2U", 40.0, "%", "powierzchnia zabudowy do 40% powierzchni działki", "good", 400.0),
+)
+
+
+def seed_mpzp_review() -> None:
+    """Zasiewa kolejkę przeglądu wartości MPZP (#377): akt ze skanu (OCR) z obszarem dowodu na zamrożonym PDF-ie.
+
+    Idempotentne: usuwa poprzedni akt testowy (kaskadowo wartości i dziennik) i tworzy go od nowa, więc test przeglądu
+    może być uruchamiany wielokrotnie. Dokument jest tym samym zamrożonym PDF-em, który serwuje ``FrozenUpstream`` pod
+    hostem BIP Krakowa, a skrót wersji to jego rzeczywisty SHA-256 (wycinek dowodu weryfikuje skrót).
+    """
+    import hashlib
+
+    from app.db.session import SessionLocal
+
+    pdf = document_pdf(DOCUMENT_HOSTS[fm.DOCUMENT_URL_HOST])
+    url = f"https://{fm.DOCUMENT_URL_HOST}/e2e/uchwala-skan.pdf"
+    sha = hashlib.sha256(pdf).hexdigest()
+    with SessionLocal() as db:
+        db.execute(text("DELETE FROM mpzp_index_queue WHERE act_key = :k"), {"k": REVIEW_ACT_KEY})
+        db.execute(text("DELETE FROM mpzp_index_acts WHERE act_key = :k"), {"k": REVIEW_ACT_KEY})
+        act_id = db.execute(
+            text("INSERT INTO mpzp_index_acts (act_key, teryt, title, document_url) VALUES (:k, '1261011', 'Uchwała testowa E2E (skan)', :u) RETURNING id"),
+            {"k": REVIEW_ACT_KEY, "u": url},
+        ).scalar_one()
+        version_id = db.execute(
+            text(
+                "INSERT INTO mpzp_index_versions (act_id, document_sha256, version_fingerprint, document_url, media_type, extraction_method, "
+                "parser_mode, parser_version, parse_status, status) VALUES (:a, :s, :s, :u, 'application/pdf', 'ocr', 'v3', 'e2e', 'ok', 'active') RETURNING id"
+            ),
+            {"a": act_id, "s": sha, "u": url},
+        ).scalar_one()
+        db.execute(
+            text("INSERT INTO mpzp_index_queue (act_key, teryt, spec, reason, request_count) VALUES (:k, '1261011', CAST('{}' AS jsonb), 'e2e', 5)"),
+            {"k": REVIEW_ACT_KEY},
+        )
+        zone_ids: dict[str, int] = {}
+        for ordinal, (parameter, zone, value, unit, quote, quality, top) in enumerate(REVIEW_SEED):
+            if zone not in zone_ids:
+                zone_ids[zone] = db.execute(
+                    text("INSERT INTO mpzp_index_zones (version_id, zone_symbol) VALUES (:v, :z) RETURNING id"), {"v": version_id, "z": zone}
+                ).scalar_one()
+            flags = ["manual_review_required"] + ([] if quality == "good" else [f"ocr_page_{quality}"])
+            payload = {
+                "normalized_value": value,
+                "unit": unit,
+                "evidence_region": {"page_number": 1, "left": 50.0, "top": top, "width": 300.0, "height": 14.0},
+            }
+            db.execute(
+                text(
+                    "INSERT INTO mpzp_index_values (zone_id, ordinal, parameter_name, value_number, unit, raw_value, page_number, quote, "
+                    "char_start, char_end, confidence, payload, review_status, review_flags) VALUES (:z, :o, :p, :n, :u, :r, 1, :q, 0, :e, 0.62, "
+                    "CAST(:pl AS jsonb), 'needs_review', CAST(:f AS jsonb))"
+                ),
+                {"z": zone_ids[zone], "o": ordinal, "p": parameter, "n": value, "u": unit, "r": f"{value:g}", "q": quote, "e": len(quote),
+                 "pl": json.dumps(payload), "f": json.dumps(flags)},
+            )
+        db.commit()
+
+
 def make_control_app(upstream: FrozenUpstream) -> FastAPI:
     control = FastAPI(title="E2E control", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -586,6 +651,29 @@ def make_control_app(upstream: FrozenUpstream) -> FastAPI:
         except Exception as exc:  # noqa: BLE001 - dowolna wada pliku to niepoprawny PDF
             raise HTTPException(422, f"to nie jest poprawny PDF: {type(exc).__name__}") from exc
         return {"pages": len(pages), "text": fm.squash(" ".join(pages))}
+
+    @control.post("/__e2e/mpzp-review/seed")
+    async def mpzp_review_seed() -> dict[str, Any]:
+        """Kolejka przeglądu MPZP (#377) w stanie wyjściowym: trzy wartości ze skanu, każda ``needs_review``."""
+        await asyncio.to_thread(seed_mpzp_review)
+        return {"act_key": REVIEW_ACT_KEY, "values": len(REVIEW_SEED)}
+
+    @control.get("/__e2e/mpzp-review/events")
+    def mpzp_review_events() -> dict[str, Any]:
+        """Wpisy dziennika decyzji (``mpzp_index_review_events``) seedowanego aktu — dowód zapisu niezależny od API."""
+        from app.db.session import SessionLocal
+
+        with SessionLocal() as db:
+            rows = db.execute(
+                text(
+                    "SELECT e.value_id, e.actor, e.action, e.from_status, e.to_status, e.reason, e.correction, val.parameter_name "
+                    "FROM mpzp_index_review_events e JOIN mpzp_index_values val ON val.id = e.value_id "
+                    "JOIN mpzp_index_zones z ON z.id = val.zone_id JOIN mpzp_index_versions v ON v.id = z.version_id "
+                    "JOIN mpzp_index_acts a ON a.id = v.act_id WHERE a.act_key = :k ORDER BY e.id"
+                ),
+                {"k": REVIEW_ACT_KEY},
+            ).mappings().all()
+        return {"events": [dict(row) for row in rows]}
 
     @control.get("/__e2e/db/analysis/{analysis_id}")
     def db_analysis(analysis_id: int) -> dict[str, Any]:
@@ -758,6 +846,7 @@ async def main() -> None:
     seed_multizone_plan(artifact_dir)
     seed_bdot_krakow(artifact_dir)
     seed_permits(artifact_dir / "permits-work")
+    seed_mpzp_review()
     control_port = int(os.environ.get("E2E_CONTROL_PORT", "9000"))
     await asyncio.gather(serve(api, 8000), serve(make_control_app(upstream), control_port))
 

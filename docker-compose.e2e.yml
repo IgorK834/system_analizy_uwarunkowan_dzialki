@@ -54,6 +54,8 @@ services:
       # Stały sekret testowy: tokeny dostępu są podpisywane tym samym kluczem po restarcie procesu.
       ACCESS_TOKEN_SECRET: e2e-only-secret-not-used-anywhere-else
       RATE_LIMIT_ENABLED: "false"
+      # #377: klucz recenzenta tylko dla stosu E2E (panel przeglądu wartości MPZP); nigdzie indziej nie jest używany.
+      ADMIN_API_KEYS: "e2e-reviewer:e2e-review-key"
       MPZP_LLM_ENABLED: "false"
       MPZP_INDEX_ENABLED: "false"
       POG_ON_DEMAND_IMPORT_ENABLED: "false"
