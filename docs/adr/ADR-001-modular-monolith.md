@@ -152,3 +152,8 @@ Koszty / ryzyka:
 - Migracja istniejących serwisów jest pracochłonna i musi być stopniowa.
 - Test architektoniczny wymaga utrzymania reguł wraz z rozwojem (np. dodanie
   dozwolonego wyjątku wymaga świadomej zmiany reguły i testu).
+
+## Zobacz także
+
+Stan faktyczny migracji, świadome wyjątki od granic (`app/services`, `app/routers`, korzenie kompozycji) i zasady dalszej migracji opisuje
+[ADR-056](ADR-056-wyjatki-services-i-plan-migracji-modulow.md); diagramy C4 i sekwencje: [docs/architecture/](../architecture/README.md).

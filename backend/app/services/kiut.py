@@ -1,7 +1,7 @@
 """Adapter wektorowych danych sieci uzbrojenia KIUT/GESUT (BK-306).
 
-Stan kontraktu (weryfikacja 2026-09-28, szczegóły w katalogu źródeł i
-``docs/data_sources/kiut_contracts.md``):
+Stan kontraktu (weryfikacja 2026-09-28, szczegóły w katalogu źródeł
+``docs/data_sources/catalog.yaml`` (wpisy ``kiut_wms`` i ``kiut_gesut``)):
 
 * dawny adres WFS z ``settings.kiut_wfs_base_url`` odpowiada ``HTTP 401
   Unauthorized`` — był placeholderem i został usunięty z konfiguracji;

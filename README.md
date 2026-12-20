@@ -894,10 +894,14 @@ wykonasz którąkolwiek na bazie z danymi, na których komuś zależy**:
 backend/    — API FastAPI, serwisy domenowe, modele, testy
 frontend/   — aplikacja Next.js z mapą i panelem wyników
 shared/     — artefakty wspólne dla obu obrazów (styl i legenda POG)
-docs/       — dokumentacja techniczna
+docs/       — dokumentacja techniczna (architektura: docs/architecture/, decyzje: docs/adr/)
 scripts/    — pomiar punktu odniesienia (capture_baseline.sh); skrypty operacyjne backendu: backend/scripts/
 .github/    — CI (ci.yml) oraz cotygodniowy live smoke (live-smoke.yml)
 ```
+
+**Architektura i decyzje** (Task 8.4, #250): diagramy C4 (kontekst, kontenery, komponenty) i sekwencje pełnej analizy, błędu źródła, ręcznego wznowienia, ponownego PDF, pakietu audytowego oraz importu
+są w [docs/architecture/](docs/architecture/README.md) (z legendą official/fallback i live/import/snapshot); decyzje przekrojowe — [ADR-048…056](docs/adr/ADR-048-hierarchia-zrodel-urzedowych-i-fallbackow.md)
+(hierarchia źródeł, CRS, statusy wyniku, wydania i provenance, POG multi-zone, MPZP wektor + dowód z dokumentu, odtwarzalny PDF, granica fakt/przybliżenie, wyjątki od granic modułów).
 
 ## Uwaga prawna
 
