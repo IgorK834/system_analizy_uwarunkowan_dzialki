@@ -58,13 +58,14 @@ _FEATURE_SQL: Final[str] = f"""
            sa.content_hash AS artifact_sha256, sa.fetched_at AS artifact_fetched_at,
            CAST(pav.version_started_at AS date) AS version_started_on,
            doc.effective_date, left(doc.journal, 200) AS official_journal, doc.link AS document_link,
-           e.ru_published_act_id
+           e.ru_published_act_id, cat.publish_date AS ru_publish_date
     FROM planning_features pf
     JOIN planning_act_versions pav ON pav.id = pf.planning_act_version_id
     JOIN planning_acts pa ON pa.id = pav.planning_act_id
     {active_versions_join()}
     JOIN data_releases dr ON dr.id = pav.data_release_id
     JOIN source_artifacts sa ON sa.id = pav.source_artifact_id
+    LEFT JOIN pog_ru_catalog cat ON cat.published_act_id = e.ru_published_act_id
     LEFT JOIN LATERAL (
         SELECT d.identification_number, d.document_date, d.effective_date, d.link,
                d.raw_attributes -> 'dziennikUrzedowy' ->> 'label' AS journal
@@ -201,6 +202,7 @@ class SqlAlchemyPogStateQueryRepository(PogStateQueryRepository):
                     ru_published_act_id=(
                         int(row["ru_published_act_id"]) if row["ru_published_act_id"] is not None else None
                     ),
+                    ru_publish_date=row["ru_publish_date"],
                 ),
                 source_reference=row["source_reference"],
             )

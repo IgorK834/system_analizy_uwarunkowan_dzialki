@@ -245,7 +245,7 @@ describe("Mapa analityczna POG — scenariusz końcowy", () => {
     expect(within(zones[0]).getByTestId("pog-inspector-max_building_height_m")).toHaveTextContent("4 m");
     expect(within(zones[0]).getByTestId("pog-inspector-max_building_coverage_pct")).toHaveTextContent("90%");
     expect(within(zones[1]).getByTestId("pog-inspector-max_building_height_m")).toHaveTextContent(
-      "brak wartości w danych",
+      "brak danych",
     );
     expect(within(zones[1]).getByTestId("pog-inspector-badge")).toHaveTextContent("projekt / dane niewiążące");
     expect(within(inspector).getAllByTestId("pog-inspector-overlay")).toHaveLength(1);

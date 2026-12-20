@@ -1,0 +1,124 @@
+{
+  "source": "Rejestr Urbanistyczny — urzędowe usługi WFS app-pog i publiczny wykaz aktów (jedyny odpytywany host)",
+  "captured_at": "2026-12-19T17:39:10+00:00",
+  "files": [
+    {
+      "file": "zone_p1_real-009.xml",
+      "method": "GET",
+      "url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-pog/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=app-pog%3AStrefaPlanistyczna&count=10&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&namespaces=xmlns%28app-pog%2Chttps%3A%2F%2Fwww.gov.pl%2Fstatic%2Fzagospodarowanieprzestrzenne%2Fschemas%2Fapp%2F3.0%29&bbox=217251.8%2C503239.1%2C217253.8%2C503241.1%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "status": 200,
+      "bytes": 45342,
+      "sha256": "442442d4504a12d5fe7a92654413b0b7dedfc0f1bbbe94051d03a70c2671374d",
+      "fetched_at": "2026-12-19T17:39:10+00:00",
+      "content_type": "application/gml+xml; version=3.2"
+    },
+    {
+      "file": "zone_p2_real-010.xml",
+      "method": "GET",
+      "url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-pog/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=app-pog%3AStrefaPlanistyczna&count=10&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&namespaces=xmlns%28app-pog%2Chttps%3A%2F%2Fwww.gov.pl%2Fstatic%2Fzagospodarowanieprzestrzenne%2Fschemas%2Fapp%2F3.0%29&bbox=217523.2%2C503450.9%2C217525.2%2C503452.9%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "status": 200,
+      "bytes": 26758,
+      "sha256": "0dd2d5523fc38df1518d0a3c51a95aaa02e51471118722d055bb69b8357e5e7e",
+      "fetched_at": "2026-12-19T17:39:11+00:00",
+      "content_type": "application/gml+xml; version=3.2"
+    },
+    {
+      "file": "zone_p3_real-012.xml",
+      "method": "GET",
+      "url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-pog/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=app-pog%3AStrefaPlanistyczna&count=10&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&namespaces=xmlns%28app-pog%2Chttps%3A%2F%2Fwww.gov.pl%2Fstatic%2Fzagospodarowanieprzestrzenne%2Fschemas%2Fapp%2F3.0%29&bbox=217798.6%2C502882.7%2C217800.6%2C502884.7%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "status": 200,
+      "bytes": 37053,
+      "sha256": "e755adc915bb2dc9f6896d930ea9d737cf76b79285b8289b24c4daacc091a3ea",
+      "fetched_at": "2026-12-19T17:39:13+00:00",
+      "content_type": "application/gml+xml; version=3.2"
+    },
+    {
+      "file": "zone_p4_real-027.xml",
+      "method": "GET",
+      "url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-pog/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=app-pog%3AStrefaPlanistyczna&count=10&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&namespaces=xmlns%28app-pog%2Chttps%3A%2F%2Fwww.gov.pl%2Fstatic%2Fzagospodarowanieprzestrzenne%2Fschemas%2Fapp%2F3.0%29&bbox=216785.8%2C501583.0%2C216787.8%2C501585.0%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "status": 200,
+      "bytes": 76906,
+      "sha256": "9ac5c2dc8e21c8ed98ad5a584de82d5be18c431476648f7575fc272f86bf3446",
+      "fetched_at": "2026-12-19T17:39:15+00:00",
+      "content_type": "application/gml+xml; version=3.2"
+    },
+    {
+      "file": "zone_p5_real-029.xml",
+      "method": "GET",
+      "url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-pog/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=app-pog%3AStrefaPlanistyczna&count=10&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&namespaces=xmlns%28app-pog%2Chttps%3A%2F%2Fwww.gov.pl%2Fstatic%2Fzagospodarowanieprzestrzenne%2Fschemas%2Fapp%2F3.0%29&bbox=217929.8%2C502170.5%2C217931.8%2C502172.5%2Curn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180",
+      "status": 200,
+      "bytes": 85059,
+      "sha256": "8dda0ab568e59198ad044b5486805dd2205a8823724557a8ef2a20968d7eb83e",
+      "fetched_at": "2026-12-19T17:39:16+00:00",
+      "content_type": "application/gml+xml; version=3.2"
+    },
+    {
+      "file": "act_246101.xml",
+      "method": "GET",
+      "url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-pog/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=app-pog%3AAktPlanowaniaPrzestrzennego&count=2&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&namespaces=xmlns%28app-pog%2Chttps%3A%2F%2Fwww.gov.pl%2Fstatic%2Fzagospodarowanieprzestrzenne%2Fschemas%2Fapp%2F3.0%29&FILTER=%3Cfes%3AFilter+xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22+xmlns%3Aapp-pog%3D%22https%3A%2F%2Fwww.gov.pl%2Fstatic%2Fzagospodarowanieprzestrzenne%2Fschemas%2Fapp%2F3.0%22%3E%3Cfes%3APropertyIsLike+wildCard%3D%22%25%22+singleChar%3D%22_%22+escapeChar%3D%22%5C%22%3E%3Cfes%3AValueReference%3Eapp-pog%3AidIIP%2Fapp-pog%3AIdentyfikator%2Fapp-pog%3AprzestrzenNazw%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E%25246101%25%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsLike%3E%3C%2Ffes%3AFilter%3E",
+      "status": 200,
+      "bytes": 303350,
+      "sha256": "d54131b1a5356d83969159bfd6e489312dae46e42567d84a50e2a5cc3b6d4789",
+      "fetched_at": "2026-12-19T17:39:20+00:00",
+      "content_type": "application/gml+xml; version=3.2"
+    },
+    {
+      "file": "document_246101.xml",
+      "method": "GET",
+      "url": "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-pog/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=app-pog%3ADokumentFormalny&count=20&srsName=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&namespaces=xmlns%28app-pog%2Chttps%3A%2F%2Fwww.gov.pl%2Fstatic%2Fzagospodarowanieprzestrzenne%2Fschemas%2Fapp%2F3.0%29&FILTER=%3Cfes%3AFilter+xmlns%3Afes%3D%22http%3A%2F%2Fwww.opengis.net%2Ffes%2F2.0%22+xmlns%3Aapp-pog%3D%22https%3A%2F%2Fwww.gov.pl%2Fstatic%2Fzagospodarowanieprzestrzenne%2Fschemas%2Fapp%2F3.0%22%3E%3Cfes%3APropertyIsLike+wildCard%3D%22%25%22+singleChar%3D%22_%22+escapeChar%3D%22%5C%22%3E%3Cfes%3AValueReference%3Eapp-pog%3AidIIP%2Fapp-pog%3AIdentyfikator%2Fapp-pog%3AprzestrzenNazw%3C%2Ffes%3AValueReference%3E%3Cfes%3ALiteral%3E%25246101%25%3C%2Ffes%3ALiteral%3E%3C%2Ffes%3APropertyIsLike%3E%3C%2Ffes%3AFilter%3E",
+      "status": 200,
+      "bytes": 4228,
+      "sha256": "ff236ec13ba3ca11262c32f2f8db48f36ab25f10f63448c1ddde7274f7357c7c",
+      "fetched_at": "2026-12-19T17:39:21+00:00",
+      "content_type": "application/gml+xml; version=3.2"
+    },
+    {
+      "file": "catalog_246101.json",
+      "method": "POST",
+      "url": "https://rejestr-urbanistyczny.gov.pl/api/public/published/query",
+      "status": 400,
+      "error_body": "{\"code\":3000,\"message\":\"Wprowadzone dane nie spełniają wymagań. Proszę sprawdzić poprawność wprowadzonych informacji.\",\"uuid\":\"4540e8ec1f0dc8572394098cde079d36\"}",
+      "request_body": {
+        "page": {
+          "number": 0,
+          "size": 20,
+          "sort": {
+            "sortBy": "publishDate",
+            "direction": "desc"
+          }
+        },
+        "criteria": {
+          "query": null,
+          "parcelIdentifier": null,
+          "statusList": [],
+          "publishedActVersions": "CURRENT",
+          "tercCodeList": [
+            "246101"
+          ],
+          "publishDateFrom": null,
+          "publishDateTo": null,
+          "planValidFrom": null,
+          "planValidTo": null,
+          "planTypeList": [
+            "MUNICIPAL_GENERAL_PLAN"
+          ],
+          "plansGroup": "MUNICIPAL_GENERAL_PLAN"
+        }
+      }
+    },
+    {
+      "file": "download_1175.head.json",
+      "method": "HEAD",
+      "url": "https://rejestr-urbanistyczny.gov.pl/api/public/published/1175/download",
+      "status": 200,
+      "headers": {
+        "content-disposition": "attachment; filename=\"PL.ZIPPZP.9995_246101-POG_1POG_20260901T095300.gml\"; filename*=UTF-8''PL.ZIPPZP.9995_246101-POG_1POG_20260901T095300.gml",
+        "content-length": "8072224",
+        "date": "Sat, 19 Dec 2026 17:39:24 GMT"
+      }
+    }
+  ],
+  "failed": [
+    "catalog_246101.json"
+  ]
+}

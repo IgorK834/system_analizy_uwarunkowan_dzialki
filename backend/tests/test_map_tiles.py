@@ -1396,7 +1396,7 @@ def test_pog_feature_details_match_tile_and_analysis(
     response = pog_client.get(_feature_url(state_id, analysed.id))
     assert response.status_code == 200, response.text
     body = response.json()
-    assert body["schema"] == "pog-inspector/2" and body["tile_schema"] == "pog-mvt/2"
+    assert body["schema"] == "pog-inspector/3" and body["tile_schema"] == "pog-mvt/2"
     assert (body["feature_id"], body["layer"], body["zone_code"]) == (analysed.id, "zones", "SU")
     assert body["feature_pk"] == tile_zone.id
     for name in POG_PARAMETER_NAMES:

@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-19.1",
+ "version": "2026-12-19.2",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -89,10 +89,45 @@
    "NW": "północno-zachodnia"
   },
   "profile": {
+   "KPT-MPZP-C": "teren cmentarza",
+   "KPT-MPZP-H": "teren handlu wielkopowierzchniowego",
    "KPT-MPZP-I": "teren infrastruktury technicznej",
    "KPT-MPZP-K": "teren komunikacji",
+   "KPT-MPZP-KDA": "teren autostrady",
+   "KPT-MPZP-KDG": "teren drogi głównej",
+   "KPT-MPZP-KDR": "teren drogi głównej ruchu przyspieszonego",
+   "KPT-MPZP-KDS": "teren drogi ekspresowej",
+   "KPT-MPZP-KDZ": "teren drogi zbiorczej",
+   "KPT-MPZP-KK": "teren komunikacji kolejowej i szynowej",
+   "KPT-MPZP-KKL": "teren komunikacji kolei linowej",
+   "KPT-MPZP-KL": "teren komunikacji lotniczej",
+   "KPT-MPZP-KO": "teren obsługi komunikacji",
+   "KPT-MPZP-KW": "teren komunikacji wodnej",
+   "KPT-MPZP-L": "teren lasu",
+   "KPT-MPZP-ML": "teren zabudowy letniskowej lub rekreacji indywidualnej",
    "KPT-MPZP-MN": "teren zabudowy mieszkaniowej jednorodzinnej",
+   "KPT-MPZP-MW": "teren zabudowy mieszkaniowej wielorodzinnej",
+   "KPT-MPZP-P": "teren produkcji",
+   "KPT-MPZP-PEB": "teren biogazowni",
+   "KPT-MPZP-PEF": "teren elektrowni słonecznej",
+   "KPT-MPZP-PS": "teren składów i magazynów",
+   "KPT-MPZP-RA": "teren akwakultury i obsługi rybactwa",
+   "KPT-MPZP-RN": "teren rolnictwa z zakazem zabudowy",
+   "KPT-MPZP-RZM": "teren zabudowy zagrodowej",
+   "KPT-MPZP-RZP": "teren produkcji w gospodarstwach rolnych",
+   "KPT-MPZP-RZW": "teren wielkotowarowej produkcji rolnej",
    "KPT-MPZP-U": "teren usług",
+   "KPT-MPZP-UE": "teren usług edukacji",
+   "KPT-MPZP-UG": "teren usług gastronomii",
+   "KPT-MPZP-UHD": "teren usług handlu detalicznego",
+   "KPT-MPZP-UK": "teren usług kultury i rozrywki",
+   "KPT-MPZP-UN": "teren usług nauki",
+   "KPT-MPZP-UR": "teren usług kultu religijnego",
+   "KPT-MPZP-US": "teren usług sportu i rekreacji",
+   "KPT-MPZP-UT": "teren usług turystyki",
+   "KPT-MPZP-UZ": "teren usług zdrowia i pomocy społecznej",
+   "KPT-MPZP-W": "teren wód",
+   "KPT-MPZP-ZB": "teren plaży",
    "KPT-MPZP-ZD": "teren ogrodów działkowych",
    "KPT-MPZP-ZN": "teren zieleni naturalnej",
    "KPT-MPZP-ZP": "teren zieleni urządzonej"
@@ -552,5 +587,8 @@
    "risk_no_geometry": "Wynik opisuje obiekty bez geometrii (odległości i opisy są w sekcji Ryzyka).",
    "risk_not_checked": "Sekcji nie sprawdzono dla tej analizy."
   }
+ },
+ "sources": {
+  "profile": "Kody KPT-MPZP-* i etykiety: atrybut xlink:title zamrożonych odpowiedzi WFS Rejestru Urbanistycznego (backend/tests/fixtures/ru, ru_national, centroid_zone_layers); 42 kody, brzmienie urzędowe bez poprawek."
  }
 }

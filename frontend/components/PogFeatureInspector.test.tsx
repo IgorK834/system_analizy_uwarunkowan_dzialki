@@ -87,7 +87,7 @@ describe("PogFeatureInspector", () => {
     expect(within(zone).getByTestId("pog-inspector-max_overground_floor_area_ratio")).toHaveTextContent("0,9");
     // null nie jest zerowane, a 0 nie jest „brakiem wartości”.
     expect(within(zone).getByTestId("pog-inspector-max_building_height_m")).toHaveTextContent(
-      "brak wartości w danych",
+      "brak danych",
     );
     expect(within(zone).getByTestId("pog-inspector-max_building_coverage_pct")).toHaveTextContent("0%");
     expect(within(zone).getByTestId("pog-inspector-min_biologically_active_pct")).toHaveTextContent("5%");
@@ -204,7 +204,10 @@ describe("PogFeatureInspector", () => {
       "Dziennik Urzędowy Województwa Pomorskiego",
     );
     expect(within(zone).getByTestId("pog-inspector-dates")).toHaveTextContent(
-      "wejście w życie 01.09.2026; obowiązuje od 01.09.2026; wersja aktu od 19.08.2026",
+      "wejście w życie 01.09.2026; wersja aktu od 19.08.2026",
+    );
+    expect(within(zone).getByTestId("pog-inspector-act-line")).toHaveTextContent(
+      "Uchwała XV/123/2026 z dnia 19.08.2026 · obowiązuje od 01.09.2026 · opublikowano 25.08.2026",
     );
     const card = within(zone).getByRole("link", { name: "Karta aktu w Rejestrze Urbanistycznym" });
     expect(card).toHaveAttribute("href", "https://rejestr-urbanistyczny.gov.pl/plany-ogolne/1735");

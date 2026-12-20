@@ -127,6 +127,9 @@ def test_two_real_communes_are_imported_and_both_stay_visible(
         )
         assert details.status_code == 200 and details.json()["act"]["teryt"] == TERC[act_id]
         assert details.json()["act"]["ru_act_url"].endswith(f"/published/details/pog/{act_id}")
+        listed = next(item for item in gateway.listing.acts if item.published_act_id == act_id)
+        assert listed.publish_date is not None, "wykaz RU niesie datę publikacji"
+        assert details.json()["act"]["ru_publish_date"] == listed.publish_date.isoformat()
 
     # Przegląd statusów przy małym zoomie: granice obu gmin w jednym kafelku z5/6 (cały kraj), bez stref.
     jejkowice_point, _tile16, _zone = _zone_point(JEJKOWICE)

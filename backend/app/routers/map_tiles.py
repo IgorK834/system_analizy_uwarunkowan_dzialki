@@ -466,6 +466,7 @@ class PogFeatureActResponse(BaseModel):
     legal_valid_to: date | None
     effective_date: date | None = Field(default=None, description="Data wejścia w życie uchwały (dokument formalny).")
     version_started_on: date | None = Field(default=None, description="Początek wersji aktu w rejestrze (APP).")
+    ru_publish_date: date | None = Field(default=None, description="Data publikacji aktu w Rejestrze Urbanistycznym (wykaz RU).")
     official_journal: str | None = Field(default=None, description="Dziennik urzędowy uchwały (etykieta słownika RU).")
     document_link: str | None = Field(default=None, description="Odnośnik do tekstu uchwały (dokument formalny).")
     ru_act_url: str | None = Field(
@@ -620,6 +621,7 @@ def _details_response(details: PogFeatureDetails) -> PogFeatureDetailsResponse:
             legal_valid_to=act.legal_valid_to,
             effective_date=act.effective_date,
             version_started_on=act.version_started_on,
+            ru_publish_date=act.ru_publish_date,
             official_journal=act.official_journal,
             document_link=act.document_link if is_verified_https_url(act.document_link) else None,
             ru_act_url=(

@@ -31,6 +31,13 @@ import type {
 } from "@/lib/types";
 import { hasLabel, label as codeLabel } from "@/lib/labels";
 
+/**
+ * Jedno sformułowanie braku danych w inspektorze (parametr bez wartości, brak profili, brak daty). Legenda mapy i raport
+ * zachowują etykietę `null_style.label` z `shared/pog-presentation.json` („brak wartości w danych”) — jej zmiana zmienia
+ * skrót semantyczny referencyjnych map raportu.
+ */
+const MISSING_DATA = "brak danych";
+
 type ObjectHit = Exclude<PogInspectorHit, { layer: "act_boundary" }>;
 type ActHit = Extract<PogInspectorHit, { layer: "act_boundary" }>;
 
@@ -103,7 +110,7 @@ function profileText(
   if (details && details.length > 0) {
     return details.map((profile) => profileLabel(profile.code, profile.label)).join("; ");
   }
-  if (!codes) return "brak w danych";
+  if (!codes) return MISSING_DATA;
   if (state === "loading") return "Wczytywanie nazw profili…";
   const list = codes.split(",").map((code) => code.trim()).filter(Boolean);
   const known = list.filter((code) => hasLabel("profile", code)).map((code) => codeLabel("profile", code));
@@ -131,6 +138,42 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
   );
 }
 
+/**
+ * Linia nagłówka karty strefy: „Uchwała … · obowiązuje od … · opublikowano …” (parytet z kartą RPOG). Brakujące
+ * elementy pomijamy; gdy szczegółów nie ma wcale, linii nie ma.
+ */
+function ActHeaderLine({ act }: { act: PogFeatureDetails["act"] }) {
+  const resolution = act.resolution_number
+    ? `${act.resolution_number}${act.resolution_date ? ` z dnia ${formatPlDate(act.resolution_date)}` : ""}`
+    : null;
+  const validFrom = formatPlDate(act.legal_valid_from);
+  const validTo = formatPlDate(act.legal_valid_to);
+  const published = formatPlDate(act.ru_publish_date);
+  const parts: Array<{ key: string; text: string; testId?: string }> = [
+    { key: "resolution", text: resolution ? `Uchwała ${resolution}` : `Uchwała: ${MISSING_DATA}`, testId: "pog-inspector-resolution" },
+    {
+      key: "valid",
+      text: validFrom ? `obowiązuje od ${validFrom}${validTo ? ` do ${validTo}` : ""}` : `obowiązuje od: ${MISSING_DATA}`,
+      testId: "pog-inspector-valid-from",
+    },
+    {
+      key: "published",
+      text: published ? `opublikowano ${published}` : `opublikowano: ${MISSING_DATA}`,
+      testId: "pog-inspector-published",
+    },
+  ];
+  return (
+    <p className="pog-inspector-label" data-testid="pog-inspector-act-line">
+      {parts.map((part, index) => (
+        <span key={part.key} data-testid={part.testId}>
+          {index > 0 ? " · " : ""}
+          {part.text}
+        </span>
+      ))}
+    </p>
+  );
+}
+
 /** Akt, uchwała, dziennik urzędowy, daty i odnośniki — z kafla (identyfikator) i ze szczegółów (reszta). */
 function ActDetails({
   actId,
@@ -140,11 +183,6 @@ function ActDetails({
   entry?: DetailsEntry;
 }) {
   const act = entry?.status === "ready" ? entry.details.act : null;
-  const resolution = act?.resolution_number
-    ? `${act.resolution_number}${act.resolution_date ? ` z dnia ${formatPlDate(act.resolution_date)}` : ""}`
-    : null;
-  const validFrom = formatPlDate(act?.legal_valid_from);
-  const validTo = formatPlDate(act?.legal_valid_to);
   const effective = formatPlDate(act?.effective_date);
   const versionStarted = formatPlDate(act?.version_started_on);
   const cardHref = verifiedHttpsHref(act?.ru_act_url, true);
@@ -156,25 +194,18 @@ function ActDetails({
         <span className="pog-inspector-id">{actId}</span>
         {act?.name && <span>. {act.name}</span>}
       </dd>
-      {resolution && (
-        <>
-          <dt>Uchwała</dt>
-          <dd data-testid="pog-inspector-resolution">{resolution}</dd>
-        </>
-      )}
       {act?.official_journal && (
         <>
           <dt>Dziennik Urzędowy</dt>
           <dd data-testid="pog-inspector-journal">{act.official_journal}</dd>
         </>
       )}
-      {(effective || validFrom || versionStarted) && (
+      {(effective || versionStarted) && (
         <>
           <dt>Daty</dt>
           <dd data-testid="pog-inspector-dates">
             {[
               effective ? `wejście w życie ${effective}` : null,
-              validFrom ? `obowiązuje od ${validFrom}${validTo ? ` do ${validTo}` : ""}` : null,
               versionStarted ? `wersja aktu od ${versionStarted}` : null,
             ]
               .filter(Boolean)
@@ -225,6 +256,7 @@ function ZoneHit({
         {zoneLabel(zone.zone_code)}
       </h3>
       {(details?.label ?? zone.label) && <p className="pog-inspector-label">{details?.label ?? zone.label}</p>}
+      {details && <ActHeaderLine act={details.act} />}
       <LegalStatusLine status={zone.legal_status} />
       <dl className="pog-inspector-list">
         {(Object.entries(POG_PARAMETER_BY_THEME) as Array<[Exclude<PogThemeId, "zones">, PogParameterName]>).map(
@@ -233,7 +265,9 @@ function ZoneHit({
             return (
               <div key={property} className="pog-inspector-row">
                 <dt>{theme.label}</dt>
-                <dd data-testid={`pog-inspector-${property}`}>{formatThemeValue(theme, zone[property])}</dd>
+                <dd data-testid={`pog-inspector-${property}`}>
+                  {zone[property] == null ? MISSING_DATA : formatThemeValue(theme, zone[property])}
+                </dd>
               </div>
             );
           },
@@ -243,7 +277,7 @@ function ZoneHit({
           {profileText(zone.primary_profiles, details?.primary_profiles, entry?.status ?? "unavailable")}
         </dd>
         <dt>Profil dodatkowy</dt>
-        <dd>{profileText(zone.additional_profiles, details?.additional_profiles, entry?.status ?? "unavailable")}</dd>
+        <dd data-testid="pog-inspector-additional-profiles">{profileText(zone.additional_profiles, details?.additional_profiles, entry?.status ?? "unavailable")}</dd>
         <ActDetails actId={zone.act_id} entry={entry} />
         {zone.feature_version && (
           <>

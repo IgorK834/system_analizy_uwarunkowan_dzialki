@@ -36,7 +36,7 @@ from app.shared.planning_status import canonical_legal_status
 # APP; ten sam zapis jest akceptowany przez endpoint szczegółów.
 FEATURE_PK_PREFIX: Final[str] = "planning_feature:"
 MAX_FEATURE_ID_LENGTH: Final[int] = 500
-INSPECTOR_SCHEMA_VERSION: Final[str] = "pog-inspector/2"
+INSPECTOR_SCHEMA_VERSION: Final[str] = "pog-inspector/3"
 
 
 class InvalidPogFeatureIdError(ValueError):
@@ -95,6 +95,8 @@ class PogActDetails:
     document_link: str | None = None
     version_started_on: date | None = None
     ru_published_act_id: int | None = None
+    # Data publikacji aktu w Rejestrze Urbanistycznym (wykaz RU, ``pog_ru_catalog.publish_date``).
+    ru_publish_date: date | None = None
 
 
 @dataclass(frozen=True)

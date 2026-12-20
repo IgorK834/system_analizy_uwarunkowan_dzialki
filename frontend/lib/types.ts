@@ -812,8 +812,9 @@ export type PogFeatureDetails = {
     /** Dziennik urzędowy uchwały (etykieta słownika RU) i odnośnik do tekstu uchwały (tylko zweryfikowany HTTPS). */
     official_journal: string | null;
     document_link: string | null;
-    /** Karta aktu w Rejestrze Urbanistycznym. */
+    /** Karta aktu w Rejestrze Urbanistycznym i data publikacji aktu w RU (wykaz RU). */
     ru_act_url: string | null;
+    ru_publish_date: string | null;
     publication_id: string | null;
     manual_review_required: boolean;
     act_version_id: number | null;

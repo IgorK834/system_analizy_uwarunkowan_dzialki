@@ -162,7 +162,7 @@ export function buildPogFeatureDetails(
   overrides: Partial<PogFeatureDetails> = {},
 ): PogFeatureDetails {
   return {
-    schema: "pog-inspector/1",
+    schema: "pog-inspector/3",
     tile_schema: "pog-mvt/1",
     state: {
       state_id: 42,
@@ -205,6 +205,7 @@ export function buildPogFeatureDetails(
       official_journal: "Dziennik Urzędowy Województwa Pomorskiego",
       document_link: "https://dziennik.example.gov.pl/akt/123",
       ru_act_url: "https://rejestr-urbanistyczny.gov.pl/plany-ogolne/1735",
+      ru_publish_date: "2026-08-25",
       publication_id: "pub-1",
       manual_review_required: false,
       act_version_id: 9,

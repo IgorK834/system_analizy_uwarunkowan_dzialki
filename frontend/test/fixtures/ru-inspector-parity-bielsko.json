@@ -1,0 +1,856 @@
+{
+  "cases": [
+    {
+      "details": {
+        "act": {
+          "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+          "act_version": "20260901T095300",
+          "act_version_id": null,
+          "artifact_sha256": null,
+          "content_hash": null,
+          "data_release_id": null,
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "legal_status": "binding",
+          "legal_status_code": "http://inspire.ec.europa.eu/codelist/ProcessStepGeneralValue/legalForce",
+          "legal_valid_from": "2026-08-15",
+          "legal_valid_to": null,
+          "manual_review_required": false,
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publication_id": "https://www.gov.pl/zagospodarowanieprzestrzenne/app/AktPlanowaniaPrzestrzennego/PL.ZIPPZP.9995/246101-POG/1POG/20260901T095300",
+          "release_label": null,
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "ru_act_url": "https://rejestr-urbanistyczny.gov.pl/published/details/pog/1175",
+          "ru_publish_date": "2026-09-01",
+          "teryt": "246101",
+          "version_started_on": null
+        },
+        "additional_profiles": [
+          {
+            "code": "KPT-MPZP-ZP",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni urządzonej"
+          },
+          {
+            "code": "KPT-MPZP-L",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren lasu"
+          },
+          {
+            "code": "KPT-MPZP-ZN",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni naturalnej"
+          },
+          {
+            "code": "KPT-MPZP-W",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren wód"
+          }
+        ],
+        "designation": "24SK",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-24SK",
+        "feature_pk": 1,
+        "feature_type": "planning_zone",
+        "feature_version": "20250422T091925",
+        "label": "strefa komunikacyjna",
+        "layer": "zones",
+        "parameters": {
+          "max_building_coverage_pct": null,
+          "max_building_height_m": null,
+          "max_overground_floor_area_ratio": null,
+          "min_biologically_active_pct": null
+        },
+        "parameters_informational": false,
+        "primary_profiles": [
+          {
+            "code": "KPT-MPZP-KDA",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren autostrady"
+          },
+          {
+            "code": "KPT-MPZP-ZD",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren ogrodów działkowych"
+          },
+          {
+            "code": "KPT-MPZP-I",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren infrastruktury technicznej"
+          },
+          {
+            "code": "KPT-MPZP-KDS",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren drogi ekspresowej"
+          },
+          {
+            "code": "KPT-MPZP-KDR",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren drogi głównej ruchu przyspieszonego"
+          },
+          {
+            "code": "KPT-MPZP-KDG",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren drogi głównej"
+          },
+          {
+            "code": "KPT-MPZP-KK",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren komunikacji kolejowej i szynowej"
+          },
+          {
+            "code": "KPT-MPZP-KKL",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren komunikacji kolei linowej"
+          },
+          {
+            "code": "KPT-MPZP-KW",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren komunikacji wodnej"
+          },
+          {
+            "code": "KPT-MPZP-KL",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren komunikacji lotniczej"
+          },
+          {
+            "code": "KPT-MPZP-KO",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren obsługi komunikacji"
+          }
+        ],
+        "schema": "pog-inspector/3",
+        "source_reference": null,
+        "source_zone_type": "SK",
+        "state": {
+          "created_at": null,
+          "is_current": true,
+          "kind": "import",
+          "state_id": 1
+        },
+        "symbol": "SK",
+        "tile_schema": "pog-mvt/2",
+        "zone_code": "SK"
+      },
+      "northing_easting_2180": [
+        217252.8,
+        503240.1
+      ],
+      "official": {
+        "act": {
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publish_date": "2026-09-01",
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "valid_from": "2026-08-15"
+        },
+        "additional_profiles": [
+          "teren zieleni urządzonej",
+          "teren lasu",
+          "teren zieleni naturalnej",
+          "teren wód"
+        ],
+        "designation": "24SK",
+        "max_building_coverage_pct": null,
+        "max_building_height_m": null,
+        "max_overground_floor_area_ratio": null,
+        "min_biologically_active_pct": null,
+        "primary_profiles": [
+          "teren autostrady",
+          "teren ogrodów działkowych",
+          "teren infrastruktury technicznej",
+          "teren drogi ekspresowej",
+          "teren drogi głównej ruchu przyspieszonego",
+          "teren drogi głównej",
+          "teren komunikacji kolejowej i szynowej",
+          "teren komunikacji kolei linowej",
+          "teren komunikacji wodnej",
+          "teren komunikacji lotniczej",
+          "teren obsługi komunikacji"
+        ],
+        "symbol": "SK",
+        "zone_name": "strefa komunikacyjna"
+      },
+      "point": "p1_real-009",
+      "tile": {
+        "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+        "additional_profiles": "KPT-MPZP-ZP,KPT-MPZP-L,KPT-MPZP-ZN,KPT-MPZP-W",
+        "designation": "24SK",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-24SK",
+        "feature_version": "20250422T091925",
+        "label": "strefa komunikacyjna",
+        "layer": "zones",
+        "legal_status": "binding",
+        "max_building_coverage_pct": null,
+        "max_building_height_m": null,
+        "max_overground_floor_area_ratio": null,
+        "min_biologically_active_pct": null,
+        "parameters_informational": null,
+        "pk": 1,
+        "primary_profiles": "KPT-MPZP-KDA,KPT-MPZP-ZD,KPT-MPZP-I,KPT-MPZP-KDS,KPT-MPZP-KDR,KPT-MPZP-KDG,KPT-MPZP-KK,KPT-MPZP-KKL,KPT-MPZP-KW,KPT-MPZP-KL,KPT-MPZP-KO",
+        "symbol": "SK",
+        "teryt": "246101",
+        "zone_code": "SK"
+      }
+    },
+    {
+      "details": {
+        "act": {
+          "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+          "act_version": "20260901T095300",
+          "act_version_id": null,
+          "artifact_sha256": null,
+          "content_hash": null,
+          "data_release_id": null,
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "legal_status": "binding",
+          "legal_status_code": "http://inspire.ec.europa.eu/codelist/ProcessStepGeneralValue/legalForce",
+          "legal_valid_from": "2026-08-15",
+          "legal_valid_to": null,
+          "manual_review_required": false,
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publication_id": "https://www.gov.pl/zagospodarowanieprzestrzenne/app/AktPlanowaniaPrzestrzennego/PL.ZIPPZP.9995/246101-POG/1POG/20260901T095300",
+          "release_label": null,
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "ru_act_url": "https://rejestr-urbanistyczny.gov.pl/published/details/pog/1175",
+          "ru_publish_date": "2026-09-01",
+          "teryt": "246101",
+          "version_started_on": null
+        },
+        "additional_profiles": [
+          {
+            "code": "KPT-MPZP-H",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren handlu wielkopowierzchniowego"
+          },
+          {
+            "code": "KPT-MPZP-ZN",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni naturalnej"
+          },
+          {
+            "code": "KPT-MPZP-L",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren lasu"
+          },
+          {
+            "code": "KPT-MPZP-W",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren wód"
+          }
+        ],
+        "designation": "28SW",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-28SW",
+        "feature_pk": 2,
+        "feature_type": "planning_zone",
+        "feature_version": "20260212T133555",
+        "label": "strefa wielofunkcyjna z zabudową mieszkaniową wielorodzinną",
+        "layer": "zones",
+        "parameters": {
+          "max_building_coverage_pct": 95.0,
+          "max_building_height_m": 28.0,
+          "max_overground_floor_area_ratio": 6.7,
+          "min_biologically_active_pct": 30.0
+        },
+        "parameters_informational": false,
+        "primary_profiles": [
+          {
+            "code": "KPT-MPZP-MW",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zabudowy mieszkaniowej wielorodzinnej"
+          },
+          {
+            "code": "KPT-MPZP-U",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren usług"
+          },
+          {
+            "code": "KPT-MPZP-K",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren komunikacji"
+          },
+          {
+            "code": "KPT-MPZP-ZP",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni urządzonej"
+          },
+          {
+            "code": "KPT-MPZP-ZD",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren ogrodów działkowych"
+          },
+          {
+            "code": "KPT-MPZP-I",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren infrastruktury technicznej"
+          }
+        ],
+        "schema": "pog-inspector/3",
+        "source_reference": null,
+        "source_zone_type": "SW",
+        "state": {
+          "created_at": null,
+          "is_current": true,
+          "kind": "import",
+          "state_id": 1
+        },
+        "symbol": "SW",
+        "tile_schema": "pog-mvt/2",
+        "zone_code": "SW"
+      },
+      "northing_easting_2180": [
+        217524.2,
+        503451.9
+      ],
+      "official": {
+        "act": {
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publish_date": "2026-09-01",
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "valid_from": "2026-08-15"
+        },
+        "additional_profiles": [
+          "teren handlu wielkopowierzchniowego",
+          "teren zieleni naturalnej",
+          "teren lasu",
+          "teren wód"
+        ],
+        "designation": "28SW",
+        "max_building_coverage_pct": 95.0,
+        "max_building_height_m": 28.0,
+        "max_overground_floor_area_ratio": 6.7,
+        "min_biologically_active_pct": 30.0,
+        "primary_profiles": [
+          "teren zabudowy mieszkaniowej wielorodzinnej",
+          "teren usług",
+          "teren komunikacji",
+          "teren zieleni urządzonej",
+          "teren ogrodów działkowych",
+          "teren infrastruktury technicznej"
+        ],
+        "symbol": "SW",
+        "zone_name": "strefa wielofunkcyjna z zabudową mieszkaniową wielorodzinną"
+      },
+      "point": "p2_real-010",
+      "tile": {
+        "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+        "additional_profiles": "KPT-MPZP-H,KPT-MPZP-ZN,KPT-MPZP-L,KPT-MPZP-W",
+        "designation": "28SW",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-28SW",
+        "feature_version": "20260212T133555",
+        "label": "strefa wielofunkcyjna z zabudową mieszkaniową wielorodzinną",
+        "layer": "zones",
+        "legal_status": "binding",
+        "max_building_coverage_pct": 95.0,
+        "max_building_height_m": 28.0,
+        "max_overground_floor_area_ratio": 6.7,
+        "min_biologically_active_pct": 30.0,
+        "parameters_informational": null,
+        "pk": 2,
+        "primary_profiles": "KPT-MPZP-MW,KPT-MPZP-U,KPT-MPZP-K,KPT-MPZP-ZP,KPT-MPZP-ZD,KPT-MPZP-I",
+        "symbol": "SW",
+        "teryt": "246101",
+        "zone_code": "SW"
+      }
+    },
+    {
+      "details": {
+        "act": {
+          "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+          "act_version": "20260901T095300",
+          "act_version_id": null,
+          "artifact_sha256": null,
+          "content_hash": null,
+          "data_release_id": null,
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "legal_status": "binding",
+          "legal_status_code": "http://inspire.ec.europa.eu/codelist/ProcessStepGeneralValue/legalForce",
+          "legal_valid_from": "2026-08-15",
+          "legal_valid_to": null,
+          "manual_review_required": false,
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publication_id": "https://www.gov.pl/zagospodarowanieprzestrzenne/app/AktPlanowaniaPrzestrzennego/PL.ZIPPZP.9995/246101-POG/1POG/20260901T095300",
+          "release_label": null,
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "ru_act_url": "https://rejestr-urbanistyczny.gov.pl/published/details/pog/1175",
+          "ru_publish_date": "2026-09-01",
+          "teryt": "246101",
+          "version_started_on": null
+        },
+        "additional_profiles": [
+          {
+            "code": "KPT-MPZP-ZN",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni naturalnej"
+          },
+          {
+            "code": "KPT-MPZP-L",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren lasu"
+          },
+          {
+            "code": "KPT-MPZP-W",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren wód"
+          }
+        ],
+        "designation": "119SU",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-119SU",
+        "feature_pk": 3,
+        "feature_type": "planning_zone",
+        "feature_version": "20250422T091925",
+        "label": "strefa usługowa",
+        "layer": "zones",
+        "parameters": {
+          "max_building_coverage_pct": 50.0,
+          "max_building_height_m": 16.0,
+          "max_overground_floor_area_ratio": 2.0,
+          "min_biologically_active_pct": 30.0
+        },
+        "parameters_informational": false,
+        "primary_profiles": [
+          {
+            "code": "KPT-MPZP-U",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren usług"
+          },
+          {
+            "code": "KPT-MPZP-K",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren komunikacji"
+          },
+          {
+            "code": "KPT-MPZP-ZP",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni urządzonej"
+          },
+          {
+            "code": "KPT-MPZP-ZD",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren ogrodów działkowych"
+          },
+          {
+            "code": "KPT-MPZP-I",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren infrastruktury technicznej"
+          }
+        ],
+        "schema": "pog-inspector/3",
+        "source_reference": null,
+        "source_zone_type": "SU",
+        "state": {
+          "created_at": null,
+          "is_current": true,
+          "kind": "import",
+          "state_id": 1
+        },
+        "symbol": "SU",
+        "tile_schema": "pog-mvt/2",
+        "zone_code": "SU"
+      },
+      "northing_easting_2180": [
+        217799.6,
+        502883.7
+      ],
+      "official": {
+        "act": {
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publish_date": "2026-09-01",
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "valid_from": "2026-08-15"
+        },
+        "additional_profiles": [
+          "teren zieleni naturalnej",
+          "teren lasu",
+          "teren wód"
+        ],
+        "designation": "119SU",
+        "max_building_coverage_pct": 50.0,
+        "max_building_height_m": 16.0,
+        "max_overground_floor_area_ratio": 2.0,
+        "min_biologically_active_pct": 30.0,
+        "primary_profiles": [
+          "teren usług",
+          "teren komunikacji",
+          "teren zieleni urządzonej",
+          "teren ogrodów działkowych",
+          "teren infrastruktury technicznej"
+        ],
+        "symbol": "SU",
+        "zone_name": "strefa usługowa"
+      },
+      "point": "p3_real-012",
+      "tile": {
+        "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+        "additional_profiles": "KPT-MPZP-ZN,KPT-MPZP-L,KPT-MPZP-W",
+        "designation": "119SU",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-119SU",
+        "feature_version": "20250422T091925",
+        "label": "strefa usługowa",
+        "layer": "zones",
+        "legal_status": "binding",
+        "max_building_coverage_pct": 50.0,
+        "max_building_height_m": 16.0,
+        "max_overground_floor_area_ratio": 2.0,
+        "min_biologically_active_pct": 30.0,
+        "parameters_informational": null,
+        "pk": 3,
+        "primary_profiles": "KPT-MPZP-U,KPT-MPZP-K,KPT-MPZP-ZP,KPT-MPZP-ZD,KPT-MPZP-I",
+        "symbol": "SU",
+        "teryt": "246101",
+        "zone_code": "SU"
+      }
+    },
+    {
+      "details": {
+        "act": {
+          "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+          "act_version": "20260901T095300",
+          "act_version_id": null,
+          "artifact_sha256": null,
+          "content_hash": null,
+          "data_release_id": null,
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "legal_status": "binding",
+          "legal_status_code": "http://inspire.ec.europa.eu/codelist/ProcessStepGeneralValue/legalForce",
+          "legal_valid_from": "2026-08-15",
+          "legal_valid_to": null,
+          "manual_review_required": false,
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publication_id": "https://www.gov.pl/zagospodarowanieprzestrzenne/app/AktPlanowaniaPrzestrzennego/PL.ZIPPZP.9995/246101-POG/1POG/20260901T095300",
+          "release_label": null,
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "ru_act_url": "https://rejestr-urbanistyczny.gov.pl/published/details/pog/1175",
+          "ru_publish_date": "2026-09-01",
+          "teryt": "246101",
+          "version_started_on": null
+        },
+        "additional_profiles": [
+          {
+            "code": "KPT-MPZP-ZN",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni naturalnej"
+          },
+          {
+            "code": "KPT-MPZP-L",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren lasu"
+          },
+          {
+            "code": "KPT-MPZP-W",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren wód"
+          }
+        ],
+        "designation": "98SJ",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-98SJ",
+        "feature_pk": 4,
+        "feature_type": "planning_zone",
+        "feature_version": "20250625T113413",
+        "label": "strefa wielofunkcyjna z zabudową mieszkaniową jednorodzinną",
+        "layer": "zones",
+        "parameters": {
+          "max_building_coverage_pct": 35.0,
+          "max_building_height_m": 10.0,
+          "max_overground_floor_area_ratio": 0.7,
+          "min_biologically_active_pct": 50.0
+        },
+        "parameters_informational": false,
+        "primary_profiles": [
+          {
+            "code": "KPT-MPZP-MN",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zabudowy mieszkaniowej jednorodzinnej"
+          },
+          {
+            "code": "KPT-MPZP-U",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren usług"
+          },
+          {
+            "code": "KPT-MPZP-K",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren komunikacji"
+          },
+          {
+            "code": "KPT-MPZP-ZP",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni urządzonej"
+          },
+          {
+            "code": "KPT-MPZP-ZD",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren ogrodów działkowych"
+          },
+          {
+            "code": "KPT-MPZP-I",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren infrastruktury technicznej"
+          }
+        ],
+        "schema": "pog-inspector/3",
+        "source_reference": null,
+        "source_zone_type": "SJ",
+        "state": {
+          "created_at": null,
+          "is_current": true,
+          "kind": "import",
+          "state_id": 1
+        },
+        "symbol": "SJ",
+        "tile_schema": "pog-mvt/2",
+        "zone_code": "SJ"
+      },
+      "northing_easting_2180": [
+        216786.8,
+        501584.0
+      ],
+      "official": {
+        "act": {
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publish_date": "2026-09-01",
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "valid_from": "2026-08-15"
+        },
+        "additional_profiles": [
+          "teren zieleni naturalnej",
+          "teren lasu",
+          "teren wód"
+        ],
+        "designation": "98SJ",
+        "max_building_coverage_pct": 35.0,
+        "max_building_height_m": 10.0,
+        "max_overground_floor_area_ratio": 0.7,
+        "min_biologically_active_pct": 50.0,
+        "primary_profiles": [
+          "teren zabudowy mieszkaniowej jednorodzinnej",
+          "teren usług",
+          "teren komunikacji",
+          "teren zieleni urządzonej",
+          "teren ogrodów działkowych",
+          "teren infrastruktury technicznej"
+        ],
+        "symbol": "SJ",
+        "zone_name": "strefa wielofunkcyjna z zabudową mieszkaniową jednorodzinną"
+      },
+      "point": "p4_real-027",
+      "tile": {
+        "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+        "additional_profiles": "KPT-MPZP-ZN,KPT-MPZP-L,KPT-MPZP-W",
+        "designation": "98SJ",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-98SJ",
+        "feature_version": "20250625T113413",
+        "label": "strefa wielofunkcyjna z zabudową mieszkaniową jednorodzinną",
+        "layer": "zones",
+        "legal_status": "binding",
+        "max_building_coverage_pct": 35.0,
+        "max_building_height_m": 10.0,
+        "max_overground_floor_area_ratio": 0.7,
+        "min_biologically_active_pct": 50.0,
+        "parameters_informational": null,
+        "pk": 4,
+        "primary_profiles": "KPT-MPZP-MN,KPT-MPZP-U,KPT-MPZP-K,KPT-MPZP-ZP,KPT-MPZP-ZD,KPT-MPZP-I",
+        "symbol": "SJ",
+        "teryt": "246101",
+        "zone_code": "SJ"
+      }
+    },
+    {
+      "details": {
+        "act": {
+          "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+          "act_version": "20260901T095300",
+          "act_version_id": null,
+          "artifact_sha256": null,
+          "content_hash": null,
+          "data_release_id": null,
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "legal_status": "binding",
+          "legal_status_code": "http://inspire.ec.europa.eu/codelist/ProcessStepGeneralValue/legalForce",
+          "legal_valid_from": "2026-08-15",
+          "legal_valid_to": null,
+          "manual_review_required": false,
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publication_id": "https://www.gov.pl/zagospodarowanieprzestrzenne/app/AktPlanowaniaPrzestrzennego/PL.ZIPPZP.9995/246101-POG/1POG/20260901T095300",
+          "release_label": null,
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "ru_act_url": "https://rejestr-urbanistyczny.gov.pl/published/details/pog/1175",
+          "ru_publish_date": "2026-09-01",
+          "teryt": "246101",
+          "version_started_on": null
+        },
+        "additional_profiles": [
+          {
+            "code": "KPT-MPZP-ZN",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni naturalnej"
+          },
+          {
+            "code": "KPT-MPZP-L",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren lasu"
+          },
+          {
+            "code": "KPT-MPZP-W",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren wód"
+          }
+        ],
+        "designation": "78SJ",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-78SJ",
+        "feature_pk": 5,
+        "feature_type": "planning_zone",
+        "feature_version": "20250708T084102",
+        "label": "strefa wielofunkcyjna z zabudową mieszkaniową jednorodzinną",
+        "layer": "zones",
+        "parameters": {
+          "max_building_coverage_pct": 30.0,
+          "max_building_height_m": 9.0,
+          "max_overground_floor_area_ratio": 0.6,
+          "min_biologically_active_pct": 60.0
+        },
+        "parameters_informational": false,
+        "primary_profiles": [
+          {
+            "code": "KPT-MPZP-MN",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zabudowy mieszkaniowej jednorodzinnej"
+          },
+          {
+            "code": "KPT-MPZP-U",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren usług"
+          },
+          {
+            "code": "KPT-MPZP-K",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren komunikacji"
+          },
+          {
+            "code": "KPT-MPZP-ZP",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren zieleni urządzonej"
+          },
+          {
+            "code": "KPT-MPZP-ZD",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren ogrodów działkowych"
+          },
+          {
+            "code": "KPT-MPZP-I",
+            "dictionary_source": "https://www.gov.pl/static/zagospodarowanieprzestrzenne/ontology/KPT",
+            "label": "teren infrastruktury technicznej"
+          }
+        ],
+        "schema": "pog-inspector/3",
+        "source_reference": null,
+        "source_zone_type": "SJ",
+        "state": {
+          "created_at": null,
+          "is_current": true,
+          "kind": "import",
+          "state_id": 1
+        },
+        "symbol": "SJ",
+        "tile_schema": "pog-mvt/2",
+        "zone_code": "SJ"
+      },
+      "northing_easting_2180": [
+        217930.8,
+        502171.5
+      ],
+      "official": {
+        "act": {
+          "document_link": "https://dokumentybrm.um.bielsko.pl/wp-content/uploads/2026/Plan%20Og%C3%B3lny_po%20uchwaleniu/294_uchwa%C5%82a.pdf",
+          "effective_date": "2026-08-15",
+          "name": "Plan ogólny Bielska-Białej",
+          "official_journal": "Dziennik Urzędowy Woj. Śląskiego",
+          "publish_date": "2026-09-01",
+          "resolution_date": "2026-06-25",
+          "resolution_number": "XXV/529/2026",
+          "valid_from": "2026-08-15"
+        },
+        "additional_profiles": [
+          "teren zieleni naturalnej",
+          "teren lasu",
+          "teren wód"
+        ],
+        "designation": "78SJ",
+        "max_building_coverage_pct": 30.0,
+        "max_building_height_m": 9.0,
+        "max_overground_floor_area_ratio": 0.6,
+        "min_biologically_active_pct": 60.0,
+        "primary_profiles": [
+          "teren zabudowy mieszkaniowej jednorodzinnej",
+          "teren usług",
+          "teren komunikacji",
+          "teren zieleni urządzonej",
+          "teren ogrodów działkowych",
+          "teren infrastruktury technicznej"
+        ],
+        "symbol": "SJ",
+        "zone_name": "strefa wielofunkcyjna z zabudową mieszkaniową jednorodzinną"
+      },
+      "point": "p5_real-029",
+      "tile": {
+        "act_id": "PL.ZIPPZP.9995/246101-POG/1POG",
+        "additional_profiles": "KPT-MPZP-ZN,KPT-MPZP-L,KPT-MPZP-W",
+        "designation": "78SJ",
+        "feature_id": "PL.ZIPPZP.9995/246101-POG/1POG-78SJ",
+        "feature_version": "20250708T084102",
+        "label": "strefa wielofunkcyjna z zabudową mieszkaniową jednorodzinną",
+        "layer": "zones",
+        "legal_status": "binding",
+        "max_building_coverage_pct": 30.0,
+        "max_building_height_m": 9.0,
+        "max_overground_floor_area_ratio": 0.6,
+        "min_biologically_active_pct": 60.0,
+        "parameters_informational": null,
+        "pk": 5,
+        "primary_profiles": "KPT-MPZP-MN,KPT-MPZP-U,KPT-MPZP-K,KPT-MPZP-ZP,KPT-MPZP-ZD,KPT-MPZP-I",
+        "symbol": "SJ",
+        "teryt": "246101",
+        "zone_code": "SJ"
+      }
+    }
+  ],
+  "manifest_sha256": {
+    "act_246101.xml": "d54131b1a5356d83969159bfd6e489312dae46e42567d84a50e2a5cc3b6d4789",
+    "document_246101.xml": "ff236ec13ba3ca11262c32f2f8db48f36ab25f10f63448c1ddde7274f7357c7c",
+    "zone_p1_real-009.xml": "442442d4504a12d5fe7a92654413b0b7dedfc0f1bbbe94051d03a70c2671374d",
+    "zone_p2_real-010.xml": "0dd2d5523fc38df1518d0a3c51a95aaa02e51471118722d055bb69b8357e5e7e",
+    "zone_p3_real-012.xml": "e755adc915bb2dc9f6896d930ea9d737cf76b79285b8289b24c4daacc091a3ea",
+    "zone_p4_real-027.xml": "9ac5c2dc8e21c8ed98ad5a584de82d5be18c431476648f7575fc272f86bf3446",
+    "zone_p5_real-029.xml": "8dda0ab568e59198ad044b5486805dd2205a8823724557a8ef2a20968d7eb83e"
+  },
+  "schema": "ru-inspector-parity/1",
+  "source": "Rejestr Urbanistyczny: WFS app-pog i wykaz aktów (zamrożone odpowiedzi, manifest.json zawiera adres, czas i SHA-256)"
+}
