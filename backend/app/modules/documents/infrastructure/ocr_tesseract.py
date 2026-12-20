@@ -1,4 +1,4 @@
-"""Realny adapter OCR: PyMuPDF rasteryzacja + Tesseract z językiem polskim."""
+"""Realny adapter OCR: rasteryzacja PDF (``pdf_raster``, silnik z ``PDF_RENDER_BACKEND``) + Tesseract z językiem polskim."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import io
 from dataclasses import dataclass
 from typing import Any
 
+from app.shared.pdf_raster import open_pdf
 from app.modules.documents.infrastructure.worker import (
     DocumentPageLimitError,
     DocumentPixelLimitError,
@@ -29,21 +30,18 @@ class _OcrPayload:
 
 
 def _pdf_page_count(pdf_bytes: bytes) -> int:
-    import fitz
-
-    with fitz.open(stream=pdf_bytes, filetype="pdf") as document:
+    with open_pdf(pdf_bytes) as document:
         return document.page_count
 
 
 def _ocr_pdf_sync(payload: _OcrPayload) -> OcrExtractionResult:
-    import fitz
     import pytesseract
     from PIL import Image
     from pytesseract import Output
 
     scale = payload.dpi / 72.0
     pages: list[OcrPageResult] = []
-    with fitz.open(stream=payload.pdf_bytes, filetype="pdf") as document:
+    with open_pdf(payload.pdf_bytes) as document:
         # Limity sprawdzamy w procesie potomnym (z limitem pamięci i czasu),
         # ZANIM cokolwiek zostanie zrasteryzowane: liczba stron i piksele
         # strony (MediaBox bomba dekompresyjna) nie mogą zależeć od rozmiaru pliku.
@@ -52,19 +50,16 @@ def _ocr_pdf_sync(payload: _OcrPayload) -> OcrExtractionResult:
                 f"Dokument ma {document.page_count} stron, limit wynosi "
                 f"{payload.max_pages}."
             )
-        for page_number, page in enumerate(document, start=1):
-            rect = page.rect
-            pixels = (rect.width * scale) * (rect.height * scale)
+        for page_number in range(1, document.page_count + 1):
+            page_width, page_height = document.page_size(page_number - 1)
+            pixels = (page_width * scale) * (page_height * scale)
             if pixels > payload.max_page_pixels:
                 raise DocumentPixelLimitError(
                     f"Strona {page_number} miałaby {int(pixels)} pikseli po "
                     f"rasteryzacji, limit wynosi {payload.max_page_pixels}."
                 )
-            pixmap = page.get_pixmap(
-                matrix=fitz.Matrix(scale, scale),
-                alpha=False,
-            )
-            image = Image.open(io.BytesIO(pixmap.tobytes("png")))
+            rendered = document.render(page_number - 1, scale)
+            image = Image.open(io.BytesIO(rendered.png))
             data: dict[str, list[Any]] = pytesseract.image_to_data(
                 image,
                 lang=payload.language,

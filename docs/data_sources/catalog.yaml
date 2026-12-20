@@ -24,6 +24,12 @@
 #     `unconfirmed` — traktowane jak zakaz. Wartości są ostrożną interpretacją
 #     pola `license` i wymagają potwierdzenia właściciela danych; `allowed` i
 #     `derived_only` mogą mieć wyłącznie źródła `production`.
+#     AU-407: każde źródło `production` ma albo `redistribution_evidence` (adres oficjalnej strony
+#     regulaminu/licencji albo metadanych usługi, data odczytu `retrieved_on`, parafraza treści i podstawa
+#     `official_terms`/`service_metadata`), albo `unconfirmed` z `redistribution_note` (czego brakuje).
+#     `redistribution_owner_confirmed: true` oznacza WYŁĄCZNIE pisemną odpowiedź właściciela danych na
+#     zapytanie z `docs/data_sources/redistribution-queries/`; wszędzie jest `false`, bo zapytania nie zostały
+#     wysłane. Bez dowodu nie wolno zmieniać wartości na `allowed`/`derived_only` (pilnuje tego test).
 #
 # Weryfikacja ręczna źródeł produkcyjnych: 2026-07-22 (oficjalna dokumentacja
 # Geoportal.gov.pl / GUGiK — usługi ULDK, UUG oraz WMS KIMPZP) oraz 2026-07-30
@@ -53,13 +59,21 @@ sources:
     attribution: "Źródło: Państwowy Rejestr Granic, GUGiK."
     expected_update_interval: "not_published"
     sla: "not_published"
-    redistribution: allowed
     last_manual_verification: 2026-10-16
     notes: >-
       Zamrożona geometria 2479 gmin z oficjalnego FeatureServer, wyłącznie do podglądu pokrycia.
       Parametry i skróty odpowiedzi w backend/app/data/commune_boundaries.metadata.json.
       Nie służy do obliczeń analitycznych; uproszczenie 0,001 stopnia, WGS84.
       Data pobrania nie oznacza daty aktualności zestawu (źródło jej nie podało).
+    redistribution: allowed
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Strona PRG w Geoportalu: dane PRG sa dostepne bezplatnie i do dowolnego wykorzystania (nazwanej licencji nie podano)."
+    redistribution_note: >-
+      Oswiadczenie na oficjalnej stronie, bez nazwanej licencji; potwierdzenie pisemne: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: uldk
     name: "Usługa Lokalizacji Działek Katastralnych (ULDK)"
@@ -81,13 +95,21 @@ sources:
       wykorzystanie zgodnie z regulaminem serwisu Geoportal.gov.pl.
     attribution: "Źródło: Usługa Lokalizacji Działek Katastralnych (ULDK), GUGiK."
     expected_update_interval: "not_published"
-    redistribution: derived_only
     sla: "not_published"
     last_manual_verification: 2026-07-22
     notes: >-
       Kontrakt REST GetParcelById/GetParcelByXY potwierdzony w publicznej
       dokumentacji GUGiK; usługa przyjmuje i zwraca współrzędne w EPSG:2180.
       Adapter: app/services/uldk.py (ULDK_BASE_URL).
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/regulamin/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Regulamin Geoportal.gov.pl (w mocy od 2024-07-08), par. 3 ust. 1-2: informacje publikowane w Serwisie nie podlegaja ochronie prawnoautorskiej, a publikacja materialow z Serwisu jest dozwolona pod warunkiem podania zrodla. Regulamin nie zawiera zasad buforowania kafli ani limitow zapytan."
+    redistribution_note: >-
+      Brak dokumentu warunkow specyficznego dla ULDK; podstawa to regulamin Geoportalu (stosowalnosc do uslugi uldk.gugik.gov.pl jest interpretacja). Pakiet audytowy: tylko warstwy pochodne. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: emuia_uug
     name: "Usługa Uniwersalnego Geokodera (UUG) / EMUiA"
@@ -114,6 +136,10 @@ sources:
     notes: >-
       Kontrakt REST GetAddress potwierdzony; usługa zwraca punkty w EPSG:2180
       gotowe do przekazania do ULDK GetParcelByXY. Adapter: app/services/geocoding.py.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Nie znaleziono dokumentu warunkow ponownego wykorzystania dla uslugi UUG/EMUiA (services.gugik.gov.pl); regulamin Geoportalu dotyczy Serwisu i nie wymienia tej uslugi, a dane adresowe moga byc objete odrebnymi zasadami. Traktowane jak zakaz w pakiecie audytowym. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: prg_address_dictionary
     name: "Słowniki adresowe off-line (PRG Adresy / EMUiA)"
@@ -142,6 +168,10 @@ sources:
       miejscowości, ulic i adresów. Pełny rekord adresu zawiera hierarchię
       administracyjną oraz punkt w EPSG:2180. Lokalny indeks używa wyłącznie
       rekordów aktualnych; identyfikator verId służy jako checkpoint przyrostu.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Nie znaleziono dokumentu warunkow ponownego wykorzystania dla uslugi slownikow PRG Adresy/EMUiA. Traktowane jak zakaz w pakiecie audytowym. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: kimpzp
     name: "Krajowa Integracja Miejscowych Planów Zagospodarowania Przestrzennego (WMS)"
@@ -181,6 +211,19 @@ sources:
       Endpoint i warstwa `plany_granice` potwierdzone w bieżącym GetCapabilities
       usługi (fixture: tests/fixtures/source_contracts/kimpzp_getcapabilities.xml).
       Adapter: app/services/mpzp.py (settings.kimpzp_wms_base_url).
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/regulamin/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Regulamin Geoportal.gov.pl (w mocy od 2024-07-08), par. 3 ust. 1-2: informacje publikowane w Serwisie nie podlegaja ochronie prawnoautorskiej, a publikacja materialow z Serwisu jest dozwolona pod warunkiem podania zrodla. Regulamin nie zawiera zasad buforowania kafli ani limitow zapytan."
+      - url: "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego?service=WMS&request=GetCapabilities"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = Brak oplat / none; AccessConstraints = NONE."
+    redistribution_note: >-
+      Usluga przegladania, tresc planow pochodzi od gmin (prawa podmiotow publikujacych). Tylko warstwy pochodne; zasady buforowania kafli: docs/data_sources/wms-tile-caching.md. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: mpzp_ru
     name: "Miejscowe plany zagospodarowania przestrzennego — Rejestr Urbanistyczny"
@@ -207,7 +250,6 @@ sources:
       je jednostek samorządu; zachować atrybucję i dokument źródłowy.
     attribution: "Źródło: Rejestr Urbanistyczny MRiT oraz właściwa jednostka samorządu terytorialnego."
     expected_update_interval: "not_published"
-    redistribution: allowed
     sla: "not_published"
     last_manual_verification: 2026-10-10
     mpzp_classification: act_boundary_document
@@ -261,6 +303,15 @@ sources:
       Pokrycie RU jest niepełne (np. IV/30/2024 dla Góry Kalwarii jest tylko w KIMPZP;
       RU zwraca tam wyłącznie projekty), dlatego pusty wynik RU to `no_match` kanału,
       a nie dowód braku planu.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-mpzp/wfs?service=WFS&version=2.0.0&request=GetCapabilities"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = Brak ograniczen w publicznym dostepie; AccessConstraints = Brak warunkow dostepu i uzytkowania."
+    redistribution_note: >-
+      Wylacznie metadane uslugi; strony regulaminu Rejestru Urbanistycznego nie udalo sie odczytac (aplikacja SPA bez tresci dla klienta tekstowego). Dane tworza gminy - atrybucja i dokument zrodlowy. Zapytanie: docs/data_sources/redistribution-queries/02-rejestr-urbanistyczny.md. Obnizone z allowed do derived_only decyzja wlasciciela produktu 2026-12-20 (dowod tylko z metadanych uslugi).
 
   - source_id: pog_wms
     name: "Plany Ogólne Gmin (WMS)"
@@ -293,6 +344,19 @@ sources:
       obliczeń ani potwierdzeniem dostępności wektorowego APP/GML w danej
       gminie. GetCapabilities potwierdza Fees NONE, AccessConstraints NONE i
       cztery skonfigurowane warstwy. Proxy: app/services/wms_tiles.py.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/regulamin/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Regulamin Geoportal.gov.pl (w mocy od 2024-07-08), par. 3 ust. 1-2: informacje publikowane w Serwisie nie podlegaja ochronie prawnoautorskiej, a publikacja materialow z Serwisu jest dozwolona pod warunkiem podania zrodla. Regulamin nie zawiera zasad buforowania kafli ani limitow zapytan."
+      - url: "https://mapy.geoportal.gov.pl/wss/ext/PlanyOgolneGmin?service=WMS&request=GetCapabilities"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = NONE; AccessConstraints = NONE."
+    redistribution_note: >-
+      Usluga przegladania; tylko warstwy pochodne. Zasady buforowania kafli: docs/data_sources/wms-tile-caching.md. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: kiut_wms
     name: "Krajowa Integracja Uzbrojenia Terenu (WMS)"
@@ -333,6 +397,19 @@ sources:
       powiatowych i widoczne dopiero przy skali 1:1000. Przycięty kontrakt:
       tests/fixtures/source_contracts/kiut_getcapabilities.xml. Proxy:
       app/services/wms_tiles.py.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/regulamin/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Regulamin Geoportal.gov.pl (w mocy od 2024-07-08), par. 3 ust. 1-2: informacje publikowane w Serwisie nie podlegaja ochronie prawnoautorskiej, a publikacja materialow z Serwisu jest dozwolona pod warunkiem podania zrodla. Regulamin nie zawiera zasad buforowania kafli ani limitow zapytan."
+      - url: "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?service=WMS&request=GetCapabilities"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = Brak oplat / none; AccessConstraints = NONE."
+    redistribution_note: >-
+      Usluga przegladania uzbrojenia terenu (podglad, bez wektora - patrz kiut_gesut); tylko warstwy pochodne. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: orto_wmts
     name: "Ortofotomapa (WMTS, podkład mapy)"
@@ -382,6 +459,23 @@ sources:
       kontrakt i kafle: tests/fixtures/source_contracts/orto_wmts_*. Proxy:
       app/services/wms_tiles.py. Użycie jako podkładu w raporcie PDF (#334)
       zatwierdzone decyzją właściciela D-01 (2026-12-13).
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Strona ortofotomapy w Geoportalu: dane dostepne bezplatnie i do dowolnego wykorzystania (bez nazwanej licencji)."
+      - url: "https://www.geoportal.gov.pl/pl/regulamin/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Regulamin Geoportal.gov.pl (w mocy od 2024-07-08), par. 3 ust. 1-2: informacje publikowane w Serwisie nie podlegaja ochronie prawnoautorskiej, a publikacja materialow z Serwisu jest dozwolona pod warunkiem podania zrodla. Regulamin nie zawiera zasad buforowania kafli ani limitow zapytan."
+      - url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/ORTO/WMTS/StandardResolution?SERVICE=WMTS&REQUEST=GetCapabilities"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = korzystanie oznacza akceptacje Regulaminu Geoportalu; AccessConstraints = brak ograniczen."
+    redistribution_note: >-
+      Uzycie w raporcie PDF: decyzja wlasciciela D-01 (allowed_for_report). Redystrybucja kafli nie jest potwierdzona poza pochodnymi; zasady buforowania: docs/data_sources/wms-tile-caching.md. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: egib_geometry_warsaw
     name: "Działki EGiB Warszawy — geometria i atrybuty uwolnione"
@@ -434,6 +528,10 @@ sources:
       tests/fixtures/source_contracts/warsaw_parcels_*.xml. Sprawdzono 2026-10-28: POLE_EWIDENCYJNE, KLASOUZYTKI_EGIB,
       GRUPA_REJESTROWA i NUMER_JEDNOSTKI są w schemacie, lecz puste we wszystkich 287751 rekordach (szczegóły: źródło
       egib_powiat_wfs).
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      GetCapabilities (2026-12-20) podaje Fees = 'oplaty zgodnie z prawem' i AccessConstraints = NONE - niejednoznaczne, a nazwanej licencji brak. Traktowane jak zakaz. Zapytanie: docs/data_sources/redistribution-queries/06-warszawa-egib.md.
 
   - source_id: gdos
     name: "Formy ochrony przyrody (GDOŚ)"
@@ -481,7 +579,6 @@ sources:
         snapshocie; 7 dni to domyślny limit wieku takiego wyniku w cache analiz
         (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101). Zmiana wartości zmienia
         quality_policy_version.
-    redistribution: derived_only
     sla: "not_published"
     last_manual_verification: 2026-10-20
     notes: >-
@@ -507,6 +604,15 @@ sources:
       Sekcja jest atomowa (14 żądań); pojedyncze przejściowe HTTP 500 jednej
       warstwy (zaobserwowane 2026-10-27) jest ponawiane, a trwały błąd daje
       unavailable. Adapter: app/services/gdos.py (GDOS_PROTECTION_LAYERS).
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://sdi.gdos.gov.pl/wfs?service=WFS&request=GetCapabilities&version=2.0.0"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = brak; AccessConstraints = brak."
+    redistribution_note: >-
+      Metadane uslugi bez nazwanej licencji. Zapytanie: docs/data_sources/redistribution-queries/03-gdos.md.
 
   - source_id: isok
     name: "Zagrożenie powodziowe (ISOK / MZP INSPIRE)"
@@ -543,7 +649,6 @@ sources:
         snapshocie; 7 dni to domyślny limit wieku takiego wyniku w cache analiz
         (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101). Zmiana wartości zmienia
         quality_policy_version.
-    redistribution: allowed
     sla: "not_published"
     last_manual_verification: 2026-10-20
     notes: >-
@@ -573,6 +678,15 @@ sources:
       a 5 z 11 żądań kończy się wewnętrznym NullPointerException serwera pod kodem
       HTTP 400 (fixture source_contracts/isok_proximity/upstream-npe-400.xml);
       adapter ponawia taki 400 (trzy próby), inne kody 400 nie. Adapter: app/services/isok.py.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://wody.isok.gov.pl/wss/INSPIRE/INSPIRE_NZ_HY_MZPMRP_WFS?service=WFS&request=GetCapabilities&version=2.0.0"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = Brak warunkow dostepu i uzytkowania; AccessConstraints = Brak ograniczen w publicznym dostepie."
+    redistribution_note: >-
+      Wylacznie metadane uslugi, bez nazwanej licencji i bez strony regulaminu. Zapytanie: docs/data_sources/redistribution-queries/04-wody-polskie-isok.md. Obnizone z allowed do derived_only decyzja wlasciciela produktu 2026-12-20 (dowod tylko z metadanych uslugi).
 
   - source_id: nmt
     name: "Numeryczny Model Terenu (NMT) — usługa wysokościowa GUGiK"
@@ -605,7 +719,6 @@ sources:
         snapshocie; 7 dni to domyślny limit wieku takiego wyniku w cache analiz
         (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101). Zmiana wartości zmienia
         quality_policy_version.
-    redistribution: allowed
     sla: "not_published"
     last_manual_verification: 2026-07-30
     notes: >-
@@ -621,6 +734,15 @@ sources:
       wysokościowych to sentinel Hmin=2500 / Hmax=0. Sekcja jest informacyjna
       (rzeźba terenu, deniwelacja), nie prawna, więc jej niedostępność nie
       obniża statusu analizy. Adapter: app/services/nmt.py.
+    redistribution: allowed
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-terenu-nmt/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Strona NMT w Geoportalu: dane NMT sa bezplatne i mozna je wykorzystywac do dowolnego celu (bez nazwanej licencji)."
+    redistribution_note: >-
+      Oswiadczenie na oficjalnej stronie, bez nazwanej licencji. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: nmt_wcs
     name: "Numeryczny Model Terenu GRID1 — usługa WCS (GeoTIFF), GUGiK"
@@ -655,7 +777,6 @@ sources:
         snapshocie; 7 dni to domyślny limit wieku takiego wyniku w cache analiz
         (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101). Zmiana wartości zmienia
         quality_policy_version.
-    redistribution: allowed
     sla: "not_published"
     last_manual_verification: 2026-09-28
     resources:
@@ -686,6 +807,19 @@ sources:
       odrzucane. Środowisko obrazu backendu: GDAL 3.10.3 (gdalinfo --version),
       bez rasterio. Adapter:
       app/modules/analysis/infrastructure/terrain_raster.py.
+    redistribution: allowed
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/dane/numeryczny-model-terenu-nmt/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Strona NMT w Geoportalu: dane NMT sa bezplatne i mozna je wykorzystywac do dowolnego celu (bez nazwanej licencji)."
+      - url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModelFormatTIFF?SERVICE=WCS&REQUEST=GetCapabilities"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = none; AccessConstraints = none."
+    redistribution_note: >-
+      Jak nmt. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: bdot10k
     name: "Baza Danych Obiektów Topograficznych (BDOT10k) — paczki powiatowe GML, schemat 2021"
@@ -724,7 +858,6 @@ sources:
         do lokalnego wydania, a rok to granica, po której migawkę zabudowy i
         dróg traktujemy jako starszą niż reguła. Zmiana wartości zmienia
         quality_policy_version.
-    redistribution: derived_only
     sla: "not_published"
     last_manual_verification: 2026-10-17
     field_mapping:
@@ -818,6 +951,19 @@ sources:
       innych powiatów. Adapter importu:
       app/modules/imports/infrastructure/bdot10k/; adapter zapytań:
       app/modules/analysis/infrastructure/bdot_repository.py.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/dane/baza-danych-obiektow-topograficznych-bdot10k/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Strona BDOT10k w Geoportalu: baza dostepna bezplatnie i mozliwa do dowolnego wykorzystania (bez nazwanej licencji i warunkow atrybucji)."
+      - url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/BDOT/WFS/PobieranieBDOT10k?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = NONE; AccessConstraints = NONE."
+    redistribution_note: >-
+      Oswiadczenie wskazuje wprost dowolne wykorzystanie, ale bez nazwanej licencji; zachowano ostrozne derived_only do pisemnego potwierdzenia GUGiK. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   # --- ŹRÓDŁA WYMAGAJĄCE UMOWY (dostęp reglamentowany) ----------------------
 
@@ -1081,7 +1227,6 @@ sources:
       nie stanowi osobnej zgody na redystrybucję surowych zbiorów.
     attribution: "Źródło: Rejestr Urbanistyczny, Ministerstwo Rozwoju i Technologii."
     expected_update_interval: "ciągły; kontrakt sprawdzany ręcznie przed aktualizacją fixtur"
-    redistribution: derived_only
     sla: "brak gwarantowanego SLA"
     last_manual_verification: 2026-09-23
     resources:
@@ -1215,6 +1360,15 @@ sources:
       Import krajowy (ADR-026, 2026-10-13) czyta GML całego aktu z zasobu ``ru_published``: lista bieżących wersji
       (465 aktów POG w 462 gminach, 327 prawnie wiążących) oraz plik GML w układzie PL-2000 strefy gminy (EPSG:2176–2179,
       oś północ,wschód w ``posList``), przeliczany do EPSG:2180. RU odpowiada HTTP 429 powyżej kilku żądań na sekundę.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://rejestr-urbanistyczny.gov.pl/uslugi-sieciowe/app-pog/wfs?service=WFS&version=2.0.0&request=GetCapabilities"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = Brak ograniczen w publicznym dostepie; AccessConstraints = Brak warunkow dostepu i uzytkowania."
+    redistribution_note: >-
+      Metadane uslugi nie sa osobna zgoda na redystrybucje surowych zbiorow. Zapytanie: docs/data_sources/redistribution-queries/02-rejestr-urbanistyczny.md.
 
   - source_id: pog_pilot_krakow
     name: "Plan Ogólny Gminy Kraków — pilotażowy import APP/GML (POG)"
@@ -1279,7 +1433,6 @@ sources:
     attribution: "Źródło: Rejestr Cen Nieruchomości (RCN), GUGiK — usługa WFS mapy.geoportal.gov.pl/wss/service/rcn."
     expected_update_interval: "not_published"
     sla: "not_published"
-    redistribution: derived_only
     last_manual_verification: 2026-11-04
     field_mapping:
       transaction_id: "TRAN_LOKALNY_ID_IIP"
@@ -1319,6 +1472,15 @@ sources:
       pokrycia (poligon każdego powiatu), pokrycie to liczba wierszy z TERYT powiatu (380 z 380 powiatów PRG miało dane);
       (4) ceny jednostkowe tylko dla udziału 1/1 i właściwego mianownika. Wynik to statystyka próby, nie wycena.
       Adapter: app/modules/analysis/infrastructure/market.py.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://mapy.geoportal.gov.pl/wss/service/rcn?service=WFS&request=GetCapabilities&version=2.0.0"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = none; AccessConstraints = None."
+    redistribution_note: >-
+      Metadane uslugi; brak nazwanej licencji (usluga opisana jako rozwiazanie tymczasowe). Publikowane sa wylacznie statystyki pochodne. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
   - source_id: gzwp_wfs
     name: "Główne Zbiorniki Wód Podziemnych (GZWP) — usługa WFS PIG-PIB"
@@ -1343,7 +1505,6 @@ sources:
     attribution: "Źródło: PIG-PIB, Główne Zbiorniki Wód Podziemnych (GZWP)."
     expected_update_interval: "not_published"
     sla: "not_published"
-    redistribution: derived_only
     last_manual_verification: 2026-11-04
     field_mapping:
       number: "Nr_GZWP"
@@ -1366,6 +1527,10 @@ sources:
       Pisz — przecięcie GZWP udokumentowany nr 216 „Sandr Kurpie” i nieudokumentowanego; Warszawa — dwa poligony
       nieudokumentowane; Kraków — brak przecięcia. Przecięcie z GZWP nie jest decyzją ani strefą ochronną.
       Adapter: app/modules/analysis/infrastructure/additional/hydrogeology.py.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      GetCapabilities (2026-12-20) w AccessConstraints odsyla do strony 'Zasady wykorzystania informacji' PIG-PIB (https://www.pgi.gov.pl/rejestry-i-bazy-danych-geologicznych/zasady-korzystania-z-isp.html); jej tresci nie odczytano - serwer zwrocil strone ochrony antybotowej (nie obchodzono). Wczesniejsza wartosc derived_only opierala sie na starszych metadanych. Zapytanie: docs/data_sources/redistribution-queries/05-pig-pib.md.
 
   - source_id: route_provider_osm
     name: "Silnik routingu (OSRM/Valhalla) na danych OpenStreetMap — niepotwierdzony"
@@ -1461,7 +1626,6 @@ sources:
     attribution: "Źródło: GUNB, Rejestr Wniosków, Decyzji i Zgłoszeń (RWDZ), wyszukiwarka publiczna wyszukiwarka.gunb.gov.pl."
     expected_update_interval: "daily (strona GUNB: codzienna aktualizacja w godzinach nocnych)"
     sla: "not_published"
-    redistribution: derived_only
     last_manual_verification: 2026-11-05
     field_mapping:
       permit_id: "numer_gunb | numer_ewidencyjny_system"
@@ -1490,6 +1654,10 @@ sources:
       z dnia poprzedzającego pobranie. Brak API, brak scrapowania (robots.txt wyłącza /results/, /wniosek/, /zgloszenie/).
       Import: ``python -m app.modules.imports permits --partition woj-12`` albo harmonogram ``gunb_rwdz`` (18 partycji). Raport:
       docs/data_sources/building_permits.md.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Strona 'O wyszukiwarce' i 'Do pobrania' (odczyt 2026-12-20) nie zawiera oswiadczenia o licencji ani warunkach ponownego wykorzystania. Wczesniejsza wartosc derived_only byla interpretacja bez dowodu. Zapytanie: docs/data_sources/redistribution-queries/07-gunb-gios.md.
 
   - source_id: gios_api
     name: "GIOŚ — publiczne API jakości powietrza (stacje pomiarowe i indeks)"
@@ -1512,7 +1680,6 @@ sources:
     attribution: "Źródło: GIOŚ, Państwowy Monitoring Środowiska, API jakości powietrza (api.gios.gov.pl)."
     expected_update_interval: "hourly (indeks jakości powietrza przeliczany co godzinę)"
     sla: "not_published"
-    redistribution: derived_only
     last_manual_verification: 2026-11-05
     resources:
       - role: gios_rest
@@ -1524,6 +1691,10 @@ sources:
       (`aqindex/getIndex/<id>`: kategoria ogólna i NO2/PM10/PM2.5/O3/SO2). API zwraca HTTP 406 dla `Accept: application/json` — używany jest nagłówek domyślny
       (JSON-LD). Stacja to punkt, a indeks to stan z chwili odczytu: wynik NIE jest wartością dla działki ani średnią roczną; model przestrzenny (roczna ocena IOŚ-PIB,
       siatka 1 km) nie ma opublikowanego kanału. Geoportal „Jakość Powietrza” (moduł Ochrona środowiska) publikuje stacje i ostrzeżenia, bez adresu usługi.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Strona API GIOS (odczyt 2026-12-20) wymaga wskazania zrodla, nie nazywa licencji, a stopka zawiera 'Wszelkie prawa zastrzezone'; regulaminu portalu nie odczytano. Wczesniejsza wartosc derived_only byla interpretacja bez dowodu. Zapytanie: docs/data_sources/redistribution-queries/07-gunb-gios.md.
 
   - source_id: ekoportal_noise_wfs
     name: "Strategiczne mapy akustyczne 2017 — Ekoportal MKiŚ (usługa WFS)"
@@ -1546,7 +1717,6 @@ sources:
     attribution: "Źródło: Ministerstwo Klimatu i Środowiska, Ekoportal — strategiczne mapy akustyczne (dyrektywa 2002/49/WE), runda 2017."
     expected_update_interval: "not_published"
     sla: "not_published"
-    redistribution: derived_only
     last_manual_verification: 2026-11-05
     field_mapping:
       db_low: "db_low"
@@ -1565,6 +1735,15 @@ sources:
       (do 2,4 MB na zapytanie bbox działki w Krakowie) — adapter odpytuje warstwy Lden równolegle, Lnight tylko dla rodzajów źródeł z trafieniem Lden, ze wspólnym terminem 40 s; warstwa po terminie to `unavailable`, nigdy brak przecięcia.
       Pomiar 2026-11-05: warstwa głównych dróg (138 tys. cech) ma zimny start 35 s, po rozgrzaniu 8–9 s; filtr CQL BBOX nie jest szybszy. Mapy z 2017 r.; brak przecięcia NIE oznacza ciszy (zakres: tylko główne źródła i aglomeracje). Starsza notatka
       (GDOŚ WMS bez hałasu) pozostaje prawdziwa — hałas jest w zasobach Ministerstwa, nie GDOŚ.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://iip.ekoportal.gov.pl/geoserver/ows?service=WFS&request=GetCapabilities&version=2.0.0"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-20: Fees = Brak oplat; AccessConstraints = Brak ograniczen w publicznym dostepie."
+    redistribution_note: >-
+      Metadane uslugi bez nazwanej licencji. Zapytanie: docs/data_sources/redistribution-queries/03-gdos.md (adresat: Ministerstwo Klimatu i Srodowiska / GDOS).
 
   - source_id: pig_geoinz_atlas
     name: "Atlas geologiczno-inżynierski — PIG-PIB (ArcGIS REST, zapytania wektorowe)"
@@ -1587,7 +1766,6 @@ sources:
     attribution: "Źródło: PIG-PIB, Atlas geologiczno-inżynierski (BDGI), cbdgmapa.pgi.gov.pl."
     expected_update_interval: "not_published"
     sla: "not_published"
-    redistribution: derived_only
     last_manual_verification: 2026-11-05
     resources:
       - role: atlas_rest
@@ -1600,6 +1778,10 @@ sources:
       `no_coverage`. Warstwy używane: 6 (serie gruntów na 2 m p.p.t.: seria, przydatność), 14 (warunki budowlane i gruntowo-wodne), 17 (grunty słabe), 16 (antropogeniczne),
       19 (pustki), 12 (głębokość wód). Przypadek rzeczywisty: Kraków (E 567 000, N 244 200) — seria „grunty antropogeniczne, nierozdzielone” (QhA), przydatność „małokorzystne”,
       warunki budowlane „ograniczone”, woda 5–10 m. Pułapki: pierścienie ESRI (zewnętrzne zgodnie z ruchem wskazówek zegara), `exceededTransferLimit` = wynik niepełny.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Metadane uslugi nie zostaly ponownie odczytane 2026-12-20, a zasady PIG-PIB (strona zasady-korzystania-z-isp) sa za ochrona antybotowa. Wczesniejsza wartosc derived_only opierala sie na starszych metadanych. Zapytanie: docs/data_sources/redistribution-queries/05-pig-pib.md.
 
   - source_id: cbdg_otwory_wfs
     name: "PIG-PIB CBDG — Otwory wiertnicze (usługa WFS)"

@@ -55,7 +55,8 @@ def _catalog_with_status(status: str) -> DataSourceCatalog:
 def test_catalog_confirms_the_csv_channel_and_the_gate_refuses_any_other_status() -> None:
     entry = get_catalog().get("gunb_rwdz")
     assert entry.status is SourceStatus.PRODUCTION and entry.production_ready and entry.contract_confirmed
-    assert entry.redistribution == "derived_only" and entry.freshness_policy is None  # sekcja jest poza macierzą jakości (ADR-032): bez reguły TTL
+    assert entry.redistribution == "unconfirmed"  # AU-407 (ADR-046): brak dowodu licencji GUNB, do odpowiedzi właściciela danych
+    assert entry.freshness_policy is None  # sekcja jest poza macierzą jakości (ADR-032): bez reguły TTL
     resource = next(item for item in entry.resources if item.role == "permits_files")
     assert resource.url.startswith("https://wyszukiwarka.gunb.gov.pl/")
     _, source = build_permit_source(None, lambda: None)  # type: ignore[arg-type, return-value]

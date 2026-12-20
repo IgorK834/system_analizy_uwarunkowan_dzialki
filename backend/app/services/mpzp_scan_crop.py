@@ -12,6 +12,7 @@ import hashlib
 from dataclasses import dataclass
 from typing import Any, Final
 
+from app.shared.pdf_raster import open_pdf
 from app.modules.documents.infrastructure.worker import ProcessDocumentWorker, WorkerLimits
 
 CROP_DPI: Final[int] = 150
@@ -37,18 +38,14 @@ class _CropPayload:
 
 
 def _render_crop(payload: _CropPayload) -> bytes:
-    import fitz
-
-    with fitz.open(stream=payload.pdf_bytes, filetype="pdf") as document:
+    with open_pdf(payload.pdf_bytes) as document:
         if not 1 <= payload.page_number <= document.page_count:
             raise ValueError("page_out_of_range")
-        page = document[payload.page_number - 1]
-        rect = page.rect
-        top = max(rect.y0, payload.top)
-        bottom = min(rect.y1, payload.top + payload.height)
-        clip = fitz.Rect(rect.x0, top, rect.x1, bottom)
+        width, height = document.page_size(payload.page_number - 1)
+        top = max(0.0, payload.top)
+        bottom = min(height, payload.top + payload.height)
         scale = payload.dpi / 72.0
-        return page.get_pixmap(matrix=fitz.Matrix(scale, scale), clip=clip, alpha=False).tobytes("png")
+        return document.render(payload.page_number - 1, scale, (0.0, top, width, bottom)).png
 
 
 def crop_window(region: dict[str, Any]) -> tuple[int, float, float]:

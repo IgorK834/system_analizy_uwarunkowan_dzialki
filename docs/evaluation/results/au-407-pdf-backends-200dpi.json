@@ -1,0 +1,449 @@
+{
+  "dpi": 200,
+  "samples": 13,
+  "repeat": 3,
+  "platform": "Linux-7.0.14-linuxkit-aarch64-with-glibc2.41",
+  "python": "3.13.16",
+  "ocr_text_identical": {
+    "identical_pages": 13,
+    "pages": 13
+  },
+  "backends": {
+    "pymupdf": {
+      "mean_word_similarity": 0.9199047402051685,
+      "mean_char_error_rate": 0.07732485239597181,
+      "mean_number_recall": 0.9124145085683547,
+      "mean_confidence": 0.8768823652082516,
+      "median_render_s": 0.12140125001315027,
+      "median_ocr_total_s": 1.2871614590112586,
+      "rows": [
+        {
+          "sample": "bialystok_lxxxii_1136_24#0",
+          "render_s": 0.04388683300931007,
+          "ocr_total_s": 0.2303997499984689,
+          "mean_confidence": 0.0,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.0,
+          "char_error_rate": 1.0,
+          "number_recall": 0.0,
+          "numbers": 286.0
+        },
+        {
+          "sample": "bialystok_lxxxii_1136_24#1",
+          "render_s": 0.12272662500618026,
+          "ocr_total_s": 1.2871614590112586,
+          "mean_confidence": 0.9415915119363395,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9947643979057592,
+          "char_error_rate": 0.001022285831118408,
+          "number_recall": 0.974025974025974,
+          "numbers": 77.0
+        },
+        {
+          "sample": "falenica_sim_scan_ocr#0",
+          "render_s": 0.1221489159797784,
+          "ocr_total_s": 1.3738045420031995,
+          "mean_confidence": 0.9493368700265252,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 48.0
+        },
+        {
+          "sample": "falenica_sim_scan_ocr#1",
+          "render_s": 0.1299640420184005,
+          "ocr_total_s": 1.3724212090019137,
+          "mean_confidence": 0.9509776536312848,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9944598337950139,
+          "char_error_rate": 0.0008080808080808133,
+          "number_recall": 1.0,
+          "numbers": 44.0
+        },
+        {
+          "sample": "krzemieniewo_x_87_2025#0",
+          "render_s": 0.12427229201421142,
+          "ocr_total_s": 1.3872027920151595,
+          "mean_confidence": 0.9516266666666666,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 69.0
+        },
+        {
+          "sample": "krzemieniewo_x_87_2025#1",
+          "render_s": 0.11124662499059923,
+          "ocr_total_s": 1.2355864589917473,
+          "mean_confidence": 0.9503322259136213,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 57.0
+        },
+        {
+          "sample": "libertow_korczynowa#0",
+          "render_s": 0.12140125001315027,
+          "ocr_total_s": 1.4032739999820478,
+          "mean_confidence": 0.9502191780821917,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 49.0
+        },
+        {
+          "sample": "libertow_korczynowa#1",
+          "render_s": 0.1187988749879878,
+          "ocr_total_s": 1.3152013340150006,
+          "mean_confidence": 0.9484482758620689,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9882352941176471,
+          "char_error_rate": 0.0015936254980080111,
+          "number_recall": 0.9487179487179487,
+          "numbers": 39.0
+        },
+        {
+          "sample": "libertow_sim_scan_ocr#0",
+          "render_s": 0.11890166602097452,
+          "ocr_total_s": 1.2375250839977525,
+          "mean_confidence": 0.9502593659942363,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 0.9743589743589743,
+          "numbers": 39.0
+        },
+        {
+          "sample": "libertow_sim_scan_ocr#1",
+          "render_s": 0.11867075000191107,
+          "ocr_total_s": 1.2699732089822646,
+          "mean_confidence": 0.9529768786127168,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9969788519637462,
+          "char_error_rate": 0.00039556962025311115,
+          "number_recall": 1.0,
+          "numbers": 23.0
+        },
+        {
+          "sample": "lodz_vi_214_19_10_1_mw_u#0",
+          "render_s": 0.12475466699106619,
+          "ocr_total_s": 1.2316573759890161,
+          "mean_confidence": 0.9560167130919219,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.995850622406639,
+          "char_error_rate": 0.0001982160555005219,
+          "number_recall": 1.0,
+          "numbers": 39.0
+        },
+        {
+          "sample": "ostrow_wlkp_xi_105_2025#0",
+          "render_s": 0.11986591698951088,
+          "ocr_total_s": 1.2438390009920113,
+          "mean_confidence": 0.955656836461126,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 52.0
+        },
+        {
+          "sample": "ostrow_wlkp_xi_105_2025#1",
+          "render_s": 0.13366883297567256,
+          "ocr_total_s": 1.3193265000008978,
+          "mean_confidence": 0.9420285714285714,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9884726224783862,
+          "char_error_rate": 0.0012053033346726139,
+          "number_recall": 0.9642857142857143,
+          "numbers": 56.0
+        }
+      ],
+      "identical_ocr_text_to": null
+    },
+    "pdfium": {
+      "mean_word_similarity": 0.9199047402051685,
+      "mean_char_error_rate": 0.07732485239597181,
+      "mean_number_recall": 0.9124145085683547,
+      "mean_confidence": 0.8768823652082516,
+      "median_render_s": 0.1570615000091493,
+      "median_ocr_total_s": 1.355653500999324,
+      "rows": [
+        {
+          "sample": "bialystok_lxxxii_1136_24#0",
+          "render_s": 0.052141833992209285,
+          "ocr_total_s": 0.24533625101321377,
+          "mean_confidence": 0.0,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.0,
+          "char_error_rate": 1.0,
+          "number_recall": 0.0,
+          "numbers": 286.0
+        },
+        {
+          "sample": "bialystok_lxxxii_1136_24#1",
+          "render_s": 0.14953212600084953,
+          "ocr_total_s": 1.314562918007141,
+          "mean_confidence": 0.9415915119363395,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9947643979057592,
+          "char_error_rate": 0.001022285831118408,
+          "number_recall": 0.974025974025974,
+          "numbers": 77.0
+        },
+        {
+          "sample": "falenica_sim_scan_ocr#0",
+          "render_s": 0.1549180010042619,
+          "ocr_total_s": 1.3355212510214187,
+          "mean_confidence": 0.9493368700265252,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 48.0
+        },
+        {
+          "sample": "falenica_sim_scan_ocr#1",
+          "render_s": 0.1547336250077933,
+          "ocr_total_s": 1.355653500999324,
+          "mean_confidence": 0.9509776536312848,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9944598337950139,
+          "char_error_rate": 0.0008080808080808133,
+          "number_recall": 1.0,
+          "numbers": 44.0
+        },
+        {
+          "sample": "krzemieniewo_x_87_2025#0",
+          "render_s": 0.16096241600462236,
+          "ocr_total_s": 1.6832911249948665,
+          "mean_confidence": 0.9516266666666666,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 69.0
+        },
+        {
+          "sample": "krzemieniewo_x_87_2025#1",
+          "render_s": 0.1575765000015963,
+          "ocr_total_s": 1.2400852920254692,
+          "mean_confidence": 0.9503322259136213,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 57.0
+        },
+        {
+          "sample": "libertow_korczynowa#0",
+          "render_s": 0.15075370797421783,
+          "ocr_total_s": 1.402270626014797,
+          "mean_confidence": 0.9502191780821917,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 49.0
+        },
+        {
+          "sample": "libertow_korczynowa#1",
+          "render_s": 0.1570615000091493,
+          "ocr_total_s": 1.3230672089848667,
+          "mean_confidence": 0.9484482758620689,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9882352941176471,
+          "char_error_rate": 0.0015936254980080111,
+          "number_recall": 0.9487179487179487,
+          "numbers": 39.0
+        },
+        {
+          "sample": "libertow_sim_scan_ocr#0",
+          "render_s": 0.1628582080011256,
+          "ocr_total_s": 1.3214112499845214,
+          "mean_confidence": 0.9502593659942363,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 0.9743589743589743,
+          "numbers": 39.0
+        },
+        {
+          "sample": "libertow_sim_scan_ocr#1",
+          "render_s": 0.15675695799291134,
+          "ocr_total_s": 1.399400666996371,
+          "mean_confidence": 0.9529768786127168,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9969788519637462,
+          "char_error_rate": 0.00039556962025311115,
+          "number_recall": 1.0,
+          "numbers": 23.0
+        },
+        {
+          "sample": "lodz_vi_214_19_10_1_mw_u#0",
+          "render_s": 0.16234366700518876,
+          "ocr_total_s": 1.526081542018801,
+          "mean_confidence": 0.9560167130919219,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.995850622406639,
+          "char_error_rate": 0.0001982160555005219,
+          "number_recall": 1.0,
+          "numbers": 39.0
+        },
+        {
+          "sample": "ostrow_wlkp_xi_105_2025#0",
+          "render_s": 0.16370379200088792,
+          "ocr_total_s": 1.430844583985163,
+          "mean_confidence": 0.955656836461126,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 1.0,
+          "char_error_rate": 0.0,
+          "number_recall": 1.0,
+          "numbers": 52.0
+        },
+        {
+          "sample": "ostrow_wlkp_xi_105_2025#1",
+          "render_s": 0.15990862497710623,
+          "ocr_total_s": 1.4055421260127332,
+          "mean_confidence": 0.9420285714285714,
+          "size_px": [
+            1653,
+            2339
+          ],
+          "word_similarity": 0.9884726224783862,
+          "char_error_rate": 0.0012053033346726139,
+          "number_recall": 0.9642857142857143,
+          "numbers": 56.0
+        }
+      ],
+      "identical_ocr_text_to": null
+    }
+  },
+  "vector_pixel_difference": [
+    {
+      "sample": "bialystok_lxxxii_1136_24#0",
+      "size_pymupdf": [
+        1653,
+        2339
+      ],
+      "size_pdfium": [
+        1653,
+        2339
+      ],
+      "mean_abs_diff_0_255": 0.0
+    },
+    {
+      "sample": "bialystok_lxxxii_1136_24#1",
+      "size_pymupdf": [
+        1653,
+        2339
+      ],
+      "size_pdfium": [
+        1653,
+        2339
+      ],
+      "mean_abs_diff_0_255": 1.8407313635772289
+    },
+    {
+      "sample": "falenica_sim_scan_ocr#0",
+      "size_pymupdf": [
+        1653,
+        2339
+      ],
+      "size_pdfium": [
+        1653,
+        2339
+      ],
+      "mean_abs_diff_0_255": 1.6288927047018558
+    },
+    {
+      "sample": "falenica_sim_scan_ocr#1",
+      "size_pymupdf": [
+        1653,
+        2339
+      ],
+      "size_pdfium": [
+        1653,
+        2339
+      ],
+      "mean_abs_diff_0_255": 1.6387536413382382
+    }
+  ]
+}

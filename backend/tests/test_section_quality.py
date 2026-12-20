@@ -306,7 +306,7 @@ def test_catalog_redistribution_rules() -> None:
     catalog = load_catalog(CATALOG_PATH)
     assert catalog.redistribution_of("egib") == "forbidden"  # wynika ze statusu
     assert catalog.redistribution_of("pog_app") == "derived_only"
-    assert catalog.redistribution_of("isok") == "allowed"
+    assert catalog.redistribution_of("isok") == "derived_only"  # decyzja właściciela 2026-12-20
     assert catalog.redistribution_of("kiut_gesut") == "unconfirmed"
     assert catalog.redistribution_of("nieistnieje") == "unconfirmed"
     assert catalog.redistribution_of(None) == "unconfirmed"

@@ -1,4 +1,4 @@
-"""Adapter operacji rastrowych oparty o CLI GDAL i PyMuPDF.
+"""Adapter operacji rastrowych oparty o CLI GDAL i rasteryzację PDF (``pdf_raster``).
 
 DECYZJA (gap_5): do budowy i walidacji COG shellujemy do narzędzi ``gdal_translate``,
 ``gdalwarp`` i ``gdalinfo`` już obecnych w obrazie (``gdal-bin``), zamiast dodawać
@@ -19,7 +19,7 @@ zwraca ``gdal_version`` (``gdalinfo --version``) i jest ona zapisywana w wyniku.
 DECYZJA (gap_9): każde wywołanie GDAL biegnie w osobnym procesie z twardym
 limitem czasu (``subprocess.run(timeout=...)``), co daje izolację i ograniczenie
 zasobów, których dostarczyłby ``ProcessPoolExecutor`` workera dokumentów — dlatego
-nie duplikujemy tego mechanizmu. Render strony PDF (PyMuPDF) jest pojedynczą,
+nie duplikujemy tego mechanizmu. Render strony PDF (``pdf_raster``) jest pojedynczą,
 ograniczoną operacją (jedna strona, limit DPI).
 """
 
@@ -78,7 +78,7 @@ class DecodedFloatBand:
 
 @dataclass(frozen=True)
 class GdalRasterProcessor:
-    """Konkretny adapter: PyMuPDF do renderu PDF, GDAL CLI do COG."""
+    """Konkretny adapter: ``pdf_raster`` do renderu PDF, GDAL CLI do COG."""
 
     render_dpi: int = 200
     command_timeout_s: float = 120.0
@@ -93,14 +93,14 @@ class GdalRasterProcessor:
         return self._probe_image(source)
 
     def _render_pdf(self, source: RasterSource) -> RenderedRaster:
+        from app.shared.pdf_raster import open_pdf
+
         try:
-            import fitz  # PyMuPDF
+            document = open_pdf(source.content)
         except ImportError as exc:  # pragma: no cover - błąd obrazu
             raise RasterProcessingError(
-                "Brak PyMuPDF. Zbuduj ponownie obraz backendu."
+                "Brak biblioteki renderu PDF. Zbuduj ponownie obraz backendu."
             ) from exc
-        try:
-            document = fitz.open(stream=source.content, filetype="pdf")
         except Exception as exc:
             raise RasterProcessingError(f"Nie udało się otworzyć PDF: {exc}") from exc
         with document:
@@ -109,20 +109,19 @@ class GdalRasterProcessor:
                     f"Strona {source.page_number} spoza zakresu dokumentu "
                     f"({document.page_count} stron)."
                 )
-            page = document[source.page_number]
             zoom = self.render_dpi / 72.0
-            matrix = fitz.Matrix(zoom, zoom)
-            estimated = (page.rect.width * zoom) * (page.rect.height * zoom)
+            page_width, page_height = document.page_size(source.page_number)
+            estimated = (page_width * zoom) * (page_height * zoom)
             if estimated > self.max_render_pixels:
                 raise RasterProcessingError(
                     "Rozdzielczość renderu przekracza limit bezpieczeństwa."
                 )
-            pixmap = page.get_pixmap(matrix=matrix, alpha=False)
+            rendered = document.render(source.page_number, zoom)
             return RenderedRaster(
-                image=pixmap.tobytes("png"),
+                image=rendered.png,
                 media_type="image/png",
-                width_px=pixmap.width,
-                height_px=pixmap.height,
+                width_px=rendered.width_px,
+                height_px=rendered.height_px,
             )
 
     def _probe_image(self, source: RasterSource) -> RenderedRaster:

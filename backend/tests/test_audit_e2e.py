@@ -165,7 +165,7 @@ def test_audit_package_end_to_end_from_persisted_snapshot() -> None:
     assert {"uldk", "isok", "gdos", "nmt", "pog_app"} <= set(by_id), [
         (item["source_id"], item["source_name"]) for item in sources
     ]
-    assert by_id["isok"]["redistribution"] == "allowed" and by_id["pog_app"]["redistribution"] == "derived_only"
+    assert by_id["isok"]["redistribution"] == "derived_only" and by_id["pog_app"]["redistribution"] == "derived_only"
     # KIUT to podgląd bez pobrania, a BDOT10k bez wydania (brak pokrycia) i EGiB bez potwierdzonego kontraktu (AU-212)
     # niczego nie odczytały — czasu pobrania nie ma.
     no_read = {"bdot10k", "egib_powiat_wfs"}

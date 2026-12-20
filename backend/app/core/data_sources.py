@@ -228,6 +228,21 @@ class FreshnessPolicyEntry(BaseModel):
         )
 
 
+class RedistributionEvidence(BaseModel):
+    """Dowód pod wartością ``redistribution`` (AU-407): oficjalna strona z datą odczytu i krótkim opisem treści.
+
+    ``official_terms`` — regulamin/strona licencyjna właściciela danych; ``service_metadata`` — pola
+    ``Fees``/``AccessConstraints`` z GetCapabilities usługi. Opis jest parafrazą, nie cytatem regulaminu.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    url: str = Field(pattern=r"^https://")
+    retrieved_on: date
+    basis: Literal["official_terms", "service_metadata"]
+    statement: str = Field(min_length=10)
+
+
 class DataSourceEntry(BaseModel):
     """Pojedynczy wpis katalogu opisujący kontrakt źródła danych."""
 
@@ -265,6 +280,12 @@ class DataSourceEntry(BaseModel):
     # BK-505: czy surowe (allowed) albo pochodne (allowed/derived_only) dane
     # źródła mogą trafić do pakietu audytowego. Domyślnie niepotwierdzona.
     redistribution: Redistribution = "unconfirmed"
+    # AU-407: dowody pod wartością ``redistribution``. ``redistribution_owner_confirmed`` oznacza WYŁĄCZNIE pisemne
+    # potwierdzenie od właściciela danych (zapytania: docs/data_sources/redistribution-queries/); do czasu odpowiedzi
+    # wartość jest ostrożną interpretacją dowodów, a dla ``unconfirmed`` notatka wyjaśnia, czego brakuje.
+    redistribution_evidence: list[RedistributionEvidence] = Field(default_factory=list)
+    redistribution_owner_confirmed: bool = False
+    redistribution_note: str | None = None
     # #334 (decyzja właściciela D-01): czy źródło może być użyte jako podkład w raporcie PDF. Zgoda dotyczy
     # prezentacji (rysunek w raporcie), nie redystrybucji danych; wymaga podstawy i tekstu atrybucji.
     allowed_for_report: bool = False

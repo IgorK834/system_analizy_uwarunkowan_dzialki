@@ -282,7 +282,7 @@ def test_sources_json_keeps_every_reference_with_catalog_contract_and_artifact()
     assert pog["package_content"] == {"derived_layers": True, "raw_data": False}
     isok = next(item for item in sources if item["source_id"] == "isok")
     assert isok["catalog"]["freshness_policy"]["max_age_days"] == 7
-    assert isok["package_content"] == {"derived_layers": True, "raw_data": True}
+    assert isok["package_content"] == {"derived_layers": True, "raw_data": False}  # derived_only od 2026-12-20
     for item in sources:
         assert item["fetched_at"] and item["source_name"]
 
@@ -453,7 +453,7 @@ def test_layer_with_mixed_sources_needs_every_source_to_allow() -> None:
     package = build_audit_package(mixed, LIMITS)
     flood = next(item for item in package.omitted if item.name == "layers/flood_risk.geojson")
     assert flood.reason == "redistribution_forbidden"
-    assert flood.policy == {"egib": "forbidden", "isok": "allowed"}
+    assert flood.policy == {"egib": "forbidden", "isok": "derived_only"}
 
 
 def test_forbidden_parcel_source_keeps_only_reference_and_hash_for_the_geometry() -> None:
