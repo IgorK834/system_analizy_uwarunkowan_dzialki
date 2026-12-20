@@ -1,0 +1,11 @@
+{
+  "_note": "Zamrozone naglowki rzeczywistej odpowiedzi tile.openstreetmap.org dla kafla 14/8816/5684 (Krakow), pobranego raz 2026-12-20; pominieto naglowki nieistotne dla cache.",
+  "status": 200,
+  "headers": {
+    "etag": "\"65ca421039cc020e4f517f07eda10930\"",
+    "cache-control": "max-age=19792, stale-while-revalidate=604800, stale-if-error=604800",
+    "expires": "Sun, 13 Dec 2026 23:01:15 GMT",
+    "content-type": "image/png",
+    "age": "291771"
+  }
+}

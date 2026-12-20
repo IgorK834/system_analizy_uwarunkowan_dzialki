@@ -2556,3 +2556,16 @@ tr[data-needs-index-review="true"] > th:first-child {
   padding: 5px 10px;
   font-size: 0.78rem;
 }
+
+/* #343: notatka trybu deweloperskiego — kafle OSM bezpośrednio z tile.openstreetmap.org (tylko `NEXT_PUBLIC_BASEMAP_MODE=direct`). */
+.basemap-dev-note {
+  margin: 0;
+  max-width: min(260px, calc(100vw - 20px));
+  padding: 5px 9px;
+  border: 1px dashed #704b0a;
+  border-radius: 8px;
+  background: rgba(255, 248, 230, 0.96);
+  color: #5a3c08;
+  font-size: 0.7rem;
+  line-height: 1.3;
+}

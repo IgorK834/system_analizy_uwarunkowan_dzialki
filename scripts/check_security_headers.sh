@@ -116,6 +116,12 @@ check_response() { # $1 = ścieżka, $2 = oczekiwany status (puste = dowolny)
     if printf '%s' "$csp" | grep -Eq "(^|[ ;])\*([ ;]|$)|[ ]http:([ ;]|$)|[ ]https:([ ;]|$)|http://"; then
       fail "$path: CSP dopuszcza źródło wildcard/http:/https:"
     fi
+    # #343: profil produkcyjny nie ma żadnych źródeł zewnętrznych (kafle podkładu idą przez proxy backendu), więc w CSP
+    # nie może być żadnego hosta (https://host, host:port, *.domena) — w szczególności tile.openstreetmap.org.
+    external="$(printf '%s' "$csp" | grep -Eo "https://[^ ;]+|wss?://[^ ;]+|[a-z0-9-]+(\.[a-z0-9-]+)+(:[0-9]+)?(/[^ ;]*)?" | sort -u | tr '\n' ' ')"
+    if [ -n "$external" ]; then
+      fail "$path: CSP dopuszcza zewnętrzne źródła: $external"
+    fi
     if printf '%s' "$csp" | tr ';' '\n' | grep -E "^ *script-src" | grep -qF "unsafe-inline"; then
       if [ -z "$noted_inline" ]; then
         note "script-src 'unsafe-inline' (skrypty rozruchowe Next.js bez nonce; akceptowane, docs/operations/deployment.md)"

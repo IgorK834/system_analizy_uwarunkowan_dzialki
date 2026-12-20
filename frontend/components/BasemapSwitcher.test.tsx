@@ -32,6 +32,24 @@ describe("BasemapSwitcher", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
+  it("w trybie deweloperskim pokazuje notatkę o kafelkach bezpośrednio z OSM (#343)", () => {
+    render(<BasemapSwitcher />);
+
+    expect(screen.getByTestId("basemap-dev-note")).toHaveTextContent(/bezpośrednio z OpenStreetMap/);
+  });
+
+  it("w trybie proxy (produkcja) nie pokazuje notatki", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://dzialki.example.pl");
+    vi.stubEnv("NEXT_PUBLIC_BASEMAP_MODE", "proxy");
+    const { BasemapSwitcher: ProductionSwitcher } = await import("@/components/BasemapSwitcher");
+    render(<ProductionSwitcher />);
+
+    expect(screen.queryByTestId("basemap-dev-note")).not.toBeInTheDocument();
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
   it("kliknięcie przełącza podkład i zapisuje wybór w localStorage", async () => {
     const user = userEvent.setup();
     render(<BasemapSwitcher />);

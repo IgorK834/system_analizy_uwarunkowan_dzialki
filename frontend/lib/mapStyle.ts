@@ -5,8 +5,8 @@ import {
   BASEMAP_SOURCE_IDS,
   type BasemapId,
   DEFAULT_BASEMAP,
-  OSM_ATTRIBUTION,
-  OSM_TILES,
+  BASEMAP_CONFIG,
+  OSM_MAX_ZOOM,
   ORTO_ATTRIBUTION,
   ORTO_MAX_ZOOM,
   ORTO_MIN_ZOOM,
@@ -20,9 +20,12 @@ export const OSM_RASTER_STYLE: StyleSpecification = {
   sources: {
     osm: {
       type: "raster",
-      tiles: [OSM_TILES],
+      tiles: [BASEMAP_CONFIG.tilesUrl],
       tileSize: 256,
-      attribution: OSM_ATTRIBUTION,
+      // Proxy backendu obsługuje zoom 0–19: powyżej mapa powiększa kafle z19 zamiast prosić o nieistniejące. Tryb `direct`
+      // (dev, E2E) zachowuje dotychczasowe zachowanie bez limitu źródła.
+      ...(BASEMAP_CONFIG.mode === "proxy" ? { maxzoom: OSM_MAX_ZOOM } : {}),
+      attribution: BASEMAP_CONFIG.attribution,
     },
   },
   layers: [

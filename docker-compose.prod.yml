@@ -53,6 +53,12 @@ services:
       # własny stos. Zawęż do podsieci projektu, jeśli jest znana (`docker network inspect <projekt>_default`).
       RATE_LIMIT_TRUSTED_PROXIES: ${TRUSTED_PROXY_NETWORKS:-172.16.0.0/12,10.0.0.0/8,192.168.0.0/16}
       TRUSTED_PROXY_COUNT: "1"
+      # #343 (ADR-047): dostawca kafli podkładu. Puste BASEMAP_UPSTREAM_URL_TEMPLATE = OSM przez proxy z cache (dopuszczalne
+      # tylko przy niskim ruchu). Komercyjny/własny dostawca: szablon HTTPS z {z}/{x}/{y} i opcjonalnym {key}; klucz w
+      # środowisku operatora (jak ADMIN_API_KEYS) albo w pliku (`BASEMAP_UPSTREAM_API_KEY_FILE`), nigdy w repozytorium.
+      BASEMAP_UPSTREAM_URL_TEMPLATE: ${BASEMAP_UPSTREAM_URL_TEMPLATE:-}
+      BASEMAP_UPSTREAM_API_KEY: ${BASEMAP_UPSTREAM_API_KEY:-}
+      BASEMAP_CONTACT_URL: ${PUBLIC_ORIGIN}
     secrets: [database_url, access_token_secrets]
 
   # #338: proces roboczy analiz — to samo środowisko produkcyjne co backend (adres bazy i klucze tokenów z plików sekretów).
@@ -73,6 +79,9 @@ services:
       args:
         # Ten sam adres co strona (jedno źródło): API jest za tym samym proxy, więc przeglądarka nie robi żądań między źródłami.
         NEXT_PUBLIC_API_BASE_URL: ${PUBLIC_ORIGIN:?ustaw PUBLIC_ORIGIN}
+        # #343 (ADR-047): przeglądarka nigdy nie łączy się z dostawcą kafli — podkład idzie przez proxy backendu.
+        NEXT_PUBLIC_BASEMAP_MODE: proxy
+        NEXT_PUBLIC_BASEMAP_ATTRIBUTION: ${BASEMAP_ATTRIBUTION:-}
     environment:
       NEXT_PUBLIC_API_BASE_URL: ${PUBLIC_ORIGIN:?ustaw PUBLIC_ORIGIN}
 

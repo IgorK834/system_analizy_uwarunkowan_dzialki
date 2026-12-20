@@ -28,6 +28,7 @@ from app.routers.pog_coverage import router as pog_coverage_router
 from app.routers.raster_admin import router as raster_admin_router
 from app.routers.report import router as report_router
 from app.routers.terrain_tiles import router as terrain_tiles_router
+from app.services.basemap_tiles import close_basemap_proxy
 from app.services.wms_tiles import wms_tile_registry
 
 configure_logging()
@@ -49,6 +50,7 @@ async def lifespan(_: FastAPI):
         embedded[0].set()
         await asyncio.gather(embedded[1], return_exceptions=True)
     await wms_tile_registry.aclose()
+    await close_basemap_proxy()
 
 
 app = FastAPI(

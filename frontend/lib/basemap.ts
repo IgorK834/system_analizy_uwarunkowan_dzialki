@@ -33,9 +33,72 @@ export const ORTO_FALLBACK_INFO =
   "Wyświetlana jest mapa OpenStreetMap. Zapamiętany wybór ortofotomapy nie został zmieniony.";
 export const ORTO_RETRY_LABEL = "Spróbuj ponownie";
 
-export const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+/** Adres kafli OSM używany wyłącznie w trybie deweloperskim (`direct`); polityka OSM zabrania takiego użycia produkcyjnie. */
+export const OSM_DIRECT_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 export const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
+/** Ścieżka kafli podkładu „Mapa” z proxy backendu z cache (#343, ADR-047); upstream konfiguruje backend (`BASEMAP_*`). */
+export const OSM_PROXY_TILE_PATH = "/api/v1/map/tiles/osm/{z}/{x}/{y}.png";
+export const OSM_MAX_ZOOM = 19;
+
+/**
+ * `proxy` — kafle z własnego backendu (profil produkcyjny: przeglądarka nigdy nie łączy się z dostawcą kafli);
+ * `direct` — bezpośrednio z OSM (dev i E2E, z widoczną notatką).
+ */
+export type BasemapMode = "direct" | "proxy";
+
+export type BasemapConfig = {
+  mode: BasemapMode;
+  tilesUrl: string;
+  attribution: string;
+  /** Pokaż notatkę, że kafle idą bezpośrednio z OSM (tylko tryb `direct`). */
+  showDevNote: boolean;
+};
+
+export type BasemapEnv = {
+  mode?: string | undefined;
+  attribution?: string | undefined;
+  devNote?: string | undefined;
+};
+
+export const OSM_DEV_NOTE =
+  "Tryb deweloperski: kafle bezpośrednio z OpenStreetMap. Produkcja używa proxy z cache (NEXT_PUBLIC_BASEMAP_MODE=proxy).";
+
+/**
+ * Konfiguracja podkładu z zmiennych `NEXT_PUBLIC_BASEMAP_*` (wartości wbudowywane w czasie budowy obrazu). Tryb `proxy`
+ * bez adresu API wraca do `direct` (inaczej mapa nie miałaby podkładu). Atrybucja jest zawsze niepusta: własny tekst
+ * (np. dostawcy komercyjnego) zastępuje domyślny, a pusta wartość nie wyłącza atrybucji OSM.
+ */
+export function resolveBasemapConfig(env: BasemapEnv): BasemapConfig {
+  const attribution = env.attribution?.trim() || OSM_ATTRIBUTION;
+  if (env.mode?.trim() === "proxy") {
+    try {
+      return {
+        mode: "proxy",
+        tilesUrl: getApiResourceUrl(OSM_PROXY_TILE_PATH),
+        attribution,
+        showDevNote: false,
+      };
+    } catch {
+      // Brak adresu API: poniżej tryb deweloperski.
+    }
+  }
+  return {
+    mode: "direct",
+    tilesUrl: OSM_DIRECT_TILES,
+    attribution,
+    showDevNote: env.devNote?.trim() !== "false",
+  };
+}
+
+export const BASEMAP_CONFIG: BasemapConfig = resolveBasemapConfig({
+  mode: process.env.NEXT_PUBLIC_BASEMAP_MODE,
+  attribution: process.env.NEXT_PUBLIC_BASEMAP_ATTRIBUTION,
+  devNote: process.env.NEXT_PUBLIC_BASEMAP_DEV_NOTE,
+});
+
+export const OSM_TILES = BASEMAP_CONFIG.tilesUrl;
 
 /**
  * Ortofotomapa: kafle wyłącznie z proxy backendu (`/api/v1/map/tiles/orto/…`) — przeglądarka nigdy nie łączy się z

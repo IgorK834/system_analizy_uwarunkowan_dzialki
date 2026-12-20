@@ -203,6 +203,31 @@ class Settings(BaseSettings):
     orto_tile_stale_ttl_seconds: int = 2_592_000
     orto_tile_browser_ttl_seconds: int = 86_400
     orto_tile_cache_max_bytes: int = 2 * 1024 * 1024 * 1024
+    # Podkład mapy „Mapa” (#343, ADR-047): kafle rastrowe z własnego proxy z cache (``/api/v1/map/tiles/osm/…``), żeby
+    # przeglądarki nie łączyły się z ``tile.openstreetmap.org`` (polityka OSM). Adres upstreamu jest zaufaną konfiguracją
+    # (HTTPS, szablon ``{z}/{x}/{y}``, opcjonalnie ``{key}``): domyślnie OSM, na produkcji komercyjny/własny dostawca.
+    # Klucz dostawcy jest wyłącznie w środowisku backendu (``BASEMAP_UPSTREAM_API_KEY`` albo plik ``..._FILE``), nigdy w repozytorium.
+    basemap_upstream_url_template: str = "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+    basemap_upstream_api_key: str = ""
+    basemap_upstream_api_key_file: str = ""
+    # Polityka OSM wymaga ``User-Agent`` identyfikującego aplikację (bez danych osobowych); ``BASEMAP_CONTACT_URL`` to
+    # publiczny adres projektu (strona/repozytorium), nie adres e-mail osoby.
+    basemap_user_agent: str = "dzialki-basemap-tile-proxy"
+    basemap_contact_url: str = ""
+    basemap_min_zoom: int = Field(default=0, ge=0, le=22)
+    basemap_max_zoom: int = Field(default=19, ge=0, le=22)
+    # Czas ważności kafla wynika z ``Cache-Control: max-age`` upstreamu, ograniczony do przedziału [min, max]; po
+    # wygaśnięciu kafel jest odświeżany warunkowo (``If-None-Match``). Przy awarii upstreamu podawany jest przeterminowany
+    # kafel do ``stale_if_error`` (upstream ``stale-if-error`` jeśli jest, w tym limicie).
+    basemap_cache_min_ttl_seconds: int = Field(default=3_600, ge=0)
+    basemap_cache_max_ttl_seconds: int = Field(default=604_800, ge=60)
+    basemap_stale_if_error_seconds: int = Field(default=604_800, ge=0)
+    basemap_browser_ttl_seconds: int = Field(default=86_400, ge=0)
+    # Polityka OSM: nie więcej niż 2 równoległe pobrania i brak masowego pobierania — kafle tylko na żądanie przeglądarki
+    # (brak prefetchu), a łączny budżet pobrań z upstreamu na minutę ogranicza ruch przy zimnym cache.
+    basemap_upstream_max_concurrency: int = Field(default=2, ge=1, le=16)
+    basemap_upstream_max_per_minute: int = Field(default=300, ge=1)
+    basemap_upstream_timeout_seconds: float = Field(default=8.0, gt=0, le=60)
     # Wektorowe kafle POG (BK-401) z lokalnego, wersjonowanego wydania PostGIS.
     # URL kafla jest przypięty do ``release_id``, więc przeglądarka może je
     # trzymać długo; limity chronią bazę przed kaflem całego kraju.

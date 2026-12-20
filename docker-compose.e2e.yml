@@ -105,6 +105,10 @@ services:
       args:
         # Przeglądarka biegnie w sieci Compose, więc adres API to nazwa usługi (wartość jest wbudowana w bundle).
         NEXT_PUBLIC_API_BASE_URL: http://backend:8000
+        # #343: E2E używa trybu `direct` (kafle OSM zastępuje PNG 1x1 w przeglądarce); notatka dev wyłączona, żeby
+        # wzorce zrzutów nie zależały od napisu (jest sprawdzana testami jednostkowymi).
+        NEXT_PUBLIC_BASEMAP_MODE: direct
+        NEXT_PUBLIC_BASEMAP_DEV_NOTE: "false"
     environment:
       NEXT_PUBLIC_API_BASE_URL: http://backend:8000
     depends_on:

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   MAP_GLYPHS_PATH,
@@ -24,6 +24,23 @@ describe("styl mapy", () => {
       type: "raster",
       source: "osm",
     });
+  });
+
+  it("styl w trybie proxy używa kafli z backendu i nie zawiera adresu tile.openstreetmap.org (#343)", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://dzialki.example.pl");
+    vi.stubEnv("NEXT_PUBLIC_BASEMAP_MODE", "proxy");
+    vi.stubEnv("NEXT_PUBLIC_BASEMAP_ATTRIBUTION", "© Dostawca © OpenStreetMap contributors");
+    const { basemapStyle: productionStyle } = await import("@/lib/mapStyle");
+    const style = productionStyle();
+    expect(JSON.stringify(style)).not.toContain("openstreetmap.org/");
+    expect(style.sources.osm).toMatchObject({
+      tiles: ["https://dzialki.example.pl/api/v1/map/tiles/osm/{z}/{x}/{y}.png"],
+      attribution: "© Dostawca © OpenStreetMap contributors",
+      maxzoom: 19,
+    });
+    vi.unstubAllEnvs();
+    vi.resetModules();
   });
 
   it("dodaje glify z własnej aplikacji (bezwzględny adres) albo zwraca styl bazowy bez origin", () => {

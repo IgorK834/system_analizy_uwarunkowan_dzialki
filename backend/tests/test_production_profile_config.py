@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import http.server
 import os
 import re
+import shutil
+import subprocess
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -115,7 +119,6 @@ def test_caddy_image_is_pinned_by_digest_and_has_a_healthcheck(prod: dict[str, A
         "frame-ancestors 'none'",
         "worker-src 'self' blob:",
         "object-src 'none'",
-        "tile.openstreetmap.org",
         "tls {$CADDY_TLS:internal}",
         "reverse_proxy backend:8000",
         "reverse_proxy frontend:3000",
@@ -131,6 +134,48 @@ def test_csp_has_no_unsafe_eval_wildcards_or_plain_http(caddyfile: str) -> None:
     csp = match.group(1)
     assert "unsafe-eval" not in csp
     assert not re.search(r"(^|[ ;])\*([ ;]|$)|http:", csp)
+
+
+def _csp(caddyfile: str) -> str:
+    match = re.search(r'Content-Security-Policy "([^"]+)"', caddyfile)
+    assert match is not None
+    return match.group(1)
+
+
+def test_csp_has_no_external_sources_so_the_browser_cannot_reach_the_tile_provider(caddyfile: str) -> None:
+    """#343 (ADR-047): kafle podkładu idą przez proxy backendu — w CSP nie ma żadnego hosta zewnętrznego."""
+    csp = _csp(caddyfile)
+    assert "tile.openstreetmap.org" not in csp
+    assert not re.search(r"https?://|[a-z0-9-]+\.[a-z]{2,}", csp), csp
+    for directive in ("img-src", "connect-src"):
+        sources = re.search(rf"{directive} ([^;]+)", csp)
+        assert sources is not None and set(sources.group(1).split()) <= {"'self'", "data:", "blob:"}, directive
+
+
+def test_production_profile_builds_the_frontend_in_proxy_basemap_mode(root: Path, prod: dict[str, Any]) -> None:
+    """Profil produkcyjny nie wykonuje żądań do tile.openstreetmap.org: przeglądarka dostaje adres kafli z własnej domeny."""
+    args = prod["services"]["frontend"]["build"]["args"]
+    assert args["NEXT_PUBLIC_BASEMAP_MODE"] == "proxy"
+    assert "tile.openstreetmap.org" not in (root / "docker-compose.prod.yml").read_text(encoding="utf-8")
+    backend_env = prod["services"]["backend"]["environment"]
+    # Brak klucza dostawcy w repozytorium: wartość tylko z środowiska operatora (pusta domyślnie), nigdy literał.
+    assert backend_env["BASEMAP_UPSTREAM_API_KEY"] == "${BASEMAP_UPSTREAM_API_KEY:-}"
+    assert backend_env["BASEMAP_UPSTREAM_URL_TEMPLATE"] == "${BASEMAP_UPSTREAM_URL_TEMPLATE:-}"
+    dockerfile = (root / "frontend" / "Dockerfile").read_text(encoding="utf-8")
+    assert "ARG NEXT_PUBLIC_BASEMAP_MODE=direct" in dockerfile, "dev i E2E domyślnie bez zmian"
+
+
+def test_the_e2e_stack_keeps_direct_osm_with_a_stubbed_browser_route(root: Path) -> None:
+    e2e = (root / "docker-compose.e2e.yml").read_text(encoding="utf-8")
+    assert "NEXT_PUBLIC_BASEMAP_MODE: direct" in e2e
+
+
+def test_no_basemap_api_key_is_committed(root: Path) -> None:
+    for name in (".env.example", "docker-compose.yml", "docker-compose.prod.yml", "docker-compose.e2e.yml"):
+        for line in (root / name).read_text(encoding="utf-8").splitlines():
+            if "BASEMAP_UPSTREAM_API_KEY" in line and not line.lstrip().startswith("#"):
+                value = line.split("=", 1)[1] if "=" in line else line.split(":", 1)[1]
+                assert value.strip() in {"", "${BASEMAP_UPSTREAM_API_KEY:-}"}, f"{name}: klucz dostawcy w repozytorium"
 
 
 def test_the_proxy_does_not_route_api_documentation_to_the_backend(caddyfile: str) -> None:
@@ -162,3 +207,51 @@ def test_scripts_are_executable(root: Path) -> None:
     for name in ("check_security_headers.sh", "prod-secrets-init.sh"):
         path = root / "scripts" / name
         assert path.stat().st_mode & 0o111, f"{name} nie jest wykonywalny"
+
+
+@pytest.mark.skipif(shutil.which("bash") is None or shutil.which("curl") is None, reason="wymaga bash i curl")
+@pytest.mark.parametrize(
+    ("csp", "expect_fail"),
+    [
+        ("default-src 'self'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'", False),
+        ("default-src 'self'; img-src 'self' data: blob: https://tile.openstreetmap.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'", True),
+        ("default-src 'self'; connect-src tile.openstreetmap.org; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'", True),
+    ],
+)
+def test_header_script_fails_on_external_csp_sources(root: Path, csp: str, expect_fail: bool) -> None:
+    """#343: skrypt kontrolny odrzuca CSP z zewnętrznym hostem (np. tile.openstreetmap.org), akceptuje CSP samych źródeł własnych."""
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802
+            self.send_response(200)
+            for name, value in {
+                "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
+                "X-Content-Type-Options": "nosniff",
+                "Referrer-Policy": "same-origin",
+                "X-Frame-Options": "DENY",
+                "Permissions-Policy": "camera=()",
+                "Cross-Origin-Opener-Policy": "same-origin",
+                "Content-Security-Policy": csp,
+                "Content-Length": "0",
+            }.items():
+                self.send_header(name, value)
+            self.end_headers()
+
+        def log_message(self, *args: Any) -> None:
+            return
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        done = subprocess.run(
+            ["bash", str(root / "scripts" / "check_security_headers.sh"), f"http://127.0.0.1:{server.server_address[1]}"],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    finally:
+        server.shutdown()
+    csp_failures = [line for line in done.stdout.splitlines() if line.startswith("FAIL") and "zewnętrzne źródła" in line]
+    assert bool(csp_failures) is expect_fail, done.stdout

@@ -6,6 +6,10 @@ import {
   DEFAULT_BASEMAP,
   ORTO_ATTRIBUTION,
   ORTO_MAX_ZOOM,
+  OSM_ATTRIBUTION,
+  OSM_DIRECT_TILES,
+  OSM_PROXY_TILE_PATH,
+  resolveBasemapConfig,
   applyBasemap,
   getBasemap,
   getEffectiveBasemap,
@@ -208,5 +212,39 @@ describe("podkład mapy — stan i zapis wyboru", () => {
     expect(ORTO_ATTRIBUTION).toContain("GUGiK");
     expect(ORTO_ATTRIBUTION).toContain("https://www.geoportal.gov.pl/");
     expect(ORTO_MAX_ZOOM).toBe(19);
+  });
+
+  describe("konfiguracja podkładu BASEMAP_* (#343)", () => {
+    it("tryb proxy kieruje kafle do backendu i nigdy do tile.openstreetmap.org", () => {
+      vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "https://dzialki.example.pl/");
+      const config = resolveBasemapConfig({ mode: "proxy" });
+      expect(config).toMatchObject({
+        mode: "proxy",
+        tilesUrl: "https://dzialki.example.pl/api/v1/map/tiles/osm/{z}/{x}/{y}.png",
+        showDevNote: false,
+      });
+      expect(config.tilesUrl).not.toContain("openstreetmap.org");
+      expect(OSM_PROXY_TILE_PATH).toBe("/api/v1/map/tiles/osm/{z}/{x}/{y}.png");
+    });
+
+    it("domyślnie (dev) kafle idą bezpośrednio z OSM z widoczną notatką; notatkę można wyłączyć", () => {
+      expect(resolveBasemapConfig({})).toMatchObject({ mode: "direct", tilesUrl: OSM_DIRECT_TILES, showDevNote: true });
+      expect(resolveBasemapConfig({ mode: "direct", devNote: "false" }).showDevNote).toBe(false);
+      expect(resolveBasemapConfig({ mode: "cokolwiek" }).mode).toBe("direct");
+    });
+
+    it("tryb proxy bez adresu API wraca do direct (mapa nie zostaje bez podkładu)", () => {
+      vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "");
+      expect(resolveBasemapConfig({ mode: "proxy" })).toMatchObject({ mode: "direct", tilesUrl: OSM_DIRECT_TILES });
+    });
+
+    it("atrybucja jest zawsze niepusta: własny tekst dostawcy zastępuje domyślny, pusty nie wyłącza atrybucji", () => {
+      expect(resolveBasemapConfig({}).attribution).toBe(OSM_ATTRIBUTION);
+      expect(resolveBasemapConfig({ attribution: "   " }).attribution).toBe(OSM_ATTRIBUTION);
+      expect(resolveBasemapConfig({ attribution: "© MapTiler © OpenStreetMap contributors" }).attribution).toContain(
+        "MapTiler",
+      );
+      expect(OSM_ATTRIBUTION).toContain("OpenStreetMap");
+    });
   });
 });

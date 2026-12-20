@@ -29,7 +29,7 @@ Wymaga tylko Dockera (obraz Playwright jest przypięty skrótem). Skrypt nie czy
 
 ## Blokada egressu (dwie warstwy i dowód)
 
-1. **Przeglądarka** — automatyczny fixture `egress` przechwytuje każde żądanie: przepuszcza tylko frontend i API stosu, kafle `tile.openstreetmap.org`
+1. **Przeglądarka** — automatyczny fixture `egress` przechwytuje każde żądanie: przepuszcza tylko frontend i API stosu, kafle `tile.openstreetmap.org` (stos E2E działa w trybie `NEXT_PUBLIC_BASEMAP_MODE=direct`, notatka dev wyłączona; produkcyjny tryb `proxy` jest sprawdzany testami konfiguracji i backendu, #343)
    zastępuje lokalnym PNG 1×1, a resztę blokuje i zapisuje. Po każdym teście sprawdza brak nieoczekiwanych blokad
    (oczekiwane deklaruje się jawnie przez `expectBlocked`).
 2. **Backend** — każde żądanie `httpx` spoza zamrożonego katalogu (host, ścieżka albo parametry, np. niezamrożony identyfikator działki) dostaje HTTP 599, trafia

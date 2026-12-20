@@ -164,6 +164,11 @@ ani sieci, a KIUT nie jest używany do wyznaczania odległości do przyłączy.
 
 ### Podkład ortofotomapy (OSM / ORTO)
 
+Podkład „Mapa” (#343, ADR-047): w profilu produkcyjnym (`docker-compose.prod.yml`) przeglądarka nie łączy się z
+`tile.openstreetmap.org` — kafle idą przez proxy z cache w backendzie
+(`GET /api/v1/map/tiles/osm/{z}/{x}/{y}.png`; `BASEMAP_*`, `NEXT_PUBLIC_BASEMAP_MODE=proxy`). W trybie deweloperskim
+(`direct`) kafle są pobierane bezpośrednio z OSM, a na mapie widać notatkę o tym. Atrybucja jest zawsze pokazana.
+
 Przełącznik „Podkład mapy” przełącza OpenStreetMap i ortofotomapę Geoportalu
 (GUGiK) bez przeładowania strony; wybór jest pamiętany w `localStorage`
 (domyślnie OSM). Kafle ortofotomapy przeglądarka pobiera wyłącznie z backendu

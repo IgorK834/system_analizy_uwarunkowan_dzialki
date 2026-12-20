@@ -62,6 +62,7 @@ from app.core.settings import settings
 from app.schemas.analyze import UtilitiesPreviewResult
 from app.shared.provenance import is_verified_https_url
 from app.services.kiut_coverage import check_kiut_coverage_wgs84
+from app.services.basemap_tiles import BasemapConfigurationError, BasemapTileProxy, get_basemap_proxy
 from app.services.wms_tiles import (
     InvalidTileCoordinatesError,
     TileOutOfCoverageError,
@@ -101,9 +102,18 @@ def get_wms_tile_registry() -> WmsTilePreviewRegistry:
     return wms_tile_registry
 
 
+def _get_basemap_proxy() -> BasemapTileProxy:
+    try:
+        return get_basemap_proxy()
+    except BasemapConfigurationError as exc:
+        raise HTTPException(
+            status_code=503, detail="Podkład mapy nie jest skonfigurowany.", headers={"Cache-Control": "no-store"}
+        ) from exc
+
+
 async def _load_tile_until_disconnect(
     request: Request,
-    proxy: WmsTileProxy,
+    proxy: WmsTileProxy | BasemapTileProxy,
     z: int,
     x: int,
     y: int,
@@ -230,6 +240,44 @@ _TILE_RESPONSES: dict[int | str, dict[str, object]] = {
     422: {"description": "Nieprawidłowe współrzędne kafelka."},
     503: {"description": "Usługa źródłowa i cache kafelków są niedostępne."},
 }
+
+
+@router.get(
+    "/tiles/osm/{z}/{x}/{y}.png",
+    dependencies=[Depends(_tiles_limit)],
+    responses={**_TILE_RESPONSES, 200: {"content": {"image/png": {}}}},
+    description=(
+        "Zwraca kafel podkładu „Mapa” z cache backendu (#343): przeglądarka nie łączy się z dostawcą kafli. "
+        "Kafle są pobierane z upstreamu wyłącznie na żądanie, zgodnie z jego nagłówkami cache i z limitem pobrań."
+    ),
+)
+async def get_osm_basemap_tile(
+    z: int,
+    x: int,
+    y: int,
+    request: Request,
+    proxy: Annotated[BasemapTileProxy, Depends(_get_basemap_proxy)],
+) -> Response:
+    try:
+        result = await _load_tile_until_disconnect(request, proxy, z, x, y)
+    except InvalidTileCoordinatesError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except TileOutOfCoverageError as exc:
+        raise HTTPException(
+            status_code=404, detail=str(exc), headers={"Cache-Control": "public, max-age=3600"}
+        ) from exc
+    except WmsTileUnavailableError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Podkład mapy jest chwilowo niedostępny.",
+            headers={"Cache-Control": "no-store"},
+        ) from exc
+    if result is None:
+        return Response(status_code=499)
+    headers = proxy.response_headers(result)
+    if request.headers.get("if-none-match") == result.etag:
+        return Response(status_code=304, headers=headers)
+    return Response(content=result.content, media_type=result.media_type, headers=headers)
 
 
 @router.get(

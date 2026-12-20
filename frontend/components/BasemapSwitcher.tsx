@@ -2,8 +2,10 @@
 
 import { useBasemap, useOrtoUnavailable } from "@/hooks/useBasemap";
 import {
+  BASEMAP_CONFIG,
   BASEMAP_LEGEND,
   BASEMAP_OPTIONS,
+  OSM_DEV_NOTE,
   ORTO_FALLBACK_INFO,
   ORTO_RETRY_LABEL,
   ORTO_UNAVAILABLE_MESSAGE,
@@ -34,6 +36,11 @@ export function BasemapSwitcher() {
             {ORTO_RETRY_LABEL}
           </button>
         </div>
+      )}
+      {BASEMAP_CONFIG.showDevNote && (
+        <p className="basemap-dev-note" data-testid="basemap-dev-note">
+          {OSM_DEV_NOTE}
+        </p>
       )}
       <button
         type="button"
