@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-20.1",
+ "version": "2026-12-20.2",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -466,6 +466,7 @@
    "uldk": "ULDK",
    "emuia_uug": "UUG / EMUiA — geokoder adresów",
    "prg_address_dictionary": "Słowniki adresowe PRG / EMUiA (lokalny indeks)",
+   "prg_admin_units": "PRG — gminy, jednostki ewidencyjne i obręby (lokalny rejestr)",
    "kimpzp": "KIMPZP",
    "mpzp_ru": "Rejestr Urbanistyczny (plany miejscowe)",
    "pog_wms": "Plany ogólne gmin (usługa podglądu)",

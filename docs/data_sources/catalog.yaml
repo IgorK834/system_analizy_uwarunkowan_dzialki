@@ -75,6 +75,48 @@ sources:
     redistribution_note: >-
       Oswiadczenie na oficjalnej stronie, bez nazwanej licencji; potwierdzenie pisemne: docs/data_sources/redistribution-queries/01-gugik.md.
 
+  - source_id: prg_admin_units
+    name: "PRG — jednostki ewidencyjne i obręby (wyszukiwanie gmina → obręb → numer działki)"
+    owner: "Główny Urząd Geodezji i Kartografii (GUGiK)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wfs
+    capabilities_url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WFS/AdministrativeBoundaries?service=WFS&request=GetCapabilities"
+    file_url: null
+    type_names:
+      - "ms:A01_Granice_wojewodztw"
+      - "ms:A02_Granice_powiatow"
+      - "ms:A05_Granice_jednostek_ewidencyjnych"
+      - "ms:A06_Granice_obrebow_ewidencyjnych"
+    layers: null
+    protocol_version: "WFS 2.0.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["PL"]
+    license: "PRG dostępny bezpłatnie i do dowolnego wykorzystania: https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"
+    attribution: "Źródło: Państwowy Rejestr Granic, GUGiK."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    last_manual_verification: 2026-12-20
+    notes: >-
+      #330 (AU-304, ADR-060). Import wyłącznie atrybutów (kod, nazwa, powierzchnia, wersja; bez geometrii) czterech
+      warstw przez ``propertyName``, strony po 1000 z ``sortBy=JPT_ID``: 16 województw, 380 powiatów, 3227 jednostek
+      ewidencyjnych (A05; ich kod ``TERYT6_rodzaj`` jest przedrostkiem identyfikatora ULDK) i 54317 obrębów (A06; kod
+      ``jednostka.numer``). Warstwa A03 (gminy) nie jest potrzebna: nie niesie rodzaju jednostki wymaganego przez ULDK.
+      Format odpowiedzi to GML 3.2 (``application/json`` serwer odrzuca). Import: ``python -m
+      app.modules.location.infrastructure.prg_units sync``; wyszukiwanie nie woła PRG. Kod obrębu sam nie dowodzi
+      istnienia numeru działki — istnienie potwierdza ULDK przy każdym wyszukaniu.
+    redistribution: allowed
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.geoportal.gov.pl/pl/dane/panstwowy-rejestr-granic-prg/"
+        retrieved_on: 2026-12-20
+        basis: official_terms
+        statement: "Strona PRG w Geoportalu: dane PRG sa dostepne bezplatnie i do dowolnego wykorzystania (nazwanej licencji nie podano)."
+    redistribution_note: >-
+      Oswiadczenie na oficjalnej stronie, bez nazwanej licencji; potwierdzenie pisemne: docs/data_sources/redistribution-queries/01-gugik.md.
+
   - source_id: uldk
     name: "Usługa Lokalizacji Działek Katastralnych (ULDK)"
     owner: "Główny Urząd Geodezji i Kartografii (GUGiK)"

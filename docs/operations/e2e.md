@@ -50,6 +50,7 @@ pojawia się w `/__e2e/violations`.
 | `246101_1.0056.503/1` | ULDK HTTP 503 (jak w macierzy awarii) | 5xx z `request_id` |
 
 Konteksty P2 (#388, D-18) mają osobny katalog zamrożonych danych (niżej). Dopasowanie działki do żądania KIMPZP/NMT wynika z jej obrysu (`region`), więc klik na mapie i wybór adresu trafiają w tę samą zamrożoną działkę.
+Wyszukiwanie gmina → obręb → numer i położenie (#330, ADR-060): `e2e_server.py` zasiewa rejestr `prg_admin_units` z realnych odpowiedzi PRG WFS (`backend/tests/fixtures/prg_units/`) i odpowiada zamrożonymi realnymi odpowiedziami ULDK (`backend/tests/fixtures/uldk_units/`); specy `frontend/e2e/unit-search.spec.ts` i `locate-parcel.spec.ts`. Geolokalizacja wymaga bezpiecznego kontekstu, a stos E2E działa pod `http://frontend:3000` (Chromium 159 odrzuca żądanie położenia także z flagą `--unsafely-treat-insecure-origin-as-secure`), więc `locate-parcel.spec.ts` podstawia `navigator.geolocation` skryptem startowym — okna zgody przeglądarki E2E nie sprawdza. Kolejka przeglądu MPZP (#377): seed `POST /__e2e/mpzp-review/seed`, klucz `ADMIN_API_KEYS` tylko w stosie E2E.
 Adresy pochodzą z fixtures UUG (AU-113). Dokumenty uchwał to PDF zbudowane z realnych stron (`mpzp_live`).
 
 ## Konteksty P2 (#388)

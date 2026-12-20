@@ -1,0 +1,479 @@
+<?xml version='1.0' encoding="UTF-8" ?>
+<wfs:FeatureCollection
+   xmlns:ms="http://mapserver.gis.umn.edu/mapserver"
+   xmlns:gml="http://www.opengis.net/gml/3.2"
+   xmlns:wfs="http://www.opengis.net/wfs/2.0"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation="http://mapserver.gis.umn.edu/mapserver http://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WFS/AdministrativeBoundaries?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=DescribeFeatureType&amp;TYPENAME=ms:A02_Granice_powiatow&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B%20version%3D3.2 http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 http://schemas.opengis.net/gml/3.2.1/gml.xsd"
+   timeStamp="2026-12-20T19:30:13" numberMatched="42" numberReturned="42">
+      <wfs:boundedBy>
+      	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+      		<gml:lowerCorner>352474.636439 517610.381883</gml:lowerCorner>
+      		<gml:upperCorner>627243.163570 781450.358304</gml:upperCorner>
+      	</gml:Envelope>
+      </wfs:boundedBy>
+<!-- WARNING: No featureid defined for typename 'A02_Granice_powiatow'. Output will not validate. -->
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1433</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat węgrowski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>122077</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2025-01-14T00:00:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>2751792</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1464</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat Siedlce</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>3186</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2025-01-14T00:00:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>2753696</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1426</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat siedlecki</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>160351</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2025-01-14T00:00:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>2753697</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1415</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat ostrołęcki</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>209357</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2025-04-16T12:12:34</ms:IIP_WERSJA>
+        <ms:JPT_ID>2765405</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1461</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat Ostrołęka</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>3346</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2025-04-16T12:12:34</ms:IIP_WERSJA>
+        <ms:JPT_ID>2765406</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1405</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat grodziski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>36699</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2025-11-04T13:41:35</ms:IIP_WERSJA>
+        <ms:JPT_ID>2787657</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1404</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat gostyniński</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>61486</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-03-09T10:43:53</ms:IIP_WERSJA>
+        <ms:JPT_ID>10014315</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1462</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat Płock</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>8804</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-03-09T10:43:53</ms:IIP_WERSJA>
+        <ms:JPT_ID>10014318</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1410</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat łosicki</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>77248</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-04-07T08:14:37</ms:IIP_WERSJA>
+        <ms:JPT_ID>10020652</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1463</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat Radom</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>11506</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-04-28T08:24:42</ms:IIP_WERSJA>
+        <ms:JPT_ID>10023438</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1430</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat szydłowiecki</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>45158</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-04-28T08:24:43</ms:IIP_WERSJA>
+        <ms:JPT_ID>10023450</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1416</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat ostrowski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>121778</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-06-16T09:55:54</ms:IIP_WERSJA>
+        <ms:JPT_ID>10035557</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1429</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat sokołowski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>113120</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-06-16T09:55:54</ms:IIP_WERSJA>
+        <ms:JPT_ID>10035558</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1411</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat makowski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>106463</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-08-28T08:51:44</ms:IIP_WERSJA>
+        <ms:JPT_ID>10054172</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1424</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat pułtuski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>82724</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-08-28T08:51:44</ms:IIP_WERSJA>
+        <ms:JPT_ID>10054179</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1435</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat wyszkowski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>87656</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-08-28T08:51:44</ms:IIP_WERSJA>
+        <ms:JPT_ID>10054181</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1422</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat przasnyski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>121864</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-09-03T10:28:33</ms:IIP_WERSJA>
+        <ms:JPT_ID>10055477</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1413</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat mławski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>118182</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-09-03T10:28:33</ms:IIP_WERSJA>
+        <ms:JPT_ID>10055478</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1402</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat ciechanowski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>105981</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-09-03T10:28:34</ms:IIP_WERSJA>
+        <ms:JPT_ID>10055502</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1427</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat sierpecki</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>85201</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-09-17T08:53:28</ms:IIP_WERSJA>
+        <ms:JPT_ID>10057964</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1419</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat płocki</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>179667</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-09-17T08:53:28</ms:IIP_WERSJA>
+        <ms:JPT_ID>10057966</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1437</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat żuromiński</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>80659</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-09-17T08:53:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10057998</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1420</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat płoński</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>137980</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-09-17T08:53:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10057999</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1423</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat przysuski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>80143</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-10-01T10:33:23</ms:IIP_WERSJA>
+        <ms:JPT_ID>10060171</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1409</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat lipski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>74063</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-10-14T12:24:04</ms:IIP_WERSJA>
+        <ms:JPT_ID>10063645</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1428</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat sochaczewski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>73483</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-11-10T13:53:41</ms:IIP_WERSJA>
+        <ms:JPT_ID>10070998</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1438</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat żyrardowski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>53254</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-11-10T13:53:41</ms:IIP_WERSJA>
+        <ms:JPT_ID>10071009</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1425</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat radomski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>152646</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-02T08:47:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>10074723</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1403</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat garwoliński</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>128486</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-02T08:47:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>10074726</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1401</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat białobrzeski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>63912</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-02T08:47:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>10074727</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1406</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat grójecki</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>126781</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-02T08:47:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>10074728</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1436</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat zwoleński</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>57296</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-02T08:47:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>10074730</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1407</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat kozienicki</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>91595</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-02T08:47:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>10074732</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1432</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat warszawski zachodni</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>53381</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077287</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1421</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat pruszkowski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>24634</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077288</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1412</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat miński</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>116356</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077289</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1465</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat Warszawa</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>51720</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077290</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1414</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat nowodworski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>69478</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077291</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1408</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat legionowski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>39078</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077292</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1434</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat wołomiński</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>95367</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077293</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1418</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat piaseczyński</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>62100</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:30</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077303</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+    <wfs:member>
+      <ms:A02_Granice_powiatow>
+        <ms:JPT_KOD_JE>1417</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>powiat otwocki</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>61592</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:30</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077304</ms:JPT_ID>
+      </ms:A02_Granice_powiatow>
+    </wfs:member>
+</wfs:FeatureCollection>
+

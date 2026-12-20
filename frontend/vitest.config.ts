@@ -73,6 +73,8 @@ export default defineConfig({
         "hooks/useMediaQuery.ts",
         "components/MapView.tsx",
         "components/MapViewLoader.tsx",
+        "components/ParcelByUnitForm.tsx",
+        "components/LocateParcelControl.tsx",
         "components/BasemapSwitcher.tsx",
         "components/ShareButton.tsx",
         "components/AnalysisWorkspace.tsx",

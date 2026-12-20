@@ -3,7 +3,7 @@
 import { expect, openApp, openSearch, test } from "./support/fixtures";
 import { coveredSearchControls } from "./support/layout";
 
-const TABS = ["Mapa", "Adres", "Identyfikator działki", "Teren"] as const;
+const TABS = ["Mapa", "Adres", "Gmina i obręb", "Identyfikator działki", "Teren"] as const;
 
 async function expectNoCoveredControls(page: import("@playwright/test").Page): Promise<void> {
   await openApp(page);

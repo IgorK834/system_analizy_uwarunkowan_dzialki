@@ -934,3 +934,49 @@ it("AU-108: wspólne pokrycie i zlecenie importu używają adresu API", async ()
   expect(fetchMock).toHaveBeenLastCalledWith("http://localhost:8000/api/v1/coverage/pog/commune/246101/import", { method: "POST" });
   vi.unstubAllGlobals(); vi.unstubAllEnvs();
 });
+
+describe("#330: wyszukiwanie po gminie, obrębie i położeniu", () => {
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("NEXT_PUBLIC_API_BASE_URL", "http://localhost:8000");
+    fetchMock.mockReset();
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("odpytuje lokalny rejestr gmin i obrębów właściwymi adresami", async () => {
+    const { getUnitIndexStatus, listUnitObreby, searchUnits, verifyParcelByUnit } = await import("@/lib/api");
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ ready: true })));
+    await getUnitIndexStatus();
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("http://localhost:8000/api/v1/search/units/status");
+    await searchUnits("Góra Kal");
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("http://localhost:8000/api/v1/search/units?q=G%C3%B3ra+Kal&limit=10");
+    await listUnitObreby("141801_4");
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe("http://localhost:8000/api/v1/search/units/141801_4/obreby");
+    await verifyParcelByUnit("141801_4.0701", "23/8");
+    expect(fetchMock.mock.calls.at(-1)?.[0]).toBe(
+      "http://localhost:8000/api/v1/search/parcels/by-unit?obreb=141801_4.0701&number=23%2F8",
+    );
+  });
+
+  it("położenie użytkownika trafia wyłącznie do ciała POST, nigdy do adresu URL", async () => {
+    const { locateParcel } = await import("@/lib/api");
+    fetchMock.mockImplementation(() => Promise.resolve(jsonResponse({ status: "available" })));
+    await locateParcel({ lat: 51.98913, lon: 21.21648, accuracyM: 9 });
+    const [url, init] = fetchMock.mock.calls.at(-1) ?? [];
+    expect(String(url)).toBe("http://localhost:8000/api/v1/search/parcels/locate");
+    expect(String(url)).not.toMatch(/51\.9|21\.2/);
+    expect(init?.method).toBe("POST");
+    expect(JSON.parse(String(init?.body))).toEqual({ lat: 51.98913, lon: 21.21648, accuracy_m: 9 });
+    await locateParcel({ lat: 1, lon: 2 });
+    expect(JSON.parse(String(fetchMock.mock.calls.at(-1)?.[1]?.body)).accuracy_m).toBeNull();
+  });
+
+  it("503 z weryfikacji numeru to ApiError, a nie wynik „brak działki”", async () => {
+    const { verifyParcelByUnit } = await import("@/lib/api");
+    fetchMock.mockResolvedValue(jsonResponse({ error: "SOURCE_UNAVAILABLE", detail: "ULDK" }, 503));
+    await expect(verifyParcelByUnit("141801_4.0701", "1")).rejects.toMatchObject({ status: 503, code: "SOURCE_UNAVAILABLE" });
+  });
+});

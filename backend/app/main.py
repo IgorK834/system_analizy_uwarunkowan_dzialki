@@ -12,6 +12,7 @@ from app.core.settings import settings
 from app.core.startup_checks import check_startup
 from app.core.timing import TimingMiddleware, install_httpx_counter
 from app.modules.location.api.router import router as address_search_router
+from app.modules.location.api.units_router import router as units_search_router
 from app.modules.documents.api.router import router as documents_router
 from app.routers.analyze import router as analyze_router
 from app.routers.analyze_jobs import router as analyze_jobs_router
@@ -123,4 +124,5 @@ app.include_router(mpzp_review_router)
 app.include_router(raster_admin_router)
 app.include_router(report_router)
 app.include_router(address_search_router)
+app.include_router(units_search_router)
 app.include_router(documents_router)

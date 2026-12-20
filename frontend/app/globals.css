@@ -202,6 +202,36 @@ input:disabled {
   outline: none;
 }
 
+.panel-content select {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  color: var(--ink);
+  font: inherit;
+  border: 1px solid #aebbb3;
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.panel-content select:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(23, 108, 75, 0.14);
+}
+
+.panel-content select:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.locate-parcel {
+  margin-top: 12px;
+}
+
+.locate-parcel .inline-status p {
+  margin: 0 0 8px;
+}
+
 .panel-content input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(23, 108, 75, 0.14);
@@ -1453,6 +1483,12 @@ td .manual-review {
   .search-panel,
   .map-controls {
     width: min(360px, calc(50% - 30px));
+  }
+
+  /* #330: przy szerokości 360 px pięć zakładek wyszukiwania łamie się na dwa wiersze, a zakładka „Mapa” ma przycisk położenia —
+     panel wyszukiwania jest wyższy niż na pulpicie, więc rezerwa nad panelem warstw rośnie do 440 px. */
+  .map-controls {
+    max-height: min(58vh, 640px, calc(100% - 440px));
   }
 
   .result-stack,

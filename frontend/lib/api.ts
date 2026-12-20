@@ -869,6 +869,54 @@ export function getAddressIndexStatus(signal?: AbortSignal): Promise<import("./t
   );
 }
 
+export function getUnitIndexStatus(signal?: AbortSignal): Promise<import("./types").UnitIndexStatus> {
+  return requestJson<import("./types").UnitIndexStatus>(`${getApiBaseUrl()}/api/v1/search/units/status`, { signal });
+}
+
+export function searchUnits(query: string, signal?: AbortSignal): Promise<import("./types").UnitSearchResponse> {
+  const parameters = new URLSearchParams({ q: query, limit: "10" });
+  return requestJson<import("./types").UnitSearchResponse>(
+    `${getApiBaseUrl()}/api/v1/search/units?${parameters.toString()}`,
+    { method: "GET", signal },
+  );
+}
+
+export function listUnitObreby(unitCode: string, signal?: AbortSignal): Promise<import("./types").ObrebListResponse> {
+  return requestJson<import("./types").ObrebListResponse>(
+    `${getApiBaseUrl()}/api/v1/search/units/${encodeURIComponent(unitCode)}/obreby`,
+    { method: "GET", signal },
+  );
+}
+
+/** Składa `TERYT_obręb.numer` i potwierdza go w ULDK; brak działki to odpowiedź `no_match` z numerami z sąsiedztwa. */
+export function verifyParcelByUnit(
+  obrebCode: string,
+  number: string,
+  signal?: AbortSignal,
+): Promise<import("./types").ParcelByUnitResponse> {
+  const parameters = new URLSearchParams({ obreb: obrebCode, number });
+  return requestJson<import("./types").ParcelByUnitResponse>(
+    `${getApiBaseUrl()}/api/v1/search/parcels/by-unit?${parameters.toString()}`,
+    { method: "GET", signal },
+  );
+}
+
+/**
+ * Działka w położeniu z przeglądarki. Współrzędne idą wyłącznie w ciele POST (nie w adresie URL, który trafia do logów
+ * dostępu); funkcja ich nie zapamiętuje.
+ */
+export function locateParcel(
+  position: { lat: number; lon: number; accuracyM?: number | null },
+  signal?: AbortSignal,
+): Promise<import("./types").LocateParcelResponse> {
+  return requestJson<import("./types").LocateParcelResponse>(`${getApiBaseUrl()}/api/v1/search/parcels/locate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ lat: position.lat, lon: position.lon, accuracy_m: position.accuracyM ?? null }),
+    signal,
+  });
+}
+
 export function requestBdotImport(powiat: string): Promise<{ job_id: number; status: string; detail: string }> {
   return requestJson(`${getApiBaseUrl()}/api/v1/coverage/bdot10k/county/${encodeURIComponent(powiat)}/import`, { method: "POST" });
 }

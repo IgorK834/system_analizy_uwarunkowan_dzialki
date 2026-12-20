@@ -4,11 +4,13 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type * as maplibregl from "maplibre-gl";
 
 import { DrawPolygonControl } from "@/components/DrawPolygonControl";
+import { LocateParcelControl } from "@/components/LocateParcelControl";
+import { ParcelByUnitForm } from "@/components/ParcelByUnitForm";
 import { ApiError, getAddressIndexStatus, searchAddresses } from "@/lib/api";
 import { AREA_LIMITS, validateNewParcel } from "@/lib/area";
 import type { AddressSearchResult, AnalyzeRequest } from "@/lib/types";
 
-type Tab = "map" | "address" | "parcel" | "area";
+type Tab = "map" | "address" | "unit" | "parcel" | "area";
 type AreaMode = "parcels" | "polygon";
 
 type SearchPanelProps = {
@@ -22,6 +24,7 @@ type SearchPanelProps = {
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: "map", label: "Mapa" },
   { id: "address", label: "Adres" },
+  { id: "unit", label: "Gmina i obręb" },
   { id: "parcel", label: "Identyfikator działki" },
   { id: "area", label: "Teren" },
 ];
@@ -53,10 +56,11 @@ export function SearchPanel({ loading, onAnalyze, map = null, onDrawingChange }:
   const [areaInput, setAreaInput] = useState("");
   const [areaLabel, setAreaLabel] = useState("");
   const [areaError, setAreaError] = useState<string | null>(null);
+  const [unitSuggesting, setUnitSuggesting] = useState(false);
   const committedAddressRef = useRef<string | null>(null);
   const addressInputRef = useRef<HTMLInputElement | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
-  const suggestionsOpen = activeTab === "address" && suggestions.length > 0;
+  const suggestionsOpen = (activeTab === "address" && suggestions.length > 0) || (activeTab === "unit" && unitSuggesting);
 
   useEffect(() => {
     if (activeTab !== "address") return;
@@ -261,7 +265,9 @@ export function SearchPanel({ loading, onAnalyze, map = null, onDrawingChange }:
       className={
         suggestionsOpen
           ? "search-panel search-panel-suggesting"
-          : activeTab === "area"
+          : // Zakładki, których treść może być wyższa niż miejsce nad panelem warstw (teren, gmina i obręb, wynik
+            // „działka w moim położeniu” w zakładce Mapa), leżą nad nim i przewijają się wewnątrz (#330, AU-211).
+            activeTab === "area" || activeTab === "unit" || activeTab === "map"
             ? "search-panel search-panel-area"
             : "search-panel"
       }
@@ -290,6 +296,7 @@ export function SearchPanel({ loading, onAnalyze, map = null, onDrawingChange }:
             Kliknij wybrane miejsce na mapie. Współrzędne WGS84 zostaną wysłane
             bezpośrednio do analizy.
           </p>
+          <LocateParcelControl loading={loading} onAnalyze={onAnalyze} />
         </div>
       )}
 
@@ -364,6 +371,10 @@ export function SearchPanel({ loading, onAnalyze, map = null, onDrawingChange }:
               </p>
             )}
         </div>
+      )}
+
+      {activeTab === "unit" && (
+        <ParcelByUnitForm loading={loading} onAnalyze={onAnalyze} onSuggestingChange={setUnitSuggesting} />
       )}
 
       {activeTab === "parcel" && (

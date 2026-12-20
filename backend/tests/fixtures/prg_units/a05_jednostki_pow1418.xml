@@ -1,0 +1,127 @@
+<?xml version='1.0' encoding="UTF-8" ?>
+<wfs:FeatureCollection
+   xmlns:ms="http://mapserver.gis.umn.edu/mapserver"
+   xmlns:gml="http://www.opengis.net/gml/3.2"
+   xmlns:wfs="http://www.opengis.net/wfs/2.0"
+   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+   xsi:schemaLocation="http://mapserver.gis.umn.edu/mapserver http://mapy.geoportal.gov.pl/wss/service/PZGIK/PRG/WFS/AdministrativeBoundaries?SERVICE=WFS&amp;VERSION=2.0.0&amp;REQUEST=DescribeFeatureType&amp;TYPENAME=ms:A05_Granice_jednostek_ewidencyjnych&amp;OUTPUTFORMAT=application%2Fgml%2Bxml%3B%20version%3D3.2 http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd http://www.opengis.net/gml/3.2 http://schemas.opengis.net/gml/3.2.1/gml.xsd"
+   timeStamp="2026-12-20T19:30:14" numberMatched="10" numberReturned="10">
+      <wfs:boundedBy>
+      	<gml:Envelope srsName="urn:ogc:def:crs:EPSG::2180">
+      		<gml:lowerCorner>449195.315482 615751.339265</gml:lowerCorner>
+      		<gml:upperCorner>477611.242961 656699.226088</gml:upperCorner>
+      	</gml:Envelope>
+      </wfs:boundedBy>
+<!-- WARNING: No featureid defined for typename 'A05_Granice_jednostek_ewidencyjnych'. Output will not validate. -->
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141806_4</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Tarczyn - miasto</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>523</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2025-01-14T00:00:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>2746983</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141806_5</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Tarczyn - obszar wiejski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>10904</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-10-01T10:33:21</ms:IIP_WERSJA>
+        <ms:JPT_ID>10059738</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141801_4</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Góra Kalwaria - miasto</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>1460</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-10-01T10:33:22</ms:IIP_WERSJA>
+        <ms:JPT_ID>10059767</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141805_2</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Prażmów - gmina wiejska</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>8649</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-10-01T10:33:22</ms:IIP_WERSJA>
+        <ms:JPT_ID>10059777</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141801_5</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Góra Kalwaria - obszar wiejski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>12952</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-02T08:47:00</ms:IIP_WERSJA>
+        <ms:JPT_ID>10074454</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141802_4</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Konstancin-Jeziorna - miasto</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>1775</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077124</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141804_5</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Piaseczno - obszar wiejski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>11202</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077132</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141804_4</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Piaseczno - miasto</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>1623</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077151</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141802_5</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Konstancin-Jeziorna - obszar wiejski</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>6083</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077156</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+    <wfs:member>
+      <ms:A05_Granice_jednostek_ewidencyjnych>
+        <ms:JPT_KOD_JE>141803_2</ms:JPT_KOD_JE>
+        <ms:JPT_NAZWA_>Lesznowola - gmina wiejska</ms:JPT_NAZWA_>
+        <ms:JPT_POWIER>6930</ms:JPT_POWIER>
+        <ms:WERSJA_DO></ms:WERSJA_DO>
+        <ms:WAZNY_DO></ms:WAZNY_DO>
+        <ms:IIP_WERSJA>2026-12-03T10:00:29</ms:IIP_WERSJA>
+        <ms:JPT_ID>10077160</ms:JPT_ID>
+      </ms:A05_Granice_jednostek_ewidencyjnych>
+    </wfs:member>
+</wfs:FeatureCollection>
+

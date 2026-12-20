@@ -1854,6 +1854,52 @@ export type AddressIndexStatus = {
   release_id: number | null;
 };
 
+// --- Wyszukiwanie: gmina -> obręb -> numer działki i położenie użytkownika (#330, AU-304) ---
+
+export type UnitSearchItem = {
+  code: string;
+  name: string;
+  county_name: string | null;
+  voivodeship_name: string | null;
+  label: string;
+};
+
+export type UnitSearchResponse = { query: string; results: UnitSearchItem[]; total_returned: number };
+
+export type ObrebItem = { code: string; number: string; name: string; label: string };
+
+export type ObrebListResponse = { unit_code: string; obreby: ObrebItem[]; total_returned: number };
+
+export type UnitIndexStatus = {
+  ready: boolean;
+  imported_at: string | null;
+  source_version: string | null;
+  counts: Record<string, number>;
+  source: AddressSourceInfo;
+};
+
+/** `available`: ULDK potwierdził działkę; `no_match`: ULDK potwierdził brak (błąd źródła to ApiError 503, nie ten status). */
+export type ParcelByUnitResponse = {
+  status: "available" | "no_match";
+  parcel_identifier: string;
+  teryt: string | null;
+  obreb: ObrebItem | null;
+  suggestions: string[];
+  suggestions_complete: boolean;
+  unit_index_checked: boolean;
+  source: AddressSourceInfo;
+};
+
+export type LocateParcelResponse = {
+  status: "available" | "no_match" | "no_coverage";
+  parcel_identifier: string | null;
+  teryt: string | null;
+  obreb: ObrebItem | null;
+  accuracy_m: number | null;
+  low_accuracy: boolean;
+  source: AddressSourceInfo;
+};
+
 /** Rodzaj linku z `POST /analyze/{id}/links`: `download` (15 min) albo `share` (30 dni). */
 export type AnalysisLinkPurpose = "download" | "share";
 

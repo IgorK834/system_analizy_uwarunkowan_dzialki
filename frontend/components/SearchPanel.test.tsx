@@ -4,12 +4,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type * as maplibregl from "maplibre-gl";
 
 import { SearchPanel } from "@/components/SearchPanel";
-import { ApiError, getAddressIndexStatus, searchAddresses } from "@/lib/api";
+import { ApiError, getAddressIndexStatus, getUnitIndexStatus, searchAddresses, searchUnits } from "@/lib/api";
 import type { AddressSearchResult } from "@/lib/types";
 
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
-  return { ...actual, searchAddresses: vi.fn(), getAddressIndexStatus: vi.fn() };
+  return { ...actual, searchAddresses: vi.fn(), getAddressIndexStatus: vi.fn(), getUnitIndexStatus: vi.fn(), searchUnits: vi.fn() };
 });
 
 const searchAddressesMock = vi.mocked(searchAddresses);
@@ -34,6 +34,9 @@ const warsawResult: AddressSearchResult = {
 
 describe("SearchPanel", () => {
   beforeEach(() => {
+    vi.mocked(getUnitIndexStatus).mockReset().mockResolvedValue({
+      ready: true, imported_at: null, source_version: null, counts: {}, source: { source_id: "prg_admin_units", attribution: "PRG" },
+    });
     vi.mocked(getAddressIndexStatus).mockReset().mockResolvedValue({ ready: true, entry_count: 100, release_id: 1 });
     searchAddressesMock.mockReset();
     searchAddressesMock.mockResolvedValue({
@@ -432,6 +435,8 @@ describe("SearchPanel — teren złożony (AU-211)", () => {
     const panel = screen.getByRole("region", { name: "Wybór działki do analizy" });
     expect(panel).toHaveClass("search-panel-area");
     await user.click(screen.getByRole("tab", { name: "Mapa" }));
+    expect(panel).toHaveClass("search-panel-area"); // wynik „działka w moim położeniu” bywa wyższy niż rezerwa (#330)
+    await user.click(screen.getByRole("tab", { name: "Adres" }));
     expect(panel).not.toHaveClass("search-panel-area");
   });
 
@@ -441,5 +446,37 @@ describe("SearchPanel — teren złożony (AU-211)", () => {
     expect(screen.getByRole("button", { name: "Rysuj wielokąt" })).toBeVisible();
     await user.click(screen.getByRole("radio", { name: "Kilka działek" }));
     expect(screen.getByLabelText("Identyfikator kolejnej działki")).toBeVisible();
+  });
+
+  it("zakładka „Gmina i obręb” jest dostępna z klawiatury, a ręczne tabulatory zachowują kolejność zakładek", async () => {
+    const user = userEvent.setup();
+    render(<SearchPanel loading={false} onAnalyze={vi.fn()} />);
+    const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(tabs).toEqual(["Mapa", "Adres", "Gmina i obręb", "Identyfikator działki", "Teren"]);
+    screen.getByRole("tab", { name: "Gmina i obręb" }).focus();
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("combobox", { name: "Gmina" })).toBeVisible();
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("id", "search-unit");
+  });
+
+  it("zakładka „Mapa” zawiera przycisk działki w moim położeniu", () => {
+    render(<SearchPanel loading={false} onAnalyze={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Znajdź działkę w moim położeniu" })).toBeInTheDocument();
+  });
+
+  it("lista gmin podnosi panel nad kontrolki mapy (klasa popoveru) tylko, gdy jest otwarta", async () => {
+    vi.mocked(searchUnits).mockResolvedValue({
+      query: "Gó",
+      results: [{ code: "141801_4", name: "Góra Kalwaria - miasto", county_name: "powiat piaseczyński", voivodeship_name: "mazowieckie", label: "Góra Kalwaria - miasto (powiat piaseczyński, mazowieckie)" }],
+      total_returned: 1,
+    });
+    const user = userEvent.setup();
+    const { container } = render(<SearchPanel loading={false} onAnalyze={vi.fn()} />);
+    await user.click(screen.getByRole("tab", { name: "Gmina i obręb" }));
+    expect(container.querySelector("section")).toHaveClass("search-panel");
+    expect(container.querySelector("section")).not.toHaveClass("search-panel-suggesting");
+    await user.type(await screen.findByRole("combobox", { name: "Gmina" }), "Gó");
+    await screen.findByRole("listbox");
+    await waitFor(() => expect(container.querySelector("section")).toHaveClass("search-panel-suggesting"));
   });
 });

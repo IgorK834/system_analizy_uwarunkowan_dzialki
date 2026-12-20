@@ -152,6 +152,13 @@ def _build_cases() -> dict[str, ParcelCase]:
 
 CASES: Final[dict[str, ParcelCase]] = _build_cases()
 
+#: Rzeczywiste odpowiedzi ULDK ``GetParcelById`` dla sąsiedztwa działki 23/8 w obrębie 0701 Góry Kalwarii (#330): potwierdzenie
+#: numeru z formularza „Gmina i obręb” i podpowiedzi najbliższych istniejących numerów (część numerów ULDK potwierdza jako brak).
+UNIT_SEARCH_ULDK: Final[dict[str, bytes]] = {
+    identifier: body.encode()
+    for identifier, body in json.loads((FIXTURES / "uldk_units" / "by_id_141801_4_0701.json").read_text("utf-8"))["by_id"].items()
+}
+
 #: Awaria usługi ULDK dla jednego identyfikatora (nie zmienia odpowiedzi dla pozostałych działek).
 _ULDK_UNAVAILABLE: Final[fm.Reply] = fm.Reply(b"Service Unavailable", status=503, content_type="text/plain")
 
@@ -334,6 +341,8 @@ class FrozenUpstream:
             case = CASES.get(identifier)
             if case is not None:
                 return fm.Reply(case.uldk, content_type="text/plain; charset=utf-8")
+            if identifier in UNIT_SEARCH_ULDK:
+                return fm.Reply(UNIT_SEARCH_ULDK[identifier], content_type="text/plain; charset=utf-8")
             if identifier == MISSING_PARCEL_ID:
                 return fm.Reply(
                     fm.contract_bytes("uldk/brak_wynikow_nieistniejaca_dzialka.txt"),
@@ -505,6 +514,27 @@ def reset_database() -> None:
     with SessionLocal() as db:
         db.execute(text("TRUNCATE TABLE parcels, analyses RESTART IDENTITY CASCADE"))
         db.commit()
+
+
+def seed_prg_units() -> None:
+    """Zasiewa lokalny rejestr gmin i obrębów (#330) z zamrożonych odpowiedzi PRG WFS (powiat piaseczyński, Góra Kalwaria).
+
+    Używa produkcyjnego importera z podstawionym pobieraniem stron; idempotentne (import podmienia wszystkie wiersze).
+    """
+    from app.modules.location.infrastructure.prg_units import PrgUnitsImporter
+
+    pages = {
+        "voivodeship": "a01_wojewodztwa.xml",
+        "county": "a02_powiaty_woj14.xml",
+        "unit": "a05_jednostki_pow1418.xml",
+        "obreb": "a06_obreby_141801.xml",
+    }
+    empty = b'<?xml version="1.0"?><wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs/2.0" numberMatched="0"/>'
+
+    def fetch(level: str, start: int) -> bytes:
+        return empty if start > 0 else (FIXTURES / "prg_units" / pages[level]).read_bytes()
+
+    PrgUnitsImporter(fetch=fetch, minimums={"voivodeship": 16, "county": 40, "unit": 10, "obreb": 70}).sync()
 
 
 REVIEW_ACT_KEY: Final[str] = "e2e-mpzp-review-krakow"
@@ -846,6 +876,7 @@ async def main() -> None:
     seed_multizone_plan(artifact_dir)
     seed_bdot_krakow(artifact_dir)
     seed_permits(artifact_dir / "permits-work")
+    seed_prg_units()
     seed_mpzp_review()
     control_port = int(os.environ.get("E2E_CONTROL_PORT", "9000"))
     await asyncio.gather(serve(api, 8000), serve(make_control_app(upstream), control_port))
