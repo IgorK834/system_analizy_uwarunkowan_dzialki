@@ -48,6 +48,7 @@ from app.schemas.analyze import (
 from app.schemas.area import AreaComposition
 from app.schemas.egib import EgibResult
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
+from app.schemas.power_lines import PowerLinesResult
 from app.schemas.source import SourceMetadata, warnings_from_domain_messages
 from app.schemas.warning_consolidation import unique_sources
 from app.services.land_cover import build_land_cover, missing_land_cover
@@ -84,6 +85,13 @@ from app.services.geometry import (
 from app.services.area_composition import with_part_breakdown
 from app.services.egib import build_egib_result, egib_sources, egib_warnings, missing_egib, not_applicable_egib
 from app.services.optional_contexts import finalize_optional_contexts, start_network_contexts
+from app.services.power_lines import (
+    build_power_lines,
+    disabled_power_lines,
+    failed_power_lines,
+    power_lines_sources,
+    power_lines_warnings,
+)
 from app.services.initiation import resolve_parcel
 from app.services.parcel_response import build_parcel_geometry_response
 from app.shared.refresh_policy import negative_cache_bypass
@@ -171,6 +179,7 @@ from app.modules.analysis.application.terrain import ReliefOutcome
 from app.modules.analysis.composition import (
     analyze_building_context,
     analyze_egib_section,
+    analyze_power_lines,
     analyze_road_context,
     analyze_terrain_relief,
 )
@@ -387,10 +396,11 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             ),
         )
     )
-    road_context, neighbour_buildings = await _timed(
+    road_context, neighbour_buildings, power_lines = await _timed(
         "bdot_context_local", asyncio.to_thread(_analyze_bdot_context_safely, db, parcel_geometry)
     )
     warnings.extend(bdot_warnings(road_context, neighbour_buildings))
+    warnings.extend(power_lines_warnings(power_lines))
     land_cover = missing_land_cover("unavailable", "FEATURE_DISABLED")
     if settings.land_cover_enabled:
         try:
@@ -505,6 +515,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             **optional_contexts.fields(),
             road_context=road_context,
             neighbour_buildings=neighbour_buildings,
+            power_lines=power_lines,
             buildable_area_sqm=buildable_area_sqm,
             manual_zone_required=True,
             warnings=warnings,
@@ -513,6 +524,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                     *sources,
                     *terrain_sources(terrain),
                     *bdot_sources(road_context, neighbour_buildings),
+                    *power_lines_sources(power_lines),
                     *([land_cover.source] if land_cover.source else []),
                     *egib_sources(egib),
                     *optional_contexts.sources(),
@@ -628,6 +640,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         **optional_contexts.fields(),
         road_context=road_context,
         neighbour_buildings=neighbour_buildings,
+        power_lines=power_lines,
         buildable_area_sqm=buildable_area_sqm,
         manual_zone_required=False,
         warnings=warnings,
@@ -636,6 +649,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                 *sources,
                 *terrain_sources(terrain),
                 *bdot_sources(road_context, neighbour_buildings),
+                *power_lines_sources(power_lines),
                 *([land_cover.source] if land_cover.source else []),
                 *optional_contexts.sources(),
             ]
@@ -821,8 +835,8 @@ async def _analyze_terrain_relief_safely(
 
 def _analyze_bdot_context_safely(
     db: Session, parcel_geometry: BaseGeometry
-) -> tuple[RoadContextResult, NeighbourBuildingsResult]:
-    """Droga i zabudowa sąsiednia z BDOT10k; żaden błąd nie przerywa analizy ani nie staje się „brakiem”."""
+) -> tuple[RoadContextResult, NeighbourBuildingsResult, PowerLinesResult]:
+    """Droga, zabudowa sąsiednia i linie energetyczne z BDOT10k; żaden błąd nie przerywa analizy ani nie staje się „brakiem”."""
     buffers = list(settings.building_context_buffers_m)
     try:
         road = (
@@ -842,7 +856,16 @@ def _analyze_bdot_context_safely(
     except Exception as exc:  # noqa: BLE001 - granica sekcji informacyjnej
         log_analysis_event("section_error", section="neighbour_buildings", status=type(exc).__name__)
         buildings = failed_neighbour_buildings(type(exc).__name__, buffers)
-    return road, buildings
+    try:
+        power_lines = (
+            build_power_lines(analyze_power_lines(db, parcel_geometry))
+            if settings.power_lines_enabled
+            else disabled_power_lines()
+        )
+    except Exception as exc:  # noqa: BLE001 - granica sekcji informacyjnej
+        log_analysis_event("section_error", section="power_lines", status=type(exc).__name__)
+        power_lines = failed_power_lines(type(exc).__name__)
+    return road, buildings, power_lines
 
 
 async def _check_kiut_coverage_safely(

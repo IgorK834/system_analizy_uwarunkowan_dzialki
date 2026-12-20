@@ -523,6 +523,12 @@ def _environment_map(
             layers.append(_layer("road_context", {**styles["network"], "label": "Najbliższa oś jezdni BDOT10k",
                 "outline": "#bd7900", "fill": None, "pattern": None},
                 [_feature(road.nearest.road_id, "oś jezdni", _clip_geojson(road.nearest.road_geojson, clip))]))
+    power_lines = getattr(response, "power_lines", None)
+    if power_lines is not None and power_lines.lines:
+        layers.append(_layer("power_lines", {**styles["network"], "label": "Linie energetyczne BDOT10k (oś)",
+            "outline": "#6a1b9a", "fill": None, "pattern": None},
+            [_feature(line.line_id, "linia energetyczna", _clip_geojson(line.geometry_geojson, clip))
+             for line in power_lines.lines]))
     reason = None
     if not any(layer["features"] for layer in layers):
         statuses = {
@@ -714,6 +720,9 @@ def _map_data_provenance(response: Any, map_id: str) -> tuple[list[str], list[in
                 section = getattr(response, name, None)
                 if section:
                     sources.append(section.source)
+        power_lines = getattr(response, "power_lines", None)
+        if power_lines is not None and power_lines.lines:
+            sources.append(power_lines.source)
     elif map_id == "parcel":
         sources.extend(item.source for item in getattr(response, "infrastructure", None) or [])
     dates = sorted(

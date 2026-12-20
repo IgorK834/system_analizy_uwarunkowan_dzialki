@@ -29,6 +29,7 @@ from app.schemas.permits import PermitsResult
 from app.schemas.market import MarketResult
 from app.schemas.land_cover import LandCoverResult
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
+from app.schemas.power_lines import PowerLinesResult
 from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EvidenceRegion, ReferenceTrace
 
 from app.core.access_control import make_analysis_token
@@ -2663,6 +2664,17 @@ class AnalyzeResponse(BaseModel):
             "Kontekst istniejącej zabudowy z obrysów BDOT10k (Task 23.3): budynki na działce i w buforach 50/100/200 m "
             "(pierścień buffer(działka, r) − działka), bez danych osobowych. To opis otoczenia, nie ocena możliwości "
             "zabudowy. null — odpowiedź sprzed tej sekcji."
+        ),
+    )
+    power_lines: PowerLinesResult | None = Field(
+        default=None,
+        description=(
+            "Linie energetyczne z lokalnego wydania BDOT10k, OT_SULN_L (#391): najbliższe istniejące linie w promieniu od "
+            "działki z odległością do osi (EPSG:2180), klasą napięcia (średnie/wysokie/najwyższe — bez napięcia znamionowego), "
+            "geometrią do mapy i orientacyjnym pasem od osi dla klasy napięcia. Dane BDOT10k nie są kompletne, więc brak linii "
+            "w promieniu (no_match) nie dowodzi ich braku, a brak pokrycia (no_coverage) i awaria (unavailable) nie oznaczają "
+            "braku linii. To nie jest ocena stref ochronnych ani uzgodnienie z operatorem sieci. Sekcja informacyjna: nie "
+            "wchodzi do macierzy jakości ani kompletności. null — odpowiedź sprzed #391."
         ),
     )
     egib: EgibResult | None = Field(

@@ -76,7 +76,7 @@ Adresy pochodzą z fixtures UUG (AU-113). Dokumenty uchwał to PDF zbudowane z r
 
 **Dane lokalne** (zasiane przy starcie serwera E2E, `seed_bdot_krakow`, `seed_permits`):
 
-* **BDOT10k powiat Kraków (1261)** — wycinek realnej paczki GML z `tests/fixtures/bdot10k/1261`, importowany produkcyjnym `run_bdot10k_import`. Zasila drogę, zabudowę sąsiednią (budynki na mapie), dostępność (sieć dróg i punkty usług);
+* **BDOT10k powiat Kraków (1261)** — paczka `tests/fixtures/source_contracts/bdot10k_base/1261` (te same drogi i budynki co wycinek `tests/fixtures/bdot10k/1261` plus cała klasa linii energetycznych, #391), importowany produkcyjnym `run_bdot10k_import`. Zasila drogę, zabudowę sąsiednią (budynki na mapie), dostępność (sieć dróg i punkty usług);
   pokrycie terenu/lasy nie ma danych w tej paczce (`forests` = brak pokrycia). Zmienia to cztery wzorce zrzutów odnowione w #388 (`result-krakow-desktop`, `result-krakow-mobile`, `result-partial-desktop`, `basemap-orto-desktop`): nagłówek „6 z 11 sekcji sprawdzono” (było 4; 5 vs 3 w wyniku częściowym — droga i zabudowa sąsiednia mają dane) i budynki sąsiednie narysowane na mapie. Pozostałe wzorce bez zmian.
 * **GUNB** — realne próbki plików zbiorczych (Małopolska decyzje, zgłoszenia 2016–2021 i 2022+) importowane produkcyjnym `import_partition`. **Jedyna modyfikacja:** numer działki jednej realnej decyzji
   (`0001/265/1`, decyzja 570/2016) zastąpiono numerem działki E2E (`0001/580/4`), bo próbka nie ma decyzji dla zamrożonej działki; dokument jest więc realny w treści, ale przypisany działce E2E. Pozostałe wiersze dotyczą innych działek.

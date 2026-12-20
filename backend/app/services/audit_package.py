@@ -255,7 +255,13 @@ def _all_sources(response: AnalyzeResponse) -> list[SourceMetadata]:
             found.append(response.terrain.relief.source)
     found.extend(
         section.source
-        for section in (response.road_context, response.neighbour_buildings, response.land_cover, response.egib)
+        for section in (
+            response.road_context,
+            response.neighbour_buildings,
+            response.power_lines,
+            response.land_cover,
+            response.egib,
+        )
         if section is not None and section.source is not None
     )
     return found
@@ -659,6 +665,30 @@ def _layers(response: AnalyzeResponse, catalog: DataSourceCatalog | None) -> lis
                 )
             ],
             [buildings.source],
+        )
+    power_lines = response.power_lines
+    if power_lines is not None and power_lines.lines:
+        add(
+            "power_lines",
+            "Linie energetyczne w promieniu wyszukiwania (BDOT10k)",
+            "Osie linii OT_SULN_L w promieniu wyszukiwania od działki (przycięte do promienia), z klasą napięcia i odległością "
+            "liczoną w EPSG:2180. " + power_lines.interpretation_note,
+            [
+                f
+                for item in power_lines.lines
+                for f in _features(
+                    item.geometry_geojson,
+                    {
+                        "layer": "power_lines",
+                        "line_id": item.line_id,
+                        "distance_m": item.distance_m,
+                        "relation": item.relation,
+                        "voltage_class": item.voltage_class,
+                        "kind": item.kind,
+                    },
+                )
+            ],
+            [power_lines.source],
         )
     cover = response.land_cover
     if cover is not None:

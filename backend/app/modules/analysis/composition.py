@@ -29,6 +29,8 @@ from app.core.settings import settings
 from app.modules.analysis.application.egib import EgibOutcome, ParcelRef, analyze_egib
 from app.modules.analysis.application.buildings import BuildingContextOutcome, find_building_context
 from app.modules.analysis.application.roads import RoadContextOutcome, find_road_context
+from app.modules.analysis.application.powerlines import PowerLinesOutcome, find_power_lines
+from app.modules.analysis.domain.powerlines import PowerLineSearchPlan
 from app.modules.analysis.application.terrain import (
     REASON_SERVICE_TIMEOUT,
     REASON_SOURCE_NOT_RUNNABLE,
@@ -282,6 +284,35 @@ def analyze_building_context(
             provenance=_bdot_unavailable_provenance("PostGIS:bdot_buildings", type(exc).__name__),
             plan=plan,
             warnings=("Wystąpił nieoczekiwany błąd kontekstu zabudowy — statystyk nie policzono.",),
+        )
+
+
+def analyze_power_lines(
+    session: Session, parcel_geometry: BaseGeometry, *, catalog: DataSourceCatalog | None = None
+) -> PowerLinesOutcome:
+    """Linie energetyczne z lokalnego wydania BDOT10k; błąd to ``unavailable``, nigdy „brak linii” (#391)."""
+    plan = PowerLineSearchPlan(
+        radius_m=float(settings.power_lines_radius_m), candidate_limit=settings.power_lines_candidate_limit
+    )
+    if not _bdot_runnable(catalog):
+        return PowerLinesOutcome(
+            status="unavailable",
+            reason_code=BDOT_REASON_SOURCE_NOT_RUNNABLE,
+            provenance=_bdot_unavailable_provenance("PostGIS:bdot_powerlines", BDOT_REASON_SOURCE_NOT_RUNNABLE),
+            plan=plan,
+            warnings=("Kontrakt źródła BDOT10k nie jest potwierdzony w katalogu — linii energetycznych nie sprawdzono.",),
+        )
+    try:
+        index = PostgisBdotIndex(session, statement_timeout_ms=settings.power_lines_statement_timeout_ms)
+        return find_power_lines(parcel_geometry.wkt, index, plan)
+    except Exception as exc:  # noqa: BLE001 - granica sekcji informacyjnej
+        logger.exception("Nieoczekiwany błąd kontekstu linii energetycznych")
+        return PowerLinesOutcome(
+            status="unavailable",
+            reason_code=BDOT_REASON_UNEXPECTED_ERROR,
+            provenance=_bdot_unavailable_provenance("PostGIS:bdot_powerlines", type(exc).__name__),
+            plan=plan,
+            warnings=("Wystąpił nieoczekiwany błąd kontekstu linii energetycznych — odległości nie policzono.",),
         )
 
 

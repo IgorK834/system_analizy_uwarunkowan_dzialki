@@ -45,6 +45,12 @@ class Settings(BaseSettings):
     building_context_candidate_limit: int = 20_000
     building_context_statement_timeout_ms: int = 5_000
     building_context_timeout_seconds: float = 15.0
+    # #391 (Task 24.14): linie energetyczne z lokalnego wydania BDOT10k (OT_SULN_L). Promień wyszukiwania od obrysu działki
+    # jest jawną konfiguracją (wartość domyślna do potwierdzenia przez właściciela); brak linii w promieniu nie dowodzi braku linii.
+    power_lines_enabled: bool = True
+    power_lines_radius_m: float = Field(default=200.0, gt=0, le=2000)
+    power_lines_candidate_limit: int = Field(default=100, ge=1, le=2000)
+    power_lines_statement_timeout_ms: int = Field(default=3_000, ge=100, le=60_000)
     # Import paczek powiatowych BDOT10k (Task 23.1): limit rozmiaru ZIP i czas pobierania.
     bdot10k_max_package_bytes: int = 512 * 1024 * 1024
     bdot10k_download_timeout_seconds: float = 300.0

@@ -7,8 +7,11 @@ from app.modules.reporting.domain.sections import NOT_SPECIFIED
 from app.schemas.analyze import AnalyzeResponse
 from app.services.land_cover import land_cover_from_snapshot
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
+from app.schemas.power_lines import PowerLinesResult
+from app.services.power_lines import power_lines_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
 from app.shared.data_quality import reason_label_pl
+from app.shared.labels import label
 from app.services.report_sections.common import (
     _area,
     _format_bool,
@@ -87,6 +90,7 @@ _BUILDING_RELATION_LABELS: Final[dict[str, str]] = {
     "neighbour": "sąsiedni",
 }
 _PDF_BUILDING_ROWS: Final[int] = 25
+_PDF_POWER_LINE_ROWS: Final[int] = 25
 
 
 def _road_finding(road: RoadContextResult | None) -> tuple[str, str | None]:
@@ -236,10 +240,68 @@ def _buildings_context(buildings: NeighbourBuildingsResult | None) -> dict[str, 
     }
 
 
-def _bdot_limitations(road: RoadContextResult | None, buildings: NeighbourBuildingsResult | None) -> list[str]:
+def _power_lines_context(power_lines: PowerLinesResult | None) -> dict[str, Any]:
+    power_lines = power_lines or power_lines_from_snapshot(None)
+    summary = power_lines.summary
+    return {
+        "status": power_lines.status,
+        "status_label": _BDOT_STATUS_LABELS[power_lines.status],
+        "reason_code": power_lines.reason_code,
+        "reason": reason_label_pl(power_lines.reason_code) if power_lines.reason_code else None,
+        "note": power_lines.interpretation_note,
+        "strip_disclaimer": power_lines.strip_disclaimer,
+        "distance_reference": power_lines.distance_reference,
+        "radius": _meters(power_lines.radius_m) if power_lines.radius_m else None,
+        "coverage_complete": power_lines.search_area_within_coverage,
+        "summary": (
+            {
+                "count": summary.count,
+                "medium": summary.medium_count,
+                "high": summary.high_count,
+                "extra_high": summary.extra_high_count,
+                "unknown_class": summary.unknown_class_count,
+                "intersecting": summary.intersecting_count,
+                "within_strip": summary.within_indicative_strip_count,
+                "nearest": _meters(summary.nearest_distance_m, 2) if summary.nearest_distance_m is not None else NOT_SPECIFIED,
+            }
+            if summary is not None
+            else None
+        ),
+        "listed": [
+            {
+                "id": item.line_id,
+                "distance": _meters(item.distance_m, 2),
+                "relation": label("power_line_relation", item.relation),
+                "voltage": label("power_line_class", item.voltage_class),
+                "length": _meters(item.length_in_radius_m, 1) if item.length_in_radius_m is not None else NOT_SPECIFIED,
+                "strip": (
+                    f"±{_format_number(item.indicative_strip_half_width_m, 1)} m od osi; "
+                    + ("działka w pasie" if item.within_indicative_strip else "działka poza pasem")
+                    if item.indicative_strip_half_width_m is not None
+                    else NOT_SPECIFIED
+                ),
+            }
+            for item in power_lines.lines[:_PDF_POWER_LINE_ROWS]
+        ],
+        "items_total": len(power_lines.lines),
+        "items_shown": min(len(power_lines.lines), _PDF_POWER_LINE_ROWS),
+        "items_truncated": power_lines.lines_truncated,
+        "release": _bdot_release_context(power_lines.release),
+        "source": _source_brief(power_lines.source),
+        "warnings": list(power_lines.warnings),
+    }
+
+
+def _bdot_limitations(
+    road: RoadContextResult | None,
+    buildings: NeighbourBuildingsResult | None,
+    power_lines: PowerLinesResult | None = None,
+) -> list[str]:
     road = road or road_context_from_snapshot(None)
     buildings = buildings or neighbour_buildings_from_snapshot(None)
     limitations = [road.interpretation_note, buildings.interpretation_note]
+    if power_lines is not None:
+        limitations.append(power_lines.interpretation_note)
     if road.status in {"no_coverage", "unavailable", "unknown"}:
         limitations.append(
             f"Droga: {_BDOT_STATUS_LABELS[road.status]} — brak danych nie oznacza braku drogi ani braku dostępu do niej."
@@ -253,14 +315,16 @@ def _bdot_limitations(road: RoadContextResult | None, buildings: NeighbourBuildi
         limitations.append(
             f"Zabudowa sąsiednia: {_BDOT_STATUS_LABELS[buildings.status]} — brak danych nie oznacza braku budynków."
         )
-    for section in (road, buildings):
-        if section.search_area_within_coverage is False:
+    for section in (road, buildings, power_lines):
+        if section is not None and section.search_area_within_coverage is False:
             limitations.append(
                 "Obszar wyszukiwania wykracza poza zasięg zaimportowanego powiatu BDOT10k — wynik dotyczy wyłącznie "
                 "pokrytej części otoczenia."
             )
             break
-    data_as_of = [item.release.data_as_of for item in (road, buildings) if item.release and item.release.data_as_of]
+    data_as_of = [
+        item.release.data_as_of for item in (road, buildings, power_lines) if item and item.release and item.release.data_as_of
+    ]
     if data_as_of:
         limitations.append(
             f"Dane BDOT10k są migawką lokalnego wydania (stan na {_format_date(min(data_as_of))}); mogą nie "

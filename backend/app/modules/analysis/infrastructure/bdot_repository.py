@@ -28,6 +28,7 @@ from app.modules.analysis.domain.bdot import (
     CoverageCheck,
 )
 from app.modules.analysis.domain.buildings import BuildingFootprint
+from app.modules.analysis.domain.powerlines import PowerLineCandidate
 from app.modules.analysis.domain.roads import RoadCandidate
 
 logger = logging.getLogger(__name__)
@@ -72,6 +73,19 @@ _BUILDINGS_PARTITION_EMPTY = text(
            AND NOT EXISTS (SELECT 1 FROM bdot_buildings WHERE data_release_id = :release_id)
     """
 )
+_POWERLINES_PARTITION_EMPTY = text(
+    """
+    SELECT COALESCE((SELECT (class_stats->'powerlines'->>'imported')::int FROM bdot_releases
+                     WHERE data_release_id = :release_id), 0) > 0
+           AND NOT EXISTS (SELECT 1 FROM bdot_powerlines WHERE data_release_id = :release_id)
+    """
+)
+_POWERLINES_CLASS = text(
+    """
+    SELECT COALESCE((class_stats->'powerlines'->>'complete')::boolean, false)
+    FROM bdot_releases WHERE data_release_id = :release_id
+    """
+)
 _COVERAGE = text(
     f"""
     SELECT ST_Covers(br.extent, p.geom) AS parcel_covered,
@@ -108,6 +122,29 @@ _ADJACENCY = text(
     WHERE r.data_release_id = :release_id
       AND r.existence_category = :in_operation
       AND ST_Intersects(r.geometry, p.geom)
+    """
+)
+# Oś linii przycięta do bufora promienia wyszukiwania (mały ładunek mapy); odległość liczona jest z pełnej geometrii.
+_POWERLINES = text(
+    f"""
+    SELECT l.local_id,
+           ST_Distance(l.geometry, p.geom) AS distance_m,
+           ST_Intersects(l.geometry, p.geom) AS intersects,
+           ST_Touches(l.geometry, p.geom) AS touches,
+           l.kind, l.existence_category, l.feature_version_at,
+           ST_AsText(clip.geom) AS line_wkt,
+           ST_Length(clip.geom) AS length_m
+    FROM bdot_powerlines l,
+         (SELECT ST_GeomFromText(:wkt, 2180) AS geom) p
+         CROSS JOIN LATERAL (
+             SELECT ST_CollectionExtract(
+                 ST_Intersection(l.geometry, ST_Buffer(p.geom, :radius, 'quad_segs={_QUAD_SEGS}')), 2) AS geom
+         ) clip
+    WHERE l.data_release_id = :release_id
+      AND l.existence_category = :in_operation
+      AND ST_DWithin(l.geometry, p.geom, :radius)
+    ORDER BY l.geometry <-> p.geom, l.local_id
+    LIMIT :limit
     """
 )
 _BUILDINGS = text(
@@ -235,6 +272,42 @@ class PostgisBdotIndex:
                 {"wkt": parcel_wkt, "release_id": release.data_release_id, "in_operation": IN_OPERATION},
             ).mappings().one()
         return int(row["intersecting"]), int(row["touching"])
+
+    def class_imported(self, release: BdotReleaseRef) -> bool:
+        with self._guarded("powerlines_class"):
+            value = self._session.execute(_POWERLINES_CLASS, {"release_id": release.data_release_id}).scalar_one_or_none()
+        return bool(value)
+
+    def lines(
+        self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int
+    ) -> list[PowerLineCandidate]:
+        with self._guarded("powerlines_nearest"):
+            rows = self._session.execute(
+                _POWERLINES,
+                {
+                    "wkt": parcel_wkt,
+                    "release_id": release.data_release_id,
+                    "radius": float(radius_m),
+                    "limit": int(limit),
+                    "in_operation": IN_OPERATION,
+                },
+            ).mappings().all()
+        if not rows:
+            self._ensure_partition_not_empty(_POWERLINES_PARTITION_EMPTY, release, "powerlines_partition")
+        return [
+            PowerLineCandidate(
+                line_id=str(row["local_id"]),
+                distance_m=float(row["distance_m"]),
+                intersects=bool(row["intersects"]),
+                touches=bool(row["touches"]),
+                kind=str(row["kind"]),
+                existence_category=row["existence_category"],
+                line_wkt=row["line_wkt"],
+                length_in_radius_m=float(row["length_m"]) if row["length_m"] is not None else None,
+                feature_version=_iso(row["feature_version_at"]),
+            )
+            for row in rows
+        ]
 
     def candidates(
         self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int

@@ -723,16 +723,21 @@ def seed_permits(work_dir: Path) -> None:
 
 
 def seed_bdot_krakow(artifact_dir: Path) -> None:
-    """Lokalne wydanie BDOT10k powiatu Kraków (1261): wycinek realnej paczki GML z ``tests/fixtures/bdot10k/1261``.
+    """Lokalne wydanie BDOT10k powiatu Kraków (1261): wycinek realnej paczki GML z całą klasą linii energetycznych.
 
-    Zasila lokalne konteksty: droga, zabudowa sąsiednia, pokrycie terenu i dostępność (sieć dróg i punkty usług). Import idzie
-    produkcyjnym przypadkiem użycia ``run_bdot10k_import``; działka E2E z Krakowa jest pierwszym przypadkiem wzorca ``expected.json``.
+    Paczka ``tests/fixtures/source_contracts/bdot10k_base/1261`` ma te same bajty dróg i budynków co wycinek
+    ``tests/fixtures/bdot10k/1261`` oraz całą klasę OT_SULN_L (607 linii, #391). Zasila lokalne konteksty: droga, zabudowa
+    sąsiednia, linie energetyczne, pokrycie terenu i dostępność (sieć dróg i punkty usług). Import idzie produkcyjnym
+    przypadkiem użycia ``run_bdot10k_import``; działka E2E z Krakowa jest pierwszym przypadkiem wzorca ``expected.json``.
+    Najbliższa linia leży ponad kilometr od tej działki (pomiar niezależny od aplikacji w ``test_power_lines_integration``), więc
+    jej wynik to ``no_match``; linie na mapie pokrywa jawnie oznaczony przypadek wstrzyknięty w ``result-layers.spec.ts``.
     """
     from app.db.session import SessionLocal
     from tests.bdot_support import import_package
 
+    package = FIXTURES / "source_contracts" / "bdot10k_base" / "1261" / "1261_GML.zip"
     with SessionLocal() as session:
-        outcome = import_package(session, "1261", artifact_dir)
+        outcome = import_package(session, "1261", artifact_dir, package=package)
     if outcome.status != "succeeded":  # pragma: no cover - błąd środowiska
         raise RuntimeError(f"import BDOT10k 1261 nie powiódł się: {outcome.status}")
 

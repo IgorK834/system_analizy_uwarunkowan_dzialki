@@ -62,6 +62,7 @@ from app.services.permits import permits_from_snapshot
 from app.services.market import market_from_snapshot, market_sources
 from app.services.land_cover import land_cover_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
+from app.services.power_lines import power_lines_from_snapshot
 from app.services.context import ContextResult
 from app.services.parcel_response import build_parcel_geometry_response
 from app.services.geometry import calculate_geometry_metrics, calculate_technical_setback
@@ -904,6 +905,7 @@ def build_analyze_response_from_analysis(
         accessibility=accessibility_from_snapshot((loaded.optional_contexts or {}).get("accessibility")),
         permits=permits_from_snapshot((loaded.optional_contexts or {}).get("permits")),
         additional_constraints=additional_from_snapshot((loaded.optional_contexts or {}).get("additional_constraints")),
+        power_lines=power_lines_from_snapshot((loaded.optional_contexts or {}).get("power_lines")),
         road_context=road_context_from_snapshot(loaded.road_context),
         neighbour_buildings=neighbour_buildings_from_snapshot(loaded.neighbour_buildings),
         buildable_area_sqm=loaded.buildable_area_sqm,
@@ -1050,6 +1052,7 @@ def _optional_contexts_snapshot(result: AnalyzeResponse) -> dict[str, Any] | Non
         "accessibility": result.accessibility,
         "permits": result.permits,
         "additional_constraints": result.additional_constraints,
+        "power_lines": result.power_lines,
     }
     present = {key: value.model_dump(mode="json") for key, value in sections.items() if value is not None}
     return present or None
@@ -1058,7 +1061,14 @@ def _optional_contexts_snapshot(result: AnalyzeResponse) -> dict[str, Any] | Non
 def _bdot_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
     """Źródła sekcji drogi i zabudowy (BDOT10k) z jawnym statusem — także brak pokrycia i porażka."""
     records: list[SourceRecordData] = []
-    for section in (result.road_context, result.neighbour_buildings, result.land_cover, result.egib, result.market):
+    for section in (
+        result.road_context,
+        result.neighbour_buildings,
+        result.power_lines,
+        result.land_cover,
+        result.egib,
+        result.market,
+    ):
         if section is None or section.source is None:
             continue
         if section is result.market and not market_sources(result.market):

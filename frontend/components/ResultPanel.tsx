@@ -23,6 +23,7 @@ import { RisksSection } from "@/components/ResultRisksSection";
 import { SourcesSection } from "@/components/ResultSourcesSection";
 import { ResultSummary } from "@/components/ResultSummary";
 import { WarningsSection } from "@/components/ResultWarningsSection";
+import { PowerLinesCard } from "@/components/PowerLinesCard";
 import { RoadContextCard } from "@/components/RoadContextCard";
 import { SectionQualityMatrix } from "@/components/SectionQualityMatrix";
 import { TerrainCard } from "@/components/TerrainCard";
@@ -86,6 +87,7 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
       <TerrainCard terrain={result.terrain} />
       <RoadContextCard road={result.road_context} />
       <BuildingsCard buildings={result.neighbour_buildings} />
+      <PowerLinesCard value={result.power_lines} />
       <LandCoverCard value={result.land_cover} />
       <EgibCard value={result.egib} />
       <MarketContext value={result.market} />

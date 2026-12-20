@@ -18,6 +18,7 @@ const LAYER_NAMES = [
   "Formy ochrony przyrody \\(z nazwami\\)",
   "Najbliższa droga \\(oś jezdni, BDOT10k\\)",
   "Budynki w sąsiedztwie 50 m \\(BDOT10k\\)",
+  "Linie energetyczne \\(oś, BDOT10k\\)",
 ] as const;
 
 function volatile(page: Page): Locator[] {

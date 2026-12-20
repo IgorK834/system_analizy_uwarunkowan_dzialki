@@ -76,6 +76,12 @@ import {
   PARCEL_LINE_LAYER_ID,
   PARCEL_LINE_WIDTH,
   PARCEL_SOURCE_ID,
+  POWER_LINES_COLOR,
+  POWER_LINES_FILL_LAYER_ID,
+  POWER_LINES_LINE_DASH,
+  POWER_LINES_LINE_LAYER_ID,
+  POWER_LINES_LINE_WIDTH,
+  POWER_LINES_SOURCE_ID,
   PROTECTION_ZONE_FILL_COLOR,
   PROTECTION_ZONE_FILL_LAYER_ID,
   PROTECTION_ZONE_FILL_OPACITY,
@@ -100,7 +106,7 @@ import {
   type ResultLayerId,
   layerNote,
 } from "@/lib/layerStyles";
-import { buildingMapFeatures, roadMapLayers } from "@/lib/bdot";
+import { buildingMapFeatures, powerLineMapFeatures, roadMapLayers } from "@/lib/bdot";
 import { actMapLayers } from "@/lib/mpzpActs";
 import {
   addOrUpdateGeojsonLayer,
@@ -203,6 +209,11 @@ export function useResultMapLayers(
     () => toFeatureCollection(buildingMapFeatures(result.neighbour_buildings)),
     [result.neighbour_buildings],
   );
+  // Linie energetyczne z BDOT10k (#391): osie przycięte do promienia wyszukiwania.
+  const powerLinesGeojson = useMemo(
+    () => toFeatureCollection(powerLineMapFeatures(result.power_lines)),
+    [result.power_lines],
+  );
 
   // Warstwy GeoJSON (obrys działki, obszar zabudowy) są dodawane/usuwane na
   // istniejącej instancji mapy przekazanej z page.tsx — nigdy nie tworzymy
@@ -257,6 +268,15 @@ export function useResultMapLayers(
       fillOpacity: BUILDINGS_FILL_OPACITY,
       lineColor: BUILDINGS_LINE_COLOR,
       lineWidth: BUILDINGS_LINE_WIDTH,
+    });
+    addOrUpdateGeojsonLayer(map, {
+      sourceId: POWER_LINES_SOURCE_ID,
+      fillLayerId: POWER_LINES_FILL_LAYER_ID,
+      lineLayerId: POWER_LINES_LINE_LAYER_ID,
+      geojson: powerLinesGeojson,
+      lineColor: POWER_LINES_COLOR,
+      lineWidth: POWER_LINES_LINE_WIDTH,
+      lineDasharray: POWER_LINES_LINE_DASH,
     });
     addOrUpdateGeojsonLayer(map, {
       sourceId: ROAD_LINK_SOURCE_ID,
@@ -390,6 +410,11 @@ export function useResultMapLayers(
         lineLayerId: BUILDINGS_LINE_LAYER_ID,
       });
       removeGeojsonLayer(map, {
+        sourceId: POWER_LINES_SOURCE_ID,
+        fillLayerId: POWER_LINES_FILL_LAYER_ID,
+        lineLayerId: POWER_LINES_LINE_LAYER_ID,
+      });
+      removeGeojsonLayer(map, {
         sourceId: ROAD_LINK_SOURCE_ID,
         fillLayerId: ROAD_LINK_FILL_LAYER_ID,
         lineLayerId: ROAD_LINK_LINE_LAYER_ID,
@@ -429,6 +454,7 @@ export function useResultMapLayers(
     roadAxisGeojson,
     roadLinkGeojson,
     buildingsGeojson,
+    powerLinesGeojson,
     coverGeojson,
     areaPartsGeojson,
   ]);
@@ -475,6 +501,7 @@ export function useResultMapLayers(
     roadAxisGeojson,
     roadLinkGeojson,
     buildingsGeojson,
+    powerLinesGeojson,
     coverGeojson,
   ]);
 
@@ -497,6 +524,7 @@ export function useResultMapLayers(
     mpzp_acts: { present: Boolean(mpzpActGeojson || mpzpActBoundaryGeojson), noteCode: "mpzp_acts" },
     road_context: { present: Boolean(roadAxisGeojson), noteCode: "road_context" },
     neighbour_buildings: { present: Boolean(buildingsGeojson), noteCode: "neighbour_buildings" },
+    power_lines: { present: Boolean(powerLinesGeojson), noteCode: "power_lines" },
     land_cover: { present: Boolean(coverGeojson), noteCode: "land_cover" },
   };
 

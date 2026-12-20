@@ -12,11 +12,14 @@ import {
   formatMeters,
   formatPct,
   formatSqm,
+  powerLineMapFeatures,
+  powerLinesOrUnknown,
+  powerLinesStatusNote,
   roadContextOrUnknown,
   roadMapLayers,
   roadStatusNote,
 } from "@/lib/bdot";
-import { BUILDINGS_CASES, ROAD_CASES } from "@/test/bdotFixtures";
+import { BUILDINGS_CASES, POWER_LINES_CASES, ROAD_CASES } from "@/test/bdotFixtures";
 
 describe("lib/bdot", () => {
   it("statusy bez wyniku nigdy nie są opisane jako brak drogi ani brak budynków", () => {
@@ -67,5 +70,31 @@ describe("lib/bdot", () => {
     expect(roadMapLayers(undefined)).toEqual({ axes: [], links: [] });
     expect(buildingMapFeatures(BUILDINGS_CASES.available)).toHaveLength(BUILDINGS_CASES.available.buildings.length);
     expect(buildingMapFeatures(BUILDINGS_CASES.no_coverage)).toEqual([]);
+  });
+
+  it("linie energetyczne: statusy bez wyniku nigdy nie są opisane jako brak linii", () => {
+    for (const status of ["no_match", "no_coverage", "unavailable", "unknown"] as const) {
+      expect(powerLinesStatusNote(status)).toMatch(/nie (dowodzą|oznacza)|nie sprawdzono|nieznana/i);
+    }
+    expect(powerLinesStatusNote("available")).toBeNull();
+  });
+
+  it("linie energetyczne: odpowiedź bez sekcji to stan nieznany z uwagą interpretacyjną", () => {
+    const value = powerLinesOrUnknown(undefined);
+    expect(value.status).toBe("unknown");
+    expect(value.summary).toBeNull(); // null, nie 0 linii
+    expect(value.interpretation_note).toMatch(/operatorem sieci/);
+    expect(powerLinesOrUnknown(POWER_LINES_CASES.available)).toBe(POWER_LINES_CASES.available);
+  });
+
+  it("linie energetyczne: na mapę trafiają tylko osie z geometrią", () => {
+    expect(powerLineMapFeatures(POWER_LINES_CASES.available)).toHaveLength(3);
+    expect(powerLineMapFeatures(POWER_LINES_CASES.no_match)).toEqual([]);
+    expect(powerLineMapFeatures(null)).toEqual([]);
+    const withoutGeometry = {
+      ...POWER_LINES_CASES.available,
+      lines: POWER_LINES_CASES.available.lines.map((line) => ({ ...line, geometry_geojson: null })),
+    };
+    expect(powerLineMapFeatures(withoutGeometry)).toEqual([]);
   });
 });

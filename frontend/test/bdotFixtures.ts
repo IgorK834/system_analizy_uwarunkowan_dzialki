@@ -1,9 +1,10 @@
 /**
  * Sekcje drogi i zabudowy sąsiedniej wygenerowane przez backend (`build_road_context`, `build_neighbour_buildings`)
- * na zamrożonej geometrii raportu — po jednym przypadku na istotną sytuację (Task 23.2–23.3). Nie edytuj ręcznie:
+ * na zamrożonej geometrii raportu — po jednym przypadku na istotną sytuację (Task 23.2–23.3); linie energetyczne (#391)
+ * powstają z przypadku użycia `find_power_lines` na sztywnym porcie. Nie edytuj ręcznie:
  * `python scripts/export_bdot_fixtures.py > ../frontend/test/bdotFixtures.ts`.
  */
-import type { NeighbourBuildingsResult, RoadContextResult } from "@/lib/types";
+import type { NeighbourBuildingsResult, PowerLinesResult, RoadContextResult } from "@/lib/types";
 
 export const ROAD_CASES: Record<string, RoadContextResult> = {
   "available": {
@@ -2704,5 +2705,2657 @@ export const BUILDINGS_CASES: Record<string, NeighbourBuildingsResult> = {
       "data_as_of_status": "known"
     },
     "warnings": []
+  }
+};
+
+export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
+  "available": {
+    "schema_version": "1.0",
+    "status": "available",
+    "reason_code": null,
+    "distance_reference": "parcel_polygon_to_power_line_axis",
+    "radius_m": 200.0,
+    "candidate_limit": 25,
+    "summary": {
+      "count": 3,
+      "medium_count": 1,
+      "high_count": 1,
+      "extra_high_count": 1,
+      "unknown_class_count": 0,
+      "intersecting_count": 1,
+      "within_indicative_strip_count": 1,
+      "nearest_distance_m": 0.0
+    },
+    "lines": [
+      {
+        "line_id": "28BA1C52-0001-8554-E053-CC2BA8C0F941",
+        "distance_m": 0.0,
+        "relation": "intersects",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922342176,
+                50.059236445
+              ],
+              [
+                19.922362873,
+                50.060315904
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0001-8554-E053-CC2BA8C0F941",
+            "distance_m": 0.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0002-8554-E053-CC2BA8C0F941",
+        "distance_m": 61.5,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921482838,
+                50.05924327
+              ],
+              [
+                19.921503517,
+                50.06032273
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0002-8554-E053-CC2BA8C0F941",
+            "distance_m": 61.5,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0003-8554-E053-CC2BA8C0F941",
+        "distance_m": 148.25,
+        "relation": "disjoint",
+        "voltage_class": "extra_high",
+        "kind": "linia elektroenergetyczna najwyższego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 32.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.920270683,
+                50.059252887
+              ],
+              [
+                19.920291334,
+                50.060332347
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0003-8554-E053-CC2BA8C0F941",
+            "distance_m": 148.25,
+            "voltage_class": "extra_high",
+            "kind": "linia elektroenergetyczna najwyższego napięcia"
+          }
+        }
+      }
+    ],
+    "lines_truncated": false,
+    "search_area_within_coverage": true,
+    "release": {
+      "data_release_id": 21,
+      "version_label": "bdot10k-1261-1355c5a51538",
+      "teryt_powiat": "1261",
+      "data_as_of": "2026-01-22",
+      "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "imported_at": "2026-09-02T09:00:00Z"
+    },
+    "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
+    "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
+    "source": {
+      "data_as_of": "2026-01-22",
+      "data_as_of_basis": "BDOT10k: data wersji obiektów w paczce",
+      "data_as_of_reason": null,
+      "source_id": "bdot10k",
+      "source_version": "bdot10k-1261-1355c5a51538",
+      "artifact_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "data_release_id": 21,
+      "act_version": null,
+      "source_name": "BDOT10k",
+      "source_url": "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/12/1261_GML.zip",
+      "fetched_at": "2026-09-02T09:00:00Z",
+      "response_status": null,
+      "confidence": 0.9,
+      "manual_review_required": false,
+      "data_as_of_status": "known"
+    },
+    "warnings": []
+  },
+  "crowded": {
+    "schema_version": "1.0",
+    "status": "available",
+    "reason_code": null,
+    "distance_reference": "parcel_polygon_to_power_line_axis",
+    "radius_m": 200.0,
+    "candidate_limit": 40,
+    "summary": {
+      "count": 30,
+      "medium_count": 15,
+      "high_count": 15,
+      "extra_high_count": 0,
+      "unknown_class_count": 0,
+      "intersecting_count": 0,
+      "within_indicative_strip_count": 8,
+      "nearest_distance_m": 5.0
+    },
+    "lines": [
+      {
+        "line_id": "28BA1C52-0064-8554-E053-CC2BA8C0F941",
+        "distance_m": 5.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922272311,
+                50.059237
+              ],
+              [
+                19.922293007,
+                50.060316459
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0064-8554-E053-CC2BA8C0F941",
+            "distance_m": 5.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0065-8554-E053-CC2BA8C0F941",
+        "distance_m": 6.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922258338,
+                50.059237111
+              ],
+              [
+                19.922279034,
+                50.06031657
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0065-8554-E053-CC2BA8C0F941",
+            "distance_m": 6.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0066-8554-E053-CC2BA8C0F941",
+        "distance_m": 7.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922244365,
+                50.059237222
+              ],
+              [
+                19.92226506,
+                50.060316681
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0066-8554-E053-CC2BA8C0F941",
+            "distance_m": 7.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0067-8554-E053-CC2BA8C0F941",
+        "distance_m": 8.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922230392,
+                50.059237333
+              ],
+              [
+                19.922251087,
+                50.060316792
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0067-8554-E053-CC2BA8C0F941",
+            "distance_m": 8.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0068-8554-E053-CC2BA8C0F941",
+        "distance_m": 9.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922216419,
+                50.059237444
+              ],
+              [
+                19.922237114,
+                50.060316903
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0068-8554-E053-CC2BA8C0F941",
+            "distance_m": 9.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0069-8554-E053-CC2BA8C0F941",
+        "distance_m": 10.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922202446,
+                50.059237555
+              ],
+              [
+                19.922223141,
+                50.060317014
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0069-8554-E053-CC2BA8C0F941",
+            "distance_m": 10.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006A-8554-E053-CC2BA8C0F941",
+        "distance_m": 11.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922188473,
+                50.059237666
+              ],
+              [
+                19.922209167,
+                50.060317125
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006A-8554-E053-CC2BA8C0F941",
+            "distance_m": 11.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006B-8554-E053-CC2BA8C0F941",
+        "distance_m": 12.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.9221745,
+                50.059237777
+              ],
+              [
+                19.922195194,
+                50.060317236
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006B-8554-E053-CC2BA8C0F941",
+            "distance_m": 12.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006C-8554-E053-CC2BA8C0F941",
+        "distance_m": 13.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922160527,
+                50.059237888
+              ],
+              [
+                19.922181221,
+                50.060317347
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006C-8554-E053-CC2BA8C0F941",
+            "distance_m": 13.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006D-8554-E053-CC2BA8C0F941",
+        "distance_m": 14.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922146554,
+                50.059237999
+              ],
+              [
+                19.922167247,
+                50.060317458
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006D-8554-E053-CC2BA8C0F941",
+            "distance_m": 14.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006E-8554-E053-CC2BA8C0F941",
+        "distance_m": 15.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922132581,
+                50.05923811
+              ],
+              [
+                19.922153274,
+                50.060317569
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006E-8554-E053-CC2BA8C0F941",
+            "distance_m": 15.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006F-8554-E053-CC2BA8C0F941",
+        "distance_m": 16.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922118608,
+                50.059238221
+              ],
+              [
+                19.922139301,
+                50.06031768
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006F-8554-E053-CC2BA8C0F941",
+            "distance_m": 16.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0070-8554-E053-CC2BA8C0F941",
+        "distance_m": 17.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922104635,
+                50.059238332
+              ],
+              [
+                19.922125328,
+                50.060317791
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0070-8554-E053-CC2BA8C0F941",
+            "distance_m": 17.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0071-8554-E053-CC2BA8C0F941",
+        "distance_m": 18.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922090662,
+                50.059238443
+              ],
+              [
+                19.922111354,
+                50.060317902
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0071-8554-E053-CC2BA8C0F941",
+            "distance_m": 18.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0072-8554-E053-CC2BA8C0F941",
+        "distance_m": 19.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922076689,
+                50.059238554
+              ],
+              [
+                19.922097381,
+                50.060318013
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0072-8554-E053-CC2BA8C0F941",
+            "distance_m": 19.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0073-8554-E053-CC2BA8C0F941",
+        "distance_m": 20.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922062716,
+                50.059238665
+              ],
+              [
+                19.922083408,
+                50.060318124
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0073-8554-E053-CC2BA8C0F941",
+            "distance_m": 20.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0074-8554-E053-CC2BA8C0F941",
+        "distance_m": 21.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922048743,
+                50.059238776
+              ],
+              [
+                19.922069435,
+                50.060318235
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0074-8554-E053-CC2BA8C0F941",
+            "distance_m": 21.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0075-8554-E053-CC2BA8C0F941",
+        "distance_m": 22.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922034771,
+                50.059238887
+              ],
+              [
+                19.922055461,
+                50.060318346
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0075-8554-E053-CC2BA8C0F941",
+            "distance_m": 22.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0076-8554-E053-CC2BA8C0F941",
+        "distance_m": 23.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922020798,
+                50.059238998
+              ],
+              [
+                19.922041488,
+                50.060318457
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0076-8554-E053-CC2BA8C0F941",
+            "distance_m": 23.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0077-8554-E053-CC2BA8C0F941",
+        "distance_m": 24.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922006825,
+                50.059239109
+              ],
+              [
+                19.922027515,
+                50.060318568
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0077-8554-E053-CC2BA8C0F941",
+            "distance_m": 24.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0078-8554-E053-CC2BA8C0F941",
+        "distance_m": 25.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921992852,
+                50.05923922
+              ],
+              [
+                19.922013541,
+                50.060318679
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0078-8554-E053-CC2BA8C0F941",
+            "distance_m": 25.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0079-8554-E053-CC2BA8C0F941",
+        "distance_m": 26.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921978879,
+                50.059239331
+              ],
+              [
+                19.921999568,
+                50.06031879
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0079-8554-E053-CC2BA8C0F941",
+            "distance_m": 26.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007A-8554-E053-CC2BA8C0F941",
+        "distance_m": 27.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921964906,
+                50.059239442
+              ],
+              [
+                19.921985595,
+                50.060318901
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007A-8554-E053-CC2BA8C0F941",
+            "distance_m": 27.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007B-8554-E053-CC2BA8C0F941",
+        "distance_m": 28.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921950933,
+                50.059239553
+              ],
+              [
+                19.921971622,
+                50.060319012
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007B-8554-E053-CC2BA8C0F941",
+            "distance_m": 28.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007C-8554-E053-CC2BA8C0F941",
+        "distance_m": 29.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.92193696,
+                50.059239664
+              ],
+              [
+                19.921957648,
+                50.060319123
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007C-8554-E053-CC2BA8C0F941",
+            "distance_m": 29.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007D-8554-E053-CC2BA8C0F941",
+        "distance_m": 30.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921922987,
+                50.059239775
+              ],
+              [
+                19.921943675,
+                50.060319234
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007D-8554-E053-CC2BA8C0F941",
+            "distance_m": 30.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007E-8554-E053-CC2BA8C0F941",
+        "distance_m": 31.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921909014,
+                50.059239886
+              ],
+              [
+                19.921929702,
+                50.060319345
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007E-8554-E053-CC2BA8C0F941",
+            "distance_m": 31.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007F-8554-E053-CC2BA8C0F941",
+        "distance_m": 32.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921895041,
+                50.059239997
+              ],
+              [
+                19.921915728,
+                50.060319456
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007F-8554-E053-CC2BA8C0F941",
+            "distance_m": 32.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0080-8554-E053-CC2BA8C0F941",
+        "distance_m": 33.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921881068,
+                50.059240108
+              ],
+              [
+                19.921901755,
+                50.060319567
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0080-8554-E053-CC2BA8C0F941",
+            "distance_m": 33.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0081-8554-E053-CC2BA8C0F941",
+        "distance_m": 34.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921867095,
+                50.059240219
+              ],
+              [
+                19.921887782,
+                50.060319678
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0081-8554-E053-CC2BA8C0F941",
+            "distance_m": 34.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      }
+    ],
+    "lines_truncated": false,
+    "search_area_within_coverage": true,
+    "release": {
+      "data_release_id": 21,
+      "version_label": "bdot10k-1261-1355c5a51538",
+      "teryt_powiat": "1261",
+      "data_as_of": "2026-01-22",
+      "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "imported_at": "2026-09-02T09:00:00Z"
+    },
+    "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
+    "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
+    "source": {
+      "data_as_of": "2026-01-22",
+      "data_as_of_basis": "BDOT10k: data wersji obiektów w paczce",
+      "data_as_of_reason": null,
+      "source_id": "bdot10k",
+      "source_version": "bdot10k-1261-1355c5a51538",
+      "artifact_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "data_release_id": 21,
+      "act_version": null,
+      "source_name": "BDOT10k",
+      "source_url": "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/12/1261_GML.zip",
+      "fetched_at": "2026-09-02T09:00:00Z",
+      "response_status": null,
+      "confidence": 0.9,
+      "manual_review_required": false,
+      "data_as_of_status": "known"
+    },
+    "warnings": []
+  },
+  "truncated": {
+    "schema_version": "1.0",
+    "status": "available",
+    "reason_code": null,
+    "distance_reference": "parcel_polygon_to_power_line_axis",
+    "radius_m": 200.0,
+    "candidate_limit": 29,
+    "summary": {
+      "count": 29,
+      "medium_count": 14,
+      "high_count": 15,
+      "extra_high_count": 0,
+      "unknown_class_count": 0,
+      "intersecting_count": 0,
+      "within_indicative_strip_count": 8,
+      "nearest_distance_m": 5.0
+    },
+    "lines": [
+      {
+        "line_id": "28BA1C52-0064-8554-E053-CC2BA8C0F941",
+        "distance_m": 5.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922272311,
+                50.059237
+              ],
+              [
+                19.922293007,
+                50.060316459
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0064-8554-E053-CC2BA8C0F941",
+            "distance_m": 5.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0065-8554-E053-CC2BA8C0F941",
+        "distance_m": 6.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922258338,
+                50.059237111
+              ],
+              [
+                19.922279034,
+                50.06031657
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0065-8554-E053-CC2BA8C0F941",
+            "distance_m": 6.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0066-8554-E053-CC2BA8C0F941",
+        "distance_m": 7.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922244365,
+                50.059237222
+              ],
+              [
+                19.92226506,
+                50.060316681
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0066-8554-E053-CC2BA8C0F941",
+            "distance_m": 7.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0067-8554-E053-CC2BA8C0F941",
+        "distance_m": 8.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922230392,
+                50.059237333
+              ],
+              [
+                19.922251087,
+                50.060316792
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0067-8554-E053-CC2BA8C0F941",
+            "distance_m": 8.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0068-8554-E053-CC2BA8C0F941",
+        "distance_m": 9.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922216419,
+                50.059237444
+              ],
+              [
+                19.922237114,
+                50.060316903
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0068-8554-E053-CC2BA8C0F941",
+            "distance_m": 9.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0069-8554-E053-CC2BA8C0F941",
+        "distance_m": 10.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922202446,
+                50.059237555
+              ],
+              [
+                19.922223141,
+                50.060317014
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0069-8554-E053-CC2BA8C0F941",
+            "distance_m": 10.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006A-8554-E053-CC2BA8C0F941",
+        "distance_m": 11.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922188473,
+                50.059237666
+              ],
+              [
+                19.922209167,
+                50.060317125
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006A-8554-E053-CC2BA8C0F941",
+            "distance_m": 11.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006B-8554-E053-CC2BA8C0F941",
+        "distance_m": 12.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.9221745,
+                50.059237777
+              ],
+              [
+                19.922195194,
+                50.060317236
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006B-8554-E053-CC2BA8C0F941",
+            "distance_m": 12.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006C-8554-E053-CC2BA8C0F941",
+        "distance_m": 13.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922160527,
+                50.059237888
+              ],
+              [
+                19.922181221,
+                50.060317347
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006C-8554-E053-CC2BA8C0F941",
+            "distance_m": 13.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006D-8554-E053-CC2BA8C0F941",
+        "distance_m": 14.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922146554,
+                50.059237999
+              ],
+              [
+                19.922167247,
+                50.060317458
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006D-8554-E053-CC2BA8C0F941",
+            "distance_m": 14.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006E-8554-E053-CC2BA8C0F941",
+        "distance_m": 15.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922132581,
+                50.05923811
+              ],
+              [
+                19.922153274,
+                50.060317569
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006E-8554-E053-CC2BA8C0F941",
+            "distance_m": 15.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-006F-8554-E053-CC2BA8C0F941",
+        "distance_m": 16.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922118608,
+                50.059238221
+              ],
+              [
+                19.922139301,
+                50.06031768
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-006F-8554-E053-CC2BA8C0F941",
+            "distance_m": 16.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0070-8554-E053-CC2BA8C0F941",
+        "distance_m": 17.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922104635,
+                50.059238332
+              ],
+              [
+                19.922125328,
+                50.060317791
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0070-8554-E053-CC2BA8C0F941",
+            "distance_m": 17.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0071-8554-E053-CC2BA8C0F941",
+        "distance_m": 18.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922090662,
+                50.059238443
+              ],
+              [
+                19.922111354,
+                50.060317902
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0071-8554-E053-CC2BA8C0F941",
+            "distance_m": 18.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0072-8554-E053-CC2BA8C0F941",
+        "distance_m": 19.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922076689,
+                50.059238554
+              ],
+              [
+                19.922097381,
+                50.060318013
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0072-8554-E053-CC2BA8C0F941",
+            "distance_m": 19.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0073-8554-E053-CC2BA8C0F941",
+        "distance_m": 20.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922062716,
+                50.059238665
+              ],
+              [
+                19.922083408,
+                50.060318124
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0073-8554-E053-CC2BA8C0F941",
+            "distance_m": 20.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0074-8554-E053-CC2BA8C0F941",
+        "distance_m": 21.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922048743,
+                50.059238776
+              ],
+              [
+                19.922069435,
+                50.060318235
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0074-8554-E053-CC2BA8C0F941",
+            "distance_m": 21.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0075-8554-E053-CC2BA8C0F941",
+        "distance_m": 22.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922034771,
+                50.059238887
+              ],
+              [
+                19.922055461,
+                50.060318346
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0075-8554-E053-CC2BA8C0F941",
+            "distance_m": 22.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0076-8554-E053-CC2BA8C0F941",
+        "distance_m": 23.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922020798,
+                50.059238998
+              ],
+              [
+                19.922041488,
+                50.060318457
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0076-8554-E053-CC2BA8C0F941",
+            "distance_m": 23.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0077-8554-E053-CC2BA8C0F941",
+        "distance_m": 24.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922006825,
+                50.059239109
+              ],
+              [
+                19.922027515,
+                50.060318568
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0077-8554-E053-CC2BA8C0F941",
+            "distance_m": 24.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0078-8554-E053-CC2BA8C0F941",
+        "distance_m": 25.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921992852,
+                50.05923922
+              ],
+              [
+                19.922013541,
+                50.060318679
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0078-8554-E053-CC2BA8C0F941",
+            "distance_m": 25.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0079-8554-E053-CC2BA8C0F941",
+        "distance_m": 26.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921978879,
+                50.059239331
+              ],
+              [
+                19.921999568,
+                50.06031879
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0079-8554-E053-CC2BA8C0F941",
+            "distance_m": 26.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007A-8554-E053-CC2BA8C0F941",
+        "distance_m": 27.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921964906,
+                50.059239442
+              ],
+              [
+                19.921985595,
+                50.060318901
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007A-8554-E053-CC2BA8C0F941",
+            "distance_m": 27.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007B-8554-E053-CC2BA8C0F941",
+        "distance_m": 28.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921950933,
+                50.059239553
+              ],
+              [
+                19.921971622,
+                50.060319012
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007B-8554-E053-CC2BA8C0F941",
+            "distance_m": 28.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007C-8554-E053-CC2BA8C0F941",
+        "distance_m": 29.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.92193696,
+                50.059239664
+              ],
+              [
+                19.921957648,
+                50.060319123
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007C-8554-E053-CC2BA8C0F941",
+            "distance_m": 29.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007D-8554-E053-CC2BA8C0F941",
+        "distance_m": 30.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921922987,
+                50.059239775
+              ],
+              [
+                19.921943675,
+                50.060319234
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007D-8554-E053-CC2BA8C0F941",
+            "distance_m": 30.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007E-8554-E053-CC2BA8C0F941",
+        "distance_m": 31.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921909014,
+                50.059239886
+              ],
+              [
+                19.921929702,
+                50.060319345
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007E-8554-E053-CC2BA8C0F941",
+            "distance_m": 31.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-007F-8554-E053-CC2BA8C0F941",
+        "distance_m": 32.0,
+        "relation": "disjoint",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921895041,
+                50.059239997
+              ],
+              [
+                19.921915728,
+                50.060319456
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-007F-8554-E053-CC2BA8C0F941",
+            "distance_m": 32.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0080-8554-E053-CC2BA8C0F941",
+        "distance_m": 33.0,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921881068,
+                50.059240108
+              ],
+              [
+                19.921901755,
+                50.060319567
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0080-8554-E053-CC2BA8C0F941",
+            "distance_m": 33.0,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      }
+    ],
+    "lines_truncated": true,
+    "search_area_within_coverage": true,
+    "release": {
+      "data_release_id": 21,
+      "version_label": "bdot10k-1261-1355c5a51538",
+      "teryt_powiat": "1261",
+      "data_as_of": "2026-01-22",
+      "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "imported_at": "2026-09-02T09:00:00Z"
+    },
+    "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
+    "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
+    "source": {
+      "data_as_of": "2026-01-22",
+      "data_as_of_basis": "BDOT10k: data wersji obiektów w paczce",
+      "data_as_of_reason": null,
+      "source_id": "bdot10k",
+      "source_version": "bdot10k-1261-1355c5a51538",
+      "artifact_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "data_release_id": 21,
+      "act_version": null,
+      "source_name": "BDOT10k",
+      "source_url": "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/12/1261_GML.zip",
+      "fetched_at": "2026-09-02T09:00:00Z",
+      "response_status": null,
+      "confidence": 0.9,
+      "manual_review_required": false,
+      "data_as_of_status": "known"
+    },
+    "warnings": [
+      "W promieniu 200 m jest więcej niż 29 linii — pokazano 29 najbliższych; zestawienie liczy tylko pokazane."
+    ]
+  },
+  "partial_coverage": {
+    "schema_version": "1.0",
+    "status": "available",
+    "reason_code": null,
+    "distance_reference": "parcel_polygon_to_power_line_axis",
+    "radius_m": 200.0,
+    "candidate_limit": 25,
+    "summary": {
+      "count": 3,
+      "medium_count": 1,
+      "high_count": 1,
+      "extra_high_count": 1,
+      "unknown_class_count": 0,
+      "intersecting_count": 1,
+      "within_indicative_strip_count": 1,
+      "nearest_distance_m": 0.0
+    },
+    "lines": [
+      {
+        "line_id": "28BA1C52-0001-8554-E053-CC2BA8C0F941",
+        "distance_m": 0.0,
+        "relation": "intersects",
+        "voltage_class": "medium",
+        "kind": "linia elektroenergetyczna średniego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 7.5,
+        "within_indicative_strip": true,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.922342176,
+                50.059236445
+              ],
+              [
+                19.922362873,
+                50.060315904
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0001-8554-E053-CC2BA8C0F941",
+            "distance_m": 0.0,
+            "voltage_class": "medium",
+            "kind": "linia elektroenergetyczna średniego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0002-8554-E053-CC2BA8C0F941",
+        "distance_m": 61.5,
+        "relation": "disjoint",
+        "voltage_class": "high",
+        "kind": "linia elektroenergetyczna wysokiego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 18.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.921482838,
+                50.05924327
+              ],
+              [
+                19.921503517,
+                50.06032273
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0002-8554-E053-CC2BA8C0F941",
+            "distance_m": 61.5,
+            "voltage_class": "high",
+            "kind": "linia elektroenergetyczna wysokiego napięcia"
+          }
+        }
+      },
+      {
+        "line_id": "28BA1C52-0003-8554-E053-CC2BA8C0F941",
+        "distance_m": 148.25,
+        "relation": "disjoint",
+        "voltage_class": "extra_high",
+        "kind": "linia elektroenergetyczna najwyższego napięcia",
+        "existence_category": "eksploatowany",
+        "length_in_radius_m": 120.0,
+        "indicative_strip_half_width_m": 32.0,
+        "within_indicative_strip": false,
+        "feature_version": "2026-01-22T00:00:00+00:00",
+        "geometry_geojson": {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                19.920270683,
+                50.059252887
+              ],
+              [
+                19.920291334,
+                50.060332347
+              ]
+            ]
+          },
+          "properties": {
+            "layer": "power_lines",
+            "line_id": "28BA1C52-0003-8554-E053-CC2BA8C0F941",
+            "distance_m": 148.25,
+            "voltage_class": "extra_high",
+            "kind": "linia elektroenergetyczna najwyższego napięcia"
+          }
+        }
+      }
+    ],
+    "lines_truncated": false,
+    "search_area_within_coverage": false,
+    "release": {
+      "data_release_id": 21,
+      "version_label": "bdot10k-1261-1355c5a51538",
+      "teryt_powiat": "1261",
+      "data_as_of": "2026-01-22",
+      "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "imported_at": "2026-09-02T09:00:00Z"
+    },
+    "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
+    "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
+    "source": {
+      "data_as_of": "2026-01-22",
+      "data_as_of_basis": "BDOT10k: data wersji obiektów w paczce",
+      "data_as_of_reason": null,
+      "source_id": "bdot10k",
+      "source_version": "bdot10k-1261-1355c5a51538",
+      "artifact_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "data_release_id": 21,
+      "act_version": null,
+      "source_name": "BDOT10k",
+      "source_url": "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/12/1261_GML.zip",
+      "fetched_at": "2026-09-02T09:00:00Z",
+      "response_status": null,
+      "confidence": 0.6,
+      "manual_review_required": true,
+      "data_as_of_status": "known"
+    },
+    "warnings": [
+      "Promień 200 m wykracza poza zasięg zaimportowanego powiatu — linie poza zasięgiem nie zostały sprawdzone."
+    ]
+  },
+  "no_match": {
+    "schema_version": "1.0",
+    "status": "no_match",
+    "reason_code": "SEARCH_RADIUS_EXHAUSTED",
+    "distance_reference": "parcel_polygon_to_power_line_axis",
+    "radius_m": 200.0,
+    "candidate_limit": 25,
+    "summary": {
+      "count": 0,
+      "medium_count": 0,
+      "high_count": 0,
+      "extra_high_count": 0,
+      "unknown_class_count": 0,
+      "intersecting_count": 0,
+      "within_indicative_strip_count": 0,
+      "nearest_distance_m": null
+    },
+    "lines": [],
+    "lines_truncated": false,
+    "search_area_within_coverage": true,
+    "release": {
+      "data_release_id": 21,
+      "version_label": "bdot10k-1261-1355c5a51538",
+      "teryt_powiat": "1261",
+      "data_as_of": "2026-01-22",
+      "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "imported_at": "2026-09-02T09:00:00Z"
+    },
+    "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
+    "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
+    "source": {
+      "data_as_of": "2026-01-22",
+      "data_as_of_basis": "BDOT10k: data wersji obiektów w paczce",
+      "data_as_of_reason": null,
+      "source_id": "bdot10k",
+      "source_version": "bdot10k-1261-1355c5a51538",
+      "artifact_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "data_release_id": 21,
+      "act_version": null,
+      "source_name": "BDOT10k",
+      "source_url": "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/12/1261_GML.zip",
+      "fetched_at": "2026-09-02T09:00:00Z",
+      "response_status": null,
+      "confidence": 0.9,
+      "manual_review_required": false,
+      "data_as_of_status": "known"
+    },
+    "warnings": [
+      "Nie znaleziono istniejących linii energetycznych BDOT10k w promieniu 200 m. Brak kandydata w ograniczonym zasięgu nie dowodzi braku linii."
+    ]
+  },
+  "no_coverage": {
+    "schema_version": "1.0",
+    "status": "no_coverage",
+    "reason_code": "OUTSIDE_COVERAGE",
+    "distance_reference": "parcel_polygon_to_power_line_axis",
+    "radius_m": 200.0,
+    "candidate_limit": 25,
+    "summary": null,
+    "lines": [],
+    "lines_truncated": false,
+    "search_area_within_coverage": null,
+    "release": null,
+    "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
+    "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
+    "source": {
+      "data_as_of": null,
+      "data_as_of_basis": null,
+      "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+      "source_id": "bdot10k",
+      "source_version": null,
+      "artifact_sha256": null,
+      "data_release_id": null,
+      "act_version": null,
+      "source_name": "BDOT10k",
+      "source_url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/BDOT/WFS/PobieranieBDOT10k?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+      "fetched_at": null,
+      "response_status": null,
+      "confidence": 0.0,
+      "manual_review_required": false,
+      "data_as_of_status": "unknown"
+    },
+    "warnings": [
+      "Działka leży poza zasięgiem zaimportowanych powiatów BDOT10k — linii energetycznych nie sprawdzono. Nie oznacza to braku linii."
+    ]
+  },
+  "class_not_imported": {
+    "schema_version": "1.0",
+    "status": "no_coverage",
+    "reason_code": "POWER_LINES_NOT_IMPORTED",
+    "distance_reference": "parcel_polygon_to_power_line_axis",
+    "radius_m": 200.0,
+    "candidate_limit": 25,
+    "summary": null,
+    "lines": [],
+    "lines_truncated": false,
+    "search_area_within_coverage": null,
+    "release": {
+      "data_release_id": 21,
+      "version_label": "bdot10k-1261-1355c5a51538",
+      "teryt_powiat": "1261",
+      "data_as_of": "2026-01-22",
+      "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "imported_at": "2026-09-02T09:00:00Z"
+    },
+    "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
+    "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
+    "source": {
+      "data_as_of": "2026-01-22",
+      "data_as_of_basis": "BDOT10k: data wersji obiektów w paczce",
+      "data_as_of_reason": null,
+      "source_id": "bdot10k",
+      "source_version": "bdot10k-1261-1355c5a51538",
+      "artifact_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "data_release_id": 21,
+      "act_version": null,
+      "source_name": "BDOT10k",
+      "source_url": "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/12/1261_GML.zip",
+      "fetched_at": "2026-09-02T09:00:00Z",
+      "response_status": null,
+      "confidence": 0.0,
+      "manual_review_required": false,
+      "data_as_of_status": "known"
+    },
+    "warnings": [
+      "Wydanie BDOT10k tego powiatu nie zawiera klasy linii energetycznych (OT_SULN_L) — linii nie sprawdzono. Nie oznacza to braku linii."
+    ]
+  },
+  "unavailable": {
+    "schema_version": "1.0",
+    "status": "unavailable",
+    "reason_code": "QUERY_TIMEOUT",
+    "distance_reference": "parcel_polygon_to_power_line_axis",
+    "radius_m": 200.0,
+    "candidate_limit": 25,
+    "summary": null,
+    "lines": [],
+    "lines_truncated": false,
+    "search_area_within_coverage": null,
+    "release": {
+      "data_release_id": 21,
+      "version_label": "bdot10k-1261-1355c5a51538",
+      "teryt_powiat": "1261",
+      "data_as_of": "2026-01-22",
+      "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "imported_at": "2026-09-02T09:00:00Z"
+    },
+    "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
+    "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
+    "source": {
+      "data_as_of": "2026-01-22",
+      "data_as_of_basis": "BDOT10k: data wersji obiektów w paczce",
+      "data_as_of_reason": null,
+      "source_id": "bdot10k",
+      "source_version": "bdot10k-1261-1355c5a51538",
+      "artifact_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
+      "data_release_id": 21,
+      "act_version": null,
+      "source_name": "BDOT10k",
+      "source_url": "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/12/1261_GML.zip",
+      "fetched_at": "2026-09-02T09:00:00Z",
+      "response_status": null,
+      "confidence": 0.0,
+      "manual_review_required": true,
+      "data_as_of_status": "known"
+    },
+    "warnings": [
+      "Zapytanie o linie energetyczne nie powiodło się (QUERY_TIMEOUT) — odległości nie policzono."
+    ]
   }
 };

@@ -900,6 +900,37 @@
   {% if buildings.release %}<p class="note">Wydanie danych: powiat {{ buildings.release.powiat }}, <span class="mono">{{ buildings.release.label }}</span> (#{{ buildings.release.id }}), stan danych na {{ na(buildings.release.data_as_of) }}</p>{% endif %}
   {% if buildings.source %}<p class="note">Źródło: {{ source_line(buildings.source) }}</p>{% endif %}
   {% for warning in buildings.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
+
+  <h3 id="sec-power-lines">Linie energetyczne</h3>
+  {% if power_lines.status in ("available", "no_match") %}<p class="informational" data-block="power-lines-note">{{ power_lines.note }}</p>{% endif %}
+  {% if power_lines.status == "available" and power_lines.summary %}
+  <h4>Tabela 7.6. Linie energetyczne w promieniu {{ power_lines.radius }} od działki (BDOT10k) {{ kind("computed") }}</h4>
+  <table class="data" data-block="power-lines-summary">
+    <tr><th>Linie w promieniu</th><td>{{ power_lines.summary.count }} (średnie napięcie: {{ power_lines.summary.medium }}; wysokie: {{ power_lines.summary.high }}; najwyższe: {{ power_lines.summary.extra_high }}{% if power_lines.summary.unknown_class %}; klasa nieustalona: {{ power_lines.summary.unknown_class }}{% endif %})</td></tr>
+    <tr><th>Najbliższa linia</th><td>{{ power_lines.summary.nearest }}</td></tr>
+    <tr><th>Linie przecinające lub stykające się z działką</th><td>{{ power_lines.summary.intersecting }}</td></tr>
+    <tr><th>Linie, których orientacyjny pas obejmuje działkę</th><td>{{ power_lines.summary.within_strip }} <small>({{ power_lines.strip_disclaimer }})</small></td></tr>
+  </table>
+  {% if power_lines.listed %}
+  <h4>Tabela 7.7. Najbliższe linie energetyczne {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="power-lines-list">
+    <thead><tr><th>Linia</th><th class="num">Odległość</th><th>Położenie</th><th>Klasa napięcia</th><th class="num">Długość w promieniu</th><th>Orientacyjny pas</th></tr></thead>
+    <tbody>
+    {% for item in power_lines.listed %}
+      <tr><td class="mono">{{ item.id[:13] }}…</td><td class="num">{{ item.distance }}</td><td>{{ item.relation }}</td><td>{{ item.voltage }}</td><td class="num">{{ item.length }}</td><td>{{ item.strip }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if power_lines.items_total > power_lines.items_shown or power_lines.items_truncated %}<p class="note">Pokazano {{ power_lines.items_shown }} z {{ power_lines.items_total }} najbliższych linii; pełna lista jest w pakiecie audytowym.</p>{% endif %}
+  {% endif %}
+  {% elif power_lines.status == "no_match" %}
+  <p class="empty" data-block="power-lines-empty">W promieniu {{ power_lines.radius }} nie znaleziono istniejących linii energetycznych BDOT10k; ograniczony zasięg wyszukiwania i niekompletność danych nie dowodzą braku linii.</p>
+  {% else %}
+  <p class="empty" data-block="power-lines-empty">{{ power_lines.status_label|capitalize }}{% if power_lines.reason and power_lines.status != "unknown" %} ({{ power_lines.reason }}){% endif %}. Brak danych nie oznacza braku linii energetycznych.</p>
+  {% endif %}
+  {% if power_lines.release %}<p class="note">Wydanie danych: powiat {{ power_lines.release.powiat }}, <span class="mono">{{ power_lines.release.label }}</span> (#{{ power_lines.release.id }}), stan danych na {{ na(power_lines.release.data_as_of) }}</p>{% endif %}
+  {% if power_lines.source %}<p class="note">Źródło: {{ source_line(power_lines.source) }}</p>{% endif %}
+  {% if power_lines.status != "unknown" %}{% for warning in power_lines.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}{% endif %}
 </section>
 
 {# ---------- 8. Jakość i kompletność ---------- #}

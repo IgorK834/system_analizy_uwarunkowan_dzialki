@@ -1371,6 +1371,56 @@ export type NeighbourBuildingsResult = {
   warnings: string[];
 };
 
+export type PowerLineVoltageClass = "medium" | "high" | "extra_high" | "unknown";
+export type PowerLineRelation = "intersects" | "touches" | "disjoint";
+
+/** Linia energetyczna z BDOT10k (#391): fakty geometryczne i klasa napięcia; bez oceny stref ochronnych. */
+export type PowerLineItem = {
+  line_id: string;
+  distance_m: number;
+  relation: PowerLineRelation;
+  voltage_class: PowerLineVoltageClass;
+  kind: string;
+  existence_category: string | null;
+  length_in_radius_m: number | null;
+  /** Orientacyjna półszerokość pasa od osi; null — klasa nieznana (null ≠ 0). */
+  indicative_strip_half_width_m: number | null;
+  within_indicative_strip: boolean | null;
+  feature_version: string | null;
+  geometry_geojson: Record<string, unknown> | null;
+};
+
+export type PowerLinesSummary = {
+  count: number;
+  medium_count: number;
+  high_count: number;
+  extra_high_count: number;
+  unknown_class_count: number;
+  intersecting_count: number;
+  within_indicative_strip_count: number;
+  /** null, gdy w promieniu nie znaleziono linii (null ≠ 0 m). */
+  nearest_distance_m: number | null;
+};
+
+/** Linie energetyczne w otoczeniu działki (#391). Brak linii w promieniu nie dowodzi ich braku. */
+export type PowerLinesResult = {
+  schema_version: string;
+  status: BdotContextStatus;
+  reason_code: string | null;
+  distance_reference: string;
+  radius_m: number | null;
+  candidate_limit: number | null;
+  summary: PowerLinesSummary | null;
+  lines: PowerLineItem[];
+  lines_truncated: boolean;
+  search_area_within_coverage: boolean | null;
+  release: BdotReleaseInfo | null;
+  interpretation_note: string;
+  strip_disclaimer: string;
+  source: SourceMetadata | null;
+  warnings: string[];
+};
+
 /** Status sekcji według kontraktu źródła (BK-504) — niezależny od świeżości. */
 export type SectionQualityStatus =
   | "available"
@@ -1729,6 +1779,8 @@ export type AnalyzeResponse = {
   road_context?: RoadContextResult | null;
   /** Zabudowa sąsiednia z BDOT10k; brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
   neighbour_buildings?: NeighbourBuildingsResult | null;
+  /** Linie energetyczne z BDOT10k (#391); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
+  power_lines?: PowerLinesResult | null;
   /** Macierz kompletności i świeżości sekcji; brak pola = odpowiedź sprzed BK-504. */
   section_quality?: SectionQualityMatrix | null;
   /** Kompletność analizy (AU-104); brak pola = odpowiedź sprzed AU-104 (UI pokazuje wtedy sam status). */

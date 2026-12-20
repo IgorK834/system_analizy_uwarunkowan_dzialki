@@ -77,6 +77,10 @@ def _provenance_context(
             response.neighbour_buildings.schema_version if response.neighbour_buildings else None,
         ),
         (
+            "Linie energetyczne (BDOT10k)",
+            response.power_lines.schema_version if response.power_lines else None,
+        ),
+        (
             "Discovery MPZP (KIMPZP)",
             response.mpzp_discovery.schema_version if response.mpzp_discovery else None,
         ),
@@ -278,7 +282,7 @@ def _build_limitations(response: AnalyzeResponse, maps: ReportMaps | None = None
 
     limitations.extend(_risk_section_limitations(response))
     limitations.extend(_terrain_limitations(response.terrain))
-    limitations.extend(_bdot_limitations(response.road_context, response.neighbour_buildings))
+    limitations.extend(_bdot_limitations(response.road_context, response.neighbour_buildings, response.power_lines))
     return limitations
 
 

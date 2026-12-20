@@ -41,6 +41,15 @@ describe("legenda warstw wyniku (jedno źródło stylu)", () => {
     expect(LAYER_LEGEND.risk_nature.label).toMatch(/ochrony przyrody.*nazwami/);
     expect(LAYER_LEGEND.road_context.label).toMatch(/Najbliższa droga/);
     expect(LAYER_LEGEND.neighbour_buildings.label).toMatch(/50 m/);
+    expect(LAYER_LEGEND.power_lines.label).toMatch(/Linie energetyczne/);
+  });
+
+  it("warstwa linii energetycznych ma własny kolor i wyłącznie własne warstwy MapLibre", () => {
+    expect(RESULT_LAYER_IDS).toContain("power_lines");
+    expect(RESULT_MAP_LAYER_IDS.power_lines).toEqual(["power-lines-line-layer"]);
+    for (const other of RESULT_LAYER_IDS.filter((id) => id !== "power_lines")) {
+      expect(LAYER_LEGEND[other].color).not.toBe(LAYER_LEGEND.power_lines.color);
+    }
   });
 
   it("kolory znaczników legendy mają kontrast >= 3:1 względem tła panelu (WCAG 1.4.11)", () => {
@@ -61,6 +70,7 @@ describe("legenda warstw wyniku (jedno źródło stylu)", () => {
       "parcel",
       "road_context",
       "neighbour_buildings",
+      "power_lines",
       "risk_unavailable",
       "risk_unknown",
       "risk_none_within_radius",

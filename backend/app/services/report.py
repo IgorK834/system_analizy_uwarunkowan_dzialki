@@ -60,6 +60,7 @@ from app.services.report_sections.infrastructure import (
     _buildings_context,
     _infrastructure_context,
     _land_cover_context,
+    _power_lines_context,
     _road_context,
     _utilities_preview_context,
 )
@@ -257,6 +258,7 @@ def _build_report_context(
         "land_cover": _land_cover_context(response.land_cover),
         "road": _road_context(response.road_context),
         "buildings": _buildings_context(response.neighbour_buildings),
+        "power_lines": _power_lines_context(response.power_lines),
         "utilities_preview": _utilities_preview_context(response),
         "infrastructure": [_infrastructure_context(item) for item in response.infrastructure],
         "quality": _quality_context(response, quality, domains, export_time),

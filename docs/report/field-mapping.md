@@ -243,6 +243,19 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `neighbour_buildings.release.*` | 7 | Tabela 7.4 — wydanie danych: powiat, stan danych, SHA-256 paczki | metadane |
 | `neighbour_buildings.interpretation_note` | 7 | Uwaga pod nagłówkiem „Zabudowa sąsiednia” i w sekcji 10 | metadane |
 | `neighbour_buildings.*` | 7 | Tabele 7.4–7.5 — status, definicja pierścienia, bufory, pole działki i liczba kandydatów | wynik obliczenia |
+| `power_lines.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
+| `power_lines.lines[].geometry_geojson` | 7 | Mapa 5 (oś linii w promieniu wyszukiwania) i layers/power_lines.geojson w ZIP | fakt źródłowy |
+| `power_lines.lines[].distance_m` | 7 | Tabela 7.7 — odległość od poligonu działki do osi linii [m] (EPSG:2180) | wynik obliczenia |
+| `power_lines.lines[].relation` | 7 | Tabela 7.7 — położenie osi względem działki | wynik obliczenia |
+| `power_lines.lines[].indicative_strip_half_width_m` | 7 | Tabela 7.7 — orientacyjna półszerokość pasa od osi dla klasy napięcia (przybliżenie, nie uzgodnienie z operatorem) | przybliżenie |
+| `power_lines.lines[].within_indicative_strip` | 7 | Tabela 7.7 — czy działka leży w orientacyjnym pasie (przybliżenie) | przybliżenie |
+| `power_lines.lines[].*` | 7 | Tabela 7.7 — klasa napięcia, rodzaj, kategoria istnienia, długość w promieniu i wersja ze źródła | fakt źródłowy |
+| `power_lines.summary.*` | 7 | Tabela 7.6 — liczba linii wg klasy, linie w kontakcie z działką, najbliższa odległość | wynik obliczenia |
+| `power_lines.source.*` | 9 | Tabela 7.6 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `power_lines.release.*` | 7 | Sekcja 7 — wydanie danych: powiat, stan danych, SHA-256 paczki | metadane |
+| `power_lines.interpretation_note` | 7 | Uwaga pod nagłówkiem „Linie energetyczne” i w sekcji 10 | metadane |
+| `power_lines.strip_disclaimer` | 7 | Tabela 7.6 — zastrzeżenie do orientacyjnych pasów | metadane |
+| `power_lines.*` | 7 | Tabele 7.6–7.7 — status, promień i metadane wyszukiwania, pokrycie zasięgu | wynik obliczenia |
 | `utilities_preview.source.*` | 9 | Tabela 7.1 — źródło; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `utilities_preview.*` | 7 | Tabela 7.1 — pokrycie powiatu danymi GESUT w KIUT (bez geometrii sieci) | fakt źródłowy |
 | `infrastructure[].network_geometry_geojson` | 7 | Mapa 1 — przebieg sieci (warstwa przybliżenia, bez wniosków obliczeniowych) | przybliżenie |
@@ -261,4 +274,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1485.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 1536.

@@ -126,6 +126,16 @@ export const BUILDINGS_SOURCE_ID = "neighbour-buildings-source";
 export const BUILDINGS_FILL_LAYER_ID = "neighbour-buildings-fill-layer";
 export const BUILDINGS_LINE_LAYER_ID = "neighbour-buildings-line-layer";
 
+// --- Linie energetyczne z lokalnego wydania BDOT10k (#391) ---
+// Oś linii (przycięta do promienia wyszukiwania) jest cienką linią przerywaną w kolorze magenty — inną niż drogi (brąz),
+// sieci uzbrojenia (niebieski) i ryzyka. Kolor nie koduje klasy napięcia (ta jest w tabeli).
+export const POWER_LINES_COLOR = "#c2185b";
+export const POWER_LINES_LINE_WIDTH = 3;
+export const POWER_LINES_LINE_DASH: [number, number] = [5, 2];
+export const POWER_LINES_SOURCE_ID = "power-lines-source";
+export const POWER_LINES_FILL_LAYER_ID = "power-lines-unused-fill";
+export const POWER_LINES_LINE_LAYER_ID = "power-lines-line-layer";
+
 // --- Pokrycie terenu BDOT10k ---
 export const LAND_COVER_LEGEND_COLOR = "#4d7a2a";
 export const LAND_COVER_SOURCE_ID = "land-cover-source";
@@ -173,6 +183,7 @@ export const RESULT_LAYER_IDS = [
   "mpzp_acts",
   "road_context",
   "neighbour_buildings",
+  "power_lines",
   "land_cover",
 ] as const;
 export type ResultLayerId = (typeof RESULT_LAYER_IDS)[number];
@@ -196,6 +207,7 @@ const LAYER_COLORS: Record<LayerId, string> = {
   mpzp_acts: MPZP_ACT_FILL_COLOR,
   road_context: ROAD_LINE_COLOR,
   neighbour_buildings: BUILDINGS_FILL_COLOR,
+  power_lines: POWER_LINES_COLOR,
   land_cover: LAND_COVER_LEGEND_COLOR,
   mpzp_wms: "#2a5db0",
   pog_wms: "#7a3fae",
@@ -216,6 +228,7 @@ export const RESULT_MAP_LAYER_IDS: Record<ResultLayerId, readonly string[]> = {
   mpzp_acts: [MPZP_ACT_FILL_LAYER_ID, MPZP_ACT_LINE_LAYER_ID, MPZP_ACT_BOUNDARY_LAYER_ID],
   road_context: [ROAD_LINE_LAYER_ID, ROAD_LINK_LINE_LAYER_ID],
   neighbour_buildings: [BUILDINGS_FILL_LAYER_ID, BUILDINGS_LINE_LAYER_ID],
+  power_lines: [POWER_LINES_LINE_LAYER_ID],
   land_cover: [LAND_COVER_FILL_LAYER_ID, LAND_COVER_LINE_LAYER_ID],
 };
 

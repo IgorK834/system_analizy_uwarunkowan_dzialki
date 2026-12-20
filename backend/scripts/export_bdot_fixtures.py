@@ -19,7 +19,7 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 os.chdir(BACKEND_DIR)
 sys.path.insert(0, str(BACKEND_DIR))
 
-from shapely.geometry import box  # noqa: E402
+from shapely.geometry import LineString, box  # noqa: E402
 
 from app.modules.analysis.application.buildings import BuildingContextOutcome  # noqa: E402
 from app.modules.analysis.domain.buildings import (  # noqa: E402
@@ -27,8 +27,14 @@ from app.modules.analysis.domain.buildings import (  # noqa: E402
     BuildingSearchPlan,
     compute_building_metrics,
 )
+from app.modules.analysis.application.bdot_ports import BdotIndexTimeout  # noqa: E402
+from app.modules.analysis.application.powerlines import find_power_lines  # noqa: E402
+from app.modules.analysis.domain.bdot import CoverageCheck  # noqa: E402
+from app.modules.analysis.domain.powerlines import PowerLineCandidate, PowerLineSearchPlan  # noqa: E402
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult  # noqa: E402
+from app.schemas.power_lines import PowerLinesResult  # noqa: E402
 from app.services.bdot_context import build_neighbour_buildings  # noqa: E402
+from app.services.power_lines import build_power_lines  # noqa: E402
 from app.shared.provenance import Provenance  # noqa: E402
 from tests.fixtures.reports import build_fixtures as base  # noqa: E402
 
@@ -121,6 +127,70 @@ def _buildings_cases() -> dict[str, NeighbourBuildingsResult]:
     }
 
 
+class _PowerLinesIndex:
+    """Port indeksu linii na sztywnych danych: ten sam przypadek użycia co w aplikacji, bez bazy."""
+
+    def __init__(self, lines: list[PowerLineCandidate], *, release: object = "use", class_ok: bool = True,
+                 covered: bool = True, timeout: bool = False) -> None:
+        self._lines, self._class_ok, self._covered, self._timeout = lines, class_ok, covered, timeout
+        self._release = base._bdot_release() if release == "use" else release
+
+    def release_for(self, parcel_wkt: str):  # type: ignore[no-untyped-def]
+        return self._release
+
+    def has_active_releases(self) -> bool:
+        return True
+
+    def coverage(self, release, parcel_wkt: str, radius_m: float) -> CoverageCheck:  # type: ignore[no-untyped-def]
+        return CoverageCheck(parcel_covered=True, search_area_covered=self._covered)
+
+    def class_imported(self, release) -> bool:  # type: ignore[no-untyped-def]
+        return self._class_ok
+
+    def lines(self, release, parcel_wkt: str, radius_m: float, limit: int):  # type: ignore[no-untyped-def]
+        if self._timeout:
+            raise BdotIndexTimeout("fixture")
+        return self._lines[:limit]
+
+
+_MEDIUM = "linia elektroenergetyczna średniego napięcia"
+_HIGH = "linia elektroenergetyczna wysokiego napięcia"
+_EXTRA = "linia elektroenergetyczna najwyższego napięcia"
+
+
+def _power_line(index: int, kind: str, distance: float) -> PowerLineCandidate:
+    """Pionowa oś linii na zachód od zamrożonej działki raportu, w odległości ``distance`` od jej obrysu."""
+    min_x, min_y, _max_x, max_y = base.PARCEL_2180.bounds
+    x = min_x - distance
+    geometry = LineString([(x, min_y - 40.0), (x, max_y + 40.0)])
+    return PowerLineCandidate(
+        line_id=f"28BA1C52-{index:04X}-8554-E053-CC2BA8C0F941", distance_m=distance, intersects=distance == 0.0, touches=False,
+        kind=kind, existence_category="eksploatowany", line_wkt=geometry.wkt, length_in_radius_m=round(geometry.length, 2),
+        feature_version="2026-01-22T00:00:00+00:00",
+    )
+
+
+def _power_lines_cases() -> dict[str, PowerLinesResult]:
+    plan = PowerLineSearchPlan(radius_m=200.0, candidate_limit=25)
+    wkt = base.PARCEL_2180.wkt
+    few = [_power_line(1, _MEDIUM, 0.0), _power_line(2, _HIGH, 61.5), _power_line(3, _EXTRA, 148.25)]
+
+    def run(index: _PowerLinesIndex, plan_: PowerLineSearchPlan = plan) -> PowerLinesResult:
+        return build_power_lines(find_power_lines(wkt, index, plan_))
+
+    crowd = [_power_line(100 + n, _MEDIUM if n % 2 else _HIGH, 5.0 + n) for n in range(30)]
+    return {
+        "available": run(_PowerLinesIndex(few)),
+        "crowded": run(_PowerLinesIndex(crowd), PowerLineSearchPlan(radius_m=200.0, candidate_limit=40)),
+        "truncated": run(_PowerLinesIndex(crowd), PowerLineSearchPlan(radius_m=200.0, candidate_limit=29)),
+        "partial_coverage": run(_PowerLinesIndex(few, covered=False)),
+        "no_match": run(_PowerLinesIndex([])),
+        "no_coverage": run(_PowerLinesIndex([], release=None)),
+        "class_not_imported": run(_PowerLinesIndex([], class_ok=False)),
+        "unavailable": run(_PowerLinesIndex([], timeout=True)),
+    }
+
+
 COORDINATE_DECIMALS = 9  # ok. 0,1 mm w EPSG:4326 — ostatnie cyfry transformacji różnią się między arm64 i amd64 (PROJ/GEOS)
 
 
@@ -138,13 +208,15 @@ def _round_coordinates(value: object, *, inside: bool = False) -> object:
 def main() -> None:
     roads = _round_coordinates({key: value.model_dump(mode="json") for key, value in _road_cases().items()})
     buildings = _round_coordinates({key: value.model_dump(mode="json") for key, value in _buildings_cases().items()})
+    power_lines = _round_coordinates({key: value.model_dump(mode="json") for key, value in _power_lines_cases().items()})
     header = (
         "/**\n"
         " * Sekcje drogi i zabudowy sąsiedniej wygenerowane przez backend (`build_road_context`, `build_neighbour_buildings`)\n"
-        " * na zamrożonej geometrii raportu — po jednym przypadku na istotną sytuację (Task 23.2–23.3). Nie edytuj ręcznie:\n"
+        " * na zamrożonej geometrii raportu — po jednym przypadku na istotną sytuację (Task 23.2–23.3); linie energetyczne (#391)\n"
+        " * powstają z przypadku użycia `find_power_lines` na sztywnym porcie. Nie edytuj ręcznie:\n"
         " * `python scripts/export_bdot_fixtures.py > ../frontend/test/bdotFixtures.ts`.\n"
         " */\n"
-        'import type { NeighbourBuildingsResult, RoadContextResult } from "@/lib/types";\n\n'
+        'import type { NeighbourBuildingsResult, PowerLinesResult, RoadContextResult } from "@/lib/types";\n\n'
     )
     sys.stdout.write(header)
     sys.stdout.write(
@@ -155,6 +227,11 @@ def main() -> None:
     sys.stdout.write(
         "export const BUILDINGS_CASES: Record<string, NeighbourBuildingsResult> = "
         + json.dumps(buildings, ensure_ascii=False, indent=2)
+        + ";\n\n"
+    )
+    sys.stdout.write(
+        "export const POWER_LINES_CASES: Record<string, PowerLinesResult> = "
+        + json.dumps(power_lines, ensure_ascii=False, indent=2)
         + ";\n"
     )
 

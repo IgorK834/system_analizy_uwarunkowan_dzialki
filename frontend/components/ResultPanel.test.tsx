@@ -6,7 +6,7 @@ import areaFixtures from "@/test/areaFixtures.json";
 import realCover from "@/test/landCoverFixture.json";
 import type { AnalyzeResponse, LandCoverResult } from "@/lib/types";
 import { ResultPanel } from "@/components/ResultPanel";
-import { BUILDINGS_CASES, ROAD_CASES } from "@/test/bdotFixtures";
+import { BUILDINGS_CASES, POWER_LINES_CASES, ROAD_CASES } from "@/test/bdotFixtures";
 import { COMPLETENESS_CASES } from "@/test/completenessFixtures";
 import { buildAnalyzeResponse, buildPogResult, buildQualityMatrix } from "@/test/fixtures";
 import { expandAllSections } from "@/test/sections";
@@ -690,6 +690,40 @@ describe("ResultPanel", () => {
     expect(map.setLayoutProperty).toHaveBeenCalledWith("road-context-line-layer", "visibility", "none");
     expect(map.setLayoutProperty).toHaveBeenCalledWith("road-link-line-layer", "visibility", "none");
     expect(map.setLayoutProperty).toHaveBeenCalledWith("neighbour-buildings-fill-layer", "visibility", "none");
+  });
+
+  it("pokazuje kartę linii energetycznych z zastrzeżeniem o operatorze sieci, a starsza odpowiedź ma stan nieznany", () => {
+    const { rerender } = render(
+      <ResultPanel result={buildAnalyzeResponse({ power_lines: POWER_LINES_CASES.available })} map={null} />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Linie energetyczne" })).toBeVisible();
+    expect(screen.getByTestId("power-lines-count")).toHaveTextContent("3");
+    expect(screen.getByTestId("power-lines-note")).toHaveTextContent("nie zastępuje uzgodnień z operatorem sieci");
+
+    rerender(<ResultPanel result={buildAnalyzeResponse()} map={null} />);
+    expect(screen.getByTestId("power-lines-status")).toHaveAttribute("data-status", "unknown");
+  });
+
+  it("dodaje warstwę osi linii energetycznych i obsługuje jej przełącznik", async () => {
+    const { default: userEvent } = await import("@testing-library/user-event");
+    const user = userEvent.setup();
+
+    render(<ResultPanel result={buildAnalyzeResponse({ power_lines: POWER_LINES_CASES.available })} map={map} />);
+
+    expect(map.addSource).toHaveBeenCalledWith("power-lines-source", expect.objectContaining({ type: "geojson" }));
+    await user.click(screen.getByRole("switch", { name: /Linie energetyczne/ }));
+    expect(map.setLayoutProperty).toHaveBeenCalledWith("power-lines-line-layer", "visibility", "none");
+  });
+
+  it("bez linii do pokazania (brak pokrycia, pusty promień) przełącznik jest wyłączony z powodem, a mapa bez źródła", () => {
+    for (const power of [POWER_LINES_CASES.no_coverage, POWER_LINES_CASES.no_match, POWER_LINES_CASES.unavailable]) {
+      map.addSource.mockClear();
+      const { unmount } = render(<ResultPanel result={buildAnalyzeResponse({ power_lines: power })} map={map} />);
+      expect(screen.getByRole("switch", { name: /Linie energetyczne/ })).toBeDisabled();
+      expect(map.addSource).not.toHaveBeenCalledWith("power-lines-source", expect.anything());
+      unmount();
+    }
   });
 
   it("rysuje prawdziwe pokrycie i bufory lasu, przełącza warstwę i sprząta geometrie", async () => {
