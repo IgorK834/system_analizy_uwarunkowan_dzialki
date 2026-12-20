@@ -141,7 +141,7 @@ def test_the_proxy_does_not_route_api_documentation_to_the_backend(caddyfile: st
 
 
 def test_the_proxy_redacts_access_tokens_in_its_log(caddyfile: str) -> None:
-    for name in ("access_token", "X-Analysis-Token", "X-Admin-Key"):
+    for name in ("access_token", "replace t REDACTED", "X-Analysis-Token", "X-Admin-Key"):
         assert name in caddyfile
 
 

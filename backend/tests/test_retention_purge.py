@@ -164,6 +164,7 @@ def test_expired_analysis_gives_404_with_explicit_message_on_every_endpoint(anal
         client.get(f"/report/{analysis_id}/audit.zip?access_token={token}"),
         client.post(f"/analyze/{analysis_id}/links", headers={"X-Analysis-Token": token}),
         client.get(f"/analyze/{analysis_id}/pending-document", headers={"X-Analysis-Token": token}),
+        client.get(f"/analyze/{analysis_id}", headers={"X-Analysis-Token": token}),
         client.post(
             "/analyze/resume", json={"analysis_id": analysis_id, "access_token": token, "zone_symbol": "230_U"}
         ),

@@ -66,6 +66,8 @@ app.add_middleware(
         # BK-505: front pokazuje hash paczki podawany poza archiwum.
         "X-Audit-Package-SHA256",
         "X-Audit-Exporter-Version",
+        # #332: skrót snapshotu odczytanego permalinku.
+        "X-Snapshot-SHA256",
         # AU-210: front sprawdza sumę pliku z obrysem i bierze jego nazwę z nagłówka.
         "X-Export-SHA256",
         "Content-Disposition",

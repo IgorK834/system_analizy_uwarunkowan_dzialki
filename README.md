@@ -746,8 +746,8 @@ docker compose run --rm --user root --entrypoint chown backend \
 ### Dostęp, limity i status analizy
 
 - **Raport PDF, pakiet audytowy, dokument uchwały i wznowienie analizy** (`GET /report/{id}`,
-  `GET /report/{id}/audit.zip`, `GET /analyze/{id}/pending-document`, `POST /analyze/{id}/links`,
-  `POST /analyze/resume`) wymagają tokenu dostępu (AU-012, [ADR-019](docs/adr/ADR-019-expiring-access-tokens-and-key-rotation.md)).
+  `GET /report/{id}/audit.zip`, `GET /analyze/{id}` (zapisana analiza ze snapshotu, #332),
+  `GET /analyze/{id}/pending-document`, `POST /analyze/{id}/links`, `POST /analyze/resume`) wymagają tokenu dostępu (AU-012, [ADR-019](docs/adr/ADR-019-expiring-access-tokens-and-key-rotation.md)).
   Token (pole `access_token` odpowiedzi analizy, generowane przy każdej odpowiedzi — także z cache) ma postać
   `v2.<exp>.<kid>.<sig>`: HMAC-SHA256 po `analysis_id|exp`, **wygasa** (domyślnie po 30 dniach,
   `ACCESS_TOKEN_TTL_SECONDS`) i jest związany z jedną analizą. Zalecany nośnik to nagłówek `X-Analysis-Token` (interfejs

@@ -501,6 +501,60 @@ td .manual-review {
   align-self: flex-start;
 }
 
+/* #332: „Udostępnij” — przycisk, komunikat o skopiowaniu i (gdy schowek odmówi) pole z linkiem. */
+/* Przycisk „Udostępnij” stoi obok „Wyczyść wynik” (rząd `.result-actions`), a komunikat zajmuje całą szerokość pod nimi. */
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.share-control {
+  display: contents;
+}
+
+.share-status {
+  order: 3;
+  flex: 1 0 100%;
+}
+
+.share-status:empty {
+  display: none;
+}
+
+.share-error {
+  order: 3;
+  flex: 1 0 100%;
+}
+
+.share-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.share-url {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--border, #c9d1d9);
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.share-error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 0.85rem;
+}
+
+.share-control + .result-clear-button {
+  order: 2;
+}
+
 .result-disclaimer {
   margin: 4px 0 14px;
   color: var(--muted);

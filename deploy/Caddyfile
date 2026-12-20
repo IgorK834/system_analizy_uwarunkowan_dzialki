@@ -48,6 +48,8 @@
 			wrap json
 			request>uri query {
 				replace access_token REDACTED
+				# #332: permalink /a/{id}?t=<token> niesie token w parametrze `t`.
+				replace t REDACTED
 			}
 			request>headers>X-Analysis-Token replace REDACTED
 			request>headers>X-Admin-Key replace REDACTED

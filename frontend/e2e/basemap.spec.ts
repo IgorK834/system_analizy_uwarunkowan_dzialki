@@ -117,7 +117,8 @@ test("podkład mapy: przełącznik OSM/ORTO, atrybucja, proxy backendu i zapami�
 
   // --- uszkodzony zapis w localStorage: bezpieczny powrót do OSM ---
   await page.evaluate((key) => window.localStorage.setItem(key, "{\"uszkodzony\":"), STORAGE_KEY);
-  await page.reload();
+  // #332: podkład wybrany w adresie (`?layer=orto`) ma pierwszeństwo, więc test uszkodzonego zapisu startuje od czystego adresu.
+  await page.goto("/");
   await expect(page.locator(".map-canvas canvas.maplibregl-canvas")).toBeVisible();
   await expect(toggle(page)).toHaveAttribute("aria-pressed", "false");
   await expect(attribution(page)).toContainText("OpenStreetMap");

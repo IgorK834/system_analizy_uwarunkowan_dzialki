@@ -25,5 +25,7 @@ Object.defineProperty(window, "localStorage", {
 
 afterEach(() => {
   cleanup();
+  // #332: stan widoku trafia do adresu — kolejny test zaczyna od czystego adresu, nie od parcely z poprzedniego.
+  window.history.replaceState(null, "", "/");
   localStorageMock.clear();
 });

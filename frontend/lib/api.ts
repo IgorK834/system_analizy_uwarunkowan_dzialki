@@ -387,6 +387,69 @@ export async function createAnalysisLinks(
   });
 }
 
+export const SNAPSHOT_HASH_HEADER = "X-Snapshot-SHA256";
+
+/** Komunikat dla linku do zapisanej analizy; jednolite 403 nie zdradza, czy analiza istnieje. */
+export const SAVED_ANALYSIS_DENIED_MESSAGE =
+  "Ten link jest nieprawidłowy albo wygasł. Poproś autora o nowy link albo uruchom analizę ponownie.";
+export const SAVED_ANALYSIS_EXPIRED_MESSAGE =
+  "Ta analiza wygasła i została usunięta zgodnie z polityką retencji danych. Uruchom analizę ponownie.";
+
+export type SavedAnalysis = { result: AnalyzeResponse; snapshotHash: string | null };
+
+/**
+ * Odczytuje zapisaną analizę (`GET /analyze/{id}`, #332) wyłącznie ze snapshotu — bez ponownej analizy. Token idzie
+ * w nagłówku (nie w adresie), więc nie trafia do logów ani do `Referer`.
+ */
+export async function getSavedAnalysis(
+  analysisId: number,
+  accessToken: string,
+  options: { signal?: AbortSignal } = {},
+): Promise<SavedAnalysis> {
+  let response: Response;
+  try {
+    response = await fetch(`${getApiBaseUrl()}/analyze/${analysisId}`, {
+      method: "GET",
+      headers: { Accept: "application/json", ...analysisTokenHeader(accessToken) },
+      signal: options.signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiError(0, messageForStatus(0, null));
+  }
+
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    // Brak JSON: błąd HTTP mapowany niżej, odpowiedź 200 odrzucana jako nieprawidłowa.
+  }
+
+  if (!response.ok) {
+    const failure = buildHttpError(response, body);
+    if (response.status === 403) {
+      throw new ApiError(403, SAVED_ANALYSIS_DENIED_MESSAGE, failure);
+    }
+    if (response.status === 404) {
+      throw new ApiError(
+        404,
+        failure.code === "ANALYSIS_EXPIRED"
+          ? SAVED_ANALYSIS_EXPIRED_MESSAGE
+          : "Nie znaleziono zapisanej analizy. Uruchom analizę ponownie.",
+        failure,
+      );
+    }
+    throw failure;
+  }
+  if (!body || typeof body !== "object") {
+    throw new ApiError(response.status, "Serwer zwrócił odpowiedź w nieprawidłowym formacie.");
+  }
+  return {
+    result: body as AnalyzeResponse,
+    snapshotHash: response.headers.get(SNAPSHOT_HASH_HEADER),
+  };
+}
+
 async function fetchAnalysisPdf(
   path: string,
   documentLabel: string,

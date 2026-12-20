@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Path, Query, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -36,6 +37,8 @@ from app.services.analysis_resume import (
     resume_analysis_with_zone,
 )
 from app.services.analysis_orchestrator import run_analysis
+from app.services.analysis_snapshot import SNAPSHOT_HASH_HEADER, snapshot_payload
+from app.services.persistence import build_analyze_response_from_analysis
 from app.services.mpzp_zones import (
     InvalidZoneSymbolError,
 )
@@ -206,6 +209,45 @@ def create_analysis_links(
         expires_in_seconds=seconds_until(expires_at),
         report_url=f"/report/{analysis_id}{query}",
         audit_package_url=f"/report/{analysis_id}/audit.zip{query}",
+    )
+
+
+@router.get(
+    "/{analysis_id}",
+    response_model=AnalyzeResponse,
+    responses={
+        403: {"model": ErrorResponse},
+        404: {"model": ErrorResponse},
+        429: {"model": ErrorResponse},
+    },
+    dependencies=[Depends(_document_limit)],
+    description=(
+        "Odczytuje zapisaną analizę (#332, permalink): odtwarza kontrakt ``AnalyzeResponse`` wyłącznie "
+        "z zapisanego snapshotu — bez ponownej analizy i bez odpytywania usług zewnętrznych. Wymaga tokenu "
+        "dostępu (nagłówek ``X-Analysis-Token`` — zalecane, albo ``access_token``): bez ważnego tokenu 403, "
+        "niezależnie od tego, czy analiza istnieje; 404 dopiero po poprawnym tokenie, z kodem "
+        "``ANALYSIS_EXPIRED`` dla analizy usuniętej przez retencję. Pole ``access_token`` odpowiedzi nie "
+        "jest ważniejsze niż token użyty do odczytu (link nie zamienia się w dłuższy dostęp). Nagłówek "
+        "``X-Snapshot-SHA256`` to skrót SHA-256 treści bez pola ``access_token`` — ten sam dla kolejnych "
+        "odczytów tego samego snapshotu. ``Referrer-Policy: no-referrer`` i ``Cache-Control: private, no-store``."
+    ),
+)
+def get_saved_analysis(
+    analysis_id: Annotated[int, Path(gt=0)],
+    presented_expires_at: Annotated[int, Depends(require_analysis_token)],
+    db: Session = Depends(get_db),
+) -> JSONResponse:
+    analysis = db.get(Analysis, analysis_id)
+    if analysis is None:
+        raise not_found_error(db, analysis_id)
+    response = build_analyze_response_from_analysis(analysis, db)
+    touch_analysis(db, analysis_id)
+    # Token w odpowiedzi nie może przeżyć tokenu użytego do odczytu (brak eskalacji z krótkiego linku do 30 dni).
+    token, _ = issue_link_token(analysis_id, "share", presented_expires_at=presented_expires_at)
+    payload, digest = snapshot_payload(response, token)
+    return JSONResponse(
+        payload,
+        headers={SNAPSHOT_HASH_HEADER: digest, **SENSITIVE_RESPONSE_HEADERS},
     )
 
 
