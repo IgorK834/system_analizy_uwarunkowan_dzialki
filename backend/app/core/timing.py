@@ -37,7 +37,7 @@ import httpx
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from app.core import metrics
+from app.core import metrics, progress
 
 SERVER_TIMING_HEADER: Final[str] = "Server-Timing"
 UPSTREAM_COUNT_HEADER: Final[str] = "X-Upstream-Requests"
@@ -132,9 +132,13 @@ def stage(name: str) -> Iterator[None]:
     trace = _trace_var.get()
     token = _stage_var.set(name)
     start = time.perf_counter()
+    progress.stage_started(name)
+    completed = False
     try:
         yield
+        completed = True
     finally:
+        progress.stage_finished(name, completed)
         end = time.perf_counter()
         _stage_var.reset(token)
         if trace is not None:

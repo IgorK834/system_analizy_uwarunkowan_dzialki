@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type * as maplibregl from "maplibre-gl";
 
+import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { BasemapSwitcher } from "@/components/BasemapSwitcher";
 import { BottomSheet, type SheetState } from "@/components/BottomSheet";
 import { ManualZonePanel } from "@/components/ManualZonePanel";
@@ -39,7 +40,7 @@ export type AnalysisWorkspaceProps = {
 };
 
 export function AnalysisWorkspace({ savedAnalysisId = null }: AnalysisWorkspaceProps) {
-  const { loading, error, result, run, reset, setResult } = useAnalyzeParcel();
+  const { loading, progress, error, result, run, reset, setResult } = useAnalyzeParcel();
   const resumeAnalysis = useResumeAnalysis();
   // #332: strona zapisanej analizy odczytuje wynik ze snapshotu i nie przepisuje adresu (niesie token).
   const isSavedPage = savedAnalysisId !== null;
@@ -323,12 +324,7 @@ export function AnalysisWorkspace({ savedAnalysisId = null }: AnalysisWorkspaceP
           </div>
         )}
 
-        {loading && (
-          <div className="analysis-card analysis-loading" role="status">
-            <span className="spinner" aria-hidden="true" />
-            Trwa analiza działki…
-          </div>
-        )}
+        {loading && <AnalysisProgress progress={progress} onCancel={reset} />}
 
         {error && (
           <div className="analysis-card analysis-error" role="alert">

@@ -62,6 +62,20 @@ groups:
           summary: "p95 czasu analizy powyżej 20 s ({{ $value | humanizeDuration }})"
           description: "Sprawdź czasy etapów (dzialki_stage_duration_seconds) i źródła z rosnącym czasem odpowiedzi."
 
+      # SLO czasu do pierwszej odpowiedzi POST /analyze w trybie asynchronicznym (#338): p95 <= 1 s.
+      - alert: AnalysisFirstResponseSlow
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(dzialki_analysis_first_response_seconds_bucket[15m]))) > 1
+          and
+          sum(increase(dzialki_analysis_first_response_seconds_count[15m])) >= 10
+        for: 15m
+        labels:
+          severity: warning
+          slo: analysis-first-response
+        annotations:
+          summary: "p95 czasu do pierwszej odpowiedzi analizy powyżej 1 s ({{ $value | humanizeDuration }})"
+          description: "Sprawdź kolejkę (dzialki_analysis_job_queue_wait_seconds) i obciążenie bazy; POST /analyze tylko zapisuje zadanie."
+
   - name: dzialki-sources
     rules:
       # Niedostępność źródła: ponad połowa żądań wychodzących do źródła kończy się 5xx, timeoutem albo błędem

@@ -362,7 +362,7 @@ def test_every_case_posts_the_parcel_id_with_a_correlation_header() -> None:
         (json.loads(request.content) for request in seen), key=lambda body: body["parcel_identifier"]
     ) == [{"method": "parcel_id", "parcel_identifier": case["parcel_identifier"]} for case in CASES]
     assert {request.url.path for request in seen} == {"/analyze"}
-    assert all(request.url.query == b"" for request in seen)
+    assert all(request.url.query == b"wait=true" for request in seen)  # analiza synchroniczna (#338)
     assert [result["case_id"] for result in results] == [case["case_id"] for case in CASES]  # kolejność manifestu
     assert [result["request_id"] for result in results] == [f"live-smoke-t-{i:03d}" for i in range(1, 7)]
     assert all(request.headers["x-request-id"].startswith("live-smoke-t-") for request in seen)
@@ -378,7 +378,7 @@ def test_force_refresh_is_sent_only_on_request() -> None:
     _run(handler, CASES[:1])
     _run(handler, CASES[:1], force_refresh=True)
 
-    assert queries == [b"", b"force_refresh=true"]
+    assert queries == [b"wait=true", b"force_refresh=true&wait=true"]
 
 
 def test_concurrency_is_bounded() -> None:

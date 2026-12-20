@@ -155,7 +155,7 @@ def _post_rotating(client: TestClient, header_for) -> list[int]:
     with patch("app.routers.analyze.run_analysis", AsyncMock(side_effect=_not_found)):
         return [
             client.post(
-                "/analyze?force_refresh=true",
+                "/analyze?force_refresh=true&wait=true",
                 json=PARCEL_REQUEST,
                 headers={"X-Forwarded-For": header_for(index)},
             ).status_code

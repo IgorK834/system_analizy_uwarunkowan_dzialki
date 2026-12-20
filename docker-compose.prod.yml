@@ -55,6 +55,17 @@ services:
       TRUSTED_PROXY_COUNT: "1"
     secrets: [database_url, access_token_secrets]
 
+  # #338: proces roboczy analiz — to samo środowisko produkcyjne co backend (adres bazy i klucze tokenów z plików sekretów).
+  worker:
+    <<: *prod-service
+    environment:
+      <<: *prod-db-env
+      APP_ENV: production
+      ACCESS_TOKEN_SECRET: ""
+      ACCESS_TOKEN_SECRETS: ""
+      ACCESS_TOKEN_SECRETS_FILE: /run/secrets/access_token_secrets
+    secrets: [database_url, access_token_secrets]
+
   frontend:
     <<: *prod-service
     ports: !reset []

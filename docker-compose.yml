@@ -75,6 +75,18 @@ x-backend-environment: &backend-environment
     ANALYSIS_SINGLEFLIGHT_ENABLED: ${ANALYSIS_SINGLEFLIGHT_ENABLED:-true}
     ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS: ${ANALYSIS_SINGLEFLIGHT_WAIT_SECONDS:-240}
     ANALYSIS_SINGLEFLIGHT_CROSS_PROCESS: ${ANALYSIS_SINGLEFLIGHT_CROSS_PROCESS:-true}
+    # #338 (ADR-045): analiza asynchroniczna. `ANALYSIS_ASYNC_ENABLED=false` przywraca odpowiedź synchroniczną POST /analyze;
+    # `ANALYSIS_EMBEDDED_WORKER=true` uruchamia pętlę workera w procesie API (bez osobnej usługi `worker`; E2E, rozwój).
+    ANALYSIS_ASYNC_ENABLED: ${ANALYSIS_ASYNC_ENABLED:-true}
+    ANALYSIS_EMBEDDED_WORKER: ${ANALYSIS_EMBEDDED_WORKER:-false}
+    ANALYSIS_WORKER_CONCURRENCY: ${ANALYSIS_WORKER_CONCURRENCY:-2}
+    ANALYSIS_WORKER_LEASE_SECONDS: ${ANALYSIS_WORKER_LEASE_SECONDS:-60}
+    ANALYSIS_WORKER_METRICS_PORT: ${ANALYSIS_WORKER_METRICS_PORT:-9101}
+    ANALYSIS_JOB_MAX_ATTEMPTS: ${ANALYSIS_JOB_MAX_ATTEMPTS:-2}
+    ANALYSIS_JOB_QUEUE_TIMEOUT_SECONDS: ${ANALYSIS_JOB_QUEUE_TIMEOUT_SECONDS:-300}
+    ANALYSIS_JOB_QUEUE_MAX_DEPTH: ${ANALYSIS_JOB_QUEUE_MAX_DEPTH:-200}
+    ANALYSIS_JOB_TOKEN_TTL_SECONDS: ${ANALYSIS_JOB_TOKEN_TTL_SECONDS:-3600}
+    RATE_LIMIT_JOB_POLL_PER_MINUTE: ${RATE_LIMIT_JOB_POLL_PER_MINUTE:-240}
     # Task 27.2: nagłówki Server-Timing / X-Upstream-* do badania wydajności; domyślnie wyłączone.
     REQUEST_TIMING_ENABLED: ${REQUEST_TIMING_ENABLED:-false}
     MAP_TILE_CACHE_DIR: /var/cache/dzialki/map-tiles
@@ -195,6 +207,36 @@ services:
       timeout: 5s
       retries: 5
       start_period: 10s
+
+  # #338 (ADR-045): proces roboczy analiz asynchronicznych. `POST /analyze` tylko zleca zadanie (202), a ten proces odbiera je z
+  # kolejki w PostgreSQL (`analysis_jobs`, FOR UPDATE SKIP LOCKED), liczy analizę i zapisuje postęp per sekcja. Bez działającego
+  # workera zadania czekają w kolejce i kończą się `QUEUE_TIMEOUT` (ANALYSIS_JOB_QUEUE_TIMEOUT_SECONDS); awaryjnie
+  # `ANALYSIS_ASYNC_ENABLED=false` w backendzie przywraca odpowiedź synchroniczną. Skalowanie: `docker compose up -d --scale worker=N`
+  # (każdy proces liczy do ANALYSIS_WORKER_CONCURRENCY zadań; single-flight działa między procesami przez blokadę doradczą).
+  # SIGTERM: trwające analizy wracają do kolejki bez zużycia próby (stop_grace_period), więc restart nie gubi zadań.
+  # Metryki workera: `worker:9101/metrics` (ten sam METRICS_TOKEN, tylko sieć wewnętrzna; osobny proces ma osobne liczniki).
+  worker:
+    image: dzialki-backend-runtime
+    build:
+      context: ./backend
+      target: runtime
+      additional_contexts:
+        shared: ./shared
+    environment:
+      <<: *backend-environment
+      RUN_MIGRATIONS: "false"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - map_tile_cache:/var/cache/dzialki/map-tiles
+      - import_artifacts:/var/lib/dzialki/import-artifacts
+      - ./docs:/app/docs:ro
+    command: ["python", "-m", "app.modules.analysis", "worker"]
+    restart: unless-stopped
+    stop_grace_period: 30s
 
   # AU-010: obraz testowy (pytest, ruff, mypy, pip-audit, tests/, scripts/) — poza domyślnym `up`.
   # CI i lokalne testy: `docker compose run --rm backend-test pytest -m 'not docker_cli' …`.
@@ -326,6 +368,7 @@ services:
       RETENTION_IMPORT_ARTIFACT_KEEP_RELEASES: ${RETENTION_IMPORT_ARTIFACT_KEEP_RELEASES:-2}
       RETENTION_IMPORT_ARTIFACT_MIN_AGE_DAYS: ${RETENTION_IMPORT_ARTIFACT_MIN_AGE_DAYS:-30}
       RETENTION_RATE_LIMIT_COUNTER_HOURS: ${RETENTION_RATE_LIMIT_COUNTER_HOURS:-24}
+      RETENTION_ANALYSIS_JOB_HOURS: ${RETENTION_ANALYSIS_JOB_HOURS:-24}
       RETENTION_BATCH_SIZE: ${RETENTION_BATCH_SIZE:-200}
       MPZP_LLM_CACHE_RETENTION_DAYS: ${MPZP_LLM_CACHE_RETENTION_DAYS:-180}
     depends_on:

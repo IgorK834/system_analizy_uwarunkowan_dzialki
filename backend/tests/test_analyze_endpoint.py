@@ -65,7 +65,7 @@ def test_analyze_map_request_returns_200_partial(
         mock_resolve.return_value = _analyze_response(mock_parcel_result)
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     assert response.status_code == 200
@@ -81,7 +81,7 @@ def test_analyze_address_request_returns_200_partial(
         mock_resolve.return_value = _analyze_response(mock_parcel_result)
 
         response = client.post(
-            "/analyze",
+            "/analyze?wait=true",
             json={
                 "method": "address",
                 "query": "ul. Testowa 1, Kraków",
@@ -102,7 +102,7 @@ def test_analyze_parcel_id_request_returns_200_partial(
         mock_resolve.return_value = _analyze_response(mock_parcel_result)
 
         response = client.post(
-            "/analyze",
+            "/analyze?wait=true",
             json={"method": "parcel_id", "parcel_identifier": "122101_1.0001.1"},
         )
 
@@ -118,7 +118,7 @@ def test_analyze_force_refresh_query_is_forwarded_to_orchestrator(
         mock_run.return_value = _analyze_response(mock_parcel_result)
 
         response = client.post(
-            "/analyze?force_refresh=true",
+            "/analyze?force_refresh=true&wait=true",
             json={"method": "parcel_id", "parcel_identifier": "122101_1.0001.1"},
         )
 
@@ -160,7 +160,7 @@ def test_analyze_response_parcel_includes_buildable_area_geojson(
         mock_resolve.return_value = response_with_parcel
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     parcel = response.json()["parcel"]
@@ -198,7 +198,7 @@ def test_analyze_response_parcel_allows_null_buildable_area_geojson(
         mock_resolve.return_value = response_with_parcel
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     assert response.json()["parcel"]["buildable_area_geojson"] is None
@@ -213,7 +213,7 @@ def test_analyze_response_contains_sources(
         mock_resolve.return_value = _analyze_response(mock_parcel_result)
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     sources = response.json()["sources"]
@@ -245,7 +245,7 @@ def test_analyze_response_exposes_utilities_preview(
         new=AsyncMock(return_value=result),
     ):
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     assert response.status_code == 200
@@ -262,7 +262,7 @@ def test_analyze_parcel_not_found_returns_404() -> None:
         mock_resolve.side_effect = ParcelNotFoundError("Brak działki")
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     assert response.status_code == 404
@@ -275,7 +275,7 @@ def test_analyze_address_not_found_returns_404() -> None:
         mock_resolve.side_effect = AddressNotFoundError("Brak adresu")
 
         response = client.post(
-            "/analyze",
+            "/analyze?wait=true",
             json={
                 "method": "address",
                 "query": "Nieistniejące miejsce 999",
@@ -294,7 +294,7 @@ def test_analyze_uldk_unavailable_returns_503() -> None:
         mock_resolve.side_effect = UldkServiceUnavailableError("Timeout")
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     assert response.status_code == 503
@@ -307,7 +307,7 @@ def test_analyze_geocoding_unavailable_returns_503() -> None:
         mock_resolve.side_effect = GeocodingServiceUnavailableError("Timeout")
 
         response = client.post(
-            "/analyze",
+            "/analyze?wait=true",
             json={
                 "method": "address",
                 "query": "ul. Testowa 1, Kraków",
@@ -326,7 +326,7 @@ def test_analyze_coordinates_outside_poland_returns_422() -> None:
         mock_resolve.side_effect = CoordinatesOutsidePolandError("Poza granicami")
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     assert response.status_code == 422
@@ -339,7 +339,7 @@ def test_analyze_invalid_identifier_returns_422() -> None:
         mock_resolve.side_effect = InvalidParcelIdentifierError("Zły format")
 
         response = client.post(
-            "/analyze",
+            "/analyze?wait=true",
             json={"method": "parcel_id", "parcel_identifier": "122101_1.0001.1"},
         )
 
@@ -355,32 +355,32 @@ def test_analyze_analyzed_at_is_present(
         mock_resolve.return_value = _analyze_response(mock_parcel_result)
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     assert "analyzed_at" in response.json()
 
 
 def test_analyze_invalid_method_returns_422() -> None:
-    response = client.post("/analyze", json={"method": "invalid_method"})
+    response = client.post("/analyze?wait=true", json={"method": "invalid_method"})
 
     assert response.status_code == 422
 
 
 def test_analyze_invalid_map_lon_returns_422() -> None:
-    response = client.post("/analyze", json={"method": "map", "lon": 999, "lat": 50.0})
+    response = client.post("/analyze?wait=true", json={"method": "map", "lon": 999, "lat": 50.0})
 
     assert response.status_code == 422
 
 
 def test_analyze_missing_method_returns_422() -> None:
-    response = client.post("/analyze", json={})
+    response = client.post("/analyze?wait=true", json={})
 
     assert response.status_code == 422
 
 
 def test_analyze_short_address_query_returns_422() -> None:
-    response = client.post("/analyze", json={"method": "address", "query": "ab"})
+    response = client.post("/analyze?wait=true", json={"method": "address", "query": "ab"})
 
     assert response.status_code == 422
 

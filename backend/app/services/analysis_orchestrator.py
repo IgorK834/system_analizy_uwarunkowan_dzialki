@@ -28,6 +28,7 @@ from app.core import metrics as prom_metrics
 from app.core.logging import log_analysis_event
 from app.core.network_rules import load_network_rules
 from app.core.settings import settings
+from app.core.progress import publish_partial
 from app.core.timing import current_trace, stage
 from app.models.analysis import Analysis
 from app.schemas.analyze import (
@@ -299,6 +300,23 @@ async def _run_analysis(
         )
 
 
+async def try_cached_response(
+    request: AnalyzeInputRequest, db: Session, *, force_refresh: bool = False
+) -> AnalyzeResponse | None:
+    """Szybka ścieżka `POST /analyze` (#338): gotowy, świeży wynik dla żądania po identyfikatorze działki albo `None`.
+
+    Tylko jedno zapytanie do bazy — bez ULDK i bez blokad — więc odpowiedź 200 z cache mieści się w budżecie czasu do pierwszej
+    odpowiedzi. Żądania po współrzędnych, adresie i terenie złożonym wymagają identyfikacji w ULDK, więc idą do kolejki.
+    """
+    if force_refresh or not isinstance(request, ParcelIdAnalyzeRequest):
+        return None
+    started = time.monotonic()
+    cached = await _timed("cache_lookup", asyncio.to_thread(get_cached_analysis, request.parcel_identifier, db))
+    if cached is None:
+        return None
+    return await _cached_response(cached, db, request.parcel_identifier, started)
+
+
 async def _resolve_parcel_shared(request: AnalyzeInputRequest) -> ParcelLookupResult:
     """Identyfikacja działki; identyczne równoległe żądania dzielą jedno zapytanie do ULDK."""
     if not settings.analysis_singleflight_enabled:
@@ -357,6 +375,8 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             kind=lookup.composition.kind if lookup.composition is not None else "parcel",
         )
 
+    # Wynik cząstkowy sekcji dla zadania asynchronicznego (#338): działka jest pierwszą rzeczą, którą widzi użytkownik.
+    publish_partial("parcel", lambda: {"parcel": parcel_response.model_dump(mode="json")})
     warnings = _geometry_warnings(metrics.repair_warning, setback.warning)
     warnings.extend(_area_warnings(lookup))
     context, utilities_preview, relief = await _timed(
@@ -379,6 +399,14 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         setback.buildable_geometry,
     )
     warnings.extend(context_warnings)
+    publish_partial(
+        "environment",
+        lambda: {
+            "infrastructure": [item.model_dump(mode="json") for item in infrastructure],
+            "risks": [item.model_dump(mode="json") for item in risks],
+            "buildable_area_sqm": buildable_area_sqm,
+        },
+    )
     # Rzeźba terenu jest sekcją informacyjną (BK-301/302): nie wpływa na status,
     # ale jej provenance — także nieudanej próby — trafia do rejestru źródeł.
     terrain = build_terrain_result(context.nmt, relief)
@@ -609,11 +637,19 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                 )
             )
     warnings.extend(mpzp_warnings)
+    publish_partial(
+        "mpzp",
+        lambda: {
+            "mpzp_zones": [zone.model_dump(mode="json") for zone in mpzp_zones],
+            "mpzp_acts": [act.model_dump(mode="json") for act in mpzp_acts],
+        },
+    )
     sources.extend(mpzp_sources)
     pog, scenario_warnings = _apply_pog_scenario(
         pog, ouz_status, mpzp_zones, as_of=mpzp_as_of, parcel_area_sqm=metrics.area_sqm
     )
     pog = with_presentation_style(pog)
+    publish_partial("pog", lambda: {"pog": pog.model_dump(mode="json")})
     warnings.extend(scenario_warnings)
     response = AnalyzeResponse(
         # Status nagłówkowy wynika z kompletności sekcji (AU-104, ADR-022) i jest ustawiany niżej.

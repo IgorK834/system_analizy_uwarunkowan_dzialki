@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError, analyzeParcel } from "@/lib/api";
 import { useAnalyzeParcel } from "@/hooks/useAnalyzeParcel";
+import type { AnalysisJobStatus } from "@/lib/types";
 import { buildAnalyzeResponse } from "@/test/fixtures";
 
 vi.mock("@/lib/api", async () => {
@@ -270,6 +271,81 @@ describe("useAnalyzeParcel", () => {
       });
 
       expect(result.current.error).toContain("Sprawdź połączenie");
+    });
+  });
+
+  describe("postęp analizy asynchronicznej (#338)", () => {
+    const job = {
+      job_id: "0b6f3a4e-2f4d-4c6e-9e0a-5d3f4a1b2c3d",
+      status: "running",
+      sections: [],
+      partial_results: {},
+      version: 2,
+    } as unknown as AnalysisJobStatus;
+
+    it("udostępnia postęp z onProgress i czyści go po zakończeniu", async () => {
+      const pending = deferred<ReturnType<typeof buildAnalyzeResponse>>();
+      let report!: (update: AnalysisJobStatus) => void;
+      analyzeParcelMock.mockImplementation((_payload, options) => {
+        report = options?.onProgress as (update: AnalysisJobStatus) => void;
+        return pending.promise;
+      });
+      const { result } = renderHook(() => useAnalyzeParcel());
+
+      let runPromise!: Promise<void>;
+      act(() => {
+        runPromise = result.current.run({ method: "map", lon: 19, lat: 52 });
+      });
+      expect(result.current.progress).toBeNull();
+      act(() => report(job));
+      expect(result.current.progress).toEqual(job);
+
+      pending.resolve(buildAnalyzeResponse());
+      await act(async () => runPromise);
+
+      expect(result.current.progress).toBeNull();
+      expect(result.current.result).not.toBeNull();
+    });
+
+    it("reset (przycisk Anuluj) przerywa żądanie i czyści postęp", async () => {
+      let signal: AbortSignal | undefined;
+      let report!: (update: AnalysisJobStatus) => void;
+      analyzeParcelMock.mockImplementation((_payload, options) => {
+        signal = options?.signal;
+        report = options?.onProgress as (update: AnalysisJobStatus) => void;
+        return new Promise(() => undefined);
+      });
+      const { result } = renderHook(() => useAnalyzeParcel());
+
+      act(() => {
+        void result.current.run({ method: "map", lon: 19, lat: 52 });
+      });
+      act(() => report(job));
+      expect(result.current.progress).not.toBeNull();
+
+      act(() => result.current.reset());
+
+      expect(signal?.aborted).toBe(true);
+      expect(result.current).toMatchObject({ loading: false, progress: null, result: null });
+    });
+
+    it("postęp przerwanej wcześniejszej analizy nie nadpisuje nowej", async () => {
+      const reporters: Array<(update: AnalysisJobStatus) => void> = [];
+      analyzeParcelMock.mockImplementation((_payload, options) => {
+        reporters.push(options?.onProgress as (update: AnalysisJobStatus) => void);
+        return new Promise(() => undefined);
+      });
+      const { result } = renderHook(() => useAnalyzeParcel());
+
+      act(() => {
+        void result.current.run({ method: "map", lon: 19, lat: 52 });
+      });
+      act(() => {
+        void result.current.run({ method: "map", lon: 20, lat: 52 });
+      });
+      act(() => reporters[0](job));
+
+      expect(result.current.progress).toBeNull();
     });
   });
 });

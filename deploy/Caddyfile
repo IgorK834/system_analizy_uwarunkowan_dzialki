@@ -56,6 +56,15 @@
 		}
 	}
 
+	# #338: strumień zdarzeń SSE zadania analizy (`GET /analyze/jobs/{id}/events`) — bez buforowania odpowiedzi; reszta `/analyze*` idzie
+	# zwykłą trasą niżej. Caddy nie ma domyślnego limitu czasu odpowiedzi, a backend sam kończy strumień po ANALYSIS_JOB_SSE_MAX_SECONDS.
+	@job_events path_regexp job_events ^/analyze/jobs/[^/]+/events$
+	handle @job_events {
+		reverse_proxy backend:8000 {
+			flush_interval -1
+		}
+	}
+
 	@backend path /api/* /analyze /analyze/* /report/* /geocode /geocode/* /health /health/live /health/ready
 	handle @backend {
 		reverse_proxy backend:8000

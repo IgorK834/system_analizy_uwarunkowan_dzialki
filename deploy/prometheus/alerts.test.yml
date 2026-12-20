@@ -237,3 +237,43 @@ tests:
       - eval_time: 45m
         alertname: AnalysisLatencyP95AboveSlo
         exp_alerts: []
+
+  # SLO pierwszej odpowiedzi (#338): wolne przyjęcie zadania (większość w przedziale 1-5 s) uruchamia alarm.
+  - name: slow_first_response_breaches_the_slo
+    interval: 1m
+    input_series:
+      - series: 'dzialki_analysis_first_response_seconds_bucket{result="accepted",le="0.5"}'
+        values: '0+1x60'
+      - series: 'dzialki_analysis_first_response_seconds_bucket{result="accepted",le="1"}'
+        values: '0+2x60'
+      - series: 'dzialki_analysis_first_response_seconds_bucket{result="accepted",le="5"}'
+        values: '0+10x60'
+      - series: 'dzialki_analysis_first_response_seconds_bucket{result="accepted",le="+Inf"}'
+        values: '0+10x60'
+      - series: 'dzialki_analysis_first_response_seconds_count{result="accepted"}'
+        values: '0+10x60'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: AnalysisFirstResponseSlow
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              slo: analysis-first-response
+            exp_annotations:
+              summary: "p95 czasu do pierwszej odpowiedzi analizy powyżej 1 s (4.75s)"
+              description: "Sprawdź kolejkę (dzialki_analysis_job_queue_wait_seconds) i obciążenie bazy; POST /analyze tylko zapisuje zadanie."
+
+  # Szybkie przyjęcie zadań (p95 < 1 s) nie uruchamia alarmu.
+  - name: fast_first_response_meets_the_slo
+    interval: 1m
+    input_series:
+      - series: 'dzialki_analysis_first_response_seconds_bucket{result="accepted",le="0.5"}'
+        values: '0+10x60'
+      - series: 'dzialki_analysis_first_response_seconds_bucket{result="accepted",le="+Inf"}'
+        values: '0+10x60'
+      - series: 'dzialki_analysis_first_response_seconds_count{result="accepted"}'
+        values: '0+10x60'
+    alert_rule_test:
+      - eval_time: 45m
+        alertname: AnalysisFirstResponseSlow
+        exp_alerts: []

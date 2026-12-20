@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { analyzeParcel, ApiError, rateLimitMessage } from "@/lib/api";
-import type { AnalyzeRequest, AnalyzeResponse } from "@/lib/types";
+import type { AnalysisJobStatus, AnalyzeRequest, AnalyzeResponse } from "@/lib/types";
 
 type RunOptions = {
   forceRefresh?: boolean;
@@ -15,6 +15,8 @@ export function useAnalyzeParcel() {
   // Pozostały czas do odnowienia limitu po 429 (z nagłówka `Retry-After`); `null` poza 429.
   const [retryAfter, setRetryAfter] = useState<number | null>(null);
   const [result, setResult] = useState<AnalyzeResponse | null>(null);
+  // Postęp zadania asynchronicznego (#338): status per sekcja i wyniki cząstkowe; `null` poza analizą w kolejce.
+  const [progress, setProgress] = useState<AnalysisJobStatus | null>(null);
   const controllerRef = useRef<AbortController | null>(null);
 
   const run = useCallback(
@@ -27,11 +29,15 @@ export function useAnalyzeParcel() {
       setError(null);
       setRetryAfter(null);
       setResult(null);
+      setProgress(null);
 
       try {
         const response = await analyzeParcel(payload, {
           forceRefresh: options.forceRefresh,
           signal: controller.signal,
+          onProgress: (job) => {
+            if (controllerRef.current === controller) setProgress(job);
+          },
         });
 
         if (controllerRef.current === controller) {
@@ -55,6 +61,7 @@ export function useAnalyzeParcel() {
         if (controllerRef.current === controller) {
           controllerRef.current = null;
           setLoading(false);
+          setProgress(null);
         }
       }
     },
@@ -68,6 +75,7 @@ export function useAnalyzeParcel() {
     setError(null);
     setRetryAfter(null);
     setResult(null);
+    setProgress(null);
   }, []);
 
   // Odliczanie do odnowienia limitu: komunikat 429 aktualizuje się co sekundę. Interwał żyje, dopóki
@@ -95,6 +103,7 @@ export function useAnalyzeParcel() {
 
   return {
     loading,
+    progress,
     error: visibleError,
     retryAfterSeconds: retryAfter,
     result,

@@ -12,10 +12,21 @@ z tych serwisów.
 | Opóźnienie analiz (synchronicznie) | p95 <= 20 s | `dzialki_http_request_duration_seconds` dla `POST /analyze` (w tym trafienia w cache) | `AnalysisLatencyP95AboveSlo` (p95 > 20 s przez 15 min) |
 | Dostępność źródła | źródło nie zawodzi w większości żądań | `dzialki_source_requests_total{source,outcome}` | `SourceUnavailable` (> 50% żądań 5xx/timeout/error przez 5 min, >= 3 żądania), `SourceSectionsUnavailable` (> 50% sekcji `unavailable`/`error`) |
 | Budżet żądań do Rejestru Urbanistycznego | 0 przekroczeń `RU_POG_REQUEST_BUDGET` (Task 22.5) | `dzialki_ru_budget_exceeded_total` | `RuRequestBudgetExceeded` (dowolne przekroczenie w 15 min) |
+| Czas do pierwszej odpowiedzi | p95 <= 1 s | `dzialki_analysis_first_response_seconds` | `AnalysisFirstResponseSlow` |
 | Limiter | wspólny licznik w PostgreSQL dostępny | `dzialki_rate_limit_degraded_total` | `RateLimitDegraded` |
 
-Nie ma SLO ani pomiaru „<= 3 s do pierwszej sekcji (asynchronicznie)” z backlogu: API analizy jest synchroniczne (jedna odpowiedź
-z wszystkimi sekcjami), więc nie ma zdarzenia „pierwsza sekcja”. Pomiar trzeba dodać razem z trybem asynchronicznym.
+Analiza asynchroniczna (#338, ADR-045) dodała dwa pomiary, których wcześniej nie było:
+
+| SLO | Cel | Metryka | Alarm |
+| --- | --- | --- | --- |
+| Czas do pierwszej odpowiedzi | p95 <= 1 s (202 z identyfikatorem zadania albo 200 z cache) | `dzialki_analysis_first_response_seconds{result}` | `AnalysisFirstResponseSlow` (p95 > 1 s przez 15 min, >= 10 żądań) |
+| Czas do pierwszej sekcji | p95 <= 3 s (cel z backlogu; **bez alarmu**, do potwierdzenia po tygodniu ruchu) | `dzialki_analysis_first_section_seconds` (od utworzenia zadania do pierwszej gotowej sekcji; liczy też czas w kolejce) | brak |
+
+Proces roboczy jest osobnym procesem: metryki `dzialki_analysis_jobs_total{outcome}`, `dzialki_analysis_first_section_seconds` i
+`dzialki_analysis_job_queue_wait_seconds` oraz etapy (`dzialki_stage_duration_seconds`) pochodzą z jego własnego `/metrics` (port
+`ANALYSIS_WORKER_METRICS_PORT` = 9101, ten sam `METRICS_TOKEN`; zadanie scrape `dzialki-worker`). Przy `ANALYSIS_EMBEDDED_WORKER=true`
+(E2E, dev) są w `/metrics` backendu. Opóźnienie „synchroniczne” (p95 <= 20 s) dotyczy teraz trybu `?wait=true`; w trybie domyślnym
+`POST /analyze` kończy się w ułamku sekundy, a czas analizy mierzy `dzialki_analysis_duration_seconds` w procesie roboczym.
 
 Błąd źródła nigdy nie jest „brakiem ograniczeń”: awaria źródła w analizie daje sekcję `unavailable`/`unknown` (HTTP 200), a nie 5xx
 analizy. Dlatego awaria źródła ma własne metryki i alarmy (`dzialki_source_requests_total`, `dzialki_section_results_total`),

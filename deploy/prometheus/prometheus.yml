@@ -15,3 +15,12 @@ scrape_configs:
       credentials_file: /run/secrets/metrics_token
     static_configs:
       - targets: ["backend:8000"]
+
+  # Proces roboczy analiz (#338) to osobny proces z własnym `/metrics` (port ANALYSIS_WORKER_METRICS_PORT, ten sam token).
+  - job_name: dzialki-worker
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/metrics_token
+    static_configs:
+      - targets: ["worker:9101"]

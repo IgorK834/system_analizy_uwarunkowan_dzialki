@@ -228,7 +228,7 @@ def _post_analyze(identifier: str, parcel_wkt: str, nmt_response, discovery=None
             else:
                 route.mock(return_value=httpx.Response(200, text=nmt_response))
             response = client.post(
-                "/analyze", json={"method": "parcel_id", "parcel_identifier": identifier}
+                "/analyze?wait=true", json={"method": "parcel_id", "parcel_identifier": identifier}
             )
             return response, route.call_count
     finally:

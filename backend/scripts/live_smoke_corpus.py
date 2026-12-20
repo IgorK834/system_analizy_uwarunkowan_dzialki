@@ -365,7 +365,7 @@ async def run_case(
 ) -> dict[str, Any]:
     """Jedno ``POST /analyze``; 429 ponawia po ``Retry-After`` (do ``max_retries`` razy)."""
     payload = case.get("payload") or {"method": "parcel_id", "parcel_identifier": case["parcel_identifier"]}
-    params = {"force_refresh": "true"} if force_refresh else None
+    params = {"force_refresh": "true", "wait": "true"} if force_refresh else {"wait": "true"}  # #338: synchronicznie
     attempts = 0
     waited = 0.0
     result: dict[str, Any] = {

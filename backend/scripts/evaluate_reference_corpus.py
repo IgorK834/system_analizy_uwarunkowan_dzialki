@@ -3024,7 +3024,7 @@ class LiveApiAnalysisRunner:
             attempts += 1
             started = self._clock()
             try:
-                response = self._client.post("/analyze", json=payload)
+                response = self._client.post("/analyze", json=payload, params={"wait": "true"})  # #338: synchronicznie
             except self._httpx.HTTPError as exc:
                 raise EvaluationError(f"{identifier}: brak odpowiedzi API ({type(exc).__name__})") from exc
             elapsed_ms = max(0.0, (self._clock() - started) * 1000.0)

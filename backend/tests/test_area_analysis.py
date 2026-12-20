@@ -405,7 +405,7 @@ def _post_area(payload: dict, *, force_refresh: bool = False):
             from app.core.settings import settings
 
             router.get(settings.nmt_base_url).mock(return_value=httpx.Response(200, text=_nmt("nmt_getminmaxbypolygon.txt")))
-            return client.post("/analyze" + ("?force_refresh=true" if force_refresh else ""), json=payload)
+            return client.post("/analyze" + ("?force_refresh=true&wait=true" if force_refresh else "?wait=true"), json=payload)
     finally:
         for item in reversed(patches):
             item.stop()

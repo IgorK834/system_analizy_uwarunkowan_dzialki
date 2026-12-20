@@ -1,6 +1,9 @@
 import { getApiBaseUrl } from "@/lib/config";
 import type {
   AddressSearchResponse,
+  AnalysisJobAccepted,
+  AnalysisJobError,
+  AnalysisJobStatus,
   AnalysisLinkPurpose,
   AnalysisLinks,
   AnalyzeRequest,
@@ -18,9 +21,13 @@ import type {
   PreviewSourceKey,
 } from "@/lib/types";
 
-type AnalyzeOptions = {
+export type AnalyzeOptions = {
   forceRefresh?: boolean;
   signal?: AbortSignal;
+  /** Wywoływane przy każdej zmianie stanu zadania (postęp per sekcja, wyniki cząstkowe) — tylko dla odpowiedzi 202. */
+  onProgress?: (job: AnalysisJobStatus) => void;
+  /** Odstęp pollingu [ms]; domyślnie 500 ms przez pierwsze 10 s, potem 1 s. */
+  pollIntervalMs?: number;
 };
 
 type RequestOptions = RequestInit & {
@@ -184,7 +191,10 @@ function buildHttpError(response: Response, body: unknown): ApiError {
   );
 }
 
-async function requestJson<T>(url: string, options: RequestOptions): Promise<T> {
+async function requestJsonWithStatus<T>(
+  url: string,
+  options: RequestOptions,
+): Promise<{ status: number; body: T }> {
   let response: Response;
 
   try {
@@ -213,9 +223,159 @@ async function requestJson<T>(url: string, options: RequestOptions): Promise<T> 
     throw buildHttpError(response, body);
   }
 
-  return body as T;
+  return { status: response.status, body: body as T };
 }
 
+async function requestJson<T>(url: string, options: RequestOptions): Promise<T> {
+  return (await requestJsonWithStatus<T>(url, options)).body;
+}
+
+/** Tyle kolejnych nieudanych odczytów stanu zadania (sieć, 5xx) znosimy, zanim uznamy analizę za przerwaną. */
+const JOB_POLL_MAX_TRANSIENT_FAILURES = 4;
+const JOB_POLL_FAST_MS = 500;
+const JOB_POLL_SLOW_MS = 1000;
+const JOB_POLL_FAST_WINDOW_MS = 10_000;
+
+function delay(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException("Aborted", "AbortError"));
+      return;
+    }
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    };
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+function jobFailure(error: AnalysisJobError | null): ApiError {
+  if (!error) {
+    return new ApiError(500, messageForStatus(500, null));
+  }
+  const details: ApiErrorDetails = { code: error.error, requestId: error.request_id ?? null };
+  return new ApiError(error.http_status, messageForStatus(error.http_status, error.detail, details), details);
+}
+
+/** Anulowanie na serwerze po przerwaniu przez użytkownika (nowa analiza, „Anuluj”); błędy sieci nie mają znaczenia. */
+function cancelJob(accepted: AnalysisJobAccepted): void {
+  void fetch(`${getApiBaseUrl()}${accepted.status_url}`, {
+    method: "DELETE",
+    headers: analysisTokenHeader(accepted.access_token),
+    keepalive: true,
+  }).catch(() => undefined);
+}
+
+/**
+ * Śledzi zadanie z odpowiedzi 202 (`GET /analyze/jobs/{id}` z ETagiem — 304 nie przesyła niezmienionych wyników cząstkowych)
+ * aż do stanu końcowego i zwraca pełny wynik albo rzuca `ApiError` z kodem i statusem takim jak analiza synchroniczna.
+ * Przerwanie (`signal`) anuluje zadanie na serwerze. Interfejs używa pollingu, a nie SSE: `EventSource` nie ustawia nagłówka
+ * z tokenem, a token w adresie trafiałby do logów dostępu.
+ */
+async function followAnalysisJob(
+  accepted: AnalysisJobAccepted,
+  options: AnalyzeOptions,
+): Promise<AnalyzeResponse> {
+  const url = `${getApiBaseUrl()}${accepted.status_url}`;
+  const startedAt = Date.now();
+  let etag: string | null = null;
+  let transientFailures = 0;
+
+  try {
+    for (;;) {
+      const elapsed = Date.now() - startedAt;
+      await delay(
+        options.pollIntervalMs ?? (elapsed < JOB_POLL_FAST_WINDOW_MS ? JOB_POLL_FAST_MS : JOB_POLL_SLOW_MS),
+        options.signal,
+      );
+
+      let response: Response;
+      try {
+        response = await fetch(url, {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            ...analysisTokenHeader(accepted.access_token),
+            ...(etag ? { "If-None-Match": etag } : {}),
+          },
+          signal: options.signal,
+        });
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") throw error;
+        transientFailures += 1;
+        if (transientFailures >= JOB_POLL_MAX_TRANSIENT_FAILURES) {
+          throw new ApiError(0, messageForStatus(0, null));
+        }
+        continue;
+      }
+
+      if (response.status === 304) {
+        transientFailures = 0;
+        continue;
+      }
+
+      let body: unknown = null;
+      try {
+        body = await response.json();
+      } catch {
+        // Poniżej: odpowiedź bez JSON jest błędem formatu (albo błędem HTTP bez treści).
+      }
+
+      if (response.status === 429 || response.status >= 500) {
+        transientFailures += 1;
+        if (transientFailures >= JOB_POLL_MAX_TRANSIENT_FAILURES) {
+          throw buildHttpError(response, body);
+        }
+        if (response.status === 429) {
+          const wait = parseRetryAfter(response.headers.get("retry-after"));
+          await delay(Math.min(Math.max(wait ?? 1, 1), 10) * 1000, options.signal);
+        }
+        continue;
+      }
+      if (!response.ok) {
+        throw buildHttpError(response, body);
+      }
+      if (body === null || typeof body !== "object") {
+        throw new ApiError(response.status, "Serwer zwrócił odpowiedź w nieprawidłowym formacie.");
+      }
+
+      transientFailures = 0;
+      etag = response.headers.get("etag");
+      const job = body as AnalysisJobStatus;
+      options.onProgress?.(job);
+
+      if (job.status === "succeeded") {
+        if (!job.result) {
+          throw jobFailure(
+            job.error ?? { error: "ANALYSIS_EXPIRED", detail: "Wynik analizy wygasł.", http_status: 404 },
+          );
+        }
+        return job.result;
+      }
+      if (job.status === "failed") {
+        throw jobFailure(job.error);
+      }
+      if (job.status === "cancelled") {
+        throw new ApiError(409, "Analiza została anulowana.", { code: "ANALYSIS_CANCELLED" });
+      }
+    }
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      cancelJob(accepted);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Uruchamia analizę. Serwer odpowiada 200 (gotowy wynik z cache) albo 202 (zadanie w kolejce) — w drugim przypadku
+ * funkcja czeka na wynik, zgłaszając postęp per sekcja przez `onProgress`, więc wywołujący dostaje zawsze `AnalyzeResponse`.
+ */
 export async function analyzeParcel(
   payload: AnalyzeRequest,
   options: AnalyzeOptions = {},
@@ -225,7 +385,7 @@ export async function analyzeParcel(
       ? ""
       : `?force_refresh=${String(options.forceRefresh)}`;
 
-  return requestJson<AnalyzeResponse>(
+  const { status, body } = await requestJsonWithStatus<AnalyzeResponse | AnalysisJobAccepted>(
     `${getApiBaseUrl()}/analyze${forceRefreshQuery}`,
     {
       method: "POST",
@@ -234,7 +394,12 @@ export async function analyzeParcel(
       signal: options.signal,
     },
   );
+  if (status === 202) {
+    return followAnalysisJob(body as AnalysisJobAccepted, options);
+  }
+  return body as AnalyzeResponse;
 }
+
 
 export async function resumeAnalysis(
   payload: AnalyzeResumeRequest,

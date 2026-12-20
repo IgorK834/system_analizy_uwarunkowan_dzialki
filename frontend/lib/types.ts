@@ -2376,3 +2376,57 @@ export interface PermitsResult {
 
 export type ExportFormat = "gpx" | "csv" | "txt" | "kml" | "geojson";
 export type ExportCrs = 4326 | 2180;
+
+// --- Analiza asynchroniczna (#338, ADR-045) ------------------------------------
+
+export type AnalysisJobStatusName = "queued" | "running" | "succeeded" | "failed" | "cancelled";
+export type AnalysisSectionStatus = "pending" | "running" | "done" | "failed" | "cancelled";
+
+/** Odpowiedź 202 na `POST /analyze`: zadanie w kolejce i token do jego odczytu (nie otwiera raportu). */
+export type AnalysisJobAccepted = {
+  job_id: string;
+  status: AnalysisJobStatusName;
+  access_token: string;
+  expires_at: string;
+  /** Ścieżki względem adresu API. */
+  status_url: string;
+  events_url: string;
+  created_at: string;
+};
+
+export type AnalysisJobSection = {
+  /** parcel, environment, local_context, mpzp, pog, finalize. */
+  key: string;
+  label: string;
+  status: AnalysisSectionStatus;
+  started_at: string | null;
+  finished_at: string | null;
+};
+
+export type AnalysisJobError = {
+  error: string;
+  detail: string;
+  section?: string | null;
+  request_id?: string | null;
+  /** Status HTTP, jaki dałaby analiza synchroniczna. */
+  http_status: number;
+};
+
+/** `GET /analyze/jobs/{id}`: postęp per sekcja, wyniki cząstkowe, a po sukcesie pełny wynik. */
+export type AnalysisJobStatus = {
+  job_id: string;
+  status: AnalysisJobStatusName;
+  sections: AnalysisJobSection[];
+  /** Fragmenty `AnalyzeResponse` ukończonych sekcji (klucz = sekcja postępu). */
+  partial_results: Record<string, Record<string, unknown>>;
+  version: number;
+  analysis_id: number | null;
+  result: AnalyzeResponse | null;
+  error: AnalysisJobError | null;
+  cancel_requested: boolean;
+  attempts: number;
+  created_at: string;
+  started_at: string | null;
+  first_section_at: string | null;
+  finished_at: string | null;
+};

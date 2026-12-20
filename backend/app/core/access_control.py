@@ -28,6 +28,7 @@ import hmac
 import logging
 import secrets
 import time
+import uuid
 from dataclasses import dataclass
 from functools import lru_cache
 from typing import Annotated, Final, Literal
@@ -47,6 +48,9 @@ logger = logging.getLogger(__name__)
 
 TOKEN_VERSION: Final[str] = "v2"
 _TOKEN_CONTEXT: Final[bytes] = b"analysis-access:v2:"
+# Token zadania analizy asynchronicznej (#338): ten sam format i klucze, inny kontekst podpisu — token analizy nie otwiera zadania
+# i odwrotnie, a podpis wiąże token z identyfikatorem (UUID) zadania.
+_JOB_TOKEN_CONTEXT: Final[bytes] = b"analysis-job:v1:"
 _SIGNATURE_LENGTH: Final[int] = 43  # base64url(SHA-256) bez dopełnienia
 _MAX_EXP_DIGITS: Final[int] = 12
 
@@ -92,8 +96,8 @@ def _signing_key() -> SigningKey:
     return _keyring()[0]
 
 
-def _signature(key: SigningKey, analysis_id: int, exp: int) -> str:
-    payload = _TOKEN_CONTEXT + f"{analysis_id}|{exp}".encode("ascii")
+def _signature(key: SigningKey, analysis_id: int | str, exp: int, context: bytes = _TOKEN_CONTEXT) -> str:
+    payload = context + f"{analysis_id}|{exp}".encode("ascii")
     digest = hmac.new(key.secret, payload, hashlib.sha256).digest()
     return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
 
@@ -130,8 +134,8 @@ def _invalid(reason: str) -> TokenVerdict:
     return TokenVerdict(False, None, reason)
 
 
-def check_analysis_token(analysis_id: int, token: str | None) -> TokenVerdict:
-    """Sprawdza podpis, klucz (``kid``) i termin ważności tokenu dla danej analizy."""
+def check_analysis_token(analysis_id: int | str, token: str | None, *, context: bytes = _TOKEN_CONTEXT) -> TokenVerdict:
+    """Sprawdza podpis, klucz (``kid``) i termin ważności tokenu dla danej analizy (albo zadania — inny ``context``)."""
     if not token:
         return _invalid("missing")
     parts = token.split(".")
@@ -152,7 +156,7 @@ def check_analysis_token(analysis_id: int, token: str | None) -> TokenVerdict:
     # Porównanie na bajtach: ``compare_digest`` na ``str`` rzuca TypeError dla
     # znaków spoza ASCII, co dawałoby 500 zamiast 403.
     if not hmac.compare_digest(
-        _signature(key, analysis_id, exp).encode("ascii"),
+        _signature(key, analysis_id, exp, context).encode("ascii"),
         signature.encode("utf-8", errors="replace"),
     ):
         return _invalid("bad_signature")
@@ -272,3 +276,50 @@ def require_admin_operator(
 
 
 AdminOperator = Annotated[str, Depends(require_admin_operator)]
+
+
+# --- zadania analizy asynchronicznej (#338, ADR-045) ---------------------------------------------------------------------
+# Zadanie ma ten sam model dostępu co analiza: podpisany, wygasający token w nagłówku ``X-Analysis-Token`` (albo ``access_token``),
+# wyliczany bez stanu w bazie. Token zadania wydaje ``POST /analyze`` (202) temu, kto zlecił analizę; nie otwiera analizy ani
+# raportu — po ukończeniu odpowiedź zadania niesie zwykły token analizy.
+
+
+def make_job_token(job_id: str, *, ttl_seconds: int | None = None) -> tuple[str, int]:
+    """Token dostępu do zadania (``ANALYSIS_JOB_TOKEN_TTL_SECONDS``); zwraca token i jego ``exp``."""
+    ttl = settings.analysis_job_token_ttl_seconds if ttl_seconds is None else ttl_seconds
+    expires_at = int(_now()) + ttl
+    key = _signing_key()
+    return f"{TOKEN_VERSION}.{expires_at}.{key.kid}.{_signature(key, job_id, expires_at, _JOB_TOKEN_CONTEXT)}", expires_at
+
+
+def ensure_job_access(job_id: str, *presented: str | None) -> int:
+    """403, gdy żaden z przedstawionych tokenów nie pasuje do zadania (treść jak dla analizy: nie zdradza istnienia zadania)."""
+    best: int | None = None
+    for token in presented:
+        verdict = check_analysis_token(job_id, token, context=_JOB_TOKEN_CONTEXT)
+        if verdict.valid and verdict.expires_at is not None:
+            best = verdict.expires_at if best is None else max(best, verdict.expires_at)
+        elif token:
+            logger.info("Odrzucono token dostępu do zadania analizy: %s", verdict.reason)
+    if best is None:
+        raise HTTPException(status_code=403, detail=ANALYSIS_ACCESS_DENIED_DETAIL)
+    return best
+
+
+def require_job_token(
+    job_id: Annotated[str, Path(min_length=32, max_length=36, pattern=r"^[0-9a-fA-F-]+$")],
+    access_token: Annotated[
+        str | None,
+        Query(description="Token zadania z odpowiedzi 202 (wartość w logach dostępu jest maskowana)."),
+    ] = None,
+    x_analysis_token: Annotated[
+        str | None,
+        Header(alias=ANALYSIS_TOKEN_HEADER, description="Token zadania w nagłówku (zalecane)."),
+    ] = None,
+) -> int:
+    """Zależność: 403, gdy token nie pasuje do zadania; sprawdzenie poprzedza odczyt bazy."""
+    try:
+        canonical = str(uuid.UUID(job_id))
+    except ValueError:
+        raise HTTPException(status_code=403, detail=ANALYSIS_ACCESS_DENIED_DETAIL) from None
+    return ensure_job_access(canonical, access_token, x_analysis_token)

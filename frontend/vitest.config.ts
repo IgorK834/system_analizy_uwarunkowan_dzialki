@@ -75,6 +75,7 @@ export default defineConfig({
         "components/BasemapSwitcher.tsx",
         "components/ShareButton.tsx",
         "components/AnalysisWorkspace.tsx",
+        "components/AnalysisProgress.tsx",
         "components/BottomSheet.tsx",
         "components/SearchPanel.tsx",
         "components/BdotImportRequest.tsx",

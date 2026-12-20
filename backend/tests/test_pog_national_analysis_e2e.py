@@ -129,7 +129,7 @@ def _post(act_id: int, wkt: str, identifier: str | None = None):  # noqa: ANN202
             router.get(settings.nmt_base_url).mock(
                 return_value=httpx.Response(200, text=_nmt("nmt_getminmaxbypolygon.txt"))
             )
-            response = base.client.post("/analyze", json={"method": "parcel_id", "parcel_identifier": identifier})
+            response = base.client.post("/analyze?wait=true", json={"method": "parcel_id", "parcel_identifier": identifier})
         return identifier, response
     finally:
         for item in reversed(patches):

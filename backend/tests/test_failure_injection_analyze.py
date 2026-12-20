@@ -126,7 +126,7 @@ class Harness:
         self.upstream = upstream
 
     def post(self, *, force_refresh: bool = False) -> Exchange:
-        suffix = "?force_refresh=true" if force_refresh else ""
+        suffix = "?force_refresh=true&wait=true" if force_refresh else "?wait=true"
         response = client.post(
             f"/analyze{suffix}", json={"method": "parcel_id", "parcel_identifier": fm.PARCEL_ID}
         )

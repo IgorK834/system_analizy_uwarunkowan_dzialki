@@ -99,7 +99,7 @@ def test_a_full_api_analysis_never_sends_parcel_user_address_ip_or_token_data() 
         ):
             route = router.post(URL).mock(return_value=httpx.Response(200, json=envelope()))
             response = TestClient(app).post(
-                "/analyze",
+                "/analyze?wait=true",
                 json={"method": "parcel_id", "parcel_identifier": identifier},
                 headers={"X-Forwarded-For": "203.0.113.77", "Authorization": "Bearer user-session-token-123",
                          "User-Agent": "jan.kowalski@example.com", "X-Address": "ul. Testowa 7"},

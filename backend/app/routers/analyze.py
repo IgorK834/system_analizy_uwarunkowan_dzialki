@@ -1,5 +1,7 @@
 """Cienka warstwa HTTP dla uruchamiania i ręcznego wznawiania analizy."""
 
+import asyncio
+import time
 from datetime import UTC, datetime
 from typing import Annotated
 
@@ -10,17 +12,22 @@ from sqlalchemy.orm import Session
 
 from app.core.access_control import (
     ANALYSIS_TOKEN_HEADER,
+    make_job_token,
     ensure_analysis_access,
     issue_link_token,
     require_analysis_token,
     seconds_until,
 )
+from app.core import metrics
 from app.core.rate_limit import rate_limit, rate_limit_refresh
+from app.core.request_id import get_request_id
 from app.core.settings import settings
 from app.db.session import get_db
 from app.models.analysis import Analysis
 from app.models.analysis_pending_document import AnalysisPendingDocument
 from app.core.response_headers import SENSITIVE_RESPONSE_HEADERS
+from app.modules.analysis.infrastructure.job_store import SqlAnalysisJobStore
+from app.schemas.analysis_job import AnalysisJobAccepted
 from app.schemas.analyze import (
     AnalysisLinksRequest,
     AnalysisLinksResponse,
@@ -36,7 +43,8 @@ from app.services.analysis_resume import (
     AnalysisResumeStateError,
     resume_analysis_with_zone,
 )
-from app.services.analysis_orchestrator import run_analysis
+from app.services.analysis_jobs import JOBS_PATH, QueueFullError, get_job_store
+from app.services.analysis_orchestrator import run_analysis, try_cached_response
 from app.services.analysis_snapshot import SNAPSHOT_HASH_HEADER, snapshot_payload
 from app.services.persistence import build_analyze_response_from_analysis
 from app.services.mpzp_zones import (
@@ -76,6 +84,7 @@ def authorized_resume_request(
     "",
     response_model=AnalyzeResponse,
     responses={
+        202: {"model": AnalysisJobAccepted, "description": "Analiza zlecona do przetworzenia w tle (wyniki: GET /analyze/jobs/{job_id})."},
         404: {"model": ErrorResponse},
         422: {"model": ErrorResponse},
         429: {"model": ErrorResponse},
@@ -86,7 +95,10 @@ def authorized_resume_request(
     },
     dependencies=[Depends(_analyze_limit), Depends(_refresh_limit)],
     description=(
-        "Uruchamia analizę uwarunkowań przestrzennych działki albo terenu. Obsługuje pięć "
+        "Uruchamia analizę uwarunkowań przestrzennych działki albo terenu. Domyślnie (#338) zleca ją procesowi roboczemu i zwraca "
+        "202 z ``job_id`` oraz tokenem zadania (stan: ``GET /analyze/jobs/{job_id}``, anulowanie: ``DELETE``, strumień: "
+        "``/events``); gotowy, świeży wynik dla żądania po identyfikatorze działki wraca od razu jako 200. ``?wait=true`` zachowuje "
+        "odpowiedź synchroniczną (200 z pełnym wynikiem). Obsługuje pięć "
         "metod wejścia: kliknięcie w mapę, adres, identyfikator działki ULDK oraz — dla terenu "
         "złożonego — listę 2–20 działek (``parcels``) albo wielokąt GeoJSON do 500 wierzchołków "
         "(``polygon``); teren ma do 100 ha, wynik dotyczy sumy geometrii i zawiera ``area_composition`` "
@@ -109,9 +121,57 @@ async def analyze(
         False,
         description="Pomija świeży cache i uruchamia nową analizę.",
     ),
+    wait: bool = Query(
+        False,
+        description=(
+            "Zachowanie synchroniczne (#338): odpowiedź 200 z pełnym wynikiem po zakończeniu analizy (5–200 s). "
+            "Dla skryptów, testów i klientów bez pollingu; domyślnie analiza idzie do kolejki (202)."
+        ),
+    ),
     db: Session = Depends(get_db),
-) -> AnalyzeResponse:
-    return await run_analysis(request, db, force_refresh=force_refresh)
+    store: SqlAnalysisJobStore = Depends(get_job_store),
+) -> AnalyzeResponse | Response:
+    if wait or not settings.analysis_async_enabled:
+        return await run_analysis(request, db, force_refresh=force_refresh)
+    started = time.perf_counter()
+    # Szybka ścieżka: gotowy wynik z cache wraca od razu (200), bez kolejki.
+    cached = await try_cached_response(request, db, force_refresh=force_refresh)
+    if cached is not None:
+        metrics.observe_first_response("cache_hit", time.perf_counter() - started)
+        return cached
+    accepted = await _enqueue_analysis(request, force_refresh, store)
+    metrics.observe_first_response("accepted", time.perf_counter() - started)
+    return accepted
+
+
+async def _enqueue_analysis(
+    request: AnalyzeInputRequest, force_refresh: bool, store: SqlAnalysisJobStore
+) -> Response:
+    """Zleca analizę workerowi: wiersz w ``analysis_jobs`` i 202 z tokenem zadania (jedno krótkie zapytanie)."""
+    if await asyncio.to_thread(store.queue_depth) >= settings.analysis_job_queue_max_depth:
+        raise QueueFullError("Kolejka analiz jest pełna. Spróbuj ponownie za chwilę.")
+    job_id = await asyncio.to_thread(
+        store.enqueue,
+        request.model_dump(mode="json"),
+        force_refresh=force_refresh,
+        request_id=get_request_id(),
+        max_attempts=settings.analysis_job_max_attempts,
+    )
+    token, expires_at = make_job_token(job_id)
+    accepted = AnalysisJobAccepted(
+        job_id=job_id,
+        status="queued",
+        access_token=token,
+        expires_at=datetime.fromtimestamp(expires_at, tz=UTC),
+        status_url=f"{JOBS_PATH}/{job_id}",
+        events_url=f"{JOBS_PATH}/{job_id}/events",
+        created_at=datetime.now(UTC),
+    )
+    return JSONResponse(
+        accepted.model_dump(mode="json"),
+        status_code=202,
+        headers={"Location": accepted.status_url, "Retry-After": "1", **SENSITIVE_RESPONSE_HEADERS},
+    )
 
 
 @router.post(

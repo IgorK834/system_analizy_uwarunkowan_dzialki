@@ -424,6 +424,8 @@ class Settings(BaseSettings):
     rate_limit_analyze_per_minute: int = Field(default=20, ge=1)
     rate_limit_refresh_per_minute: int = Field(default=5, ge=1)
     rate_limit_report_per_minute: int = Field(default=30, ge=1)
+    # #338: odczyt stanu zadania analizy (polling co ~1 s z kilku kart) ma osobny, szerszy limit niż raporty.
+    rate_limit_job_poll_per_minute: int = Field(default=240, ge=1)
     rate_limit_coverage_per_minute: int = Field(default=60, ge=1)
     # Kafle (WMS PNG i wektorowe MVT) mapa pobiera seriami, więc mają osobny,
     # wyższy próg niż pozostałe endpointy.
@@ -449,6 +451,23 @@ class Settings(BaseSettings):
     analysis_singleflight_wait_seconds: float = Field(default=240.0, gt=0)
     analysis_singleflight_poll_seconds: float = Field(default=0.25, gt=0)
     analysis_singleflight_cross_process: bool = True
+    # Analiza asynchroniczna (#338, ADR-045): `POST /analyze` zwraca 202 + `job_id` (200 przy trafieniu w cache), a analizę liczy proces
+    # roboczy (`python -m app.modules.analysis worker`). `analysis_async_enabled=false` przywraca odpowiedź synchroniczną
+    # (wdrożenie bez workera); `?wait=true` zawsze liczy synchronicznie. `analysis_embedded_worker` uruchamia pętlę workera w procesie API
+    # (E2E, rozwój bez osobnego kontenera). Dzierżawa: worker przedłuża ją przy każdym zapisie postępu; po jej wygaśnięciu zadanie
+    # jest wznawiane (do `analysis_job_max_attempts` prób), potem `failed/WORKER_LOST`. Zadanie niepodjęte w `queue_timeout` to `failed/QUEUE_TIMEOUT`.
+    analysis_async_enabled: bool = True
+    analysis_embedded_worker: bool = False
+    analysis_worker_concurrency: int = Field(default=2, ge=1, le=16)
+    analysis_worker_poll_seconds: float = Field(default=0.5, gt=0)
+    analysis_worker_tick_seconds: float = Field(default=0.5, gt=0)
+    analysis_worker_lease_seconds: float = Field(default=60.0, gt=0)
+    analysis_worker_metrics_port: int = Field(default=9101, ge=0, le=65535)
+    analysis_job_max_attempts: int = Field(default=2, ge=1, le=5)
+    analysis_job_queue_timeout_seconds: float = Field(default=300.0, gt=0)
+    analysis_job_queue_max_depth: int = Field(default=200, ge=1)
+    analysis_job_token_ttl_seconds: int = Field(default=3600, ge=60)
+    analysis_job_sse_max_seconds: float = Field(default=600.0, gt=0)
     # Pomiar czasu etapów i liczby żądań wychodzących w nagłówkach odpowiedzi (Task 27.2, ``app/core/timing.py``); domyślnie wyłączony.
     request_timing_enabled: bool = False
     import_artifact_storage_dir: str = "/tmp/dzialki-import-artifacts"
@@ -463,6 +482,7 @@ class Settings(BaseSettings):
     retention_import_artifact_min_age_days: int = Field(default=30, ge=1, le=3_650)
     retention_rate_limit_counter_hours: int = Field(default=24, ge=1, le=8_760)
     retention_batch_size: int = Field(default=200, ge=1, le=10_000)
+    retention_analysis_job_hours: int = Field(default=24, ge=1, le=8_760)
     # Import z WFS (AU-106, ADR-024): liczba równoległych żądań stron (limit grzeczności wobec Rejestru
     # Urbanistycznego, który zwraca strony po 10 obiektów i nie honoruje większego ``count``) oraz odstęp
     # komunikatów postępu na stderr.

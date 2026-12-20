@@ -48,6 +48,7 @@ from app.services.initiation import AddressNotFoundError
 from app.services.mpzp_zones import InvalidZoneSymbolError
 from app.services.singleflight import SingleFlightTimeoutError
 from app.services.persistence import PERSISTENCE_FAILED_MESSAGE, PersistenceError
+from app.services.analysis_jobs import QueueFullError
 from app.services.uldk import (
     InvalidParcelIdentifierError,
     InvalidUldkResponseError,
@@ -128,6 +129,8 @@ DOMAIN_ERRORS: Final[tuple[DomainErrorRule, ...]] = (
     ),
     # AU-007: ta sama działka jest właśnie analizowana dłużej niż limit oczekiwania; wyjątek niesie ``Retry-After``.
     DomainErrorRule(SingleFlightTimeoutError, 503, "ANALYSIS_IN_PROGRESS"),
+    # #338: kolejka zadań analizy jest pełna; wyjątek niesie ``Retry-After``.
+    DomainErrorRule(QueueFullError, 503, "QUEUE_FULL"),
     # Baza niedostępna (zerwane połączenie, ``statement_timeout``) poza sekcjami, które to degradują same
     # (np. cache lub zapis analizy): kontrolowany 503 z ``request_id`` zamiast surowego 500; treść wyjątku
     # (SQL, parametry) nie trafia do odpowiedzi. ``ProgrammingError`` ma osobny handler niżej.
@@ -291,3 +294,25 @@ def register_error_handlers(app: FastAPI) -> None:
         app.add_exception_handler(rule.exception, _domain_error_handler(rule))
     app.add_exception_handler(ProgrammingError, programming_error_handler)
     app.add_exception_handler(Exception, unhandled_exception_handler)
+
+
+_RULES_BY_CLASS: Final[dict[type[Exception], DomainErrorRule]] = {rule.exception: rule for rule in DOMAIN_ERRORS}
+
+
+def describe_exception(exc: BaseException) -> tuple[int, str, str]:
+    """Status HTTP, kod i bezpieczny komunikat dla wyjątku analizy poza żądaniem HTTP (worker zadań, #338).
+
+    Te same reguły co handlery wyżej (``DOMAIN_ERRORS`` po MRO, ``HTTPException``, ``ProgrammingError`` z brakującą relacją);
+    nieznany wyjątek to ``INTERNAL_ERROR`` z ogólnym komunikatem, a ślad stosu trafia wyłącznie do logu.
+    """
+    for cls in type(exc).__mro__:
+        rule = _RULES_BY_CLASS.get(cls)  # type: ignore[call-overload]
+        if rule is not None:
+            return rule.status_code, rule.error, rule.detail if rule.detail is not None else str(exc)
+    if isinstance(exc, StarletteHTTPException):
+        return exc.status_code, status_error_code(exc.status_code), _http_detail(exc)
+    if isinstance(exc, ProgrammingError):
+        if getattr(getattr(exc, "orig", None), "pgcode", None) in DATABASE_UNAVAILABLE_SQLSTATES:
+            return 503, "DATABASE_UNAVAILABLE", DATABASE_UNAVAILABLE_DETAIL
+    logger.error("job_unhandled_exception error=%s", type(exc).__name__, exc_info=exc)
+    return 500, INTERNAL_ERROR_CODE, INTERNAL_ERROR_DETAIL

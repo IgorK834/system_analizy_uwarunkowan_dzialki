@@ -174,7 +174,7 @@ def _post_parallel(
     client: TestClient,
     count: int,
     *,
-    path: str = "/analyze",
+    path: str = "/analyze?wait=true",
     payloads: list[dict] | None = None,
 ) -> list[httpx.Response]:
     barrier = threading.Barrier(count)
@@ -192,7 +192,7 @@ def _baseline_calls(upstreams: Upstreams, monkeypatch: pytest.MonkeyPatch) -> di
     """Ile razy jedna analiza odpytuje każde źródło (bez single-flight, jedno żądanie)."""
     monkeypatch.setattr(settings, "analysis_singleflight_enabled", False)
     with TestClient(app) as client:
-        assert client.post("/analyze", json=PARCEL_REQUEST).status_code == 200
+        assert client.post("/analyze?wait=true", json=PARCEL_REQUEST).status_code == 200
     calls = upstreams.calls()
     monkeypatch.setattr(settings, "analysis_singleflight_enabled", True)
     _cleanup()
@@ -241,7 +241,7 @@ def test_six_parallel_requests_for_a_new_parcel_run_one_analysis(
 
 def test_requests_after_the_leader_finished_are_cache_hits(upstreams: Upstreams) -> None:
     with TestClient(app) as client:
-        first = client.post("/analyze", json=PARCEL_REQUEST)
+        first = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
         after = upstreams.calls()
         again = _post_parallel(client, 3)
 
@@ -270,10 +270,10 @@ def test_requests_for_the_same_parcel_by_different_methods_still_run_one_analysi
 
 def test_six_parallel_force_refresh_requests_share_one_new_analysis(upstreams: Upstreams) -> None:
     with TestClient(app) as client:
-        baseline = client.post("/analyze", json=PARCEL_REQUEST)
+        baseline = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
         assert baseline.status_code == 200
         upstreams.reset()
-        responses = _post_parallel(client, PARALLEL, path="/analyze?force_refresh=true")
+        responses = _post_parallel(client, PARALLEL, path="/analyze?force_refresh=true&wait=true")
 
     assert [response.status_code for response in responses] == [200] * PARALLEL
     ids = {response.json()["analysis_id"] for response in responses}
@@ -289,8 +289,8 @@ def test_force_refresh_is_not_served_the_older_cache_entry_by_a_waiting_leader(
 ) -> None:
     """``force_refresh`` po zakończonym locie liczy od nowa (wynik lidera jest starszy niż żądanie)."""
     with TestClient(app) as client:
-        first = client.post("/analyze", json=PARCEL_REQUEST)
-        second = client.post("/analyze?force_refresh=true", json=PARCEL_REQUEST)
+        first = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
+        second = client.post("/analyze?force_refresh=true&wait=true", json=PARCEL_REQUEST)
 
     assert first.json()["analysis_id"] != second.json()["analysis_id"]
     assert _analysis_rows() == 2
@@ -333,13 +333,13 @@ def test_waiter_over_the_wait_limit_gets_503_with_retry_after_and_the_leader_sti
 
     with TestClient(app) as client:
         leader = threading.Thread(
-            target=lambda: results.__setitem__("leader", client.post("/analyze", json=PARCEL_REQUEST))
+            target=lambda: results.__setitem__("leader", client.post("/analyze?wait=true", json=PARCEL_REQUEST))
         )
         leader.start()
         threading.Event().wait(1.0)  # lider jest już w trakcie (KIMPZP/NMT/… trwają ≥ 0,5 s)
-        results["waiter"] = client.post("/analyze", json=PARCEL_REQUEST)
+        results["waiter"] = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
         leader.join(timeout=60)
-        after = client.post("/analyze", json=PARCEL_REQUEST)
+        after = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
 
     waiter = results["waiter"]
     assert waiter.status_code == 503
@@ -353,11 +353,11 @@ def test_waiter_over_the_wait_limit_gets_503_with_retry_after_and_the_leader_sti
 
 def test_cache_hits_never_enter_the_single_flight(upstreams: Upstreams) -> None:
     with TestClient(app) as client:
-        first = client.post("/analyze", json=PARCEL_REQUEST)
+        first = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
         with patch.object(
             analysis_single_flight, "run", AsyncMock(side_effect=AssertionError("cache nie czeka na blokadę"))
         ):
-            again = client.post("/analyze", json=PARCEL_REQUEST)
+            again = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
 
     assert again.status_code == 200 and again.json()["analysis_id"] == first.json()["analysis_id"]
 
@@ -393,7 +393,7 @@ def test_analysis_completed_since_returns_only_results_saved_after_the_request(
 ) -> None:
     before = datetime.now(timezone.utc)
     with TestClient(app) as client:
-        response = client.post("/analyze", json=PARCEL_REQUEST)
+        response = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
     assert response.status_code == 200
 
     with SessionLocal() as db:
@@ -414,7 +414,7 @@ def test_result_saved_by_another_worker_while_waiting_for_the_lock_is_reused(
 ) -> None:
     """Pre-check cache jest pusty, ale po blokadzie wynik innego workera już jest: brak drugiej analizy."""
     with TestClient(app) as client:
-        first = client.post("/analyze", json=PARCEL_REQUEST)
+        first = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
         assert first.status_code == 200
         sources_after_first = upstreams.calls()
         real = analysis_orchestrator.get_cached_analysis
@@ -425,7 +425,7 @@ def test_result_saved_by_another_worker_while_waiting_for_the_lock_is_reused(
             return None if len(calls) == 1 else real(*args, **kwargs)
 
         with patch("app.services.analysis_orchestrator.get_cached_analysis", new=precheck_misses_once):
-            second = client.post("/analyze", json=PARCEL_REQUEST)
+            second = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
 
     assert second.status_code == 200
     assert second.json()["analysis_id"] == first.json()["analysis_id"]
@@ -438,7 +438,7 @@ def test_force_refresh_reuses_a_result_saved_after_the_request_by_another_worker
     upstreams: Upstreams,
 ) -> None:
     with TestClient(app) as client:
-        first = client.post("/analyze", json=PARCEL_REQUEST)
+        first = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
         sources_after_first = upstreams.calls()
         real_since = analysis_orchestrator.get_analysis_completed_since
         # „Inny worker” zapisał wynik już po żądaniu: okno obejmuje istniejący wiersz.
@@ -446,7 +446,7 @@ def test_force_refresh_reuses_a_result_saved_after_the_request_by_another_worker
             "app.services.analysis_orchestrator.get_analysis_completed_since",
             new=lambda parcel, db, since: real_since(parcel, db, since - timedelta(hours=1)),
         ):
-            second = client.post("/analyze?force_refresh=true", json=PARCEL_REQUEST)
+            second = client.post("/analyze?force_refresh=true&wait=true", json=PARCEL_REQUEST)
 
     assert second.json()["analysis_id"] == first.json()["analysis_id"]
     assert _analysis_rows() == 1
@@ -462,10 +462,10 @@ def _uldk_down(upstreams: Upstreams) -> None:
 
 def test_cache_hit_by_parcel_id_makes_zero_uldk_calls(upstreams: Upstreams) -> None:
     with TestClient(app) as client:
-        first = client.post("/analyze", json=PARCEL_REQUEST)
+        first = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
         assert first.status_code == 200
         upstreams.reset()
-        again = client.post("/analyze", json=PARCEL_REQUEST)
+        again = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
 
     assert again.status_code == 200 and again.json()["analysis_id"] == first.json()["analysis_id"]
     assert upstreams.calls() == {name: 0 for name in upstreams.calls()}  # żadne źródło, w tym ULDK
@@ -474,10 +474,10 @@ def test_cache_hit_by_parcel_id_makes_zero_uldk_calls(upstreams: Upstreams) -> N
 
 def test_cache_hit_by_parcel_id_works_while_uldk_is_down_and_keeps_its_own_date(upstreams: Upstreams) -> None:
     with TestClient(app) as client:
-        first = client.post("/analyze", json=PARCEL_REQUEST)
+        first = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
         assert first.status_code == 200
         _uldk_down(upstreams)
-        responses = [client.post("/analyze", json=PARCEL_REQUEST) for _ in range(3)]
+        responses = [client.post("/analyze?wait=true", json=PARCEL_REQUEST) for _ in range(3)]
 
     for response in responses:
         assert response.status_code == 200, response.text
@@ -491,7 +491,7 @@ def test_cache_miss_with_uldk_down_is_still_a_controlled_503(upstreams: Upstream
     _uldk_down(upstreams)
 
     with TestClient(app) as client:
-        response = client.post("/analyze", json=PARCEL_REQUEST)
+        response = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
 
     assert response.status_code == 503
     assert response.json()["error"] == "UPSTREAM_UNAVAILABLE" and response.json()["request_id"]
@@ -501,12 +501,12 @@ def test_cache_miss_with_uldk_down_is_still_a_controlled_503(upstreams: Upstream
 
 def test_force_refresh_still_identifies_the_parcel_in_uldk(upstreams: Upstreams) -> None:
     with TestClient(app) as client:
-        first = client.post("/analyze", json=PARCEL_REQUEST)
+        first = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
         upstreams.reset()
-        refreshed = client.post("/analyze?force_refresh=true", json=PARCEL_REQUEST)
+        refreshed = client.post("/analyze?force_refresh=true&wait=true", json=PARCEL_REQUEST)
         _uldk_down(upstreams)
-        failed = client.post("/analyze?force_refresh=true", json=PARCEL_REQUEST)
-        still_cached = client.post("/analyze", json=PARCEL_REQUEST)
+        failed = client.post("/analyze?force_refresh=true&wait=true", json=PARCEL_REQUEST)
+        still_cached = client.post("/analyze?wait=true", json=PARCEL_REQUEST)
 
     assert refreshed.status_code == 200 and refreshed.json()["analysis_id"] != first.json()["analysis_id"]
     assert failed.status_code == 503  # odświeżenie wymaga ULDK; stary wynik nie jest podawany jako „odświeżony”
@@ -517,9 +517,9 @@ def test_coordinate_request_still_identifies_the_parcel_even_when_a_result_is_ca
     upstreams: Upstreams,
 ) -> None:
     with TestClient(app) as client:
-        assert client.post("/analyze", json=PARCEL_REQUEST).status_code == 200
+        assert client.post("/analyze?wait=true", json=PARCEL_REQUEST).status_code == 200
         upstreams.reset()
-        by_point = client.post("/analyze", json={"method": "map", "lon": 21.0, "lat": 52.2})
+        by_point = client.post("/analyze?wait=true", json={"method": "map", "lon": 21.0, "lat": 52.2})
 
     assert by_point.status_code == 200
     assert upstreams.routes["uldk"].call_count == 1  # punkt nie ma własnego klucza cache: identyfikacja w ULDK
@@ -529,8 +529,8 @@ def test_coordinate_request_still_identifies_the_parcel_even_when_a_result_is_ca
 
 def test_uldk_down_coordinate_request_is_503_even_with_a_cached_parcel(upstreams: Upstreams) -> None:
     with TestClient(app) as client:
-        assert client.post("/analyze", json=PARCEL_REQUEST).status_code == 200
+        assert client.post("/analyze?wait=true", json=PARCEL_REQUEST).status_code == 200
         _uldk_down(upstreams)
-        by_point = client.post("/analyze", json={"method": "map", "lon": 21.0, "lat": 52.2})
+        by_point = client.post("/analyze?wait=true", json={"method": "map", "lon": 21.0, "lat": 52.2})
 
     assert by_point.status_code == 503  # brak identyfikacji punktu ≠ „brak ograniczeń” ani „wynik z cache”

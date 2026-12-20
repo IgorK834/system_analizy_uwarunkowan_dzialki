@@ -1128,7 +1128,7 @@ class Runner:
             seq=seq,
             cache_state=cache_state,
             json_body={"method": "parcel_id", "parcel_identifier": parcel.parcel_id},
-            params={"force_refresh": "true"} if force else None,
+            params={"force_refresh": "true", "wait": "true"} if force else {"wait": "true"},  # #338: synchronicznie
             note=note,
             client=client,
             pause=pause,

@@ -132,7 +132,7 @@ def _post(confirmed: bool, response_body: bytes | None = None):
             import httpx
 
             router.get(settings.nmt_base_url).mock(return_value=httpx.Response(200, text=_nmt("nmt_getminmaxbypolygon.txt")))
-            return client.post("/analyze", json={"method": "parcel_id", "parcel_identifier": PARCEL_ID})
+            return client.post("/analyze?wait=true", json={"method": "parcel_id", "parcel_identifier": PARCEL_ID})
     finally:
         for item in reversed(patches):
             item.stop()

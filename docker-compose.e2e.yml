@@ -73,6 +73,8 @@ services:
       REPORT_MAP_BASEMAP_ENABLED: "false"
       TERRAIN_TILES_CACHE_DIR: /tmp/e2e-map-tiles/terrain
       IMPORT_ARTIFACT_STORAGE_DIR: /tmp/e2e-import-artifacts
+      # #338: pętla workera analiz w procesie serwera E2E — zamrożone odpowiedzi źródeł (respx) działają tylko w tym procesie.
+      ANALYSIS_EMBEDDED_WORKER: "true"
       E2E_CONTROL_PORT: "9000"
     depends_on:
       db:

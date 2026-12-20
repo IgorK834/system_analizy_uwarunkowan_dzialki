@@ -24,6 +24,11 @@ ignore_missing_imports = true
 # zgłoszeń (``mypy-baseline.txt``) pozwala wymagać „brak NOWYCH błędów”; sprawdza to
 # ``scripts/check_mypy_baseline.py``. Wzmacnianie: usuwaj wpisy z bazy wraz z poprawkami.
 files = ["app/modules"]
+# Proces roboczy analiz (#338) importuje orkiestrator, więc mypy podąża za całym `app.services`/`app.routers`; zgłoszenia
+# spoza `app/modules` nie należą do tej bramki (poza zakresem `files`), więc są wyciszane, a nie dopisywane do bazy.
+[[tool.mypy.overrides]]
+module = ["app.services.*", "app.routers.*", "app.core.timing"]
+follow_imports = "silent"
 
 # --- Jakość kodu w CI (AU-010) -------------------------------------------------------------------
 [tool.ruff]

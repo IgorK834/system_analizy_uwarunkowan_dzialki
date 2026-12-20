@@ -371,6 +371,66 @@ input:disabled {
   font-weight: 680;
 }
 
+/* #338: postęp analizy asynchronicznej per sekcja. */
+.analysis-progress {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.analysis-progress-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.analysis-progress-cancel {
+  margin-left: auto;
+  padding: 4px 12px;
+  font-weight: 600;
+}
+
+.analysis-progress-parcel {
+  margin: 0;
+  font-weight: 560;
+  font-size: 0.92rem;
+}
+
+.analysis-progress-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.analysis-progress-item {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted, #5b6b62);
+}
+
+.analysis-progress-item.is-running {
+  color: inherit;
+  font-weight: 650;
+}
+
+.analysis-progress-item.is-done .analysis-progress-mark {
+  color: var(--accent);
+}
+
+.analysis-progress-item.is-failed {
+  color: var(--danger);
+}
+
+.analysis-progress-state {
+  font-size: 0.8rem;
+}
+
 .spinner {
   width: 18px;
   height: 18px;

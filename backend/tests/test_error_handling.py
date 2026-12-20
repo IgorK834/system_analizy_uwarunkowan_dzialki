@@ -56,7 +56,7 @@ UUID4 = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-
 
 def _post_with_failing_analysis(exc: BaseException, **kwargs):
     with patch("app.routers.analyze.run_analysis", AsyncMock(side_effect=exc)):
-        return client.post("/analyze", json=PARCEL_REQUEST, **kwargs)
+        return client.post("/analyze?wait=true", json=PARCEL_REQUEST, **kwargs)
 
 
 def _assert_error_response(response, *, status: int, error: str | None = None) -> dict:
@@ -166,7 +166,7 @@ def test_request_id_is_present_on_every_kind_of_response() -> None:
     assert preflight.status_code == 200 and preflight.headers[REQUEST_ID_HEADER]
     assert client.get("/health/live").headers[REQUEST_ID_HEADER]
     assert client.get("/nie-ma-takiej-sciezki").headers[REQUEST_ID_HEADER]
-    assert client.post("/analyze", json={"method": "x"}).headers[REQUEST_ID_HEADER]
+    assert client.post("/analyze?wait=true", json={"method": "x"}).headers[REQUEST_ID_HEADER]
 
 
 def test_cors_exposes_the_headers_the_frontend_needs_to_read() -> None:
@@ -244,10 +244,10 @@ def test_rate_limit_429_is_an_error_response_with_retry_after_and_cors(monkeypat
     monkeypatch.setattr(settings, "rate_limit_enabled", True)
     with patch("app.routers.analyze.run_analysis", AsyncMock(side_effect=uldk.ParcelNotFoundError("brak"))):
         statuses = [
-            client.post("/analyze", json=PARCEL_REQUEST, headers={"Origin": ORIGIN}).status_code
+            client.post("/analyze?wait=true", json=PARCEL_REQUEST, headers={"Origin": ORIGIN}).status_code
             for _ in range(settings.rate_limit_analyze_per_minute)
         ]
-        limited = client.post("/analyze", json=PARCEL_REQUEST, headers={"Origin": ORIGIN})
+        limited = client.post("/analyze?wait=true", json=PARCEL_REQUEST, headers={"Origin": ORIGIN})
 
     assert set(statuses) == {404}
     body = _assert_error_response(limited, status=429, error="RATE_LIMITED")
@@ -325,7 +325,7 @@ def test_errors_of_the_real_routers_use_the_error_response_contract(
 
 def test_v1_validation_error_has_request_id_and_legacy_validation_format_is_kept() -> None:
     v1 = client.get("/api/v1/search/addresses")
-    legacy = client.post("/analyze", json={"method": "x"})
+    legacy = client.post("/analyze?wait=true", json={"method": "x"})
 
     _assert_error_response(v1, status=422, error="VALIDATION_ERROR")
     # Starsze endpointy zachowują format FastAPI (lista błędów); identyfikator jest w nagłówku.
@@ -454,7 +454,7 @@ def test_frozen_uldk_responses_never_end_in_a_500_through_the_http_stack(
     upstream_metrics.reset()
     respx.get(ULDK_BASE_URL).mock(return_value=httpx.Response(200, text=_frozen(fixture)))
 
-    response = client.post("/analyze", json=payload, headers={"Origin": ORIGIN})
+    response = client.post("/analyze?wait=true", json=payload, headers={"Origin": ORIGIN})
 
     body = _assert_error_response(response, status=status, error=error)
     assert response.headers["access-control-allow-origin"] == ORIGIN
@@ -469,7 +469,7 @@ def test_frozen_uldk_responses_never_end_in_a_500_through_the_http_stack(
 def test_uldk_connection_failure_is_a_503_not_a_raw_httpx_500(no_sleep) -> None:
     respx.get(ULDK_BASE_URL).mock(side_effect=httpx.ConnectError("odmowa połączenia"))
 
-    response = client.post("/analyze", json=PARCEL_REQUEST, headers={"Origin": ORIGIN})
+    response = client.post("/analyze?wait=true", json=PARCEL_REQUEST, headers={"Origin": ORIGIN})
 
     _assert_error_response(response, status=503, error="UPSTREAM_UNAVAILABLE")
 

@@ -442,3 +442,40 @@ def test_expiry_lookup_never_turns_a_missing_analysis_into_a_server_error() -> N
     error = not_found_error(_NoEngine(), 5)  # type: ignore[arg-type]
     assert isinstance(error, HTTPException) and error.status_code == 404
     touch_analysis(_NoEngine(), 5)  # type: ignore[arg-type]  # nie rzuca
+
+
+def test_finished_analysis_jobs_are_purged_after_the_threshold_but_active_ones_stay() -> None:
+    tag = uuid.uuid4().hex[:10]
+    ids: dict[str, str] = {}
+    with engine.begin() as connection:
+        for name, status, age in (
+            ("old_done", "succeeded", "3 days"),
+            ("old_failed", "failed", "3 days"),
+            ("fresh_done", "succeeded", "1 hour"),
+            ("old_running", "running", "3 days"),
+        ):
+            ids[name] = str(
+                connection.execute(
+                    text(
+                        "INSERT INTO analysis_jobs (status, request, finished_at) "
+                        "VALUES (:s, CAST(:r AS jsonb), CASE WHEN :s = 'running' THEN NULL ELSE now() - CAST(:a AS interval) END) "
+                        "RETURNING id"
+                    ),
+                    {"s": status, "r": f'{{"tag": "{tag}"}}', "a": age},
+                ).scalar_one()
+            )
+    try:
+        dry = purge(dry_run=True, policy=_policy(analysis_job_hours=24), only={"analysis_jobs"})
+        assert dry.categories["analysis_jobs"].found >= 2
+        assert _count("analysis_jobs", "id = CAST(:i AS uuid)", i=ids["old_done"]) == 1
+
+        report = purge(dry_run=False, policy=_policy(analysis_job_hours=24), only={"analysis_jobs"})
+
+        assert report.categories["analysis_jobs"].deleted >= 2
+        assert _count("analysis_jobs", "id = CAST(:i AS uuid)", i=ids["old_done"]) == 0
+        assert _count("analysis_jobs", "id = CAST(:i AS uuid)", i=ids["old_failed"]) == 0
+        assert _count("analysis_jobs", "id = CAST(:i AS uuid)", i=ids["fresh_done"]) == 1
+        assert _count("analysis_jobs", "id = CAST(:i AS uuid)", i=ids["old_running"]) == 1
+    finally:
+        with engine.begin() as connection:
+            connection.execute(text("DELETE FROM analysis_jobs WHERE request->>'tag' = :t"), {"t": tag})

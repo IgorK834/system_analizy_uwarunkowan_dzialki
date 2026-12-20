@@ -227,7 +227,7 @@ def test_analyze_returns_manual_zone_required_when_no_vectors() -> None:
         mock_discover.return_value = _raster_only_discovery()
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     assert response.status_code == 200
@@ -282,7 +282,7 @@ def test_analyze_no_vectors_marks_document_unavailable_when_pin_fails(
         ),
     ):
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     body = response.json()
@@ -318,7 +318,7 @@ def test_analyze_no_vectors_persists_parcel_and_analysis_in_db() -> None:
         mock_discover.return_value = _raster_only_discovery()
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     analysis_id = response.json()["analysis_id"]
@@ -377,7 +377,7 @@ def test_analyze_found_vectors_runs_orchestrator_and_persists_result() -> None:
         mock_discover.return_value = _found_discovery()
 
         response = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     body = response.json()
@@ -407,10 +407,10 @@ def test_analyze_no_vectors_reusing_same_parcel_identifier_gets_or_creates() -> 
         mock_discover.return_value = _raster_only_discovery()
 
         first = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
         second = client.post(
-            "/analyze", json={"method": "map", "lon": 19.94, "lat": 50.06}
+            "/analyze?wait=true", json={"method": "map", "lon": 19.94, "lat": 50.06}
         )
 
     first_analysis_id = first.json()["analysis_id"]

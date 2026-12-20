@@ -16,6 +16,7 @@ Wyjście: jedna linia JSON na stdout (`found` = ile elementów spełnia polityk�
 | Kategoria (`--only`) | Co jest usuwane | Próg (zmienna środowiska, domyślnie) |
 |---|---|---|
 | `analyses` | analizy bez odczytu: `GREATEST(analyzed_at, last_accessed_at)` starsze niż próg, razem z wierszami potomnymi (strefy, parametry, POG, infrastruktura, ryzyka, rekordy źródeł, przypięty dokument); zostaje znacznik `analysis_tombstones` (sam identyfikator) | `RETENTION_ANALYSIS_DAYS` = 365 |
+| `analysis_jobs` | zakończone zadania analizy asynchronicznej (`succeeded`/`failed`/`cancelled`) starsze niż próg; wynik analizy zostaje (zadanie wskazuje go kluczem obcym `ON DELETE SET NULL`) | `RETENTION_ANALYSIS_JOB_HOURS` = 24 |
 | `rate_limit_counters` | wiersze limitera (#339) starsze niż próg | `RETENTION_RATE_LIMIT_COUNTER_HOURS` = 24 |
 | `llm_cache` | `mpzp_llm_extractions` starsze niż próg (jak `planning purge-llm-cache`) | `MPZP_LLM_CACHE_RETENTION_DAYS` = 180 |
 | `tile_cache` | pliki kafli w `MAP_TILE_CACHE_DIR` nieodświeżane dłużej niż próg; katalog kafli NMT (`TERRAIN_TILES_CACHE_DIR`) jest pomijany | `RETENTION_TILE_CACHE_DAYS` = 45 (powyżej `ORTO_TILE_STALE_TTL_SECONDS` = 30 dni) |

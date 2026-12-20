@@ -1,4 +1,5 @@
 from app.models.analysis import Analysis
+from app.models.analysis_job import AnalysisJob
 from app.models.analysis_pending_document import AnalysisPendingDocument
 from app.models.bdot10k import BdotBuilding, BdotRelease, BdotRoad, BdotLandCover
 from app.models.bdot_network import BdotNetworkFeature
@@ -50,6 +51,7 @@ from app.modules.location.infrastructure.models import AddressSearchEntry
 
 __all__ = [
     "Analysis",
+    "AnalysisJob",
     "AnalysisPendingDocument",
     "BdotBuilding",
     "BdotLandCover",

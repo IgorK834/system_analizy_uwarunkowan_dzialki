@@ -40,6 +40,12 @@ COLUMN_POLICY: Final[dict[str, dict[str, tuple[str, str]]]] = {
         "pending_plan_id": (CLIPPED, "identyfikator planu z odkrywania MPZP (zewnętrzny)"),
         "resolved_zone_symbol": (STRICT, "symbol walidowany regułą kanoniczną (do 40 znaków)"),
     },
+    "analysis_jobs": {
+        "status": (STRICT, _ENUM),
+        "error_code": (STRICT, "kod błędu nadawany przez kod (stała z error_handlers)"),
+        "request_id": (STRICT, "identyfikator żądania zwalidowany wzorcem (do 64 znaków)"),
+        "worker_id": (STRICT, "nazwa hosta i losowy sufiks nadawane przez worker"),
+    },
     "analysis_pending_documents": {
         "requested_url": (TEXT, _URL),
         "final_url": (TEXT, _URL),

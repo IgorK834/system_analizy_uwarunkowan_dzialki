@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -13,6 +14,7 @@ from app.core.timing import TimingMiddleware, install_httpx_counter
 from app.modules.location.api.router import router as address_search_router
 from app.modules.documents.api.router import router as documents_router
 from app.routers.analyze import router as analyze_router
+from app.routers.analyze_jobs import router as analyze_jobs_router
 from app.routers.coverage import router as coverage_router
 from app.routers.exports import router as exports_router
 from app.routers.error_handlers import EXPOSED_RESPONSE_HEADERS, register_error_handlers
@@ -35,7 +37,17 @@ check_startup()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    # #338: pętla workera analiz w procesie API (E2E, rozwój bez osobnego kontenera); produkcja uruchamia osobny proces.
+    embedded: tuple[asyncio.Event, asyncio.Task[None]] | None = None
+    if settings.analysis_embedded_worker:
+        from app.modules.analysis.worker_runtime import build_worker
+
+        stop = asyncio.Event()
+        embedded = (stop, asyncio.create_task(build_worker().run(stop)))
     yield
+    if embedded is not None:
+        embedded[0].set()
+        await asyncio.gather(embedded[1], return_exceptions=True)
     await wms_tile_registry.aclose()
 
 
@@ -94,6 +106,7 @@ if settings.request_timing_enabled:
 register_error_handlers(app)
 
 
+app.include_router(analyze_jobs_router)
 app.include_router(analyze_router)
 app.include_router(exports_router)
 app.include_router(coverage_router)

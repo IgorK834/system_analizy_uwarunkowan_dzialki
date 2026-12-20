@@ -122,6 +122,33 @@ ru_budget_exceeded = PromCounter(
     "Analizy, w których odmówiono żądania do Rejestru Urbanistycznego po wyczerpaniu budżetu (RU_POG_REQUEST_BUDGET).",
     registry=registry,
 )
+analysis_jobs = PromCounter(
+    "dzialki_analysis_jobs_total",
+    "Zakończone zadania analizy asynchronicznej wg wyniku (succeeded, failed, cancelled, released).",
+    ["outcome"],
+    registry=registry,
+)
+analysis_first_section = Histogram(
+    "dzialki_analysis_first_section_seconds",
+    "Czas od utworzenia zadania analizy do ukończenia pierwszej sekcji (łącznie z oczekiwaniem w kolejce); SLO: p95 <= 3 s.",
+    buckets=_ANALYSIS_BUCKETS,
+    registry=registry,
+)
+analysis_first_response = Histogram(
+    "dzialki_analysis_first_response_seconds",
+    "Czas obsługi POST /analyze w trybie asynchronicznym do pierwszej odpowiedzi (accepted = 202, cache_hit = 200 z cache); SLO: p95 <= 1 s.",
+    ["result"],
+    buckets=_STAGE_BUCKETS,
+    registry=registry,
+)
+for _result in ("accepted", "cache_hit"):  # serie istnieją od startu (alarm i dashboard nie widzą „braku metryki”)
+    analysis_first_response.labels(_result)
+analysis_queue_wait = Histogram(
+    "dzialki_analysis_job_queue_wait_seconds",
+    "Czas od utworzenia zadania analizy do podjęcia go przez worker.",
+    buckets=_ANALYSIS_BUCKETS,
+    registry=registry,
+)
 rate_limit_degraded = PromCounter(
     "dzialki_rate_limit_degraded_total",
     "Decyzje limitera podjęte z licznika lokalnego z powodu niedostępności wspólnego licznika w PostgreSQL.",
@@ -164,6 +191,22 @@ def observe_outgoing(host: str | None, seconds: float, status_code: int | None, 
 def observe_analysis(cache: str, status: str, seconds: float) -> None:
     analyses.labels(cache, status).inc()
     analysis_duration.labels(cache).observe(seconds)
+
+
+def observe_job(outcome: str) -> None:
+    analysis_jobs.labels(outcome).inc()
+
+
+def observe_first_response(result: str, seconds: float) -> None:
+    analysis_first_response.labels(result).observe(max(0.0, seconds))
+
+
+def observe_first_section(seconds: float) -> None:
+    analysis_first_section.observe(max(0.0, seconds))
+
+
+def observe_queue_wait(seconds: float) -> None:
+    analysis_queue_wait.observe(max(0.0, seconds))
 
 
 def observe_section(section: str, source: str | None, status: str) -> None:

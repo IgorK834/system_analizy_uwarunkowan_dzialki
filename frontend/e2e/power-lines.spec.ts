@@ -44,7 +44,10 @@ function line(id: string, kind: string, voltageClass: string, distance: number, 
 /** Podmienia sekcję `power_lines` odpowiedzi analizy na przykład z dwiema liniami przy rzeczywistej działce (kontrola renderowania). */
 async function injectPowerLines(page: Page): Promise<void> {
   await page.route(/\/analyze(\?|$)/, async (route) => {
-    const response = await route.fetch();
+    // Odpowiedź jest modyfikowana, więc potrzebny jest wynik w samej odpowiedzi: tryb synchroniczny (`wait=true`), nie zadanie (202).
+    const url = new URL(route.request().url());
+    url.searchParams.set("wait", "true");
+    const response = await route.fetch({ url: url.toString() });
     const body = await response.json();
     const outer: Ring = body.parcel.geometry_geojson.geometry.coordinates[0];
     const lons = outer.map((point) => point[0]);

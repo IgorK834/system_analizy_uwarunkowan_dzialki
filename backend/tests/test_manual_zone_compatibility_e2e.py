@@ -209,7 +209,7 @@ def test_bk204_waiting_preview_resume_partial_and_pdf() -> None:
     for item in patches:
         item.start()
     try:
-        waiting = client.post("/analyze", json={"method": "parcel_id", "parcel_identifier": parcel_identifier})
+        waiting = client.post("/analyze?wait=true", json={"method": "parcel_id", "parcel_identifier": parcel_identifier})
     finally:
         for item in reversed(patches):
             item.stop()

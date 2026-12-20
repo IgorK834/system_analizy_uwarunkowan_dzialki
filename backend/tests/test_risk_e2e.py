@@ -94,7 +94,7 @@ def _post(identifier: str, flood, nature) -> dict:
         with respx.mock(assert_all_called=False) as router:
             isok_route = mock_isok(router, flood)
             gdos_route = mock_gdos(router, nature)
-            response = client.post("/analyze", json={"method": "parcel_id", "parcel_identifier": identifier})
+            response = client.post("/analyze?wait=true", json={"method": "parcel_id", "parcel_identifier": identifier})
             assert response.status_code == 200
             return {"body": response.json(), "calls": isok_route.call_count + gdos_route.call_count}
     finally:

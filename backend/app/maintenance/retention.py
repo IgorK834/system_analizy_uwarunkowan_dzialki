@@ -7,6 +7,8 @@ Kategorie (kolejność wykonania):
   źródeł, przypięty dokument) i sama analiza; w ``analysis_tombstones`` zostaje sam identyfikator, żeby raport, załącznik
   i wznowienie zwracały 404 ``ANALYSIS_EXPIRED``. Działka (``parcels``) zostaje — to dane publiczne, nie dane użytkownika.
 * ``rate_limit_counters`` — wiersze limitera starsze niż ``RETENTION_RATE_LIMIT_COUNTER_HOURS`` (okno ma 60 s).
+* ``analysis_jobs`` — zakończone zadania analizy asynchronicznej (#338) starsze niż ``RETENTION_ANALYSIS_JOB_HOURS``
+  (zadania w toku mają ``finished_at`` NULL i nie są ruszane; wynik analizy żyje w ``analyses``, nie w zadaniu).
 * ``llm_cache`` — ``mpzp_llm_extractions`` starsze niż ``MPZP_LLM_CACHE_RETENTION_DAYS`` (to samo, co ``purge-llm-cache``).
 * ``tile_cache`` — pliki kafli w ``MAP_TILE_CACHE_DIR`` nieodświeżane dłużej niż ``RETENTION_TILE_CACHE_DAYS``
   (siatka kafli NMT pod ``TERRAIN_TILES_CACHE_DIR`` jest przypięta do wydania i nie podlega TTL).
@@ -44,6 +46,7 @@ _UNLOCK_SQL: Final = text("SELECT pg_advisory_unlock(hashtextextended(:key, 0))"
 CATEGORIES: Final[tuple[str, ...]] = (
     "analyses",
     "rate_limit_counters",
+    "analysis_jobs",
     "llm_cache",
     "tile_cache",
     "import_artifacts",
@@ -104,6 +107,7 @@ class RetentionPolicy:
     rate_limit_counter_hours: int
     llm_cache_days: int
     batch_size: int
+    analysis_job_hours: int = 24
 
     @classmethod
     def from_settings(cls) -> RetentionPolicy:
@@ -115,6 +119,7 @@ class RetentionPolicy:
             rate_limit_counter_hours=settings.retention_rate_limit_counter_hours,
             llm_cache_days=settings.mpzp_llm_cache_retention_days,
             batch_size=settings.retention_batch_size,
+            analysis_job_hours=settings.retention_analysis_job_hours,
         )
 
 
@@ -355,6 +360,11 @@ def purge(
             "rate_limit_counters": lambda: _purge_table_by_age(
                 db_engine, "rate_limit_counters", "rate_limit_counters", "window_start",
                 "make_interval(hours => :hours)", {"hours": active_policy.rate_limit_counter_hours},
+                active_policy.batch_size, dry_run,
+            ),
+            "analysis_jobs": lambda: _purge_table_by_age(
+                db_engine, "analysis_jobs", "analysis_jobs", "finished_at",
+                "make_interval(hours => :hours)", {"hours": active_policy.analysis_job_hours},
                 active_policy.batch_size, dry_run,
             ),
             "llm_cache": lambda: _purge_table_by_age(
