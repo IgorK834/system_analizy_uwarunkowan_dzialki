@@ -113,6 +113,9 @@ class BasemapTileProxy:
         self._template = config.basemap_upstream_url_template.strip() or DEFAULT_UPSTREAM_TEMPLATE
         validate_upstream_template(self._template, has_key=bool(self._api_key))
         self._client: httpx.AsyncClient | None = None
+        # Pętla zdarzeń, w której powstał klient: połączenia httpx są związane z pętlą, więc po zmianie pętli (np. kolejny
+        # cykl życia aplikacji w tym samym procesie) stary klient jest porzucany, a nie zamykany w cudzej, zamkniętej pętli.
+        self._client_loop: asyncio.AbstractEventLoop | None = None
         self._semaphore = asyncio.Semaphore(config.basemap_upstream_max_concurrency)
         self._locks: weakref.WeakValueDictionary[str, asyncio.Lock] = weakref.WeakValueDictionary()
         self._fetch_times: deque[float] = deque()
@@ -157,9 +160,11 @@ class BasemapTileProxy:
         }
 
     async def aclose(self) -> None:
-        if self._client is not None:
-            await self._client.aclose()
-            self._client = None
+        client, loop = self._client, self._client_loop
+        self._client = None
+        self._client_loop = None
+        if client is not None and loop is asyncio.get_running_loop():
+            await client.aclose()
 
     # --- wewnętrzne ----------------------------------------------------------------------------------------------------
 
@@ -266,7 +271,11 @@ class BasemapTileProxy:
         return True
 
     def _get_client(self) -> httpx.AsyncClient:
+        loop = asyncio.get_running_loop()
+        if self._client is not None and self._client_loop is not loop:
+            self._client = None  # klient z innej (być może zamkniętej) pętli — jego połączeń nie da się tu użyć ani zamknąć
         if self._client is None:
+            self._client_loop = loop
             timeout = self.config.basemap_upstream_timeout_seconds
             connections = self.config.basemap_upstream_max_concurrency
             self._client = httpx.AsyncClient(

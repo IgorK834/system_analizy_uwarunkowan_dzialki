@@ -363,3 +363,23 @@ def test_unconfigured_provider_gives_503_not_500(monkeypatch: pytest.MonkeyPatch
 
 def test_unknown_source_stays_422(client: TestClient) -> None:
     assert client.get("/api/v1/map/tiles/nieznane/1/0/0.png").status_code == 422
+
+
+def test_client_from_another_event_loop_is_dropped_not_closed_in_a_closed_loop(tmp_path: Path) -> None:
+    """Klient httpx z pętli poprzedniego cyklu życia aplikacji nie jest zamykany w nowej pętli (``Event loop is closed``)."""
+    proxy = _proxy(tmp_path)
+
+    async def create() -> httpx.AsyncClient:
+        return proxy._get_client()
+
+    old_client = asyncio.run(create())  # pętla zamyka się po asyncio.run
+    assert proxy._client is old_client
+
+    async def next_lifespan() -> tuple[httpx.AsyncClient, bool]:
+        new_client = proxy._get_client()
+        await proxy.aclose()
+        return new_client, proxy._client is None
+
+    new_client, closed = asyncio.run(next_lifespan())
+    assert new_client is not old_client and closed and new_client.is_closed
+    asyncio.run(proxy.aclose())  # bez klienta — nic do zamknięcia
