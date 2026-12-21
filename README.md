@@ -704,6 +704,23 @@ gwarancją jakości.
 Geometrie stref POG dla dokładnej części BK-602 zamraża ręcznie (z siecią, poza CI)
 `backend/scripts/freeze_pog_zone_layers.py`.
 
+### Reprodukcja wyników pracy i pakiet dowodowy (release candidate, #357)
+
+[`docs/evidence/INDEX.md`](docs/evidence/INDEX.md) wiąże każdą grupę plików z `docs/evaluation/results/` z poleceniem, które ją wytworzyło, i trybem
+(`offline` / `live` / `test` / `ręczny`); [`MANIFEST.sha256`](docs/evidence/MANIFEST.sha256) zawiera skrót SHA-256 każdego pliku wyników.
+
+```bash
+python3 backend/scripts/evidence_pack.py verify --strict   # skróty, kompletność indeksu, przypięte obrazy (Python 3.11+, bez sieci i Dockera)
+# odtworzenie kluczowych tabel offline (obraz testowy backendu: shapely i kod aplikacji):
+docker compose --profile test run --rm -v "$PWD:/repo:ro" -e REPO_ROOT=/repo -e PYTHONPATH=/repo/backend \
+  --entrypoint python backend-test /repo/backend/scripts/evidence_pack.py reproduce
+scripts/release_candidate.sh --out ./release-evidence       # raport wydania poza gitem; nie tworzy tagu ani wydania
+```
+
+Ograniczenia: wyniki `live` (żywe usługi) nie powtarzają się na żądanie; tabela parsera MPZP z BK-603 nie odtwarza się na bieżącym `HEAD` (silnik zmienił się po
+zamrożeniu); inicjalizacja danych i czysty start `docker compose up` — [demo](docs/operations/demo.md). Procedura wydania, szkic notatki i decyzje
+właściciela: [`RELEASE_PROCEDURE.md`](docs/evidence/RELEASE_PROCEDURE.md), [ADR-061](docs/adr/ADR-061-pakiet-dowodowy-wydania.md).
+
 ## Wymagania
 
 - Docker
