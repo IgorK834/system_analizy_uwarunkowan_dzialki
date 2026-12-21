@@ -2605,3 +2605,63 @@ tr[data-needs-index-review="true"] > th:first-child {
   font-size: 0.7rem;
   line-height: 1.3;
 }
+
+/* #349: publiczny weryfikator paczki audytowej (/verify). */
+.verify-page .app-header a {
+  color: #bfe8d3;
+}
+
+.verify-body {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+
+.verify-form,
+.verify-result {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.verify-form label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.verify-form input {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-weight: 400;
+  background: var(--surface);
+}
+
+.verify-form .secondary-button {
+  justify-self: start;
+}
+
+.verify-result h2,
+.verify-result p,
+.verify-result ul {
+  margin: 0;
+}
+
+.verify-result[data-state="ok"] h2 {
+  color: var(--accent-dark);
+}
+
+.verify-result[data-state="mismatch"] h2 {
+  color: var(--danger);
+}
+
+.verify-result code {
+  overflow-wrap: anywhere;
+}

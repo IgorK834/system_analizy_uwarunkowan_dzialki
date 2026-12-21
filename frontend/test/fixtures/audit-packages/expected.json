@@ -1,0 +1,151 @@
+[
+  {
+    "id": "01-multizone-ok",
+    "description": "zgodna paczka (multizone)",
+    "file": "01-multizone-ok.zip",
+    "package_sha256": null,
+    "archive_sha256": "80292ddccbf25fa498a1b9dfe9445878bd389dbccf1382e1370702f2104842be",
+    "cli": {
+      "exit_code": 0,
+      "problems": [],
+      "stdout": "OK: 22 plików zgodnych z manifest.json.\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "02-project-ok-with-hash",
+    "description": "zgodna paczka (project) z poprawną sumą całej paczki",
+    "file": "02-project-ok-with-hash.zip",
+    "package_sha256": "c511d9a130ef45916582ac0d7515016bde399ccee76be4ae6b278a3e6b1e28cd",
+    "archive_sha256": "c511d9a130ef45916582ac0d7515016bde399ccee76be4ae6b278a3e6b1e28cd",
+    "cli": {
+      "exit_code": 0,
+      "problems": [],
+      "stdout": "OK: 22 plików zgodnych z manifest.json.\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "03-long-tables-ok-wrong-hash",
+    "description": "zgodna zawartość, błędna suma całej paczki",
+    "file": "03-long-tables-ok-wrong-hash.zip",
+    "package_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "archive_sha256": "f79dbf8625e560a5530434a542ec3fa454094834263fe652c11672ee285c531f",
+    "cli": {
+      "exit_code": 1,
+      "problems": [
+        "zła suma SHA-256 całej paczki: f79dbf8625e560a5530434a542ec3fa454094834263fe652c11672ee285c531f ≠ 0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "stdout": "NIEZGODNY (1 problem/ów):\n  - zła suma SHA-256 całej paczki: f79dbf8625e560a5530434a542ec3fa454094834263fe652c11672ee285c531f ≠ 0000000000000000000000000000000000000000000000000000000000000000\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "04-flip-layer",
+    "description": "zmieniony jeden bajt w layers/buildable_area.geojson",
+    "file": "04-flip-layer.zip",
+    "package_sha256": null,
+    "archive_sha256": "673079f489ee2389fb9a7c0d9ae554672f481909a952fffb8825c9c943dd677c",
+    "cli": {
+      "exit_code": 1,
+      "problems": [
+        "zła suma SHA-256: layers/buildable_area.geojson"
+      ],
+      "stdout": "NIEZGODNY (1 problem/ów):\n  - zła suma SHA-256: layers/buildable_area.geojson\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "05-flip-analysis",
+    "description": "zmieniony jeden bajt w analysis.json",
+    "file": "05-flip-analysis.zip",
+    "package_sha256": null,
+    "archive_sha256": "41eda93db606bb7095eb6b779f657794555412d6c1fd410c63bdcad4d7e2effc",
+    "cli": {
+      "exit_code": 1,
+      "problems": [
+        "zła suma SHA-256: analysis.json"
+      ],
+      "stdout": "NIEZGODNY (1 problem/ów):\n  - zła suma SHA-256: analysis.json\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "06-flip-readme",
+    "description": "zmieniony jeden bajt w README.md",
+    "file": "06-flip-readme.zip",
+    "package_sha256": null,
+    "archive_sha256": "fe71f28f8994cd541b00fbe62c77a15c3327243a6e27c8e17a241e8a8d9f423e",
+    "cli": {
+      "exit_code": 1,
+      "problems": [
+        "zła suma SHA-256: README.md"
+      ],
+      "stdout": "NIEZGODNY (1 problem/ów):\n  - zła suma SHA-256: README.md\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "07-missing-file",
+    "description": "brak sources.json",
+    "file": "07-missing-file.zip",
+    "package_sha256": null,
+    "archive_sha256": "3bac6b6239c37d3aec3173ecf10c8aca839db1d3ba0bfc9b91b1fabedcd2cdf0",
+    "cli": {
+      "exit_code": 1,
+      "problems": [
+        "brak pliku z manifestu: sources.json"
+      ],
+      "stdout": "NIEZGODNY (1 problem/ów):\n  - brak pliku z manifestu: sources.json\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "08-extra-file",
+    "description": "plik spoza manifestu",
+    "file": "08-extra-file.zip",
+    "package_sha256": null,
+    "archive_sha256": "422334fefc8e1fbbdc2fd40614a7404373cf5fe256c1581421758c31d39f4d2d",
+    "cli": {
+      "exit_code": 1,
+      "problems": [
+        "plik spoza manifestu: dodatkowy.txt"
+      ],
+      "stdout": "NIEZGODNY (1 problem/ów):\n  - plik spoza manifestu: dodatkowy.txt\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "09-bad-schema",
+    "description": "nieobsługiwany schemat manifestu",
+    "file": "09-bad-schema.zip",
+    "package_sha256": null,
+    "archive_sha256": "cf7f02954aeca4e5caa7b22ad8e31643308361b528cd71b3dd313dba469cabce",
+    "cli": {
+      "exit_code": 1,
+      "problems": [
+        "nieobsługiwany schemat manifestu: 'audit-package/2'"
+      ],
+      "stdout": "NIEZGODNY (1 problem/ów):\n  - nieobsługiwany schemat manifestu: 'audit-package/2'\n",
+      "stderr": ""
+    }
+  },
+  {
+    "id": "10-resized-and-unsafe-name",
+    "description": "zmieniony rozmiar README.md i niebezpieczna nazwa wpisu",
+    "file": "10-resized-and-unsafe-name.zip",
+    "package_sha256": null,
+    "archive_sha256": "941c5180b3e500bd5a15fea1c7af100388b4c810d24d766a6de2a95ef21e0352",
+    "cli": {
+      "exit_code": 1,
+      "problems": [
+        "niebezpieczna nazwa wpisu: '../uciekinier.txt'",
+        "zły rozmiar README.md: 15217 ≠ 15216",
+        "zła suma SHA-256: README.md",
+        "plik spoza manifestu: ../uciekinier.txt"
+      ],
+      "stdout": "NIEZGODNY (4 problem/ów):\n  - niebezpieczna nazwa wpisu: '../uciekinier.txt'\n  - zły rozmiar README.md: 15217 ≠ 15216\n  - zła suma SHA-256: README.md\n  - plik spoza manifestu: ../uciekinier.txt\n",
+      "stderr": ""
+    }
+  }
+]
