@@ -267,6 +267,20 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `landslides.source.*` | 9 | Tabela 5.5 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `landslides.interpretation_note` | 5 | Uwaga pod nagłówkiem „Osuwiska i ruchy masowe” i w sekcji 10 | metadane |
 | `landslides.*` | 5 | Tabele 5.5–5.6 — status, promień, pokrycie opracowaniem SOPO i ostrzeżenia | wynik obliczenia |
+| `heritage.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
+| `heritage.objects[].geometry_geojson` | 7 | Mapa 5 (geometria Pomników Historii i UNESCO w promieniu wyszukiwania) i layers/heritage.geojson w ZIP | fakt źródłowy |
+| `heritage.objects[].distance_m` | 7 | Tabela 7.9 — odległość od poligonu działki do obiektu [m] (EPSG:2180); „nie określono” dla obiektów z WMS bez geometrii | wynik obliczenia |
+| `heritage.objects[].relation` | 7 | Tabela 7.9 — położenie obiektu względem działki | wynik obliczenia |
+| `heritage.objects[].overlap_share` | 7 | Tabela 7.9 — udział działki objęty obiektem powierzchniowym | wynik obliczenia |
+| `heritage.objects[].method` | 7 | Tabela 7.9 — sposób sprawdzenia (geometria WFS albo próbkowanie WMS) | metadane |
+| `heritage.objects[].*` | 7 | Tabela 7.9 — rejestr, nazwa, identyfikator, rodzaj ochrony, rodzaj obiektu i podstawa wpisu ze źródła | fakt źródłowy |
+| `heritage.summary.*` | 7 | Tabela 7.8 — liczba obiektów wg rejestru, obiekty w kontakcie z działką, najbliższa odległość | wynik obliczenia |
+| `heritage.registers[].*` | 7 | Tabela 7.10 — stan sprawdzenia każdego rejestru NID (sprawdzono / usługa niedostępna) i liczba sprawdzonych punktów | wynik obliczenia |
+| `heritage.source.*` | 9 | Tabela 7.8 — przypis źródła (WFS); Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `heritage.probe_source.*` | 9 | Tabela 7.10 — przypis źródła (WMS); Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `heritage.interpretation_note` | 7 | Uwaga pod nagłówkiem „Zabytki i ochrona archeologiczna” i w sekcji 10 | metadane |
+| `heritage.probe_note` | 7 | Uwaga pod tabelą 7.10 — zastrzeżenie do rejestrów sprawdzanych punktowo | metadane |
+| `heritage.*` | 7 | Tabele 7.8–7.10 — status, promień wyszukiwania i kod przyczyny | wynik obliczenia |
 | `utilities_preview.source.*` | 9 | Tabela 7.1 — źródło; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `utilities_preview.*` | 7 | Tabela 7.1 — pokrycie powiatu danymi GESUT w KIUT (bez geometrii sieci) | fakt źródłowy |
 | `infrastructure[].network_geometry_geojson` | 7 | Mapa 1 — przebieg sieci (warstwa przybliżenia, bez wniosków obliczeniowych) | przybliżenie |
@@ -285,4 +299,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1587.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 1652.

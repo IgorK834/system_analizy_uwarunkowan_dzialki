@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-21.1",
+ "version": "2026-12-21.2",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -39,7 +39,13 @@
   "map_layer_note": "brak geometrii warstwy z przyczyn bez opisu w słowniku",
   "landslide_kind": "rodzaj obiektu osuwiskowego bez opisu w słowniku",
   "landslide_activity": "klasa aktywności bez opisu w słowniku",
-  "landslide_relation": "położenie strefy bez opisu w słowniku"
+  "landslide_relation": "położenie strefy bez opisu w słowniku",
+  "heritage_register": "rejestr zabytków bez opisu w słowniku",
+  "heritage_relation": "położenie obiektu bez opisu w słowniku",
+  "heritage_method": "metoda sprawdzenia bez opisu w słowniku",
+  "heritage_check_status": "stan sprawdzenia bez opisu w słowniku",
+  "heritage_protection_class": "rodzaj ochrony bez opisu w słowniku",
+  "heritage_record_kind": "rodzaj obiektu bez opisu w słowniku"
  },
  "categories": {
   "risk_type": {
@@ -475,7 +481,9 @@
    "LANDSLIDES_NOT_RECORDED": "zapis sprzed sekcji osuwisk — brak informacji (nie oznacza braku osuwisk)",
    "LANDSLIDES_UNAVAILABLE": "źródło osuwisk niedostępne",
    "LANDSLIDES_COVERAGE_PARTIAL": "pokrycie opracowaniem SOPO niepełne lub niepotwierdzone",
-   "LANDSLIDES_OUT_OF_COVERAGE": "gmina poza opracowaniem SOPO — sekcja poza zakresem kompletności"
+   "LANDSLIDES_OUT_OF_COVERAGE": "gmina poza opracowaniem SOPO — sekcja poza zakresem kompletności",
+   "REGISTER_WMS_POINT_PROBE_ONLY": "rejestr zabytków nieruchomych i archeologicznych sprawdzono tylko w wybranych punktach działki (usługa bez geometrii) — brak trafienia nie dowodzi braku obiektu",
+   "CONTRACT_VIOLATION": "odpowiedź usługi niezgodna z oczekiwanym kontraktem (zmiana schematu lub geometrii)"
   },
   "source": {
    "prg_commune_boundaries": "PRG — granice gmin",
@@ -553,7 +561,9 @@
    "Rejestr Urbanistyczny (krajowy stan POG)": "Rejestr Urbanistyczny (krajowy stan POG)",
    "Rejestr Urbanistyczny (ostatnie potwierdzone wydanie)": "Rejestr Urbanistyczny (ostatnie potwierdzone wydanie)",
    "Rejestr Wniosków, Decyzji i Zgłoszeń (GUNB) — pliki zbiorcze CSV": "Rejestr Wniosków, Decyzji i Zgłoszeń (GUNB) — pliki zbiorcze CSV",
-   "sopo_rest": "PIG-PIB — osuwiska i ruchy masowe (SOPO10k)"
+   "sopo_rest": "PIG-PIB — osuwiska i ruchy masowe (SOPO10k)",
+   "nid_heritage_wfs": "NID — Pomniki Historii i Światowe Dziedzictwo (WFS)",
+   "nid_heritage_wms": "NID — rejestr zabytków nieruchomych i archeologicznych (WMS)"
   },
   "chain_outcome": {
    "single": "jeden akt",
@@ -567,7 +577,8 @@
    "parcel_polygon_to_building_footprint": "od obrysu działki do obrysu budynku",
    "parcel_polygon_to_forest_polygon": "od obrysu działki do granicy lasu",
    "parcel_polygon_to_power_line_axis": "od obrysu działki do osi linii energetycznej",
-   "parcel_polygon_to_landslide_zone_boundary": "od obrysu działki do granicy strefy osuwiska"
+   "parcel_polygon_to_landslide_zone_boundary": "od obrysu działki do granicy strefy osuwiska",
+   "parcel_polygon_to_heritage_geometry": "od obrysu działki do geometrii obiektu zabytkowego"
   },
   "power_line_class": {
    "medium": "średnie napięcie",
@@ -606,7 +617,8 @@
    "mpzp_wms": "MPZP (nakładka WMS, KIMPZP)",
    "pog_wms": "Plan Ogólny Gminy (nakładka WMS)",
    "kiut_wms": "Uzbrojenie terenu (nakładka WMS, KIUT)",
-   "landslides": "Osuwiska i tereny zagrożone (SOPO10k)"
+   "landslides": "Osuwiska i tereny zagrożone (SOPO10k)",
+   "heritage": "Zabytki (Pomniki Historii i UNESCO, NID)"
   },
   "map_layer_note": {
    "parcel": "Brak geometrii działki w wyniku analizy.",
@@ -623,7 +635,8 @@
    "risk_none_within_radius": "Źródło odpowiedziało, ale nie wykryto obiektów w sprawdzonym promieniu — nie ma czego rysować.",
    "risk_no_geometry": "Wynik opisuje obiekty bez geometrii (odległości i opisy są w sekcji Ryzyka).",
    "risk_not_checked": "Sekcji nie sprawdzono dla tej analizy.",
-   "landslides": "Brak stref osuwisk do pokazania (gmina poza opracowaniem SOPO, brak stref w promieniu albo awaria zapytania — to nie dowodzi braku osuwiska)."
+   "landslides": "Brak stref osuwisk do pokazania (gmina poza opracowaniem SOPO, brak stref w promieniu albo awaria zapytania — to nie dowodzi braku osuwiska).",
+   "heritage": "Brak geometrii zabytków do pokazania (rejestr zabytków nieruchomych i archeologicznych nie ma geometrii w usłudze; brak obiektów w promieniu albo awaria zapytania — to nie dowodzi braku ochrony)."
   },
   "landslide_kind": {
    "activity_zone": "strefa aktywności osuwiska",
@@ -638,6 +651,49 @@
    "intersects": "strefa przecina działkę",
    "touches": "strefa styka się z granicą działki",
    "disjoint": "strefa leży poza działką"
+  },
+  "heritage_register": {
+   "monuments_of_history": "Pomnik Historii",
+   "world_heritage": "Światowe Dziedzictwo UNESCO",
+   "immovable_register": "Rejestr zabytków nieruchomych",
+   "archaeological_register": "Rejestr zabytków archeologicznych"
+  },
+  "heritage_relation": {
+   "intersects": "obiekt przecina działkę",
+   "touches": "obiekt styka się z granicą działki",
+   "disjoint": "obiekt leży poza działką",
+   "point_probe": "obiekt znaleziony pod punktem działki"
+  },
+  "heritage_method": {
+   "wfs_geometry": "przecięcie i odległość z geometrii (WFS)",
+   "wms_point_probe": "próbkowanie punktów działki (WMS bez geometrii)"
+  },
+  "heritage_check_status": {
+   "checked": "sprawdzono",
+   "unavailable": "nie sprawdzono (usługa niedostępna)"
+  },
+  "heritage_protection_class": {
+   "cultural": "ochrona kulturowa",
+   "archaeological": "ochrona archeologiczna",
+   "landscape": "ochrona krajobrazowa"
+  },
+  "heritage_record_kind": {
+   "religiousRitualAndFunerary": "obiekt sakralny, rytualny lub funeralny",
+   "defence": "obiekt obronny",
+   "industrial": "obiekt przemysłowy",
+   "domestic": "obiekt mieszkalny",
+   "transport": "obiekt transportowy",
+   "monument": "pomnik",
+   "commemorative": "obiekt upamiętniający",
+   "gardensParksAndUrbanSpaces": "ogród, park lub przestrzeń miejska",
+   "civil": "obiekt użyteczności publicznej",
+   "settlement": "zespół osadniczy lub układ urbanistyczny",
+   "healthAndWelfare": "obiekt opieki zdrowotnej i społecznej",
+   "education": "obiekt edukacyjny",
+   "waterSupplyAndDrainage": "obiekt wodno-kanalizacyjny",
+   "communications": "obiekt łączności",
+   "recreational": "obiekt rekreacyjny",
+   "commercial": "obiekt handlowy"
   }
  },
  "sources": {

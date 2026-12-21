@@ -40,6 +40,7 @@ SOURCE_BY_HOST: Final[dict[str, str]] = {
     "integracja.gugik.gov.pl": "gugik",
     "wody.isok.gov.pl": "isok",
     "sdi.gdos.gov.pl": "gdos",
+    "usluga.zabytek.gov.pl": "nid",
     "rejestr-urbanistyczny.gov.pl": "ru",
     "wyszukiwarka.gunb.gov.pl": "gunb",
 }

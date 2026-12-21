@@ -535,6 +535,12 @@ def _environment_map(
             "fill": "#c8a06a", "outline": "#7a4a14", "pattern": None},
             [_feature(item.item_id, "strefa osuwiska" if item.kind == "activity_zone" else "teren zagrożony",
                       _clip_geojson(item.geometry_geojson, clip)) for item in landslides.items]))
+    heritage = getattr(response, "heritage", None)
+    if heritage is not None and any(item.geometry_geojson for item in heritage.objects):
+        layers.append(_layer("heritage", {**styles["nature"], "label": "Zabytki NID (Pomniki Historii, UNESCO)",
+            "fill": "#c9a227", "outline": "#7a5c00", "pattern": None},
+            [_feature(item.feature_id, item.name or "zabytek", _clip_geojson(item.geometry_geojson, clip))
+             for item in heritage.objects if item.geometry_geojson]))
     reason = None
     if not any(layer["features"] for layer in layers):
         statuses = {
@@ -732,6 +738,9 @@ def _map_data_provenance(response: Any, map_id: str) -> tuple[list[str], list[in
         landslides = getattr(response, "landslides", None)
         if landslides is not None and landslides.items:
             sources.append(landslides.source)
+        heritage = getattr(response, "heritage", None)
+        if heritage is not None and any(item.geometry_geojson for item in heritage.objects) and heritage.source is not None:
+            sources.append(heritage.source)
     elif map_id == "parcel":
         sources.extend(item.source for item in getattr(response, "infrastructure", None) or [])
     dates = sorted(

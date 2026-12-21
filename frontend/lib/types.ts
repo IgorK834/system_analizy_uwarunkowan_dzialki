@@ -1479,6 +1479,63 @@ export type LandslidesResult = {
   warnings: string[];
 };
 
+export type HeritageRegister = "monuments_of_history" | "world_heritage" | "immovable_register" | "archaeological_register";
+export type HeritageRelation = "intersects" | "touches" | "disjoint" | "point_probe";
+
+/** Obiekt rejestru NID (#314): fakty ze źródła; rejestry z usługi WMS nie mają geometrii ani odległości (null ≠ 0). */
+export type HeritageObject = {
+  register_id: HeritageRegister;
+  feature_id: string;
+  name: string | null;
+  protection_class: string | null;
+  record_kind: string | null;
+  legal_foundation_date: string | null;
+  legal_foundation_document: string | null;
+  percentage_under_designation: number | null;
+  relation: HeritageRelation;
+  distance_m: number | null;
+  overlap_share: number | null;
+  method: "wfs_geometry" | "wms_point_probe";
+  geometry_geojson: Record<string, unknown> | null;
+};
+
+export type HeritageRegisterCheck = {
+  register_id: HeritageRegister;
+  method: "wfs_geometry" | "wms_point_probe";
+  status: "checked" | "unavailable";
+  reason_code: string | null;
+  objects_in_source: number | null;
+  points_probed: number | null;
+};
+
+export type HeritageSummary = {
+  count: number;
+  in_contact_count: number;
+  monuments_of_history_count: number;
+  world_heritage_count: number;
+  immovable_register_count: number;
+  archaeological_register_count: number;
+  nearest_distance_m: number | null;
+};
+
+/** Zabytki i ochrona archeologiczna z rejestrów NID (#314). Brak wyniku nie dowodzi braku ochrony. */
+export type HeritageResult = {
+  schema_version: string;
+  status: BdotContextStatus;
+  reason_code: string | null;
+  distance_reference: string;
+  radius_m: number | null;
+  summary: HeritageSummary | null;
+  objects: HeritageObject[];
+  objects_truncated: boolean;
+  registers: HeritageRegisterCheck[];
+  interpretation_note: string;
+  probe_note: string;
+  source: SourceMetadata | null;
+  probe_source: SourceMetadata | null;
+  warnings: string[];
+};
+
 /** Status sekcji według kontraktu źródła (BK-504) — niezależny od świeżości. */
 export type SectionQualityStatus =
   | "available"
@@ -1842,6 +1899,8 @@ export type AnalyzeResponse = {
   power_lines?: PowerLinesResult | null;
   /** Osuwiska i ruchy masowe z SOPO10k (#315); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
   landslides?: LandslidesResult | null;
+  /** Zabytki i ochrona archeologiczna z rejestrów NID (#314); brak pola = zapis sprzed sekcji (status unknown). */
+  heritage?: HeritageResult | null;
   /** Macierz kompletności i świeżości sekcji; brak pola = odpowiedź sprzed BK-504. */
   section_quality?: SectionQualityMatrix | null;
   /** Kompletność analizy (AU-104); brak pola = odpowiedź sprzed AU-104 (UI pokazuje wtedy sam status). */

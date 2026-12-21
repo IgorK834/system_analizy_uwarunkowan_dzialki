@@ -46,7 +46,7 @@ from shapely.geometry import Point
 from shapely.geometry.base import BaseGeometry
 from sqlalchemy import text
 
-from tests import e2e_p2
+from tests import e2e_heritage, e2e_p2
 from tests import failure_matrix as fm
 
 TESTS_DIR: Final[Path] = Path(__file__).resolve().parent
@@ -255,6 +255,9 @@ def route_of(request: httpx.Request) -> str | None:
     p2_route = e2e_p2.route_of(request)
     if p2_route is not None:
         return p2_route
+    nid_route = e2e_heritage.route_of(request)
+    if nid_route is not None:
+        return nid_route
     operation = next((value for key, value in request.url.params.multi_items() if key.lower() == "request"), "").lower()
     if (request.url.host, request.url.path) in WMS_PREVIEW_PATHS:
         if operation == "getmap":
@@ -317,6 +320,8 @@ class FrozenUpstream:
             return self._p2(route, request)
         if route == "sopo":
             return self._sopo(request)
+        if route in e2e_heritage.NID_ROUTES:
+            return e2e_heritage.reply(request)
         if route == "wms_tile":
             return fm.Reply(transparent_png(), content_type="image/png")
         if route == "orto_tile":
@@ -506,6 +511,7 @@ def install(upstream: FrozenUpstream) -> respx.MockRouter:
     settings.market_context_enabled = True
     settings.additional_constraints_enabled = True
     settings.permits_context_enabled = True
+    settings.heritage_enabled = True
     settings.accessibility_context_enabled = True
     _freeze_optional_contexts_clock()
     router = respx.mock(assert_all_called=False, assert_all_mocked=False)
@@ -639,13 +645,16 @@ def make_control_app(upstream: FrozenUpstream) -> FastAPI:
         from app.modules.analysis.infrastructure.additional import noise
 
         noise.DEFAULT_CACHE = noise.LayerCache()  # odpowiedzi warstw hałasu z poprzedniego testu nie mogą maskować awarii
+        from app.modules.analysis.infrastructure.heritage_nid import reset_layer_cache
+
+        reset_layer_cache()  # warstwy WFS NID z poprzedniego testu nie mogą maskować awarii (#314)
         clear_ru_pog_query_cache()
         upstream.reset()
         return {"status": "reset"}
 
     @control.post("/__e2e/faults")
     def set_fault(body: FaultRequest) -> dict[str, Any]:
-        if body.source in e2e_p2.P2_ROUTES:
+        if body.source in (*e2e_p2.P2_ROUTES, *e2e_heritage.NID_ROUTES):
             # Źródła P2 poza macierzą awarii BK-604: ``http_5xx`` = HTTP 503 usługi (jak ULDK/ISOK w macierzy).
             if body.scenario != "http_5xx":
                 raise HTTPException(422, "źródła P2 obsługują wyłącznie scenariusz http_5xx")

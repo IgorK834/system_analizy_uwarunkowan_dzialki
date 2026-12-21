@@ -31,6 +31,7 @@ from app.schemas.land_cover import LandCoverResult
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
 from app.schemas.power_lines import PowerLinesResult
 from app.schemas.landslides import LandslidesResult
+from app.schemas.heritage import HeritageResult
 from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EvidenceRegion, ReferenceTrace
 
 from app.core.access_control import make_analysis_token
@@ -2686,6 +2687,16 @@ class AnalyzeResponse(BaseModel):
             "przecięcia oraz gminami opracowania (aktualność terenowa). Skala 1:10 000: wynik orientacyjny, nie ocena stateczności. "
             "Brak stref w promieniu (no_match) nie dowodzi braku osuwiska, a no_coverage (gmina spoza opracowania) i unavailable "
             "nie oznaczają braku osuwisk. null — odpowiedź sprzed #315."
+        ),
+    )
+    heritage: HeritageResult | None = Field(
+        default=None,
+        description=(
+            "Zabytki i ochrona archeologiczna z rejestrów NID (#314): Pomniki Historii i Światowe Dziedzictwo UNESCO (WFS, geometria "
+            "w EPSG:2180: przecięcie i odległość) oraz rejestr zabytków nieruchomych i archeologicznych (WMS bez geometrii: obiekty "
+            "pod wybranymi punktami działki). Brak wyniku nie dowodzi braku ochrony: Gminna Ewidencja Zabytków, strefy ochrony "
+            "konserwatorskiej w MPZP i decyzje konserwatora mogą wprowadzać dodatkową ochronę. Sekcja informacyjna: nie wchodzi do "
+            "macierzy jakości ani kompletności. null — odpowiedź sprzed #314."
         ),
     )
     egib: EgibResult | None = Field(

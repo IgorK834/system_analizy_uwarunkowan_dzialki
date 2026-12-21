@@ -960,6 +960,51 @@
   {% if power_lines.release %}<p class="note">Wydanie danych: powiat {{ power_lines.release.powiat }}, <span class="mono">{{ power_lines.release.label }}</span> (#{{ power_lines.release.id }}), stan danych na {{ na(power_lines.release.data_as_of) }}</p>{% endif %}
   {% if power_lines.source %}<p class="note">Źródło: {{ source_line(power_lines.source) }}</p>{% endif %}
   {% if power_lines.status != "unknown" %}{% for warning in power_lines.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}{% endif %}
+
+  {# Zapis sprzed sekcji (status unknown): raport nie dodaje wiersza — budżet stron jest wyczerpany, a informacja jest w API, UI i pakiecie audytowym. #}
+  {% if heritage.status != "unknown" %}
+  <h3 id="sec-heritage">Zabytki i ochrona archeologiczna</h3>
+  <p class="informational" data-block="heritage-note">{{ heritage.note }}</p>
+  {% if heritage.status == "available" and heritage.summary %}
+  <h4>Tabela 7.8. Zabytki w promieniu {{ heritage.radius }} od działki (rejestry NID) {{ kind("computed") }}</h4>
+  <table class="data" data-block="heritage-summary">
+    <tr><th>Obiekty w promieniu</th><td>{{ heritage.summary.count }} (Pomniki Historii: {{ heritage.summary.monuments_of_history }}; UNESCO: {{ heritage.summary.world_heritage }}; rejestr zabytków nieruchomych: {{ heritage.summary.immovable }}; rejestr zabytków archeologicznych: {{ heritage.summary.archaeological }})</td></tr>
+    <tr><th>Obiekty przecinające lub stykające się z działką</th><td>{{ heritage.summary.in_contact }}</td></tr>
+    <tr><th>Najbliższy obiekt z geometrią</th><td>{{ heritage.summary.nearest }}</td></tr>
+  </table>
+  {% if heritage.listed %}
+  <h4>Tabela 7.9. Obiekty zabytkowe {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="heritage-list">
+    <thead><tr><th>Rejestr</th><th>Nazwa</th><th>Położenie</th><th class="num">Odległość</th><th class="num">Udział działki</th><th>Ochrona</th><th>Data wpisu</th></tr></thead>
+    <tbody>
+    {% for item in heritage.listed %}
+      <tr><td>{{ item.register }}</td><td>{{ item.name }}</td><td>{{ item.relation }}</td><td class="num">{{ item.distance }}</td><td class="num">{{ item.share }}</td><td>{{ item.protection }}</td><td>{{ item.entry_date }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if heritage.items_total > heritage.items_shown or heritage.items_truncated %}<p class="note">Pokazano {{ heritage.items_shown }} z {{ heritage.items_total }} obiektów; pełna lista jest w pakiecie audytowym.</p>{% endif %}
+  {% endif %}
+  {% elif heritage.status == "no_match" %}
+  <p class="empty" data-block="heritage-empty">W sprawdzonych rejestrach NID nie znaleziono zabytków w promieniu {{ heritage.radius }} od działki; wynik jest orientacyjny i nie dowodzi braku ochrony.</p>
+  {% else %}
+  <p class="empty" data-block="heritage-empty">{{ heritage.status_label|capitalize }}{% if heritage.reason and heritage.status != "unknown" %} ({{ heritage.reason }}){% endif %}. Brak danych nie oznacza braku ochrony zabytków ani stanowisk archeologicznych.</p>
+  {% endif %}
+  {% if heritage.registers %}
+  <h4>Tabela 7.10. Stan sprawdzenia rejestrów NID {{ kind("computed") }}</h4>
+  <table class="data" data-block="heritage-registers">
+    <thead><tr><th>Rejestr</th><th>Sposób sprawdzenia</th><th>Stan</th><th>Zakres</th></tr></thead>
+    <tbody>
+    {% for check in heritage.registers %}
+      <tr><td>{{ check.register }}</td><td>{{ check.method }}</td><td>{{ check.status }}{% if check.reason %} ({{ check.reason }}){% endif %}</td><td>{{ check.scope }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% if heritage.probe_note and heritage.status != "unknown" %}<p class="note" data-block="heritage-probe-note">{{ heritage.probe_note }}</p>{% endif %}
+  {% if heritage.source %}<p class="note">Źródło (WFS): {{ source_line(heritage.source) }}</p>{% endif %}
+  {% if heritage.probe_source %}<p class="note">Źródło (WMS): {{ source_line(heritage.probe_source) }}</p>{% endif %}
+  {% for warning in heritage.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
+  {% endif %}
 </section>
 
 {# ---------- 8. Jakość i kompletność ---------- #}

@@ -1949,6 +1949,109 @@ sources:
       Dlatego redystrybucja surowej geometrii (warstwa w pakiecie audytowym) pozostaje niepotwierdzona; wynik pochodny (klasa, odległość, pole) jest w analizie.
       Zapytanie: docs/data_sources/redistribution-queries/05-pig-pib.md.
 
+  - source_id: nid_heritage_wfs
+    name: "Zabytki — Pomniki Historii i Światowe Dziedzictwo UNESCO (NID, WFS INSPIRE PS.ProtectedSites)"
+    owner: "Narodowy Instytut Dziedzictwa (NID)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wfs
+    capabilities_url: "https://usluga.zabytek.gov.pl/INSPIRE_WFS_MHD/service.svc/get?SERVICE=WFS&REQUEST=GetCapabilities"
+    file_url: null
+    type_names:
+      - "gmgml:Monuments_of_History"
+      - "gmgml:World_Heritage_Properties_List"
+    layers: null
+    protocol_version: "2.0.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      GetCapabilities usług INSPIRE_WFS_MHD i INSPIRE_WFS_WHD nie deklaruje ani opłat, ani warunków dostępu i nie wskazuje
+      licencji (sprawdzono 2026-12-21). Strona NID „Rejestr zabytków" (nid.pl) potwierdza, że dane rejestrowe są dostępne także
+      jako usługi sieciowe WMS i WFS, ale nie podaje warunków ponownego wykorzystania. Zbiory rejestrów zabytków
+      nieruchomych i archeologicznych na dane.gov.pl mają licencję CC BY 4.0; dla warstw Pomników Historii i UNESCO takiego
+      oświadczenia nie znaleziono, więc traktowane są ostrożnie jak dane pochodne.
+    attribution: "Źródło: Narodowy Instytut Dziedzictwa (NID), usługi sieciowe usluga.zabytek.gov.pl (Pomniki Historii, Światowe Dziedzictwo UNESCO)."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    last_manual_verification: 2026-12-21
+    notes: >-
+      Kontrakt potwierdzono realnymi zapytaniami 2026-12-21 (fixtures source_contracts/nid_heritage/, skrypt
+      backend/scripts/capture_nid_heritage_fixtures.py). Ustalenia istotne dla adaptera: (1) filtr BBOX jest ignorowany,
+      a BBOX z urn:ogc:def:crs:EPSG::2180 daje wyjątek GetCSFForEPSG (HTTP 200), więc adapter pobiera całą warstwę
+      (387 Pomników Historii, 68 obiektów UNESCO; ok. 2 MB i 0,5 MB) i liczy przecięcie lokalnie; (2) mimo skróconego
+      srsName="EPSG:2180" kolejność osi to (northing, easting) — adapter zawsze zamienia osie; (3) geometria jest mieszana
+      (Polygon z pierścieniami wewnętrznymi i łukami circularArc3Points, LineString, Point), obiekt o nieczytelnej geometrii
+      unieważnia warstwę; (4) odpowiedź nie niesie daty zestawu danych (LEGALFOUNDATIONDATE to data wpisu obiektu), więc
+      data_as_of jest nieznana. Sekcja obejmuje wyłącznie rejestry NID — nie obejmuje Gminnej Ewidencji Zabytków ani stref
+      ochrony konserwatorskiej z MPZP. Adapter: app/modules/analysis/infrastructure/heritage_nid.py; ADR-063.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://usluga.zabytek.gov.pl/INSPIRE_WFS_MHD/service.svc/get?SERVICE=WFS&REQUEST=GetCapabilities"
+        retrieved_on: 2026-12-21
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-21: usługa PS.ProtectedSites (Pomniki Historii), dostawca NID; brak pól Fees i AccessConstraints, brak nazwanej licencji."
+      - url: "https://dane.gov.pl/en/dataset/1130,rejestr-zabytkow-nieruchomych"
+        retrieved_on: 2026-12-21
+        basis: official_terms
+        statement: "Zbiór danych NID „Rejestr zabytków nieruchomych” na dane.gov.pl: licencja CC BY 4.0, aktualizacja kwartalna; dotyczy rejestru nieruchomych, nie osobnych warstw Pomników Historii i UNESCO."
+    redistribution_note: >-
+      Metadane usługi bez nazwanej licencji; CC BY 4.0 potwierdzono tylko dla zbiorów rejestrów na dane.gov.pl, nie dla tych
+      warstw. Zapytanie: docs/data_sources/redistribution-queries/08-nid-zabytki.md.
+
+  - source_id: nid_heritage_wms
+    name: "Zabytki — rejestr zabytków nieruchomych i archeologicznych (NID, WMS INSPIRE PS.ProtectedSites, GetFeatureInfo)"
+    owner: "Narodowy Instytut Dziedzictwa (NID)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wms
+    capabilities_url: "https://usluga.zabytek.gov.pl/INSPIRE_IMD/service.svc/get?SERVICE=WMS&REQUEST=GetCapabilities"
+    file_url: null
+    type_names: null
+    layers:
+      - "Immovable_Monuments"
+      - "Archaeological_Monuments"
+    protocol_version: "1.3.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Zbiory „Rejestr zabytków nieruchomych” (dane.gov.pl nr 1130) i „Rejestr zabytków archeologicznych” (nr 210) mają licencję
+      CC BY 4.0 (metadane DCAT na api.dane.gov.pl, sprawdzono 2026-12-21), a ich dystrybucją jest m.in. ta usługa WMS.
+      GetCapabilities usług INSPIRE_IMD i INSPIRE_AMD ma puste AccessConstraints. Usługa nie udostępnia geometrii (brak WFS dla
+      tych rejestrów), więc wynik to atrybuty obiektów pod punktami działki.
+    attribution: "Źródło: Narodowy Instytut Dziedzictwa (NID), rejestr zabytków nieruchomych i archeologicznych, usługi WMS usluga.zabytek.gov.pl."
+    expected_update_interval: "quarterly"
+    sla: "not_published"
+    last_manual_verification: 2026-12-21
+    notes: >-
+      Kontrakt potwierdzono realnymi zapytaniami 2026-12-21 (fixtures source_contracts/nid_heritage/gfi_*.xml). Ustalenia:
+      (1) usługi INSPIRE_IMD i INSPIRE_AMD to wyłącznie WMS 1.3.0 — SERVICE=WFS zwraca ServiceExceptionReport, a lista
+      usług WFS NID obejmuje tylko Pomniki Historii i UNESCO; (2) kolejność osi BBOX w WMS 1.3.0 to (northing, easting),
+      zapytanie w kolejności (easting, northing) zwraca pustą odpowiedź zamiast błędu; (3) GetFeatureInfo (text/xml) zwraca
+      atrybuty obiektu pod pikselem bez geometrii, z nazwami atrybutów różniącymi się wielkością liter między usługami
+      (INSPIREID/inspireID); (4) pusty wynik to pusta FeatureCollection, więc brak trafienia NIE dowodzi braku obiektu — adapter
+      próbkuje do 12 punktów działki (okno 20 x 20 m, piksel 1 m) i oznacza wynik jako orientacyjny
+      (REGISTER_WMS_POINT_PROBE_ONLY). Pełny rejestr (CSV bez geometrii: dane.gov.pl 1130 i 210) nie pozwala na przecięcie
+      z działką; pełna geometria wymaga uzgodnienia z NID. Adapter: app/modules/analysis/infrastructure/heritage_nid.py; ADR-063.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://dane.gov.pl/en/dataset/1130,rejestr-zabytkow-nieruchomych"
+        retrieved_on: 2026-12-21
+        basis: official_terms
+        statement: "Zbiór danych NID „Rejestr zabytków nieruchomych” na dane.gov.pl: licencja CC BY 4.0, aktualizacja kwartalna, dystrybucja WMS 1.3.0 pod adresem usluga.zabytek.gov.pl/INSPIRE_IMD."
+      - url: "https://dane.gov.pl/en/dataset/210,rejestr-zabytkow-archeologicznych"
+        retrieved_on: 2026-12-21
+        basis: official_terms
+        statement: "Zbiór danych NID „Rejestr zabytków archeologicznych” na dane.gov.pl: licencja CC BY 4.0, aktualizacja kwartalna, zasób WMS."
+    redistribution_note: >-
+      Licencja CC BY 4.0 dotyczy zbiorów danych; usługa WMS nie udostępnia geometrii, a w pakiecie audytowym zapisujemy tylko
+      atrybuty obiektów znalezionych pod punktami działki (warstwa pochodna). Zapytanie: docs/data_sources/redistribution-queries/08-nid-zabytki.md.
+
   # --- WARSTWY PLANOWANE (brak potwierdzonych źródeł) -----------------------
 
   - source_id: planned_restrictions

@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+import httpx
 from shapely.geometry.base import BaseGeometry
 from sqlalchemy.orm import Session
 
@@ -624,3 +625,60 @@ def analyze_landslides_section(
     except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
         logger.exception("Nieoczekiwany błąd osuwisk (SOPO)")
         return LandslidesOutcome("unknown", REASON_UNEXPECTED_ERROR, radius_m=radius)
+
+
+async def analyze_heritage_section(
+    parcel_geometry: BaseGeometry,
+    *,
+    catalog: DataSourceCatalog | None = None,
+    client: httpx.AsyncClient | None = None,
+):
+    """Zabytki i ochrona archeologiczna z usług NID (#314, ADR-063); każdy błąd to ``unavailable``, nigdy „brak zabytków”."""
+    from app.modules.analysis.application.heritage import find_heritage
+    from app.modules.analysis.domain.heritage import (
+        HERITAGE_WFS_SOURCE_ID,
+        HERITAGE_WMS_SOURCE_ID,
+        REASON_SOURCE_NOT_RUNNABLE,
+        REASON_UNEXPECTED_ERROR,
+        HeritageOutcome,
+        HeritageSearchPlan,
+    )
+    from app.modules.analysis.infrastructure.heritage_nid import NidWfsVectorAdapter, NidWmsProbeAdapter
+
+    plan = HeritageSearchPlan(radius_m=float(settings.heritage_radius_m), probe_max_points=settings.heritage_probe_max_points)
+    runnable: dict[str, bool] = {}
+    for source_id in (HERITAGE_WFS_SOURCE_ID, HERITAGE_WMS_SOURCE_ID):
+        try:
+            ensure_source_runnable(source_id, catalog)
+            runnable[source_id] = True
+        except CatalogError as exc:
+            logger.warning("Źródło %s nie jest uruchamialne: %s", source_id, exc)
+            runnable[source_id] = False
+    if not any(runnable.values()):
+        return HeritageOutcome(
+            status="unavailable",
+            reason_code=REASON_SOURCE_NOT_RUNNABLE,
+            plan=plan,
+            warnings=("Kontrakt źródeł NID nie jest potwierdzony w katalogu — zabytków nie sprawdzono.",),
+        )
+    try:
+        owned = client is None
+        http = client or httpx.AsyncClient(headers={"User-Agent": "dzialki-analiza-zabytki/1.0"})
+        try:
+            return await find_heritage(
+                parcel_geometry.wkt,
+                NidWfsVectorAdapter(http) if runnable[HERITAGE_WFS_SOURCE_ID] else None,
+                NidWmsProbeAdapter(http) if runnable[HERITAGE_WMS_SOURCE_ID] else None,
+                plan,
+            )
+        finally:
+            if owned:
+                await http.aclose()
+    except Exception:  # noqa: BLE001 - granica sekcji informacyjnej
+        logger.exception("Nieoczekiwany błąd kontekstu zabytków")
+        return HeritageOutcome(
+            status="unavailable",
+            reason_code=REASON_UNEXPECTED_ERROR,
+            plan=plan,
+            warnings=("Wystąpił nieoczekiwany błąd kontekstu zabytków — rejestrów NID nie sprawdzono.",),
+        )

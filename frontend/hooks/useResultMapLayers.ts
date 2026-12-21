@@ -83,6 +83,12 @@ import {
   PARCEL_LINE_LAYER_ID,
   PARCEL_LINE_WIDTH,
   PARCEL_SOURCE_ID,
+  HERITAGE_COLOR,
+  HERITAGE_FILL_LAYER_ID,
+  HERITAGE_FILL_OPACITY,
+  HERITAGE_LINE_LAYER_ID,
+  HERITAGE_LINE_WIDTH,
+  HERITAGE_SOURCE_ID,
   POWER_LINES_COLOR,
   POWER_LINES_FILL_LAYER_ID,
   POWER_LINES_LINE_DASH,
@@ -115,6 +121,7 @@ import {
 } from "@/lib/layerStyles";
 import { buildingMapFeatures, powerLineMapFeatures, roadMapLayers } from "@/lib/bdot";
 import { landslideMapFeatures } from "@/lib/landslides";
+import { heritageMapFeatures } from "@/lib/heritage";
 import { actMapLayers } from "@/lib/mpzpActs";
 import {
   addOrUpdateGeojsonLayer,
@@ -222,6 +229,11 @@ export function useResultMapLayers(
     () => toFeatureCollection(powerLineMapFeatures(result.power_lines)),
     [result.power_lines],
   );
+  // Zabytki z rejestrów NID (#314): geometrie Pomników Historii i UNESCO przycięte do promienia wyszukiwania.
+  const heritageGeojson = useMemo(
+    () => toFeatureCollection(heritageMapFeatures(result.heritage)),
+    [result.heritage],
+  );
 
   // Osuwiska i tereny zagrożone z SOPO10k (#315): strefy przycięte do promienia wyszukiwania.
   const landslidesGeojson = useMemo(
@@ -301,6 +313,16 @@ export function useResultMapLayers(
       fillOpacity: LANDSLIDES_FILL_OPACITY,
       lineColor: LANDSLIDES_COLOR,
       lineWidth: LANDSLIDES_LINE_WIDTH,
+    });
+    addOrUpdateGeojsonLayer(map, {
+      sourceId: HERITAGE_SOURCE_ID,
+      fillLayerId: HERITAGE_FILL_LAYER_ID,
+      lineLayerId: HERITAGE_LINE_LAYER_ID,
+      geojson: heritageGeojson,
+      fillColor: HERITAGE_COLOR,
+      fillOpacity: HERITAGE_FILL_OPACITY,
+      lineColor: HERITAGE_COLOR,
+      lineWidth: HERITAGE_LINE_WIDTH,
     });
     addOrUpdateGeojsonLayer(map, {
       sourceId: ROAD_LINK_SOURCE_ID,
@@ -444,6 +466,11 @@ export function useResultMapLayers(
         lineLayerId: LANDSLIDES_LINE_LAYER_ID,
       });
       removeGeojsonLayer(map, {
+        sourceId: HERITAGE_SOURCE_ID,
+        fillLayerId: HERITAGE_FILL_LAYER_ID,
+        lineLayerId: HERITAGE_LINE_LAYER_ID,
+      });
+      removeGeojsonLayer(map, {
         sourceId: ROAD_LINK_SOURCE_ID,
         fillLayerId: ROAD_LINK_FILL_LAYER_ID,
         lineLayerId: ROAD_LINK_LINE_LAYER_ID,
@@ -485,6 +512,7 @@ export function useResultMapLayers(
     buildingsGeojson,
     powerLinesGeojson,
     landslidesGeojson,
+    heritageGeojson,
     coverGeojson,
     areaPartsGeojson,
   ]);
@@ -533,6 +561,7 @@ export function useResultMapLayers(
     buildingsGeojson,
     powerLinesGeojson,
     landslidesGeojson,
+    heritageGeojson,
     coverGeojson,
   ]);
 
@@ -557,6 +586,7 @@ export function useResultMapLayers(
     neighbour_buildings: { present: Boolean(buildingsGeojson), noteCode: "neighbour_buildings" },
     power_lines: { present: Boolean(powerLinesGeojson), noteCode: "power_lines" },
     landslides: { present: Boolean(landslidesGeojson), noteCode: "landslides" },
+    heritage: { present: Boolean(heritageGeojson), noteCode: "heritage" },
     land_cover: { present: Boolean(coverGeojson), noteCode: "land_cover" },
   };
 

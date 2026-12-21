@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ExceptionReport xsi:schemaLocation="http://www.opengis.net/ows/1.1 http://schemas.opengis.net/ows/1.1.0/owsExceptionReport.xsd" version="2.0.0" xmlns="http://www.opengis.net/ows/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><Exception exceptionCode="NoApplicableCode"><ExceptionText><![CDATA[An unexpected error occurred. Original message: 'An error occurred with a coordinate system object.  GetCSFForEPSG: Invalid inputs']]></ExceptionText></Exception></ExceptionReport>

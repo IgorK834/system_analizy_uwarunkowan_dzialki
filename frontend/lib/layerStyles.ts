@@ -145,6 +145,14 @@ export const LANDSLIDES_SOURCE_ID = "landslides-source";
 export const LANDSLIDES_FILL_LAYER_ID = "landslides-fill-layer";
 export const LANDSLIDES_LINE_LAYER_ID = "landslides-line-layer";
 
+// --- Zabytki z rejestrów NID (#314): Pomniki Historii i UNESCO z WFS, geometria przycięta do promienia ---
+export const HERITAGE_COLOR = "#827717";
+export const HERITAGE_FILL_OPACITY = 0.1;
+export const HERITAGE_LINE_WIDTH = 2;
+export const HERITAGE_SOURCE_ID = "heritage-source";
+export const HERITAGE_FILL_LAYER_ID = "heritage-fill-layer";
+export const HERITAGE_LINE_LAYER_ID = "heritage-line-layer";
+
 // --- Pokrycie terenu BDOT10k ---
 export const LAND_COVER_LEGEND_COLOR = "#4d7a2a";
 export const LAND_COVER_SOURCE_ID = "land-cover-source";
@@ -194,6 +202,7 @@ export const RESULT_LAYER_IDS = [
   "neighbour_buildings",
   "power_lines",
   "landslides",
+  "heritage",
   "land_cover",
 ] as const;
 export type ResultLayerId = (typeof RESULT_LAYER_IDS)[number];
@@ -219,6 +228,7 @@ const LAYER_COLORS: Record<LayerId, string> = {
   neighbour_buildings: BUILDINGS_FILL_COLOR,
   power_lines: POWER_LINES_COLOR,
   landslides: LANDSLIDES_COLOR,
+  heritage: HERITAGE_COLOR,
   land_cover: LAND_COVER_LEGEND_COLOR,
   mpzp_wms: "#2a5db0",
   pog_wms: "#7a3fae",
@@ -241,6 +251,7 @@ export const RESULT_MAP_LAYER_IDS: Record<ResultLayerId, readonly string[]> = {
   neighbour_buildings: [BUILDINGS_FILL_LAYER_ID, BUILDINGS_LINE_LAYER_ID],
   power_lines: [POWER_LINES_LINE_LAYER_ID],
   landslides: [LANDSLIDES_FILL_LAYER_ID, LANDSLIDES_LINE_LAYER_ID],
+  heritage: [HERITAGE_FILL_LAYER_ID, HERITAGE_LINE_LAYER_ID],
   land_cover: [LAND_COVER_FILL_LAYER_ID, LAND_COVER_LINE_LAYER_ID],
 };
 

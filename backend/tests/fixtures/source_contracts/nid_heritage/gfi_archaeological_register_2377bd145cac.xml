@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FeatureCollection xmlns="http://www.intergraph.com/geomedia/gml" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:gml="http://www.opengis.net/gml" xmlns:xlink="http://www.w3.org/1999/xlink"><gml:featureMember><Layer Name="Archaeological_Monuments"><Attribute Name="inspireID">PL.1.9.ZIPOZ.NID_A_12_AR.43946</Attribute><Attribute Name="legalFoundationDate">05/11/1968</Attribute><Attribute Name="legalFoundationDocument">52/Arch. z 1968-11-05; 
+
+
+
+
+
+</Attribute><Attribute Name="nationalMonumentsRecord">settlement</Attribute><Attribute Name="percentageUnderDesignation">100</Attribute><Attribute Name="siteName">Kraków-Stare Miasto, st. 2</Attribute><Attribute Name="siteProtectionClassification">archaeological</Attribute></Layer></gml:featureMember><gml:featureMember><Layer Name="Archaeological_Monuments"><Attribute Name="inspireID">PL.1.9.ZIPOZ.NID_A_12_AR.43915</Attribute><Attribute Name="legalFoundationDate">05/11/1968</Attribute><Attribute Name="legalFoundationDocument">49/Arch. z 1968-11-05; 
+
+
+
+
+
+</Attribute><Attribute Name="nationalMonumentsRecord">monument</Attribute><Attribute Name="percentageUnderDesignation">100</Attribute><Attribute Name="siteName">Kraków-Stare Miasto, st. 2</Attribute><Attribute Name="siteProtectionClassification">archaeological</Attribute></Layer></gml:featureMember></FeatureCollection>

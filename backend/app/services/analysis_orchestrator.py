@@ -50,6 +50,7 @@ from app.schemas.area import AreaComposition
 from app.schemas.egib import EgibResult
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
 from app.schemas.power_lines import PowerLinesResult
+from app.schemas.heritage import HeritageResult
 from app.schemas.source import SourceMetadata, warnings_from_domain_messages
 from app.schemas.warning_consolidation import unique_sources
 from app.services.land_cover import build_land_cover, missing_land_cover
@@ -92,6 +93,13 @@ from app.services.power_lines import (
     failed_power_lines,
     power_lines_sources,
     power_lines_warnings,
+)
+from app.services.heritage import (
+    build_heritage,
+    disabled_heritage,
+    failed_heritage,
+    heritage_sources,
+    heritage_warnings,
 )
 from app.services.initiation import resolve_parcel
 from app.services.parcel_response import build_parcel_geometry_response
@@ -180,6 +188,7 @@ from app.modules.analysis.application.terrain import ReliefOutcome
 from app.modules.analysis.composition import (
     analyze_building_context,
     analyze_egib_section,
+    analyze_heritage_section,
     analyze_power_lines,
     analyze_road_context,
     analyze_terrain_relief,
@@ -424,6 +433,8 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             ),
         )
     )
+    # Zabytki (#314): zapytania do usług NID (WFS i WMS) startują równolegle z lokalnymi zapytaniami PostGIS.
+    heritage_task = asyncio.create_task(_timed("heritage", _analyze_heritage_safely(parcel_geometry)))
     road_context, neighbour_buildings, power_lines = await _timed(
         "bdot_context_local", asyncio.to_thread(_analyze_bdot_context_safely, db, parcel_geometry)
     )
@@ -452,6 +463,8 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     warnings.extend(egib_warnings(egib))
     optional_contexts = finalize_optional_contexts(await optional_task, terrain=terrain, land_cover=land_cover)
     warnings.extend(optional_contexts.warnings())
+    heritage = await heritage_task
+    warnings.extend(heritage_warnings(heritage))
     # Status i provenance sekcji ryzyka niezależnie od listy obiektów (BK-303).
     risk_sections = [
         build_risk_section("flood", context.isok, parcel_geometry),
@@ -544,6 +557,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             road_context=road_context,
             neighbour_buildings=neighbour_buildings,
             power_lines=power_lines,
+            heritage=heritage,
             buildable_area_sqm=buildable_area_sqm,
             manual_zone_required=True,
             warnings=warnings,
@@ -553,6 +567,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                     *terrain_sources(terrain),
                     *bdot_sources(road_context, neighbour_buildings),
                     *power_lines_sources(power_lines),
+                    *heritage_sources(heritage),
                     *([land_cover.source] if land_cover.source else []),
                     *egib_sources(egib),
                     *optional_contexts.sources(),
@@ -677,6 +692,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         road_context=road_context,
         neighbour_buildings=neighbour_buildings,
         power_lines=power_lines,
+        heritage=heritage,
         buildable_area_sqm=buildable_area_sqm,
         manual_zone_required=False,
         warnings=warnings,
@@ -686,6 +702,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                 *terrain_sources(terrain),
                 *bdot_sources(road_context, neighbour_buildings),
                 *power_lines_sources(power_lines),
+                *heritage_sources(heritage),
                 *([land_cover.source] if land_cover.source else []),
                 *optional_contexts.sources(),
             ]
@@ -902,6 +919,17 @@ def _analyze_bdot_context_safely(
         log_analysis_event("section_error", section="power_lines", status=type(exc).__name__)
         power_lines = failed_power_lines(type(exc).__name__)
     return road, buildings, power_lines
+
+
+async def _analyze_heritage_safely(parcel_geometry: BaseGeometry) -> HeritageResult:
+    """Zabytki i ochrona archeologiczna (NID, #314); żaden błąd nie przerywa analizy ani nie staje się „brakiem zabytków”."""
+    if not settings.heritage_enabled:
+        return disabled_heritage()
+    try:
+        return build_heritage(await analyze_heritage_section(parcel_geometry))
+    except Exception as exc:  # noqa: BLE001 - granica sekcji informacyjnej
+        log_analysis_event("section_error", section="heritage", status=type(exc).__name__)
+        return failed_heritage(type(exc).__name__)
 
 
 async def _check_kiut_coverage_safely(

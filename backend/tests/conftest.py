@@ -42,6 +42,16 @@ def report_basemap_offline(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def heritage_context_offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Testy nie odpytują usług NID (#314): kontekst zabytków jest wyłączony, dopóki test nie włączy go jawnie i nie wstrzyknie
+    zamrożonych odpowiedzi (``tests/fixtures/source_contracts/nid_heritage``). Pamięć warstw WFS jest czyszczona między testami."""
+    from app.modules.analysis.infrastructure.heritage_nid import reset_layer_cache
+
+    monkeypatch.setattr(settings, "heritage_enabled", False)
+    reset_layer_cache()
+
+
+@pytest.fixture(autouse=True)
 def market_context_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie odpytują usługi RCN (BK-802): kontekst rynku jest wyłączony, dopóki test nie włączy go jawnie i nie
     wstrzyknie zamrożonych odpowiedzi (``tests/fixtures/source_contracts/rcn``)."""

@@ -36,6 +36,14 @@ describe("legenda warstw wyniku (jedno źródło stylu)", () => {
     expect(new Set(mapIds).size).toBe(mapIds.length);
   });
 
+  it("warstwa zabytków ma własny kolor i wyłącznie własne warstwy MapLibre", () => {
+    expect(LAYER_LEGEND.heritage.label).toMatch(/Zabytki/);
+    expect(RESULT_MAP_LAYER_IDS.heritage).toEqual(["heritage-fill-layer", "heritage-line-layer"]);
+    for (const other of RESULT_LAYER_IDS.filter((id) => id !== "heritage")) {
+      expect(LAYER_LEGEND[other].color).not.toBe(LAYER_LEGEND.heritage.color);
+    }
+  });
+
   it("zawiera strefy zalewowe z odległością, formy ochrony z nazwami, drogę i budynki w 50 m", () => {
     expect(LAYER_LEGEND.risk_flood.label).toMatch(/zalewowe.*odległości/);
     expect(LAYER_LEGEND.risk_nature.label).toMatch(/ochrony przyrody.*nazwami/);
@@ -71,6 +79,7 @@ describe("legenda warstw wyniku (jedno źródło stylu)", () => {
       "road_context",
       "neighbour_buildings",
       "power_lines",
+      "heritage",
       "risk_unavailable",
       "risk_unknown",
       "risk_none_within_radius",

@@ -45,7 +45,10 @@ AUDIT_PACKAGE_SCHEMA_VERSION: Final[str] = "audit-package/1"
 # promienia) i sekcja ``power_lines`` w ``analysis.json``; warstwa podlega tej samej regule redystrybucji źródła ``bdot10k``.
 # 1.10.0 (#315): warstwa ``layers/landslides.geojson`` (strefy SOPO10k przycięte do promienia) i sekcja ``landslides`` w ``analysis.json``;
 # plik warstwy podlega regule redystrybucji źródła ``sopo_rest`` (obecnie ``unconfirmed`` — pomijany z powodem w manifeście).
-AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.10.0"
+# 1.11.0 (#314): warstwa ``layers/heritage.geojson`` (geometrie Pomników Historii i UNESCO z WFS NID w promieniu wyszukiwania) i sekcja
+# ``heritage`` w ``analysis.json`` (także obiekty rejestru zabytków znalezione pod punktami działki, bez geometrii); warstwa podlega
+# regule redystrybucji źródła ``nid_heritage_wfs``.
+AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.11.0"
 MANIFEST_NAME: Final[str] = "manifest.json"
 README_NAME: Final[str] = "README.md"
 

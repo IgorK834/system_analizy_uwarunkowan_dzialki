@@ -260,11 +260,14 @@ def _all_sources(response: AnalyzeResponse) -> list[SourceMetadata]:
             response.neighbour_buildings,
             response.power_lines,
             response.landslides,
+            response.heritage,
             response.land_cover,
             response.egib,
         )
         if section is not None and section.source is not None
     )
+    if response.heritage is not None and response.heritage.probe_source is not None:
+        found.append(response.heritage.probe_source)
     return found
 
 
@@ -717,6 +720,31 @@ def _layers(response: AnalyzeResponse, catalog: DataSourceCatalog | None) -> lis
                 )
             ],
             [landslides.source],
+        )
+    heritage = response.heritage
+    if heritage is not None and any(item.geometry_geojson for item in heritage.objects):
+        add(
+            "heritage",
+            "Zabytki w promieniu wyszukiwania (NID)",
+            "Geometrie Pomników Historii i obiektów Światowego Dziedzictwa UNESCO z usług WFS NID w promieniu wyszukiwania od działki "
+            "(przycięte do promienia), z relacją i odległością liczoną w EPSG:2180. Obiekty rejestru zabytków nieruchomych i "
+            "archeologicznych (WMS bez geometrii) są w analysis.json. " + heritage.interpretation_note,
+            [
+                f
+                for item in heritage.objects
+                for f in _features(
+                    item.geometry_geojson,
+                    {
+                        "layer": "heritage",
+                        "register": item.register_id,
+                        "feature_id": item.feature_id,
+                        "name": item.name,
+                        "relation": item.relation,
+                        "distance_m": item.distance_m,
+                    },
+                )
+            ],
+            [heritage.source],
         )
     cover = response.land_cover
     if cover is not None:

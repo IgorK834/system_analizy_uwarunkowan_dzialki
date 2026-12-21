@@ -13,6 +13,7 @@ danych; tam, gdzie nie ma adresu zweryfikowanego 2026-12-20, jest wskazówka, gd
 | [05-pig-pib.md](05-pig-pib.md) | PIG-PIB | `gzwp_wfs`, `pig_geoinz_atlas` | `unconfirmed` |
 | [06-warszawa-egib.md](06-warszawa-egib.md) | Urząd m.st. Warszawy | `egib_geometry_warsaw` | `unconfirmed` |
 | [07-gunb-gios.md](07-gunb-gios.md) | GUNB, GIOŚ | `gunb_rwdz`, `gios_api` | `unconfirmed` |
+| [08-nid-zabytki.md](08-nid-zabytki.md) | Narodowy Instytut Dziedzictwa | `nid_heritage_wfs`, `nid_heritage_wms` | `derived_only` |
 
 Po otrzymaniu odpowiedzi: dołącz ją do repozytorium (albo zapisz sygnaturę i datę), zmień
 `redistribution_owner_confirmed: true` i dopisz dowód (`basis: official_terms`) w `docs/data_sources/catalog.yaml`.

@@ -24,6 +24,7 @@ import { SourcesSection } from "@/components/ResultSourcesSection";
 import { ResultSummary } from "@/components/ResultSummary";
 import { WarningsSection } from "@/components/ResultWarningsSection";
 import { LandslidesCard } from "@/components/LandslidesCard";
+import { HeritageCard } from "@/components/HeritageCard";
 import { PowerLinesCard } from "@/components/PowerLinesCard";
 import { RoadContextCard } from "@/components/RoadContextCard";
 import { SectionQualityMatrix } from "@/components/SectionQualityMatrix";
@@ -90,6 +91,7 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
       <BuildingsCard buildings={result.neighbour_buildings} />
       <PowerLinesCard value={result.power_lines} />
       <LandslidesCard value={result.landslides} />
+      <HeritageCard value={result.heritage} />
       <LandCoverCard value={result.land_cover} />
       <EgibCard value={result.egib} />
       <MarketContext value={result.market} />

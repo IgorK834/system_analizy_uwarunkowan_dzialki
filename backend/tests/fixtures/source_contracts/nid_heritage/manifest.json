@@ -1,0 +1,870 @@
+{
+  "captured_on": "2026-12-21",
+  "base": "https://usluga.zabytek.gov.pl",
+  "files": {
+    "monuments_of_history_getcapabilities.xml": {
+      "sha256": "1f9b9a761177a48ced7fadd53ccd84d16d2b283f473088d3714f1b617c15b308",
+      "bytes": 15769,
+      "note": "GetCapabilities WFS INSPIRE_WFS_MHD, HTTP 200"
+    },
+    "monuments_of_history_getfeature_trimmed.xml": {
+      "sha256": "0539099006b663efea1abf16d3d537759c64def6608ff4cfbff9aadd02c91065",
+      "bytes": 158685,
+      "note": "GetFeature WFS 2.0.0; 14 z 387 obiektów warstwy (pełna odpowiedź 1923505 B, SHA-256 48d8d05aafc45045935b31b3ff2a0a4489626e9d7014c5e2981c841224d22878); bajty featureMember bez zmian",
+      "full_response_sha256": "48d8d05aafc45045935b31b3ff2a0a4489626e9d7014c5e2981c841224d22878"
+    },
+    "world_heritage_getcapabilities.xml": {
+      "sha256": "601f47aab2d44855b27846ac605cc14ec9ed5cd351ceceb5c5d5927b48fbeadc",
+      "bytes": 15800,
+      "note": "GetCapabilities WFS INSPIRE_WFS_WHD, HTTP 200"
+    },
+    "world_heritage_getfeature_trimmed.xml": {
+      "sha256": "fad626a1d4ff0bf62223a5d2c6a3d3eb3c5510cc14275348284befd05705ded2",
+      "bytes": 209239,
+      "note": "GetFeature WFS 2.0.0; 12 z 68 obiektów warstwy (pełna odpowiedź 478359 B, SHA-256 5cf9d6a436760300a41cd58df683de7d08c35f065741c32da647411fbf761446); bajty featureMember bez zmian",
+      "full_response_sha256": "5cf9d6a436760300a41cd58df683de7d08c35f065741c32da647411fbf761446"
+    },
+    "immovable_register_getcapabilities.xml": {
+      "sha256": "1af588fdd1f97b8eb5713f6c212d3f79526a3475cf4c6e5f6f09a8ddfc893698",
+      "bytes": 4836,
+      "note": "GetCapabilities WMS INSPIRE_IMD, HTTP 200"
+    },
+    "archaeological_register_getcapabilities.xml": {
+      "sha256": "f82a8350a176e5478a9ed37640ca59d259bf8448c55e37dcbe78e9856f57cd78",
+      "bytes": 4855,
+      "note": "GetCapabilities WMS INSPIRE_AMD, HTTP 200"
+    },
+    "wfs_bbox_urn_exception.xml": {
+      "sha256": "765c8723481250d372be0da0f6d548c64c09bef5bcb74e7e73f159521e4097e2",
+      "bytes": 525,
+      "note": "Realny ExceptionReport (HTTP 200) dla BBOX z URN CRS — usługa nie obsługuje filtra przestrzennego"
+    },
+    "gfi_immovable_register_13a43483024a.xml": {
+      "sha256": "13a43483024a34192a5694920fcd2855b83dc887459731ff9f6d57dd6b86e410",
+      "bytes": 852,
+      "note": "GetFeatureInfo INSPIRE_IMD, HTTP 200"
+    },
+    "gfi_archaeological_register_a7614e4afea6.xml": {
+      "sha256": "a7614e4afea688f2ca2fef32a7dfd3c4ef32e76e9ca1b4a03673251ec1de09e2",
+      "bytes": 868,
+      "note": "GetFeatureInfo INSPIRE_AMD, HTTP 200"
+    },
+    "gfi_archaeological_register_2377bd145cac.xml": {
+      "sha256": "2377bd145cac90f314a23e58e61296100a8d03aba2977667896095e9d8606faa",
+      "bytes": 1428,
+      "note": "GetFeatureInfo INSPIRE_AMD, HTTP 200"
+    },
+    "gfi_immovable_register_5477e63ebcff.xml": {
+      "sha256": "5477e63ebcffe7350df9a0a4d9d4782f126bc6763267fe46572cb90775c832de",
+      "bytes": 1434,
+      "note": "GetFeatureInfo INSPIRE_IMD, HTTP 200"
+    },
+    "gfi_immovable_register_fcef288155be.xml": {
+      "sha256": "fcef288155be4eea48f46c007393d617ec2a029f61f4377cc8718380f477bc4a",
+      "bytes": 1961,
+      "note": "GetFeatureInfo INSPIRE_IMD, HTTP 200"
+    },
+    "gfi_immovable_register_53c588b174ef.xml": {
+      "sha256": "53c588b174ef57e5820e72b3d76d1c95fa19cd1cac2ac65a9abe096f9d96a105",
+      "bytes": 2016,
+      "note": "GetFeatureInfo INSPIRE_IMD, HTTP 200"
+    },
+    "gfi_immovable_register_0a1aa057d77d.xml": {
+      "sha256": "0a1aa057d77d149fce3a9a0f054237a6b3571e9bc7cef5d9069adadaefd841a8",
+      "bytes": 1955,
+      "note": "GetFeatureInfo INSPIRE_IMD, HTTP 200"
+    },
+    "gfi_immovable_register_8c7c92605f13.xml": {
+      "sha256": "8c7c92605f136c57bc3c87fdbdf46f729e67d50049fd91231ca4836dde532e34",
+      "bytes": 2482,
+      "note": "GetFeatureInfo INSPIRE_IMD, HTTP 200"
+    },
+    "gfi_archaeological_register_6d6942db2e27.xml": {
+      "sha256": "6d6942db2e27cb4b23857fbbeeb18e11b42b37582f320b6450a85984c96f93a0",
+      "bytes": 287,
+      "note": "GetFeatureInfo INSPIRE_AMD, HTTP 200"
+    },
+    "gfi_immovable_register_6d6942db2e27.xml": {
+      "sha256": "6d6942db2e27cb4b23857fbbeeb18e11b42b37582f320b6450a85984c96f93a0",
+      "bytes": 287,
+      "note": "GetFeatureInfo INSPIRE_IMD, HTTP 200"
+    },
+    "gfi_immovable_register_9c463a2278a8.xml": {
+      "sha256": "9c463a2278a8489e300efcbea5de6bd90d24340472c7399e70b6f4e70e79885d",
+      "bytes": 854,
+      "note": "GetFeatureInfo INSPIRE_IMD, HTTP 200"
+    },
+    "gfi_immovable_register_bef7a8a9df19.xml": {
+      "sha256": "bef7a8a9df19560ca6135f7ba130e5003f44a4ee19761e675ec536fa800125ce",
+      "bytes": 860,
+      "note": "GetFeatureInfo INSPIRE_IMD, HTTP 200"
+    }
+  },
+  "probes": [
+    {
+      "case": "real-005-126105-9-0001-580-4",
+      "points": [
+        [
+          567007.596,
+          244240.787
+        ],
+        [
+          567069.989,
+          244161.124
+        ],
+        [
+          566989.839,
+          244240.402
+        ],
+        [
+          567150.14,
+          244240.402
+        ],
+        [
+          567069.989,
+          244319.68
+        ],
+        [
+          566948.549,
+          244208.747
+        ],
+        [
+          567044.751,
+          244162.466
+        ],
+        [
+          567082.047,
+          244121.896
+        ],
+        [
+          567140.255,
+          244196.804
+        ],
+        [
+          567182.641,
+          244273.038
+        ],
+        [
+          567165.96,
+          244298.644
+        ],
+        [
+          567037.999,
+          244360.52
+        ]
+      ],
+      "responses": [
+        {
+          "register": "immovable_register",
+          "bbox": "244230.787,566997.596,244250.787,567017.596",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244151.124,567059.989,244171.124,567079.989",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244230.402,566979.839,244250.402,566999.839",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244230.402,567140.140,244250.402,567160.140",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244309.680,567059.989,244329.680,567079.989",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244198.747,566938.549,244218.747,566958.549",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244152.466,567034.751,244172.466,567054.751",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244111.896,567072.047,244131.896,567092.047",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244186.804,567130.255,244206.804,567150.255",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244263.038,567172.641,244283.038,567192.641",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244288.644,567155.960,244308.644,567175.960",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244350.520,567027.999,244370.520,567047.999",
+          "file": "gfi_immovable_register_13a43483024a.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244230.787,566997.596,244250.787,567017.596",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244151.124,567059.989,244171.124,567079.989",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244230.402,566979.839,244250.402,566999.839",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244230.402,567140.140,244250.402,567160.140",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244309.680,567059.989,244329.680,567079.989",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244198.747,566938.549,244218.747,566958.549",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244152.466,567034.751,244172.466,567054.751",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244111.896,567072.047,244131.896,567092.047",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244186.804,567130.255,244206.804,567150.255",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244263.038,567172.641,244283.038,567192.641",
+          "file": "gfi_archaeological_register_2377bd145cac.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244288.644,567155.960,244308.644,567175.960",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244350.520,567027.999,244370.520,567047.999",
+          "file": "gfi_archaeological_register_a7614e4afea6.xml",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "case": "real-006-126105-9-0001-49-2",
+      "points": [
+        [
+          567359.437,
+          244519.383
+        ],
+        [
+          567366.914,
+          244512.841
+        ],
+        [
+          567351.551,
+          244519.542
+        ],
+        [
+          567366.914,
+          244519.542
+        ],
+        [
+          567351.551,
+          244526.243
+        ],
+        [
+          567370.872,
+          244518.26
+        ],
+        [
+          567362.182,
+          244523.936
+        ],
+        [
+          567347.862,
+          244521.103
+        ],
+        [
+          567347.948,
+          244520.505
+        ],
+        [
+          567365.501,
+          244509.389
+        ]
+      ],
+      "responses": [
+        {
+          "register": "immovable_register",
+          "bbox": "244509.383,567349.437,244529.383,567369.437",
+          "file": "gfi_immovable_register_5477e63ebcff.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244502.841,567356.914,244522.841,567376.914",
+          "file": "gfi_immovable_register_5477e63ebcff.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244509.542,567341.551,244529.542,567361.551",
+          "file": "gfi_immovable_register_fcef288155be.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244509.542,567356.914,244529.542,567376.914",
+          "file": "gfi_immovable_register_53c588b174ef.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244516.243,567341.551,244536.243,567361.551",
+          "file": "gfi_immovable_register_0a1aa057d77d.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244508.260,567360.872,244528.260,567380.872",
+          "file": "gfi_immovable_register_53c588b174ef.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244513.936,567352.182,244533.936,567372.182",
+          "file": "gfi_immovable_register_53c588b174ef.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244511.103,567337.862,244531.103,567357.862",
+          "file": "gfi_immovable_register_8c7c92605f13.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244510.505,567337.948,244530.505,567357.948",
+          "file": "gfi_immovable_register_8c7c92605f13.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "244499.389,567355.501,244519.389,567375.501",
+          "file": "gfi_immovable_register_5477e63ebcff.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244509.383,567349.437,244529.383,567369.437",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244502.841,567356.914,244522.841,567376.914",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244509.542,567341.551,244529.542,567361.551",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244509.542,567356.914,244529.542,567376.914",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244516.243,567341.551,244536.243,567361.551",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244508.260,567360.872,244528.260,567380.872",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244513.936,567352.182,244533.936,567372.182",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244511.103,567337.862,244531.103,567357.862",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244510.505,567337.948,244530.505,567357.948",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "244499.389,567355.501,244519.389,567375.501",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "case": "real-001-146510-8-0502-1-3",
+      "points": [
+        [
+          637639.122,
+          486867.68
+        ],
+        [
+          637657.146,
+          486864.758
+        ],
+        [
+          637859.931,
+          486950.015
+        ],
+        [
+          637961.867,
+          486978.522
+        ],
+        [
+          637376.582,
+          486741.988
+        ],
+        [
+          637453.425,
+          486780.639
+        ],
+        [
+          637490.768,
+          486799.709
+        ],
+        [
+          637506.155,
+          486805.604
+        ],
+        [
+          637547.748,
+          486821.772
+        ],
+        [
+          637605.118,
+          486843.485
+        ],
+        [
+          637688.033,
+          486872.634
+        ],
+        [
+          637822.641,
+          486924.079
+        ]
+      ],
+      "responses": [
+        {
+          "register": "immovable_register",
+          "bbox": "486857.680,637629.122,486877.680,637649.122",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486854.758,637647.146,486874.758,637667.146",
+          "file": "gfi_immovable_register_9c463a2278a8.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486940.015,637849.931,486960.015,637869.931",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486968.522,637951.867,486988.522,637971.867",
+          "file": "gfi_immovable_register_bef7a8a9df19.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486731.988,637366.582,486751.988,637386.582",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486770.639,637443.425,486790.639,637463.425",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486789.709,637480.768,486809.709,637500.768",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486795.604,637496.155,486815.604,637516.155",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486811.772,637537.748,486831.772,637557.748",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486833.485,637595.118,486853.485,637615.118",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486862.634,637678.033,486882.634,637698.033",
+          "file": "gfi_immovable_register_9c463a2278a8.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "486914.079,637812.641,486934.079,637832.641",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486857.680,637629.122,486877.680,637649.122",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486854.758,637647.146,486874.758,637667.146",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486940.015,637849.931,486960.015,637869.931",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486968.522,637951.867,486988.522,637971.867",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486731.988,637366.582,486751.988,637386.582",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486770.639,637443.425,486790.639,637463.425",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486789.709,637480.768,486809.709,637500.768",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486795.604,637496.155,486815.604,637516.155",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486811.772,637537.748,486831.772,637557.748",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486833.485,637595.118,486853.485,637615.118",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486862.634,637678.033,486882.634,637698.033",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "486914.079,637812.641,486934.079,637832.641",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "case": "real-017-281603-4-0001-496-5",
+      "points": [
+        [
+          685940.105,
+          643720.853
+        ],
+        [
+          685942.533,
+          643720.277
+        ],
+        [
+          685910.951,
+          643864.637
+        ],
+        [
+          685908.34,
+          643765.428
+        ],
+        [
+          685962.64,
+          643666.879
+        ],
+        [
+          686107.344,
+          643390.873
+        ],
+        [
+          686096.023,
+          643454.495
+        ],
+        [
+          685998.567,
+          643636.254
+        ],
+        [
+          685926.046,
+          643764.245
+        ],
+        [
+          685922.023,
+          643841.145
+        ],
+        [
+          685932.542,
+          644099.422
+        ],
+        [
+          685914.57,
+          643995.9
+        ]
+      ],
+      "responses": [
+        {
+          "register": "immovable_register",
+          "bbox": "643710.853,685930.105,643730.853,685950.105",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643710.277,685932.533,643730.277,685952.533",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643854.637,685900.951,643874.637,685920.951",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643755.428,685898.340,643775.428,685918.340",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643656.879,685952.640,643676.879,685972.640",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643380.873,686097.344,643400.873,686117.344",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643444.495,686086.023,643464.495,686106.023",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643626.254,685988.567,643646.254,686008.567",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643754.245,685916.046,643774.245,685936.046",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643831.145,685912.023,643851.145,685932.023",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "644089.422,685922.542,644109.422,685942.542",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "immovable_register",
+          "bbox": "643985.900,685904.570,644005.900,685924.570",
+          "file": "gfi_immovable_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643710.853,685930.105,643730.853,685950.105",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643710.277,685932.533,643730.277,685952.533",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643854.637,685900.951,643874.637,685920.951",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643755.428,685898.340,643775.428,685918.340",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643656.879,685952.640,643676.879,685972.640",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643380.873,686097.344,643400.873,686117.344",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643444.495,686086.023,643464.495,686106.023",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643626.254,685988.567,643646.254,686008.567",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643754.245,685916.046,643774.245,685936.046",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643831.145,685912.023,643851.145,685932.023",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "644089.422,685922.542,644109.422,685942.542",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        },
+        {
+          "register": "archaeological_register",
+          "bbox": "643985.900,685904.570,644005.900,685924.570",
+          "file": "gfi_archaeological_register_6d6942db2e27.xml",
+          "status": 200
+        }
+      ]
+    }
+  ],
+  "notes": []
+}

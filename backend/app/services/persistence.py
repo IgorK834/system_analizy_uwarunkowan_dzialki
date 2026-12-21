@@ -64,6 +64,7 @@ from app.services.land_cover import land_cover_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
 from app.services.power_lines import power_lines_from_snapshot
 from app.services.landslides import landslides_from_snapshot
+from app.services.heritage import heritage_from_snapshot
 from app.services.context import ContextResult
 from app.services.parcel_response import build_parcel_geometry_response
 from app.services.geometry import calculate_geometry_metrics, calculate_technical_setback
@@ -272,6 +273,7 @@ def collect_source_records(
     records.extend(_source_record_data(item.source, result) for item in result.risks)
     records.extend(_terrain_source_records(result))
     records.extend(_bdot_source_records(result))
+    records.extend(_heritage_source_records(result))
     records.extend(_risk_section_source_records(result))
 
     if context_result is not None:
@@ -908,6 +910,7 @@ def build_analyze_response_from_analysis(
         additional_constraints=additional_from_snapshot((loaded.optional_contexts or {}).get("additional_constraints")),
         power_lines=power_lines_from_snapshot((loaded.optional_contexts or {}).get("power_lines")),
         landslides=landslides_from_snapshot((loaded.optional_contexts or {}).get("landslides")),
+        heritage=heritage_from_snapshot((loaded.optional_contexts or {}).get("heritage")),
         road_context=road_context_from_snapshot(loaded.road_context),
         neighbour_buildings=neighbour_buildings_from_snapshot(loaded.neighbour_buildings),
         buildable_area_sqm=loaded.buildable_area_sqm,
@@ -1056,6 +1059,7 @@ def _optional_contexts_snapshot(result: AnalyzeResponse) -> dict[str, Any] | Non
         "additional_constraints": result.additional_constraints,
         "power_lines": result.power_lines,
         "landslides": result.landslides,
+        "heritage": result.heritage,
     }
     present = {key: value.model_dump(mode="json") for key, value in sections.items() if value is not None}
     return present or None
@@ -1080,6 +1084,23 @@ def _bdot_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
         record = _source_record_data(section.source, result)
         if section.status != "available":
             record = replace(record, response_status=section.status)
+        records.append(record)
+    return records
+
+
+def _heritage_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
+    """Źródła sekcji zabytków (NID: WFS i WMS) z jawnym statusem — także gdy rejestru nie sprawdzono."""
+    section = result.heritage
+    if section is None:
+        return []
+    records: list[SourceRecordData] = []
+    for source, methods in ((section.source, {"wfs_geometry"}), (section.probe_source, {"wms_point_probe"})):
+        if source is None:
+            continue
+        checks = [check for check in section.registers if check.method in methods]
+        record = _source_record_data(source, result)
+        if any(check.status == "unavailable" for check in checks) or (not checks and section.status == "unavailable"):
+            record = replace(record, response_status="unavailable")
         records.append(record)
     return records
 

@@ -58,6 +58,16 @@ class Settings(BaseSettings):
     landslides_candidate_limit: int = Field(default=200, ge=1, le=2000)
     landslides_timeout_seconds: float = Field(default=45.0, gt=0, le=300)
     landslides_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1024)
+    # #314 (Task 23.8): zabytki i ochrona archeologiczna z usług NID (Pomniki Historii i Światowe Dziedzictwo: WFS z geometrią;
+    # rejestr zabytków nieruchomych i archeologicznych: WMS GetFeatureInfo bez geometrii). Promień od obrysu działki jest jawną
+    # konfiguracją (wartość domyślna do potwierdzenia przez właściciela); brak obiektu nie dowodzi braku ochrony (ADR-063).
+    heritage_enabled: bool = True
+    heritage_radius_m: float = Field(default=500.0, gt=0, le=5000)
+    heritage_wfs_base_url: str = "https://usluga.zabytek.gov.pl"
+    heritage_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
+    heritage_max_response_bytes: int = Field(default=16 * 1024 * 1024, ge=1024)
+    heritage_layer_cache_ttl_seconds: float = Field(default=6 * 3600.0, ge=0)
+    heritage_probe_max_points: int = Field(default=12, ge=1, le=64)
     # Import paczek powiatowych BDOT10k (Task 23.1): limit rozmiaru ZIP i czas pobierania.
     bdot10k_max_package_bytes: int = 512 * 1024 * 1024
     bdot10k_download_timeout_seconds: float = 300.0

@@ -57,6 +57,7 @@ from app.services.report_sections.findings import (
     _quality_context,
 )
 from app.services.report_sections.landslides import _landslides_context
+from app.services.report_sections.heritage import _heritage_context
 from app.services.report_sections.infrastructure import (
     _buildings_context,
     _infrastructure_context,
@@ -261,6 +262,7 @@ def _build_report_context(
         "buildings": _buildings_context(response.neighbour_buildings),
         "power_lines": _power_lines_context(response.power_lines),
         "landslides": _landslides_context(response.landslides),
+        "heritage": _heritage_context(response.heritage),
         "utilities_preview": _utilities_preview_context(response),
         "infrastructure": [_infrastructure_context(item) for item in response.infrastructure],
         "quality": _quality_context(response, quality, domains, export_time),

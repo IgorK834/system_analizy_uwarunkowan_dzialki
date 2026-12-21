@@ -18,6 +18,7 @@ import { labelCategory } from "@/lib/labels";
 import { INITIAL_TILE_ACTIVITY, derivePogLayerStatus } from "@/lib/pogLayerState";
 import type { AnalyzeResponse, RiskResult, SectionQualityMatrix } from "@/lib/types";
 import { BUILDINGS_CASES, POWER_LINES_CASES, ROAD_CASES } from "@/test/bdotFixtures";
+import { HERITAGE_CASES } from "@/test/heritageFixtures";
 import { COMPLETENESS_CASES } from "@/test/completenessFixtures";
 import multizone from "@/test/corpus/multizone.json";
 import project from "@/test/corpus/project.json";
@@ -196,6 +197,7 @@ describe("brak surowych kodów w interfejsie (AU-302)", () => {
       road_context: ROAD_CASES.available,
       neighbour_buildings: BUILDINGS_CASES.available,
       power_lines: POWER_LINES_CASES.available,
+      heritage: HERITAGE_CASES.partial,
       accessibility: buildAccessibilityResult(),
       permits: buildPermitsResult(),
       additional: buildAdditionalResult(),
