@@ -517,16 +517,19 @@ async def test_worker_that_lost_its_lease_stops_and_never_overwrites_the_new_own
             raise
         return 123
 
-    stop, task = await _run_worker(_worker(store, slow, worker_id="first"))
+    # Rzadszy cykl workera "first": jego sprawdzenie dzierżawy blokuje na chwilę wiersz (FOR UPDATE), a ``claim_next`` pomija
+    # zablokowane wiersze (SKIP LOCKED) — przy cyklu 50 ms na obciążonej maszynie CI przejęcie prawie zawsze trafiało w blokadę.
+    slow_tick = WorkerConfig(concurrency=1, poll_seconds=0.05, tick_seconds=0.5, lease_seconds=5.0)
+    stop, task = await _run_worker(_worker(store, slow, slow_tick, worker_id="first"))
     try:
         await started.wait()
         taken = None
-        for _ in range(50):  # worker "first" może odnowić dzierżawę między wygaszeniem a przejęciem (obciążona maszyna) — ponów
+        deadline = time.monotonic() + 15.0
+        while taken is None and time.monotonic() < deadline:  # "first" może akurat odnowić dzierżawę albo trzymać blokadę — ponów
             await asyncio.to_thread(_expire_lease, job_id)
             taken = await asyncio.to_thread(store.claim_next, worker_id="second", lease_seconds=30)
-            if taken is not None:
-                break
-            await asyncio.sleep(0.05)
+            if taken is None:
+                await asyncio.sleep(0.05)
         assert taken is not None and taken.attempt == 2
         await _wait_for(lambda: bool(cancelled))
     finally:

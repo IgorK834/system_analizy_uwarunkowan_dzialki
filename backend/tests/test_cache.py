@@ -25,6 +25,13 @@ _PREFIX = "CACHE_TEST_"
 _NOW = datetime.now(timezone.utc)
 
 
+@pytest.fixture(autouse=True)
+def _fresh_now() -> None:
+    """Bieżący czas dla każdego testu: wartość z importu modułu starzeje się w długim przebiegu (krótkie TTL wyników częściowych)."""
+    global _NOW
+    _NOW = datetime.now(timezone.utc)
+
+
 def _cleanup() -> None:
     with SessionLocal() as db:
         parcels = db.query(Parcel).filter(Parcel.parcel_identifier.like(f"{_PREFIX}%"))
