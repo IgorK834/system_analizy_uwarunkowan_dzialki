@@ -712,6 +712,35 @@
   {% if land_cover.release %}<p class="note">Wydanie: {{ land_cover.release.label }}; stan danych: {{ na(land_cover.release.data_as_of) }}.</p>{% endif %}
   {% if land_cover.source %}<p class="note">Źródło: {{ source_line(land_cover.source) }}</p>{% endif %}
   {% for w in land_cover.value.warnings %}<p class="empty">{{ w }}</p>{% endfor %}
+
+  <h3 id="sec-landslides">Osuwiska i ruchy masowe (SOPO10k)</h3>
+  <p class="informational" data-block="landslides-note">{{ landslides.note }}</p>
+  {% if landslides.status == "available" and landslides.summary %}
+  <h4>Tabela 5.5. Strefy osuwisk i tereny zagrożone w promieniu {{ landslides.radius }} od działki {{ kind("computed") }}</h4>
+  <table class="data" data-block="landslides-summary">
+    <tr><th>Obiekty w promieniu</th><td>{{ landslides.summary.count }} (aktywne ciągle: {{ landslides.summary.continuous }}; aktywne okresowo: {{ landslides.summary.periodic }}; nieaktywne: {{ landslides.summary.inactive }}; tereny zagrożone: {{ landslides.summary.threatened }})</td></tr>
+    <tr><th>Najbliższa strefa</th><td>{{ landslides.summary.nearest }}</td></tr>
+    <tr><th>Najbliższa strefa aktywna (ciągle lub okresowo)</th><td>{{ landslides.summary.nearest_active }}</td></tr>
+    <tr><th>Obiekty przecinające lub stykające się z działką</th><td>{{ landslides.summary.intersecting }}</td></tr>
+  </table>
+  <h4>Tabela 5.6. Najbliższe obiekty {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="landslides-list">
+    <thead><tr><th>Nr w SOPO</th><th>Rodzaj</th><th>Aktywność</th><th class="num">Odległość</th><th>Położenie</th><th>Przecięcie</th></tr></thead>
+    <tbody>
+    {% for item in landslides.listed %}
+      <tr><td class="mono">{{ item.id }}</td><td>{{ item.kind }}</td><td>{{ item.activity }}</td><td class="num">{{ item.distance }}</td><td>{{ item.relation }}</td><td>{{ item.overlap }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if landslides.items_total > landslides.items_shown %}<p class="note">Pokazano {{ landslides.items_shown }} z {{ landslides.items_total }} najbliższych obiektów.</p>{% endif %}
+  {% elif landslides.status == "no_match" %}
+  <p class="empty" data-block="landslides-empty">W promieniu {{ landslides.radius }} nie znaleziono stref osuwisk ani terenów zagrożonych w opracowaniu SOPO; nie dowodzi to braku osuwiska.</p>
+  {% else %}
+  <p class="empty" data-block="landslides-empty">{{ landslides.status_label|capitalize }}{% if landslides.reason and landslides.status != "unknown" %} ({{ landslides.reason }}){% endif %}. Brak danych nie oznacza braku osuwiska.</p>
+  {% endif %}
+  {% if landslides.communes %}<p class="note">Opracowanie SOPO: {{ landslides.communes|join("; ") }}.</p>{% endif %}
+  {% if landslides.source %}<p class="note">Źródło: {{ source_line(landslides.source) }}</p>{% endif %}
+  {% if landslides.status != "unknown" %}{% for warning in landslides.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}{% endif %}
 </section>
 
 {# ---------- 6. Teren ---------- #}

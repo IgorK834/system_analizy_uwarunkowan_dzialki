@@ -1421,6 +1421,64 @@ export type PowerLinesResult = {
   warnings: string[];
 };
 
+export type LandslideActivityClass = "continuous" | "periodic" | "inactive";
+export type LandslideKind = "activity_zone" | "threatened_area";
+
+/** Strefa aktywności osuwiska albo teren zagrożony z SOPO10k (#315): fakty geometryczne, bez oceny stateczności. */
+export type LandslideItem = {
+  item_id: string;
+  kind: LandslideKind;
+  activity_class: LandslideActivityClass | null;
+  landslide_id: string | null;
+  distance_m: number;
+  relation: PowerLineRelation;
+  intersection_area_sqm: number | null;
+  intersection_pct: number | null;
+  geometry_geojson: Record<string, unknown> | null;
+};
+
+export type LandslidesSummary = {
+  count: number;
+  activity_zone_count: number;
+  continuous_count: number;
+  periodic_count: number;
+  inactive_count: number;
+  threatened_area_count: number;
+  intersecting_count: number;
+  /** null, gdy w promieniu nie znaleziono stref (null ≠ 0 m). */
+  nearest_distance_m: number | null;
+  nearest_active_distance_m: number | null;
+  nearest_threatened_distance_m: number | null;
+};
+
+export type LandslideCommune = {
+  teryt: string;
+  name: string | null;
+  county: string | null;
+  voivodeship: string | null;
+  completion_year: number | null;
+  field_currency: string | null;
+};
+
+/** Osuwiska i ruchy masowe (#315). Brak stref w promieniu nie dowodzi braku osuwiska. */
+export type LandslidesResult = {
+  schema_version: string;
+  status: BdotContextStatus;
+  reason_code: string | null;
+  distance_reference: string;
+  radius_m: number | null;
+  candidate_limit: number | null;
+  summary: LandslidesSummary | null;
+  items: LandslideItem[];
+  items_truncated: boolean;
+  parcel_in_register: boolean | null;
+  search_area_within_coverage: boolean | null;
+  communes: LandslideCommune[];
+  interpretation_note: string;
+  source: SourceMetadata | null;
+  warnings: string[];
+};
+
 /** Status sekcji według kontraktu źródła (BK-504) — niezależny od świeżości. */
 export type SectionQualityStatus =
   | "available"
@@ -1448,6 +1506,7 @@ export type SectionQualityKey =
   | "buildings"
   | "land_cover"
   | "egib"
+  | "landslides"
   | "mpzp_pog_relation";
 
 export type FreshnessAssessment = {
@@ -1781,6 +1840,8 @@ export type AnalyzeResponse = {
   neighbour_buildings?: NeighbourBuildingsResult | null;
   /** Linie energetyczne z BDOT10k (#391); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
   power_lines?: PowerLinesResult | null;
+  /** Osuwiska i ruchy masowe z SOPO10k (#315); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
+  landslides?: LandslidesResult | null;
   /** Macierz kompletności i świeżości sekcji; brak pola = odpowiedź sprzed BK-504. */
   section_quality?: SectionQualityMatrix | null;
   /** Kompletność analizy (AU-104); brak pola = odpowiedź sprzed AU-104 (UI pokazuje wtedy sam status). */

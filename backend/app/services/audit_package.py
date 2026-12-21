@@ -259,6 +259,7 @@ def _all_sources(response: AnalyzeResponse) -> list[SourceMetadata]:
             response.road_context,
             response.neighbour_buildings,
             response.power_lines,
+            response.landslides,
             response.land_cover,
             response.egib,
         )
@@ -689,6 +690,33 @@ def _layers(response: AnalyzeResponse, catalog: DataSourceCatalog | None) -> lis
                 )
             ],
             [power_lines.source],
+        )
+    landslides = response.landslides
+    if landslides is not None and landslides.items:
+        # Geometria stref SOPO10k trafia do pakietu tylko, gdy redystrybucja ``sopo_rest`` na to pozwala (domyślnie
+        # ``unconfirmed``: plik jest pomijany z powodem w manifeście, a fakty pochodne zostają w ``analysis.json``).
+        add(
+            "landslides",
+            "Strefy osuwisk i tereny zagrożone w promieniu wyszukiwania (SOPO10k)",
+            "Strefy aktywności osuwisk i tereny zagrożone przycięte do promienia wyszukiwania, z klasą aktywności i odległością "
+            "liczoną w EPSG:2180. " + landslides.interpretation_note,
+            [
+                f
+                for item in landslides.items
+                for f in _features(
+                    item.geometry_geojson,
+                    {
+                        "layer": "landslides",
+                        "item_id": item.item_id,
+                        "kind": item.kind,
+                        "activity_class": item.activity_class,
+                        "landslide_id": item.landslide_id,
+                        "distance_m": item.distance_m,
+                        "relation": item.relation,
+                    },
+                )
+            ],
+            [landslides.source],
         )
     cover = response.land_cover
     if cover is not None:

@@ -92,12 +92,12 @@ def test_every_class_has_all_matrix_columns_filled() -> None:
 
 
 def test_only_confirmed_classes_are_enabled_and_wms_never_carries_computed_values() -> None:
-    assert set(ENABLED_KEYS) == {"noise", "air_quality", "geology", "hydrogeology", "forests", "sunlight"}
+    assert set(ENABLED_KEYS) == {"noise", "air_quality", "geology", "hydrogeology", "forests", "sunlight", "landslides"}
     for spec in ADDITIONAL_MATRIX:
         if spec.enablement == "research":
             assert spec.value_kind == "none" and spec.computable.startswith("nie")
     landslides = MATRIX_BY_KEY["landslides"]
-    assert "WMS" in landslides.source and landslides.value_kind == "none" and "podgląd" in landslides.computable
+    assert "SOPO10k" in landslides.source and landslides.value_kind == "reference_section" and "sekcji landslides" in landslides.computable
 
 
 def test_matrix_sources_agree_with_the_source_catalog() -> None:
@@ -349,11 +349,11 @@ def test_section_has_eight_rows_research_rows_carry_no_values_and_enabled_rows_h
     result = build()
     categories = by_key(result)
     assert list(categories) == list(CATEGORY_KEYS)
-    for key in ("soils", "landslides"):
+    for key in ("soils",):
         item = categories[key]
         assert (item.enablement, item.status, item.reason_code) == ("research", "research", REASON_RESEARCH_ONLY)
         assert not item.hydrogeology and item.forest is None and item.sunlight is None
-    for key in ("noise", "air_quality", "geology"):  # włączone, ale bez wyniku w tym wywołaniu: „nie ustalono”, nie „brak ograniczeń”
+    for key in ("noise", "air_quality", "geology", "landslides"):  # włączone, ale bez wyniku w tym wywołaniu: „nie ustalono”, nie „brak ograniczeń”
         assert (categories[key].enablement, categories[key].status) == ("enabled", "unknown")
     hydro = categories["hydrogeology"]
     assert hydro.status == "available" and hydro.hydrogeology and hydro.source is not None and hydro.source.source_id == "gzwp_wfs"

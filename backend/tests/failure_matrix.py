@@ -57,6 +57,7 @@ ROUTES: Final[tuple[str, ...]] = (
     "nmt_wcs",
     "kiut_wms",
     "document",
+    "sopo",
 )
 
 
@@ -80,6 +81,8 @@ def route_of(request: httpx.Request) -> str | None:
         return "nmt_wcs"
     if host == "integracja.gugik.gov.pl":
         return "kiut_wms"
+    if host == "cbdgmapa.pgi.gov.pl" and ("/sopo_obszary/" in path or "/sopo_stan/" in path):
+        return "sopo"
     if host == DOCUMENT_URL_HOST:
         return "document"
     return None
@@ -206,6 +209,17 @@ def healthy_document() -> Reply:
     return Reply(healthy_document_pdf(), content_type="application/pdf")
 
 
+def healthy_sopo(request: httpx.Request) -> Reply:
+    """SOPO10k (#315): syntetyczna, poprawna odpowiedź „gmina poza wykazem opracowań” (pusta warstwa stanu i brak stref).
+
+    Działki macierzy (Kraków) nie mają zamrożonych odpowiedzi SOPO; prawdziwe zamrożone odpowiedzi są w
+    ``fixtures/source_contracts/sopo`` (kontrakt). Status sekcji to ``no_coverage`` (poza zakresem), nigdy „brak osuwisk”.
+    """
+    if "sopo_stan" in request.url.path:
+        return Reply(b'{"features": []}', content_type="application/json")
+    return Reply(b'{"results": []}', content_type="application/json")
+
+
 HEALTHY: Final[dict[str, Callable[[httpx.Request], Reply]]] = {
     "uldk": lambda _r: healthy_uldk(),
     "kimpzp": lambda _r: healthy_kimpzp(),
@@ -219,6 +233,7 @@ HEALTHY: Final[dict[str, Callable[[httpx.Request], Reply]]] = {
     ),
     "kiut_wms": lambda _r: healthy_kiut_wms(),
     "document": lambda _r: healthy_document(),
+    "sopo": healthy_sopo,
 }
 
 

@@ -49,6 +49,7 @@ from app.services.report_sections.infrastructure import (
     _buildings_finding,
     _road_finding,
 )
+from app.services.report_sections.landslides import _landslides_finding
 from app.services.report_sections.parcel import (
     _additional_finding,
     _egib_finding,
@@ -93,6 +94,7 @@ def _domain_assessments(
             "computed" if response.land_cover and response.land_cover.status == "available" else None,
         ),
         "egib": _egib_finding(response.egib),
+        "landslides": _landslides_finding(response.landslides),
         "market": _market_finding(response.market),
         "additional": _additional_finding(response.additional_constraints),
         "mpzp_pog_relation": _compatibility_finding(response.pog),

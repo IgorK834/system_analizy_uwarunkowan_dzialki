@@ -30,6 +30,7 @@ from app.schemas.market import MarketResult
 from app.schemas.land_cover import LandCoverResult
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
 from app.schemas.power_lines import PowerLinesResult
+from app.schemas.landslides import LandslidesResult
 from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EvidenceRegion, ReferenceTrace
 
 from app.core.access_control import make_analysis_token
@@ -2675,6 +2676,16 @@ class AnalyzeResponse(BaseModel):
             "w promieniu (no_match) nie dowodzi ich braku, a brak pokrycia (no_coverage) i awaria (unavailable) nie oznaczają "
             "braku linii. To nie jest ocena stref ochronnych ani uzgodnienie z operatorem sieci. Sekcja informacyjna: nie "
             "wchodzi do macierzy jakości ani kompletności. null — odpowiedź sprzed #391."
+        ),
+    )
+    landslides: LandslidesResult | None = Field(
+        default=None,
+        description=(
+            "Osuwiska i ruchy masowe z SOPO10k PIG-PIB (#315): strefy aktywności osuwisk (aktywne ciągle, okresowo, nieaktywne) i "
+            "tereny zagrożone w promieniu od działki, z odległością od obrysu do granicy strefy (EPSG:2180), polem i udziałem "
+            "przecięcia oraz gminami opracowania (aktualność terenowa). Skala 1:10 000: wynik orientacyjny, nie ocena stateczności. "
+            "Brak stref w promieniu (no_match) nie dowodzi braku osuwiska, a no_coverage (gmina spoza opracowania) i unavailable "
+            "nie oznaczają braku osuwisk. null — odpowiedź sprzed #315."
         ),
     )
     egib: EgibResult | None = Field(

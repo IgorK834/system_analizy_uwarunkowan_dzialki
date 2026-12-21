@@ -434,8 +434,8 @@ def built() -> AdditionalConstraintsResult:
 
 def test_section_has_six_enabled_classes_and_two_research_classes_with_the_remaining_blockers() -> None:
     categories = {item.key: item for item in built().categories}
-    assert {key for key, item in categories.items() if item.enablement == "enabled"} == {"noise", "air_quality", "geology", "hydrogeology", "forests", "sunlight"}
-    assert {key for key, item in categories.items() if item.status == "research"} == {"soils", "landslides"}
+    assert {key for key, item in categories.items() if item.enablement == "enabled"} == {"noise", "air_quality", "geology", "hydrogeology", "forests", "sunlight", "landslides"}
+    assert {key for key, item in categories.items() if item.status == "research"} == {"soils"}
     noise, geology, air = categories["noise"], categories["geology"], categories["air_quality"]
     assert noise.status == "available" and noise.noise and noise.source is not None and noise.source.source_id == "ekoportal_noise_wfs"
     assert geology.status == "available" and geology.geology and geology.source is not None and geology.source.source_id == "pig_geoinz_atlas"
@@ -465,7 +465,7 @@ def test_noise_no_match_warns_that_silence_is_not_implied_and_geology_partial_co
 def test_snapshot_roundtrip_and_validators_for_the_new_values() -> None:
     result = built()
     assert additional_from_snapshot(json.loads(result.model_dump_json())) == result
-    assert result.schema_version == "1.1" and result.matrix_version == "additional-matrix/1.1"
+    assert result.schema_version == "1.1" and result.matrix_version == "additional-matrix/1.2"
     spec = result.categories[0]
     base = spec.model_dump()
     with pytest.raises(ValidationError):

@@ -96,6 +96,7 @@ QUALITY_SECTIONS: Final[tuple[QualitySection, ...]] = (
     QualitySection("land_cover", "environment", "Pokrycie terenu i lasy"),
     QualitySection("egib", "parcel", "Dane ewidencyjne (EGiB, nieosobowe)"),
     QualitySection("buildings", "infrastructure", "Zabudowa sąsiednia"),
+    QualitySection("landslides", "environment", "Osuwiska i ruchy masowe (SOPO)"),
     QualitySection("mpzp_pog_relation", "pog", "Relacja MPZP–POG"),
 )
 QUALITY_SECTION_BY_KEY: Final[dict[str, QualitySection]] = {

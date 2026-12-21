@@ -43,6 +43,7 @@ from app.schemas.source import (
 )
 from app.services.egib import egib_from_snapshot
 from app.services.land_cover import land_cover_from_snapshot
+from app.services.landslides import landslides_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
 from app.services.risks import risk_sections_from_snapshot
 from app.services.terrain import terrain_from_snapshot
@@ -293,6 +294,7 @@ def _drafts(response: AnalyzeResponse) -> dict[str, _Draft]:
         "buildings": _buildings(response),
         "land_cover": _land_cover(response),
         "egib": _egib(response),
+        "landslides": _landslides(response),
         "mpzp_pog_relation": _relation(response.pog),
     }
 
@@ -536,3 +538,21 @@ def _egib(response: AnalyzeResponse) -> _Draft:
             codes.append("EGIB_CLASSIFICATION_UNPARSED")
         return _Draft("partial" if incomplete or unparsed else "available", section.source, incomplete or unparsed, list(dict.fromkeys(codes)))
     return _Draft(section.status, section.source, section.status == "unavailable", list(dict.fromkeys(codes)))
+
+
+def _landslides(response: AnalyzeResponse) -> _Draft:
+    """Osuwiska (SOPO10k, #315): ``available`` tylko dla gminy w zasięgu opracowania i pełnie pokrytego promienia.
+
+    Strefa znaleziona w gminie spoza listy opracowań albo promień wykraczający poza zasięg to ``partial`` (ręczna weryfikacja);
+    gmina bez opracowania to ``no_coverage`` — nigdy „brak osuwisk”.
+    """
+    section = response.landslides or landslides_from_snapshot(None)
+    codes = [section.reason_code] if section.reason_code else []
+    if section.status == "unknown":
+        return _Draft("unknown", section.source, False, ["LANDSLIDES_NOT_RECORDED"])
+    if section.status in {"available", "no_match"}:
+        partial = section.parcel_in_register is False or section.search_area_within_coverage is False
+        if partial:
+            codes.append("LANDSLIDES_COVERAGE_PARTIAL")
+        return _Draft("partial" if partial else "available", section.source, partial, list(dict.fromkeys(codes)))
+    return _Draft(section.status, section.source, section.status == "unavailable", list(dict.fromkeys(codes or ["LANDSLIDES_UNAVAILABLE"])))

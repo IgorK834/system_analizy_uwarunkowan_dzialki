@@ -32,7 +32,7 @@ REASON_REFERENCE_UNAVAILABLE: Final[str] = "ADDITIONAL_REFERENCE_SECTION_UNAVAIL
 REASON_RELIEF_UNAVAILABLE: Final[str] = "SUNLIGHT_SLOPE_UNAVAILABLE"
 REASON_UNEXPECTED_ERROR: Final[str] = "UNEXPECTED_ERROR"
 REASON_NOT_RECORDED: Final[str] = "SECTION_NOT_RECORDED"
-MATRIX_VERSION: Final[str] = "additional-matrix/1.1"
+MATRIX_VERSION: Final[str] = "additional-matrix/1.2"
 REASON_NO_STATION: Final[str] = "ADDITIONAL_NO_STATION_IN_RADIUS"
 REASON_PARTIAL_COVERAGE: Final[str] = "ADDITIONAL_PARTIAL_COVERAGE"
 
@@ -144,18 +144,17 @@ ADDITIONAL_MATRIX: Final[tuple[CategorySpec, ...]] = (
         "2026-11-04",
     ),
     CategorySpec(
-        "landslides", "Osuwiska", "research", "none",
-        "wybrane źródło docelowe: PIG-PIB, SOPO (System Osłony Przeciwosuwiskowej) — zbiór dane.gov.pl nr 1297 (CC BY 4.0); usługa geozagrozenia/sopo_obszary "
-        "(14 warstw) udostępnia wyłącznie WMS: operacja query jest wyłączona, a WFS odpowiada HTTP 400",
-        "sopo_wms",
-        "obszar osuwiska, stopień aktywności, tereny zagrożone — wyłącznie w podglądzie", "stan rejestru SOPO (aktualizacja miesięczna wg dane.gov.pl)",
-        "WMS potwierdzony (2026-11-04/05); kanał wektorowy (WFS, query, plik) niedostępny w usłudze",
-        "dane SOPO są utworem (prawo autorskie): każde wykorzystanie wymaga zacytowania autorów; PIG-PIB wskazuje cele dopuszczalne i niewskazane "
-        "(m.in. nie łączyć z danymi EGiB o dużo większej dokładności)",
-        "nie — WMS jest wyłącznie podglądem, bez pól obliczeniowych; nie wolno liczyć przecięć z obrazu",
-        "Odblokowanie: wniosek do PIG-PIB o udostępnienie wektora SOPO10k (plik/WFS) z potwierdzeniem warunków cytowania; skala 1:10 000 ogranicza "
-        "zastosowanie do wstępnego rozpoznania.",
-        "2026-11-05",
+        "landslides", "Osuwiska", "enabled", "reference_section",
+        "PIG-PIB, SOPO10k (System Osłony Przeciwosuwiskowej): operacja identify usługi geozagrozenia/sopo_obszary (EPSG:2180) i warstwa stanu prac "
+        "sopo_stan — istniejąca sekcja landslides (#315, ADR-064); zbiór dane.gov.pl nr 1297 (CC BY 4.0)",
+        "sopo_rest",
+        "m (odległość od obrysu działki do strefy), m² i % przecięcia, klasa aktywności", "stan opracowania gminy (aktualność terenowa per gmina)",
+        "potwierdzony: identify i warstwa stanu prac (2026-12-20); query, WFS i FeatureServer niedostępne",
+        "dane SOPO są utworem (prawo autorskie): każde wykorzystanie wymaga zacytowania autorów; redystrybucja surowej geometrii niepotwierdzona",
+        "tak — odległość i przecięcie z wektorem stref (identify) w EPSG:2180; wartości w sekcji landslides tej samej analizy, bez ponownego zapytania",
+        "Skala 1:10 000: wynik orientacyjny, nie ocena stateczności zbocza. Opis usługi uznaje za niewskazane analizy łączone z danymi o dużo "
+        "większej dokładności (np. EGiB) — decyzja właściciela otwarta (ADR-064). Brak stref w promieniu nie dowodzi braku osuwiska.",
+        "2026-12-20",
     ),
 )
 MATRIX_BY_KEY: Final[dict[str, CategorySpec]] = {item.key: item for item in ADDITIONAL_MATRIX}

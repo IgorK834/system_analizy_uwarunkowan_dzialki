@@ -29,6 +29,7 @@ from app.schemas.optional_contexts import OPTIONAL_CONTEXTS_SCHEMA_VERSION
 from app.schemas.land_cover import LAND_COVER_RESULT_SCHEMA_VERSION
 from app.schemas.bdot_context import BUILDINGS_RESULT_SCHEMA_VERSION, ROAD_RESULT_SCHEMA_VERSION
 from app.schemas.power_lines import POWER_LINES_RESULT_SCHEMA_VERSION
+from app.schemas.landslides import LANDSLIDES_RESULT_SCHEMA_VERSION
 from app.schemas.source import (
     COMPLETENESS_RESULT_SCHEMA_VERSION,
     QUALITY_RESULT_SCHEMA_VERSION,
@@ -68,6 +69,7 @@ RESULT_CONTRACT_VERSION: Final[str] = (
     f"+road-v{ROAD_RESULT_SCHEMA_VERSION}"
     f"+buildings-v{BUILDINGS_RESULT_SCHEMA_VERSION}"
     f"+powerlines-v{POWER_LINES_RESULT_SCHEMA_VERSION}"
+    f"+landslides-v{LANDSLIDES_RESULT_SCHEMA_VERSION}"
     f"+landcover-v{LAND_COVER_RESULT_SCHEMA_VERSION}"
     f"+geometry-v{GEOMETRY_RESULT_SCHEMA_VERSION}"
     f"+area-v{AREA_RESULT_SCHEMA_VERSION}"

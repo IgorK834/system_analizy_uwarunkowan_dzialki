@@ -136,7 +136,7 @@ def test_audit_package_end_to_end_from_persisted_snapshot() -> None:
     package_sha = response.headers["x-audit-package-sha256"]
     assert package_sha == hashlib.sha256(response.content).hexdigest()  # hash poza archiwum
     assert int(response.headers["content-length"]) == len(response.content)
-    assert response.headers["x-audit-exporter-version"] == "audit-exporter/1.9.0"
+    assert response.headers["x-audit-exporter-version"] == "audit-exporter/1.10.0"
 
     members = _members(response.content)
     assert {"analysis.json", "sources.json", "parcel.geojson", "manifest.json", "README.md"} <= set(members)
@@ -168,7 +168,7 @@ def test_audit_package_end_to_end_from_persisted_snapshot() -> None:
     assert by_id["isok"]["redistribution"] == "derived_only" and by_id["pog_app"]["redistribution"] == "derived_only"
     # KIUT to podgląd bez pobrania, a BDOT10k bez wydania (brak pokrycia) i EGiB bez potwierdzonego kontraktu (AU-212)
     # niczego nie odczytały — czasu pobrania nie ma.
-    no_read = {"bdot10k", "egib_powiat_wfs"}
+    no_read = {"bdot10k", "egib_powiat_wfs", "sopo_rest"}
     unread = [(i["source_id"], i["source_name"]) for i in sources if not i["fetched_at"] and i["source_name"] != "KIUT" and i["source_id"] not in no_read]
     assert not unread, unread
     assert all(item["fetched_at"] is None for item in sources if item["source_id"] in no_read)

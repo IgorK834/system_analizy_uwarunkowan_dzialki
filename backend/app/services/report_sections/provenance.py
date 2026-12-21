@@ -18,6 +18,7 @@ from app.shared.mpzp_status_text import MPZP_STATUS_MISSING_MESSAGE
 from app.shared.model_reading import MODEL_READING_DISCLAIMER, MODEL_READING_MARK
 from app.shared.data_quality import reason_label_pl
 from app.shared.planning_status import LEGAL_STATUS_LABELS_PL
+from app.services.report_sections.landslides import _landslides_limitations
 from app.services.report_sections.common import (
     AnalysisRecordMeta,
     _format_iso,
@@ -79,6 +80,10 @@ def _provenance_context(
         (
             "Linie energetyczne (BDOT10k)",
             response.power_lines.schema_version if response.power_lines else None,
+        ),
+        (
+            "Osuwiska i ruchy masowe (SOPO10k)",
+            response.landslides.schema_version if response.landslides else None,
         ),
         (
             "Discovery MPZP (KIMPZP)",
@@ -283,6 +288,7 @@ def _build_limitations(response: AnalyzeResponse, maps: ReportMaps | None = None
     limitations.extend(_risk_section_limitations(response))
     limitations.extend(_terrain_limitations(response.terrain))
     limitations.extend(_bdot_limitations(response.road_context, response.neighbour_buildings, response.power_lines))
+    limitations.extend(_landslides_limitations(response.landslides))
     return limitations
 
 

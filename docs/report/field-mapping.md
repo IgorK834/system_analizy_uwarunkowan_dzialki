@@ -256,6 +256,17 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `power_lines.interpretation_note` | 7 | Uwaga pod nagłówkiem „Linie energetyczne” i w sekcji 10 | metadane |
 | `power_lines.strip_disclaimer` | 7 | Tabela 7.6 — zastrzeżenie do orientacyjnych pasów | metadane |
 | `power_lines.*` | 7 | Tabele 7.6–7.7 — status, promień i metadane wyszukiwania, pokrycie zasięgu | wynik obliczenia |
+| `landslides.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
+| `landslides.items[].geometry_geojson` | 5 | Mapa 4 (strefy w promieniu wyszukiwania) i layers/landslides.geojson w ZIP (tylko przy dozwolonej redystrybucji) | fakt źródłowy |
+| `landslides.items[].distance_m` | 5 | Tabela 5.6 — odległość od obrysu działki do granicy strefy [m] (EPSG:2180) | wynik obliczenia |
+| `landslides.items[].relation` | 5 | Tabela 5.6 — położenie strefy względem działki | wynik obliczenia |
+| `landslides.items[].intersection_*` | 5 | Tabela 5.6 — pole i udział przecięcia strefy z działką | wynik obliczenia |
+| `landslides.items[].*` | 5 | Tabela 5.6 — rodzaj, klasa aktywności i numer osuwiska w SOPO | fakt źródłowy |
+| `landslides.summary.*` | 5 | Tabela 5.5 — liczby stref wg klasy, przecięcia i najbliższe odległości | wynik obliczenia |
+| `landslides.communes[].*` | 5 | Uwaga pod tabelą 5.6 — gmina opracowania SOPO, rok zakończenia i aktualność terenowa | fakt źródłowy |
+| `landslides.source.*` | 9 | Tabela 5.5 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `landslides.interpretation_note` | 5 | Uwaga pod nagłówkiem „Osuwiska i ruchy masowe” i w sekcji 10 | metadane |
+| `landslides.*` | 5 | Tabele 5.5–5.6 — status, promień, pokrycie opracowaniem SOPO i ostrzeżenia | wynik obliczenia |
 | `utilities_preview.source.*` | 9 | Tabela 7.1 — źródło; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `utilities_preview.*` | 7 | Tabela 7.1 — pokrycie powiatu danymi GESUT w KIUT (bez geometrii sieci) | fakt źródłowy |
 | `infrastructure[].network_geometry_geojson` | 7 | Mapa 1 — przebieg sieci (warstwa przybliżenia, bez wniosków obliczeniowych) | przybliżenie |
@@ -274,4 +285,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1536.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 1587.

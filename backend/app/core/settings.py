@@ -51,6 +51,13 @@ class Settings(BaseSettings):
     power_lines_radius_m: float = Field(default=200.0, gt=0, le=2000)
     power_lines_candidate_limit: int = Field(default=100, ge=1, le=2000)
     power_lines_statement_timeout_ms: int = Field(default=3_000, ge=100, le=60_000)
+    # #315 (AU-209): osuwiska i ruchy masowe z SOPO10k PIG-PIB (ArcGIS REST identify). Promień 500 m to udokumentowana wartość
+    # domyślna projektu (do potwierdzenia przez właściciela); brak stref w promieniu nie dowodzi braku osuwiska.
+    landslides_enabled: bool = True
+    landslides_radius_m: float = Field(default=500.0, ge=50, le=5000)
+    landslides_candidate_limit: int = Field(default=200, ge=1, le=2000)
+    landslides_timeout_seconds: float = Field(default=45.0, gt=0, le=300)
+    landslides_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1024)
     # Import paczek powiatowych BDOT10k (Task 23.1): limit rozmiaru ZIP i czas pobierania.
     bdot10k_max_package_bytes: int = 512 * 1024 * 1024
     bdot10k_download_timeout_seconds: float = 300.0

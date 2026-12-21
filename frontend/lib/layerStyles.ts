@@ -136,6 +136,15 @@ export const POWER_LINES_SOURCE_ID = "power-lines-source";
 export const POWER_LINES_FILL_LAYER_ID = "power-lines-unused-fill";
 export const POWER_LINES_LINE_LAYER_ID = "power-lines-line-layer";
 
+// --- Osuwiska i tereny zagrożone (SOPO10k, #315) ---
+export const LANDSLIDES_COLOR = "#8a5a1e";
+export const LANDSLIDES_FILL_COLOR = "#c8a06a";
+export const LANDSLIDES_FILL_OPACITY = 0.35;
+export const LANDSLIDES_LINE_WIDTH = 2;
+export const LANDSLIDES_SOURCE_ID = "landslides-source";
+export const LANDSLIDES_FILL_LAYER_ID = "landslides-fill-layer";
+export const LANDSLIDES_LINE_LAYER_ID = "landslides-line-layer";
+
 // --- Pokrycie terenu BDOT10k ---
 export const LAND_COVER_LEGEND_COLOR = "#4d7a2a";
 export const LAND_COVER_SOURCE_ID = "land-cover-source";
@@ -184,6 +193,7 @@ export const RESULT_LAYER_IDS = [
   "road_context",
   "neighbour_buildings",
   "power_lines",
+  "landslides",
   "land_cover",
 ] as const;
 export type ResultLayerId = (typeof RESULT_LAYER_IDS)[number];
@@ -208,6 +218,7 @@ const LAYER_COLORS: Record<LayerId, string> = {
   road_context: ROAD_LINE_COLOR,
   neighbour_buildings: BUILDINGS_FILL_COLOR,
   power_lines: POWER_LINES_COLOR,
+  landslides: LANDSLIDES_COLOR,
   land_cover: LAND_COVER_LEGEND_COLOR,
   mpzp_wms: "#2a5db0",
   pog_wms: "#7a3fae",
@@ -229,6 +240,7 @@ export const RESULT_MAP_LAYER_IDS: Record<ResultLayerId, readonly string[]> = {
   road_context: [ROAD_LINE_LAYER_ID, ROAD_LINK_LINE_LAYER_ID],
   neighbour_buildings: [BUILDINGS_FILL_LAYER_ID, BUILDINGS_LINE_LAYER_ID],
   power_lines: [POWER_LINES_LINE_LAYER_ID],
+  landslides: [LANDSLIDES_FILL_LAYER_ID, LANDSLIDES_LINE_LAYER_ID],
   land_cover: [LAND_COVER_FILL_LAYER_ID, LAND_COVER_LINE_LAYER_ID],
 };
 

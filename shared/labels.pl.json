@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-20.2",
+ "version": "2026-12-21.1",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -36,7 +36,10 @@
   "warning_severity": "poziom komunikatu bez opisu w słowniku",
   "confidence_band": "poziom pewności bez opisu w słowniku",
   "map_layer": "warstwa mapy bez nazwy w słowniku",
-  "map_layer_note": "brak geometrii warstwy z przyczyn bez opisu w słowniku"
+  "map_layer_note": "brak geometrii warstwy z przyczyn bez opisu w słowniku",
+  "landslide_kind": "rodzaj obiektu osuwiskowego bez opisu w słowniku",
+  "landslide_activity": "klasa aktywności bez opisu w słowniku",
+  "landslide_relation": "położenie strefy bez opisu w słowniku"
  },
  "categories": {
   "risk_type": {
@@ -459,7 +462,20 @@
    "OUZ_DATA_UNAVAILABLE": "brak danych OUZ w źródle (nie potwierdza położenia poza OUZ)",
    "OUZ_GEOMETRY_UNAVAILABLE": "dane OUZ bez użytecznej geometrii",
    "POG_SCENARIO_UNKNOWN": "brak potwierdzonego, obowiązującego planu ogólnego",
-   "POG_VECTOR_DATA_REQUIRED": "brak danych wektorowych planu ogólnego"
+   "POG_VECTOR_DATA_REQUIRED": "brak danych wektorowych planu ogólnego",
+   "NO_LANDSLIDE_FEATURES_IN_RADIUS": "w gminie objętej opracowaniem SOPO nie znaleziono stref w promieniu (nie dowodzi braku osuwiska)",
+   "SOPO_COMMUNE_NOT_MAPPED": "gmina poza listą opracowań SOPO — osuwisk nie sprawdzono",
+   "SOPO_COMMUNE_NOT_LISTED": "strefy znaleziono, ale gmina nie jest na liście opracowań SOPO — pokrycie niepotwierdzone",
+   "SOPO_SEARCH_AREA_PARTIALLY_MAPPED": "promień wyszukiwania wykracza poza gminy objęte opracowaniem SOPO — wynik częściowy",
+   "SOPO_RESPONSE_TRUNCATED": "usługa SOPO obcięła odpowiedź (limit rekordów) — wynik byłby niepełny",
+   "SOPO_CONTRACT_MISMATCH": "odpowiedź usługi SOPO niezgodna z kontraktem (zmiana schematu)",
+   "SOPO_SERVICE_ERROR": "usługa SOPO zwróciła błąd",
+   "SOPO_SERVICE_TIMEOUT": "usługa SOPO nie odpowiedziała w limicie czasu",
+   "SOPO_SOURCE_NOT_RUNNABLE": "źródło SOPO nie ma potwierdzonego kontraktu w katalogu",
+   "LANDSLIDES_NOT_RECORDED": "zapis sprzed sekcji osuwisk — brak informacji (nie oznacza braku osuwisk)",
+   "LANDSLIDES_UNAVAILABLE": "źródło osuwisk niedostępne",
+   "LANDSLIDES_COVERAGE_PARTIAL": "pokrycie opracowaniem SOPO niepełne lub niepotwierdzone",
+   "LANDSLIDES_OUT_OF_COVERAGE": "gmina poza opracowaniem SOPO — sekcja poza zakresem kompletności"
   },
   "source": {
    "prg_commune_boundaries": "PRG — granice gmin",
@@ -536,7 +552,8 @@
    "Rejestr Cen Nieruchomości (usługa WFS GUGiK)": "Rejestr Cen Nieruchomości (usługa WFS GUGiK)",
    "Rejestr Urbanistyczny (krajowy stan POG)": "Rejestr Urbanistyczny (krajowy stan POG)",
    "Rejestr Urbanistyczny (ostatnie potwierdzone wydanie)": "Rejestr Urbanistyczny (ostatnie potwierdzone wydanie)",
-   "Rejestr Wniosków, Decyzji i Zgłoszeń (GUNB) — pliki zbiorcze CSV": "Rejestr Wniosków, Decyzji i Zgłoszeń (GUNB) — pliki zbiorcze CSV"
+   "Rejestr Wniosków, Decyzji i Zgłoszeń (GUNB) — pliki zbiorcze CSV": "Rejestr Wniosków, Decyzji i Zgłoszeń (GUNB) — pliki zbiorcze CSV",
+   "sopo_rest": "PIG-PIB — osuwiska i ruchy masowe (SOPO10k)"
   },
   "chain_outcome": {
    "single": "jeden akt",
@@ -549,7 +566,8 @@
    "parcel_polygon_to_carriageway_axis": "od obrysu działki do osi jezdni",
    "parcel_polygon_to_building_footprint": "od obrysu działki do obrysu budynku",
    "parcel_polygon_to_forest_polygon": "od obrysu działki do granicy lasu",
-   "parcel_polygon_to_power_line_axis": "od obrysu działki do osi linii energetycznej"
+   "parcel_polygon_to_power_line_axis": "od obrysu działki do osi linii energetycznej",
+   "parcel_polygon_to_landslide_zone_boundary": "od obrysu działki do granicy strefy osuwiska"
   },
   "power_line_class": {
    "medium": "średnie napięcie",
@@ -587,7 +605,8 @@
    "land_cover": "Pokrycie terenu i orientacyjne bufory lasu (BDOT10k)",
    "mpzp_wms": "MPZP (nakładka WMS, KIMPZP)",
    "pog_wms": "Plan Ogólny Gminy (nakładka WMS)",
-   "kiut_wms": "Uzbrojenie terenu (nakładka WMS, KIUT)"
+   "kiut_wms": "Uzbrojenie terenu (nakładka WMS, KIUT)",
+   "landslides": "Osuwiska i tereny zagrożone (SOPO10k)"
   },
   "map_layer_note": {
    "parcel": "Brak geometrii działki w wyniku analizy.",
@@ -603,7 +622,22 @@
    "risk_unknown": "Wynik tej sekcji jest nieustalony — to nie oznacza braku ograniczeń; geometrii nie pokazano.",
    "risk_none_within_radius": "Źródło odpowiedziało, ale nie wykryto obiektów w sprawdzonym promieniu — nie ma czego rysować.",
    "risk_no_geometry": "Wynik opisuje obiekty bez geometrii (odległości i opisy są w sekcji Ryzyka).",
-   "risk_not_checked": "Sekcji nie sprawdzono dla tej analizy."
+   "risk_not_checked": "Sekcji nie sprawdzono dla tej analizy.",
+   "landslides": "Brak stref osuwisk do pokazania (gmina poza opracowaniem SOPO, brak stref w promieniu albo awaria zapytania — to nie dowodzi braku osuwiska)."
+  },
+  "landslide_kind": {
+   "activity_zone": "strefa aktywności osuwiska",
+   "threatened_area": "teren zagrożony ruchami masowymi"
+  },
+  "landslide_activity": {
+   "continuous": "aktywne ciągle",
+   "periodic": "aktywne okresowo",
+   "inactive": "nieaktywne"
+  },
+  "landslide_relation": {
+   "intersects": "strefa przecina działkę",
+   "touches": "strefa styka się z granicą działki",
+   "disjoint": "strefa leży poza działką"
   }
  },
  "sources": {

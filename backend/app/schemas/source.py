@@ -250,7 +250,8 @@ def warnings_from_domain_messages(
 
 # 1.1 (Task 23.3): nowa sekcja ``buildings`` (zabudowa sąsiednia) w macierzy; ``transport`` ma teraz źródło (BDOT10k).
 # 1.4 (AU-212): sekcja ``egib`` (nieosobowe dane ewidencyjne) w macierzy; źródło ``egib_powiat_wfs``.
-QUALITY_RESULT_SCHEMA_VERSION = "1.5"
+# 1.6 (#315): sekcja ``landslides`` (osuwiska SOPO10k) w macierzy; źródło ``sopo_rest``.
+QUALITY_RESULT_SCHEMA_VERSION = "1.6"
 
 SectionKey = Literal[
     "parcel",
@@ -265,6 +266,7 @@ SectionKey = Literal[
     "buildings",
     "land_cover",
     "egib",
+    "landslides",
     "mpzp_pog_relation",
 ]
 
@@ -476,7 +478,7 @@ class SectionQualityMatrix(BaseModel):
 
 # 1.1: transport i zabudowa sąsiednia wchodzą do zakresu kompletności (``completeness/1.1``).
 # 1.3 (AU-212): sekcja ``egib`` w zakresie kompletności; bez potwierdzonego kontraktu powiatu jest poza zakresem.
-COMPLETENESS_RESULT_SCHEMA_VERSION = "1.3"
+COMPLETENESS_RESULT_SCHEMA_VERSION = "1.4"
 
 # ``checked`` — sekcja sprawdzona w źródle (``available`` albo potwierdzone ``no_match``); ``missing`` — brak
 # wiarygodnego wyniku (częściowy, niedostępny, brak pokrycia, nieustalony…); ``out_of_scope`` — sekcja poza zakresem

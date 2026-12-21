@@ -73,6 +73,13 @@ import {
   PARCEL_FILL_LAYER_ID,
   PARCEL_FILL_OPACITY,
   PARCEL_LINE_COLOR,
+  LANDSLIDES_COLOR,
+  LANDSLIDES_FILL_COLOR,
+  LANDSLIDES_FILL_LAYER_ID,
+  LANDSLIDES_FILL_OPACITY,
+  LANDSLIDES_LINE_LAYER_ID,
+  LANDSLIDES_LINE_WIDTH,
+  LANDSLIDES_SOURCE_ID,
   PARCEL_LINE_LAYER_ID,
   PARCEL_LINE_WIDTH,
   PARCEL_SOURCE_ID,
@@ -107,6 +114,7 @@ import {
   layerNote,
 } from "@/lib/layerStyles";
 import { buildingMapFeatures, powerLineMapFeatures, roadMapLayers } from "@/lib/bdot";
+import { landslideMapFeatures } from "@/lib/landslides";
 import { actMapLayers } from "@/lib/mpzpActs";
 import {
   addOrUpdateGeojsonLayer,
@@ -215,6 +223,12 @@ export function useResultMapLayers(
     [result.power_lines],
   );
 
+  // Osuwiska i tereny zagrożone z SOPO10k (#315): strefy przycięte do promienia wyszukiwania.
+  const landslidesGeojson = useMemo(
+    () => toFeatureCollection(landslideMapFeatures(result.landslides)),
+    [result.landslides],
+  );
+
   // Warstwy GeoJSON (obrys działki, obszar zabudowy) są dodawane/usuwane na
   // istniejącej instancji mapy przekazanej z page.tsx — nigdy nie tworzymy
   // tu drugiej instancji MapLibre, zgodnie ze wzorcem z MapView.tsx.
@@ -277,6 +291,16 @@ export function useResultMapLayers(
       lineColor: POWER_LINES_COLOR,
       lineWidth: POWER_LINES_LINE_WIDTH,
       lineDasharray: POWER_LINES_LINE_DASH,
+    });
+    addOrUpdateGeojsonLayer(map, {
+      sourceId: LANDSLIDES_SOURCE_ID,
+      fillLayerId: LANDSLIDES_FILL_LAYER_ID,
+      lineLayerId: LANDSLIDES_LINE_LAYER_ID,
+      geojson: landslidesGeojson,
+      fillColor: LANDSLIDES_FILL_COLOR,
+      fillOpacity: LANDSLIDES_FILL_OPACITY,
+      lineColor: LANDSLIDES_COLOR,
+      lineWidth: LANDSLIDES_LINE_WIDTH,
     });
     addOrUpdateGeojsonLayer(map, {
       sourceId: ROAD_LINK_SOURCE_ID,
@@ -415,6 +439,11 @@ export function useResultMapLayers(
         lineLayerId: POWER_LINES_LINE_LAYER_ID,
       });
       removeGeojsonLayer(map, {
+        sourceId: LANDSLIDES_SOURCE_ID,
+        fillLayerId: LANDSLIDES_FILL_LAYER_ID,
+        lineLayerId: LANDSLIDES_LINE_LAYER_ID,
+      });
+      removeGeojsonLayer(map, {
         sourceId: ROAD_LINK_SOURCE_ID,
         fillLayerId: ROAD_LINK_FILL_LAYER_ID,
         lineLayerId: ROAD_LINK_LINE_LAYER_ID,
@@ -455,6 +484,7 @@ export function useResultMapLayers(
     roadLinkGeojson,
     buildingsGeojson,
     powerLinesGeojson,
+    landslidesGeojson,
     coverGeojson,
     areaPartsGeojson,
   ]);
@@ -502,6 +532,7 @@ export function useResultMapLayers(
     roadLinkGeojson,
     buildingsGeojson,
     powerLinesGeojson,
+    landslidesGeojson,
     coverGeojson,
   ]);
 
@@ -525,6 +556,7 @@ export function useResultMapLayers(
     road_context: { present: Boolean(roadAxisGeojson), noteCode: "road_context" },
     neighbour_buildings: { present: Boolean(buildingsGeojson), noteCode: "neighbour_buildings" },
     power_lines: { present: Boolean(powerLinesGeojson), noteCode: "power_lines" },
+    landslides: { present: Boolean(landslidesGeojson), noteCode: "landslides" },
     land_cover: { present: Boolean(coverGeojson), noteCode: "land_cover" },
   };
 

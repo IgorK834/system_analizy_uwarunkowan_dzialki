@@ -29,6 +29,7 @@ from app.modules.analysis.application.additional import (
 from app.modules.analysis.composition import (
     analyze_air_quality_section,
     analyze_geology_section,
+    analyze_landslides_section,
     analyze_hydrogeology_section,
     analyze_market_section,
     analyze_noise_section,
@@ -54,6 +55,16 @@ from app.schemas.accessibility import AccessibilityResult
 from app.schemas.permits import PermitsResult
 from app.services.accessibility import accessibility_warnings, build_accessibility_result, missing_accessibility
 from app.services.permits import build_permits_result, missing_permits
+from app.modules.analysis.application.landslides import LandslidesOutcome
+from app.modules.analysis.domain.landslides import REASON_UNEXPECTED_ERROR as LANDSLIDES_UNEXPECTED_ERROR
+from app.schemas.landslides import LandslidesResult
+from app.services.landslides import (
+    build_landslides,
+    disabled_landslides,
+    failed_landslides,
+    landslides_sources,
+    landslides_warnings,
+)
 from app.services.additional_constraints import (
     additional_sources,
     additional_warnings,
@@ -79,6 +90,7 @@ class NetworkContexts:
     noise: OverlayOutcome | None = None
     geology: OverlayOutcome | None = None
     air: AirQualityOutcome | None = None
+    landslides: LandslidesOutcome | None = None
 
 
 @dataclass(frozen=True)
@@ -87,6 +99,7 @@ class OptionalContexts:
     additional_constraints: AdditionalConstraintsResult
     accessibility: AccessibilityResult
     permits: PermitsResult
+    landslides: LandslidesResult
 
     def fields(self) -> dict[str, Any]:
         """Pola ``AnalyzeResponse`` z sekcjami opcjonalnymi."""
@@ -95,16 +108,22 @@ class OptionalContexts:
             "additional_constraints": self.additional_constraints,
             "accessibility": self.accessibility,
             "permits": self.permits,
+            "landslides": self.landslides,
         }
 
     def sources(self) -> list[SourceMetadata]:
-        return [*market_sources(self.market), *additional_sources(self.additional_constraints)]
+        return [
+            *market_sources(self.market),
+            *additional_sources(self.additional_constraints),
+            *landslides_sources(self.landslides),
+        ]
 
     def warnings(self) -> list[WarningMessage]:
         return [
             *market_warnings(self.market),
             *additional_warnings(self.additional_constraints),
             *accessibility_warnings(self.accessibility),
+            *landslides_warnings(self.landslides),
         ]
 
 
@@ -152,10 +171,15 @@ async def start_network_contexts(
         tasks["noise"] = _guarded("noise", analyze_noise_section, geometry.wkt, fallback=unknown_overlay)
         tasks["geology"] = _guarded("geology", analyze_geology_section, geometry.wkt, fallback=unknown_overlay)
         tasks["air"] = _guarded("air_quality", analyze_air_quality_section, lat, lon, fallback=AirQualityOutcome("unknown", REASON_UNEXPECTED_ERROR))
+    if settings.landslides_enabled:
+        tasks["landslides"] = _guarded(
+            "landslides", analyze_landslides_section, geometry.wkt,
+            fallback=LandslidesOutcome("unknown", LANDSLIDES_UNEXPECTED_ERROR, radius_m=float(settings.landslides_radius_m)),
+        )
     done = dict(zip(tasks, await asyncio.gather(*tasks.values())))
     return NetworkContexts(
         done.get("market", missing_market("unavailable", "FEATURE_DISABLED")), done.get("hydrogeology"), geometry, reference_date,
-        parcel_identifier, polygon, done.get("noise"), done.get("geology"), done.get("air"),
+        parcel_identifier, polygon, done.get("noise"), done.get("geology"), done.get("air"), done.get("landslides"),
     )
 
 
@@ -204,6 +228,17 @@ def _permits(network: NetworkContexts) -> PermitsResult:
         return missing_permits("unknown", REASON_UNEXPECTED_ERROR, confirmed=True)
 
 
+def _landslides(network: NetworkContexts) -> LandslidesResult:
+    """Osuwiska: wynik zapytania sieciowego mapowany na sekcję; wyłączenie i błąd mapowania są jawnym brakiem."""
+    if not settings.landslides_enabled or network.landslides is None:
+        return disabled_landslides()
+    try:
+        return build_landslides(network.landslides)
+    except Exception as exc:  # noqa: BLE001
+        log_analysis_event("section_error", section="landslides", status=type(exc).__name__)
+        return failed_landslides(type(exc).__name__)
+
+
 def finalize_optional_contexts(
     network: NetworkContexts, *, terrain: TerrainResult | None, land_cover: LandCoverResult | None
 ) -> OptionalContexts:
@@ -215,6 +250,7 @@ def finalize_optional_contexts(
             additional = build_additional_constraints(
                 hydro=network.hydrogeology, sunlight=_sunlight(network, terrain), land_cover=land_cover,
                 noise=network.noise, geology=network.geology, air=network.air,
+                landslides=_landslides(network),
             )
         except Exception as exc:  # noqa: BLE001
             log_analysis_event("section_error", section="additional_constraints", status=type(exc).__name__)
@@ -224,5 +260,6 @@ def finalize_optional_contexts(
         additional_constraints=additional,
         accessibility=_accessibility(network),
         permits=_permits(network),
+        landslides=_landslides(network),
     )
 

@@ -315,6 +315,8 @@ class FrozenUpstream:
             return self._nmt_rest(request)
         if route in e2e_p2.P2_ROUTES:
             return self._p2(route, request)
+        if route == "sopo":
+            return self._sopo(request)
         if route == "wms_tile":
             return fm.Reply(transparent_png(), content_type="image/png")
         if route == "orto_tile":
@@ -322,6 +324,23 @@ class FrozenUpstream:
         if route == "document":
             return fm.Reply(document_pdf(DOCUMENT_HOSTS[request.url.host]), content_type="application/pdf")
         return fm.HEALTHY[route](request)
+
+    @staticmethod
+    def _sopo(request: httpx.Request) -> fm.Reply:
+        """SOPO10k (#315): rzeczywiste zamrożone odpowiedzi dla Góry Kalwarii 23/8 (strefy w 33–71 m); pozostałe działki to „gmina poza wykazem”."""
+        params = request.url.params
+        numbers = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", params.get("geometry", ""))]
+        if len(numbers) >= 4:
+            case = _case_at((numbers[0] + numbers[2]) / 2, (numbers[1] + numbers[3]) / 2)
+            if case is not None and case.parcel_id == GORA_KALWARIA_PARCEL_ID:
+                directory = FIXTURES / "source_contracts" / "sopo" / "gora_kalwaria_23_8"
+                if "sopo_stan" in request.url.path:
+                    name = "stan.json"
+                else:
+                    layer = params.get("layers", "all:13").rsplit(":", 1)[-1]
+                    name = f"identify_{layer}.json"
+                return fm.Reply((directory / name).read_bytes(), content_type="application/json")
+        return fm.healthy_sopo(request)
 
     @staticmethod
     def _orto_tile(request: httpx.Request) -> fm.Reply:

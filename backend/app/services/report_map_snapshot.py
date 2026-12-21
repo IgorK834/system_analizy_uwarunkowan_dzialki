@@ -529,6 +529,12 @@ def _environment_map(
             "outline": "#6a1b9a", "fill": None, "pattern": None},
             [_feature(line.line_id, "linia energetyczna", _clip_geojson(line.geometry_geojson, clip))
              for line in power_lines.lines]))
+    landslides = getattr(response, "landslides", None)
+    if landslides is not None and landslides.items:
+        layers.append(_layer("landslides", {**styles["nature"], "label": "Strefy osuwisk i tereny zagrożone (SOPO10k)",
+            "fill": "#c8a06a", "outline": "#7a4a14", "pattern": None},
+            [_feature(item.item_id, "strefa osuwiska" if item.kind == "activity_zone" else "teren zagrożony",
+                      _clip_geojson(item.geometry_geojson, clip)) for item in landslides.items]))
     reason = None
     if not any(layer["features"] for layer in layers):
         statuses = {
@@ -723,6 +729,9 @@ def _map_data_provenance(response: Any, map_id: str) -> tuple[list[str], list[in
         power_lines = getattr(response, "power_lines", None)
         if power_lines is not None and power_lines.lines:
             sources.append(power_lines.source)
+        landslides = getattr(response, "landslides", None)
+        if landslides is not None and landslides.items:
+            sources.append(landslides.source)
     elif map_id == "parcel":
         sources.extend(item.source for item in getattr(response, "infrastructure", None) or [])
     dates = sorted(

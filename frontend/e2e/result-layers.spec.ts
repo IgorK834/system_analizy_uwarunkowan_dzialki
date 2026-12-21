@@ -19,6 +19,7 @@ const LAYER_NAMES = [
   "Najbliższa droga \\(oś jezdni, BDOT10k\\)",
   "Budynki w sąsiedztwie 50 m \\(BDOT10k\\)",
   "Linie energetyczne \\(oś, BDOT10k\\)",
+  "Osuwiska i tereny zagrożone \\(SOPO10k\\)",
 ] as const;
 
 function volatile(page: Page): Locator[] {

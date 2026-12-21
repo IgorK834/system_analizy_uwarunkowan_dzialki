@@ -590,3 +590,37 @@ def analyze_air_quality_section(
     except Exception:  # noqa: BLE001
         logger.exception("Nieoczekiwany błąd jakości powietrza (GIOŚ)")
         return AirQualityOutcome("unknown", ADDITIONAL_UNEXPECTED_ERROR)
+
+
+# --- Osuwiska i ruchy masowe: SOPO10k PIG-PIB (#315, AU-209) -----------------------------------------------------------------
+
+
+def analyze_landslides_section(
+    parcel_wkt: str | None, *, catalog: DataSourceCatalog | None = None, client: OgcClient | None = None
+):  # type: ignore[no-untyped-def]
+    """Strefy aktywności osuwisk i tereny zagrożone w promieniu od działki; bez potwierdzonego kontraktu nie wykonuje żądania."""
+    from app.modules.analysis.application.landslides import LandslidesOutcome, analyze_landslides
+    from app.modules.analysis.domain.landslides import REASON_UNEXPECTED_ERROR, SOPO_SOURCE_ID
+    from app.modules.analysis.infrastructure.landslides import SopoArcGisSource
+
+    radius = float(settings.landslides_radius_m)
+    limit = int(settings.landslides_candidate_limit)
+    try:
+        entry = ensure_source_runnable(SOPO_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_landslides(None, parcel_wkt, radius_m=radius, candidate_limit=limit)
+    try:
+        return _with_ogc(
+            SOPO_SOURCE_ID, SopoArcGisSource.urls(entry),
+            {
+                "total_timeout_seconds": settings.landslides_timeout_seconds,
+                "read_timeout_seconds": min(30.0, settings.landslides_timeout_seconds),
+                "max_response_bytes": settings.landslides_max_response_bytes,
+                "max_total_bytes": settings.landslides_max_response_bytes * 4,
+                "retries": 1,
+            },
+            client, lambda ogc: analyze_landslides(SopoArcGisSource(entry, ogc), parcel_wkt, radius_m=radius, candidate_limit=limit),
+        )
+    except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
+        logger.exception("Nieoczekiwany błąd osuwisk (SOPO)")
+        return LandslidesOutcome("unknown", REASON_UNEXPECTED_ERROR, radius_m=radius)

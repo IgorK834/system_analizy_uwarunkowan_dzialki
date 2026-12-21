@@ -38,7 +38,8 @@ from app.services.section_quality import build_section_quality
 
 # 1.1 (Task 23.2–23.3): transport (droga) i zabudowa sąsiednia mają kontrakt źródła (BDOT10k), więc wchodzą do zakresu.
 # 1.3 (AU-212): sekcja ``egib`` jest w zakresie dopiero z potwierdzonym kontraktem powiatu; wcześniej jest poza zakresem.
-RULE_VERSION: Final[str] = "completeness/1.3"
+# 1.4 (#315): ``landslides`` poza zakresem, gdy gmina nie ma opracowania SOPO (``no_coverage``); to nie jest „brak osuwisk”.
+RULE_VERSION: Final[str] = "completeness/1.4"
 
 SHORT_LABELS: Final[dict[str, str]] = {
     "parcel": "geometria działki",
@@ -53,6 +54,7 @@ SHORT_LABELS: Final[dict[str, str]] = {
     "buildings": "zabudowa sąsiednia",
     "land_cover": "pokrycie terenu i lasy",
     "egib": "dane ewidencyjne (EGiB)",
+    "landslides": "osuwiska i ruchy masowe",
     "mpzp_pog_relation": "relacja MPZP–POG",
 }
 
@@ -97,6 +99,11 @@ def build_completeness(
         elif spec.key == "utilities":
             state, basis, extra = "out_of_scope", None, [REASON_PREVIEW_ONLY]
         elif spec.key == "egib" and EGIB_OUT_OF_SCOPE_REASONS & set(item.reason_codes):
+            state, basis, extra = "out_of_scope", None, [REASON_NO_SOURCE_CONTRACT]
+        elif spec.key == "landslides" and item.status == "no_coverage":
+            state, basis, extra = "out_of_scope", None, ["LANDSLIDES_OUT_OF_COVERAGE"]
+        elif spec.key == "landslides" and "LANDSLIDES_NOT_RECORDED" in item.reason_codes:
+            # Zapis sprzed sekcji osuwisk: w zakresie tamtej analizy jej nie było (jak EGiB_NOT_RECORDED).
             state, basis, extra = "out_of_scope", None, [REASON_NO_SOURCE_CONTRACT]
         elif spec.key == "mpzp_pog_relation":
             state, basis, extra = _relation(item, mpzp_state, mpzp_basis, pog_state=states["pog"][0])

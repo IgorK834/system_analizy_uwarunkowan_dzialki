@@ -310,7 +310,8 @@ def test_control_measurement_survives_api_db_cache_and_pdf(
         "egib",
         "mpzp_pog_relation",
     ]
-    assert (body["completeness"]["checked"], body["completeness"]["total"]) == (9, 10)
+    # Osuwiska (SOPO10k, #315) są w zakresie; tu źródło nie jest zamrożone, więc sekcja to „brak” (obok pokrycia terenu).
+    assert (body["completeness"]["checked"], body["completeness"]["total"]) == (9, 11)
     analysis_id = body["analysis_id"]
     _write_evidence("bk-301-302/01-api-response.json", body)
 

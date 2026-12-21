@@ -43,7 +43,9 @@ AUDIT_PACKAGE_SCHEMA_VERSION: Final[str] = "audit-package/1"
 # kształtu, ``parcel.boundary`` (tabela wierzchołków) i ``area_composition``; warstwa ``layers/area_parts.geojson``.
 # 1.9.0 (#391): warstwa ``layers/power_lines.geojson`` (osie linii energetycznych BDOT10k w promieniu wyszukiwania, przycięte do
 # promienia) i sekcja ``power_lines`` w ``analysis.json``; warstwa podlega tej samej regule redystrybucji źródła ``bdot10k``.
-AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.9.0"
+# 1.10.0 (#315): warstwa ``layers/landslides.geojson`` (strefy SOPO10k przycięte do promienia) i sekcja ``landslides`` w ``analysis.json``;
+# plik warstwy podlega regule redystrybucji źródła ``sopo_rest`` (obecnie ``unconfirmed`` — pomijany z powodem w manifeście).
+AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.10.0"
 MANIFEST_NAME: Final[str] = "manifest.json"
 README_NAME: Final[str] = "README.md"
 

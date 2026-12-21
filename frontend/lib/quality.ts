@@ -29,6 +29,7 @@ export const QUALITY_SECTION_LABELS: Record<SectionQualityKey, string> = {
   buildings: "Zabudowa sąsiednia",
   land_cover: "Pokrycie terenu i lasy",
   egib: "Dane ewidencyjne (EGiB, nieosobowe)",
+  landslides: "Osuwiska i ruchy masowe (SOPO)",
   mpzp_pog_relation: "Relacja MPZP–POG",
 };
 

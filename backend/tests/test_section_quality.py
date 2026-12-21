@@ -234,7 +234,7 @@ def test_missing_catalog_degrades_to_unknown_freshness_without_failing(monkeypat
 def test_real_catalog_has_explicit_per_source_rules_and_never_for_unknown_interval() -> None:
     catalog = load_catalog(CATALOG_PATH)
     with_rules = {e.source_id: e.freshness_policy for e in catalog.sources if e.freshness_policy}
-    assert set(with_rules) == {"isok", "gdos", "nmt", "nmt_wcs", "bdot10k"}
+    assert set(with_rules) == {"isok", "gdos", "nmt", "nmt_wcs", "bdot10k", "sopo_rest"}
     for source_id, policy in with_rules.items():
         assert policy.rationale and policy.basis == "project_decision", source_id
     for entry in catalog.sources:

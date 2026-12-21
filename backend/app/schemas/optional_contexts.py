@@ -11,5 +11,6 @@ from typing import Final
 # 1.0 (BK-802): sekcja ``market``. 1.1 (BK-805): ``additional_constraints`` (macierz ośmiu klas). 1.2 (BK-803, BK-804):
 # ``accessibility`` i ``permits`` (domyślnie research/unavailable do czasu potwierdzenia kanałów).
 # 1.3 (#391): ``power_lines`` (linie energetyczne BDOT10k; lokalna sekcja informacyjna zapisywana razem z pakietem).
-OPTIONAL_CONTEXTS_SCHEMA_VERSION: Final[str] = "1.3"
-OPTIONAL_CONTEXT_KEYS: Final[tuple[str, ...]] = ("market", "accessibility", "permits", "additional_constraints", "power_lines")
+# 1.3.1 (#315): ``landslides`` (osuwiska SOPO10k PIG-PIB; sekcja sieciowa wchodząca do macierzy jakości).
+OPTIONAL_CONTEXTS_SCHEMA_VERSION: Final[str] = "1.3.1"
+OPTIONAL_CONTEXT_KEYS: Final[tuple[str, ...]] = ("market", "accessibility", "permits", "additional_constraints", "power_lines", "landslides")

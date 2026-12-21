@@ -34,6 +34,7 @@ from app.schemas.additional import (
 )
 from app.schemas.analyze import TerrainResult, WarningMessage
 from app.schemas.land_cover import LandCoverResult
+from app.schemas.landslides import LandslidesResult
 from app.schemas.source import SourceMetadata
 
 FOREST_CLASS_CODE = "OT_PTLZ_A"
@@ -224,6 +225,16 @@ def _forests(spec: CategorySpec, land_cover: LandCoverResult | None) -> Addition
     return _category(spec, "available", None, source=land_cover.source, forest=value, warnings=warnings)
 
 
+def _landslides(spec: CategorySpec, section: "LandslidesResult | None") -> AdditionalCategory:
+    """Osuwiska: odwołanie do sekcji ``landslides`` tej samej analizy (bez ponownego zapytania i bez własnych wartości)."""
+    if section is None:
+        return _category(spec, "unknown", REASON_NOT_RECORDED)
+    return _category(
+        spec, section.status, section.reason_code, source=section.source,
+        warnings=["Szczegóły i odległości: sekcja „Osuwiska i ruchy masowe” tej analizy (SOPO10k, skala 1:10 000, wynik orientacyjny)."],
+    )
+
+
 def _sunlight(spec: CategorySpec, outcome: SunlightOutcome | None) -> AdditionalCategory:
     if outcome is None:
         return _category(spec, "unknown", REASON_NOT_RECORDED)
@@ -257,6 +268,7 @@ def build_additional_constraints(
     noise: OverlayOutcome | None = None,
     geology: OverlayOutcome | None = None,
     air: AirQualityOutcome | None = None,
+    landslides: "LandslidesResult | None" = None,
 ) -> AdditionalConstraintsResult:
     builders = {
         "hydrogeology": lambda spec: _hydrogeology(spec, hydro),
@@ -265,6 +277,7 @@ def build_additional_constraints(
         "air_quality": lambda spec: _air(spec, air),
         "forests": lambda spec: _forests(spec, land_cover),
         "sunlight": lambda spec: _sunlight(spec, sunlight),
+        "landslides": lambda spec: _landslides(spec, landslides),
     }
     categories = [
         builders[spec.key](spec) if spec.enablement == "enabled" else _research(spec) for spec in ADDITIONAL_MATRIX

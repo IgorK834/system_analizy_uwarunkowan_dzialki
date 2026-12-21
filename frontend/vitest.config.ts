@@ -37,6 +37,7 @@ export default defineConfig({
         "lib/quality.ts",
         "lib/completeness.ts",
         "lib/bdot.ts",
+        "lib/landslides.ts",
         "lib/area.ts",
         "lib/egib.ts",
         "lib/market.ts",

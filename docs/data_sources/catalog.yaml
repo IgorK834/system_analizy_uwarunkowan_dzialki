@@ -1871,7 +1871,83 @@ sources:
     sla: "unknown"
     last_manual_verification: 2026-11-04
     notes: >-
+      #315, 2026-12-20: kanał wektorowy odnaleziony — operacja `identify` tej samej usługi (źródło `sopo_rest`); ten wpis pozostaje opisem usługi WMS wyłącznie do podglądu.
       BK-805, 2026-11-05: sprawdzono usługę ArcGIS `geozagrozenia/sopo_obszary` (14 warstw, EPSG:2180): operacja `query` jest wyłączona (HTTP 400 „The requested capability is not supported”), brak FeatureServer i WFS (HTTP 400); opis usługi zastrzega prawo autorskie (cytowanie autorów) i niewskazane łączenie z danymi EGiB. Zbiór dane.gov.pl nr 1297 (CC BY 4.0, aktualizacja miesięczna) wskazuje tylko WMS i aplikację. Odblokowanie wymaga wniosku do PIG-PIB o wektor SOPO10k. BK-805, klasa „osuwiska”. Usługa WMS potwierdzona 2026-11-04 (12 warstw); pod tym samym adresem WFSServer odpowiada HTTP 400, a wariant INSPIRE (sopo_obszary_inspire) nie odpowiada na WFS. WMS jest wyłącznie podglądem: nie wolno z niego liczyć przecięć ani pól — klasa pozostaje research do czasu potwierdzenia wektorowego kanału SOPO (WFS/plik).
+
+  - source_id: sopo_rest
+    name: "PIG-PIB SOPO — osuwiska i tereny zagrożone ruchami masowymi (ArcGIS REST: identify + stan prac)"
+    owner: "Państwowy Instytut Geologiczny — Państwowy Instytut Badawczy (PIG-PIB)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: rest
+    capabilities_url: "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geozagrozenia/sopo_obszary/MapServer?f=json"
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Opis usługi PIG-PIB (MapServer geozagrozenia/sopo_obszary, pole description) stwierdza, że dane SOPO stanowią utwór chroniony prawem autorskim
+      i każde wykorzystanie wymaga zacytowania autorów (geoportal.pgi.gov.pl/SOPO/cytowanie); zbiór nr 1297 na dane.gov.pl ma domyślną licencję CC BY 4.0.
+      Opis wskazuje cele dopuszczalne (m.in. planowanie przestrzenne, decyzje o warunkach zabudowy) i niewskazane (m.in. analizy przestrzenne łączone
+      z danymi o dużo większej dokładności, np. EGiB). System publikuje wyłącznie wyniki pochodne i orientacyjne (klasa aktywności, pole i udział
+      przecięcia, odległość) z obowiązkowym zastrzeżeniem skali 1:10 000.
+    attribution: "Źródło: PIG-PIB, System Osłony Przeciwosuwiskowej (SOPO10k); autorzy opracowań: geoportal.pgi.gov.pl/SOPO/cytowanie."
+    expected_update_interval: "monthly (dane.gov.pl, zbiór 1297); aktualność terenowa per gmina w warstwie sopo_stan"
+    freshness_policy:
+      date_basis: fetched_at
+      max_age_days: 7
+      basis: project_decision
+      rationale: >-
+        Decyzja projektowa, nie deklaracja właściciela danych (dane.gov.pl deklaruje miesięczną aktualizację zbioru, ale stan terenowy
+        gmin sięga 2004–2024 i jest podawany osobno). Wynik zapytania do usługi na żywo jest zamrażany w snapshocie; 7 dni to domyślny
+        limit wieku takiego wyniku w cache analiz (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101). Zmiana wartości zmienia quality_policy_version.
+    sla: "not_published"
+    last_manual_verification: 2026-12-20
+    field_mapping:
+      activity_zone_class: "TYP_AKTYWNOSCI_DOM (warstwa 13: ciagle | okresowe | nieaktywne)"
+      landslide_id: "OSUWISKO_NUMER_IDENTYFIKACYJNY (warstwa 13)"
+      threatened_area_id: "NUMER_IDENTYFIKACYJNY (warstwa 12)"
+      gmina_teryt: "TERYT (sopo_stan, 6 cyfr bez rodzaju gminy)"
+      field_currency: "AKTUALNOSC_TERENOWA (sopo_stan)"
+    resources:
+      - role: sopo_identify
+        access_type: rest
+        url: "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geozagrozenia/sopo_obszary/MapServer"
+        source_crs: "EPSG:2180"
+      - role: sopo_stan
+        access_type: rest
+        url: "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geozagrozenia/sopo_stan/MapServer"
+        source_crs: "EPSG:2180"
+    notes: >-
+      #315 (AU-209), spike SW1 2026-12-20. Kanał wektorowy: operacja `identify` usługi MapServer `geozagrozenia/sopo_obszary` (jedyna operacja odczytu
+      poza obrazem; `query`, `find` i `queryRelatedRecords` odpowiadają HTTP 400 „Requested operation is not supported by this service”, mimo że metadane
+      warstw podają capabilities „Map,Query”; WFS i FeatureServer nie istnieją). `identify` z obwiednią w EPSG:2180, `layers=all:<id>`, `tolerance=0`,
+      `returnGeometry=true` zwraca pierścienie ESRI w EPSG:2180 oraz atrybuty (jako sformatowane teksty). Odpowiedź jest obcinana do 1000 obiektów na warstwę
+      i niesie wtedy `exceededTransferLimit` — adapter traktuje to jako wynik niepełny (`unavailable`), nigdy jako brak osuwisk. Warstwy: 13 „strefy
+      aktywności osuwisk” (klasy: ciagle, okresowe, nieaktywne — podstawa klasyfikacji i odległości), 12 „tereny zagrożone” (osobna klasa), 14 „osuwiska”
+      (nie jest pobierana: strefy 13 niosą numer osuwiska). Zasięg: warstwa `sopo_stan` (491 gmin z rokiem zakończenia prac i aktualnością terenową, `query`
+      działa) — gmina spoza tej listy nie ma potwierdzonego opracowania (`no_coverage`); w obwiedniach próbnych kilka osuwisk leży także poza tą listą,
+      więc wynik na takiej działce nigdy nie jest „brakiem osuwisk”. Przypadek 23/8 (`141801_4.0701.23/8`, Góra Kalwaria): strefy nieaktywne 32,5 i 34,6 m, strefa
+      aktywna okresowo 71,0 m (OnGeo: 33–71 m — zgodne; różnica ok. 0,5–1,6 m wynika z zaokrągleń i migawki). Przypadek przecięcia: `120609_2.0001.151/6`
+      (Mogilany, strefa aktywna ciągle). Fixtures: backend/tests/fixtures/source_contracts/sopo/ (README.md). Adapter:
+      app/modules/analysis/infrastructure/landslides.py. Skala 1:10 000: odległość jest orientacyjna i nie zastępuje opinii geotechnicznej ani dokumentacji
+      geologiczno-inżynierskiej (ADR-064). WMS `sopo_wms` pozostaje wyłącznie podglądem (wpis research).
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://api.dane.gov.pl/1.4/datasets/1297"
+        retrieved_on: 2026-12-20
+        basis: service_metadata
+        statement: "Metadane zbioru 1297 (SOPO) na dane.gov.pl: domyślna licencja CC BY 4.0 (license_condition_default_cc40), aktualizacja miesięczna; zasoby to usługa WMS i aplikacje, bez pliku wektorowego."
+    redistribution_note: >-
+      Opis usługi PIG-PIB (2026-12-20) zastrzega prawo autorskie i obowiązek cytowania autorów, a dane.gov.pl podaje domyślną CC BY 4.0 dla zbioru, ale usługa
+      identify nie ma własnych warunków, a strona zasad PIG-PIB (zasady-korzystania-z-isp) jest za ochroną antybotową i nie została odczytana (nie obchodzono).
+      Dlatego redystrybucja surowej geometrii (warstwa w pakiecie audytowym) pozostaje niepotwierdzona; wynik pochodny (klasa, odległość, pole) jest w analizie.
+      Zapytanie: docs/data_sources/redistribution-queries/05-pig-pib.md.
 
   # --- WARSTWY PLANOWANE (brak potwierdzonych źródeł) -----------------------
 

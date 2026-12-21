@@ -7,10 +7,12 @@
 Szanowni Państwo,
 
 [nazwa podmiotu] zestawia dla działki ewidencyjnej informację o przecięciu z Głównymi Zbiornikami Wód Podziemnych (GZWP) i
-danymi geoinżynierskimi. GetCapabilities usługi GZWP odsyła w AccessConstraints do strony „Zasady wykorzystania informacji”
+danymi geoinżynierskimi oraz — dla SOPO (osuwiska, usługa `geozagrozenia/sopo_obszary`, operacja `identify`) — z
+odległością do stref aktywności osuwisk i terenów zagrożonych. GetCapabilities usługi GZWP odsyła w AccessConstraints do strony „Zasady wykorzystania informacji”
 PIG-PIB. Prosimy o:
 
-1. wskazanie licencji (np. CC BY 4.0) i wymaganej atrybucji dla usług `hydrogeologia/gzwp` i `geoinz/geoinz_wfs`;
+1. wskazanie licencji (np. CC BY 4.0) i wymaganej atrybucji dla usług `hydrogeologia/gzwp`, `geoinz/geoinz_wfs` i `geozagrozenia/sopo_obszary` (opis usługi SOPO wymaga cytowania autorów
+   i wskazuje cele niewskazane, m.in. łączenie z EGiB — prosimy o potwierdzenie, że pokazanie orientacyjnej odległości działki do strefy osuwiska jest dopuszczalne);
 2. potwierdzenie, że można prezentować użytkownikowi i dołączać do pakietu audytowego wyniki pochodne (przecięcie, powierzchnia,
    nazwa zbiornika, klasa) oraz — osobno — surowe fragmenty geometrii dla jednej działki;
 3. limity zapytań i dopuszczalne buforowanie [24 godziny].
