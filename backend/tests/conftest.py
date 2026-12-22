@@ -59,6 +59,13 @@ def special_zones_context_offline(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def nuisances_context_offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Testy nie odpytują Bazy Azbestowej (#319): zagrożenia i uciążliwości są wyłączone, dopóki test nie włączy ich jawnie i nie wstrzyknie
+    zamrożonych odpowiedzi (``tests/fixtures/source_contracts/bazaazbestowa_wfs``)."""
+    monkeypatch.setattr(settings, "nuisances_enabled", False)
+
+
+@pytest.fixture(autouse=True)
 def market_context_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie odpytują usługi RCN (BK-802): kontekst rynku jest wyłączony, dopóki test nie włączy go jawnie i nie
     wstrzyknie zamrożonych odpowiedzi (``tests/fixtures/source_contracts/rcn``)."""

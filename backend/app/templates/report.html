@@ -840,6 +840,35 @@
   <p class="note" data-block="special-zones-not-covered">Poza zakresem sekcji: {{ special_zones.not_covered|join("; ") }}.</p>
   {% for warning in special_zones.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
   {% endif %}
+
+  {% if nuisances.status != "unknown" %}
+  <h3 id="sec-nuisances">Zagrożenia i uciążliwości</h3>
+  <p class="informational" data-block="nuisances-note">{{ nuisances.note }}</p>
+  <h4>Tabela 5.14. Podsekcje zagrożeń i uciążliwości i ich status {{ kind("computed") }}</h4>
+  <table class="data" data-block="nuisances-blocks">
+    <thead><tr><th>Podsekcja</th><th>Status</th><th>Szczegół</th><th>Przyczyna</th></tr></thead>
+    <tbody>
+    {% for block in nuisances.blocks %}
+      <tr><td>{{ block.name }}</td><td>{{ block.status_label }}</td><td>{{ block.detail or "—" }}</td><td>{{ block.reason or "—" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if nuisances.asbestos_listed %}
+  <h4>Tabela 5.15. Wpisy Bazy Azbestowej w promieniu {{ nuisances.asbestos_radius }} od działki {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="nuisances-asbestos">
+    <thead><tr><th>Rodzaj</th><th>Położenie</th><th class="num">Odległość</th><th>Stopień pilności</th><th class="num">Plan usunięcia (rok)</th><th class="num">Usunięto (rok)</th></tr></thead>
+    <tbody>
+    {% for item in nuisances.asbestos_listed %}
+      <tr><td>{{ item.kind }}</td><td>{{ item.relation }}</td><td class="num">{{ item.distance }}</td><td>{{ item.urgency }}</td><td class="num">{{ item.planned_year }}</td><td class="num">{{ item.removal_year }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if nuisances.asbestos_total > nuisances.asbestos_shown %}<p class="note">Pokazano {{ nuisances.asbestos_shown }} z {{ nuisances.asbestos_total }} najbliższych wpisów.</p>{% endif %}
+  {% endif %}
+  {% if nuisances.asbestos_failed_layers %}<p class="informational" data-block="nuisances-asbestos-failed">Nie wszystkie warstwy Bazy Azbestowej odpowiedziały — brak danych nie oznacza braku azbestu.</p>{% endif %}
+  <p class="note" data-block="nuisances-not-covered">Poza zakresem sekcji: {{ nuisances.not_covered|join("; ") }}.</p>
+  {% for warning in nuisances.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
+  {% endif %}
 </section>
 
 {# ---------- 6. Teren ---------- #}

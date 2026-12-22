@@ -12,9 +12,10 @@ danych; tam, gdzie nie ma adresu zweryfikowanego 2026-12-20, jest wskazówka, gd
 | [04-wody-polskie-isok.md](04-wody-polskie-isok.md) | PGW Wody Polskie (ISOK) | `isok` | `allowed` |
 | [05-pig-pib.md](05-pig-pib.md) | PIG-PIB | `gzwp_wfs`, `pig_geoinz_atlas`, `sopo_rest`, `pig_geology_rest` | `unconfirmed`; `sopo_rest`, `pig_geology_rest`: `allowed` (decyzja właściciela projektu 2026-12-21, użycie niekomercyjne) |
 | [06-warszawa-egib.md](06-warszawa-egib.md) | Urząd m.st. Warszawy | `egib_geometry_warsaw` | `unconfirmed` |
-| [07-gunb-gios.md](07-gunb-gios.md) | GUNB, GIOŚ | `gunb_rwdz`, `gios_api` | `unconfirmed` |
+| [07-gunb-gios.md](07-gunb-gios.md) | GUNB, GIOŚ | `gunb_rwdz`, `gios_api`, `gios_concentration_map` | `unconfirmed` |
 | [08-nid-zabytki.md](08-nid-zabytki.md) | Narodowy Instytut Dziedzictwa | `nid_heritage_wfs`, `nid_heritage_wms` | `allowed` (decyzja właściciela projektu 2026-12-21, użycie niekomercyjne) |
 | [09-ministerstwo-zdrowia.md](09-ministerstwo-zdrowia.md) | Ministerstwo Zdrowia | `mz_spa_register` | `unconfirmed` |
+| [10-mrit-baza-azbestowa.md](10-mrit-baza-azbestowa.md) | Ministerstwo Rozwoju i Technologii | `bazaazbestowa_wfs` | `derived_only` |
 
 Po otrzymaniu odpowiedzi: dołącz ją do repozytorium (albo zapisz sygnaturę i datę), zmień
 `redistribution_owner_confirmed: true` i dopisz dowód (`basis: official_terms`) w `docs/data_sources/catalog.yaml`.

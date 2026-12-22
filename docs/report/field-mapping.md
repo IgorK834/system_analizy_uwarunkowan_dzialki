@@ -303,6 +303,23 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `special_zones.not_covered[]` | 5 | Uwaga pod tabelami 5.10–5.13 i sekcja 10 — zagadnienia poza zakresem sekcji | metadane |
 | `special_zones.interpretation_note` | 5 | Uwaga pod nagłówkiem „Strefy ochronne i ograniczenia specjalne” i w sekcji 10 | metadane |
 | `special_zones.*` | 5 | Tabele 5.10–5.13 — status zbiorczy, tolerancja położenia, zaokrąglenie odległości i ostrzeżenia | wynik obliczenia |
+| `nuisances.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
+| `nuisances.asbestos.items[].geometry_geojson` | 5 | Mapa 5 (azbest) i layers/nuisances_asbestos.geojson w ZIP (dane pochodne: przycięte do promienia) | fakt źródłowy |
+| `nuisances.asbestos.items[].relation` | 5 | Tabela 5.15 — położenie wpisu: na działce albo w sąsiedztwie | wynik obliczenia |
+| `nuisances.asbestos.items[].distance_m` | 5 | Tabela 5.15 — odległość od obrysu działki zaokrąglona do 1 m (nigdy 0) | wynik obliczenia |
+| `nuisances.asbestos.items[].overlap_sqm` | 5 | Tabela 5.15 — wiersz „na działce” (pole wspólne obrysów kadastralnych) | wynik obliczenia |
+| `nuisances.asbestos.items[].*` | 5 | Tabela 5.15 — rodzaj wpisu, stopień pilności i lata unieszkodliwienia ze źródła (WFS GeoAzbest) | fakt źródłowy |
+| `nuisances.asbestos.summary.*` | 5 | Tabela 5.14 i wiersz ustalenia — liczby wpisów wg rodzaju i na działce | wynik obliczenia |
+| `nuisances.asbestos.source.*` | 9 | Tabela 5.14 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `nuisances.asbestos.*` | 5 | Tabele 5.14–5.15 — status podsekcji azbestu, promień, gmina, liczba wpisów gminy, warstwy bez odpowiedzi i ostrzeżenia | wynik obliczenia |
+| `nuisances.noise.*` | 5 | Tabela 5.14 — hałas odnotowany z klasy sekcji dodatkowych uwarunkowań (status, najwyższa klasa Lden) | wynik obliczenia |
+| `nuisances.air_quality.*` | 5 | Tabela 5.14 — jakość powietrza odnotowana z klasy sekcji dodatkowych uwarunkowań (najbliższa stacja) | wynik obliczenia |
+| `nuisances.nuisance_objects.*` | 5 | Tabela 5.14 — obiekty uciążliwe: stała podsekcja no_coverage (brak potwierdzonego kontraktu) | metadane |
+| `nuisances.subsidence.*` | 5 | Tabela 5.14 — osiadanie terenu: stała podsekcja no_coverage (brak potwierdzonego kontraktu) | metadane |
+| `nuisances.water_stagnation.*` | 5 | Tabela 5.14 — stagnacja wody: stała podsekcja no_coverage (brak potwierdzonego kontraktu) | metadane |
+| `nuisances.not_covered[]` | 5 | Uwaga pod tabelami 5.14–5.15 i sekcja 10 — zagadnienia poza zakresem sekcji | metadane |
+| `nuisances.interpretation_note` | 5 | Uwaga pod nagłówkiem „Zagrożenia i uciążliwości” i w sekcji 10 | metadane |
+| `nuisances.*` | 5 | Tabele 5.14–5.15 — status zbiorczy, odniesienie odległości, zaokrąglenie i ostrzeżenia | wynik obliczenia |
 | `heritage.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
 | `heritage.objects[].geometry_geojson` | 7 | Mapa 5 (geometria Pomników Historii i UNESCO w promieniu wyszukiwania) i layers/heritage.geojson w ZIP | fakt źródłowy |
 | `heritage.objects[].distance_m` | 7 | Tabela 7.9 — odległość od poligonu działki do obiektu [m] (EPSG:2180); „nie określono” dla obiektów z WMS bez geometrii | wynik obliczenia |
@@ -335,4 +352,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1882.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 2031.

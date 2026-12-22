@@ -29,6 +29,7 @@ from app.modules.analysis.application.additional import (
 from app.modules.analysis.composition import (
     analyze_air_quality_section,
     analyze_geology_context_section,
+    analyze_asbestos_section,
     analyze_special_zones_cpk_section,
     analyze_geology_section,
     analyze_landslides_section,
@@ -64,6 +65,16 @@ from app.schemas.geology import GeologyResult
 from app.modules.analysis.application.special_zones import CemeteriesOutcome, CpkOutcome, SpaOutcome
 from app.modules.analysis.domain.special_zones import REASON_UNEXPECTED_ERROR as ZONES_UNEXPECTED_ERROR
 from app.schemas.special_zones import SpecialZonesResult
+from app.modules.analysis.application.nuisances import AsbestosOutcome
+from app.modules.analysis.domain.nuisances import REASON_UNEXPECTED_ERROR as NUISANCES_UNEXPECTED_ERROR
+from app.schemas.nuisances import NuisancesResult
+from app.services.nuisances import (
+    build_nuisances,
+    disabled_nuisances,
+    failed_nuisances,
+    nuisances_sources,
+    nuisances_warnings,
+)
 from app.services.special_zones import (
     build_special_zones,
     disabled_special_zones,
@@ -109,6 +120,7 @@ class NetworkContexts:
     landslides: LandslidesOutcome | None = None
     geology_context: GeologyOutcome | None = None
     special_zones_cpk: CpkOutcome | None = None
+    nuisances_asbestos: AsbestosOutcome | None = None
 
 
 @dataclass(frozen=True)
@@ -120,6 +132,7 @@ class OptionalContexts:
     landslides: LandslidesResult
     geology: GeologyResult
     special_zones: SpecialZonesResult | None = None
+    nuisances: NuisancesResult | None = None
 
     def fields(self) -> dict[str, Any]:
         """Pola ``AnalyzeResponse`` z sekcjami opcjonalnymi."""
@@ -131,6 +144,7 @@ class OptionalContexts:
             "landslides": self.landslides,
             "geology": self.geology,
             "special_zones": self.special_zones,
+            "nuisances": self.nuisances,
         }
 
     def sources(self) -> list[SourceMetadata]:
@@ -140,6 +154,7 @@ class OptionalContexts:
             *landslides_sources(self.landslides),
             *geology_sources(self.geology),
             *special_zones_sources(self.special_zones),
+            *nuisances_sources(self.nuisances),
         ]
 
     def warnings(self) -> list[WarningMessage]:
@@ -150,6 +165,7 @@ class OptionalContexts:
             *landslides_warnings(self.landslides),
             *geology_warnings(self.geology),
             *special_zones_warnings(self.special_zones),
+            *nuisances_warnings(self.nuisances),
         ]
 
 
@@ -212,11 +228,16 @@ async def start_network_contexts(
             "special_zones_cpk", analyze_special_zones_cpk_section, geometry.wkt,
             fallback=CpkOutcome("unknown", ZONES_UNEXPECTED_ERROR, radius_m=float(settings.special_zones_cpk_radius_m)),
         )
+    if settings.nuisances_enabled:
+        tasks["nuisances_asbestos"] = _guarded(
+            "nuisances_asbestos", analyze_asbestos_section, geometry.wkt, None if polygon else parcel_identifier,
+            fallback=AsbestosOutcome("unknown", NUISANCES_UNEXPECTED_ERROR, radius_m=float(settings.nuisances_asbestos_radius_m)),
+        )
     done = dict(zip(tasks, await asyncio.gather(*tasks.values())))
     return NetworkContexts(
         done.get("market", missing_market("unavailable", "FEATURE_DISABLED")), done.get("hydrogeology"), geometry, reference_date,
         parcel_identifier, polygon, done.get("noise"), done.get("geology"), done.get("air"), done.get("landslides"),
-        done.get("geology_context"), done.get("special_zones_cpk"),
+        done.get("geology_context"), done.get("special_zones_cpk"), done.get("nuisances_asbestos"),
     )
 
 
@@ -304,6 +325,17 @@ def _special_zones(
         return failed_special_zones(type(exc).__name__)
 
 
+def _nuisances(network: NetworkContexts, additional: AdditionalConstraintsResult | None) -> NuisancesResult:
+    """Zagrożenia i uciążliwości: azbest z zapytania sieciowego, hałas i powietrze z klas ``additional_constraints``; błąd to jawny brak."""
+    if not settings.nuisances_enabled or network.nuisances_asbestos is None:
+        return disabled_nuisances()
+    try:
+        return build_nuisances(network.nuisances_asbestos, additional)
+    except Exception as exc:  # noqa: BLE001
+        log_analysis_event("section_error", section="nuisances", status=type(exc).__name__)
+        return failed_nuisances(type(exc).__name__)
+
+
 def finalize_optional_contexts(
     network: NetworkContexts,
     *,
@@ -333,5 +365,6 @@ def finalize_optional_contexts(
         landslides=_landslides(network),
         geology=_geology(network),
         special_zones=_special_zones(network, cemeteries, spa),
+        nuisances=_nuisances(network, additional),
     )
 

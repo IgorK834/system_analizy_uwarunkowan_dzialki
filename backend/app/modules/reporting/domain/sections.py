@@ -101,6 +101,7 @@ QUALITY_SECTIONS: Final[tuple[QualitySection, ...]] = (
     QualitySection("special_zones_cpk", "environment", "Strefy ochronne: obszary Portu Polska (CPK)"),
     QualitySection("special_zones_cemeteries", "environment", "Strefy ochronne: cmentarze (BDOT10k)"),
     QualitySection("special_zones_spa", "environment", "Strefy ochronne: uzdrowiska (rejestr MZ)"),
+    QualitySection("nuisances_asbestos", "environment", "Zagrożenia: azbest (Baza Azbestowa)"),
     QualitySection("mpzp_pog_relation", "pog", "Relacja MPZP–POG"),
 )
 QUALITY_SECTION_BY_KEY: Final[dict[str, QualitySection]] = {

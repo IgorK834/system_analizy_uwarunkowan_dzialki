@@ -76,6 +76,13 @@ class Settings(BaseSettings):
     special_zones_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
     special_zones_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1024)
     special_zones_statement_timeout_ms: int = Field(default=3_000, ge=100, le=60_000)
+    # #319 (AU-213): zagrożenia i uciążliwości. Promień wyszukiwania wpisów Bazy Azbestowej (100 m) jest jawną konfiguracją (wartość do
+    # potwierdzenia przez właściciela); brak wpisu nie dowodzi braku azbestu (ADR-072).
+    nuisances_enabled: bool = True
+    nuisances_asbestos_radius_m: float = Field(default=100.0, ge=10, le=2000)
+    nuisances_candidate_limit: int = Field(default=50, ge=1, le=500)
+    nuisances_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+    nuisances_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1024)
     # #314 (Task 23.8): zabytki i ochrona archeologiczna z usług NID (Pomniki Historii i Światowe Dziedzictwo: WFS z geometrią;
     # rejestr zabytków nieruchomych i archeologicznych: WMS GetFeatureInfo bez geometrii). Promień od obrysu działki jest jawną
     # konfiguracją (wartość domyślna do potwierdzenia przez właściciela); brak obiektu nie dowodzi braku ochrony (ADR-063).

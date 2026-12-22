@@ -273,6 +273,8 @@ def _all_sources(response: AnalyzeResponse) -> list[SourceMetadata]:
             for block in (response.special_zones.cpk, response.special_zones.cemeteries, response.special_zones.spa)
             if block is not None and block.source is not None
         )
+    if response.nuisances is not None and response.nuisances.asbestos is not None and response.nuisances.asbestos.source is not None:
+        found.append(response.nuisances.asbestos.source)
     if response.heritage is not None and response.heritage.probe_source is not None:
         found.append(response.heritage.probe_source)
     return found
@@ -803,6 +805,26 @@ def _layers(response: AnalyzeResponse, catalog: DataSourceCatalog | None) -> lis
                 )
             ],
             [zones.cemeteries.source],
+        )
+    nuisances = response.nuisances
+    if nuisances is not None and nuisances.asbestos is not None and any(item.geometry_geojson for item in nuisances.asbestos.items):
+        add(
+            "nuisances_asbestos",
+            "Wpisy Bazy Azbestowej w promieniu wyszukiwania",
+            "Obrysy działek i budynków z wyrobami zawierającymi azbest (WFS GeoAzbest) przycięte do promienia wyszukiwania; odległość od obrysu działki "
+            "zaokrąglona do 1 m, bez danych o podmiocie i ilości wyrobu. Baza jest zasilana przez gminy — brak wpisu nie dowodzi braku azbestu. "
+            + nuisances.interpretation_note,
+            [
+                f
+                for item in nuisances.asbestos.items
+                for f in _features(
+                    item.geometry_geojson,
+                    {"layer": "nuisances_asbestos", "item_id": item.item_id, "kind": item.kind, "parcel_id": item.parcel_id,
+                     "relation": item.relation, "distance_m": item.distance_m, "urgency_degree": item.urgency_degree,
+                     "urgency_label": item.urgency_label, "planned_removal_year": item.planned_removal_year, "removal_year": item.removal_year},
+                )
+            ],
+            [nuisances.asbestos.source],
         )
     heritage = response.heritage
     if heritage is not None and any(item.geometry_geojson for item in heritage.objects):

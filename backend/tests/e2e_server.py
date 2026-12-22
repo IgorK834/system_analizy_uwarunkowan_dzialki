@@ -324,6 +324,8 @@ class FrozenUpstream:
             return self._pig_geology(request)
         if route == "cpk_wfs":
             return self._cpk_wfs(request)
+        if route == "bazaazbestowa_wfs":
+            return self._bazaazbestowa(request)
         if route in e2e_heritage.NID_ROUTES:
             return e2e_heritage.reply(request)
         if route == "wms_tile":
@@ -347,6 +349,30 @@ class FrozenUpstream:
                 directory = FIXTURES / "source_contracts" / "pig_geology" / "gora_kalwaria_23_8"
                 return fm.Reply((directory / name).read_bytes(), content_type="application/json")
         return fm.healthy_pig_geology(request)
+
+    @staticmethod
+    def _bazaazbestowa(request: httpx.Request) -> fm.Reply:
+        """Baza Azbestowa (#319): dla Góry Kalwarii 23/8 jeden wpis warstwy ``wyroby_dzialki`` o kształcie z prawdziwej odpowiedzi usługi i
+        SYNTETYCZNEJ geometrii (prostokąt 20–60 m na wschód od obrysu; w danych usługi ta działka nie ma wpisów); pozostałe działki
+        i warstwy to poprawna pusta kolekcja (``no_match``). Rzeczywiste geometrie sprawdza ``test_nuisances_asbestos_contract.py``."""
+        params = {key.lower(): value for key, value in request.url.params.multi_items()}
+        parts = params.get("bbox", "").split(",")
+        if len(parts) >= 4 and params.get("typenames", params.get("typename", "")).endswith(":wyroby_dzialki"):
+            north = (float(parts[0]) + float(parts[2])) / 2
+            east = (float(parts[1]) + float(parts[3])) / 2
+            case = _case_at(east, north)
+            if case is not None and case.parcel_id == GORA_KALWARIA_PARCEL_ID:
+                real = (FIXTURES / "source_contracts" / "bazaazbestowa_wfs" / "krakow_580_4" / "wyroby_dzialki.xml").read_text("utf-8")
+                min_e, min_n, max_e, max_n = case.region.bounds
+                left, right = max_e + 20.0, max_e + 60.0
+                ring = [(min_n, left), (min_n, right), (max_n, right), (max_n, left), (min_n, left)]
+                pos = " ".join(f"{n:.3f} {e:.3f}" for n, e in ring)
+                start = real.index("<gml:posList>")
+                end = real.index("</gml:posList>") + len("</gml:posList>")
+                text = real[:start] + f"<gml:posList>{pos}</gml:posList>" + real[end:]
+                text = text.replace("126105_9.0001.334/1", "141801_4.0701.24").replace("<Q1:teryt>126105<", "<Q1:teryt>141801<")
+                return fm.Reply(text.encode("utf-8"), content_type="text/xml; subtype=gml/3.2")
+        return fm.healthy_bazaazbestowa_wfs(request)
 
     @staticmethod
     def _cpk_wfs(request: httpx.Request) -> fm.Reply:
@@ -695,7 +721,7 @@ def make_control_app(upstream: FrozenUpstream) -> FastAPI:
 
     @control.post("/__e2e/faults")
     def set_fault(body: FaultRequest) -> dict[str, Any]:
-        if body.source in (*e2e_p2.P2_ROUTES, *e2e_heritage.NID_ROUTES, "pig_geology", "cpk_wfs"):
+        if body.source in (*e2e_p2.P2_ROUTES, *e2e_heritage.NID_ROUTES, "pig_geology", "cpk_wfs", "bazaazbestowa_wfs"):
             # Źródła P2 poza macierzą awarii BK-604: ``http_5xx`` = HTTP 503 usługi (jak ULDK/ISOK w macierzy).
             if body.scenario != "http_5xx":
                 raise HTTPException(422, "źródła P2 obsługują wyłącznie scenariusz http_5xx")

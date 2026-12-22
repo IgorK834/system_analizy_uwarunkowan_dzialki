@@ -24,6 +24,8 @@ test("obserwowana działka: awaria źródła jest niesprawdzoną sekcją, nie zm
   await expect(async () => {
     await page.reload();
     await expect(page.getByTestId("watch-log").locator("li").first()).toBeVisible({ timeout: 2_000 });
+    // Stan obserwacji i dziennik to osobne zapytania: wpis w dzienniku może już być, zanim stan pokaże wynik.
+    await expect(page.getByTestId("watch-last")).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 60_000, intervals: [1_000] });
 
   const last = page.getByTestId("watch-last");

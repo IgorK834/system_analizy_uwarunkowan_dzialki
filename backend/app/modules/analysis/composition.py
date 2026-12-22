@@ -791,3 +791,47 @@ def analyze_special_zones_spa_section(parcel_identifier: str | None, *, register
     except Exception:  # noqa: BLE001 - uszkodzona migawka to „rejestr niedostępny”
         logger.exception("Nieoczekiwany błąd rejestru uzdrowisk")
         return SpaOutcome("unavailable", ZONES_UNEXPECTED_ERROR, commune)
+
+
+# --- Zagrożenia i uciążliwości (#319, AU-213) ------------------------------------------------------------------------------------
+
+
+def analyze_asbestos_section(
+    parcel_wkt: str | None, parcel_identifier: str | None = None, *, catalog: DataSourceCatalog | None = None, client: OgcClient | None = None
+):  # type: ignore[no-untyped-def]
+    """Wpisy Bazy Azbestowej z WFS GeoAzbest; bez potwierdzonego kontraktu nie wykonuje żądania (``unavailable``).
+
+    Gmina (6 cyfr) wynika z identyfikatora działki; teren złożony i narysowany nie ma gminy, więc brak wpisów to ``unknown``, nie ``no_match``.
+    """
+    import re
+
+    from app.modules.analysis.application.nuisances import AsbestosOutcome, analyze_asbestos
+    from app.modules.analysis.domain.nuisances import ASBESTOS_SOURCE_ID, REASON_UNEXPECTED_ERROR as NUISANCES_UNEXPECTED_ERROR
+    from app.modules.analysis.infrastructure.asbestos_wfs import AsbestosWfsSource
+
+    radius = float(settings.nuisances_asbestos_radius_m)
+    limit = int(settings.nuisances_candidate_limit)
+    match = re.match(r"^(\d{6})_\d\.", parcel_identifier) if parcel_identifier else None
+    commune = match.group(1) if match else None
+    try:
+        entry = ensure_source_runnable(ASBESTOS_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_asbestos(None, parcel_wkt, commune, parcel_identifier, radius_m=radius, candidate_limit=limit)
+    try:
+        return _with_ogc(
+            ASBESTOS_SOURCE_ID, AsbestosWfsSource.urls(entry),
+            {
+                "total_timeout_seconds": settings.nuisances_timeout_seconds,
+                "read_timeout_seconds": min(20.0, settings.nuisances_timeout_seconds),
+                "max_response_bytes": settings.nuisances_max_response_bytes,
+                "max_total_bytes": settings.nuisances_max_response_bytes * 4,
+                "retries": 1,
+            },
+            client,
+            lambda ogc: analyze_asbestos(
+                AsbestosWfsSource(entry, ogc), parcel_wkt, commune, parcel_identifier, radius_m=radius, candidate_limit=limit
+            ),
+        )
+    except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
+        logger.exception("Nieoczekiwany błąd Bazy Azbestowej")
+        return AsbestosOutcome("unknown", NUISANCES_UNEXPECTED_ERROR, radius_m=radius, commune_teryt6=commune)

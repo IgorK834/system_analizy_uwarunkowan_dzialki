@@ -2326,6 +2326,200 @@ sources:
       `no_coverage` z kodem SPECIAL_ZONES_CLOSED_AREAS_NO_PUBLIC_SOURCE i komunikatem, że terenów zamkniętych nie sprawdzono — to NIE „brak terenu
       zamkniętego”. Nie uruchamiać w produkcji. Podobnie bez publicznego źródła: strefy lotniskowe PAŻP/ULC (nieuwzględnione, lista not_covered).
 
+  - source_id: bazaazbestowa_wfs
+    name: "Baza Azbestowa — GeoAzbest: działki i budynki z wyrobami zawierającymi azbest (WFS)"
+    owner: "Ministerstwo Rozwoju i Technologii (Baza Azbestowa)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wfs
+    capabilities_url: "https://esip.bazaazbestowa.gov.pl/geoserver/wfs/ows?service=WFS&request=GetCapabilities"
+    file_url: null
+    type_names: ["wfs:wyroby_dzialki", "wfs:budynki_z_azbestem"]
+    layers: null
+    protocol_version: "2.0.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane usługi (GetCapabilities, 2026-12-22): Fees = NONE, AccessConstraints = NONE; nazwanej licencji nie podano, a strona „Udostępnianie
+      danych przestrzennych o azbeście - usługi OGC” opisuje usługi bez warunków. System publikuje wyłącznie wyniki pochodne (relacja, odległość
+      co 1 m, stopień pilności i rok z wpisu) z atrybucją; dane o podmiocie (rodzaj, REGON) i ilości wyrobu nie są czytane ani zapisywane.
+    attribution: "Źródło: Ministerstwo Rozwoju i Technologii, Baza Azbestowa (bazaazbestowa.gov.pl), usługa GeoAzbest."
+    expected_update_interval: "not_published"
+    freshness_policy:
+      date_basis: fetched_at
+      max_age_days: 7
+      basis: project_decision
+      rationale: >-
+        Decyzja projektowa, nie deklaracja właściciela danych (usługa nie publikuje częstotliwości ani daty zestawu; wpisy wprowadzają gminy i
+        marszałkowie). Wynik zapytania do usługi na żywo jest zamrażany w snapshocie; 7 dni to domyślny limit wieku takiego wyniku w cache analiz
+        (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101). Zmiana wartości zmienia quality_policy_version.
+    sla: "not_published"
+    last_manual_verification: 2026-12-22
+    field_mapping:
+      parcel_id: "nr_dzialki (identyfikator ULDK, np. 240406_5.0011.1439)"
+      urgency_degree: "stopien_pilnosci"
+      urgency_label: "stopien_pilnosci_opis"
+      planned_removal_year: "planowany_rok_unieszkodliwienia_wyrobu"
+      removal_year: "rok_unieszkodliwienia_wyrobu"
+    resources:
+      - role: asbestos_wfs
+        access_type: wfs
+        url: "https://esip.bazaazbestowa.gov.pl/geoserver/wfs/ows"
+        type_names: ["wfs:wyroby_dzialki", "wfs:budynki_z_azbestem"]
+        protocol_version: "2.0.0"
+        source_crs: "EPSG:2180"
+    notes: >-
+      #319 (AU-213), spike SW1 2026-12-22. GeoServer (WFS 1.0.0/1.1.0/2.0.0, WMS) opisany na stronie bazaazbestowa.gov.pl/pl/geoazbest/
+      udostepnianie-danych-uslugi-ogc; GetCapabilities wymienia pięć warstw: `wyroby_dzialki` (obrysy działek ewidencyjnych z wyrobami; 2,08 mln
+      obiektów), `budynki_z_azbestem` (1,84 mln), `budynki_oczyszczone`, `budynki` i `wyroby_rury` (linie rur azbestowo-cementowych; 3 625) — używane
+      są dwie pierwsze (rury i budynki oczyszczone są poza zakresem). Pułapki: adres z GetCapabilities (`…/wfs/wfs`) zwraca 404, działa `…/wfs/ows`;
+      format `application/gml+xml; version=3.2` daje HTTP 400 (należy `text/xml; subtype=gml/3.2`); bez `outputFormat` serwer zgłasza „Multiple
+      responses”; EPSG:2180 z osiami (northing, easting) także w `bbox`; zapytanie bbox 600 m × 600 m trwa ok. 0,1 s. Atrybuty `wyroby_dzialki`:
+      `id_lokalizacji`, `teryt` (gmina, 6 cyfr), `nr_dzialki` (pełny identyfikator działki), `stopien_pilnosci` + opis, `rodzaj_podmiotu`, `regon`,
+      `planowany_rok_unieszkodliwienia_wyrobu`, `ilosc_wyrobu`, `ilosc_przekazana_do_unieszkodliwienia`, `rok_unieszkodliwienia_wyrobu` — pola
+      o podmiocie i ilości nie są czytane. Pokrycie gminy: `cql_filter=teryt='<gmina>'` z `numberMatched` (gmina 240406: 1413 działek;
+      Kraków 126101 i gmina 141306: 0, więc `no_coverage`, nie „brak azbestu”). Baza jest zasilana przez gminy — brak wpisu nie dowodzi braku
+      azbestu, a wpis dotyczy całej działki albo budynku. Geometria pochodzi z ewidencji, więc odległość jest kadastralna (zaokrąglona do 1 m),
+      w odróżnieniu od źródeł małoskalowych (ADR-064, ADR-069). Fixtures: backend/tests/fixtures/source_contracts/bazaazbestowa_wfs/ (skrypt
+      backend/scripts/freeze_asbestos_fixtures.py). Adapter: app/modules/analysis/infrastructure/asbestos_wfs.py. ADR-072.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://esip.bazaazbestowa.gov.pl/geoserver/wfs/ows?service=WFS&request=GetCapabilities"
+        retrieved_on: 2026-12-22
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-22: Fees = NONE; AccessConstraints = NONE (dostawca: Baza Azbestowa)."
+    redistribution_note: >-
+      Metadane usługi nie nakładają opłat ani ograniczeń dostępu, ale nie nazywają licencji; zachowano ostrożne derived_only (fakty pochodne w
+      analysis.json i warstwa z geometrią przyciętą do okna wyszukiwania; surowe odpowiedzi usługi nie są przepisywane do pakietu audytowego) do
+      pisemnego potwierdzenia Ministerstwa Rozwoju i Technologii. Wpisy dotyczą nieruchomości, więc w paczce nie ma pól o podmiocie.
+      Zapytanie: docs/data_sources/redistribution-queries/10-mrit-baza-azbestowa.md.
+
+  - source_id: gios_concentration_map
+    name: "GIOŚ — roczne rozkłady stężeń zanieczyszczeń (model; API getDistributionsOfConcentrationsMap)"
+    owner: "Główny Inspektorat Ochrony Środowiska (GIOŚ) / Instytut Ochrony Środowiska — PIB"
+    status: research
+    production_ready: false
+    contract_confirmed: true
+    access_type: rest
+    capabilities_url: "https://api.gios.gov.pl/pjp-api/v3/api-docs"
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:4326"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Strona API GIOŚ wymaga wskazania źródła i nie nazywa licencji (jak wpis gios_api); nazwanej licencji ponownego wykorzystania nie potwierdzono.
+    attribution: "Źródło: GIOŚ, Państwowy Monitoring Środowiska, API jakości powietrza (api.gios.gov.pl) — roczna ocena jakości powietrza."
+    expected_update_interval: "yearly (rocznik po ocenie rocznej; najnowszy odczytany: 2022)"
+    sla: "not_published"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #319 (AU-213), spike SW1 2026-12-22 — kontrakt POTWIERDZONY, adapter niewdrożony (wymaga importu krajowego zbioru, patrz ADR-072). BK-805
+      zapisał, że model przestrzenny „nie ma opublikowanego kanału”; to nieaktualne: `GET /pjp-api/v1/rest/concentration/getDistributionsOfConcentrationsMap?year=
+      &indicatorType=OZ&indicator=PM10_sr_roczna` zwraca GeoJSON (JSON-LD, poligony w EPSG:4326 z polami `nazwa_wska`, `typ_wskaz`, `rok`, `wartosc`)
+      dla całej Polski. Wskaźniki OZ: PM10_sr_roczna, PM25_sr_roczna, NO2_sr_roczna, O3_3letnia, BaP_sr_roczna, SO2_25h_max, PM10_36_max,
+      NO2_19h_max, SO2_4_max; OR: SO2_sr_roczna, NOx_sr_roczna, O3_5letnia. Lata 2019–2022 odpowiadają HTTP 200, 2023 i 2024 zwracają błąd
+      API-ERR-100003 („Brak danych”). Odpowiedź PM10 2022 ma 66,6 MB (2021: 110,9 MB), czas ok. 14–23 s — nie nadaje się do zapytania na żądanie,
+      tylko do importu do tabeli z indeksem GiST. Wartość dla działki to wartość komórki modelu (siatka ok. 1 km i obszary miejskie), nie pomiar.
+      Zamrożony wycinek: backend/tests/fixtures/source_contracts/gios_concentration_map/ (cechy przecinające punkty z korpusu; skrót SHA-256 całej
+      odpowiedzi w manifeście). Porównanie kontrolne z OnGeo 23/8 (PM10 20 µg/m³): patrz ADR-072. Do decyzji właściciela: import krajowy
+      (4 wskaźniki × ~70–110 MB) i reguła świeżości.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Jak gios_api: strona API wymaga wskazania źródła, nie nazywa licencji, stopka zawiera „Wszelkie prawa zastrzeżone”. Zapytanie:
+      docs/data_sources/redistribution-queries/07-gunb-gios.md.
+
+  - source_id: bdot10k_nuisance_objects
+    name: "Obiekty uciążliwe z BDOT10k (zbiorniki, transformatory, oczyszczalnie, obiekty przemysłowe) — kontrakt do ustalenia"
+    owner: "Główny Geodeta Kraju — GUGiK (BDOT10k)"
+    status: contract_required
+    production_ready: false
+    contract_confirmed: false
+    access_type: file
+    capabilities_url: null
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: "Jak bdot10k (wydanie powiatowe); osobne warunki dla tej podsekcji nie zostały oceniane."
+    attribution: "Do ustalenia po wyborze klas BDOT10k."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #319 (AU-213), spike SW1 2026-12-22 — wynik: contract_required. Import powiatowy BDOT10k istnieje (cmentarze OT_KUSC_A, ADR-069; przystanki,
+      ścieżki, linie energetyczne), ale „obiekt uciążliwy” nie jest klasą BDOT10k: wymaga decyzji właściciela, które klasy i rodzaje (zbiorniki,
+      stacje transformatorowe, oczyszczalnie, składowiska, obiekty przemysłowe) i w jakim promieniu uznać za uciążliwe (OnGeo nie podaje reguły).
+      Bez tej decyzji wybór klas byłby własną klasyfikacją bez podstawy. Każda nowa klasa wymaga rozszerzenia importu i CHECK tabeli
+      bdot_network_features (wzorzec: migracja 060_bdot_cemeteries). Podsekcja `nuisance_objects` ma w API stały status `no_coverage` z kodem
+      NUISANCES_OBJECTS_CONTRACT_REQUIRED — to NIE „brak obiektów uciążliwych”. Nie uruchamiać w produkcji.
+
+  - source_id: egms_subsidence
+    name: "EGMS (Copernicus) — osiadanie terenu z interferometrii satelitarnej — kontrakt do ustalenia"
+    owner: "Copernicus Land Monitoring Service / Europejska Agencja Środowiska (EEA)"
+    status: contract_required
+    production_ready: false
+    contract_confirmed: false
+    access_type: file
+    capabilities_url: "https://land.copernicus.eu/en/products/european-ground-motion-service"
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:4326"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: "Dane Copernicus są otwarte, ale pobranie wymaga konta EU Login; warunków dla pobrań automatycznych nie oceniano."
+    attribution: "Do ustalenia: „Contains modified Copernicus Land Monitoring Service information”."
+    expected_update_interval: "yearly (aktualizacje EGMS)"
+    sla: "unknown"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #319 (AU-213), spike SW1 2026-12-22 — wynik: contract_required. Produkty EGMS (Basic, Calibrated, Ortho L3) pobiera się przez EGMS Explorer
+      po zalogowaniu kontem EU Login albo skryptem API z poświadczeniami; reguły zadania zabraniają zakładania kont, a nie znaleziono publicznego
+      punktu pobierania bez logowania. Produkt Ortho ma siatkę 100 m w EPSG:3035 (składowe pionowa i wschód–zachód osobno), Basic to punkty PS/DS
+      (kafelki 100 km) — oba wymagają importu i walidacji (np. dryft referencyjny), więc wynik nie nadawałby się do twierdzenia o osiadaniu
+      działki bez badań geotechnicznych. Podsekcja `subsidence` ma stały status `no_coverage` z kodem NUISANCES_SUBSIDENCE_CONTRACT_REQUIRED.
+      Uwaga: EGMS publikuje w EPSG:3035, którego nie ma na liście dozwolonych CRS katalogu — `source_crs` jest tu zastępczo EPSG:4326 do czasu
+      rozszerzenia listy przy wdrożeniu adaptera. Do decyzji właściciela: czy założyć konto EU Login projektu i zaimportować kafelki dla powiatów z korpusu. Nie uruchamiać w produkcji.
+
+  - source_id: nmt_water_stagnation
+    name: "Obszary zagrożone stagnacją wody — heurystyka z NMT (depresje bezodpływowe) — kontrakt do ustalenia"
+    owner: "Główny Geodeta Kraju — GUGiK (NMT) — wynik obliczenia własnego, nie dane źródłowe"
+    status: contract_required
+    production_ready: false
+    contract_confirmed: false
+    access_type: wcs
+    capabilities_url: "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModelFormatTIFF?service=WCS&request=GetCapabilities"
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: "2.0.1"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: "Jak NMT GUGiK (usługa WCS używana już w sekcji terenu)."
+    attribution: "Do ustalenia; wynik jest obliczeniem własnym na NMT GUGiK."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #319 (AU-213), spike SW1 2026-12-22 — wynik: contract_required (heurystyka bez wzorca odniesienia). Źródło rastra (WCS NMT 1 m, GetCapabilities
+      HTTP 200) jest już kontraktem sekcji terenu (BK-302); brakuje natomiast definicji wyniku: depresja bezodpływowa z NMT (wypełnianie zagłębień,
+      „priority flood”) daje zagłębienia także tam, gdzie NMT nie widzi przepustów, rowów pod nasypami i mostów, a OnGeo nie podaje metody ani progów.
+      Bez zbioru kontrolnego (zalewiska, mapa MPHP, obserwacje terenowe) próg głębokości i powierzchni byłby arbitralny, a wynik wyglądałby jak
+      pomiar. Podsekcja `water_stagnation` ma stały status `no_coverage` z kodem NUISANCES_WATER_STAGNATION_CONTRACT_REQUIRED. Jeśli powstanie, musi być
+      jawną heurystyką (model, nie źródło), liczoną w EPSG:2180 na rastrze NMT z progami w konfiguracji i opisem ograniczeń. Nie uruchamiać w produkcji.
+
   # --- WARSTWY PLANOWANE (brak potwierdzonych źródeł) -----------------------
 
   - source_id: planned_restrictions

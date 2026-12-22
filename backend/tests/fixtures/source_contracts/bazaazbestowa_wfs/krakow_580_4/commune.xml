@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><wfs:FeatureCollection xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:Q1="wfs" xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" next="https://esip.bazaazbestowa.gov.pl/geoserver/wfs/wfs?REQUEST=GetFeature&amp;SRSNAME=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&amp;OUTPUTFORMAT=text%2Fxml%3B%20subtype%3Dgml%2F3.2&amp;VERSION=2.0.0&amp;TYPENAMES=wfs%3Awyroby_dzialki&amp;COUNT=1&amp;SERVICE=WFS&amp;CQL_FILTER=teryt%3D%27126105%27&amp;STARTINDEX=1" numberMatched="116" numberReturned="1" timeStamp="2026-12-22T04:00:28.905Z" xsi:schemaLocation="http://www.opengis.net/wfs/2.0 https://esip.bazaazbestowa.gov.pl/geoserver/schemas/wfs/2.0/wfs.xsd wfs https://esip.bazaazbestowa.gov.pl/geoserver/wfs/wfs?service=WFS&amp;version=2.0.0&amp;request=DescribeFeatureType&amp;typeName=wfs%3Awyroby_dzialki http://www.opengis.net/gml/3.2 https://esip.bazaazbestowa.gov.pl/geoserver/schemas/gml/3.2.1/gml.xsd">
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.599747">
+      <Q1:id_lokalizacji>1279123</Q1:id_lokalizacji>
+      <Q1:teryt>126105</Q1:teryt>
+      <Q1:nr_dzialki>126105_9.0005.450/1</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>4</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wyroby azbestowe całkowicie unieszkodliwione</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>podmiot inny niż osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.599747.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.599747.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>244111.6228903 568709.59988472 244178.97682838 568723.88231217 244179.0761462 568727.21873502 244203.02989693 568732.08594483 244204.47429537 568786.41233196 244205.82796638 568835.48260244 244192.67741458 568837.19428804 244192.67864132 568838.73383241 244191.7451568 568841.2081505 244190.49958831 568842.48115569 244186.65971003 568844.31347963 244131.02593218 568864.88762714 244129.56077036 568865.42671402 244127.52153499 568859.83285743 244116.82783764 568830.45728505 244106.06965531 568800.91348841 244111.6228903 568709.59988472</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>960.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>960.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+      <Q1:rok_unieszkodliwienia_wyrobu>2019</Q1:rok_unieszkodliwienia_wyrobu>
+      <Q1:regon>000000000</Q1:regon>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+</wfs:FeatureCollection>

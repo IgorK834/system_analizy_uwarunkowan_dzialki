@@ -41,7 +41,8 @@ from app.services.section_quality import build_section_quality
 # 1.4 (#315): ``landslides`` poza zakresem, gdy gmina nie ma opracowania SOPO (``no_coverage``); to nie jest „brak osuwisk”.
 # 1.5 (#320): ``geology`` poza zakresem, gdy działka nie ma wydzieleń mapy 1:300 000 i obiektów (``no_coverage``) — to nie „dobre warunki”.
 # 1.6 (#322): trzy sekcje stref ochronnych; poza zakresem, gdy brak pokrycia (cmentarze), nieznana gmina (uzdrowiska) albo zapis sprzed sekcji.
-RULE_VERSION: Final[str] = "completeness/1.6"
+# 1.7 (#319): ``nuisances_asbestos`` poza zakresem, gdy gmina nie ma wpisów w Bazie Azbestowej, gmina jest nieznana, zapis jest sprzed sekcji albo funkcja wyłączona.
+RULE_VERSION: Final[str] = "completeness/1.7"
 
 SHORT_LABELS: Final[dict[str, str]] = {
     "parcel": "geometria działki",
@@ -61,6 +62,7 @@ SHORT_LABELS: Final[dict[str, str]] = {
     "special_zones_cpk": "obszary CPK",
     "special_zones_cemeteries": "cmentarze",
     "special_zones_spa": "uzdrowiska",
+    "nuisances_asbestos": "azbest",
     "mpzp_pog_relation": "relacja MPZP–POG",
 }
 
@@ -122,6 +124,15 @@ def build_completeness(
             # Sekcja informacyjna (#322): brak pokrycia, zapis sprzed sekcji, gmina nieustalona albo wyłączenie w konfiguracji to „poza
             # zakresem”, nie „brak sprawdzenia”; źródło, które nie odpowiedziało (``unavailable``), pozostaje „brakiem” (jawnie).
             state, basis, extra = "out_of_scope", None, [REASON_NO_SOURCE_CONTRACT if "SPECIAL_ZONES_NOT_RECORDED" in item.reason_codes else "SPECIAL_ZONES_OUT_OF_COVERAGE"]
+        elif spec.key == "nuisances_asbestos" and (
+            item.status in {"no_coverage", "unknown"}
+            or {"NUISANCES_NOT_RECORDED", "SECTION_NOT_RECORDED", "FEATURE_DISABLED"} & set(item.reason_codes)
+        ):
+            # Sekcja informacyjna (#319): gmina bez wpisów w Bazie Azbestowej, gmina nieustalona, zapis sprzed sekcji albo wyłączenie to „poza
+            # zakresem”, nie „brak sprawdzenia”; źródło, które nie odpowiedziało (``unavailable``), pozostaje „brakiem” (jawnie).
+            state, basis, extra = "out_of_scope", None, [REASON_NO_SOURCE_CONTRACT if {"NUISANCES_NOT_RECORDED", "SECTION_NOT_RECORDED"} & set(item.reason_codes) else "NUISANCES_OUT_OF_COVERAGE"]
+        elif spec.key == "nuisances_asbestos" and item.status in {"available", "partial"}:
+            state, basis, extra = "checked", None, []
         elif spec.key.startswith("special_zones_") and item.status in {"available", "partial"}:
             # ``partial``: warstwa CPK z nieodpowiadającą warstwą, promień poza zasięgiem wydania albo gmina uzdrowiskowa bez granic stref —
             # sprawdzono, ale z ograniczeniem opisanym w sekcji; nie psuje kompletności całej analizy.

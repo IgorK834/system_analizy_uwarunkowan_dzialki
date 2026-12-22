@@ -552,6 +552,12 @@ def _environment_map(
             "fill": "#9a9a9a", "outline": "#3d3d3d", "pattern": None},
             [_feature(item.item_id, item.kind, _clip_geojson(item.geometry_geojson, clip))
              for item in zones.cemeteries.items if item.geometry_geojson]))
+    nuisances = getattr(response, "nuisances", None)
+    if nuisances is not None and nuisances.asbestos is not None and any(item.geometry_geojson for item in nuisances.asbestos.items):
+        layers.append(_layer("nuisances_asbestos", {**styles["nature"], "label": "Azbest (Baza Azbestowa)",
+            "fill": "#c9a227", "outline": "#6b5400", "pattern": None},
+            [_feature(item.item_id, ("budynek z azbestem" if item.kind == "building" else "działka z azbestem"), _clip_geojson(item.geometry_geojson, clip))
+             for item in nuisances.asbestos.items if item.geometry_geojson]))
     heritage = getattr(response, "heritage", None)
     if heritage is not None and any(item.geometry_geojson for item in heritage.objects):
         layers.append(_layer("heritage", {**styles["nature"], "label": "Zabytki NID (Pomniki Historii, UNESCO)",
@@ -763,6 +769,11 @@ def _map_data_provenance(response: Any, map_id: str) -> tuple[list[str], list[in
             for block in (zones.cpk, zones.cemeteries):
                 if block is not None and any(item.geometry_geojson for item in block.items) and block.source is not None:
                     sources.append(block.source)
+        nuisances = getattr(response, "nuisances", None)
+        if nuisances is not None and nuisances.asbestos is not None and nuisances.asbestos.source is not None and any(
+            item.geometry_geojson for item in nuisances.asbestos.items
+        ):
+            sources.append(nuisances.asbestos.source)
         heritage = getattr(response, "heritage", None)
         if heritage is not None and any(item.geometry_geojson for item in heritage.objects) and heritage.source is not None:
             sources.append(heritage.source)

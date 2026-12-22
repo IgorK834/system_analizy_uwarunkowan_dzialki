@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?><wfs:FeatureCollection xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:Q1="wfs" xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" next="https://esip.bazaazbestowa.gov.pl/geoserver/wfs/wfs?REQUEST=GetFeature&amp;SRSNAME=urn%3Aogc%3Adef%3Acrs%3AEPSG%3A%3A2180&amp;OUTPUTFORMAT=text%2Fxml%3B%20subtype%3Dgml%2F3.2&amp;VERSION=2.0.0&amp;TYPENAMES=wfs%3Awyroby_dzialki&amp;COUNT=1&amp;SERVICE=WFS&amp;CQL_FILTER=teryt%3D%27240406%27&amp;STARTINDEX=1" numberMatched="1413" numberReturned="1" timeStamp="2026-12-22T04:00:26.862Z" xsi:schemaLocation="http://www.opengis.net/wfs/2.0 https://esip.bazaazbestowa.gov.pl/geoserver/schemas/wfs/2.0/wfs.xsd wfs https://esip.bazaazbestowa.gov.pl/geoserver/wfs/wfs?service=WFS&amp;version=2.0.0&amp;request=DescribeFeatureType&amp;typeName=wfs%3Awyroby_dzialki http://www.opengis.net/gml/3.2 https://esip.bazaazbestowa.gov.pl/geoserver/schemas/gml/3.2.1/gml.xsd">
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1573044">
+      <Q1:id_lokalizacji>714047</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0007.8</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>1</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagane pilne usunięcie lub zabezpieczenie</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1573044.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1573044.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>330813.6873231 545220.61417722 330792.40392934 545235.94559155 330690.95161764 545650.13328699 330706.41340447 545655.87886582 330813.6873231 545220.61417722</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>5700.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+</wfs:FeatureCollection>

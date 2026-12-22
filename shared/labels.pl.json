@@ -55,7 +55,11 @@
   "special_zones_cemetery_kind": "rodzaj cmentarza bez opisu w słowniku",
   "special_zones_spa_kind": "rodzaj wpisu rejestru bez opisu w słowniku",
   "special_zones_block": "podwarstwa bez opisu w słowniku",
-  "special_zones_not_covered": "zagadnienie bez opisu w słowniku"
+  "special_zones_not_covered": "zagadnienie bez opisu w słowniku",
+  "nuisances_block": "podsekcja bez opisu w słowniku",
+  "nuisances_relation": "położenie wpisu bez opisu w słowniku",
+  "nuisances_asbestos_kind": "rodzaj wpisu bez opisu w słowniku",
+  "nuisances_not_covered": "zagadnienie bez opisu w słowniku"
  },
  "categories": {
   "risk_type": {
@@ -527,7 +531,26 @@
    "SPECIAL_ZONES_CLOSED_AREAS_NO_PUBLIC_SOURCE": "tereny zamknięte: brak publicznego źródła (warstwę Geoportalu wycofano w 2022 r.)",
    "SPECIAL_ZONES_NOT_RECORDED": "zapis sprzed sekcji stref ochronnych",
    "SPECIAL_ZONES_UNAVAILABLE": "źródło stref ochronnych niedostępne",
-   "SPECIAL_ZONES_OUT_OF_COVERAGE": "podwarstwa stref ochronnych bez pokrycia — poza zakresem kompletności"
+   "SPECIAL_ZONES_OUT_OF_COVERAGE": "podwarstwa stref ochronnych bez pokrycia — poza zakresem kompletności",
+   "NUISANCES_ASBESTOS_NO_RECORDS_IN_RADIUS": "w promieniu wyszukiwania nie ma wpisów w Bazie Azbestowej (nie dowodzi braku azbestu — bazę zasilają gminy)",
+   "NUISANCES_ASBESTOS_PARTIAL": "Baza Azbestowa sprawdzona częściowo — nie wszystkie warstwy usługi odpowiedziały",
+   "NUISANCES_ASBESTOS_UNAVAILABLE": "nie udało się sprawdzić Bazy Azbestowej (usługa niedostępna)",
+   "NUISANCES_ASBESTOS_CONTRACT_MISMATCH": "odpowiedź usługi Bazy Azbestowej niezgodna z kontraktem (zmiana schematu)",
+   "NUISANCES_ASBESTOS_SERVICE_ERROR": "usługa Bazy Azbestowej zwróciła błąd",
+   "NUISANCES_ASBESTOS_SERVICE_TIMEOUT": "usługa Bazy Azbestowej nie odpowiedziała w limicie czasu",
+   "NUISANCES_ASBESTOS_RESPONSE_TRUNCATED": "usługa Bazy Azbestowej obcięła odpowiedź — wynik byłby niepełny",
+   "NUISANCES_ASBESTOS_COMMUNE_UNKNOWN": "nie ustalono gminy obszaru (teren złożony albo narysowany) — brak wpisów nie oznacza braku azbestu",
+   "NUISANCES_ASBESTOS_COMMUNE_NO_RECORDS": "gmina nie ma w Bazie Azbestowej żadnej działki z wyrobami — mogła nie wprowadzić danych (nie oznacza braku azbestu)",
+   "NUISANCES_ASBESTOS_COVERAGE_UNCHECKED": "nie sprawdzono, czy gmina wprowadziła dane do Bazy Azbestowej — brak wpisów nie oznacza braku azbestu",
+   "NUISANCES_SOURCE_NOT_RUNNABLE": "źródło zagrożeń i uciążliwości nie ma potwierdzonego kontraktu w katalogu",
+   "NUISANCES_REFERENCE_NOT_AVAILABLE": "klasa sekcji „Dodatkowe uwarunkowania” nie jest dostępna",
+   "NUISANCES_OBJECTS_CONTRACT_REQUIRED": "obiekty uciążliwe: brak potwierdzonego kontraktu źródła (wybór klas BDOT10k wymaga decyzji właściciela)",
+   "NUISANCES_SUBSIDENCE_CONTRACT_REQUIRED": "osiadanie terenu: brak potwierdzonego kontraktu źródła (EGMS wymaga konta EU Login i importu)",
+   "NUISANCES_WATER_STAGNATION_CONTRACT_REQUIRED": "stagnacja wody: brak potwierdzonego kontraktu (heurystyka z NMT bez zbioru kontrolnego)",
+   "NUISANCES_NOT_RECORDED": "zapis sprzed sekcji zagrożeń i uciążliwości",
+   "NUISANCES_UNAVAILABLE": "źródło zagrożeń i uciążliwości niedostępne",
+   "NUISANCES_ASBESTOS_OUT_OF_COVERAGE": "azbest bez pokrycia (gmina bez wpisów albo nieustalona) — poza zakresem kompletności",
+   "NUISANCES_OUT_OF_COVERAGE": "azbest bez pokrycia (gmina bez wpisów albo nieustalona) — poza zakresem kompletności"
   },
   "source": {
    "prg_commune_boundaries": "PRG — granice gmin",
@@ -611,7 +634,12 @@
    "pig_geology_rest": "PIG-PIB — warunki budowlane 1:300 000, obiekty hydrogeologiczne (CBDH) i otwory (CBDG)",
    "cpk_wfs": "Port Polska (CPK) — WFS GUGiK",
    "mz_spa_register": "Rejestr uzdrowisk i obszarów ochrony uzdrowiskowej (Minister Zdrowia)",
-   "closed_areas_geoportal": "Tereny zamknięte (brak publicznego źródła)"
+   "closed_areas_geoportal": "Tereny zamknięte (brak publicznego źródła)",
+   "bazaazbestowa_wfs": "Baza Azbestowa — GeoAzbest (Ministerstwo Rozwoju i Technologii, WFS)",
+   "gios_concentration_map": "GIOŚ — roczne rozkłady stężeń zanieczyszczeń (model)",
+   "bdot10k_nuisance_objects": "Obiekty uciążliwe (BDOT10k) — kontrakt do ustalenia",
+   "egms_subsidence": "Osiadanie terenu (EGMS, Copernicus) — kontrakt do ustalenia",
+   "nmt_water_stagnation": "Stagnacja wody (heurystyka z NMT) — kontrakt do ustalenia"
   },
   "chain_outcome": {
    "single": "jeden akt",
@@ -674,7 +702,8 @@
    "heritage": "Zabytki (Pomniki Historii i UNESCO, NID)",
    "geology_objects": "Obiekty hydrogeologiczne CBDH i otwory CBDG",
    "special_zones_cpk": "Obszary Portu Polska (CPK)",
-   "special_zones_cemeteries": "Cmentarze (BDOT10k)"
+   "special_zones_cemeteries": "Cmentarze (BDOT10k)",
+   "nuisances_asbestos": "Azbest w Bazie Azbestowej (działki i budynki)"
   },
   "map_layer_note": {
    "parcel": "Brak geometrii działki w wyniku analizy.",
@@ -695,7 +724,8 @@
    "heritage": "Brak geometrii zabytków do pokazania (rejestr zabytków nieruchomych i archeologicznych nie ma geometrii w usłudze; brak obiektów w promieniu albo awaria zapytania — to nie dowodzi braku ochrony).",
    "geology_objects": "Brak punktów CBDH i CBDG do pokazania (brak obiektów w promieniu albo awaria zapytania — to nie dowodzi braku wody).",
    "special_zones_cpk": "Brak obszarów CPK do pokazania (brak obszarów w promieniu albo awaria zapytania — to nie dowodzi braku ograniczeń).",
-   "special_zones_cemeteries": "Brak cmentarzy do pokazania (brak pokrycia danymi BDOT10k, brak cmentarzy w promieniu albo awaria zapytania — to nie dowodzi braku cmentarza)."
+   "special_zones_cemeteries": "Brak cmentarzy do pokazania (brak pokrycia danymi BDOT10k, brak cmentarzy w promieniu albo awaria zapytania — to nie dowodzi braku cmentarza).",
+   "nuisances_asbestos": "Brak wpisów azbestu do pokazania (brak wpisów w promieniu, gmina bez danych albo awaria zapytania — to nie dowodzi braku azbestu)."
   },
   "landslide_kind": {
    "activity_zone": "strefa aktywności osuwiska",
@@ -799,6 +829,27 @@
    "aviation_zones": "strefy ograniczeń lotniskowych i lotnicze (brak publicznej usługi)",
    "cemetery_sanitary_zones_from_plans": "strefy ochronne cmentarzy ustanowione w planie miejscowym",
    "water_intake_protection_zones": "strefy ochronne ujęć wody"
+  },
+  "nuisances_block": {
+   "noise": "Hałas (mapy akustyczne 2017)",
+   "air_quality": "Jakość powietrza (stacje GIOŚ)",
+   "asbestos": "Azbest (Baza Azbestowa)",
+   "nuisance_objects": "Obiekty uciążliwe",
+   "subsidence": "Osiadanie terenu",
+   "water_stagnation": "Stagnacja wody"
+  },
+  "nuisances_relation": {
+   "on_parcel": "na działce (wpis obejmuje działkę)",
+   "nearby": "w sąsiedztwie"
+  },
+  "nuisances_asbestos_kind": {
+   "parcel_location": "działka z wyrobami zawierającymi azbest",
+   "building": "budynek z azbestem"
+  },
+  "nuisances_not_covered": {
+   "pipes": "instalacje rur azbestowo-cementowych (warstwa linii Bazy Azbestowej nie jest odczytywana)",
+   "annual_air_model": "roczny model stężeń GIOŚ (PM10, PM2.5, NO2, BaP; kontrakt potwierdzony, import niewykonany)",
+   "noise_local_sources": "hałas spoza map strategicznych (mapy obejmują tylko główne drogi, koleje, lotniska i aglomeracje)"
   }
  },
  "sources": {

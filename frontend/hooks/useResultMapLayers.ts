@@ -83,6 +83,13 @@ import {
   PARCEL_LINE_LAYER_ID,
   PARCEL_LINE_WIDTH,
   PARCEL_SOURCE_ID,
+  NUISANCES_ASBESTOS_COLOR,
+  NUISANCES_ASBESTOS_FILL_COLOR,
+  NUISANCES_ASBESTOS_FILL_LAYER_ID,
+  NUISANCES_ASBESTOS_FILL_OPACITY,
+  NUISANCES_ASBESTOS_LINE_LAYER_ID,
+  NUISANCES_ASBESTOS_LINE_WIDTH,
+  NUISANCES_ASBESTOS_SOURCE_ID,
   SPECIAL_ZONES_CEMETERIES_COLOR,
   SPECIAL_ZONES_CEMETERIES_FILL_COLOR,
   SPECIAL_ZONES_CEMETERIES_FILL_LAYER_ID,
@@ -144,6 +151,7 @@ import { buildingMapFeatures, powerLineMapFeatures, roadMapLayers } from "@/lib/
 import { landslideMapFeatures } from "@/lib/landslides";
 import { heritageMapFeatures } from "@/lib/heritage";
 import { geologyMapFeatures } from "@/lib/geology";
+import { nuisancesAsbestosFeatures } from "@/lib/nuisances";
 import { specialZonesCemeteryFeatures, specialZonesCpkFeatures } from "@/lib/specialZones";
 import { actMapLayers } from "@/lib/mpzpActs";
 import {
@@ -269,6 +277,10 @@ export function useResultMapLayers(
     () => toFeatureCollection(specialZonesCpkFeatures(result.special_zones)),
     [result.special_zones],
   );
+  const nuisancesAsbestosGeojson = useMemo(
+    () => toFeatureCollection(nuisancesAsbestosFeatures(result.nuisances)),
+    [result.nuisances],
+  );
   const specialZonesCemeteriesGeojson = useMemo(
     () => toFeatureCollection(specialZonesCemeteryFeatures(result.special_zones)),
     [result.special_zones],
@@ -383,6 +395,16 @@ export function useResultMapLayers(
       fillOpacity: SPECIAL_ZONES_CEMETERIES_FILL_OPACITY,
       lineColor: SPECIAL_ZONES_CEMETERIES_COLOR,
       lineWidth: SPECIAL_ZONES_CEMETERIES_LINE_WIDTH,
+    });
+    addOrUpdateGeojsonLayer(map, {
+      sourceId: NUISANCES_ASBESTOS_SOURCE_ID,
+      fillLayerId: NUISANCES_ASBESTOS_FILL_LAYER_ID,
+      lineLayerId: NUISANCES_ASBESTOS_LINE_LAYER_ID,
+      geojson: nuisancesAsbestosGeojson,
+      fillColor: NUISANCES_ASBESTOS_FILL_COLOR,
+      fillOpacity: NUISANCES_ASBESTOS_FILL_OPACITY,
+      lineColor: NUISANCES_ASBESTOS_COLOR,
+      lineWidth: NUISANCES_ASBESTOS_LINE_WIDTH,
     });
     addOrUpdateGeojsonLayer(map, {
       sourceId: HERITAGE_SOURCE_ID,
@@ -552,6 +574,11 @@ export function useResultMapLayers(
         lineLayerId: SPECIAL_ZONES_CEMETERIES_LINE_LAYER_ID,
       });
       removeGeojsonLayer(map, {
+        sourceId: NUISANCES_ASBESTOS_SOURCE_ID,
+        fillLayerId: NUISANCES_ASBESTOS_FILL_LAYER_ID,
+        lineLayerId: NUISANCES_ASBESTOS_LINE_LAYER_ID,
+      });
+      removeGeojsonLayer(map, {
         sourceId: HERITAGE_SOURCE_ID,
         fillLayerId: HERITAGE_FILL_LAYER_ID,
         lineLayerId: HERITAGE_LINE_LAYER_ID,
@@ -602,6 +629,7 @@ export function useResultMapLayers(
     geologyGeojson,
     specialZonesCpkGeojson,
     specialZonesCemeteriesGeojson,
+    nuisancesAsbestosGeojson,
     coverGeojson,
     areaPartsGeojson,
   ]);
@@ -654,6 +682,7 @@ export function useResultMapLayers(
     geologyGeojson,
     specialZonesCpkGeojson,
     specialZonesCemeteriesGeojson,
+    nuisancesAsbestosGeojson,
     coverGeojson,
   ]);
 
@@ -682,6 +711,7 @@ export function useResultMapLayers(
     geology_objects: { present: Boolean(geologyGeojson), noteCode: "geology_objects" },
     special_zones_cpk: { present: Boolean(specialZonesCpkGeojson), noteCode: "special_zones_cpk" },
     special_zones_cemeteries: { present: Boolean(specialZonesCemeteriesGeojson), noteCode: "special_zones_cemeteries" },
+    nuisances_asbestos: { present: Boolean(nuisancesAsbestosGeojson), noteCode: "nuisances_asbestos" },
     land_cover: { present: Boolean(coverGeojson), noteCode: "land_cover" },
   };
 

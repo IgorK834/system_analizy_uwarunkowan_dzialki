@@ -20,6 +20,7 @@ from app.shared.data_quality import reason_label_pl
 from app.shared.planning_status import LEGAL_STATUS_LABELS_PL
 from app.services.report_sections.geology import _geology_limitations
 from app.services.report_sections.special_zones import _special_zones_limitations
+from app.services.report_sections.nuisances import _nuisances_limitations
 from app.services.report_sections.landslides import _landslides_limitations
 from app.services.report_sections.heritage import _heritage_limitations
 from app.services.report_sections.common import (
@@ -99,6 +100,10 @@ def _provenance_context(
         (
             "Strefy ochronne i ograniczenia specjalne (CPK, cmentarze, uzdrowiska)",
             response.special_zones.schema_version if response.special_zones else None,
+        ),
+        (
+            "Zagrożenia i uciążliwości (hałas, powietrze, azbest)",
+            response.nuisances.schema_version if response.nuisances else None,
         ),
         (
             "Discovery MPZP (KIMPZP)",
@@ -306,6 +311,7 @@ def _build_limitations(response: AnalyzeResponse, maps: ReportMaps | None = None
     limitations.extend(_landslides_limitations(response.landslides))
     limitations.extend(_geology_limitations(response.geology))
     limitations.extend(_special_zones_limitations(response.special_zones))
+    limitations.extend(_nuisances_limitations(response.nuisances))
     limitations.extend(_heritage_limitations(response.heritage))
     return limitations
 

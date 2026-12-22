@@ -32,7 +32,7 @@ describe("prezentacja macierzy jakości", () => {
     expect(QUALITY_STATUS_LABELS.no_coverage).not.toBe(QUALITY_STATUS_LABELS.unavailable);
     expect(QUALITY_STATUS_LABELS.error).not.toBe(QUALITY_STATUS_LABELS.unavailable);
     expect(new Set(Object.values(QUALITY_STATUS_MARKS)).size).toBe(8);
-    expect(Object.keys(QUALITY_SECTION_LABELS)).toHaveLength(18); // w tym `buildings` (zabudowa sąsiednia) i trzy podwarstwy stref ochronnych (#322)
+    expect(Object.keys(QUALITY_SECTION_LABELS)).toHaveLength(19); // w tym `buildings` (zabudowa sąsiednia), trzy podwarstwy stref ochronnych (#322) i azbest (#319)
     expect(Object.keys(FRESHNESS_LABELS)).toEqual(["fresh", "stale", "unknown"]);
   });
 

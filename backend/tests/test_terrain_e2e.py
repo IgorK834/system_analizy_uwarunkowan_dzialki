@@ -312,6 +312,7 @@ def test_control_measurement_survives_api_db_cache_and_pdf(
         "special_zones_cpk",
         "special_zones_cemeteries",
         "special_zones_spa",
+        "nuisances_asbestos",
         "mpzp_pog_relation",
     ]
     # Osuwiska (SOPO10k, #315) są w zakresie; tu źródło nie jest zamrożone, więc sekcja to „brak” (obok pokrycia terenu).

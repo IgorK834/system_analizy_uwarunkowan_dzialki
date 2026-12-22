@@ -111,7 +111,7 @@ def test_cpk_and_missing_bdot_release_survive_api_db_reread_cache_pdf_and_zip(mo
     assert {f["properties"]["kind"] for f in layer["features"]} == set(by_kind)
     analysis = json.loads(members["analysis.json"])["result"]["special_zones"]
     assert analysis["cpk"]["items"][0]["geometry_geojson"] == {"moved_to_geojson_files": True}
-    assert "audit-exporter/1.13.0" in members["README.md"].decode("utf-8")
+    assert "audit-exporter/1.14.0" in members["README.md"].decode("utf-8")
 
 
 def test_the_cpk_layer_is_copied_only_when_the_catalog_allows_it(monkeypatch: pytest.MonkeyPatch) -> None:

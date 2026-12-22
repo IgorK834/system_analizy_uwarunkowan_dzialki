@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?><wfs:FeatureCollection xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:Q1="wfs" xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" numberMatched="1" numberReturned="1" timeStamp="2026-12-22T04:00:28.827Z" xsi:schemaLocation="http://www.opengis.net/wfs/2.0 https://esip.bazaazbestowa.gov.pl/geoserver/schemas/wfs/2.0/wfs.xsd wfs https://esip.bazaazbestowa.gov.pl/geoserver/wfs/wfs?service=WFS&amp;version=2.0.0&amp;request=DescribeFeatureType&amp;typeName=wfs%3Awyroby_dzialki http://www.opengis.net/gml/3.2 https://esip.bazaazbestowa.gov.pl/geoserver/schemas/gml/3.2.1/gml.xsd">
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.4696976">
+      <Q1:id_lokalizacji>2111582</Q1:id_lokalizacji>
+      <Q1:teryt>126105</Q1:teryt>
+      <Q1:nr_dzialki>126105_9.0001.334/1</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>1</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagane pilne usunięcie lub zabezpieczenie</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>podmiot inny niż osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.4696976.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.4696976.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>244319.57630002 566872.01248935 244338.70603925 566884.52668171 244339.10153423 566884.73603161 244334.43912092 566892.43872098 244334.60163586 566892.53434199 244333.51929971 566894.30282873 244331.44656548 566893.0586857 244331.81959443 566892.42887342 244327.13689853 566889.66505158 244326.73657402 566890.39556647 244325.16404924 566889.53791928 244325.58542361 566888.84682959 244314.35218018 566882.25950407 244313.92188558 566882.99082128 244312.90710331 566882.42815497 244315.35355725 566878.2138265 244318.93291119 566872.99944113 244319.57630002 566872.01248935</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>560.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+      <Q1:regon>000000000</Q1:regon>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+</wfs:FeatureCollection>

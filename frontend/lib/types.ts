@@ -1739,6 +1739,81 @@ export type SpecialZonesResult = {
   warnings: string[];
 };
 
+export type NuisancesBlockBase = {
+  status: BdotContextStatus;
+  reason_code: string | null;
+  source: SourceMetadata | null;
+  warnings: string[];
+};
+
+export type NuisancesNoiseBlock = NuisancesBlockBase & {
+  strongest_lden_class: string | null;
+  strongest_lnight_class: string | null;
+  entries_count: number | null;
+  map_year: number | null;
+};
+
+export type NuisancesAirBlock = NuisancesBlockBase & {
+  nearest_station: string | null;
+  nearest_station_distance_km: number | null;
+  index_category: string | null;
+  stations_in_radius: number | null;
+  annual_model_available: false;
+};
+
+export type AsbestosKind = "parcel_location" | "building";
+
+export type AsbestosItem = {
+  item_id: string;
+  kind: AsbestosKind;
+  layer: string;
+  parcel_id: string | null;
+  urgency_degree: number | null;
+  urgency_label: string | null;
+  planned_removal_year: number | null;
+  removal_year: number | null;
+  relation: "on_parcel" | "nearby";
+  /** Poza działką: odległość od obrysu zaokrąglona do 1 m (nigdy 0); na działce null. */
+  distance_m: number | null;
+  overlap_sqm: number | null;
+  geometry_geojson: Record<string, unknown> | null;
+};
+
+export type AsbestosBlock = NuisancesBlockBase & {
+  radius_m: number | null;
+  commune_teryt6: string | null;
+  commune_records: number | null;
+  layers_failed: string[];
+  summary: {
+    count: number;
+    counts_by_kind: Record<string, number>;
+    on_parcel_count: number;
+    nearest_distance_m: number | null;
+    most_urgent_degree: number | null;
+  } | null;
+  items: AsbestosItem[];
+  items_truncated: boolean;
+};
+
+/** Zagrożenia i uciążliwości (#319): hałas i powietrze (z dodatkowych uwarunkowań), azbest (Baza Azbestowa) i trzy podsekcje contract_required. */
+export type NuisancesResult = {
+  schema_version: string;
+  status: BdotContextStatus;
+  reason_code: string | null;
+  distance_reference: string;
+  distance_rounding_m: number;
+  noise: NuisancesNoiseBlock | null;
+  air_quality: NuisancesAirBlock | null;
+  asbestos: AsbestosBlock | null;
+  nuisance_objects: NuisancesBlockBase | null;
+  subsidence: NuisancesBlockBase | null;
+  water_stagnation: NuisancesBlockBase | null;
+  /** Klucze zagadnień poza zakresem sekcji (etykiety: kategoria `nuisances_not_covered`). */
+  not_covered: string[];
+  interpretation_note: string;
+  warnings: string[];
+};
+
 /** Status sekcji według kontraktu źródła (BK-504) — niezależny od świeżości. */
 export type SectionQualityStatus =
   | "available"
@@ -1771,6 +1846,7 @@ export type SectionQualityKey =
   | "special_zones_cpk"
   | "special_zones_cemeteries"
   | "special_zones_spa"
+  | "nuisances_asbestos"
   | "mpzp_pog_relation";
 
 export type FreshnessAssessment = {
@@ -2112,6 +2188,7 @@ export type AnalyzeResponse = {
   geology?: GeologyResult | null;
   /** Strefy ochronne i ograniczenia specjalne (#322); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
   special_zones?: SpecialZonesResult | null;
+  nuisances?: NuisancesResult | null;
   /** Macierz kompletności i świeżości sekcji; brak pola = odpowiedź sprzed BK-504. */
   section_quality?: SectionQualityMatrix | null;
   /** Kompletność analizy (AU-104); brak pola = odpowiedź sprzed AU-104 (UI pokazuje wtedy sam status). */

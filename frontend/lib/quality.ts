@@ -34,6 +34,7 @@ export const QUALITY_SECTION_LABELS: Record<SectionQualityKey, string> = {
   special_zones_cpk: "Strefy ochronne: obszary Portu Polska (CPK)",
   special_zones_cemeteries: "Strefy ochronne: cmentarze (BDOT10k)",
   special_zones_spa: "Strefy ochronne: uzdrowiska (rejestr MZ)",
+  nuisances_asbestos: "Zagrożenia: azbest (Baza Azbestowa)",
   mpzp_pog_relation: "Relacja MPZP–POG",
 };
 

@@ -19,6 +19,7 @@ import { INITIAL_TILE_ACTIVITY, derivePogLayerStatus } from "@/lib/pogLayerState
 import type { AnalyzeResponse, RiskResult, SectionQualityMatrix } from "@/lib/types";
 import { BUILDINGS_CASES, POWER_LINES_CASES, ROAD_CASES } from "@/test/bdotFixtures";
 import { GEOLOGY_CASES } from "@/test/geologyFixtures";
+import { NUISANCES_CASES } from "@/test/nuisancesFixtures";
 import { SPECIAL_ZONES_CASES } from "@/test/specialZonesFixtures";
 import { HERITAGE_CASES } from "@/test/heritageFixtures";
 import { COMPLETENESS_CASES } from "@/test/completenessFixtures";
@@ -202,6 +203,7 @@ describe("brak surowych kodów w interfejsie (AU-302)", () => {
       heritage: HERITAGE_CASES.partial,
       geology: GEOLOGY_CASES.partial,
       special_zones: SPECIAL_ZONES_CASES.partial,
+      nuisances: NUISANCES_CASES.partial,
       accessibility: buildAccessibilityResult(),
       permits: buildPermitsResult(),
       additional: buildAdditionalResult(),

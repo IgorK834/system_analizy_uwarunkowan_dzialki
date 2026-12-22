@@ -60,6 +60,7 @@ ROUTES: Final[tuple[str, ...]] = (
     "sopo",
     "pig_geology",
     "cpk_wfs",
+    "bazaazbestowa_wfs",
 )
 
 
@@ -91,6 +92,8 @@ def route_of(request: httpx.Request) -> str | None:
         return "pig_geology"
     if host == "mapy.geoportal.gov.pl" and "/CPK/CentralnyPortKomunikacyjny" in path:
         return "cpk_wfs"
+    if host == "esip.bazaazbestowa.gov.pl":
+        return "bazaazbestowa_wfs"
     if host == DOCUMENT_URL_HOST:
         return "document"
     return None
@@ -249,6 +252,19 @@ def healthy_cpk_wfs(_request: httpx.Request) -> Reply:
     return Reply(body, content_type="text/xml; subtype=gml/3.2")
 
 
+def healthy_bazaazbestowa_wfs(request: httpx.Request) -> Reply:
+    """Baza Azbestowa (#319): zapytanie o pokrycie gminy (``cql_filter``) zwraca ``numberMatched=500`` (gmina prowadzi inwentaryzację), zapytanie
+    o obszar — poprawną pustą kolekcję (``no_match``: sprawdzono, brak wpisu w promieniu). Rzeczywiste odpowiedzi są zamrożone w
+    ``fixtures/source_contracts/bazaazbestowa_wfs`` (kontrakt)."""
+    commune = any(key.lower() == "cql_filter" for key in request.url.params)
+    matched, returned = ("500", "0") if commune else ("0", "0")
+    body = (
+        '<?xml version="1.0" encoding="UTF-8"?><wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs/2.0" '
+        f'numberMatched="{matched}" numberReturned="{returned}" timeStamp="2026-12-22T00:00:00Z"/>'
+    ).encode()
+    return Reply(body, content_type="text/xml; subtype=gml/3.2")
+
+
 HEALTHY: Final[dict[str, Callable[[httpx.Request], Reply]]] = {
     "uldk": lambda _r: healthy_uldk(),
     "kimpzp": lambda _r: healthy_kimpzp(),
@@ -265,6 +281,7 @@ HEALTHY: Final[dict[str, Callable[[httpx.Request], Reply]]] = {
     "sopo": healthy_sopo,
     "pig_geology": healthy_pig_geology,
     "cpk_wfs": healthy_cpk_wfs,
+    "bazaazbestowa_wfs": healthy_bazaazbestowa_wfs,
 }
 
 

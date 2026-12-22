@@ -45,6 +45,7 @@ from app.services.egib import egib_from_snapshot
 from app.services.land_cover import land_cover_from_snapshot
 from app.services.geology import geology_from_snapshot
 from app.services.special_zones import special_zones_from_snapshot
+from app.services.nuisances import nuisances_from_snapshot
 from app.services.landslides import landslides_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
 from app.services.risks import risk_sections_from_snapshot
@@ -301,6 +302,7 @@ def _drafts(response: AnalyzeResponse) -> dict[str, _Draft]:
         "special_zones_cpk": _special_zones_cpk(response),
         "special_zones_cemeteries": _special_zones_cemeteries(response),
         "special_zones_spa": _special_zones_spa(response),
+        "nuisances_asbestos": _nuisances_asbestos(response),
         "mpzp_pog_relation": _relation(response.pog),
     }
 
@@ -634,4 +636,19 @@ def _special_zones_spa(response: AnalyzeResponse) -> _Draft:
         return _Draft("partial", block.source, True, list(dict.fromkeys(codes)))
     if block.status == "no_match":
         return _Draft("available", block.source, False, list(dict.fromkeys(codes)))
+    return _Draft(block.status, block.source, block.status == "unavailable", list(dict.fromkeys(codes)))
+
+
+def _nuisances_asbestos(response: AnalyzeResponse) -> _Draft:
+    """Azbest (#319): ``available`` także dla pustego wyniku (sprawdzono), ``partial`` gdy któraś warstwa WFS nie odpowiedziała; gmina bez wpisów to ``no_coverage``."""
+    section = response.nuisances or nuisances_from_snapshot(None)
+    block = section.asbestos
+    if block is None:
+        if section.status == "unknown":
+            return _Draft("unknown", None, False, ["NUISANCES_NOT_RECORDED"])
+        return _Draft("unavailable", None, True, [section.reason_code] if section.reason_code else ["NUISANCES_ASBESTOS_UNAVAILABLE"])
+    codes = [block.reason_code] if block.reason_code else ([] if block.status in {"available", "no_match"} else ["NUISANCES_ASBESTOS_UNAVAILABLE"])
+    if block.status in {"available", "no_match"}:
+        partial = bool(block.layers_failed)
+        return _Draft("partial" if partial else "available", block.source, partial, list(dict.fromkeys(codes)))
     return _Draft(block.status, block.source, block.status == "unavailable", list(dict.fromkeys(codes)))

@@ -40,6 +40,7 @@ export default defineConfig({
         "lib/landslides.ts",
         "lib/geology.ts",
         "lib/specialZones.ts",
+        "lib/nuisances.ts",
         "lib/heritage.ts",
         "lib/area.ts",
         "lib/watch.ts",

@@ -177,6 +177,13 @@ export const SPECIAL_ZONES_CEMETERIES_LINE_WIDTH = 2;
 export const SPECIAL_ZONES_CEMETERIES_SOURCE_ID = "special-zones-cemeteries-source";
 export const SPECIAL_ZONES_CEMETERIES_FILL_LAYER_ID = "special-zones-cemeteries-fill-layer";
 export const SPECIAL_ZONES_CEMETERIES_LINE_LAYER_ID = "special-zones-cemeteries-line-layer";
+export const NUISANCES_ASBESTOS_COLOR = "#7a5200";
+export const NUISANCES_ASBESTOS_FILL_COLOR = "#e0b030";
+export const NUISANCES_ASBESTOS_FILL_OPACITY = 0.4;
+export const NUISANCES_ASBESTOS_LINE_WIDTH = 2;
+export const NUISANCES_ASBESTOS_SOURCE_ID = "nuisances-asbestos-source";
+export const NUISANCES_ASBESTOS_FILL_LAYER_ID = "nuisances-asbestos-fill-layer";
+export const NUISANCES_ASBESTOS_LINE_LAYER_ID = "nuisances-asbestos-line-layer";
 
 // --- Pokrycie terenu BDOT10k ---
 export const LAND_COVER_LEGEND_COLOR = "#4d7a2a";
@@ -231,6 +238,7 @@ export const RESULT_LAYER_IDS = [
   "geology_objects",
   "special_zones_cpk",
   "special_zones_cemeteries",
+  "nuisances_asbestos",
   "land_cover",
 ] as const;
 export type ResultLayerId = (typeof RESULT_LAYER_IDS)[number];
@@ -260,6 +268,7 @@ const LAYER_COLORS: Record<LayerId, string> = {
   geology_objects: GEOLOGY_COLOR,
   special_zones_cpk: SPECIAL_ZONES_CPK_COLOR,
   special_zones_cemeteries: SPECIAL_ZONES_CEMETERIES_COLOR,
+  nuisances_asbestos: NUISANCES_ASBESTOS_COLOR,
   land_cover: LAND_COVER_LEGEND_COLOR,
   mpzp_wms: "#2a5db0",
   pog_wms: "#7a3fae",
@@ -286,6 +295,7 @@ export const RESULT_MAP_LAYER_IDS: Record<ResultLayerId, readonly string[]> = {
   geology_objects: [GEOLOGY_LINE_LAYER_ID, GEOLOGY_POINT_LAYER_ID],
   special_zones_cpk: [SPECIAL_ZONES_CPK_FILL_LAYER_ID, SPECIAL_ZONES_CPK_LINE_LAYER_ID],
   special_zones_cemeteries: [SPECIAL_ZONES_CEMETERIES_FILL_LAYER_ID, SPECIAL_ZONES_CEMETERIES_LINE_LAYER_ID],
+  nuisances_asbestos: [NUISANCES_ASBESTOS_FILL_LAYER_ID, NUISANCES_ASBESTOS_LINE_LAYER_ID],
   land_cover: [LAND_COVER_FILL_LAYER_ID, LAND_COVER_LINE_LAYER_ID],
 };
 

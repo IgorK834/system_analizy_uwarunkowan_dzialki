@@ -64,7 +64,10 @@ INTEGRITY_NOTE: Final[str] = (
 # inwestycyjne, prawo badań, plany rezerwacji) i ``layers/special_zones_cemeteries.geojson`` (cmentarze BDOT10k) oraz sekcja
 # ``special_zones`` w ``analysis.json``; warstwy nie niosą pola ani udziału przecięcia (relacja ``within_or_near``/``outside``,
 # odległość co 10 m) i podlegają regule redystrybucji źródeł ``cpk_wfs`` (``derived_only``) i ``bdot10k``.
-AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.13.0"
+# 1.14.0 (#319): warstwa ``layers/nuisances_asbestos.geojson`` (wpisy Bazy Azbestowej: działki i budynki z wyrobami zawierającymi azbest, przycięte do
+# promienia; bez pól o podmiocie i ilości) oraz sekcja ``nuisances`` w ``analysis.json``; warstwa podlega regule redystrybucji źródła ``bazaazbestowa_wfs``
+# (``derived_only``).
+AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.14.0"
 MANIFEST_NAME: Final[str] = "manifest.json"
 README_NAME: Final[str] = "README.md"
 

@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="UTF-8"?><wfs:FeatureCollection xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:Q1="wfs" xmlns:wfs="http://www.opengis.net/wfs/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" numberMatched="11" numberReturned="11" timeStamp="2026-12-22T04:00:26.780Z" xsi:schemaLocation="http://www.opengis.net/wfs/2.0 https://esip.bazaazbestowa.gov.pl/geoserver/schemas/wfs/2.0/wfs.xsd wfs https://esip.bazaazbestowa.gov.pl/geoserver/wfs/wfs?service=WFS&amp;version=2.0.0&amp;request=DescribeFeatureType&amp;typeName=wfs%3Awyroby_dzialki http://www.opengis.net/gml/3.2 https://esip.bazaazbestowa.gov.pl/geoserver/schemas/gml/3.2.1/gml.xsd">
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1578022">
+      <Q1:id_lokalizacji>718039</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.554</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>3</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagana ponowna ocena w terminie do 5 lat</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1578022.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1578022.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>328869.87680663 549765.18940882 328825.15752782 549757.77882505 328814.83131108 549804.53723292 328802.25841611 549849.68630435 328837.29454415 549877.7517228 328839.42073929 549874.97240459 328835.25870359 549872.377802 328857.77287506 549821.46727626 328864.39350134 549795.2447431 328869.87680663 549765.18940882</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>1500.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1578026">
+      <Q1:id_lokalizacji>718071</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.830</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>3</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagana ponowna ocena w terminie do 5 lat</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1578026.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1578026.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>328809.61422179 549755.11014101 328761.20424759 549991.61392547 328769.73835977 549992.35899227 328784.85148024 549920.48248746 328790.60105445 549875.92061757 328799.40968417 549848.25869484 328812.18539606 549802.15301946 328822.19576557 549757.31902739 328809.61422179 549755.11014101</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>3000.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1583941">
+      <Q1:id_lokalizacji>718220</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.547</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>3</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagana ponowna ocena w terminie do 5 lat</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1583941.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1583941.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>328857.77287506 549821.46727626 328835.25870359 549872.377802 328839.42073929 549874.97240459 328853.23113213 549881.63490836 328870.01231632 549889.56678263 328874.17609717 549858.80406388 328883.42998455 549826.3014586 328857.77287506 549821.46727626</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>4800.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1583945">
+      <Q1:id_lokalizacji>718224</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.554</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>3</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagana ponowna ocena w terminie do 5 lat</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1583945.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1583945.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>328869.87680663 549765.18940882 328825.15752782 549757.77882505 328814.83131108 549804.53723292 328802.25841611 549849.68630435 328837.29454415 549877.7517228 328839.42073929 549874.97240459 328835.25870359 549872.377802 328857.77287506 549821.46727626 328864.39350134 549795.2447431 328869.87680663 549765.18940882</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>2400.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1586217">
+      <Q1:id_lokalizacji>718853</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.1787</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>3</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagana ponowna ocena w terminie do 5 lat</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1586217.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1586217.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>329025.84974525 549613.90441097 328797.47997592 549576.59698713 328805.8967294 549592.66006976 329033.11560419 549629.3523272 329172.70123273 549650.73822473 329179.17759389 549621.88551812 329027.85954483 549598.3122116 329025.84974525 549613.90441097</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>2700.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1586236">
+      <Q1:id_lokalizacji>719020</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.1437</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>3</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagana ponowna ocena w terminie do 5 lat</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1586236.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1586236.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>328628.79803926 549700.38861148 328626.41060631 549715.82580032 328952.56827412 549769.79614756 328929.28189556 549747.80571611 328843.43156567 549734.41216702 328628.79803926 549700.38861148</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>4500.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1586237">
+      <Q1:id_lokalizacji>719023</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.1439</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>3</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagana ponowna ocena w terminie do 5 lat</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1586237.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1586237.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>328624.98876653 549699.78743362 328628.79803926 549700.38861148 328843.43156567 549734.41216702 328846.52532689 549716.99588846 328627.74078595 549682.51642653 328624.98876653 549699.78743362</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>3750.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1586240">
+      <Q1:id_lokalizacji>719029</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.553</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>3</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagana ponowna ocena w terminie do 5 lat</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1586240.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1586240.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>328916.90948821 549772.97107382 328869.87680663 549765.18940882 328864.39350134 549795.2447431 328912.69806115 549802.82376961 328916.90948821 549772.97107382</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>3300.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>0.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.1586244">
+      <Q1:id_lokalizacji>719052</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.1368/2</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>4</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wyroby azbestowe całkowicie unieszkodliwione</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.1586244.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.1586244.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>329005.70981967 549760.37223279 328944.45793917 549751.02905309 328968.39309582 549772.33873354 329003.744269 549777.86373748 329005.70981967 549760.37223279</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>1800.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>1800.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+      <Q1:rok_unieszkodliwienia_wyrobu>2021</Q1:rok_unieszkodliwienia_wyrobu>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.13059197">
+      <Q1:id_lokalizacji>718812</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.1371</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>1</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wymagane pilne usunięcie lub zabezpieczenie</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.13059197.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.13059197.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>329072.42343921 549744.94620393 329070.43619056 549753.7033452 329123.20487236 549761.49270459 329148.27979289 549765.77938628 329154.39148876 549735.81250294 329007.43174135 549712.14829212 328878.28090114 549691.3633431 328908.44597175 549719.01308854 329072.42343921 549744.94620393</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>9510.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>6510.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+      <Q1:rok_unieszkodliwienia_wyrobu>2025</Q1:rok_unieszkodliwienia_wyrobu>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+  <wfs:member>
+    <Q1:wyroby_dzialki gml:id="wyroby_dzialki.13082402">
+      <Q1:id_lokalizacji>719035</Q1:id_lokalizacji>
+      <Q1:teryt>240406</Q1:teryt>
+      <Q1:nr_dzialki>240406_5.0011.552/1</Q1:nr_dzialki>
+      <Q1:stopien_pilnosci>4</Q1:stopien_pilnosci>
+      <Q1:stopien_pilnosci_opis>wyroby azbestowe całkowicie unieszkodliwione</Q1:stopien_pilnosci_opis>
+      <Q1:rodzaj_podmiotu>osoba fizyczna</Q1:rodzaj_podmiotu>
+      <Q1:geom_dzialki>
+        <gml:MultiSurface srsName="urn:ogc:def:crs:EPSG::2180" srsDimension="2" gml:id="wyroby_dzialki.13082402.geom_dzialki">
+          <gml:surfaceMember>
+            <gml:Polygon gml:id="wyroby_dzialki.13082402.geom_dzialki.1">
+              <gml:exterior>
+                <gml:LinearRing>
+                  <gml:posList>328952.56525636 549778.87993901 328916.90948821 549772.97107382 328912.69806115 549802.82376961 328910.13375501 549831.32968492 328917.89865328 549832.79384847 328934.35279533 549835.35494345 328945.42981495 549837.97317891 328947.14024618 549823.82594992 328948.55953062 549811.99320602 328952.56525636 549778.87993901</gml:posList>
+                </gml:LinearRing>
+              </gml:exterior>
+            </gml:Polygon>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </Q1:geom_dzialki>
+      <Q1:planowany_rok_unieszkodliwienia_wyrobu>2032</Q1:planowany_rok_unieszkodliwienia_wyrobu>
+      <Q1:ilosc_wyrobu>5710.0</Q1:ilosc_wyrobu>
+      <Q1:ilosc_przekazana_do_unieszkodliwienia>5710.0</Q1:ilosc_przekazana_do_unieszkodliwienia>
+      <Q1:rok_unieszkodliwienia_wyrobu>2025</Q1:rok_unieszkodliwienia_wyrobu>
+    </Q1:wyroby_dzialki>
+  </wfs:member>
+</wfs:FeatureCollection>

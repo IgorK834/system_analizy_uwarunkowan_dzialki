@@ -34,6 +34,7 @@ from app.schemas.landslides import LandslidesResult
 from app.schemas.heritage import HeritageResult
 from app.schemas.geology import GeologyResult
 from app.schemas.special_zones import SpecialZonesResult
+from app.schemas.nuisances import NuisancesResult
 from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EvidenceRegion, ReferenceTrace
 
 from app.core.access_control import make_analysis_token
@@ -2774,6 +2775,16 @@ class AnalyzeResponse(BaseModel):
             "tolerancji ±10 m (within_or_near/outside), odległości zaokrąglone do 10 m, bez pola i udziału przecięcia, bo mapy źródłowe są "
             "w skali 1:10 000 lub mniejszej, a obrys działki z EGiB jest wielokrotnie dokładniejszy. Sekcja informacyjna, nie opinia prawna: "
             "brak wpisu (no_match), no_coverage, unavailable i unknown nie oznaczają braku ograniczenia. null — odpowiedź sprzed #322."
+        ),
+    )
+    nuisances: NuisancesResult | None = Field(
+        default=None,
+        description=(
+            "Zagrożenia i uciążliwości (#319): sześć podsekcji o rozłącznych statusach. Hałas (mapy akustyczne 2017) i jakość powietrza (stacje GIOŚ) są "
+            "odnotowane z klas sekcji additional_constraints; azbest pochodzi z Bazy Azbestowej (WFS GeoAzbest: działki i budynki z wyrobami, odległość "
+            "od obrysu działki co 1 m, stopień pilności i rok ze źródła); obiekty uciążliwe, osiadanie terenu i stagnacja wody to contract_required "
+            "(no_coverage z jawnym powodem). Sekcja informacyjna, nie opinia prawna: baza azbestowa jest zasilana przez gminy, więc brak wpisu "
+            "(no_match, no_coverage), unavailable i unknown nie oznaczają braku azbestu ani innego zagrożenia. null — odpowiedź sprzed #319."
         ),
     )
     heritage: HeritageResult | None = Field(

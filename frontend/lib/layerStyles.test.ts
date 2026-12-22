@@ -91,6 +91,7 @@ describe("legenda warstw wyniku (jedno źródło stylu)", () => {
       "geology_objects",
       "special_zones_cpk",
       "special_zones_cemeteries",
+      "nuisances_asbestos",
       "risk_unavailable",
       "risk_unknown",
       "risk_none_within_radius",
