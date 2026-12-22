@@ -49,10 +49,12 @@ jobs:
           docker compose --profile test run --rm --no-deps --entrypoint sh backend-test -c \
             'ruff check . && python scripts/check_mypy_baseline.py'
 
+      # Jedyny wyjątek: CVE-2026-137940 (pillow 13.0.0, ImageMath — nieużywany, brak wydania z poprawką).
+      # Czasowy, przegląd 2027-01-22: ADR-075.
       - name: Audyt zależności Pythona (pip-audit)
         run: |
           docker compose --profile test run --rm --no-deps --entrypoint sh backend-test -c \
-            'pip-audit --require-hashes --disable-pip -r requirements.lock && pip-audit --require-hashes --disable-pip -r requirements-dev.txt'
+            'pip-audit --require-hashes --disable-pip --ignore-vuln CVE-2026-137940 -r requirements.lock && pip-audit --require-hashes --disable-pip -r requirements-dev.txt'
 
       - name: Testy backendu wewnątrz kontenera
         run: |

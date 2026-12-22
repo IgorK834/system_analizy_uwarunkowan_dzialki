@@ -85,6 +85,20 @@ def test_dev_lock_has_the_tooling_and_agrees_with_the_production_versions(repo: 
     assert disagreements == {}
 
 
+def test_pip_audit_exception_is_single_and_still_justified(repo: Path) -> None:
+    """ADR-075: wyjątek obowiązuje tylko dla pillow 13.0.0 i tylko dopóki aplikacja nie używa ``ImageMath``."""
+    workflow = (repo / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    users = [
+        str(path.relative_to(repo))
+        for path in (repo / "backend" / "app").rglob("*.py")
+        if "ImageMath" in path.read_text(encoding="utf-8")
+    ]
+
+    assert re.findall(r"--ignore-vuln[ =](\S+)", workflow) == ["CVE-2026-137940"]
+    assert _locked(repo / "backend" / "requirements.lock")["pillow"][0] == "13.0.0"
+    assert users == []
+
+
 # --- Dockerfile'e ---------------------------------------------------------------------------------------
 
 

@@ -522,7 +522,7 @@ docker compose --profile test run --rm backend-test pytest -m 'not docker_cli' -
 docker compose --profile test run --rm --no-deps --entrypoint sh backend-test -c \
   'ruff check . && python scripts/check_mypy_baseline.py'
 docker compose --profile test run --rm --no-deps --entrypoint sh backend-test -c \
-  'pip-audit --require-hashes --disable-pip -r requirements.lock && pip-audit --require-hashes --disable-pip -r requirements-dev.txt'
+  'pip-audit --require-hashes --disable-pip --ignore-vuln CVE-2026-137940 -r requirements.lock && pip-audit --require-hashes --disable-pip -r requirements-dev.txt'
 ```
 
 Zależności zmienia się w `requirements.in` / `requirements-dev.in`, a lock generuje (kontener `python:3.13-slim`, `pip-tools >= 7`):
