@@ -46,6 +46,15 @@ from app.modules.analysis.application.batch import (
     IdempotencyConflictError,
 )
 from app.modules.identity.application.api_keys import ApiKeyAuthError, ApiKeyScopeError
+from app.modules.watch.application.service import (
+    AnalysisGone,
+    AnalysisNotSuitable,
+    AreaNotSupported,
+    CheckQueueFull,
+    CheckTooSoon,
+    WatchAccessDenied,
+    WatchLimitReached,
+)
 from app.services.geocoding import GeocodingServiceUnavailableError
 from app.services.geometry import (
     CoordinatesOutsidePolandError,
@@ -151,6 +160,14 @@ DOMAIN_ERRORS: Final[tuple[DomainErrorRule, ...]] = (
     DomainErrorRule(BatchNotFinishedError, 409, "BATCH_NOT_FINISHED"),
     DomainErrorRule(BatchTooLargeError, 422, "BATCH_TOO_LARGE"),
     DomainErrorRule(BatchInputError, 422, "INVALID_BATCH_INPUT"),
+    # #347 (ADR-068): obserwowanie działek; ``CheckTooSoon`` niesie ``Retry-After``.
+    DomainErrorRule(WatchAccessDenied, 403, "WATCH_ACCESS_DENIED"),
+    DomainErrorRule(AnalysisGone, 404, "WATCH_ANALYSIS_GONE"),
+    DomainErrorRule(AnalysisNotSuitable, 409, "WATCH_ANALYSIS_NOT_SUITABLE"),
+    DomainErrorRule(AreaNotSupported, 422, "WATCH_AREA_NOT_SUPPORTED"),
+    DomainErrorRule(WatchLimitReached, 429, "WATCH_LIMIT_REACHED"),
+    DomainErrorRule(CheckTooSoon, 429, "WATCH_CHECK_TOO_SOON"),
+    DomainErrorRule(CheckQueueFull, 503, "WATCH_QUEUE_FULL"),
     # Baza niedostępna (zerwane połączenie, ``statement_timeout``) poza sekcjami, które to degradują same
     # (np. cache lub zapis analizy): kontrolowany 503 z ``request_id`` zamiast surowego 500; treść wyjątku
     # (SQL, parametry) nie trafia do odpowiedzi. ``ProgrammingError`` ma osobny handler niżej.

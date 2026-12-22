@@ -41,6 +41,7 @@ export default defineConfig({
         "lib/geology.ts",
         "lib/heritage.ts",
         "lib/area.ts",
+        "lib/watch.ts",
         "lib/egib.ts",
         "lib/market.ts",
         "lib/additional.ts",

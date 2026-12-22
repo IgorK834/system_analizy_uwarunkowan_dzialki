@@ -31,6 +31,7 @@ from app.routers.report import router as report_router
 from app.routers.terrain_tiles import router as terrain_tiles_router
 from app.routers.v1_admin_keys import router as v1_admin_keys_router
 from app.routers.v1_analyses import router as v1_analyses_router
+from app.routers.watches import router as watches_router
 from app.services.basemap_tiles import close_basemap_proxy
 from app.services.wms_tiles import wms_tile_registry
 
@@ -114,6 +115,7 @@ register_error_handlers(app)
 app.include_router(analyze_jobs_router)
 app.include_router(v1_analyses_router)
 app.include_router(v1_admin_keys_router)
+app.include_router(watches_router)
 app.include_router(analyze_router)
 app.include_router(exports_router)
 app.include_router(coverage_router)

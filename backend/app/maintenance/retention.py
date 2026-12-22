@@ -11,6 +11,9 @@ Kategorie (kolejność wykonania):
   (zadania w toku mają ``finished_at`` NULL i nie są ruszane; wynik analizy żyje w ``analyses``, nie w zadaniu).
 * ``api_jobs`` — partie i zlecenia publicznego API (#348, ADR-066) starsze niż ``RETENTION_API_JOB_DAYS`` (domyślnie 30; musi
   przekraczać okno dobowego budżetu 24 h). Partia pociąga elementy (``ON DELETE CASCADE``); klucze API nie są usuwane.
+* ``watches`` — obserwacje działek (#347, ADR-068), których termin ważności (``expires_at``, przedłużany przy każdym użyciu tokenu o
+  ``WATCH_TTL_DAYS``) minął (dziennik zmian znika razem z obserwacją, ``ON DELETE CASCADE``), oraz wpisy dziennika
+  (``analysis_diffs``) starsze niż ``RETENTION_WATCH_DIFF_DAYS``.
 * ``llm_cache`` — ``mpzp_llm_extractions`` starsze niż ``MPZP_LLM_CACHE_RETENTION_DAYS`` (to samo, co ``purge-llm-cache``).
 * ``tile_cache`` — pliki kafli w ``MAP_TILE_CACHE_DIR`` nieodświeżane dłużej niż ``RETENTION_TILE_CACHE_DAYS``
   (siatka kafli NMT pod ``TERRAIN_TILES_CACHE_DIR`` jest przypięta do wydania i nie podlega TTL).
@@ -50,6 +53,7 @@ CATEGORIES: Final[tuple[str, ...]] = (
     "rate_limit_counters",
     "analysis_jobs",
     "api_jobs",
+    "watches",
     "llm_cache",
     "tile_cache",
     "import_artifacts",
@@ -112,6 +116,7 @@ class RetentionPolicy:
     batch_size: int
     analysis_job_hours: int = 24
     api_job_days: int = 30
+    watch_diff_days: int = 365
 
     @classmethod
     def from_settings(cls) -> RetentionPolicy:
@@ -125,6 +130,7 @@ class RetentionPolicy:
             batch_size=settings.retention_batch_size,
             analysis_job_hours=settings.retention_analysis_job_hours,
             api_job_days=settings.retention_api_job_days,
+            watch_diff_days=settings.retention_watch_diff_days,
         )
 
 
@@ -266,6 +272,20 @@ def _purge_api_jobs(engine: Engine, policy: RetentionPolicy, dry_run: bool) -> C
     )
 
 
+def _purge_watches(engine: Engine, policy: RetentionPolicy, dry_run: bool) -> CategoryReport:
+    """Obserwacje po terminie ważności (z dziennikiem przez CASCADE) i wpisy dziennika starsze niż ``watch_diff_days``."""
+    expired = _purge_table_by_age(
+        engine, "watches", "watches", "expires_at", "make_interval(days => 0)", {}, policy.batch_size, dry_run
+    )
+    diffs = _purge_table_by_age(
+        engine, "watches", "analysis_diffs", "created_at", "make_interval(days => :days)",
+        {"days": policy.watch_diff_days}, policy.batch_size, dry_run,
+    )
+    return CategoryReport(
+        "watches", found=expired.found + diffs.found, deleted=expired.deleted + diffs.deleted, error=expired.error or diffs.error
+    )
+
+
 # --- pliki -------------------------------------------------------------------------------------------------------
 
 
@@ -399,6 +419,7 @@ def purge(
                 active_policy.batch_size, dry_run,
             ),
             "api_jobs": lambda: _purge_api_jobs(db_engine, active_policy, dry_run),
+            "watches": lambda: _purge_watches(db_engine, active_policy, dry_run),
             "llm_cache": lambda: _purge_table_by_age(
                 db_engine, "llm_cache", "mpzp_llm_extractions", "created_at",
                 "make_interval(days => :days)", {"days": active_policy.llm_cache_days},

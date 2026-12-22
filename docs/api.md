@@ -94,3 +94,19 @@ Każdy błąd ma ciało `{"error": "KOD", "detail": "…", "request_id": "…"}`
 ## Konfiguracja (operator)
 
 `RATE_LIMIT_API_V1_PER_MINUTE`, `API_KEY_DEFAULT_*` (domyślne limity nowych kluczy), `API_BATCH_MAX_ITEMS`, `API_BATCH_CSV_MAX_BYTES`, `API_BATCH_DISPATCH_INTERVAL_SECONDS`, `API_BATCH_ZIP_MAX_ITEMS_WITH_REPORTS`, `RETENTION_API_JOB_DAYS` — zob. `.env.example`. Publiczne API wymaga działającej kolejki (`ANALYSIS_ASYNC_ENABLED=true`) i procesu workera.
+
+## Obserwowanie działek (`/watches`)
+
+Okresowe ponowne analizy działki z listą zmian (ADR-068). Dostęp bez kont: założenie obserwacji wymaga tokenu analizy (`X-Analysis-Token`), a dalsze wywołania — tokenu obserwacji (`X-Watch-Token`, `dzw_…`, zwracany **raz** w polu `watch_token`; w bazie jest tylko jego skrót). Brak/zły token, cudza i nieistniejąca obserwacja dają to samo `403 WATCH_ACCESS_DENIED`.
+
+| Metoda i ścieżka | Opis |
+| --- | --- |
+| `POST /watches` | `{analysis_id, interval_days?, label?}` → `201` ze stanem i `watch_token`. `409` (analiza nie jest ukończona), `404` (brak analizy), `422` (teren złożony), `429` (limity). |
+| `GET /watches/{id}` | Stan: następne/ostatnie sprawdzenie, wynik (`changed|unchanged|unverified|failed`), niesprawdzone sekcje, liczba nieprzeczytanych zmian. |
+| `PATCH /watches/{id}` | `interval_days`, `label` (null czyści), `paused` (wstrzymanie/wznowienie). |
+| `DELETE /watches/{id}` | `204`; usuwa też dziennik. |
+| `GET /watches/{id}/changes` | Dziennik: `changes_only`, `unseen_only`, `limit`, `offset`. Wpis: `trigger` (`schedule|release|manual`), `summary`, `changes[]` (sekcja, ścieżka, `before`/`after`, `description`), `unverified[]`, `established_sections`. |
+| `POST /watches/{id}/changes/seen` | `{up_to_id?}` → `{marked}`. |
+| `POST /watches/{id}/check` | `202 {status: queued|already_pending}`; `429 WATCH_CHECK_TOO_SOON` z `Retry-After`; `503 WATCH_QUEUE_FULL`. |
+
+Źródło, które nie odpowiedziało, **nie jest zmianą** ani „brakiem ograniczeń” — taka sekcja trafia do `unverified`, a poprzedni stan zostaje zachowany. Konfiguracja: zmienne `WATCH_*` i `RETENTION_WATCH_DIFF_DAYS` (`.env.example`).

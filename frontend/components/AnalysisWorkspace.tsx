@@ -15,6 +15,7 @@ import { PreviewOverlays } from "@/components/PreviewOverlays";
 import { ResultPanel } from "@/components/ResultPanel";
 import { SearchPanel } from "@/components/SearchPanel";
 import { ShareButton } from "@/components/ShareButton";
+import { WatchButton } from "@/components/WatchButton";
 import { Terrain3DControls } from "@/components/Terrain3DControls";
 import { useAnalyzeParcel } from "@/hooks/useAnalyzeParcel";
 import { usePogTileActivity } from "@/hooks/usePogTileActivity";
@@ -214,6 +215,13 @@ export function AnalysisWorkspace({ savedAnalysisId = null }: AnalysisWorkspaceP
         <div className="result-actions">
           {result.analysis_id != null && result.access_token && (
             <ShareButton analysisId={result.analysis_id} accessToken={result.access_token} />
+          )}
+          {result.analysis_id != null && result.access_token && !result.area_composition && (
+            <WatchButton
+              analysisId={result.analysis_id}
+              accessToken={result.access_token}
+              parcelIdentifier={result.parcel?.parcel_identifier ?? null}
+            />
           )}
           <button type="button" className="secondary-button result-clear-button" onClick={reset}>
             Wyczyść wynik

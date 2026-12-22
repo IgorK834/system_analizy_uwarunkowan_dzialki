@@ -2813,3 +2813,50 @@ tr[data-needs-index-review="true"] > th:first-child {
     break-inside: avoid;
   }
 }
+
+/* Obserwowanie działek (#347) */
+.watch-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  order: 3;
+  flex: 1 0 100%;
+}
+
+.watch-interval {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.watch-card {
+  display: grid;
+  gap: 8px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.watch-card h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.watch-log {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+
+.watch-log li[data-seen="false"] {
+  font-weight: 600;
+}
+
+.watch-log li li {
+  font-weight: 400;
+}

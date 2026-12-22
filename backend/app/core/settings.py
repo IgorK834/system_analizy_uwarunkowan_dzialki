@@ -531,6 +531,27 @@ class Settings(BaseSettings):
     api_batch_dispatch_interval_seconds: float = Field(default=1.0, gt=0)
     api_batch_zip_max_items_with_reports: int = Field(default=50, ge=1)
     retention_api_job_days: int = Field(default=30, ge=2, le=3_650)
+    # Obserwowanie działek (#347, ADR-068): okresowe ponowne analizy z diffem sekcja po sekcji i listą zmian w aplikacji (bez poczty
+    # i bez webhooków). To domyślne wartości do strojenia przez właściciela: interwał (grzeczność wobec źródeł), budżet ponownych analiz
+    # na dobę, limity liczby obserwacji, najkrótszy odstęp między sprawdzeniami wywołanymi zmianą wydań danych oraz zestaw porównywanych
+    # sekcji (``watch_sections``; nieznane nazwy są ignorowane). ``watch_tick_interval_seconds`` to częstotliwość obiegu w pętli workera.
+    watch_enabled: bool = True
+    watch_sections: str = "parcel,mpzp,pog,risk_flood,risk_nature,landslides,geology,heritage,power_lines,road_context,neighbour_buildings"
+    watch_default_interval_days: int = Field(default=7, ge=1, le=365)
+    watch_min_interval_days: int = Field(default=1, ge=1, le=365)
+    watch_max_interval_days: int = Field(default=90, ge=1, le=365)
+    watch_max_active: int = Field(default=200, ge=1)
+    watch_max_per_parcel: int = Field(default=10, ge=1)
+    watch_daily_budget: int = Field(default=100, ge=1)
+    watch_min_recheck_hours: int = Field(default=24, ge=1)
+    watch_release_scan_seconds: float = Field(default=900.0, gt=0)
+    watch_manual_min_seconds: int = Field(default=3600, ge=0)
+    watch_max_failures: int = Field(default=8, ge=1)
+    watch_pending_timeout_minutes: int = Field(default=120, ge=5)
+    watch_batch_size: int = Field(default=10, ge=1, le=100)
+    watch_tick_interval_seconds: float = Field(default=30.0, gt=0)
+    watch_ttl_days: int = Field(default=365, ge=7, le=3_650)
+    retention_watch_diff_days: int = Field(default=365, ge=7, le=3_650)
     # Pomiar czasu etapów i liczby żądań wychodzących w nagłówkach odpowiedzi (Task 27.2, ``app/core/timing.py``); domyślnie wyłączony.
     request_timing_enabled: bool = False
     import_artifact_storage_dir: str = "/tmp/dzialki-import-artifacts"

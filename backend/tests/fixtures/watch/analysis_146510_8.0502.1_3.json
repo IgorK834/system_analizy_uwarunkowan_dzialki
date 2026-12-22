@@ -1,0 +1,4438 @@
+{
+ "access_token": "redacted",
+ "accessibility": {
+  "computed_at": null,
+  "contract_status": "confirmed",
+  "engine_version": null,
+  "interpretation_note": "Czas dojścia lub dojazdu jest modelem trasy po sieci o podanych założeniach (prędkości, klasy dróg, zamknięcia), a nie odległością w linii prostej ani gwarancją dostępności. Niedostępność dostawcy routingu nie oznacza braku usług ani braku połączenia.",
+  "modes": [],
+  "network_version": null,
+  "origin_latitude": null,
+  "origin_longitude": null,
+  "poi_version": null,
+  "profile_version": null,
+  "reason_code": "ACCESSIBILITY_NO_NETWORK_COVERAGE",
+  "research_report": "docs/data_sources/accessibility_research.md",
+  "schema_version": "1.1",
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Sieć nie została odczytana — żadne dane nie zostały użyte.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "bdot10k",
+   "source_name": "BDOT10k (GUGiK): sieć dróg i funkcje budynków — dostępność",
+   "source_url": "https://www.geoportal.gov.pl/pl/dane/baza-danych-obiektow-topograficznych-bdot10k/",
+   "source_version": null
+  },
+  "status": "no_coverage",
+  "thresholds_min": [
+   5,
+   10,
+   15
+  ],
+  "warnings": [
+   "Dostępności nie ustalono. Brak danych nie oznacza braku usług ani braku połączenia.",
+   "Brak aktywnego wydania BDOT10k w otoczeniu punktu startu — dostępności nie policzono (to nie jest brak usług)."
+  ]
+ },
+ "additional_constraints": {
+  "categories": [
+   {
+    "air_quality": null,
+    "computable": "tak — przecięcie wektorowe działki z poligonami klas hałasu w EPSG:2180",
+    "contract": "potwierdzony: GetCapabilities, DescribeFeatureType i GetFeature (2026-11-05), EPSG:2180, oś (northing, easting), atrybuty db_low/db_high",
+    "enablement": "enabled",
+    "forest": null,
+    "geology": [],
+    "hydrogeology": [],
+    "incomplete": false,
+    "key": "noise",
+    "label": "Hałas",
+    "layers_checked": [],
+    "layers_failed": [],
+    "license": "metadane usługi: „Brak opłat”, „Brak ograniczeń w publicznym dostępie”; nazwanej licencji nie podano",
+    "limitations": "Mapy obejmują tylko główne drogi (>3 mln pojazdów/rok), koleje (>30 tys. pociągów/rok), lotniska (>50 tys. operacji/rok) i aglomeracje >100 tys. — brak przecięcia NIE oznacza ciszy. To mapa strategiczna (modelowa, z 2017 r.), nie pomiar i nie ocena akustyczna działki.",
+    "noise": [],
+    "reason_code": "FEATURE_DISABLED",
+    "scale_time": "mapy 2017 r. (cykl 5-letni, kolejna runda nieopublikowana w tej usłudze)",
+    "source": null,
+    "source_description": "Ministerstwo Klimatu i Środowiska, Ekoportal: strategiczne mapy akustyczne (dyrektywa 2002/49/WE, runda 2017) — usługa WFS iip.ekoportal.gov.pl/geoserver/ows: główne drogi, koleje, lotniska oraz aglomeracje >100 tys. (drogi, koleje, lotnictwo, przemysł)",
+    "source_id": "ekoportal_noise_wfs",
+    "status": "unavailable",
+    "sunlight": null,
+    "unit": "dB (Lden — wskaźnik dobowy, Lnight — pora nocna), klasy 5-decybelowe; m² i % powierzchni działki",
+    "value_kind": "vector_intersection",
+    "verified_on": "2026-11-05",
+    "warnings": []
+   },
+   {
+    "air_quality": null,
+    "computable": "tak — jako kontekst: odległość do najbliższych stacji (≤25 km) i ich bieżący indeks; NIE jako wartość stężenia dla działki",
+    "contract": "potwierdzony: lista stacji (288), indeks jakości powietrza stacji, JSON-LD (2026-11-05)",
+    "enablement": "enabled",
+    "forest": null,
+    "geology": [],
+    "hydrogeology": [],
+    "incomplete": false,
+    "key": "air_quality",
+    "label": "Jakość powietrza",
+    "layers_checked": [],
+    "layers_failed": [],
+    "license": "metadane usługi GIOŚ: dane Państwowego Monitoringu Środowiska; nazwanej licencji nie potwierdzono",
+    "limitations": "Stacja to punkt: indeks nie jest wartością dla działki ani oceną roczną; brak stacji w promieniu nie oznacza czystego powietrza. Stężenie na działce wymaga modelu przestrzennego (roczna ocena jakości powietrza) bez opublikowanego kanału.",
+    "noise": [],
+    "reason_code": "FEATURE_DISABLED",
+    "scale_time": "godzinowo, stacje punktowe (stan z chwili odczytu, nie średnia roczna)",
+    "source": null,
+    "source_description": "GIOŚ API v1 (api.gios.gov.pl/pjp-api/v1/rest): lista stacji pomiarowych i bieżący indeks jakości powietrza najbliższych stacji",
+    "source_id": "gios_api",
+    "status": "unavailable",
+    "sunlight": null,
+    "unit": "kategoria indeksu jakości powietrza (Bardzo dobry … Bardzo zły) i wskaźniki NO2/PM10/PM2.5/O3/SO2; odległość stacji [km]",
+    "value_kind": "point_context",
+    "verified_on": "2026-11-05",
+    "warnings": []
+   },
+   {
+    "air_quality": null,
+    "computable": "tak — przecięcie wektorowe działki z poligonami atlasu, wyłącznie na obszarze atlasu",
+    "contract": "potwierdzony: opis usługi, zapytanie punktowe i poligonowe (2026-11-05), EPSG:2180; zasięg atlasu z warstwy „Obszar atlasu”",
+    "enablement": "enabled",
+    "forest": null,
+    "geology": [],
+    "hydrogeology": [],
+    "incomplete": false,
+    "key": "geology",
+    "label": "Geologia",
+    "layers_checked": [],
+    "layers_failed": [],
+    "license": "metadane PIG-PIB: brak warunków dostępu i użytkowania; nazwanej licencji nie potwierdzono",
+    "limitations": "Atlas obejmuje wybrane miasta; poza nim status to no_coverage (nigdy „brak warunków”). Mapa 1:10 000 nie zastępuje dokumentacji geologiczno-inżynierskiej ani opinii geotechnicznej.",
+    "noise": [],
+    "reason_code": "FEATURE_DISABLED",
+    "scale_time": "atlasy wybranych miast (np. Atlas Krakowa), stan wg dokumentacji atlasu",
+    "source": null,
+    "source_description": "PIG-PIB, Atlas geologiczno-inżynierski (BDGI) — usługa ArcGIS REST geoinz/geoinz_wfs/MapServer (zapytania wektorowe): serie gruntów na 2 m p.p.t., warunki budowlane, grunty słabe i antropogeniczne, pustki, głębokość wód",
+    "source_id": "pig_geoinz_atlas",
+    "status": "unavailable",
+    "sunlight": null,
+    "unit": "klasy opisowe (seria gruntów, kategoria przydatności, warunki budowlane); m² i % powierzchni działki",
+    "value_kind": "vector_intersection",
+    "verified_on": "2026-11-05",
+    "warnings": []
+   },
+   {
+    "air_quality": null,
+    "computable": "tak — przecięcie wektorowe działki z poligonami GZWP w EPSG:2180",
+    "contract": "potwierdzony: GetCapabilities, DescribeFeatureType i GetFeature (2026-11-04), EPSG:2180, oś (northing, easting)",
+    "enablement": "enabled",
+    "forest": null,
+    "geology": [],
+    "hydrogeology": [],
+    "incomplete": false,
+    "key": "hydrogeology",
+    "label": "Hydrogeologia (GZWP)",
+    "layers_checked": [],
+    "layers_failed": [],
+    "license": "metadane PIG-PIB: „Brak warunków dostępu i użytkowania”; nazwanej licencji nie potwierdzono",
+    "limitations": "Przecięcie z GZWP nie jest decyzją ani strefą ochronną; obszary ochronne ustanawia się odrębnie.",
+    "noise": [],
+    "reason_code": "FEATURE_DISABLED",
+    "scale_time": "stan udokumentowania wg dokumentacji (rok w atrybucie)",
+    "source": null,
+    "source_description": "PIG-PIB: Główne Zbiorniki Wód Podziemnych — usługa WFS (hydrogeologia/gzwp/MapServer/WFSServer), 3 warstwy poligonowe",
+    "source_id": "gzwp_wfs",
+    "status": "unavailable",
+    "sunlight": null,
+    "unit": "m² i % powierzchni działki; głębokość [m]; rok udokumentowania",
+    "value_kind": "vector_intersection",
+    "verified_on": "2026-11-04",
+    "warnings": []
+   },
+   {
+    "air_quality": null,
+    "computable": "nie — brak wartości w źródle; BDOT10k nie niesie klas bonitacyjnych; WMS jest wyłącznie podglądem",
+    "contract": "niepotwierdzony: powiaty publikują kolumny, ale nie wartości (spike SW1, 2026-10-28); KIEG potwierdzony tylko jako WMS (2026-11-05)",
+    "enablement": "research",
+    "forest": null,
+    "geology": [],
+    "hydrogeology": [],
+    "incomplete": false,
+    "key": "soils",
+    "label": "Gleby",
+    "layers_checked": [],
+    "layers_failed": [],
+    "license": "ograniczony do zakresu art. 40a ust. 2 pkt 1 Pgik; redystrybucja niepotwierdzona",
+    "limitations": "Odblokowanie: powiat z opublikowanymi wartościami klasoużytków (AU-212) albo umowa/wniosek o dane EGiB; do tego czasu EGiB zwraca unknown, nie „brak klasy”.",
+    "noise": [],
+    "reason_code": "ADDITIONAL_CATEGORY_RESEARCH_ONLY",
+    "scale_time": "stan ewidencji w dniu odczytu",
+    "source": null,
+    "source_description": "wybrane źródło docelowe: EGiB (klasoużytki, klasy bonitacyjne) — usługi powiatowe WFS bez opublikowanych wartości (AU-212, egib_powiat_wfs: contract_required); sprawdzone i odrzucone: KIEG (integracja.gugik.gov.pl) — wyłącznie WMS, GetFeatureInfo objęty zakazem harvestingu; Geoportal „Mapa glebowo-rolnicza” — WMS, pokrycie częściowe",
+    "source_id": "egib_powiat_wfs",
+    "status": "research",
+    "sunlight": null,
+    "unit": "klasa bonitacyjna (I–VI)",
+    "value_kind": "none",
+    "verified_on": "2026-11-05",
+    "warnings": []
+   },
+   {
+    "air_quality": null,
+    "computable": "tak — wartości z sekcji land_cover tej samej analizy, bez ponownego zapytania",
+    "contract": "potwierdzony: lokalny import BDOT10k (ADR-029), sekcja land_cover",
+    "enablement": "enabled",
+    "forest": null,
+    "geology": [],
+    "hydrogeology": [],
+    "incomplete": false,
+    "key": "forests",
+    "label": "Lasy",
+    "layers_checked": [],
+    "layers_failed": [],
+    "license": "BDOT10k: dane otwarte (katalog źródeł: bdot10k)",
+    "limitations": "Las w BDOT10k to klasa pokrycia, nie status prawny lasu (ewidencja lasów, Lasy Państwowe) i nie granica własnościowa.",
+    "noise": [],
+    "reason_code": "FEATURE_DISABLED",
+    "scale_time": "wydanie BDOT10k przypięte do analizy",
+    "source": null,
+    "source_description": "BDOT10k: pokrycie terenu (klasa lasu) i odległość do lasu — istniejąca sekcja land_cover (ADR-028)",
+    "source_id": "bdot10k",
+    "status": "unavailable",
+    "sunlight": null,
+    "unit": "m², %, m (odległość)",
+    "value_kind": "reference_section",
+    "verified_on": "2026-10-13",
+    "warnings": []
+   },
+   {
+    "air_quality": null,
+    "computable": "tak — z jawnymi założeniami: bezchmurnie, wiązka bezpośrednia, bez zacienienia przez otoczenie",
+    "contract": "nie dotyczy (model wewnętrzny); wejście NMT: sekcja terrain tej samej analizy",
+    "enablement": "enabled",
+    "forest": null,
+    "geology": [],
+    "hydrogeology": [],
+    "incomplete": false,
+    "key": "sunlight",
+    "label": "Nasłonecznienie (model)",
+    "layers_checked": [],
+    "layers_failed": [],
+    "license": "nie dotyczy",
+    "limitations": "Nie uwzględnia zabudowy, roślinności ani rzeźby otoczenia; nie jest dokumentacją nasłonecznienia wg przepisów.",
+    "noise": [],
+    "reason_code": "FEATURE_DISABLED",
+    "scale_time": "dni charakterystyczne: równonoce i przesilenia",
+    "source": null,
+    "source_description": "model astronomiczny (przybliżenie NOAA) z szerokością geograficzną działki; spadek i ekspozycja z sekcji NMT",
+    "source_id": null,
+    "status": "unavailable",
+    "sunlight": null,
+    "unit": "h (długość dnia), ° (wysokość Słońca), stosunek względny (bez jednostki)",
+    "value_kind": "model",
+    "verified_on": "2026-11-04",
+    "warnings": []
+   },
+   {
+    "air_quality": null,
+    "computable": "tak — położenie (pasmo ±10 m) i odległość co 10 m względem wektora stref (identify) liczone w EPSG:2180; wartości w sekcji landslides tej samej analizy, bez ponownego zapytania",
+    "contract": "potwierdzony: identify i warstwa stanu prac (2026-12-20); query, WFS i FeatureServer niedostępne",
+    "enablement": "enabled",
+    "forest": null,
+    "geology": [],
+    "hydrogeology": [],
+    "incomplete": false,
+    "key": "landslides",
+    "label": "Osuwiska",
+    "layers_checked": [],
+    "layers_failed": [],
+    "license": "dane SOPO są utworem (prawo autorskie): każde wykorzystanie wymaga zacytowania autorów; redystrybucja dopuszczona w pracy niekomercyjnej (decyzja właściciela projektu 2026-12-21, bez potwierdzenia właściciela danych)",
+    "limitations": "Skala 1:10 000: wynik orientacyjny, nie ocena stateczności zbocza. Opis usługi uznaje za niewskazane analizy łączone z danymi o dużo większej dokładności (np. EGiB), więc nie podajemy pola ani udziału przecięcia, a położenie jest pasmem ±10 m (decyzja właściciela 2026-12-21, ADR-064). Brak stref w promieniu nie dowodzi braku osuwiska.",
+    "noise": [],
+    "reason_code": "FEATURE_DISABLED",
+    "scale_time": "stan opracowania gminy (aktualność terenowa per gmina)",
+    "source": null,
+    "source_description": "PIG-PIB, SOPO10k (System Osłony Przeciwosuwiskowej): operacja identify usługi geozagrozenia/sopo_obszary (EPSG:2180) i warstwa stanu prac sopo_stan — istniejąca sekcja landslides (#315, ADR-064); zbiór dane.gov.pl nr 1297 (CC BY 4.0)",
+    "source_id": "sopo_rest",
+    "status": "unavailable",
+    "sunlight": null,
+    "unit": "m (odległość od obrysu działki do strefy, tylko poza pasem tolerancji ±10 m, zaokrąglona do 10 m), położenie w pasie tolerancji, klasa aktywności",
+    "value_kind": "reference_section",
+    "verified_on": "2026-12-20",
+    "warnings": []
+   }
+  ],
+  "interpretation_note": "Dodatkowe uwarunkowania są informacją pomocniczą, nie ustaleniem prawnym. Klasy ze statusem „research” nie zostały ocenione — brak oceny nie oznacza braku ograniczenia. Awaria usługi i brak danych są odrębnymi stanami od „brak przecięcia”. Nasłonecznienie jest modelem o jawnych założeniach, nie pomiarem ani dokumentacją wg przepisów.",
+  "matrix_version": "additional-matrix/1.2",
+  "schema_version": "1.1",
+  "warnings": [
+   "Dodatkowych uwarunkowań nie ustalono. Brak danych nie oznacza braku ograniczeń."
+  ]
+ },
+ "analysis_id": 1,
+ "analyzed_at": "2026-12-22T00:35:49.574900Z",
+ "area_composition": null,
+ "buildable_area_sqm": 10445.427497106974,
+ "completeness": {
+  "checked": 4,
+  "complete": false,
+  "headline": "4 z 11 sekcji sprawdzono; brak: MPZP, strefy POG, OUZ, OZS, OSDIS, droga i dostęp, pokrycie terenu i lasy, zabudowa sąsiednia, relacja MPZP–POG. Poza zakresem: uzbrojenie terenu, dane ewidencyjne (EGiB), osuwiska i ruchy masowe, geologia i wody podziemne. Do weryfikacji ręcznej: zagrożenie powodziowe, ochrona przyrody, teren (NMT).",
+  "notes": [
+   "Uzbrojenie terenu: dostępny jest tylko podgląd pokrycia KIUT, bez analizy odległości do sieci."
+  ],
+  "origin": "stored",
+  "rule_version": "completeness/1.5",
+  "schema_version": "1.5",
+  "sections": [
+   {
+    "basis": null,
+    "label": "Działka i geometria",
+    "manual_review_required": false,
+    "quality_status": "available",
+    "reason_codes": [],
+    "report_section": "parcel",
+    "section": "parcel",
+    "short_label": "geometria działki",
+    "state": "checked"
+   },
+   {
+    "basis": null,
+    "label": "MPZP",
+    "manual_review_required": true,
+    "quality_status": "unavailable",
+    "reason_codes": [
+     "MPZP_SOURCE_UNAVAILABLE",
+     "KIMPZP_SERVICE_ERROR",
+     "MPZP_DISCOVERY_UNAVAILABLE"
+    ],
+    "report_section": "mpzp",
+    "section": "mpzp",
+    "short_label": "MPZP",
+    "state": "missing"
+   },
+   {
+    "basis": null,
+    "label": "POG — strefy planistyczne",
+    "manual_review_required": true,
+    "quality_status": "partial",
+    "reason_codes": [
+     "POG_COVERAGE_PARTIAL",
+     "POG_REVIEW_REQUIRED",
+     "SOURCE_ID_UNRESOLVED"
+    ],
+    "report_section": "pog",
+    "section": "pog",
+    "short_label": "strefy POG",
+    "state": "missing"
+   },
+   {
+    "basis": null,
+    "label": "POG — OUZ, OZS, OSDIS",
+    "manual_review_required": true,
+    "quality_status": "partial",
+    "reason_codes": [
+     "POG_COVERAGE_PARTIAL",
+     "POG_REVIEW_REQUIRED",
+     "SOURCE_ID_UNRESOLVED"
+    ],
+    "report_section": "pog",
+    "section": "pog_overlays",
+    "short_label": "OUZ, OZS, OSDIS",
+    "state": "missing"
+   },
+   {
+    "basis": null,
+    "label": "Zagrożenie powodziowe (ISOK)",
+    "manual_review_required": true,
+    "quality_status": "available",
+    "reason_codes": [
+     "SOURCE_REVIEW_REQUIRED"
+    ],
+    "report_section": "environment",
+    "section": "flood",
+    "short_label": "zagrożenie powodziowe",
+    "state": "checked"
+   },
+   {
+    "basis": null,
+    "label": "Formy ochrony przyrody (GDOŚ)",
+    "manual_review_required": true,
+    "quality_status": "available",
+    "reason_codes": [
+     "SOURCE_REVIEW_REQUIRED"
+    ],
+    "report_section": "environment",
+    "section": "nature",
+    "short_label": "ochrona przyrody",
+    "state": "checked"
+   },
+   {
+    "basis": null,
+    "label": "Teren (NMT)",
+    "manual_review_required": true,
+    "quality_status": "available",
+    "reason_codes": [
+     "SOURCE_REVIEW_REQUIRED"
+    ],
+    "report_section": "terrain",
+    "section": "terrain",
+    "short_label": "teren (NMT)",
+    "state": "checked"
+   },
+   {
+    "basis": null,
+    "label": "Uzbrojenie terenu (KIUT)",
+    "manual_review_required": false,
+    "quality_status": "partial",
+    "reason_codes": [
+     "KIUT_PREVIEW_ONLY"
+    ],
+    "report_section": "infrastructure",
+    "section": "utilities",
+    "short_label": "uzbrojenie terenu",
+    "state": "out_of_scope"
+   },
+   {
+    "basis": null,
+    "label": "Transport i dostęp do drogi",
+    "manual_review_required": false,
+    "quality_status": "no_coverage",
+    "reason_codes": [
+     "NO_ACTIVE_RELEASE"
+    ],
+    "report_section": "infrastructure",
+    "section": "transport",
+    "short_label": "droga i dostęp",
+    "state": "missing"
+   },
+   {
+    "basis": null,
+    "label": "Pokrycie terenu i lasy",
+    "manual_review_required": true,
+    "quality_status": "no_coverage",
+    "reason_codes": [
+     "NO_ACTIVE_RELEASE"
+    ],
+    "report_section": "environment",
+    "section": "land_cover",
+    "short_label": "pokrycie terenu i lasy",
+    "state": "missing"
+   },
+   {
+    "basis": null,
+    "label": "Dane ewidencyjne (EGiB, nieosobowe)",
+    "manual_review_required": true,
+    "quality_status": "no_coverage",
+    "reason_codes": [
+     "NO_SOURCE_CONTRACT",
+     "EGIB_CONTRACT_REQUIRED"
+    ],
+    "report_section": "parcel",
+    "section": "egib",
+    "short_label": "dane ewidencyjne (EGiB)",
+    "state": "out_of_scope"
+   },
+   {
+    "basis": null,
+    "label": "Zabudowa sąsiednia",
+    "manual_review_required": false,
+    "quality_status": "no_coverage",
+    "reason_codes": [
+     "NO_ACTIVE_RELEASE"
+    ],
+    "report_section": "infrastructure",
+    "section": "buildings",
+    "short_label": "zabudowa sąsiednia",
+    "state": "missing"
+   },
+   {
+    "basis": null,
+    "label": "Osuwiska i ruchy masowe (SOPO)",
+    "manual_review_required": true,
+    "quality_status": "unknown",
+    "reason_codes": [
+     "NO_SOURCE_CONTRACT",
+     "LANDSLIDES_NOT_RECORDED"
+    ],
+    "report_section": "environment",
+    "section": "landslides",
+    "short_label": "osuwiska i ruchy masowe",
+    "state": "out_of_scope"
+   },
+   {
+    "basis": null,
+    "label": "Geologia i wody podziemne (PIG-PIB)",
+    "manual_review_required": true,
+    "quality_status": "unknown",
+    "reason_codes": [
+     "NO_SOURCE_CONTRACT",
+     "GEOLOGY_NOT_RECORDED"
+    ],
+    "report_section": "environment",
+    "section": "geology",
+    "short_label": "geologia i wody podziemne",
+    "state": "out_of_scope"
+   },
+   {
+    "basis": null,
+    "label": "Relacja MPZP–POG",
+    "manual_review_required": true,
+    "quality_status": "unknown",
+    "reason_codes": [
+     "MPZP_ZONES_MISSING",
+     "COMPATIBILITY_REVIEW_REQUIRED",
+     "DERIVED_SECTION"
+    ],
+    "report_section": "pog",
+    "section": "mpzp_pog_relation",
+    "short_label": "relacja MPZP–POG",
+    "state": "missing"
+   }
+  ],
+  "total": 11
+ },
+ "egib": {
+  "interpretation_note": "Dane ewidencyjne (nieosobowe) z powiatowej usługi WFS: powierzchnia urzędowa, użytki i klasy gleby opisują stan ewidencji w dniu odczytu i nie są wypisem z rejestru gruntów. Brak danych albo niedostępność usługi nie oznacza braku użytku, klasy ani ograniczeń.",
+  "parcels": [
+   {
+    "area_difference_sqm": null,
+    "area_unit": null,
+    "geometric_area_sqm": 15893.458555206025,
+    "land_use": [],
+    "land_use_raw": null,
+    "official_area_raw": null,
+    "official_area_sqm": null,
+    "parcel_identifier": "146510_8.0502.1/3",
+    "reason_code": "EGIB_CONTRACT_REQUIRED",
+    "status": "no_coverage",
+    "updated_at_raw": null
+   }
+  ],
+  "personal_data_policy": "System odczytuje wyłącznie atrybuty nieosobowe z listy dozwolonej. Grupa rejestrowa, właściciele, władający, użytkownicy wieczyści i numery ksiąg wieczystych nie są pobierane, zapisywane ani udostępniane.",
+  "reason_code": "EGIB_CONTRACT_REQUIRED",
+  "schema_version": "1.0",
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "egib_powiat_wfs",
+   "source_name": "EGiB (powiatowa usługa WFS)",
+   "source_url": null,
+   "source_version": null
+  },
+  "status": "no_coverage",
+  "warnings": [
+   "Danych ewidencyjnych nie ustalono dla całego terenu. Brak danych nie oznacza braku użytku ani ograniczeń."
+  ]
+ },
+ "geology": {
+  "candidate_limit": null,
+  "conditions": null,
+  "distance_reference": "parcel_polygon_to_point_object",
+  "interpretation_note": "Warunki budowlane pochodzą z Przeglądowej mapy geologiczno-inżynierskiej Polski w skali 1:300 000 (arkusze z lat 1955–1958) — to wskazówka regionalna, nie opis gruntu działki. Obiekty hydrogeologiczne (CBDH) i otwory (CBDG) są punktami archiwalnymi: nie zawierają głębokości zwierciadła wody ani profilu litologicznego, a ich brak w promieniu nie dowodzi braku wody. Sekcja nie zastępuje dokumentacji geologiczno-inżynierskiej, badań podłoża ani opinii geotechnicznej.",
+  "not_covered": [
+   "smgp_surface_geology",
+   "water_table_depth",
+   "lithology_profile",
+   "engineering_geology_large_scale"
+  ],
+  "objects": null,
+  "radius_m": 200.0,
+  "reason_code": "UNEXPECTED_ERROR",
+  "schema_version": "1.0",
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Rejestry CBDH i CBDG nie podają daty zestawu (aktualizacja codzienna wg dane.gov.pl); mapa 1:300 000 jest opracowaniem archiwalnym.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "pig_geology_rest",
+   "source_name": "PIG-PIB — mapa geologiczno-inżynierska 1:300 000, CBDH, CBDG",
+   "source_url": "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geoinz/pmgip300k/MapServer",
+   "source_version": null
+  },
+  "status": "unknown",
+  "warnings": []
+ },
+ "headline": "4 z 11 sekcji sprawdzono; brak: MPZP, strefy POG, OUZ, OZS, OSDIS, droga i dostęp, pokrycie terenu i lasy, zabudowa sąsiednia, relacja MPZP–POG. Poza zakresem: uzbrojenie terenu, dane ewidencyjne (EGiB), osuwiska i ruchy masowe, geologia i wody podziemne. Do weryfikacji ręcznej: zagrożenie powodziowe, ochrona przyrody, teren (NMT).",
+ "heritage": {
+  "distance_reference": "parcel_polygon_to_heritage_geometry",
+  "interpretation_note": "Zestawienie obejmuje rejestry Narodowego Instytutu Dziedzictwa: Pomniki Historii i Światowe Dziedzictwo UNESCO (geometria z usługi WFS) oraz rejestr zabytków nieruchomych i archeologicznych (usługa WMS bez geometrii — sprawdzono wyłącznie wybrane punkty działki). Brak wyniku nie dowodzi braku ochrony. Gminna Ewidencja Zabytków, strefy ochrony konserwatorskiej w planie miejscowym i decyzje wojewódzkiego konserwatora zabytków mogą wprowadzać dodatkową ochronę — wymagają weryfikacji u właściwego konserwatora.",
+  "objects": [],
+  "objects_truncated": false,
+  "probe_note": "Rejestry zabytków nieruchomych i archeologicznych są dostępne tylko jako usługa WMS: sprawdzono obiekty pod wybranymi punktami działki, więc obiekt leżący na działce poza tymi punktami mógł nie zostać znaleziony.",
+  "probe_source": null,
+  "radius_m": 500.0,
+  "reason_code": "FEATURE_DISABLED",
+  "registers": [],
+  "schema_version": "1.0",
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Usługi NID nie podają daty zestawu danych w odpowiedzi; rejestry są aktualizowane kwartalnie (dane.gov.pl, NID).",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "nid_heritage_wfs",
+   "source_name": "NID — Pomniki Historii i Światowe Dziedzictwo (WFS)",
+   "source_url": null,
+   "source_version": "WFS 2.0.0: Pomniki Historii, Światowe Dziedzictwo UNESCO (NID)"
+  },
+  "status": "unavailable",
+  "summary": null,
+  "warnings": [
+   "Kontekst zabytków jest wyłączony w konfiguracji — zabytków nie sprawdzono."
+  ]
+ },
+ "infrastructure": [],
+ "land_cover": {
+  "features_geojson": [],
+  "forest": {
+   "buffers": [],
+   "distance_m": null,
+   "distance_reference": "parcel_polygon_to_forest_polygon",
+   "forest_id": null,
+   "geometry_geojson": null,
+   "reason_code": "NO_ACTIVE_RELEASE",
+   "search_radius_m": 5000.0,
+   "status": "no_coverage"
+  },
+  "interpretation_note": "Udziały to pola przecięć klas BDOT10k z działką i pierścieniem buffer(działka, 200 m) − działka w EPSG:2180. Nakładające się obiekty jednej klasy są scalane. Brak pokrycia nie jest zerowym udziałem. Las oznacza OT_PTLZ_A z rodzajem las; zagajniki i zadrzewienia nie są lasem w tym obliczeniu. Bufory 8/12/16 m są orientacyjnym przybliżeniem geometrycznym, bez interpretacji przepisów.",
+  "parcel": null,
+  "radius_m": 200.0,
+  "reason_code": "NO_ACTIVE_RELEASE",
+  "release": null,
+  "schema_version": "1.0",
+  "search_area_within_coverage": null,
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "bdot10k",
+   "source_name": "BDOT10k",
+   "source_url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/BDOT/WFS/PobieranieBDOT10k?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+   "source_version": null
+  },
+  "status": "no_coverage",
+  "surroundings": null,
+  "surroundings_definition": "buffer(parcel, 200 m) - parcel",
+  "warnings": [
+   "Niepełne lub niedostępne dane pokrycia terenu. Brak danych nie oznacza braku lasu ani ograniczeń."
+  ]
+ },
+ "landslides": {
+  "candidate_limit": null,
+  "communes": [],
+  "distance_reference": "parcel_polygon_to_landslide_zone_boundary",
+  "interpretation_note": "Dane SOPO10k (PIG-PIB) mają skalę opracowania 1:10 000 (dokładność graficzna ok. 10 m w terenie) i charakter orientacyjny. Obrys działki pochodzi z EGiB i jest wielokrotnie dokładniejszy, a opis usługi PIG-PIB odradza łączenie SOPO z danymi o znacznie większej dokładności — dlatego nie podajemy pola ani udziału przecięcia, a położenie jest pasmem: „w zasięgu lub w pasie niepewności mapy (±10 m)” albo „poza pasmem”, z odległością zaokrągloną do 10 m. Wynik nie jest oceną stateczności zbocza ani zagrożenia osuwiskowego działki i nie zastępuje dokumentacji geologiczno-inżynierskiej ani opinii geotechnicznej. Brak strefy w promieniu nie dowodzi braku osuwiska. Wykorzystanie danych wymaga zacytowania autorów opracowań (geoportal.pgi.gov.pl/SOPO/cytowanie).",
+  "items": [],
+  "items_truncated": false,
+  "parcel_in_register": null,
+  "radius_m": 500.0,
+  "reason_code": "UNEXPECTED_ERROR",
+  "schema_version": "1.1",
+  "search_area_within_coverage": null,
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Zbiór SOPO nie podaje daty zestawu; aktualność terenowa jest atrybutem gminy w warstwie stanu prac.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "sopo_rest",
+   "source_name": "PIG-PIB SOPO10k",
+   "source_url": "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geozagrozenia/sopo_obszary/MapServer",
+   "source_version": null
+  },
+  "status": "unknown",
+  "summary": null,
+  "warnings": []
+ },
+ "manual_zone_context": null,
+ "manual_zone_required": false,
+ "market": {
+  "area_unit": "m2",
+  "duplicates_collapsed": 0,
+  "groups": [],
+  "interpretation_note": "Obserwacje transakcji z Rejestru Cen Nieruchomości z podanego okresu, promienia i rodzaju nieruchomości. To statystyka próby, nie wycena wskazanej działki: ceny zależą m.in. od położenia, stanu prawnego i zabudowy, a rejestr może być niepełny lub opóźniony. Wynik nie jest oceną inwestycyjną.",
+  "old_versions_dropped": 0,
+  "personal_data_policy": "Z rejestru odczytywane są wyłącznie atrybuty nieosobowe z listy dozwolonej. Strony transakcji, twórca i numer dokumentu, opis nieruchomości i adresy nie są zapisywane ani udostępniane.",
+  "query": null,
+  "raw_rows": 0,
+  "reason_code": "FEATURE_DISABLED",
+  "same_parcel_transactions": 0,
+  "schema_version": "1.1",
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "rcn_wfs",
+   "source_name": "Rejestr Cen Nieruchomości (usługa WFS GUGiK)",
+   "source_url": null,
+   "source_version": null
+  },
+  "source_area_units": {},
+  "status": "unavailable",
+  "warnings": [
+   "Kontekstu rynku nie ustalono. Brak danych nie oznacza braku transakcji ani ceny równej zero."
+  ]
+ },
+ "mpzp_acts": [],
+ "mpzp_discovery": {
+  "acts": [],
+  "candidate_zone_symbols": [],
+  "failed_points": 0,
+  "is_discovery_only": true,
+  "multiple_acts_at_point": false,
+  "multiple_acts_on_parcel": false,
+  "reason_codes": [
+   "KIMPZP_SERVICE_ERROR"
+  ],
+  "sampled_points": 6,
+  "schema_version": "1.0",
+  "selected_act": null,
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.3,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Nie wszystkie warstwy/akty źródła podają datę zestawu; wspólny stan na jest nieznany.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-12-22T00:35:48.028726Z",
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "kimpzp",
+   "source_name": "KIMPZP",
+   "source_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego",
+   "source_version": null
+  },
+  "status": "unavailable"
+ },
+ "mpzp_status": {
+  "channel_agreement": "none",
+  "channels": [
+   {
+    "acts_found": 0,
+    "channel": "kimpzp",
+    "label": "KIMPZP (GUGiK)",
+    "reason_codes": [
+     "KIMPZP_SERVICE_ERROR",
+     "MPZP_DISCOVERY_UNAVAILABLE"
+    ],
+    "source": {
+     "act_version": null,
+     "artifact_sha256": null,
+     "confidence": 0.3,
+     "data_as_of": null,
+     "data_as_of_basis": null,
+     "data_as_of_reason": "Nie wszystkie warstwy/akty źródła podają datę zestawu; wspólny stan na jest nieznany.",
+     "data_as_of_status": "unknown",
+     "data_release_id": null,
+     "fetched_at": "2026-12-22T00:35:48.028726Z",
+     "manual_review_required": true,
+     "response_status": null,
+     "source_id": "kimpzp",
+     "source_name": "KIMPZP",
+     "source_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego",
+     "source_version": null
+    },
+    "status": "unavailable",
+    "status_label": "błąd lub brak odpowiedzi"
+   }
+  ],
+  "document_selection": {
+   "as_of": "2026-12-22",
+   "chain": [],
+   "chain_outcome": "none",
+   "chain_rule_version": "mpzp-act-chain/1.0",
+   "document_channel": null,
+   "document_url": null,
+   "message": null,
+   "outcome": "no_act",
+   "reason_code": "MPZP_SOURCE_UNAVAILABLE",
+   "reason_codes": [
+    "MPZP_SOURCE_UNAVAILABLE",
+    "KIMPZP_SERVICE_ERROR",
+    "MPZP_DISCOVERY_UNAVAILABLE"
+   ],
+   "text_act": null,
+   "zone_symbols": [],
+   "zone_symbols_channel": null
+  },
+  "label": "Nie sprawdzono — błąd źródła",
+  "message": "Usługa MPZP nie odpowiedziała poprawnie (błąd albo przekroczony czas), więc nie ustalono, czy dla działki obowiązuje plan. Błąd źródła nie oznacza braku ograniczeń — ponów analizę później albo sprawdź MPZP w gminie.",
+  "precedence_rule_version": "mpzp-act-precedence/1.1",
+  "reason_code": "MPZP_SOURCE_UNAVAILABLE",
+  "reason_codes": [
+   "MPZP_SOURCE_UNAVAILABLE",
+   "KIMPZP_SERVICE_ERROR",
+   "MPZP_DISCOVERY_UNAVAILABLE"
+  ],
+  "rejected_acts": [],
+  "schema_version": "1.0",
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.3,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Nie wszystkie warstwy/akty źródła podają datę zestawu; wspólny stan na jest nieznany.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-12-22T00:35:48.028726Z",
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "kimpzp",
+   "source_name": "KIMPZP",
+   "source_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego",
+   "source_version": null
+  },
+  "status": "unavailable"
+ },
+ "mpzp_zones": [],
+ "neighbour_buildings": {
+  "buffers": [],
+  "buffers_m": [
+   50.0,
+   100.0,
+   200.0
+  ],
+  "buildings": [],
+  "buildings_truncated": false,
+  "candidates_considered": null,
+  "distance_reference": "parcel_polygon_to_building_footprint",
+  "interpretation_note": "Kontekst istniejącej zabudowy z obrysów BDOT10k (w większości z EGiB): opis tego, co stoi w otoczeniu działki, a nie ocena możliwości zabudowy. Dane bez nazw i właścicieli; stan na datę wskazaną przy wydaniu danych.",
+  "listed_radius_m": null,
+  "neighbour_parcel_indicators_reason": "NEIGHBOUR_PARCEL_GEOMETRY_NOT_AVAILABLE",
+  "neighbour_parcel_indicators_status": "unknown",
+  "on_parcel": null,
+  "parcel_area_sqm": null,
+  "reason_code": "NO_ACTIVE_RELEASE",
+  "release": null,
+  "ring_definition": "buffer(parcel, r) - parcel",
+  "schema_version": "1.1",
+  "search_area_within_coverage": null,
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": "bdot10k",
+   "source_name": "BDOT10k",
+   "source_url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/BDOT/WFS/PobieranieBDOT10k?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+   "source_version": null
+  },
+  "status": "no_coverage",
+  "warnings": [
+   "Brak aktywnego wydania danych BDOT10k — zabudowy nie sprawdzono. Nie oznacza to braku budynków."
+  ]
+ },
+ "parcel": {
+  "boundary": {
+   "annotation": "Wierzchołki obrysu działki z geometrii ULDK (stan na dzień pobrania). To nie są numerowane punkty graniczne z rejestru EGiB — numeracja jest kolejna w obrębie obrysu. Układ EPSG:2180 (x — wschód, y — północ) i WGS84.",
+   "fetched_at": "2026-12-22T00:35:47.215193Z",
+   "geometry_state": "valid",
+   "point_count": 75,
+   "points": [
+    {
+     "lat": 52.23154409826893,
+     "lon": 21.020774802730436,
+     "number": 1,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 26.263437239960577,
+     "x_2180_m": 637961.867259116,
+     "y_2180_m": 486978.522226448
+    },
+    {
+     "lat": 52.231687954737,
+     "lon": 21.0204698241958,
+     "number": 2,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 297.64249359565656,
+     "x_2180_m": 637940.601969696,
+     "y_2180_m": 486993.935065302
+    },
+    {
+     "lat": 52.230812476114124,
+     "lon": 21.01635123940784,
+     "number": 3,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 333.78468423772114,
+     "x_2180_m": 637662.157581049,
+     "y_2180_m": 486888.769593664
+    },
+    {
+     "lat": 52.229830669791134,
+     "lon": 21.011732644646816,
+     "number": 4,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 37.98210294823799,
+     "x_2180_m": 637349.89582156,
+     "y_2180_m": 486770.850939531
+    },
+    {
+     "lat": 52.22951014909809,
+     "lon": 21.011924594873896,
+     "number": 5,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 2.8226867270929183,
+     "x_2180_m": 637363.989292121,
+     "y_2180_m": 486735.5803536
+    },
+    {
+     "lat": 52.22952066090355,
+     "lon": 21.01196221425601,
+     "number": 6,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 3.416264103141533,
+     "x_2180_m": 637366.525036497,
+     "y_2180_m": 486736.820337801
+    },
+    {
+     "lat": 52.2295314413903,
+     "lon": 21.012009054912095,
+     "number": 7,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 3.670075231731903,
+     "x_2180_m": 637369.689467087,
+     "y_2180_m": 486738.107675932
+    },
+    {
+     "lat": 52.22954761447968,
+     "lon": 21.01205589705155,
+     "number": 8,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 4.242405727557308,
+     "x_2180_m": 637372.837348111,
+     "y_2180_m": 486739.994550932
+    },
+    {
+     "lat": 52.22956459554286,
+     "lon": 21.01211152153105,
+     "number": 9,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 3.2920531075060513,
+     "x_2180_m": 637376.582283564,
+     "y_2180_m": 486741.987906096
+    },
+    {
+     "lat": 52.22958166813034,
+     "lon": 21.012150899212163,
+     "number": 10,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 34.87158649105395,
+     "x_2180_m": 637379.217800045,
+     "y_2180_m": 486743.960636828
+    },
+    {
+     "lat": 52.22964776518379,
+     "lon": 21.01265003342738,
+     "number": 11,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 13.812395200840886,
+     "x_2180_m": 637413.088471218,
+     "y_2180_m": 486752.255525537
+    },
+    {
+     "lat": 52.22971605349568,
+     "lon": 21.0128189622042,
+     "number": 12,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 12.893458606161964,
+     "x_2180_m": 637424.409936244,
+     "y_2180_m": 486760.167964532
+    },
+    {
+     "lat": 52.22982526093709,
+     "lon": 21.01275561589715,
+     "number": 13,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 24.179249614618193,
+     "x_2180_m": 637419.748147618,
+     "y_2180_m": 486772.189154225
+    },
+    {
+     "lat": 52.22989883374405,
+     "lon": 21.013088773291358,
+     "number": 14,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 6.960795980351262,
+     "x_2180_m": 637442.264679791,
+     "y_2180_m": 486781.000617828
+    },
+    {
+     "lat": 52.22983960113456,
+     "lon": 21.01312168889939,
+     "number": 15,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 7.502289863121982,
+     "x_2180_m": 637444.694714047,
+     "y_2180_m": 486774.477764603
+    },
+    {
+     "lat": 52.2298773393257,
+     "lon": 21.01321274162636,
+     "number": 16,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 3.1832170125783117,
+     "x_2180_m": 637450.794066466,
+     "y_2180_m": 486778.846088453
+    },
+    {
+     "lat": 52.229892793775015,
+     "lon": 21.01325197315565,
+     "number": 17,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 10.471747321525278,
+     "x_2180_m": 637453.424555979,
+     "y_2180_m": 486780.638683073
+    },
+    {
+     "lat": 52.22994562714473,
+     "lon": 21.013378891120098,
+     "number": 18,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 2.1476477640017184,
+     "x_2180_m": 637461.925678829,
+     "y_2180_m": 486786.753288723
+    },
+    {
+     "lat": 52.22995497123216,
+     "lon": 21.013406411374028,
+     "number": 19,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 14.82684376014331,
+     "x_2180_m": 637463.775542019,
+     "y_2180_m": 486787.844341928
+    },
+    {
+     "lat": 52.23000195366181,
+     "lon": 21.01360958645215,
+     "number": 20,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 5.24119342095396,
+     "x_2180_m": 637477.500573853,
+     "y_2180_m": 486793.453156156
+    },
+    {
+     "lat": 52.23001722436138,
+     "lon": 21.013682190440097,
+     "number": 21,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 2.813326852505991,
+     "x_2180_m": 637482.409855981,
+     "y_2180_m": 486795.288655397
+    },
+    {
+     "lat": 52.230025218879256,
+     "lon": 21.013721273586253,
+     "number": 22,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.9872373138915304,
+     "x_2180_m": 637485.053247161,
+     "y_2180_m": 486796.251614923
+    },
+    {
+     "lat": 52.2300337576548,
+     "lon": 21.013717324238193,
+     "number": 23,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 6.295863002738972,
+     "x_2180_m": 637484.757251769,
+     "y_2180_m": 486797.193434567
+    },
+    {
+     "lat": 52.23005307111124,
+     "lon": 21.013803981059876,
+     "number": 24,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.2656027368996708,
+     "x_2180_m": 637490.61338102,
+     "y_2180_m": 486799.505066273
+    },
+    {
+     "lat": 52.23005387957638,
+     "lon": 21.013807640553487,
+     "number": 25,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.14207114547844102,
+     "x_2180_m": 637490.860705677,
+     "y_2180_m": 486799.60189255
+    },
+    {
+     "lat": 52.23005486837762,
+     "lon": 21.013806323532783,
+     "number": 26,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 3.2905971303417463,
+     "x_2180_m": 637490.767741,
+     "y_2180_m": 486799.709325223
+    },
+    {
+     "lat": 52.23006663708784,
+     "lon": 21.01385053084983,
+     "number": 27,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.2419797410189891,
+     "x_2180_m": 637493.749277396,
+     "y_2180_m": 486801.101614774
+    },
+    {
+     "lat": 52.230064929166964,
+     "lon": 21.01385272586459,
+     "number": 28,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 3.1231666202704127,
+     "x_2180_m": 637493.904402412,
+     "y_2180_m": 486800.915898796
+    },
+    {
+     "lat": 52.230073642127536,
+     "lon": 21.013896200400886,
+     "number": 29,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.19917070201923698,
+     "x_2180_m": 637496.845355588,
+     "y_2180_m": 486801.967071548
+    },
+    {
+     "lat": 52.230075349894136,
+     "lon": 21.013895322715396,
+     "number": 30,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 5.718332068094511,
+     "x_2180_m": 637496.780161134,
+     "y_2180_m": 486802.155269985
+    },
+    {
+     "lat": 52.2300915183737,
+     "lon": 21.013974806585264,
+     "number": 31,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.32987101050277773,
+     "x_2180_m": 637502.156322629,
+     "y_2180_m": 486804.103656297
+    },
+    {
+     "lat": 52.230094484315075,
+     "lon": 21.013974807516544,
+     "number": 32,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 4.194846346431575,
+     "x_2180_m": 637502.147220278,
+     "y_2180_m": 486804.4334017
+    },
+    {
+     "lat": 52.230106700694925,
+     "lon": 21.014032920197874,
+     "number": 33,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.30793802715720187,
+     "x_2180_m": 637506.076644703,
+     "y_2180_m": 486805.90185652
+    },
+    {
+     "lat": 52.23010400426277,
+     "lon": 21.014033943936848,
+     "number": 34,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 12.332831655528462,
+     "x_2180_m": 637506.154865565,
+     "y_2180_m": 486805.60401877
+    },
+    {
+     "lat": 52.23014074358166,
+     "lon": 21.01420433020132,
+     "number": 35,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 6.529537185857461,
+     "x_2180_m": 637517.673071577,
+     "y_2180_m": 486810.011928355
+    },
+    {
+     "lat": 52.230161494375665,
+     "lon": 21.014293768935516,
+     "number": 36,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.2639044020420666,
+     "x_2180_m": 637523.714641537,
+     "y_2180_m": 486812.488677894
+    },
+    {
+     "lat": 52.23015933713243,
+     "lon": 21.014295378313385,
+     "number": 37,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 4.7360066294965275,
+     "x_2180_m": 637523.831176579,
+     "y_2180_m": 486812.251897157
+    },
+    {
+     "lat": 52.23017442859976,
+     "lon": 21.0143602251197,
+     "number": 38,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 2.3172183533091344,
+     "x_2180_m": 637528.211419864,
+     "y_2180_m": 486814.052793478
+    },
+    {
+     "lat": 52.230181255348576,
+     "lon": 21.01439228238152,
+     "number": 39,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 11.808639081516734,
+     "x_2180_m": 637530.378767446,
+     "y_2180_m": 486814.872613797
+    },
+    {
+     "lat": 52.23021781538858,
+     "lon": 21.014554618815005,
+     "number": 40,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 2.4688527481800873,
+     "x_2180_m": 637541.347950171,
+     "y_2180_m": 486819.245368913
+    },
+    {
+     "lat": 52.230223742970765,
+     "lon": 21.01458945687839,
+     "number": 41,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 4.423674798244613,
+     "x_2180_m": 637543.707909568,
+     "y_2180_m": 486819.970507201
+    },
+    {
+     "lat": 52.230238924771086,
+     "lon": 21.014649327317056,
+     "number": 42,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.5312996186394897,
+     "x_2180_m": 637547.748139529,
+     "y_2180_m": 486821.77201784
+    },
+    {
+     "lat": 52.23023928331611,
+     "lon": 21.014657085062243,
+     "number": 43,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 4.293365519323564,
+     "x_2180_m": 637548.276627394,
+     "y_2180_m": 486821.826605946
+    },
+    {
+     "lat": 52.230252128352845,
+     "lon": 21.014716369290745,
+     "number": 44,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.09483126288915676,
+     "x_2180_m": 637552.284059828,
+     "y_2180_m": 486823.367213868
+    },
+    {
+     "lat": 52.23025131940503,
+     "lon": 21.014716808134345,
+     "number": 45,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 22.469948116560293,
+     "x_2180_m": 637552.316519153,
+     "y_2180_m": 486823.278110778
+    },
+    {
+     "lat": 52.2303189577347,
+     "lon": 21.015026843401262,
+     "number": 46,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 3.149419978570488,
+     "x_2180_m": 637573.272483198,
+     "y_2180_m": 486831.386510084
+    },
+    {
+     "lat": 52.23032605232678,
+     "lon": 21.015071488832483,
+     "number": 47,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.21015583594220424,
+     "x_2180_m": 637576.298340285,
+     "y_2180_m": 486832.260028882
+    },
+    {
+     "lat": 52.230327939762624,
+     "lon": 21.01507134310102,
+     "number": 48,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 24.008247902831826,
+     "x_2180_m": 637576.282555571,
+     "y_2180_m": 486832.469591088
+    },
+    {
+     "lat": 52.23039548417189,
+     "lon": 21.015405237854743,
+     "number": 49,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.5901083278919206,
+     "x_2180_m": 637598.867539846,
+     "y_2180_m": 486840.612959719
+    },
+    {
+     "lat": 52.23040078695348,
+     "lon": 21.015404946948486,
+     "number": 50,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 6.688769256016164,
+     "x_2180_m": 637598.83128129,
+     "y_2180_m": 486841.20195306
+    },
+    {
+     "lat": 52.2304197388355,
+     "lon": 21.01549789904094,
+     "number": 51,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 27.40640540038683,
+     "x_2180_m": 637605.118184162,
+     "y_2180_m": 486843.485478063
+    },
+    {
+     "lat": 52.2304968026492,
+     "lon": 21.015879076405394,
+     "number": 52,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.1043623012619487,
+     "x_2180_m": 637630.901441681,
+     "y_2180_m": 486852.77712424
+    },
+    {
+     "lat": 52.23049590382008,
+     "lon": 21.015879515198225,
+     "number": 53,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 6.733095793457631,
+     "x_2180_m": 637630.934176855,
+     "y_2180_m": 486852.67802884
+    },
+    {
+     "lat": 52.23051476535201,
+     "lon": 21.015973199515205,
+     "number": 54,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.2060747926872587,
+     "x_2180_m": 637637.271317594,
+     "y_2180_m": 486854.952941194
+    },
+    {
+     "lat": 52.230513057530494,
+     "lon": 21.015974369872076,
+     "number": 55,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 1.3024878287429542,
+     "x_2180_m": 637637.356496692,
+     "y_2180_m": 486854.765294341
+    },
+    {
+     "lat": 52.23051691980391,
+     "lon": 21.015992374920515,
+     "number": 56,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 0.9612897682259388,
+     "x_2180_m": 637638.573687576,
+     "y_2180_m": 486855.228889958
+    },
+    {
+     "lat": 52.23052518904347,
+     "lon": 21.01598827949645,
+     "number": 57,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 18.76159657941616,
+     "x_2180_m": 637638.268527047,
+     "y_2180_m": 486856.140457328
+    },
+    {
+     "lat": 52.230579978539986,
+     "lon": 21.016248108493205,
+     "number": 58,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 33.68642100624193,
+     "x_2180_m": 637655.836584563,
+     "y_2180_m": 486862.725353783
+    },
+    {
+     "lat": 52.230660981220616,
+     "lon": 21.01672340701151,
+     "number": 59,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 34.28196024257712,
+     "x_2180_m": 637688.032752411,
+     "y_2180_m": 486872.634023528
+    },
+    {
+     "lat": 52.23075986748791,
+     "lon": 21.01719886054311,
+     "number": 60,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 2.4720090941107533,
+     "x_2180_m": 637720.184025191,
+     "y_2180_m": 486884.531437394
+    },
+    {
+     "lat": 52.230780900411446,
+     "lon": 21.017187158902587,
+     "number": 61,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 23.678772895877806,
+     "x_2180_m": 637719.320097185,
+     "y_2180_m": 486886.847567218
+    },
+    {
+     "lat": 52.23085113611753,
+     "lon": 21.017514474570934,
+     "number": 62,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 31.74373029763359,
+     "x_2180_m": 637741.447162666,
+     "y_2180_m": 486895.278300226
+    },
+    {
+     "lat": 52.23094544106159,
+     "lon": 21.01795319050595,
+     "number": 63,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 3.1993767819785646,
+     "x_2180_m": 637771.10444199,
+     "y_2180_m": 486906.596877712
+    },
+    {
+     "lat": 52.23091829584769,
+     "lon": 21.017968695046967,
+     "number": 64,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 17.902324037795303,
+     "x_2180_m": 637772.246926546,
+     "y_2180_m": 486903.6084432
+    },
+    {
+     "lat": 52.23097101568543,
+     "lon": 21.018216378993124,
+     "number": 65,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 5.186666520559412,
+     "x_2180_m": 637788.991974617,
+     "y_2180_m": 486909.94062853
+    },
+    {
+     "lat": 52.23098781172975,
+     "lon": 21.01828723029645,
+     "number": 66,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 31.312468441988244,
+     "x_2180_m": 637793.776664466,
+     "y_2180_m": 486911.942690628
+    },
+    {
+     "lat": 52.23108966525427,
+     "lon": 21.01871468166245,
+     "number": 67,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 18.017427378802246,
+     "x_2180_m": 637822.641371618,
+     "y_2180_m": 486924.07938544
+    },
+    {
+     "lat": 52.23114831568871,
+     "lon": 21.018960613493356,
+     "number": 68,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 48.046855690816926,
+     "x_2180_m": 637839.248309527,
+     "y_2180_m": 486931.067754537
+    },
+    {
+     "lat": 52.231280954567254,
+     "lon": 21.019630183537508,
+     "number": 69,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 32.97154145064186,
+     "x_2180_m": 637884.545669106,
+     "y_2180_m": 486947.088040332
+    },
+    {
+     "lat": 52.231371653000245,
+     "lon": 21.02008983805692,
+     "number": 70,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 4.0788518552389625,
+     "x_2180_m": 637915.642892779,
+     "y_2180_m": 486958.046380784
+    },
+    {
+     "lat": 52.23140670801404,
+     "lon": 21.020072288981186,
+     "number": 71,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 12.131504125318777,
+     "x_2180_m": 637914.33624151,
+     "y_2180_m": 486961.910277123
+    },
+    {
+     "lat": 52.23143903476082,
+     "lon": 21.020241951340857,
+     "number": 72,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 3.7018130795541064,
+     "x_2180_m": 637925.818015383,
+     "y_2180_m": 486965.827196968
+    },
+    {
+     "lat": 52.231407574776426,
+     "lon": 21.020259648306382,
+     "number": 73,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 26.74090613116283,
+     "x_2180_m": 637927.123625671,
+     "y_2180_m": 486962.363268295
+    },
+    {
+     "lat": 52.23148102957801,
+     "lon": 21.020632497364485,
+     "number": 74,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 12.25492493168565,
+     "x_2180_m": 637952.348379633,
+     "y_2180_m": 486971.239520222
+    },
+    {
+     "lat": 52.23149816496675,
+     "lon": 21.020809764786122,
+     "number": 75,
+     "part": 1,
+     "ring": 0,
+     "segment_length_m": 5.639097847545876,
+     "x_2180_m": 637964.39637057,
+     "y_2180_m": 486973.482085598
+    }
+   ],
+   "ring_count": 1,
+   "schema_version": "1.1",
+   "source_name": "ULDK",
+   "truncated": false
+  },
+  "buildable_area_geojson": {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       21.01195824959285,
+       52.22955815656215
+      ],
+      [
+       21.011808220302857,
+       52.22980867770613
+      ],
+      [
+       21.01637040209541,
+       52.23077849053445
+      ],
+      [
+       21.020459165241718,
+       52.23164763064114
+      ],
+      [
+       21.020717714193083,
+       52.231525674756945
+      ],
+      [
+       21.02062338851275,
+       52.23151655681945
+      ],
+      [
+       21.02061895543716,
+       52.23151601996446
+      ],
+      [
+       21.020614602950587,
+       52.23151527487939
+      ],
+      [
+       21.020296165180703,
+       52.23145253970496
+      ],
+      [
+       21.020295221842485,
+       52.23145398709807
+      ],
+      [
+       21.020292636705523,
+       52.23145705956551
+      ],
+      [
+       21.020289582920302,
+       52.231459965371776
+      ],
+      [
+       21.020286088722713,
+       52.23146267764916
+      ],
+      [
+       21.02028218642083,
+       52.23146517131932
+      ],
+      [
+       21.02027791209615,
+       52.231467423325206
+      ],
+      [
+       21.020273305270024,
+       52.23146941284427
+      ],
+      [
+       21.02026840853818,
+       52.23147112148093
+      ],
+      [
+       21.020263267176905,
+       52.23147253343676
+      ],
+      [
+       21.020257928724416,
+       52.23147363565647
+      ],
+      [
+       21.02025244254127,
+       52.23147441794868
+      ],
+      [
+       21.020246859354007,
+       52.23147487308013
+      ],
+      [
+       21.02024123078609,
+       52.231474996842564
+      ],
+      [
+       21.02023560888058,
+       52.231474788091674
+      ],
+      [
+       21.02023004561894,
+       52.23147424875757
+      ],
+      [
+       21.0202245924404,
+       52.231473383827094
+      ],
+      [
+       21.02005492996097,
+       52.23144105705676
+      ],
+      [
+       21.020049539356528,
+       52.231439849236715
+      ],
+      [
+       21.020044367101544,
+       52.23143832332978
+      ],
+      [
+       21.02003946283897,
+       52.23143649398154
+      ],
+      [
+       21.020034873639567,
+       52.231434378749924
+      ],
+      [
+       21.02003064355012,
+       52.23143199793682
+      ],
+      [
+       21.020026813170688,
+       52.23142937439307
+      ],
+      [
+       21.02002341926492,
+       52.23142653329931
+      ],
+      [
+       21.020020494407195,
+       52.231423501924134
+      ],
+      [
+       21.020018066669994,
+       52.23142030936247
+      ],
+      [
+       21.020016159354444,
+       52.23141698625628
+      ],
+      [
+       21.0200147907667,
+       52.231413564500485
+      ],
+      [
+       21.02001397404224,
+       52.23141007693685
+      ],
+      [
+       21.020013717019776,
+       52.23140655703868
+      ],
+      [
+       21.02001402216607,
+       52.23140303858971
+      ],
+      [
+       21.02001488655221,
+       52.23139955535971
+      ],
+      [
+       21.02001630188177,
+       52.23139614078039
+      ],
+      [
+       21.02001685842176,
+       52.231395029072125
+      ],
+      [
+       21.019612263462104,
+       52.23131519480308
+      ],
+      [
+       21.019612200024195,
+       52.231315182260985
+      ],
+      [
+       21.018942629512907,
+       52.23118254328586
+      ],
+      [
+       21.018939407912008,
+       52.23118184071682
+      ],
+      [
+       21.01869348385277,
+       52.231123192131626
+      ],
+      [
+       21.018266087442807,
+       52.231021351694984
+      ],
+      [
+       21.0181962332308,
+       52.2310047920208
+      ],
+      [
+       21.01800356739332,
+       52.23096378290855
+      ],
+      [
+       21.01800045850807,
+       52.23096667974718
+      ],
+      [
+       21.01799684197456,
+       52.23096942135837
+      ],
+      [
+       21.01799280535907,
+       52.23097193219435
+      ],
+      [
+       21.01798838750809,
+       52.23097418809199
+      ],
+      [
+       21.01798363093698,
+       52.230976167341545
+      ],
+      [
+       21.017978581420792,
+       52.2309778508956
+      ],
+      [
+       21.017973287553787,
+       52.230979222552385
+      ],
+      [
+       21.017967800281745,
+       52.230980269111676
+      ],
+      [
+       21.01796217241172,
+       52.23098098050187
+      ],
+      [
+       21.017956458103825,
+       52.230981349876856
+      ],
+      [
+       21.017950712350004,
+       52.230981373681935
+      ],
+      [
+       21.017944990444846,
+       52.23098105168801
+      ],
+      [
+       21.017939347453414,
+       52.230980386993814
+      ],
+      [
+       21.017933837681344,
+       52.230979385996065
+      ],
+      [
+       21.017495136684854,
+       52.23088508425872
+      ],
+      [
+       21.017167836031856,
+       52.23081485177132
+      ],
+      [
+       21.017162532741942,
+       52.23081353195908
+      ],
+      [
+       21.017157464504727,
+       52.23081190068448
+      ],
+      [
+       21.01715267969569,
+       52.230809973517765
+      ],
+      [
+       21.017148223985007,
+       52.23080776885344
+      ],
+      [
+       21.017144139901657,
+       52.23080530773466
+      ],
+      [
+       21.017140466427467,
+       52.230802613652386
+      ],
+      [
+       21.017137238625057,
+       52.230799712321186
+      ],
+      [
+       21.017134487303164,
+       52.230796631433755
+      ],
+      [
+       21.017132238722578,
+       52.23079340039666
+      ],
+      [
+       21.01713051434551,
+       52.23079005004956
+      ],
+      [
+       21.017129330630706,
+       52.23078661237096
+      ],
+      [
+       21.017128722736945,
+       52.23078325206873
+      ],
+      [
+       21.01670616610532,
+       52.230695367345284
+      ],
+      [
+       21.016232443948503,
+       52.230614633311866
+      ],
+      [
+       21.016229084867582,
+       52.230613993547024
+      ],
+      [
+       21.0159692556933,
+       52.2305592040107
+      ],
+      [
+       21.015964036046515,
+       52.23055792843551
+      ],
+      [
+       21.015959039429745,
+       52.23055635167151
+      ],
+      [
+       21.01595431180982,
+       52.23055448822428
+      ],
+      [
+       21.01594989667892,
+       52.23055235523678
+      ],
+      [
+       21.015945834654406,
+       52.230549972331644
+      ],
+      [
+       21.015942163105212,
+       52.23054736143065
+      ],
+      [
+       21.015940666613165,
+       52.23054606421591
+      ],
+      [
+       21.015873693072713,
+       52.230532580383006
+      ],
+      [
+       21.01587215963364,
+       52.23053251583859
+      ],
+      [
+       21.015866396193672,
+       52.230531914568616
+      ],
+      [
+       21.015860759075707,
+       52.23053096350942
+      ],
+      [
+       21.01547958144705,
+       52.230453899639656
+      ],
+      [
+       21.015479441587726,
+       52.23045387124384
+      ],
+      [
+       21.015386489431023,
+       52.230434919348035
+      ],
+      [
+       21.015381098536245,
+       52.230433635545396
+      ],
+      [
+       21.015375940058014,
+       52.230432031614754
+      ],
+      [
+       21.015371064268646,
+       52.23043012318732
+      ],
+      [
+       21.015366518685482,
+       52.23042792886183
+      ],
+      [
+       21.015362347607795,
+       52.230425470023256
+      ],
+      [
+       21.015360806446758,
+       52.23042436238791
+      ],
+      [
+       21.015053015838213,
+       52.230362098607976
+      ],
+      [
+       21.015047553996432,
+       52.23036080455774
+      ],
+      [
+       21.01504232981899,
+       52.23035918217322
+      ],
+      [
+       21.01503969713986,
+       52.23035815002619
+      ],
+      [
+       21.015012168915792,
+       52.23035377552212
+      ],
+      [
+       21.015007234482,
+       52.23035284717988
+      ],
+      [
+       21.01470901136926,
+       52.23028778584477
+      ],
+      [
+       21.014708157807245,
+       52.23028773800684
+      ],
+      [
+       21.01470245023427,
+       52.23028706289964
+      ],
+      [
+       21.014696879740246,
+       52.23028604374729
+      ],
+      [
+       21.01464493120035,
+       52.23027478818198
+      ],
+      [
+       21.01463880511027,
+       52.2302743045098
+      ],
+      [
+       21.014632796032018,
+       52.23027342739905
+      ],
+      [
+       21.01462697078934,
+       52.230272166603605
+      ],
+      [
+       21.01457038833595,
+       52.23025781856242
+      ],
+      [
+       21.014538978435382,
+       52.23025247427035
+      ],
+      [
+       21.01453445048325,
+       52.23025158081805
+      ],
+      [
+       21.01437260082641,
+       52.23021513040411
+      ],
+      [
+       21.014341033513343,
+       52.23020840799187
+      ],
+      [
+       21.014339467252626,
+       52.23020805904655
+      ],
+      [
+       21.014293734775855,
+       52.23019741596399
+      ],
+      [
+       21.014290212197526,
+       52.23019739286313
+      ],
+      [
+       21.014284383811745,
+       52.230196994529074
+      ],
+      [
+       21.014278649510853,
+       52.23019624031018
+      ],
+      [
+       21.014273066780625,
+       52.230195137767424
+      ],
+      [
+       21.014184273433234,
+       52.2301745367094
+      ],
+      [
+       21.014036148214373,
+       52.2301425974148
+      ],
+      [
+       21.01403087899617,
+       52.23014264371059
+      ],
+      [
+       21.014025142369437,
+       52.23014234704301
+      ],
+      [
+       21.014019480883952,
+       52.23014170599817
+      ],
+      [
+       21.014013949235075,
+       52.23014072676917
+      ],
+      [
+       21.013955836514004,
+       52.23012851038045
+      ],
+      [
+       21.013950642067503,
+       52.23012724539793
+      ],
+      [
+       21.013945667585496,
+       52.230125682210165
+      ],
+      [
+       21.01394095834787,
+       52.23012383504592
+      ],
+      [
+       21.013936557220127,
+       52.23012172071894
+      ],
+      [
+       21.01393630427785,
+       52.23012157329289
+      ],
+      [
+       21.013876903817202,
+       52.23010949014115
+      ],
+      [
+       21.013871590377946,
+       52.23010823013535
+      ],
+      [
+       21.013866501380363,
+       52.230106659174695
+      ],
+      [
+       21.013861684952143,
+       52.23010479211611
+      ],
+      [
+       21.013860833849403,
+       52.23010438617683
+      ],
+      [
+       21.01385172033005,
+       52.2301025596884
+      ],
+      [
+       21.013850210949293,
+       52.230102601415645
+      ],
+      [
+       21.013844312501845,
+       52.23010239868605
+      ],
+      [
+       21.013838477316995,
+       52.23010183213504
+      ],
+      [
+       21.013832764759204,
+       52.23010090752644
+      ],
+      [
+       21.013827232945392,
+       52.2300996342668
+      ],
+      [
+       21.013783025601246,
+       52.23008786554818
+      ],
+      [
+       21.013777919279413,
+       52.23008632104144
+      ],
+      [
+       21.0137730812353,
+       52.23008447946524
+      ],
+      [
+       21.013772941109924,
+       52.23008441376309
+      ],
+      [
+       21.01369734089446,
+       52.23006756451901
+      ],
+      [
+       21.01369194658127,
+       52.23006617129409
+      ],
+      [
+       21.013686805611254,
+       52.230064454486815
+      ],
+      [
+       21.01368196930628,
+       52.230062431235936
+      ],
+      [
+       21.01367748594676,
+       52.230060121739406
+      ],
+      [
+       21.013673400289655,
+       52.230057549052745
+      ],
+      [
+       21.013669753121665,
+       52.23005473885886
+      ],
+      [
+       21.013666875358563,
+       52.23005199954907
+      ],
+      [
+       21.013663679222745,
+       52.23005134577393
+      ],
+      [
+       21.01366321068341,
+       52.23005124858205
+      ],
+      [
+       21.01359060664582,
+       52.230035977871374
+      ],
+      [
+       21.01358894465498,
+       52.230035611023695
+      ],
+      [
+       21.013385769443,
+       52.2299886285601
+      ],
+      [
+       21.013378069041394,
+       52.22998644493282
+      ],
+      [
+       21.01335054877359,
+       52.22997710083897
+      ],
+      [
+       21.013346024853185,
+       52.22997539605013
+      ],
+      [
+       21.013219721662225,
+       52.2299228185841
+      ],
+      [
+       21.01318111531042,
+       52.229907610406535
+      ],
+      [
+       21.01317997377603,
+       52.22990714909157
+      ],
+      [
+       21.01315239164289,
+       52.22989571726706
+      ],
+      [
+       21.0131442056155,
+       52.229910448283256
+      ],
+      [
+       21.013142059825014,
+       52.22991376219216
+      ],
+      [
+       21.013139390093375,
+       52.22991692931695
+      ],
+      [
+       21.013136222670674,
+       52.22991991851678
+      ],
+      [
+       21.01313258870059,
+       52.229922700400266
+      ],
+      [
+       21.01312852391415,
+       52.22992524761446
+      ],
+      [
+       21.013124068278422,
+       52.2299275351138
+      ],
+      [
+       21.01311926560354,
+       52.229929540406374
+      ],
+      [
+       21.01311416311192,
+       52.22993124377507
+      ],
+      [
+       21.013108810973954,
+       52.22993262847145
+      ],
+      [
+       21.013103261814724,
+       52.22993368088046
+      ],
+      [
+       21.01309757019653,
+       52.2299343906542
+      ],
+      [
+       21.01309179208241,
+       52.22993475081382
+      ],
+      [
+       21.013085984285905,
+       52.22993475781804
+      ],
+      [
+       21.01308020391239,
+       52.229934411598
+      ],
+      [
+       21.01307450779761,
+       52.2299337155579
+      ],
+      [
+       21.01306895194883,
+       52.22993267654155
+      ],
+      [
+       21.012735794330915,
+       52.22985910368128
+      ],
+      [
+       21.012730497757993,
+       52.22985775068091
+      ],
+      [
+       21.012725442143246,
+       52.22985608600707
+      ],
+      [
+       21.012720675985133,
+       52.22985412562895
+      ],
+      [
+       21.01271624500533,
+       52.229851888352464
+      ],
+      [
+       21.012712191710147,
+       52.229849395639775
+      ],
+      [
+       21.012708554982737,
+       52.22984667140344
+      ],
+      [
+       21.012705369710105,
+       52.229843741777074
+      ],
+      [
+       21.012702666448448,
+       52.22984063486448
+      ],
+      [
+       21.012700471130003,
+       52.22983738047027
+      ],
+      [
+       21.01269880481432,
+       52.22983400981377
+      ],
+      [
+       21.012697683486206,
+       52.22983055522965
+      ],
+      [
+       21.012697117902412,
+       52.229827049857626
+      ],
+      [
+       21.01269711348844,
+       52.22982352732468
+      ],
+      [
+       21.012697670286496,
+       52.22982002142238
+      ],
+      [
+       21.012698782955106,
+       52.229816565782706
+      ],
+      [
+       21.012700440820343,
+       52.229813193555565
+      ],
+      [
+       21.01274836492886,
+       52.22973057382591
+      ],
+      [
+       21.012626977581384,
+       52.229681503773
+      ],
+      [
+       21.01213855180859,
+       52.229616824745776
+      ],
+      [
+       21.012132864480535,
+       52.229615885599834
+      ],
+      [
+       21.012127359498788,
+       52.22961460048701
+      ],
+      [
+       21.01212209252333,
+       52.229612982400866
+      ],
+      [
+       21.012117116807694,
+       52.229611047701624
+      ],
+      [
+       21.012081416447657,
+       52.22959556944995
+      ],
+      [
+       21.012029822855624,
+       52.2295798189341
+      ],
+      [
+       21.012027190854393,
+       52.22957896352019
+      ],
+      [
+       21.01198427777675,
+       52.22956414700826
+      ],
+      [
+       21.01195824959285,
+       52.22955815656215
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "properties": {
+    "is_technical_approximation": true,
+    "layer": "buildable_area",
+    "setback_m": 4.0
+   },
+   "type": "Feature"
+  },
+  "geometry_geojson": {
+   "geometry": {
+    "coordinates": [
+     [
+      [
+       21.020774802730436,
+       52.23154409826893
+      ],
+      [
+       21.0204698241958,
+       52.231687954737
+      ],
+      [
+       21.01635123940784,
+       52.230812476114124
+      ],
+      [
+       21.011732644646816,
+       52.229830669791134
+      ],
+      [
+       21.011924594873896,
+       52.22951014909809
+      ],
+      [
+       21.01196221425601,
+       52.22952066090355
+      ],
+      [
+       21.012009054912095,
+       52.2295314413903
+      ],
+      [
+       21.01205589705155,
+       52.22954761447968
+      ],
+      [
+       21.01211152153105,
+       52.22956459554286
+      ],
+      [
+       21.012150899212163,
+       52.22958166813034
+      ],
+      [
+       21.01265003342738,
+       52.22964776518379
+      ],
+      [
+       21.0128189622042,
+       52.22971605349568
+      ],
+      [
+       21.01275561589715,
+       52.22982526093709
+      ],
+      [
+       21.013088773291358,
+       52.22989883374405
+      ],
+      [
+       21.01312168889939,
+       52.22983960113456
+      ],
+      [
+       21.01321274162636,
+       52.2298773393257
+      ],
+      [
+       21.01325197315565,
+       52.229892793775015
+      ],
+      [
+       21.013378891120098,
+       52.22994562714473
+      ],
+      [
+       21.013406411374028,
+       52.22995497123216
+      ],
+      [
+       21.01360958645215,
+       52.23000195366181
+      ],
+      [
+       21.013682190440097,
+       52.23001722436138
+      ],
+      [
+       21.013721273586253,
+       52.230025218879256
+      ],
+      [
+       21.013717324238193,
+       52.2300337576548
+      ],
+      [
+       21.013803981059876,
+       52.23005307111124
+      ],
+      [
+       21.013807640553487,
+       52.23005387957638
+      ],
+      [
+       21.013806323532783,
+       52.23005486837762
+      ],
+      [
+       21.01385053084983,
+       52.23006663708784
+      ],
+      [
+       21.01385272586459,
+       52.230064929166964
+      ],
+      [
+       21.013896200400886,
+       52.230073642127536
+      ],
+      [
+       21.013895322715396,
+       52.230075349894136
+      ],
+      [
+       21.013974806585264,
+       52.2300915183737
+      ],
+      [
+       21.013974807516544,
+       52.230094484315075
+      ],
+      [
+       21.014032920197874,
+       52.230106700694925
+      ],
+      [
+       21.014033943936848,
+       52.23010400426277
+      ],
+      [
+       21.01420433020132,
+       52.23014074358166
+      ],
+      [
+       21.014293768935516,
+       52.230161494375665
+      ],
+      [
+       21.014295378313385,
+       52.23015933713243
+      ],
+      [
+       21.0143602251197,
+       52.23017442859976
+      ],
+      [
+       21.01439228238152,
+       52.230181255348576
+      ],
+      [
+       21.014554618815005,
+       52.23021781538858
+      ],
+      [
+       21.01458945687839,
+       52.230223742970765
+      ],
+      [
+       21.014649327317056,
+       52.230238924771086
+      ],
+      [
+       21.014657085062243,
+       52.23023928331611
+      ],
+      [
+       21.014716369290745,
+       52.230252128352845
+      ],
+      [
+       21.014716808134345,
+       52.23025131940503
+      ],
+      [
+       21.015026843401262,
+       52.2303189577347
+      ],
+      [
+       21.015071488832483,
+       52.23032605232678
+      ],
+      [
+       21.01507134310102,
+       52.230327939762624
+      ],
+      [
+       21.015405237854743,
+       52.23039548417189
+      ],
+      [
+       21.015404946948486,
+       52.23040078695348
+      ],
+      [
+       21.01549789904094,
+       52.2304197388355
+      ],
+      [
+       21.015879076405394,
+       52.2304968026492
+      ],
+      [
+       21.015879515198225,
+       52.23049590382008
+      ],
+      [
+       21.015973199515205,
+       52.23051476535201
+      ],
+      [
+       21.015974369872076,
+       52.230513057530494
+      ],
+      [
+       21.015992374920515,
+       52.23051691980391
+      ],
+      [
+       21.01598827949645,
+       52.23052518904347
+      ],
+      [
+       21.016248108493205,
+       52.230579978539986
+      ],
+      [
+       21.01672340701151,
+       52.230660981220616
+      ],
+      [
+       21.01719886054311,
+       52.23075986748791
+      ],
+      [
+       21.017187158902587,
+       52.230780900411446
+      ],
+      [
+       21.017514474570934,
+       52.23085113611753
+      ],
+      [
+       21.01795319050595,
+       52.23094544106159
+      ],
+      [
+       21.017968695046967,
+       52.23091829584769
+      ],
+      [
+       21.018216378993124,
+       52.23097101568543
+      ],
+      [
+       21.01828723029645,
+       52.23098781172975
+      ],
+      [
+       21.01871468166245,
+       52.23108966525427
+      ],
+      [
+       21.018960613493356,
+       52.23114831568871
+      ],
+      [
+       21.019630183537508,
+       52.231280954567254
+      ],
+      [
+       21.02008983805692,
+       52.231371653000245
+      ],
+      [
+       21.020072288981186,
+       52.23140670801404
+      ],
+      [
+       21.020241951340857,
+       52.23143903476082
+      ],
+      [
+       21.020259648306382,
+       52.231407574776426
+      ],
+      [
+       21.020632497364485,
+       52.23148102957801
+      ],
+      [
+       21.020809764786122,
+       52.23149816496675
+      ],
+      [
+       21.020774802730436,
+       52.23154409826893
+      ]
+     ]
+    ],
+    "type": "Polygon"
+   },
+   "properties": {
+    "layer": "parcel",
+    "parcel_identifier": "146510_8.0502.1/3"
+   },
+   "type": "Feature"
+  },
+  "metrics": {
+   "area_ha": 1.5893458555206026,
+   "area_sqm": 15893.458555206025,
+   "geometry_repaired": false,
+   "is_valid": true,
+   "length_m": 646.4609995985252,
+   "perimeter_m": 1386.5554055978566,
+   "shape_factor": 0.10388523371522737,
+   "width_m": 39.722240769972245
+  },
+  "parcel_identifier": "146510_8.0502.1/3",
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 1.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-12-22T00:35:47.215193Z",
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": "uldk",
+   "source_name": "ULDK",
+   "source_url": "https://uldk.gugik.gov.pl/",
+   "source_version": null
+  }
+ },
+ "permits": {
+  "contract_status": "confirmed",
+  "coverage": [],
+  "documents_total": 0,
+  "interpretation_note": "Informacja o dokumentach z Rejestru Wniosków, Decyzji i Zgłoszeń (GUNB) nie jest informacją o prawie do zabudowy działki. Powiązanie po adresie lub geometrii jest tylko kandydatem. Niedostępność źródła ani brak powiązania nie oznacza braku pozwoleń: rejestr nie obejmuje terenów zamkniętych i nie zawiera dokumentów sprzed 2016 r.",
+  "items": [],
+  "limitations": [
+   "Źródło: pliki zbiorcze CSV GUNB (nie API), aktualizowane przez GUNB codziennie w nocy; stan w wyniku to czas wygenerowania pliku.",
+   "Plik decyzji nie rozróżnia pozwolenia, odmowy i uchylenia — uchylone decyzje są przekreślone tylko w wyszukiwarce GUNB; plik zgłoszeń zawiera wyłącznie „brak sprzeciwu”.",
+   "Wnioski w toku nie występują w plikach (każdy wiersz decyzji ma datę wydania).",
+   "Rejestr obejmuje wyłącznie rozstrzygnięcia I instancji, od 01.01.2016, bez terenów zamkniętych; powiązanie tylko po numerze działki w bieżącej numeracji (stara numeracja z wniosku nie jest używana).",
+   "Licencja ponownego wykorzystania nie jest nazwana przez GUNB — wynik zawiera wyłącznie fakty pochodne (data, organ, kategoria).",
+   "Dane osobowe (inwestor, projektant) i tekst wolny nie są czytane ani zapisywane."
+  ],
+  "missing_partitions": [
+   "woj-14",
+   "zgl-2016-2021",
+   "zgl-2022-up"
+  ],
+  "official_url": "https://wyszukiwarka.gunb.gov.pl/",
+  "reason_code": "PERMITS_PARTITION_NOT_IMPORTED",
+  "research_report": "docs/data_sources/building_permits.md",
+  "schema_version": "1.1",
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Brak użytych plików — data stanu nieznana.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "gunb_rwdz",
+   "source_name": "Rejestr Wniosków, Decyzji i Zgłoszeń (GUNB) — pliki zbiorcze CSV",
+   "source_url": "https://wyszukiwarka.gunb.gov.pl/pobranie.html",
+   "source_version": null
+  },
+  "status": "no_coverage",
+  "warnings": [
+   "Brak dokumentów w plikach GUNB nie oznacza braku pozwoleń (zob. ograniczenia)."
+  ]
+ },
+ "pog": {
+  "act": null,
+  "area_ratio": null,
+  "compatibility_assessment": {
+   "aggregation": "Najsłabsze ogniwo, bez uśredniania: incompatible, jeżeli którakolwiek para stref jest rozbieżna; w przeciwnym razie unknown, jeżeli którakolwiek para nie ma reguły lub danych; następnie uncertain; compatible wyłącznie wtedy, gdy wszystkie pary są compatible, są zidentyfikowane przestrzennie i razem pokrywają całą działkę. Parametry różnych stref nie są łączone.",
+   "as_of": "2026-07-16",
+   "informational_notice": "Ocena relacji MPZP–POG jest analizą informacyjną opartą na jawnej tabeli reguł systemu. Nie jest opinią prawną i nie przesądza o prawnej możliwości zabudowy działki — o niej rozstrzygają ustalenia obowiązujących aktów i właściwy organ.",
+   "legacy_evidence": null,
+   "manual_review_required": true,
+   "rationale": "POG obowiązuje, ale analiza nie ustaliła strefy MPZP; brak danych MPZP nie oznacza braku ograniczeń.",
+   "reason_code": "MPZP_ZONES_MISSING",
+   "rule_id": "mpzp-pog-function-table",
+   "rule_version": "1.0",
+   "schema_version": "1.0",
+   "sources": [
+    {
+     "as_of": "2026-07-16",
+     "kind": "rule_set",
+     "label": "Tabela reguł funkcja MPZP × strefa POG",
+     "reference": "Jawna tabela reguł informacyjnych systemu (app/core/planning_compatibility.py, zestaw mpzp-pog-function-table v1.0): funkcja MPZP × typ strefy planistycznej POG. Tabela nie jest wykładnią prawa.",
+     "version": "1.0"
+    },
+    {
+     "as_of": "2026-07-16",
+     "kind": "pog",
+     "label": "POG",
+     "reference": "https://bip.example.test/pog.gml",
+     "version": null
+    }
+   ],
+   "status": "unknown",
+   "zone_pairs": []
+  },
+  "coverage_evidence": null,
+  "coverage_status": "partial",
+  "data_availability": "current",
+  "dominant_zone_id": null,
+  "downtown_areas": [],
+  "in_downtown_area": false,
+  "in_ouz": false,
+  "legal_status": "binding",
+  "legal_status_evidence": {
+   "confirmed_at": "2026-07-16T12:00:00Z",
+   "official": true,
+   "raw_value": "http://inspire.ec.europa.eu/codelist/ProcessStepGeneralValue/legalForce",
+   "reference": "https://pog.example.test/wms",
+   "source_id": null,
+   "source_name": "POG_GMINA_WMS"
+  },
+  "manual_review_required": true,
+  "ouz": [],
+  "ouz_intersection_area_sqm": 0.0,
+  "ouz_intersection_pct": 0.0,
+  "pinned_act_versions": [],
+  "planning_zone": null,
+  "presentation_style": {
+   "null_style": {
+    "code": null,
+    "description": "Jasnoszare tło z ukośnym kreskowaniem — parametr nie został określony (to nie jest wartość 0).",
+    "fill": "#f2f2f2",
+    "label": "brak wartości w danych",
+    "outline": "#7a7a7a",
+    "pattern": "diagonal-hatch"
+   },
+   "overlays": {
+    "act_boundary": {
+     "description": "Ciągła, ciemna linia granicy aktu.",
+     "label": "granica obszaru objętego planem ogólnym",
+     "line_dasharray": null,
+     "line_width": 2.5,
+     "outline": "#202020",
+     "pattern": null,
+     "short_label": "Granica aktu"
+    },
+    "downtown": {
+     "description": "Śliwkowy obrys kropkowany i wypełnienie z kropek (OZS).",
+     "label": "obszar zabudowy śródmiejskiej",
+     "line_dasharray": [
+      1.0,
+      1.5
+     ],
+     "line_width": 2.0,
+     "outline": "#6a1b4d",
+     "pattern": "dots",
+     "short_label": "OZS"
+    },
+    "ouz": {
+     "description": "Granatowy obrys przerywany i ukośne kreskowanie (OUZ).",
+     "label": "obszar uzupełnienia zabudowy",
+     "line_dasharray": [
+      4.0,
+      2.0
+     ],
+     "line_width": 2.0,
+     "outline": "#1f4e79",
+     "pattern": "diagonal-lines",
+     "short_label": "OUZ"
+    },
+    "social_infrastructure_standard": {
+     "description": "Zielony obrys kreska-kropka i kratka pionowo-pozioma (OSDIS).",
+     "label": "obszar standardów dostępności infrastruktury społecznej",
+     "line_dasharray": [
+      6.0,
+      2.0,
+      1.0,
+      2.0
+     ],
+     "line_width": 2.0,
+     "outline": "#0b6e4f",
+     "pattern": "cross-lines",
+     "short_label": "OSDIS"
+    }
+   },
+   "style_sha256": "bec96a43aa54e714ad229b68f7078ea50596345faea3a33b25da3c5f4e513f16",
+   "style_version": "2026.10.14-1",
+   "unknown_zone": {
+    "code": "unknown",
+    "description": "Białe tło z kratką — kod strefy nie występuje w słowniku RodzajStrefyPlanistycznejKod.",
+    "fill": "#ffffff",
+    "label": "strefa nierozpoznana (kod spoza słownika)",
+    "outline": "#5c5c5c",
+    "pattern": "cross-hatch"
+   },
+   "zones": {
+    "SC": {
+     "fill": "#56645a",
+     "label": "strefa cmentarzy",
+     "outline": "#2c352f"
+    },
+    "SG": {
+     "fill": "#8d6a48",
+     "label": "strefa górnictwa",
+     "outline": "#4f3a26"
+    },
+    "SH": {
+     "fill": "#9c3a7a",
+     "label": "strefa handlu wielkopowierzchniowego",
+     "outline": "#5b1f47"
+    },
+    "SI": {
+     "fill": "#6f93a8",
+     "label": "strefa infrastrukturalna",
+     "outline": "#3a5566"
+    },
+    "SJ": {
+     "fill": "#f0b067",
+     "label": "strefa wielofunkcyjna z zabudową mieszkaniową jednorodzinną",
+     "outline": "#9a6425"
+    },
+    "SK": {
+     "fill": "#bdbdbd",
+     "label": "strefa komunikacyjna",
+     "outline": "#6b6b6b"
+    },
+    "SN": {
+     "fill": "#4e9a61",
+     "label": "strefa zieleni i rekreacji",
+     "outline": "#2a5e37"
+    },
+    "SO": {
+     "fill": "#d3e6c4",
+     "label": "strefa otwarta",
+     "outline": "#7f9a6d"
+    },
+    "SP": {
+     "fill": "#7b6c9c",
+     "label": "strefa gospodarcza",
+     "outline": "#453a5e"
+    },
+    "SR": {
+     "fill": "#c2cf8f",
+     "label": "strefa produkcji rolniczej",
+     "outline": "#6d7a3a"
+    },
+    "SU": {
+     "fill": "#d4445f",
+     "label": "strefa usługowa",
+     "outline": "#851f33"
+    },
+    "SW": {
+     "fill": "#b5523b",
+     "label": "strefa wielofunkcyjna z zabudową mieszkaniową wielorodzinną",
+     "outline": "#6e2f20"
+    },
+    "SZ": {
+     "fill": "#dcc873",
+     "label": "strefa wielofunkcyjna z zabudową zagrodową",
+     "outline": "#8a7a2e"
+    }
+   }
+  },
+  "raw_attributes": {
+   "app_metadata": {
+    "uchwala_nr": "X/42/2026"
+   },
+   "discovery": {
+    "is_discovery_only": true,
+    "layers": {
+     "downtown_area": {
+      "feature_count": 0,
+      "matched_wfs_type": null,
+      "matched_wms_layer": null,
+      "raw_legal_status": null,
+      "status": "empty"
+     },
+     "ouz": {
+      "feature_count": 1,
+      "matched_wfs_type": null,
+      "matched_wms_layer": null,
+      "raw_legal_status": null,
+      "status": "found"
+     },
+     "planning_act": {
+      "feature_count": 1,
+      "matched_wfs_type": null,
+      "matched_wms_layer": null,
+      "raw_legal_status": "http://inspire.ec.europa.eu/codelist/ProcessStepGeneralValue/legalForce",
+      "status": "found"
+     },
+     "planning_zones": {
+      "feature_count": 1,
+      "matched_wfs_type": null,
+      "matched_wms_layer": null,
+      "raw_legal_status": null,
+      "status": "found"
+     }
+    },
+    "legal_status": "binding",
+    "links": [
+     "https://bip.example.test/pog.gml"
+    ],
+    "raw_legal_status": "http://inspire.ec.europa.eu/codelist/ProcessStepGeneralValue/legalForce",
+    "source_responded": true,
+    "uchwala_date": "2026-02-10",
+    "uchwala_nr": "X/42/2026"
+   },
+   "ouz": {
+    "area_ratio_pct": 0.0,
+    "in_ouz": false,
+    "intersection_area_sqm": 0.0,
+    "legal_disclaimer": "Wynik ma charakter informacyjny, zależy od aktualnego stanu prawnego i nie stanowi decyzji administracyjnej ani porady prawnej dotyczącej możliwości uzyskania decyzji o warunkach zabudowy.",
+    "status": "unknown",
+    "touches_boundary": false
+   },
+   "zone_intersections": []
+  },
+  "registry_state_id": null,
+  "schema_version": "2.7",
+  "social_infrastructure_standard_areas": [],
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.9,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-09-28T10:00:00Z",
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": null,
+   "source_name": "POG_APP",
+   "source_url": "https://bip.example.test/pog.gml",
+   "source_version": null
+  },
+  "status": "binding",
+  "status_confirmed_at": "2026-07-16T12:00:00Z",
+  "topological_slivers": [],
+  "touches_ouz_boundary": false,
+  "uchwala_date": "2026-02-10",
+  "uchwala_nr": "X/42/2026",
+  "zone_type": null,
+  "zones": []
+ },
+ "power_lines": {
+  "candidate_limit": 100,
+  "distance_reference": "parcel_polygon_to_power_line_axis",
+  "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
+  "lines": [],
+  "lines_truncated": false,
+  "radius_m": 200.0,
+  "reason_code": "NO_ACTIVE_RELEASE",
+  "release": null,
+  "schema_version": "1.0",
+  "search_area_within_coverage": null,
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": "bdot10k",
+   "source_name": "BDOT10k",
+   "source_url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/BDOT/WFS/PobieranieBDOT10k?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+   "source_version": null
+  },
+  "status": "no_coverage",
+  "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
+  "summary": null,
+  "warnings": [
+   "Brak aktywnego wydania danych BDOT10k — linii energetycznych nie sprawdzono. Nie oznacza to braku linii."
+  ]
+ },
+ "risk_sections": [
+  {
+   "boundary_feature_count": 0,
+   "feature_count": 0,
+   "feature_ids": [],
+   "intersecting_feature_count": 0,
+   "near_feature_count": 0,
+   "nearest_distance_m": null,
+   "preliminary_assessment": {
+    "method": "WORP",
+    "note": "Warstwy INSPIRE opisują strefę ryzyka i elementy narażone, ale ich semantyka nie została potwierdzona jako produkt WORP porównywalny z oceną OnGeo. Ocena nie jest wyliczana.",
+    "reason_code": "WORP_CONTRACT_NOT_CONFIRMED",
+    "source_layers": [
+     "nz-core:RiskZone",
+     "nz-core:ExposedElement"
+    ],
+    "status": "contract_required",
+    "value": null
+   },
+   "proximities": [],
+   "reason_code": null,
+   "relation": "none_within_radius",
+   "schema_version": "2.0",
+   "section": "flood",
+   "source": {
+    "act_version": null,
+    "artifact_sha256": null,
+    "confidence": 0.0,
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_as_of_status": "unknown",
+    "data_release_id": null,
+    "fetched_at": null,
+    "manual_review_required": true,
+    "response_status": null,
+    "source_id": "isok",
+    "source_name": "ISOK",
+    "source_url": null,
+    "source_version": null
+   },
+   "status": "available",
+   "union_intersection_area_sqm": 0.0,
+   "union_intersection_pct": 0.0,
+   "warnings": []
+  },
+  {
+   "boundary_feature_count": 0,
+   "feature_count": 0,
+   "feature_ids": [],
+   "intersecting_feature_count": 0,
+   "near_feature_count": 0,
+   "nearest_distance_m": null,
+   "preliminary_assessment": null,
+   "proximities": [],
+   "reason_code": null,
+   "relation": "none_within_radius",
+   "schema_version": "2.0",
+   "section": "nature",
+   "source": {
+    "act_version": null,
+    "artifact_sha256": null,
+    "confidence": 0.0,
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_as_of_status": "unknown",
+    "data_release_id": null,
+    "fetched_at": null,
+    "manual_review_required": true,
+    "response_status": null,
+    "source_id": "gdos",
+    "source_name": "GDOŚ",
+    "source_url": null,
+    "source_version": null
+   },
+   "status": "available",
+   "union_intersection_area_sqm": 0.0,
+   "union_intersection_pct": 0.0,
+   "warnings": []
+  }
+ ],
+ "risks": [],
+ "road_context": {
+  "candidate_limit": 25,
+  "distance_reference": "parcel_polygon_to_carriageway_axis",
+  "interpretation_note": "Bliskość lub sąsiedztwo geometryczne nie jest potwierdzeniem prawnego dostępu działki do drogi publicznej.",
+  "intersecting_road_count": null,
+  "max_search_radius_m": 500.0,
+  "nearest": null,
+  "reason_code": "NO_ACTIVE_RELEASE",
+  "release": null,
+  "schema_version": "1.0",
+  "search_area_within_coverage": null,
+  "search_radius_m": null,
+  "searched_radii_m": [],
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": "bdot10k",
+   "source_name": "BDOT10k",
+   "source_url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/BDOT/WFS/PobieranieBDOT10k?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+   "source_version": null
+  },
+  "status": "no_coverage",
+  "touching_road_count": null,
+  "warnings": [
+   "Brak aktywnego wydania danych BDOT10k — kontekstu drogowego nie sprawdzono. Nie oznacza to braku drogi."
+  ]
+ },
+ "section_quality": {
+  "legend": {
+   "freshness": [
+    {
+     "description": "wiek danych w punkcie odniesienia mieści się w regule wieku przypisanej do źródła",
+     "id": "fresh",
+     "label": "aktualne wg reguły"
+    },
+    {
+     "description": "wiek danych w punkcie odniesienia przekracza regułę wieku źródła — dane mogą nie odzwierciedlać bieżącego stanu źródła",
+     "id": "stale",
+     "label": "starsze niż reguła"
+    },
+    {
+     "description": "brak reguły wieku dla źródła, brak czasu pobrania albo czas nieprawidłowy — system nie zgaduje terminu ważności",
+     "id": "unknown",
+     "label": "świeżość nieustalona"
+    }
+   ],
+   "reasons": [
+    {
+     "code": "FRESHNESS_NO_POLICY",
+     "label": "brak reguły wieku dla źródła — terminu ważności nie zgadujemy"
+    },
+    {
+     "code": "MPZP_SOURCE_UNAVAILABLE",
+     "label": "błąd źródła MPZP — nie ustalono, czy obowiązuje plan (błąd ≠ brak planu)"
+    },
+    {
+     "code": "KIMPZP_SERVICE_ERROR",
+     "label": "przyczyna bez opisu w słowniku (szczegóły w danych źródła)"
+    },
+    {
+     "code": "MPZP_DISCOVERY_UNAVAILABLE",
+     "label": "usługa MPZP gminy zwróciła błąd — nie ustalono, czy obowiązuje plan"
+    },
+    {
+     "code": "POG_COVERAGE_PARTIAL",
+     "label": "dane POG pokrywają działkę częściowo"
+    },
+    {
+     "code": "POG_REVIEW_REQUIRED",
+     "label": "wynik POG wymaga ręcznej weryfikacji"
+    },
+    {
+     "code": "SOURCE_ID_UNRESOLVED",
+     "label": "źródło bez identyfikatora z katalogu"
+    },
+    {
+     "code": "SOURCE_REVIEW_REQUIRED",
+     "label": "źródło oznaczyło wynik jako wymagający weryfikacji"
+    },
+    {
+     "code": "FRESHNESS_NO_FETCH_TIME",
+     "label": "brak czasu pobrania danych"
+    },
+    {
+     "code": "KIUT_PREVIEW_ONLY",
+     "label": "podgląd nie jest geometrią sieci — brak odległości i liczby sieci"
+    },
+    {
+     "code": "NO_ACTIVE_RELEASE",
+     "label": "nie zaimportowano żadnego wydania BDOT10k"
+    },
+    {
+     "code": "EGIB_CONTRACT_REQUIRED",
+     "label": "brak potwierdzonego kontraktu usługi WFS powiatu (EGiB) — danych nie pobrano"
+    },
+    {
+     "code": "LANDSLIDES_NOT_RECORDED",
+     "label": "zapis sprzed sekcji osuwisk — brak informacji (nie oznacza braku osuwisk)"
+    },
+    {
+     "code": "GEOLOGY_NOT_RECORDED",
+     "label": "zapis sprzed sekcji geologii — brak informacji (nie oznacza dobrych warunków ani braku wody)"
+    },
+    {
+     "code": "MPZP_ZONES_MISSING",
+     "label": "POG obowiązuje, ale nie ustalono strefy MPZP (brak danych ≠ brak ograniczeń)"
+    },
+    {
+     "code": "COMPATIBILITY_REVIEW_REQUIRED",
+     "label": "relacja MPZP–POG wymaga weryfikacji"
+    },
+    {
+     "code": "DERIVED_SECTION",
+     "label": "sekcja wyliczona z innych sekcji — bez własnego źródła"
+    },
+    {
+     "code": "FRESHNESS_NO_SOURCE",
+     "label": "brak źródła danych dla sekcji"
+    }
+   ],
+   "statuses": [
+    {
+     "description": "źródło zwróciło wynik zgodny z kontraktem; pusty wynik oznacza sprawdzony brak obiektów, a nie brak ograniczeń poza zakresem źródła",
+     "id": "available",
+     "label": "sprawdzono"
+    },
+    {
+     "description": "wynik jest niepełny albo obniżonej pewności (np. strefa bez wektora, podgląd zamiast geometrii, sprzeczne parametry)",
+     "id": "partial",
+     "label": "częściowo"
+    },
+    {
+     "description": "źródło potwierdziło brak danych dla tego obszaru (np. poza zasięgiem NMT albo powiat nie publikuje GESUT) — to nie jest błąd źródła i nie dowodzi braku ograniczeń",
+     "id": "no_coverage",
+     "label": "brak pokrycia źródła"
+    },
+    {
+     "description": "próba pobrania nie powiodła się (limit czasu, błąd HTTP, odpowiedź niezgodna z kontraktem) — wynik nie jest znany",
+     "id": "unavailable",
+     "label": "źródło niedostępne"
+    },
+    {
+     "description": "nieoczekiwany błąd przetwarzania sekcji — wynik nie jest znany",
+     "id": "error",
+     "label": "błąd sprawdzenia"
+    },
+    {
+     "description": "brak zapisanego wyniku albo niemożliwe rozstrzygnięcie; brak danych nie oznacza braku ograniczenia ani braku planu",
+     "id": "unknown",
+     "label": "nieustalone"
+    },
+    {
+     "description": "sekcja nie jest analizowana, bo brakuje potwierdzonego kontraktu źródła",
+     "id": "out_of_scope",
+     "label": "poza zakresem"
+    },
+    {
+     "description": "analiza wstrzymana do czasu podania danych przez użytkownika",
+     "id": "awaiting_input",
+     "label": "oczekuje na dane użytkownika"
+    }
+   ]
+  },
+  "matrix_sha256": "a506dd39588d6e8f161fbc1c235f1bdf5ade5c75417fb16c9665578d70f946e3",
+  "origin": "stored",
+  "policy_version": "quality-policy/1+279856f5dc95",
+  "reference_at": "2026-12-22T00:35:49.574900Z",
+  "schema_version": "1.7",
+  "sections": [
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": "2026-12-22T00:35:47.215193Z",
+    "freshness": {
+     "age_seconds": 2,
+     "basis": null,
+     "date_basis": "fetched_at",
+     "max_age_days": null,
+     "reason_code": "FRESHNESS_NO_POLICY",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": false,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [],
+    "report_section": "parcel",
+    "section": "parcel",
+    "source_id": "uldk",
+    "source_name": "ULDK",
+    "source_version": null,
+    "status": "available"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Nie wszystkie warstwy/akty źródła podają datę zestawu; wspólny stan na jest nieznany.",
+    "data_release_id": null,
+    "fetched_at": "2026-12-22T00:35:48.028726Z",
+    "freshness": {
+     "age_seconds": 1,
+     "basis": null,
+     "date_basis": "fetched_at",
+     "max_age_days": null,
+     "reason_code": "FRESHNESS_NO_POLICY",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "MPZP_SOURCE_UNAVAILABLE",
+     "KIMPZP_SERVICE_ERROR",
+     "MPZP_DISCOVERY_UNAVAILABLE"
+    ],
+    "report_section": "mpzp",
+    "section": "mpzp",
+    "source_id": "kimpzp",
+    "source_name": "KIMPZP",
+    "source_version": null,
+    "status": "unavailable"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": "2026-09-28T10:00:00Z",
+    "freshness": {
+     "age_seconds": 7310149,
+     "basis": null,
+     "date_basis": "fetched_at",
+     "max_age_days": null,
+     "reason_code": "FRESHNESS_NO_POLICY",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "POG_COVERAGE_PARTIAL",
+     "POG_REVIEW_REQUIRED",
+     "SOURCE_ID_UNRESOLVED"
+    ],
+    "report_section": "pog",
+    "section": "pog",
+    "source_id": null,
+    "source_name": "POG_APP",
+    "source_version": null,
+    "status": "partial"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": "2026-09-28T10:00:00Z",
+    "freshness": {
+     "age_seconds": 7310149,
+     "basis": null,
+     "date_basis": "fetched_at",
+     "max_age_days": null,
+     "reason_code": "FRESHNESS_NO_POLICY",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "POG_COVERAGE_PARTIAL",
+     "POG_REVIEW_REQUIRED",
+     "SOURCE_ID_UNRESOLVED"
+    ],
+    "report_section": "pog",
+    "section": "pog_overlays",
+    "source_id": null,
+    "source_name": "POG_APP",
+    "source_version": null,
+    "status": "partial"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": null,
+    "freshness": {
+     "age_seconds": null,
+     "basis": "project_decision",
+     "date_basis": "fetched_at",
+     "max_age_days": 7,
+     "reason_code": "FRESHNESS_NO_FETCH_TIME",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "SOURCE_REVIEW_REQUIRED"
+    ],
+    "report_section": "environment",
+    "section": "flood",
+    "source_id": "isok",
+    "source_name": "ISOK",
+    "source_version": null,
+    "status": "available"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": null,
+    "freshness": {
+     "age_seconds": null,
+     "basis": "project_decision",
+     "date_basis": "fetched_at",
+     "max_age_days": 7,
+     "reason_code": "FRESHNESS_NO_FETCH_TIME",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "SOURCE_REVIEW_REQUIRED"
+    ],
+    "report_section": "environment",
+    "section": "nature",
+    "source_id": "gdos",
+    "source_name": "GDOŚ",
+    "source_version": null,
+    "status": "available"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Odpowiedź źródła nie zawiera daty zestawu ani nagłówka Last-Modified.",
+    "data_release_id": null,
+    "fetched_at": "2026-12-22T00:35:47.809289Z",
+    "freshness": {
+     "age_seconds": 1,
+     "basis": "project_decision",
+     "date_basis": "fetched_at",
+     "max_age_days": 7,
+     "reason_code": null,
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "fresh"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "SOURCE_REVIEW_REQUIRED"
+    ],
+    "report_section": "terrain",
+    "section": "terrain",
+    "source_id": "nmt",
+    "source_name": "NMT",
+    "source_version": null,
+    "status": "available"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": "2026-09-28T10:00:00Z",
+    "freshness": {
+     "age_seconds": 7310149,
+     "basis": null,
+     "date_basis": "fetched_at",
+     "max_age_days": null,
+     "reason_code": "FRESHNESS_NO_POLICY",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": false,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "KIUT_PREVIEW_ONLY"
+    ],
+    "report_section": "infrastructure",
+    "section": "utilities",
+    "source_id": "kiut_wms",
+    "source_name": "KIUT (GUGiK)",
+    "source_version": null,
+    "status": "partial"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": null,
+    "freshness": {
+     "age_seconds": null,
+     "basis": "project_decision",
+     "date_basis": "fetched_at",
+     "max_age_days": 365,
+     "reason_code": "FRESHNESS_NO_FETCH_TIME",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": false,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "NO_ACTIVE_RELEASE"
+    ],
+    "report_section": "infrastructure",
+    "section": "transport",
+    "source_id": "bdot10k",
+    "source_name": "BDOT10k",
+    "source_version": null,
+    "status": "no_coverage"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": null,
+    "freshness": {
+     "age_seconds": null,
+     "basis": "project_decision",
+     "date_basis": "fetched_at",
+     "max_age_days": 365,
+     "reason_code": "FRESHNESS_NO_FETCH_TIME",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "NO_ACTIVE_RELEASE"
+    ],
+    "report_section": "environment",
+    "section": "land_cover",
+    "source_id": "bdot10k",
+    "source_name": "BDOT10k",
+    "source_version": null,
+    "status": "no_coverage"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": null,
+    "freshness": {
+     "age_seconds": null,
+     "basis": null,
+     "date_basis": "fetched_at",
+     "max_age_days": null,
+     "reason_code": "FRESHNESS_NO_FETCH_TIME",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "EGIB_CONTRACT_REQUIRED"
+    ],
+    "report_section": "parcel",
+    "section": "egib",
+    "source_id": "egib_powiat_wfs",
+    "source_name": "EGiB (powiatowa usługa WFS)",
+    "source_version": null,
+    "status": "no_coverage"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+    "data_release_id": null,
+    "fetched_at": null,
+    "freshness": {
+     "age_seconds": null,
+     "basis": "project_decision",
+     "date_basis": "fetched_at",
+     "max_age_days": 365,
+     "reason_code": "FRESHNESS_NO_FETCH_TIME",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": false,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "NO_ACTIVE_RELEASE"
+    ],
+    "report_section": "infrastructure",
+    "section": "buildings",
+    "source_id": "bdot10k",
+    "source_name": "BDOT10k",
+    "source_version": null,
+    "status": "no_coverage"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Zbiór SOPO nie podaje daty zestawu; aktualność terenowa jest atrybutem gminy w warstwie stanu prac.",
+    "data_release_id": null,
+    "fetched_at": null,
+    "freshness": {
+     "age_seconds": null,
+     "basis": "project_decision",
+     "date_basis": "fetched_at",
+     "max_age_days": 7,
+     "reason_code": "FRESHNESS_NO_FETCH_TIME",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "LANDSLIDES_NOT_RECORDED"
+    ],
+    "report_section": "environment",
+    "section": "landslides",
+    "source_id": "sopo_rest",
+    "source_name": "PIG-PIB SOPO10k",
+    "source_version": null,
+    "status": "unknown"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Rejestry CBDH i CBDG nie podają daty zestawu (aktualizacja codzienna wg dane.gov.pl); mapa 1:300 000 jest opracowaniem archiwalnym.",
+    "data_release_id": null,
+    "fetched_at": null,
+    "freshness": {
+     "age_seconds": null,
+     "basis": "project_decision",
+     "date_basis": "fetched_at",
+     "max_age_days": 7,
+     "reason_code": "FRESHNESS_NO_FETCH_TIME",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "GEOLOGY_NOT_RECORDED"
+    ],
+    "report_section": "environment",
+    "section": "geology",
+    "source_id": "pig_geology_rest",
+    "source_name": "PIG-PIB — mapa geologiczno-inżynierska 1:300 000, CBDH, CBDG",
+    "source_version": null,
+    "status": "unknown"
+   },
+   {
+    "data_as_of": null,
+    "data_as_of_basis": null,
+    "data_as_of_reason": "Sekcja nie ma źródła z datą zestawu danych.",
+    "data_release_id": null,
+    "fetched_at": null,
+    "freshness": {
+     "age_seconds": null,
+     "basis": null,
+     "date_basis": "fetched_at",
+     "max_age_days": null,
+     "reason_code": "FRESHNESS_NO_SOURCE",
+     "reference_at": "2026-12-22T00:35:49.574900Z",
+     "state": "unknown"
+    },
+    "manual_review_required": true,
+    "policy_version": "quality-policy/1+279856f5dc95",
+    "reason_codes": [
+     "MPZP_ZONES_MISSING",
+     "COMPATIBILITY_REVIEW_REQUIRED",
+     "DERIVED_SECTION"
+    ],
+    "report_section": "pog",
+    "section": "mpzp_pog_relation",
+    "source_id": null,
+    "source_name": null,
+    "source_version": null,
+    "status": "unknown"
+   }
+  ]
+ },
+ "sources": [
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 1.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-12-22T00:35:47.215193Z",
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": "uldk",
+   "source_name": "ULDK",
+   "source_url": "https://uldk.gugik.gov.pl/",
+   "source_version": null
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.9,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-09-28T10:00:00Z",
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": null,
+   "source_name": "KIUT (GUGiK)",
+   "source_url": "https://kiut.example.test/wms",
+   "source_version": null
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.9,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-09-28T10:00:00Z",
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": null,
+   "source_name": "KIUT",
+   "source_url": "https://kiut.example.test/wfs",
+   "source_version": null
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": "912ed836be23cb99ed3899129b8b9fd5f6e8b2f99cbb5e4aa04ea97f509043ec",
+   "confidence": 0.5,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Odpowiedź źródła nie zawiera daty zestawu ani nagłówka Last-Modified.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-12-22T00:35:47.809289Z",
+   "manual_review_required": true,
+   "response_status": 200,
+   "source_id": "nmt",
+   "source_name": "NMT",
+   "source_url": "https://services.gugik.gov.pl/nmt/?request=GetMinMaxByPolygon&polygon_sha256=22554d2b4f993158080a1c3113c36849e03ef8c8978d868efc0dcc063e945fe9&vertex_count=76",
+   "source_version": null
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.65,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-07-16T12:00:00Z",
+   "manual_review_required": true,
+   "response_status": 200,
+   "source_id": null,
+   "source_name": "POG_GMINA_WMS",
+   "source_url": "https://pog.example.test/wms",
+   "source_version": null
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.9,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-09-28T10:00:00Z",
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": null,
+   "source_name": "POG_APP",
+   "source_url": "https://bip.example.test/pog.gml",
+   "source_version": null
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.3,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Nie wszystkie warstwy/akty źródła podają datę zestawu; wspólny stan na jest nieznany.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-12-22T00:35:48.028726Z",
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "kimpzp",
+   "source_name": "KIMPZP",
+   "source_url": "https://mapy.geoportal.gov.pl/wss/ext/KrajowaIntegracjaMiejscowychPlanowZagospodarowaniaPrzestrzennego",
+   "source_version": null
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "bdot10k",
+   "source_name": "BDOT10k",
+   "source_url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/BDOT/WFS/PobieranieBDOT10k?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities",
+   "source_version": null
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Usługi NID nie podają daty zestawu danych w odpowiedzi; rejestry są aktualizowane kwartalnie (dane.gov.pl, NID).",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "nid_heritage_wfs",
+   "source_name": "NID — Pomniki Historii i Światowe Dziedzictwo (WFS)",
+   "source_url": null,
+   "source_version": "WFS 2.0.0: Pomniki Historii, Światowe Dziedzictwo UNESCO (NID)"
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Zbiór SOPO nie podaje daty zestawu; aktualność terenowa jest atrybutem gminy w warstwie stanu prac.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "sopo_rest",
+   "source_name": "PIG-PIB SOPO10k",
+   "source_url": "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geozagrozenia/sopo_obszary/MapServer",
+   "source_version": null
+  },
+  {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.0,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Rejestry CBDH i CBDG nie podają daty zestawu (aktualizacja codzienna wg dane.gov.pl); mapa 1:300 000 jest opracowaniem archiwalnym.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": null,
+   "manual_review_required": true,
+   "response_status": null,
+   "source_id": "pig_geology_rest",
+   "source_name": "PIG-PIB — mapa geologiczno-inżynierska 1:300 000, CBDH, CBDG",
+   "source_url": "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geoinz/pmgip300k/MapServer",
+   "source_version": null
+  }
+ ],
+ "status": "partial",
+ "terrain": {
+  "crosscheck": null,
+  "elevation_method": "polygon_service",
+  "elevation_note": "Raster WCS niedostępny — wysokości z GetMinMaxByPolygon; siatka 4,00 m, mniejsza dokładność.",
+  "grid_size_m": 4.0,
+  "height_difference_m": 3.4,
+  "max_height_m": 115.7,
+  "min_height_m": 112.3,
+  "reason_code": null,
+  "relief": null,
+  "sampled_points": 676,
+  "schema_version": "1.1",
+  "source": {
+   "act_version": null,
+   "artifact_sha256": "912ed836be23cb99ed3899129b8b9fd5f6e8b2f99cbb5e4aa04ea97f509043ec",
+   "confidence": 0.5,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Odpowiedź źródła nie zawiera daty zestawu ani nagłówka Last-Modified.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-12-22T00:35:47.809289Z",
+   "manual_review_required": true,
+   "response_status": 200,
+   "source_id": "nmt",
+   "source_name": "NMT",
+   "source_url": "https://services.gugik.gov.pl/nmt/?request=GetMinMaxByPolygon&polygon_sha256=22554d2b4f993158080a1c3113c36849e03ef8c8978d868efc0dcc063e945fe9&vertex_count=76",
+   "source_version": null
+  },
+  "status": "available",
+  "warnings": [
+   "Powierzchnia poligonu zwrócona przez NMT (10000.00 m2) różni się od powierzchni geometrii działki (15893.46 m2) — wynik deniwelacji może dotyczyć innego obszaru i wymaga ręcznej weryfikacji."
+  ]
+ },
+ "utilities_preview": {
+  "county_name": "Warszawa",
+  "coverage_status": "covered",
+  "layer_available": true,
+  "note": "Podgląd nie służy do odległości.",
+  "reason_code": null,
+  "source": {
+   "act_version": null,
+   "artifact_sha256": null,
+   "confidence": 0.9,
+   "data_as_of": null,
+   "data_as_of_basis": null,
+   "data_as_of_reason": "Źródło nie podaje daty zestawu danych w dostępnej odpowiedzi.",
+   "data_as_of_status": "unknown",
+   "data_release_id": null,
+   "fetched_at": "2026-09-28T10:00:00Z",
+   "manual_review_required": false,
+   "response_status": null,
+   "source_id": null,
+   "source_name": "KIUT (GUGiK)",
+   "source_url": "https://kiut.example.test/wms",
+   "source_version": null
+  }
+ },
+ "warnings": [
+  {
+   "code": "NMT_WARNING",
+   "codes": [
+    "NMT_WARNING"
+   ],
+   "message": "Powierzchnia poligonu zwrócona przez NMT (10000.00 m2) różni się od powierzchni geometrii działki (15893.46 m2) — wynik deniwelacji może dotyczyć innego obszaru i wymaga ręcznej weryfikacji.",
+   "sections": [
+    "nmt"
+   ],
+   "severity": "warning",
+   "source_name": "nmt"
+  },
+  {
+   "code": "ROAD_CONTEXT_NO_ACTIVE_RELEASE",
+   "codes": [
+    "ROAD_CONTEXT_NO_ACTIVE_RELEASE"
+   ],
+   "message": "Brak aktywnego wydania danych BDOT10k — kontekstu drogowego nie sprawdzono. Nie oznacza to braku drogi.",
+   "sections": [
+    "bdot10k"
+   ],
+   "severity": "warning",
+   "source_name": "bdot10k"
+  },
+  {
+   "code": "NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE",
+   "codes": [
+    "NEIGHBOUR_BUILDINGS_NO_ACTIVE_RELEASE"
+   ],
+   "message": "Brak aktywnego wydania danych BDOT10k — zabudowy nie sprawdzono. Nie oznacza to braku budynków.",
+   "sections": [
+    "bdot10k"
+   ],
+   "severity": "warning",
+   "source_name": "bdot10k"
+  },
+  {
+   "code": "POWER_LINES_NO_ACTIVE_RELEASE",
+   "codes": [
+    "POWER_LINES_NO_ACTIVE_RELEASE"
+   ],
+   "message": "Brak aktywnego wydania danych BDOT10k — linii energetycznych nie sprawdzono. Nie oznacza to braku linii.",
+   "sections": [
+    "bdot10k"
+   ],
+   "severity": "warning",
+   "source_name": "bdot10k"
+  },
+  {
+   "code": "LAND_COVER_NO_ACTIVE_RELEASE",
+   "codes": [
+    "LAND_COVER_NO_ACTIVE_RELEASE"
+   ],
+   "message": "Niepełne lub niedostępne dane pokrycia terenu. Brak danych nie oznacza braku lasu ani ograniczeń.",
+   "sections": [
+    "bdot10k"
+   ],
+   "severity": "warning",
+   "source_name": "bdot10k"
+  },
+  {
+   "code": "MARKET_FEATURE_DISABLED",
+   "codes": [
+    "MARKET_FEATURE_DISABLED"
+   ],
+   "message": "Nie udało się odczytać kontekstu rynku (RCN). Brak danych nie oznacza braku transakcji.",
+   "sections": [
+    "rcn_wfs"
+   ],
+   "severity": "warning",
+   "source_name": "rcn_wfs"
+  },
+  {
+   "code": "ADDITIONAL_NOISE_FEATURE_DISABLED",
+   "codes": [
+    "ADDITIONAL_NOISE_FEATURE_DISABLED"
+   ],
+   "message": "Nie udało się ustalić klasy „Hałas”. Brak danych nie oznacza braku ograniczeń.",
+   "sections": [
+    "ekoportal_noise_wfs"
+   ],
+   "severity": "warning",
+   "source_name": "ekoportal_noise_wfs"
+  },
+  {
+   "code": "ADDITIONAL_AIR_QUALITY_FEATURE_DISABLED",
+   "codes": [
+    "ADDITIONAL_AIR_QUALITY_FEATURE_DISABLED"
+   ],
+   "message": "Nie udało się ustalić klasy „Jakość powietrza”. Brak danych nie oznacza braku ograniczeń.",
+   "sections": [
+    "gios_api"
+   ],
+   "severity": "warning",
+   "source_name": "gios_api"
+  },
+  {
+   "code": "ADDITIONAL_GEOLOGY_FEATURE_DISABLED",
+   "codes": [
+    "ADDITIONAL_GEOLOGY_FEATURE_DISABLED"
+   ],
+   "message": "Nie udało się ustalić klasy „Geologia”. Brak danych nie oznacza braku ograniczeń.",
+   "sections": [
+    "pig_geoinz_atlas"
+   ],
+   "severity": "warning",
+   "source_name": "pig_geoinz_atlas"
+  },
+  {
+   "code": "ADDITIONAL_HYDROGEOLOGY_FEATURE_DISABLED",
+   "codes": [
+    "ADDITIONAL_HYDROGEOLOGY_FEATURE_DISABLED"
+   ],
+   "message": "Nie udało się ustalić klasy „Hydrogeologia (GZWP)”. Brak danych nie oznacza braku ograniczeń.",
+   "sections": [
+    "gzwp_wfs"
+   ],
+   "severity": "warning",
+   "source_name": "gzwp_wfs"
+  },
+  {
+   "code": "ADDITIONAL_FORESTS_FEATURE_DISABLED",
+   "codes": [
+    "ADDITIONAL_FORESTS_FEATURE_DISABLED"
+   ],
+   "message": "Nie udało się ustalić klasy „Lasy”. Brak danych nie oznacza braku ograniczeń.",
+   "sections": [
+    "bdot10k"
+   ],
+   "severity": "warning",
+   "source_name": "bdot10k"
+  },
+  {
+   "code": "ADDITIONAL_SUNLIGHT_FEATURE_DISABLED",
+   "codes": [
+    "ADDITIONAL_SUNLIGHT_FEATURE_DISABLED"
+   ],
+   "message": "Nie udało się ustalić klasy „Nasłonecznienie (model)”. Brak danych nie oznacza braku ograniczeń.",
+   "sections": [
+    "sunlight"
+   ],
+   "severity": "warning",
+   "source_name": "sunlight"
+  },
+  {
+   "code": "ADDITIONAL_LANDSLIDES_FEATURE_DISABLED",
+   "codes": [
+    "ADDITIONAL_LANDSLIDES_FEATURE_DISABLED"
+   ],
+   "message": "Nie udało się ustalić klasy „Osuwiska”. Brak danych nie oznacza braku ograniczeń.",
+   "sections": [
+    "sopo_rest"
+   ],
+   "severity": "warning",
+   "source_name": "sopo_rest"
+  },
+  {
+   "code": "HERITAGE_FEATURE_DISABLED",
+   "codes": [
+    "HERITAGE_FEATURE_DISABLED"
+   ],
+   "message": "Kontekst zabytków jest wyłączony w konfiguracji — zabytków nie sprawdzono.",
+   "sections": [
+    "nid_heritage_wfs"
+   ],
+   "severity": "warning",
+   "source_name": "nid_heritage_wfs"
+  },
+  {
+   "code": "MPZP_DISCOVERY_UNAVAILABLE",
+   "codes": [
+    "MPZP_DISCOVERY_UNAVAILABLE"
+   ],
+   "message": "Usługa MPZP gminy w KIMPZP zwróciła błąd albo nie odpowiedziała dla żadnego punktu działki. Nie ustalono, czy obowiązuje plan — błąd źródła nie oznacza braku ograniczeń.",
+   "sections": [
+    "mpzp"
+   ],
+   "severity": "error",
+   "source_name": "mpzp"
+  },
+  {
+   "code": "MPZP_WARNING",
+   "codes": [
+    "MPZP_WARNING"
+   ],
+   "message": "To jest wstępne rozpoznanie (discovery) na próbce punktów, nie finalne przecięcie geometrii wektorowej działki ze strefami MPZP.",
+   "sections": [
+    "mpzp"
+   ],
+   "severity": "warning",
+   "source_name": "mpzp"
+  },
+  {
+   "code": "NO_LOCAL_RELEASE",
+   "codes": [
+    "NO_LOCAL_RELEASE"
+   ],
+   "message": "Brak lokalnych danych POG (≠ brak planu). Sprawdź pokrycie danych lub poproś o import gminy.",
+   "sections": [
+    "pog"
+   ],
+   "severity": "warning",
+   "source_name": "pog"
+  },
+  {
+   "code": "POG_ZONE_NOT_INTERSECTED",
+   "codes": [
+    "POG_ZONE_NOT_INTERSECTED"
+   ],
+   "message": "Nie znaleziono powierzchniowego przecięcia działki ze strefą planistyczną POG.",
+   "sections": [
+    "pog"
+   ],
+   "severity": "warning",
+   "source_name": "pog"
+  },
+  {
+   "code": "OUZ_DATA_UNAVAILABLE",
+   "codes": [
+    "OUZ_DATA_UNAVAILABLE"
+   ],
+   "message": "Brak danych geometrycznych OUZ nie potwierdza położenia działki poza OUZ.",
+   "sections": [
+    "ouz"
+   ],
+   "severity": "info",
+   "source_name": "ouz"
+  },
+  {
+   "code": "POG_ACT_WITHOUT_PARCEL_FEATURES",
+   "codes": [
+    "POG_ACT_WITHOUT_PARCEL_FEATURES"
+   ],
+   "message": "Akt POG ma dane przestrzenne, ale żaden obiekt nie przecina działki; dane wymagają weryfikacji.",
+   "sections": [
+    "pog"
+   ],
+   "severity": "warning",
+   "source_name": "pog"
+  },
+  {
+   "code": "POG_IMPORT_QUEUED",
+   "codes": [
+    "POG_IMPORT_QUEUED"
+   ],
+   "message": "Plan ogólny gminy 146510 jest opublikowany w Rejestrze Urbanistycznym, ale nie ma go jeszcze w lokalnym stanie danych. Import tej gminy został zlecony w tle (zlecenie #1, stan: queued); kolejna analiza użyje danych lokalnych i pokaże strefy. Brak lokalnych danych nie oznacza braku planu.",
+   "sections": [
+    "pog"
+   ],
+   "severity": "info",
+   "source_name": "pog"
+  },
+  {
+   "code": "MPZP_POG_INPUT_INCOMPLETE",
+   "codes": [
+    "MPZP_POG_INPUT_INCOMPLETE"
+   ],
+   "message": "Ocena relacji MPZP–POG wymaga ustalonych stref obu aktów na działce.",
+   "sections": [
+    "pog"
+   ],
+   "severity": "warning",
+   "source_name": "pog"
+  }
+ ]
+}
