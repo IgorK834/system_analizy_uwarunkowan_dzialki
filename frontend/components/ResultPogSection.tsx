@@ -4,6 +4,7 @@ import { PogOfficialSources } from "@/components/PogOfficialSources";
 import { PogZoneShareChart } from "@/components/PogZoneShareChart";
 import { evidenceReference, label as codeLabel } from "@/lib/labels";
 import {
+  areaMembershipLabel,
   coverageStatusLabel,
   dataAvailabilityLabel,
   formatPlDate,
@@ -86,11 +87,11 @@ export function PogSection({ result }: { result: AnalyzeResponse }) {
             </div>
             <div>
               <dt>Obszar uzupełnienia zabudowy (OUZ)</dt>
-              <dd>{pog.in_ouz ? "Tak" : "Nie"}</dd>
+              <dd>{areaMembershipLabel(pog.in_ouz, pog.coverage_status)}</dd>
             </div>
             <div>
               <dt>Obszar śródmiejski</dt>
-              <dd>{pog.in_downtown_area ? "Tak" : "Nie"}</dd>
+              <dd>{areaMembershipLabel(pog.in_downtown_area, pog.coverage_status)}</dd>
             </div>
           </dl>
           <PogZoneShareChart zones={pog.zones} />

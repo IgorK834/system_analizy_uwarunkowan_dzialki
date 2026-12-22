@@ -113,17 +113,17 @@ def _pog_context(pog: PogResult | None) -> dict[str, Any] | None:
                 "Tabela 4.4. Obszar uzupełnienia zabudowy (OUZ)",
                 pog.ouz,
                 pog,
-                decision=_format_bool(pog.in_ouz),
+                decision=_membership(pog.in_ouz, pog),
                 decision_label="Działka w OUZ (decyzja wg jawnych progów)",
                 total=(pog.ouz_intersection_area_sqm, pog.ouz_intersection_pct),
-                touches=pog.touches_ouz_boundary,
+                touches=pog.touches_ouz_boundary if _absence_established(pog) or pog.in_ouz else None,
             ),
             _overlay_group(
                 "downtown",
                 "Tabela 4.5. Obszar zabudowy śródmiejskiej (OZS)",
                 pog.downtown_areas,
                 pog,
-                decision=_format_bool(pog.in_downtown_area),
+                decision=_membership(pog.in_downtown_area, pog),
                 decision_label="Działka w OZS",
             ),
             _overlay_group(
@@ -204,6 +204,16 @@ def _profile(profile: Any) -> dict[str, str]:
     }
 
 
+def _absence_established(pog: PogResult) -> bool:
+    """Czy zakres danych POG pozwala stwierdzić BRAK obszaru na działce (a nie tylko brak danych)."""
+    return pog.coverage_status in {"available", "no_act_confirmed"}
+
+
+def _membership(inside: bool, pog: PogResult) -> str:
+    """Położenie w OUZ/OZS: ``False`` w wyniku oznacza też „nie ustalono”, więc „nie” wymaga pełnego zakresu danych."""
+    return _format_bool(inside) if inside or _absence_established(pog) else "nie ustalono"
+
+
 def _overlay_group(
     group_id: str,
     title: str,
@@ -224,7 +234,7 @@ def _overlay_group(
     elif not items:
         empty = (
             "Sprawdzono — brak obszaru przecinającego działkę."
-            if pog.coverage_status in {"available", "no_act_confirmed"}
+            if _absence_established(pog)
             else "Nie ustalono — zakres danych POG nie pozwala stwierdzić braku obszaru "
             f"({COVERAGE_STATUS_LABELS_PL[pog.coverage_status]})."
         )

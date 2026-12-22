@@ -1777,7 +1777,10 @@ class PogResult(BaseModel):
     )
     in_ouz: bool = Field(
         default=False,
-        description="Czy działka ma istotne powierzchniowe przecięcie z OUZ.",
+        description=(
+            "Czy działka ma istotne powierzchniowe przecięcie z OUZ. ``false`` oznacza też „nie ustalono”: brak "
+            "przecięcia jest stwierdzony tylko przy ``coverage_status`` ``available`` albo ``no_act_confirmed``."
+        ),
     )
     area_ratio: float | None = Field(
         default=None,
@@ -1787,7 +1790,10 @@ class PogResult(BaseModel):
     )
     in_downtown_area: bool = Field(
         default=False,
-        description="Czy działka ma powierzchniowe przecięcie z obszarem śródmiejskim POG.",
+        description=(
+            "Czy działka ma powierzchniowe przecięcie z obszarem śródmiejskim POG. ``false`` oznacza też „nie ustalono” "
+            "(zasada jak dla ``in_ouz``)."
+        ),
     )
     uchwala_nr: str | None = Field(
         default=None,

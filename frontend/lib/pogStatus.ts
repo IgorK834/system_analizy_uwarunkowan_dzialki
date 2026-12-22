@@ -69,6 +69,15 @@ export function dataAvailabilityLabel(value: string | null | undefined): string 
     : POG_DATA_AVAILABILITY_LABELS.unavailable;
 }
 
+/**
+ * Położenie działki w OUZ / obszarze śródmiejskim. `false` w wyniku oznacza też „nie ustalono”, więc „Nie” pokazujemy
+ * tylko wtedy, gdy zakres danych pozwala stwierdzić brak obszaru (ta sama reguła co w tabelach 4.4 i 4.5 raportu PDF).
+ */
+export function areaMembershipLabel(inside: boolean, coverage: PogCoverageStatus): string {
+  if (inside) return "Tak";
+  return coverage === "available" || coverage === "no_act_confirmed" ? "Nie" : "Nie ustalono";
+}
+
 /** Data w formacie dd.mm.rrrr (UTC) — ten sam co `%d.%m.%Y` w raporcie PDF. */
 export function formatPlDate(value: string | null | undefined): string | null {
   if (!value) return null;

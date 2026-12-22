@@ -485,3 +485,24 @@ def test_report_note_names_the_omitted_slivers_and_is_absent_without_them() -> N
     assert _slivers_note(PogResult(touches_ouz_boundary=False, zones=[main])) is None
     assert "artefaktów styku" in (_slivers_note(PogResult(touches_ouz_boundary=False, zones=[main], topological_slivers=[sliver(str(i), 0.1, 0.01) for i in range(5)])) or "")
     assert "Pominięto 1 artefakt styku" in (_slivers_note(PogResult(touches_ouz_boundary=False, zones=[main], topological_slivers=[sliver("a", 0.1, 0.01)])) or "")
+
+
+@pytest.mark.parametrize(
+    ("coverage", "outside"),
+    [
+        ("available", "nie"), ("no_act_confirmed", "nie"),
+        ("partial", "nie ustalono"), ("act_without_spatial_data", "nie ustalono"), ("unknown", "nie ustalono"),
+    ],
+)
+def test_ouz_and_downtown_decision_never_reads_missing_data_as_outside(coverage: str, outside: str) -> None:
+    """Tabele 4.4 i 4.5: ``False`` przy niepełnym zakresie danych to „nie ustalono”, a nie „nie” (ani „styk: nie”)."""
+    from app.schemas.analyze import PogResult
+    from app.services.report_sections.pog import _pog_context
+
+    pog = PogResult(touches_ouz_boundary=False).model_copy(update={"coverage_status": coverage})
+    ouz, downtown = _pog_context(pog)["overlays"][:2]  # type: ignore[index]
+    inside = _pog_context(pog.model_copy(update={"in_ouz": True, "in_downtown_area": True}))["overlays"]  # type: ignore[index]
+
+    assert (ouz["decision"], downtown["decision"]) == (outside, outside)
+    assert ouz["touches"] == ("nie" if outside == "nie" else None)
+    assert [group["decision"] for group in inside[:2]] == ["tak", "tak"]

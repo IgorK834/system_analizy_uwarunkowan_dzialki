@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  areaMembershipLabel,
   NO_GEOMETRY_IS_NOT_NO_PLAN,
   POG_COVERAGE_STATUS_LABELS,
   POG_DATA_AVAILABILITY_LABELS,
@@ -132,5 +133,17 @@ describe("pogStatus", () => {
         status_confirmed_at: null,
       }),
     ).toEqual([]);
+  });
+});
+
+describe("areaMembershipLabel", () => {
+  it.each(["available", "no_act_confirmed"] as const)("%s pozwala stwierdzić brak obszaru", (coverage) => {
+    expect(areaMembershipLabel(false, coverage)).toBe("Nie");
+    expect(areaMembershipLabel(true, coverage)).toBe("Tak");
+  });
+
+  it.each(["partial", "act_without_spatial_data", "unknown"] as const)("%s nie zamienia braku danych w „Nie”", (coverage) => {
+    expect(areaMembershipLabel(false, coverage)).toBe("Nie ustalono");
+    expect(areaMembershipLabel(true, coverage)).toBe("Tak");
   });
 });

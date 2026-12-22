@@ -908,6 +908,10 @@ describe("ResultPanel", () => {
 
     expect(screen.getByText("Brak metadanych źródła.")).toBeVisible();
     expect(screen.getByText("Wynik POG wymaga ręcznej weryfikacji.")).toBeVisible();
+    // Brak danych POG to nie „poza OUZ”: `in_ouz: false` przy nieustalonym zakresie nie może być pokazane jako „Nie”.
+    for (const term of ["Obszar uzupełnienia zabudowy (OUZ)", "Obszar śródmiejski"]) {
+      expect(screen.getByText(term, { selector: "dt" }).nextElementSibling).toHaveTextContent(/^Nie ustalono$/);
+    }
   });
 
   it("pokazuje wszystkie trzy strefy POG i rozróżnia null od zera", () => {
