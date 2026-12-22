@@ -1423,6 +1423,8 @@ export type PowerLinesResult = {
 
 export type LandslideActivityClass = "continuous" | "periodic" | "inactive";
 export type LandslideKind = "activity_zone" | "threatened_area";
+/** Pasmo tolerancji ±10 m (SOPO10k, skala 1:10 000): bez pola i udziału przecięcia, bo SOPO nie łączymy z precyzją EGiB. */
+export type LandslideRelation = "within_or_near" | "outside";
 
 /** Strefa aktywności osuwiska albo teren zagrożony z SOPO10k (#315): fakty geometryczne, bez oceny stateczności. */
 export type LandslideItem = {
@@ -1430,10 +1432,9 @@ export type LandslideItem = {
   kind: LandslideKind;
   activity_class: LandslideActivityClass | null;
   landslide_id: string | null;
-  distance_m: number;
-  relation: PowerLineRelation;
-  intersection_area_sqm: number | null;
-  intersection_pct: number | null;
+  /** Odległość zaokrąglona do 10 m, tylko poza pasem tolerancji ±10 m; null w pasie (null ≠ 0 m). */
+  distance_m: number | null;
+  relation: LandslideRelation;
   geometry_geojson: Record<string, unknown> | null;
 };
 
@@ -1444,8 +1445,9 @@ export type LandslidesSummary = {
   periodic_count: number;
   inactive_count: number;
   threatened_area_count: number;
-  intersecting_count: number;
-  /** null, gdy w promieniu nie znaleziono stref (null ≠ 0 m). */
+  /** Strefy obejmujące działkę lub leżące w pasie tolerancji ±10 m. */
+  within_or_near_count: number;
+  /** Zaokrąglone do 10 m; null, gdy brak stref albo najbliższa jest w pasie tolerancji (null ≠ 0 m). */
   nearest_distance_m: number | null;
   nearest_active_distance_m: number | null;
   nearest_threatened_distance_m: number | null;

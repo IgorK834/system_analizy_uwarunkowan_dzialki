@@ -12,6 +12,7 @@ from app.shared.data_quality import reason_label_pl
 from app.shared.labels import label
 
 _PDF_LANDSLIDE_ROWS: Final[int] = 12
+NOT_APPLICABLE_NEAR: Final[str] = "— (w zasięgu lub w pasie ±10 m albo brak stref)"
 _STATUS_LABELS: Final[dict[str, str]] = {
     "available": "w promieniu znaleziono strefy osuwisk lub tereny zagrożone",
     "no_match": "nic nie znaleziono w promieniu (nie dowodzi braku osuwiska)",
@@ -21,11 +22,18 @@ _STATUS_LABELS: Final[dict[str, str]] = {
 }
 
 
+def _distance(value: float | None) -> str:
+    """Odległość zaokrąglona do 10 m; ``null`` (pas tolerancji albo brak stref) to „nie dotyczy”, nigdy „0 m”."""
+    return f"ok. {_meters(value, 0)}" if value is not None else NOT_APPLICABLE_NEAR
+
+
 def _landslides_finding(section: LandslidesResult | None) -> tuple[str, str | None]:
     section = section or landslides_from_snapshot(None)
     text = f"Osuwiska i ruchy masowe (SOPO): {_STATUS_LABELS[section.status]}"
     if section.status == "available" and section.summary and section.summary.nearest_distance_m is not None:
-        text += f"; najbliższa strefa {_meters(section.summary.nearest_distance_m, 1)} od działki"
+        text += f"; najbliższa strefa ok. {_meters(section.summary.nearest_distance_m, 0)} od działki (zaokrąglenie do 10 m)"
+    elif section.status == "available" and section.summary and section.summary.within_or_near_count:
+        text += "; strefa w zasięgu działki lub w pasie niepewności mapy (±10 m)"
     if section.status in {"no_match", "no_coverage", "unavailable", "unknown"}:
         text += ". Brak danych nie oznacza braku osuwiska"
     return text, ("computed" if section.status == "available" else None)
@@ -47,11 +55,9 @@ def _landslides_context(section: LandslidesResult | None) -> dict[str, Any]:
                 "periodic": summary.periodic_count,
                 "inactive": summary.inactive_count,
                 "threatened": summary.threatened_area_count,
-                "intersecting": summary.intersecting_count,
-                "nearest": _meters(summary.nearest_distance_m, 1) if summary.nearest_distance_m is not None else NOT_SPECIFIED,
-                "nearest_active": (
-                    _meters(summary.nearest_active_distance_m, 1) if summary.nearest_active_distance_m is not None else NOT_SPECIFIED
-                ),
+                "within_or_near": summary.within_or_near_count,
+                "nearest": _distance(summary.nearest_distance_m),
+                "nearest_active": _distance(summary.nearest_active_distance_m),
             }
             if summary is not None
             else None
@@ -61,11 +67,8 @@ def _landslides_context(section: LandslidesResult | None) -> dict[str, Any]:
                 "id": item.landslide_id or item.item_id,
                 "kind": label("landslide_kind", item.kind),
                 "activity": label("landslide_activity", item.activity_class) if item.activity_class else NOT_SPECIFIED,
-                "distance": _meters(item.distance_m, 1),
+                "distance": _distance(item.distance_m),
                 "relation": label("landslide_relation", item.relation),
-                "overlap": f"{item.intersection_area_sqm:.0f} m² ({item.intersection_pct:.1f}%)".replace(".", ",")
-                if item.intersection_area_sqm is not None and item.intersection_pct is not None
-                else NOT_SPECIFIED,
             }
             for item in section.items[:_PDF_LANDSLIDE_ROWS]
         ],

@@ -14,8 +14,12 @@ from app.modules.analysis.domain.landslides import (
     REASON_FEATURE_DISABLED,
     REASON_NOT_RECORDED,
     REASON_UNEXPECTED_ERROR,
+    ACTIVE_CLASSES,
+    LANDSLIDES_DISCLAIMER,
+    POSITIONAL_TOLERANCE_M,
     SOPO_SOURCE_ID,
     LandslideCandidate,
+    round_distance_m,
 )
 from app.schemas.landslides import (
     LandslideCommune,
@@ -30,6 +34,10 @@ SOPO_SOURCE_NAME: Final[str] = "PIG-PIB SOPO10k"
 LEGACY_LANDSLIDES_WARNING: Final[str] = (
     "Zapis sprzed sekcji osuwisk (#315) — brak informacji o osuwiskach; nie oznacza to braku osuwisk."
 )
+MIGRATED_LANDSLIDES_WARNING: Final[str] = (
+    "Zapis w kontrakcie osuwisk 1.0: pole i udział przecięcia pominięto, a położenie i odległości przeliczono na pasmo tolerancji "
+    "±10 m i krok 10 m (SOPO10k, skala 1:10 000; ADR-064)."
+)
 
 
 def _item(candidate: LandslideCandidate) -> LandslideItem:
@@ -40,7 +48,8 @@ def _item(candidate: LandslideCandidate) -> LandslideItem:
             "kind": candidate.kind,
             "activity_class": candidate.activity_class,
             "landslide_id": candidate.landslide_id,
-            "distance_m": round(candidate.distance_m, 2),
+            "distance_m": candidate.distance_m,
+            "relation": candidate.relation,
         },
     )
     return LandslideItem(
@@ -48,10 +57,8 @@ def _item(candidate: LandslideCandidate) -> LandslideItem:
         kind=candidate.kind,
         activity_class=candidate.activity_class,
         landslide_id=candidate.landslide_id,
-        distance_m=round(candidate.distance_m, 2),
+        distance_m=candidate.distance_m,
         relation=candidate.relation,
-        intersection_area_sqm=round(candidate.intersection_area_sqm, 3) if candidate.intersection_area_sqm is not None else None,
-        intersection_pct=round(candidate.intersection_pct, 4) if candidate.intersection_pct is not None else None,
         geometry_geojson=geometry,
     )
 
@@ -120,7 +127,48 @@ def failed_landslides(error_name: str) -> LandslidesResult:
 def landslides_from_snapshot(raw: dict[str, Any] | None) -> LandslidesResult:
     if raw is None:
         return missing_landslides("unknown", REASON_NOT_RECORDED, warning=LEGACY_LANDSLIDES_WARNING)
+    if str(raw.get("schema_version", "1.0")) == "1.0":
+        raw = _migrate_v1_0(raw)
     return LandslidesResult.model_validate(raw)
+
+
+def _migrate_v1_0(raw: dict[str, Any]) -> dict[str, Any]:
+    """Zapis kontraktu 1.0 (dokładna relacja, odległość, pole/udział przecięcia) -> 1.1; nigdy nie przerywa odczytu.
+
+    Pola przecięcia są odrzucane; ``intersects``/``touches`` oraz odległość do 10 m dają ``within_or_near`` bez odległości,
+    pozostałe odległości są zaokrąglane do 10 m. Podsumowanie jest przeliczane z obiektów (są posortowane od najbliższego).
+    """
+    data = dict(raw)
+    items: list[dict[str, Any]] = []
+    for old in data.get("items") or []:
+        item = {k: v for k, v in old.items() if k not in {"intersection_area_sqm", "intersection_pct"}}
+        distance = item.get("distance_m")
+        near = item.get("relation") in {"intersects", "touches"} or not isinstance(distance, (int, float)) or distance <= POSITIONAL_TOLERANCE_M
+        item["relation"] = "within_or_near" if near else "outside"
+        item["distance_m"] = None if near else round_distance_m(float(distance))
+        props = (item.get("geometry_geojson") or {}).get("properties")
+        if isinstance(props, dict):
+            props["distance_m"] = item["distance_m"]
+            props["relation"] = item["relation"]
+        items.append(item)
+    data["items"] = items
+    summary = data.get("summary")
+    if isinstance(summary, dict):
+        summary = {k: v for k, v in summary.items() if k != "intersecting_count"}
+        ordered = sorted(items, key=lambda i: (i["distance_m"] is not None, i["distance_m"] or 0.0))
+
+        def nearest(group: list[dict[str, Any]]) -> float | None:
+            return group[0]["distance_m"] if group else None
+
+        summary["within_or_near_count"] = sum(1 for i in items if i["relation"] == "within_or_near")
+        summary["nearest_distance_m"] = nearest(ordered)
+        summary["nearest_active_distance_m"] = nearest([i for i in ordered if i.get("activity_class") in ACTIVE_CLASSES])
+        summary["nearest_threatened_distance_m"] = nearest([i for i in ordered if i.get("kind") == "threatened_area"])
+        data["summary"] = summary
+    data["schema_version"] = "1.1"
+    data["interpretation_note"] = LANDSLIDES_DISCLAIMER
+    data["warnings"] = [*(data.get("warnings") or []), MIGRATED_LANDSLIDES_WARNING]
+    return data
 
 
 def landslides_warnings(section: LandslidesResult | None) -> list[WarningMessage]:

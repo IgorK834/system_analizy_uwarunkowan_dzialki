@@ -243,6 +243,22 @@ class RedistributionEvidence(BaseModel):
     statement: str = Field(min_length=10)
 
 
+class RedistributionDecision(BaseModel):
+    """Jawna decyzja właściciela projektu o redystrybucji (2026-12-21), NIE potwierdzenie właściciela danych.
+
+    Obejmuje wyłącznie użycie niekomercyjne i wymaga atrybucji. Nie zastępuje ``redistribution_owner_confirmed`` (pisemna
+    odpowiedź właściciela danych) ani nie jest dowodem: dowody oficjalne zostają w ``redistribution_evidence``. Przy użyciu
+    komercyjnym wartość trzeba ponownie sprawdzić z właścicielem danych.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    basis: Literal["project_owner_decision"]
+    decided_on: date
+    scope: Literal["non_commercial"]
+    attribution_required: Literal[True] = True
+
+
 class DataSourceEntry(BaseModel):
     """Pojedynczy wpis katalogu opisujący kontrakt źródła danych."""
 
@@ -286,6 +302,9 @@ class DataSourceEntry(BaseModel):
     redistribution_evidence: list[RedistributionEvidence] = Field(default_factory=list)
     redistribution_owner_confirmed: bool = False
     redistribution_note: str | None = None
+    # Decyzja właściciela projektu (użycie niekomercyjne) jako jawna podstawa wartości ``allowed``/``derived_only``; nie jest
+    # potwierdzeniem właściciela danych i nie ustawia ``redistribution_owner_confirmed``.
+    redistribution_decision: RedistributionDecision | None = None
     # #334 (decyzja właściciela D-01): czy źródło może być użyte jako podkład w raporcie PDF. Zgoda dotyczy
     # prezentacji (rysunek w raporcie), nie redystrybucji danych; wymaga podstawy i tekstu atrybucji.
     allowed_for_report: bool = False
@@ -374,6 +393,15 @@ class DataSourceEntry(BaseModel):
                 f"Źródło {self.source_id!r} (status {self.status.value!r}) nie może mieć allowed_for_report=true "
                 "bez potwierdzonego kontraktu produkcyjnego."
             )
+        if self.redistribution_decision is not None:
+            if self.redistribution not in ("allowed", "derived_only"):
+                raise ValueError(
+                    f"Źródło {self.source_id!r}: redistribution_decision wymaga redistribution 'allowed' albo 'derived_only'."
+                )
+            if not self.redistribution_note or "niekomercyjn" not in self.redistribution_note.lower():
+                raise ValueError(
+                    f"Źródło {self.source_id!r}: redistribution_decision wymaga redistribution_note opisującego użycie niekomercyjne."
+                )
         if self.redistribution in ("allowed", "derived_only") and (
             self.status is not SourceStatus.PRODUCTION
         ):

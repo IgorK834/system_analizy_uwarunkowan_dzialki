@@ -30,6 +30,10 @@
 #     `redistribution_owner_confirmed: true` oznacza WYŁĄCZNIE pisemną odpowiedź właściciela danych na
 #     zapytanie z `docs/data_sources/redistribution-queries/`; wszędzie jest `false`, bo zapytania nie zostały
 #     wysłane. Bez dowodu nie wolno zmieniać wartości na `allowed`/`derived_only` (pilnuje tego test).
+#     Decyzja właściciela projektu (2026-12-21): `sopo_rest`, `nid_heritage_wfs` i `nid_heritage_wms` mają `allowed` z jawnym
+#     `redistribution_decision` (`project_owner_decision`, zakres `non_commercial`, atrybucja obowiązkowa) obok dowodów
+#     oficjalnych; to NIE jest potwierdzenie właściciela danych (`redistribution_owner_confirmed` nadal `false`),
+#     a użycie komercyjne wymaga ponownego sprawdzenia z właścicielami danych.
 #
 # Weryfikacja ręczna źródeł produkcyjnych: 2026-07-22 (oficjalna dokumentacja
 # Geoportal.gov.pl / GUGiK — usługi ULDK, UUG oraz WMS KIMPZP) oraz 2026-07-30
@@ -1893,8 +1897,10 @@ sources:
       Opis usługi PIG-PIB (MapServer geozagrozenia/sopo_obszary, pole description) stwierdza, że dane SOPO stanowią utwór chroniony prawem autorskim
       i każde wykorzystanie wymaga zacytowania autorów (geoportal.pgi.gov.pl/SOPO/cytowanie); zbiór nr 1297 na dane.gov.pl ma domyślną licencję CC BY 4.0.
       Opis wskazuje cele dopuszczalne (m.in. planowanie przestrzenne, decyzje o warunkach zabudowy) i niewskazane (m.in. analizy przestrzenne łączone
-      z danymi o dużo większej dokładności, np. EGiB). System publikuje wyłącznie wyniki pochodne i orientacyjne (klasa aktywności, pole i udział
-      przecięcia, odległość) z obowiązkowym zastrzeżeniem skali 1:10 000.
+      z danymi o dużo większej dokładności, np. EGiB). Decyzja właściciela projektu z 2026-12-21 (ADR-064): nie łączymy SOPO10k z precyzją EGiB obrysu
+      działki — system nie podaje pola ani udziału przecięcia, położenie jest pasmem tolerancji ±10 m (dokładność graficzna mapy 1:10 000), a odległość
+      jest podawana tylko dla stref poza pasmem, zaokrąglona do 10 m, z obowiązkowym zastrzeżeniem skali 1:10 000 i powodem (inna dokładność SOPO10k niż
+      obrysu z EGiB).
     attribution: "Źródło: PIG-PIB, System Osłony Przeciwosuwiskowej (SOPO10k); autorzy opracowań: geoportal.pgi.gov.pl/SOPO/cytowanie."
     expected_update_interval: "monthly (dane.gov.pl, zbiór 1297); aktualność terenowa per gmina w warstwie sopo_stan"
     freshness_policy:
@@ -1932,21 +1938,28 @@ sources:
       (nie jest pobierana: strefy 13 niosą numer osuwiska). Zasięg: warstwa `sopo_stan` (491 gmin z rokiem zakończenia prac i aktualnością terenową, `query`
       działa) — gmina spoza tej listy nie ma potwierdzonego opracowania (`no_coverage`); w obwiedniach próbnych kilka osuwisk leży także poza tą listą,
       więc wynik na takiej działce nigdy nie jest „brakiem osuwisk”. Przypadek 23/8 (`141801_4.0701.23/8`, Góra Kalwaria): strefy nieaktywne 32,5 i 34,6 m, strefa
-      aktywna okresowo 71,0 m (OnGeo: 33–71 m — zgodne; różnica ok. 0,5–1,6 m wynika z zaokrągleń i migawki). Przypadek przecięcia: `120609_2.0001.151/6`
+      aktywna okresowo 71,0 m (OnGeo: 33–71 m — zgodne; różnica ok. 0,5–1,6 m wynika z zaokrągleń i migawki); w kontrakcie 1.1 raportowane jako 30 m i 70 m (zaokrąglenie do 10 m). Przypadek przecięcia: `120609_2.0001.151/6`
       (Mogilany, strefa aktywna ciągle). Fixtures: backend/tests/fixtures/source_contracts/sopo/ (README.md). Adapter:
       app/modules/analysis/infrastructure/landslides.py. Skala 1:10 000: odległość jest orientacyjna i nie zastępuje opinii geotechnicznej ani dokumentacji
       geologiczno-inżynierskiej (ADR-064). WMS `sopo_wms` pozostaje wyłącznie podglądem (wpis research).
-    redistribution: unconfirmed
+    redistribution: allowed
     redistribution_owner_confirmed: false
+    redistribution_decision:
+      basis: project_owner_decision
+      decided_on: 2026-12-21
+      scope: non_commercial
+      attribution_required: true
     redistribution_evidence:
       - url: "https://api.dane.gov.pl/1.4/datasets/1297"
         retrieved_on: 2026-12-20
         basis: service_metadata
         statement: "Metadane zbioru 1297 (SOPO) na dane.gov.pl: domyślna licencja CC BY 4.0 (license_condition_default_cc40), aktualizacja miesięczna; zasoby to usługa WMS i aplikacje, bez pliku wektorowego."
     redistribution_note: >-
-      Opis usługi PIG-PIB (2026-12-20) zastrzega prawo autorskie i obowiązek cytowania autorów, a dane.gov.pl podaje domyślną CC BY 4.0 dla zbioru, ale usługa
-      identify nie ma własnych warunków, a strona zasad PIG-PIB (zasady-korzystania-z-isp) jest za ochroną antybotową i nie została odczytana (nie obchodzono).
-      Dlatego redystrybucja surowej geometrii (warstwa w pakiecie audytowym) pozostaje niepotwierdzona; wynik pochodny (klasa, odległość, pole) jest w analizie.
+      Decyzja właściciela projektu z 2026-12-21: redystrybucja (warstwa layers/landslides.geojson w pakiecie audytowym) jest dopuszczona, bo to praca
+      niekomercyjna; obowiązkowa atrybucja (autorzy opracowań: geoportal.pgi.gov.pl/SOPO/cytowanie). To NIE jest pisemne potwierdzenie właściciela danych
+      (redistribution_owner_confirmed pozostaje false). Podstawa informacyjna: dane.gov.pl podaje domyślną CC BY 4.0 dla zbioru 1297, a opis usługi PIG-PIB
+      zastrzega prawo autorskie i obowiązek cytowania; usługa identify nie ma własnych warunków, a strona zasad PIG-PIB (zasady-korzystania-z-isp) jest za
+      ochroną antybotową i nie została odczytana (nie obchodzono). Użycie komercyjne wymaga ponownego sprawdzenia z PIG-PIB.
       Zapytanie: docs/data_sources/redistribution-queries/05-pig-pib.md.
 
   - source_id: nid_heritage_wfs
@@ -1971,7 +1984,8 @@ sources:
       licencji (sprawdzono 2026-12-21). Strona NID „Rejestr zabytków" (nid.pl) potwierdza, że dane rejestrowe są dostępne także
       jako usługi sieciowe WMS i WFS, ale nie podaje warunków ponownego wykorzystania. Zbiory rejestrów zabytków
       nieruchomych i archeologicznych na dane.gov.pl mają licencję CC BY 4.0; dla warstw Pomników Historii i UNESCO takiego
-      oświadczenia nie znaleziono, więc traktowane są ostrożnie jak dane pochodne.
+      oświadczenia nie znaleziono; redystrybucja jest dopuszczona decyzją właściciela projektu (2026-12-21, użycie niekomercyjne,
+      atrybucja obowiązkowa), nie potwierdzeniem właściciela danych.
     attribution: "Źródło: Narodowy Instytut Dziedzictwa (NID), usługi sieciowe usluga.zabytek.gov.pl (Pomniki Historii, Światowe Dziedzictwo UNESCO)."
     expected_update_interval: "not_published"
     sla: "not_published"
@@ -1986,8 +2000,13 @@ sources:
       unieważnia warstwę; (4) odpowiedź nie niesie daty zestawu danych (LEGALFOUNDATIONDATE to data wpisu obiektu), więc
       data_as_of jest nieznana. Sekcja obejmuje wyłącznie rejestry NID — nie obejmuje Gminnej Ewidencji Zabytków ani stref
       ochrony konserwatorskiej z MPZP. Adapter: app/modules/analysis/infrastructure/heritage_nid.py; ADR-063.
-    redistribution: derived_only
+    redistribution: allowed
     redistribution_owner_confirmed: false
+    redistribution_decision:
+      basis: project_owner_decision
+      decided_on: 2026-12-21
+      scope: non_commercial
+      attribution_required: true
     redistribution_evidence:
       - url: "https://usluga.zabytek.gov.pl/INSPIRE_WFS_MHD/service.svc/get?SERVICE=WFS&REQUEST=GetCapabilities"
         retrieved_on: 2026-12-21
@@ -1998,8 +2017,9 @@ sources:
         basis: official_terms
         statement: "Zbiór danych NID „Rejestr zabytków nieruchomych” na dane.gov.pl: licencja CC BY 4.0, aktualizacja kwartalna; dotyczy rejestru nieruchomych, nie osobnych warstw Pomników Historii i UNESCO."
     redistribution_note: >-
-      Metadane usługi bez nazwanej licencji; CC BY 4.0 potwierdzono tylko dla zbiorów rejestrów na dane.gov.pl, nie dla tych
-      warstw. Zapytanie: docs/data_sources/redistribution-queries/08-nid-zabytki.md.
+      Decyzja właściciela projektu z 2026-12-21: redystrybucja jest dopuszczona, bo to praca niekomercyjna; obowiązkowa atrybucja (NID). To NIE jest
+      pisemne potwierdzenie właściciela danych. Metadane usługi bez nazwanej licencji; CC BY 4.0 potwierdzono tylko dla zbiorów rejestrów na dane.gov.pl,
+      nie dla tych warstw. Użycie komercyjne wymaga ponownego sprawdzenia z NID. Zapytanie: docs/data_sources/redistribution-queries/08-nid-zabytki.md.
 
   - source_id: nid_heritage_wms
     name: "Zabytki — rejestr zabytków nieruchomych i archeologicznych (NID, WMS INSPIRE PS.ProtectedSites, GetFeatureInfo)"
@@ -2037,8 +2057,13 @@ sources:
       próbkuje do 12 punktów działki (okno 20 x 20 m, piksel 1 m) i oznacza wynik jako orientacyjny
       (REGISTER_WMS_POINT_PROBE_ONLY). Pełny rejestr (CSV bez geometrii: dane.gov.pl 1130 i 210) nie pozwala na przecięcie
       z działką; pełna geometria wymaga uzgodnienia z NID. Adapter: app/modules/analysis/infrastructure/heritage_nid.py; ADR-063.
-    redistribution: derived_only
+    redistribution: allowed
     redistribution_owner_confirmed: false
+    redistribution_decision:
+      basis: project_owner_decision
+      decided_on: 2026-12-21
+      scope: non_commercial
+      attribution_required: true
     redistribution_evidence:
       - url: "https://dane.gov.pl/en/dataset/1130,rejestr-zabytkow-nieruchomych"
         retrieved_on: 2026-12-21
@@ -2049,8 +2074,10 @@ sources:
         basis: official_terms
         statement: "Zbiór danych NID „Rejestr zabytków archeologicznych” na dane.gov.pl: licencja CC BY 4.0, aktualizacja kwartalna, zasób WMS."
     redistribution_note: >-
-      Licencja CC BY 4.0 dotyczy zbiorów danych; usługa WMS nie udostępnia geometrii, a w pakiecie audytowym zapisujemy tylko
-      atrybuty obiektów znalezionych pod punktami działki (warstwa pochodna). Zapytanie: docs/data_sources/redistribution-queries/08-nid-zabytki.md.
+      Decyzja właściciela projektu z 2026-12-21: redystrybucja jest dopuszczona, bo to praca niekomercyjna; obowiązkowa atrybucja (NID). To NIE jest
+      pisemne potwierdzenie właściciela danych. Licencja CC BY 4.0 dotyczy zbiorów danych (dane.gov.pl 1130 i 210); usługa WMS nie udostępnia geometrii,
+      a w pakiecie audytowym zapisujemy tylko atrybuty obiektów znalezionych pod punktami działki. Użycie komercyjne wymaga ponownego sprawdzenia z NID.
+      Zapytanie: docs/data_sources/redistribution-queries/08-nid-zabytki.md.
 
   # --- WARSTWY PLANOWANE (brak potwierdzonych źródeł) -----------------------
 

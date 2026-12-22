@@ -719,16 +719,16 @@
   <h4>Tabela 5.5. Strefy osuwisk i tereny zagrożone w promieniu {{ landslides.radius }} od działki {{ kind("computed") }}</h4>
   <table class="data" data-block="landslides-summary">
     <tr><th>Obiekty w promieniu</th><td>{{ landslides.summary.count }} (aktywne ciągle: {{ landslides.summary.continuous }}; aktywne okresowo: {{ landslides.summary.periodic }}; nieaktywne: {{ landslides.summary.inactive }}; tereny zagrożone: {{ landslides.summary.threatened }})</td></tr>
-    <tr><th>Najbliższa strefa</th><td>{{ landslides.summary.nearest }}</td></tr>
-    <tr><th>Najbliższa strefa aktywna (ciągle lub okresowo)</th><td>{{ landslides.summary.nearest_active }}</td></tr>
-    <tr><th>Obiekty przecinające lub stykające się z działką</th><td>{{ landslides.summary.intersecting }}</td></tr>
+    <tr><th>Najbliższa strefa (odległość zaokrąglona do 10 m)</th><td>{{ landslides.summary.nearest }}</td></tr>
+    <tr><th>Najbliższa strefa aktywna (ciągle lub okresowo; zaokrąglenie do 10 m)</th><td>{{ landslides.summary.nearest_active }}</td></tr>
+    <tr><th>Obiekty w zasięgu działki lub w pasie niepewności mapy (±10 m)</th><td>{{ landslides.summary.within_or_near }}</td></tr>
   </table>
   <h4>Tabela 5.6. Najbliższe obiekty {{ kind("source_fact") }}</h4>
   <table class="data" data-block="landslides-list">
-    <thead><tr><th>Nr w SOPO</th><th>Rodzaj</th><th>Aktywność</th><th class="num">Odległość</th><th>Położenie</th><th>Przecięcie</th></tr></thead>
+    <thead><tr><th>Nr w SOPO</th><th>Rodzaj</th><th>Aktywność</th><th class="num">Odległość (±10 m)</th><th>Położenie</th></tr></thead>
     <tbody>
     {% for item in landslides.listed %}
-      <tr><td class="mono">{{ item.id }}</td><td>{{ item.kind }}</td><td>{{ item.activity }}</td><td class="num">{{ item.distance }}</td><td>{{ item.relation }}</td><td>{{ item.overlap }}</td></tr>
+      <tr><td class="mono">{{ item.id }}</td><td>{{ item.kind }}</td><td>{{ item.activity }}</td><td class="num">{{ item.distance }}</td><td>{{ item.relation }}</td></tr>
     {% endfor %}
     </tbody>
   </table>

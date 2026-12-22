@@ -1,7 +1,7 @@
 // #315 (Task 23.9): osuwiska i ruchy masowe z SOPO10k w wyniku analizy i jako warstwa mapy.
 //
 // Stos E2E odpowiada zamrożonymi, rzeczywistymi odpowiedziami PIG-PIB (identify + wykaz gmin) dla działki Góra Kalwaria 23/8
-// (osiem stref 33–71 m od działki) i syntetycznym „gmina poza wykazem opracowań” dla pozostałych działek (Kraków).
+// (osiem stref 33–71 m od działki, raportowane co 10 m: 30 m i 70 m) i syntetycznym „gmina poza wykazem opracowań” dla pozostałych działek (Kraków).
 // Brak opracowania nie jest prezentowany jako „brak osuwisk”.
 import type { Locator, Page } from "@playwright/test";
 
@@ -23,8 +23,8 @@ test("działka z osuwiskami w promieniu: odległości, klasy aktywności i zastr
   const card = await analyze(page, GORA_KALWARIA_23_8);
   await expect(card.getByTestId("landslides-status")).toHaveAttribute("data-status", "available");
   await expect(card.getByTestId("landslides-count")).toHaveText("8");
-  await expect(card.getByTestId("landslides-nearest")).toContainText(/3[23],\d m/);
-  await expect(card.getByTestId("landslides-nearest-active")).toContainText("71");
+  await expect(card.getByTestId("landslides-nearest")).toContainText("ok. 30 m");
+  await expect(card.getByTestId("landslides-nearest-active")).toContainText("ok. 70 m");
   await expect(card.getByTestId("landslides-note")).toContainText("1:10 000");
   await expect(card.getByTestId("landslides-list").getByRole("row")).toHaveCount(9);
   await expect(card.getByRole("switch", { name: /Osuwiska i tereny zagrożone/ })).toBeVisible();

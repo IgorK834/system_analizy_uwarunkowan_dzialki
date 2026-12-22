@@ -148,12 +148,13 @@ ADDITIONAL_MATRIX: Final[tuple[CategorySpec, ...]] = (
         "PIG-PIB, SOPO10k (System Osłony Przeciwosuwiskowej): operacja identify usługi geozagrozenia/sopo_obszary (EPSG:2180) i warstwa stanu prac "
         "sopo_stan — istniejąca sekcja landslides (#315, ADR-064); zbiór dane.gov.pl nr 1297 (CC BY 4.0)",
         "sopo_rest",
-        "m (odległość od obrysu działki do strefy), m² i % przecięcia, klasa aktywności", "stan opracowania gminy (aktualność terenowa per gmina)",
+        "m (odległość od obrysu działki do strefy, tylko poza pasem tolerancji ±10 m, zaokrąglona do 10 m), położenie w pasie tolerancji, klasa aktywności", "stan opracowania gminy (aktualność terenowa per gmina)",
         "potwierdzony: identify i warstwa stanu prac (2026-12-20); query, WFS i FeatureServer niedostępne",
-        "dane SOPO są utworem (prawo autorskie): każde wykorzystanie wymaga zacytowania autorów; redystrybucja surowej geometrii niepotwierdzona",
-        "tak — odległość i przecięcie z wektorem stref (identify) w EPSG:2180; wartości w sekcji landslides tej samej analizy, bez ponownego zapytania",
+        "dane SOPO są utworem (prawo autorskie): każde wykorzystanie wymaga zacytowania autorów; redystrybucja dopuszczona w pracy niekomercyjnej (decyzja właściciela projektu 2026-12-21, bez potwierdzenia właściciela danych)",
+        "tak — położenie (pasmo ±10 m) i odległość co 10 m względem wektora stref (identify) liczone w EPSG:2180; wartości w sekcji landslides tej samej analizy, bez ponownego zapytania",
         "Skala 1:10 000: wynik orientacyjny, nie ocena stateczności zbocza. Opis usługi uznaje za niewskazane analizy łączone z danymi o dużo "
-        "większej dokładności (np. EGiB) — decyzja właściciela otwarta (ADR-064). Brak stref w promieniu nie dowodzi braku osuwiska.",
+        "większej dokładności (np. EGiB), więc nie podajemy pola ani udziału przecięcia, a położenie jest pasmem ±10 m (decyzja właściciela "
+        "2026-12-21, ADR-064). Brak stref w promieniu nie dowodzi braku osuwiska.",
         "2026-12-20",
     ),
 )

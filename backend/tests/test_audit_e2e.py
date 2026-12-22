@@ -136,7 +136,7 @@ def test_audit_package_end_to_end_from_persisted_snapshot() -> None:
     package_sha = response.headers["x-audit-package-sha256"]
     assert package_sha == hashlib.sha256(response.content).hexdigest()  # hash poza archiwum
     assert int(response.headers["content-length"]) == len(response.content)
-    assert response.headers["x-audit-exporter-version"] == "audit-exporter/1.11.0"
+    assert response.headers["x-audit-exporter-version"] == "audit-exporter/1.11.1"
 
     members = _members(response.content)
     assert {"analysis.json", "sources.json", "parcel.geojson", "manifest.json", "README.md"} <= set(members)
@@ -158,6 +158,11 @@ def test_audit_package_end_to_end_from_persisted_snapshot() -> None:
     assert analysis["section_quality"]["matrix_sha256"] == body["section_quality"]["matrix_sha256"]
     assert "access_token" not in analysis["result"] and "access_token" not in json.dumps(members["sources.json"].decode())
     assert manifest["quality_matrix_sha256"] == body["section_quality"]["matrix_sha256"]
+    # Decyzja 2026-12-21: SHA-256 bez podpisu kryptograficznego; to dowód integralności, nie autentyczności.
+    assert "nie jest podpisany kryptograficznie" in manifest["integrity_note"] and "autentyczności" in manifest["integrity_note"]
+    readme_text = members["README.md"].decode("utf-8")
+    assert "nie jest podpisany kryptograficznie" in readme_text and "a nie autentyczności" in readme_text
+    assert "## Atrybucja źródeł" in readme_text
 
     # Rejestr źródeł: identyfikatory z katalogu, czasy pobrania, licencje i decyzje redystrybucji.
     sources = json.loads(members["sources.json"])["sources"]

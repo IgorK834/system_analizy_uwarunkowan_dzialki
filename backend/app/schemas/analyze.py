@@ -2683,8 +2683,11 @@ class AnalyzeResponse(BaseModel):
         default=None,
         description=(
             "Osuwiska i ruchy masowe z SOPO10k PIG-PIB (#315): strefy aktywności osuwisk (aktywne ciągle, okresowo, nieaktywne) i "
-            "tereny zagrożone w promieniu od działki, z odległością od obrysu do granicy strefy (EPSG:2180), polem i udziałem "
-            "przecięcia oraz gminami opracowania (aktualność terenowa). Skala 1:10 000: wynik orientacyjny, nie ocena stateczności. "
+            "tereny zagrożone w promieniu od działki z położeniem jako pasmem tolerancji ±10 m (within_or_near/outside), odległością "
+            "do granicy strefy tylko poza pasmem (zaokrąglona do 10 m) oraz gminami opracowania (aktualność terenowa). SOPO10k ma skalę "
+            "1:10 000 (ok. 10 m w terenie), a obrys działki pochodzi z EGiB i jest wielokrotnie dokładniejszy; opis usługi PIG-PIB "
+            "odradza łączenie takich danych, dlatego nie podajemy pola ani udziału przecięcia ani dokładnej odległości. Wynik jest "
+            "orientacyjny, nie jest oceną stateczności. "
             "Brak stref w promieniu (no_match) nie dowodzi braku osuwiska, a no_coverage (gmina spoza opracowania) i unavailable "
             "nie oznaczają braku osuwisk. null — odpowiedź sprzed #315."
         ),

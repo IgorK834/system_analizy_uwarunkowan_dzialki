@@ -1,8 +1,12 @@
 """Kontrakt sekcji ``landslides``: osuwiska i ruchy masowe z SOPO10k PIG-PIB (#315, AU-209).
 
 Statusy rozłączne ``available | no_match | no_coverage | unavailable | unknown`` (ADR-050). Brak strefy w promieniu nie jest
-brakiem osuwiska, ``null`` nie jest zerem (odległość 0 oznacza przecięcie albo styk), a błąd źródła nigdy nie staje się „brakiem”.
-W kontrakcie nie ma oceny stateczności ani zagrożenia działki — tylko fakty geometryczne i klasa aktywności ze źródła.
+brakiem osuwiska, ``null`` nie jest zerem, a błąd źródła nigdy nie staje się „brakiem”. W kontrakcie nie ma oceny stateczności
+ani zagrożenia działki — tylko fakty geometryczne i klasa aktywności ze źródła.
+
+Wersja 1.1 (ADR-064, decyzja 2026-12-21): SOPO10k (skala 1:10 000, ok. 10 m w terenie) nie jest łączone z precyzją EGiB obrysu
+działki, więc kontrakt nie ma pola ani udziału przecięcia; relacja to pasmo tolerancji ±10 m (``within_or_near``/``outside``),
+a odległość jest podawana tylko poza pasmem, zaokrąglona do 10 m (``null`` w pasie tolerancji, nigdy 0).
 """
 
 from __future__ import annotations
@@ -15,7 +19,7 @@ from app.modules.analysis.domain.landslides import DISTANCE_REFERENCE, LANDSLIDE
 from app.schemas.bdot_context import BdotContextStatus
 from app.schemas.source import SourceMetadata
 
-LANDSLIDES_RESULT_SCHEMA_VERSION = "1.0"
+LANDSLIDES_RESULT_SCHEMA_VERSION = "1.1"
 
 _STATUS_DESCRIPTION = (
     "available — w promieniu jest strefa aktywności osuwiska albo teren zagrożony; no_match — gmina jest w zasięgu opracowania SOPO, "
@@ -31,10 +35,20 @@ class LandslideItem(BaseModel):
         default=None, description="Klasa aktywności strefy (tylko activity_zone); null dla terenu zagrożonego."
     )
     landslide_id: str | None = Field(default=None, description="Numer identyfikacyjny osuwiska / terenu zagrożonego w SOPO.")
-    distance_m: float = Field(ge=0.0, description="Odległość od obrysu działki do granicy strefy, m (0 — przecina/dotyka).")
-    relation: Literal["intersects", "touches", "disjoint"]
-    intersection_area_sqm: float | None = Field(default=None, ge=0.0)
-    intersection_pct: float | None = Field(default=None, ge=0.0, le=100.0001)
+    distance_m: float | None = Field(
+        default=None,
+        gt=0.0,
+        description=(
+            "Odległość od obrysu działki do granicy strefy, m, zaokrąglona do 10 m (skala 1:10 000); tylko dla stref poza pasem "
+            "tolerancji ±10 m. null dla within_or_near — to nie jest 0 m."
+        ),
+    )
+    relation: Literal["within_or_near", "outside"] = Field(
+        description=(
+            "within_or_near — strefa obejmuje działkę lub leży w pasie niepewności mapy (±10 m od obrysu działki); outside — dalej. "
+            "Nie podajemy pola ani udziału przecięcia: SOPO10k jest zbyt mało dokładne, by łączyć je z obrysem z EGiB."
+        )
+    )
     geometry_geojson: dict[str, Any] | None = Field(
         default=None, description="Strefa przycięta do promienia wyszukiwania jako GeoJSON Feature (EPSG:4326); do mapy."
     )
@@ -47,10 +61,16 @@ class LandslidesSummaryResult(BaseModel):
     periodic_count: int = Field(ge=0)
     inactive_count: int = Field(ge=0)
     threatened_area_count: int = Field(ge=0)
-    intersecting_count: int = Field(ge=0)
-    nearest_distance_m: float | None = Field(default=None, ge=0.0)
-    nearest_active_distance_m: float | None = Field(default=None, ge=0.0, description="Najbliższa strefa aktywna ciągle lub okresowo.")
-    nearest_threatened_distance_m: float | None = Field(default=None, ge=0.0)
+    within_or_near_count: int = Field(ge=0, description="Liczba stref obejmujących działkę lub leżących w pasie tolerancji ±10 m.")
+    nearest_distance_m: float | None = Field(
+        default=None,
+        gt=0.0,
+        description="Odległość najbliższej strefy, zaokrąglona do 10 m; null, gdy brak stref albo najbliższa jest w pasie tolerancji.",
+    )
+    nearest_active_distance_m: float | None = Field(
+        default=None, gt=0.0, description="Jak wyżej, dla stref aktywnych ciągle lub okresowo."
+    )
+    nearest_threatened_distance_m: float | None = Field(default=None, gt=0.0, description="Jak wyżej, dla terenów zagrożonych.")
 
 
 class LandslideCommune(BaseModel):

@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 from shapely import from_wkt
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon, box
 
 from app.core.data_sources import get_catalog
 from app.modules.analysis.application.landslides import analyze_landslides
+from app.modules.analysis.domain.landslides import SopoFeature, measure
 from app.modules.analysis.infrastructure.landslides import SopoArcGisSource
 from app.modules.imports.composition import OgcTransportError
 from app.shared.provenance import Provenance
@@ -68,22 +70,41 @@ def test_gora_kalwaria_zones_match_independent_measurement_and_ongeo_range() -> 
     assert outcome.status == "available" and outcome.parcel_in_register and outcome.search_area_within_coverage
     expected = _independent_distances("gora_kalwaria_23_8")
     assert len(outcome.items) == len(expected) == 8
-    nearest = outcome.items[0]
-    assert nearest.distance_m == pytest.approx(min(expected.values()), abs=1e-6)
+    # Odległości są podawane co 10 m (SOPO10k, skala 1:10 000), więc porównujemy z niezależnym pomiarem po tym samym zaokrągleniu.
+    assert [i.distance_m for i in outcome.items] == sorted(max(10.0, math.floor(d / 10 + 0.5) * 10) for d in expected.values())
+    assert min(expected.values()) == pytest.approx(32.5, abs=1.0)  # OnGeo: strefy w 33–71 m
     assert outcome.summary is not None
-    assert 32.0 <= outcome.summary.nearest_distance_m <= 33.0  # OnGeo: strefy w 33–71 m
-    assert outcome.summary.nearest_active_distance_m == pytest.approx(71.05, abs=0.05)
+    assert outcome.summary.nearest_distance_m == 30.0
+    assert outcome.summary.nearest_active_distance_m == 70.0
+    assert outcome.summary.within_or_near_count == 0
     assert outcome.summary.periodic_count == 2 and outcome.summary.inactive_count == 6 and outcome.summary.continuous_count == 0
-    assert all(item.relation == "disjoint" for item in outcome.items)
+    assert all(item.relation == "outside" and item.distance_m and item.distance_m % 10 == 0 for item in outcome.items)
 
 
-def test_mogilany_parcel_intersects_active_zone_with_area() -> None:
+def test_mogilany_parcel_in_zone_is_within_or_near_without_area_distance_or_percent() -> None:
     outcome = _run("mogilany_151_6")
     assert outcome.status == "available"
-    hits = [i for i in outcome.items if i.relation == "intersects"]
+    hits = [i for i in outcome.items if i.relation == "within_or_near"]
     assert hits and any(i.activity_class == "continuous" for i in hits)
-    assert all(i.distance_m == 0 and i.intersection_area_sqm and i.intersection_pct for i in hits)
-    assert outcome.summary is not None and outcome.summary.intersecting_count == len(hits)
+    # null w pasie tolerancji, nigdy 0 m; pole i udział przecięcia nie istnieją w modelu.
+    assert all(i.distance_m is None for i in hits)
+    assert not any(hasattr(i, "intersection_area_sqm") or hasattr(i, "intersection_pct") for i in outcome.items)
+    assert outcome.summary is not None and outcome.summary.within_or_near_count == len(hits)
+    assert outcome.summary.nearest_distance_m is None
+    assert all(i.distance_m is None or i.distance_m >= 10.0 for i in outcome.items)
+
+
+@pytest.mark.parametrize(
+    ("exact", "relation", "published"),
+    [(0.0, "within_or_near", None), (9.99, "within_or_near", None), (10.0, "within_or_near", None), (10.01, "outside", 10.0),
+     (14.99, "outside", 10.0), (15.0, "outside", 20.0), (32.5, "outside", 30.0), (71.05, "outside", 70.0)],
+)
+def test_tolerance_band_and_ten_metre_rounding(exact: float, relation: str, published: float | None) -> None:
+    parcel = box(0, 0, 20, 20)
+    zone = box(20 + exact, 0, 40 + exact, 20)
+    feature = SopoFeature("activity_zone", "z1", "L1", "periodic", zone)
+    [candidate] = measure(parcel, [feature], 500.0)
+    assert (candidate.relation, candidate.distance_m) == (relation, published)
 
 
 def test_empty_identify_in_mapped_commune_is_no_match_not_available() -> None:

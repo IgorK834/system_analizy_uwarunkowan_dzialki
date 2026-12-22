@@ -500,7 +500,7 @@ def test_result_contract_version_changes_the_cache_signature() -> None:
     assert "+buildings-v1.1" in RESULT_CONTRACT_VERSION and "+quality-v1.6" in RESULT_CONTRACT_VERSION
     # AU-210/211/212: geometria, skład terenu i EGiB są częścią kontraktu wyniku, więc zmieniają sygnaturę cache.
     assert all(part in RESULT_CONTRACT_VERSION for part in ("+geometry-v1.1", "+area-v1.0", "+egib-v1.0"))
-    assert all(part in RESULT_CONTRACT_VERSION for part in ("+completeness-v1.4", "+landslides-v1.0", "+heritage-v1.0"))
+    assert all(part in RESULT_CONTRACT_VERSION for part in ("+completeness-v1.4", "+landslides-v1.1", "+heritage-v1.0"))
     assert len(RESULT_CONTRACT_VERSION) <= 256  # kolumna analyses.result_contract_version
 
 

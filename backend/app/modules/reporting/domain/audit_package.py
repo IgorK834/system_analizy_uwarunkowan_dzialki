@@ -48,7 +48,16 @@ AUDIT_PACKAGE_SCHEMA_VERSION: Final[str] = "audit-package/1"
 # 1.11.0 (#314): warstwa ``layers/heritage.geojson`` (geometrie Pomników Historii i UNESCO z WFS NID w promieniu wyszukiwania) i sekcja
 # ``heritage`` w ``analysis.json`` (także obiekty rejestru zabytków znalezione pod punktami działki, bez geometrii); warstwa podlega
 # regule redystrybucji źródła ``nid_heritage_wfs``.
-AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.11.0"
+# 1.11.1 (decyzje właściciela 2026-12-21): ``layers/landslides.geojson`` jest dołączana (redystrybucja ``sopo_rest`` dopuszczona
+# w pracy niekomercyjnej) i nie niesie pola ani udziału przecięcia (relacja ``within_or_near``/``outside``, odległość co 10 m);
+# README ma sekcję atrybucji źródeł oraz uwagę, że SHA-256 dowodzi integralności, a nie autentyczności (brak podpisu kryptograficznego);
+# manifest ma pole ``integrity_note``.
+AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.11.1"
+INTEGRITY_NOTE: Final[str] = (
+    "Pakiet nie jest podpisany kryptograficznie (decyzja 2026-12-21, ADR-011). Zgodność sum SHA-256 dowodzi integralności "
+    "względem przypadkowego uszkodzenia, a nie autentyczności względem celowego fałszerstwa: kto zmieni plik, może "
+    "przeliczyć sumę w manifeście."
+)
 MANIFEST_NAME: Final[str] = "manifest.json"
 README_NAME: Final[str] = "README.md"
 
@@ -233,6 +242,7 @@ def build_manifest(
         "exporter_version": AUDIT_EXPORTER_VERSION,
         **dict(context),
         "hash_algorithm": "SHA-256",
+        "integrity_note": INTEGRITY_NOTE,
         "package_hash_note": (
             "Hash całej paczki ZIP nie znajduje się w archiwum; jest podawany poza nim "
             "(nagłówek odpowiedzi X-Audit-Package-SHA256)."

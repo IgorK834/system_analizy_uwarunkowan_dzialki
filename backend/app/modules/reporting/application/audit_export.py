@@ -695,6 +695,7 @@ def _readme(
             )
 
     lines += _exports_readme(files)
+    lines += _attribution_readme(source)
     lines += ["", "## Pominięte artefakty (redystrybucja)", ""]
     if omitted:
         lines += [
@@ -724,6 +725,10 @@ def _readme(
         "offline (tylko biblioteka standardowa Pythona).",
         "4. Hash całej paczki ZIP nie jest w archiwum; podano go w nagłówku odpowiedzi "
         "`X-Audit-Package-SHA256`.",
+        "",
+        "**Co to potwierdza.** Pakiet nie jest podpisany kryptograficznie. Zgodność sum SHA-256 dowodzi "
+        "integralności względem przypadkowego uszkodzenia, a nie autentyczności względem celowego "
+        "fałszerstwa: kto zmieni plik, może przeliczyć sumę w manifeście.",
         "",
         "## Zastrzeżenia",
         "",
@@ -762,6 +767,35 @@ def _export_files(source: AuditInput) -> tuple[list[PackageFile], list[OmittedAr
     sums = "".join(f"{sha256_hex(item.data)}  {item.name}\n" for item in ordered)
     files.append(PackageFile(EXPORTS_CHECKSUMS_FILE, sums.encode("utf-8"), "text/plain; charset=utf-8"))
     return files, []
+
+
+def _attribution_readme(source: AuditInput) -> list[str]:
+    """Atrybucja źródeł z katalogu; przy redystrybucji opartej na decyzji właściciela projektu — jej zakres (praca niekomercyjna)."""
+    rows: dict[str, tuple[str, bool]] = {}
+    for item in source.sources:
+        catalog = item.get("catalog")
+        source_id = item.get("source_id")
+        if not isinstance(catalog, Mapping) or not source_id or not catalog.get("attribution"):
+            continue
+        rows[str(source_id)] = (str(catalog["attribution"]), bool(catalog.get("redistribution_decision")))
+    if not rows:
+        return []
+    lines = [
+        "",
+        "## Atrybucja źródeł",
+        "",
+        "Dane źródeł wymagają podania autorstwa. Poniższe zapisy pochodzą z katalogu źródeł.",
+        "",
+    ]
+    for source_id in sorted(rows):
+        attribution, decided = rows[source_id]
+        lines.append(f"- `{source_id}`: {attribution}")
+        if decided:
+            lines.append(
+                "  Redystrybucja tych danych w pakiecie wynika z decyzji właściciela projektu (2026-12-21) dla użycia niekomercyjnego; "
+                "nie jest pisemnym potwierdzeniem właściciela danych — przy użyciu komercyjnym trzeba ją sprawdzić z właścicielem."
+            )
+    return lines
 
 
 def _exports_readme(files: Sequence[PackageFile]) -> list[str]:

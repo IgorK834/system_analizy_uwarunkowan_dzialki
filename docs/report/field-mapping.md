@@ -257,12 +257,11 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `power_lines.strip_disclaimer` | 7 | Tabela 7.6 — zastrzeżenie do orientacyjnych pasów | metadane |
 | `power_lines.*` | 7 | Tabele 7.6–7.7 — status, promień i metadane wyszukiwania, pokrycie zasięgu | wynik obliczenia |
 | `landslides.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
-| `landslides.items[].geometry_geojson` | 5 | Mapa 4 (strefy w promieniu wyszukiwania) i layers/landslides.geojson w ZIP (tylko przy dozwolonej redystrybucji) | fakt źródłowy |
-| `landslides.items[].distance_m` | 5 | Tabela 5.6 — odległość od obrysu działki do granicy strefy [m] (EPSG:2180) | wynik obliczenia |
-| `landslides.items[].relation` | 5 | Tabela 5.6 — położenie strefy względem działki | wynik obliczenia |
-| `landslides.items[].intersection_*` | 5 | Tabela 5.6 — pole i udział przecięcia strefy z działką | wynik obliczenia |
+| `landslides.items[].geometry_geojson` | 5 | Mapa 4 (strefy w promieniu wyszukiwania) i layers/landslides.geojson w ZIP (redystrybucja dozwolona — niekomercyjne użycie, ADR-064) | fakt źródłowy |
+| `landslides.items[].distance_m` | 5 | Tabela 5.6 — odległość od obrysu działki do granicy strefy [m], tylko poza pasem ±10 m, zaokrąglona do 10 m (null w pasie) | wynik obliczenia |
+| `landslides.items[].relation` | 5 | Tabela 5.6 — położenie strefy względem działki: pasmo tolerancji ±10 m (bez pola i udziału przecięcia) | wynik obliczenia |
 | `landslides.items[].*` | 5 | Tabela 5.6 — rodzaj, klasa aktywności i numer osuwiska w SOPO | fakt źródłowy |
-| `landslides.summary.*` | 5 | Tabela 5.5 — liczby stref wg klasy, przecięcia i najbliższe odległości | wynik obliczenia |
+| `landslides.summary.*` | 5 | Tabela 5.5 — liczby stref wg klasy, w zasięgu/pasie ±10 m i najbliższe odległości (zaokrąglone do 10 m) | wynik obliczenia |
 | `landslides.communes[].*` | 5 | Uwaga pod tabelą 5.6 — gmina opracowania SOPO, rok zakończenia i aktualność terenowa | fakt źródłowy |
 | `landslides.source.*` | 9 | Tabela 5.5 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `landslides.interpretation_note` | 5 | Uwaga pod nagłówkiem „Osuwiska i ruchy masowe” i w sekcji 10 | metadane |
@@ -299,4 +298,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1652.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 1650.

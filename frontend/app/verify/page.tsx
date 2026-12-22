@@ -55,6 +55,10 @@ export default function VerifyPage() {
             Dokumentacja paczki audytowej
           </a>
         </p>
+        <p data-testid="verify-integrity-note">
+          Zgodność dowodzi integralności (brak przypadkowego uszkodzenia), a nie autentyczności: paczka nie jest podpisana
+          kryptograficznie, więc nie wykryje celowego fałszerstwa.
+        </p>
       </header>
 
       <div className="verify-body">

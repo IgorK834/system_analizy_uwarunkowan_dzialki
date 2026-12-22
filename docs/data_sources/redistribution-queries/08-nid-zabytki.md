@@ -2,6 +2,7 @@
 
 **Adresat:** Narodowy Instytut Dziedzictwa — adres kontaktowy z metadanych usług (`inspire@nid.pl`, GetCapabilities usług
 `usluga.zabytek.gov.pl`, odczyt 2026-12-21).
+**Status 2026-12-21:** właściciel projektu uznał redystrybucję danych NID (`nid_heritage_wfs`, `nid_heritage_wms`) za dopuszczoną w pracy niekomercyjnej (atrybucja obowiązkowa); odpowiedź NID jest wymagana przed użyciem komercyjnym.
 **Temat:** Warunki ponownego wykorzystania danych z usług WFS/WMS Pomników Historii, Światowego Dziedzictwa UNESCO oraz rejestru zabytków
 
 Szanowni Państwo,

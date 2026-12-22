@@ -17,6 +17,8 @@ describe("/verify", () => {
     render(<VerifyPage />);
     expect(screen.getByRole("link", { name: /Dokumentacja paczki audytowej/ })).toHaveAttribute("rel", "noopener noreferrer");
     expect(screen.getByRole("button", { name: "Sprawdź paczkę" })).toBeDisabled();
+    // Decyzja 2026-12-21: SHA-256 bez podpisu — integralność, nie autentyczność.
+    expect(screen.getByTestId("verify-integrity-note")).toHaveTextContent(/integralności.*nie autentyczności.*nie jest podpisana kryptograficznie/);
 
     await user.upload(screen.getByTestId("verify-file"), fixtureFile("01-multizone-ok.zip"));
     await user.click(screen.getByRole("button", { name: "Sprawdź paczkę" }));

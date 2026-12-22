@@ -321,6 +321,9 @@ def _source_entries(
                         "access_type": entry.access_type.value,
                         "license": " ".join(entry.license.split()),
                         "attribution": entry.attribution,
+                        "redistribution_decision": (
+                            entry.redistribution_decision.model_dump(mode="json") if entry.redistribution_decision else None
+                        ),
                         "expected_update_interval": entry.expected_update_interval,
                         "freshness_policy": (
                             entry.freshness_policy.model_dump(mode="json") if entry.freshness_policy else None
@@ -696,13 +699,13 @@ def _layers(response: AnalyzeResponse, catalog: DataSourceCatalog | None) -> lis
         )
     landslides = response.landslides
     if landslides is not None and landslides.items:
-        # Geometria stref SOPO10k trafia do pakietu tylko, gdy redystrybucja ``sopo_rest`` na to pozwala (domyślnie
-        # ``unconfirmed``: plik jest pomijany z powodem w manifeście, a fakty pochodne zostają w ``analysis.json``).
+        # Geometria stref SOPO10k trafia do pakietu, gdy redystrybucja ``sopo_rest`` na to pozwala (od 2026-12-21 ``allowed`` z decyzji
+        # właściciela projektu dla pracy niekomercyjnej; atrybucja jest w README i ``sources.json``).
         add(
             "landslides",
             "Strefy osuwisk i tereny zagrożone w promieniu wyszukiwania (SOPO10k)",
             "Strefy aktywności osuwisk i tereny zagrożone przycięte do promienia wyszukiwania, z klasą aktywności i odległością "
-            "liczoną w EPSG:2180. " + landslides.interpretation_note,
+            "liczoną w EPSG:2180 (poza pasem tolerancji ±10 m, zaokrągloną do 10 m). " + landslides.interpretation_note,
             [
                 f
                 for item in landslides.items

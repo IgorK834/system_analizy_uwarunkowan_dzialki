@@ -168,6 +168,16 @@ dane wejściowe; warstwy GeoJSON z listą źródeł, referencje `SourceArtifact`
 - **Surowe artefakty źródeł w ZIP** — poza zakresem: pakiet ma umożliwić weryfikację
   wyniku, a nie mirrorować dane, których redystrybucja nie jest potwierdzona.
 
+## Brak podpisu kryptograficznego (decyzja właściciela, 2026-12-21)
+
+Pakiet audytowy **nie jest podpisany kryptograficznie**; wystarczą sumy SHA-256 (manifest, `SHA256SUMS`, nagłówek
+`X-Audit-Package-SHA256`). Powód: pakiet jest przede wszystkim zapisem analizy dla samego użytkownika, więc ochrona przed
+celowym fałszerstwem (klucz, jego dystrybucja i unieważnianie) nie jest potrzebna. Konsekwencja do przekazania użytkownikowi:
+zgodność z manifestem dowodzi **integralności względem przypadkowego uszkodzenia, a nie autentyczności** — kto zmieni plik,
+może przeliczyć sumę w manifeście (a bez zewnętrznej sumy całej paczki także sam manifest). Informację niosą README paczki,
+pole `integrity_note` w manifeście (eksporter 1.11.1) i strona `/verify`. Użycie dowodowe wobec osób trzecich wymagałoby
+podpisu lub znacznika czasu zewnętrznego zaufanego podmiotu — nie jest w zakresie.
+
 ## Konsekwencje
 
 - Użytkownik odróżnia stary pomiar, brak pokrycia i błąd źródła; zbiorczy status

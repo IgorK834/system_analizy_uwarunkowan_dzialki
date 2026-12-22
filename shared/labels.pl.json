@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-21.2",
+ "version": "2026-12-21.3",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -648,9 +648,8 @@
    "inactive": "nieaktywne"
   },
   "landslide_relation": {
-   "intersects": "strefa przecina działkę",
-   "touches": "strefa styka się z granicą działki",
-   "disjoint": "strefa leży poza działką"
+   "within_or_near": "w zasięgu strefy lub w pasie niepewności mapy ±10 m",
+   "outside": "poza pasem niepewności mapy (dalej niż 10 m)"
   },
   "heritage_register": {
    "monuments_of_history": "Pomnik Historii",

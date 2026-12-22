@@ -27,6 +27,41 @@ def test_every_production_source_has_evidence_or_justified_unconfirmed(catalog: 
             assert len((source.redistribution_note or "").strip()) >= 40, f"{source.source_id}: unconfirmed bez uzasadnienia"
 
 
+PROJECT_OWNER_DECISION_SOURCES = {"sopo_rest", "nid_heritage_wfs", "nid_heritage_wms"}
+
+
+def test_project_owner_decision_2026_12_21_is_explicit_and_never_posed_as_owner_confirmation(catalog: DataSourceCatalog) -> None:
+    """Decyzja właściciela projektu (praca niekomercyjna) to jawna podstawa, a nie pisemne potwierdzenie właściciela danych."""
+    for source_id in PROJECT_OWNER_DECISION_SOURCES:
+        source = catalog.get(source_id)
+        assert source.redistribution == "allowed", source_id
+        assert source.redistribution_owner_confirmed is False, source_id
+        decision = source.redistribution_decision
+        assert decision is not None and decision.basis == "project_owner_decision", source_id
+        assert decision.scope == "non_commercial" and decision.attribution_required is True
+        assert decision.decided_on.isoformat() == "2026-12-21"
+        note = (source.redistribution_note or "").lower()
+        assert "niekomercyjn" in note and "nie jest" in note and "redistribution-queries/" in note, source_id
+        assert source.redistribution_evidence, source_id  # dowody oficjalne zostają obok decyzji
+        assert source.attribution.strip(), source_id
+    # Żadne inne źródło nie ma takiej decyzji: nie rozszerzamy jej domyślnie.
+    assert {s.source_id for s in catalog.sources if s.redistribution_decision} == PROJECT_OWNER_DECISION_SOURCES
+
+
+def test_decision_field_requires_allowed_value_and_non_commercial_note() -> None:
+    from pydantic import ValidationError
+
+    from app.core.data_sources import DataSourceEntry
+
+    base = load_catalog(find_repo_root() / "docs" / "data_sources" / "catalog.yaml").get("sopo_rest").model_dump(mode="json")
+    with pytest.raises(ValidationError):
+        DataSourceEntry.model_validate({**base, "redistribution": "unconfirmed"})
+    with pytest.raises(ValidationError):
+        DataSourceEntry.model_validate({**base, "redistribution_note": "Zapytanie: redistribution-queries/05-pig-pib.md"})
+    with pytest.raises(ValidationError):
+        DataSourceEntry.model_validate({**base, "redistribution_decision": {**base["redistribution_decision"], "scope": "commercial"}})
+
+
 def test_allowed_requires_official_statement_and_no_source_is_owner_confirmed_yet(catalog: DataSourceCatalog) -> None:
     for source in _production(catalog):
         # Zapytania do właścicieli nie zostały wysłane: nikt nie może twierdzić, że właściciel potwierdził.

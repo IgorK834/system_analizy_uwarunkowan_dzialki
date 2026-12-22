@@ -2,6 +2,7 @@
 
 **Adresat:** PIG-PIB, zespół usług sieciowych danych geologicznych; adres z zakładki „Kontakt” na <https://www.pgi.gov.pl>
 (strony zasad wykorzystania nie udało się odczytać maszynowo 2026-12-20 z powodu ochrony antybotowej serwera; jej nie obchodzono).
+**Status 2026-12-21:** dla SOPO (`sopo_rest`) właściciel projektu uznał redystrybucję za dopuszczoną w pracy niekomercyjnej (atrybucja obowiązkowa); odpowiedź PIG-PIB jest wymagana przed użyciem komercyjnym. Projekt nie łączy już SOPO z precyzją EGiB (brak pola i udziału przecięcia, pasmo ±10 m, odległość co 10 m; ADR-064).
 **Temat:** Zasady wykorzystania usług GZWP i Atlasu geoinżynierskiego (WFS) w serwisie analizy działek
 
 Szanowni Państwo,
