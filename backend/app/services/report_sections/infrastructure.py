@@ -7,7 +7,7 @@ from app.modules.reporting.domain.sections import NOT_SPECIFIED
 from app.schemas.analyze import AnalyzeResponse
 from app.services.land_cover import land_cover_from_snapshot
 from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
-from app.schemas.power_lines import PowerLinesResult
+from app.schemas.power_lines import NearestSubstationResult, PowerLinesResult
 from app.services.power_lines import power_lines_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
 from app.shared.data_quality import reason_label_pl
@@ -18,6 +18,7 @@ from app.services.report_sections.common import (
     _format_date,
     _format_datetime,
     _format_number,
+    _format_trimmed,
     _format_percent,
     _meters,
     _share,
@@ -289,6 +290,28 @@ def _power_lines_context(power_lines: PowerLinesResult | None) -> dict[str, Any]
         "release": _bdot_release_context(power_lines.release),
         "source": _source_brief(power_lines.source),
         "warnings": list(power_lines.warnings),
+        "substation": _substation_context(power_lines.nearest_substation),
+    }
+
+
+def _substation_context(substation: NearestSubstationResult | None) -> dict[str, Any] | None:
+    """Najbliższa podstacja do PDF: odległość z tolerancją ±10 m (dane topograficzne), bez powierzchni i udziałów."""
+    if substation is None:
+        return None
+    return {
+        "status": substation.status,
+        "status_label": _BDOT_STATUS_LABELS[substation.status],
+        "reason": reason_label_pl(substation.reason_code) if substation.reason_code else None,
+        "distance": (
+            f"{_format_trimmed(substation.distance_m)} m (±{_format_trimmed(substation.tolerance_m)} m)"
+            if substation.distance_m is not None
+            else NOT_SPECIFIED
+        ),
+        "kind": label("substation_geometry", substation.geometry_kind) if substation.geometry_kind else NOT_SPECIFIED,
+        "radius": _meters(substation.radius_m) if substation.radius_m else None,
+        "partial": substation.search_area_within_coverage is False,
+        "note": substation.interpretation_note,
+        "warnings": list(substation.warnings),
     }
 
 

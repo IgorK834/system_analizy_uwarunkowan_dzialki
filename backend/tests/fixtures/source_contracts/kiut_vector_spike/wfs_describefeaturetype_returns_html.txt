@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<head>
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noarchive">	
+	<title>WMS</title>
+	<link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+        body {
+            font-family: "Encode Sans", sans-serif;
+            margin: 0;
+            padding: 10px;
+            color: #000;
+        }
+        a { color: #0052a5; text-decoration: none; }
+        a:hover { color: #4AFCD6; }
+
+        /* ── nagłówek ── */
+		header {
+			position: relative;
+			width: 100%;
+			min-height: 72px;
+			padding: 5px;
+			background-image: url(https://integracja.gugik.gov.pl/eziudp/button_gugik.jpg);
+			background-size: auto 72px;
+			background-repeat: no-repeat;
+			background-position: 1em center;
+			color: white;
+			background-color: #0052a5;
+			box-sizing: border-box;
+			overflow: hidden;
+		}
+		.logo {
+			position: absolute;
+			right: 1em;
+			top: 50%;
+			transform: translateY(-50%);
+			width: 72px;
+			height: 72px;
+			border-radius: 50%;
+			display: block;
+		}
+        .head1 {
+            padding-left: 150px;
+            padding-right: 150px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+        .head2 {
+            padding-left: 150px;
+            padding-right: 150px;
+            text-align: center;
+            font-size: 28px;
+            font-weight: normal;
+            line-height: 1.2;
+        }
+        @media screen and (max-width: 900px) {
+            .head1 { font-size: 24px; }
+            .head2 { font-size: 18px; font-weight: bold; }
+        }
+
+        /* ── sekcja główna ── */
+        .bar1 {
+            font-size: 16px;
+            font-weight: bold;
+            color: #444;
+            padding: 8px 12px;
+            margin: 20px 0 12px 0;
+            border-radius: 16px;
+            background: linear-gradient(to right, rgba(214,232,255,0.2), rgba(1,72,161,0.5));
+        }
+        .main-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin: 0 0 10px;
+            align-items: flex-start;
+        }
+        .intro {
+            flex: 0 0 400px;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+        .intro p {
+            margin: 0 12px;
+            padding: 0;
+        }
+
+        /* ── tabela przykładów ── */
+        .wmsTable {
+            border-collapse: collapse;
+            border-left: 2px solid black;
+            border-top: 2px solid black;
+            font-family: "Encode Sans", sans-serif;
+            font-size: 11px;
+            table-layout: auto;
+            width: auto;
+        }
+        .wmsTable td {
+            padding: 6px 8px;

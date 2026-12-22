@@ -1,0 +1,1 @@
+piaseczyński: usługa źródłowa nie zwróciła wyników dla wskazanego obszaru i wybranego przybliżenia.

@@ -75,9 +75,10 @@ class PowerLineSearchPlan:
 
     radius_m: float
     candidate_limit: int = 100
+    substation_radius_m: float = 5000.0
 
     def __post_init__(self) -> None:
-        if self.radius_m <= 0:
+        if self.radius_m <= 0 or self.substation_radius_m <= 0:
             raise InvalidPowerLineSearchPlan("Promień wyszukiwania musi być dodatni.")
         if self.candidate_limit < 1:
             raise InvalidPowerLineSearchPlan("Limit kandydatów musi być dodatni.")
@@ -153,3 +154,45 @@ def summarize(candidates: list[PowerLineCandidate]) -> PowerLineSummary:
 
 def iso_version(value: datetime | None) -> str | None:
     return value.isoformat() if value is not None else None
+
+
+# --- Najbliższa podstacja (#313, ADR-071) ------------------------------------------------------------------------------------------
+# Źródło: obiekty ``OT_KUPG_A``/``OT_KUPG_P`` o ``rodzaj`` = *podstacja elektroenergetyczna* (BDOT10k, skala topograficzna 1:10 000).
+# To NIE jest dokładność ewidencyjna: odległość zaokrąglamy do 10 m i podajemy z tolerancją ±10 m (decyzja właściciela dla danych
+# topograficznych), bez powierzchni ani udziałów. Wynik dotyczy podstacji w zaimportowanych powiatach — nie dowodzi, że to najbliższa
+# podstacja w kraju, i nie mówi nic o możliwości przyłączenia.
+SUBSTATION_KIND: Final[str] = "podstacja elektroenergetyczna"
+SUBSTATION_DISTANCE_REFERENCE: Final[str] = "parcel_polygon_to_substation_geometry"
+SUBSTATION_DISTANCE_STEP_M: Final[float] = 10.0
+SUBSTATION_TOLERANCE_M: Final[float] = 10.0
+REASON_SUBSTATIONS_NOT_IMPORTED: Final[str] = "SUBSTATIONS_NOT_IMPORTED"
+SUBSTATION_DISCLAIMER: Final[str] = (
+    "Podstacja z BDOT10k (skala topograficzna): odległość zaokrąglona do 10 m, tolerancja ±10 m; to najbliższa podstacja wśród "
+    "zaimportowanych powiatów, a nie dowód, że jest najbliższa w kraju. Nie informuje o możliwości przyłączenia ani o mocy; "
+    "nie zastępuje uzgodnień z operatorem sieci."
+)
+SubstationGeometryKind = Literal["area", "point"]
+
+
+def round_substation_distance(distance_m: float) -> float:
+    """Odległość do podstacji zaokrąglona do 10 m (dane topograficzne; ``0`` oznacza przecięcie albo styk w granicach tolerancji)."""
+    if distance_m < 0:
+        raise ValueError("Odległość nie może być ujemna.")
+    return float(round(distance_m / SUBSTATION_DISTANCE_STEP_M) * SUBSTATION_DISTANCE_STEP_M)
+
+
+@dataclass(frozen=True)
+class SubstationCandidate:
+    """Podstacja z pomiarem względem działki (EPSG:2180); ``distance_m`` jest dokładne (zaokrąglenie robi warstwa wyniku)."""
+
+    feature_id: str
+    distance_m: float
+    geometry_kind: SubstationGeometryKind
+    intersects: bool = False
+
+
+def nearest_substation(candidates: list[SubstationCandidate]) -> SubstationCandidate | None:
+    """Najbliższa podstacja; remis (do 1 mm) rozstrzyga identyfikator, więc wynik jest deterministyczny."""
+    if not candidates:
+        return None
+    return min(candidates, key=lambda item: (round(item.distance_m / DISTANCE_TIE_TOLERANCE_M), item.feature_id))

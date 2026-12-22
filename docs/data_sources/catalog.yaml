@@ -1164,11 +1164,21 @@ sources:
     attribution: "Źródło: GESUT / KIUT, właściwe starostwo powiatowe."
     expected_update_interval: "unknown"
     sla: "unknown"
-    last_manual_verification: null
+    last_manual_verification: 2026-12-22
     notes: >-
       Adres WFS w app/core/settings.py jest jawnym placeholderem — kontrakt
       (typeNames, wersja WFS, przestrzenie nazw) niepotwierdzony. Nie uruchamiać
-      w produkcji bez umowy.
+      w produkcji bez umowy. Spike SW1 z 2026-12-22 (#313, ADR-071): publiczna
+      usługa krajowa KrajowaIntegracjaUzbrojeniaTerenu jest wyłącznie WMS
+      (żądanie WFS zwraca WMS_Capabilities, DescribeFeatureType — stronę HTML,
+      GetFeatureInfo — tekst „brak wyników” albo wyjątek, nigdy geometrię);
+      sieci są warstwami rastrowymi tylko w skali do 1:1000, składanymi z
+      usług WMS jednostek powiatowych. Wektor nie został potwierdzony dla
+      żadnej z trzech gmin korpusu (zamrożone odpowiedzi:
+      backend/tests/fixtures/source_contracts/kiut_vector_spike/), więc źródło
+      jest jawnie wyłączone z obliczeń odległości; podgląd WMS (kiut_wms)
+      pozostaje oznaczony „nie służy do obliczania odległości”. Kanały spoza
+      listy GUGiK (portale komercyjne i wykonawców powiatowych) nie są używane.
 
   - source_id: mpzp_pilot_krakow
     name: "MPZP Kraków — pilotażowy wektor WFS"

@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     power_lines_enabled: bool = True
     power_lines_radius_m: float = Field(default=200.0, gt=0, le=2000)
     power_lines_candidate_limit: int = Field(default=100, ge=1, le=2000)
+    # #313: promień szukania najbliższej podstacji (BDOT10k OT_KUPG_A/P); wartość domyślna do potwierdzenia przez właściciela.
+    power_lines_substation_radius_m: float = Field(default=5000.0, gt=0, le=20_000)
     power_lines_statement_timeout_ms: int = Field(default=3_000, ge=100, le=60_000)
     # #315 (AU-209): osuwiska i ruchy masowe z SOPO10k PIG-PIB (ArcGIS REST identify). Promień 500 m to udokumentowana wartość
     # domyślna projektu (do potwierdzenia przez właściciela); brak stref w promieniu nie dowodzi braku osuwiska.

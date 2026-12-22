@@ -2710,7 +2710,7 @@ export const BUILDINGS_CASES: Record<string, NeighbourBuildingsResult> = {
 
 export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
   "available": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "status": "available",
     "reason_code": null,
     "distance_reference": "parcel_polygon_to_power_line_axis",
@@ -2843,6 +2843,21 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
       "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
       "imported_at": "2026-09-02T09:00:00Z"
     },
+    "nearest_substation": {
+      "status": "no_coverage",
+      "reason_code": "SUBSTATIONS_NOT_IMPORTED",
+      "distance_reference": "parcel_polygon_to_substation_geometry",
+      "radius_m": 5000.0,
+      "distance_m": null,
+      "tolerance_m": 10.0,
+      "geometry_kind": null,
+      "feature_id": null,
+      "search_area_within_coverage": null,
+      "interpretation_note": "Podstacja z BDOT10k (skala topograficzna): odległość zaokrąglona do 10 m, tolerancja ±10 m; to najbliższa podstacja wśród zaimportowanych powiatów, a nie dowód, że jest najbliższa w kraju. Nie informuje o możliwości przyłączenia ani o mocy; nie zastępuje uzgodnień z operatorem sieci.",
+      "warnings": [
+        "Wydanie BDOT10k tego powiatu nie zawiera klas podstacji elektroenergetycznych — podstacji nie sprawdzono. Nie oznacza to braku podstacji."
+      ]
+    },
     "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
     "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
     "source": {
@@ -2865,7 +2880,7 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
     "warnings": []
   },
   "crowded": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "status": "available",
     "reason_code": null,
     "distance_reference": "parcel_polygon_to_power_line_axis",
@@ -3943,6 +3958,21 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
       "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
       "imported_at": "2026-09-02T09:00:00Z"
     },
+    "nearest_substation": {
+      "status": "no_coverage",
+      "reason_code": "SUBSTATIONS_NOT_IMPORTED",
+      "distance_reference": "parcel_polygon_to_substation_geometry",
+      "radius_m": 5000.0,
+      "distance_m": null,
+      "tolerance_m": 10.0,
+      "geometry_kind": null,
+      "feature_id": null,
+      "search_area_within_coverage": null,
+      "interpretation_note": "Podstacja z BDOT10k (skala topograficzna): odległość zaokrąglona do 10 m, tolerancja ±10 m; to najbliższa podstacja wśród zaimportowanych powiatów, a nie dowód, że jest najbliższa w kraju. Nie informuje o możliwości przyłączenia ani o mocy; nie zastępuje uzgodnień z operatorem sieci.",
+      "warnings": [
+        "Wydanie BDOT10k tego powiatu nie zawiera klas podstacji elektroenergetycznych — podstacji nie sprawdzono. Nie oznacza to braku podstacji."
+      ]
+    },
     "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
     "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
     "source": {
@@ -3965,7 +3995,7 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
     "warnings": []
   },
   "truncated": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "status": "available",
     "reason_code": null,
     "distance_reference": "parcel_polygon_to_power_line_axis",
@@ -5008,6 +5038,21 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
       "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
       "imported_at": "2026-09-02T09:00:00Z"
     },
+    "nearest_substation": {
+      "status": "no_coverage",
+      "reason_code": "SUBSTATIONS_NOT_IMPORTED",
+      "distance_reference": "parcel_polygon_to_substation_geometry",
+      "radius_m": 5000.0,
+      "distance_m": null,
+      "tolerance_m": 10.0,
+      "geometry_kind": null,
+      "feature_id": null,
+      "search_area_within_coverage": null,
+      "interpretation_note": "Podstacja z BDOT10k (skala topograficzna): odległość zaokrąglona do 10 m, tolerancja ±10 m; to najbliższa podstacja wśród zaimportowanych powiatów, a nie dowód, że jest najbliższa w kraju. Nie informuje o możliwości przyłączenia ani o mocy; nie zastępuje uzgodnień z operatorem sieci.",
+      "warnings": [
+        "Wydanie BDOT10k tego powiatu nie zawiera klas podstacji elektroenergetycznych — podstacji nie sprawdzono. Nie oznacza to braku podstacji."
+      ]
+    },
     "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
     "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
     "source": {
@@ -5032,7 +5077,7 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
     ]
   },
   "partial_coverage": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "status": "available",
     "reason_code": null,
     "distance_reference": "parcel_polygon_to_power_line_axis",
@@ -5165,6 +5210,21 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
       "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
       "imported_at": "2026-09-02T09:00:00Z"
     },
+    "nearest_substation": {
+      "status": "no_coverage",
+      "reason_code": "SUBSTATIONS_NOT_IMPORTED",
+      "distance_reference": "parcel_polygon_to_substation_geometry",
+      "radius_m": 5000.0,
+      "distance_m": null,
+      "tolerance_m": 10.0,
+      "geometry_kind": null,
+      "feature_id": null,
+      "search_area_within_coverage": null,
+      "interpretation_note": "Podstacja z BDOT10k (skala topograficzna): odległość zaokrąglona do 10 m, tolerancja ±10 m; to najbliższa podstacja wśród zaimportowanych powiatów, a nie dowód, że jest najbliższa w kraju. Nie informuje o możliwości przyłączenia ani o mocy; nie zastępuje uzgodnień z operatorem sieci.",
+      "warnings": [
+        "Wydanie BDOT10k tego powiatu nie zawiera klas podstacji elektroenergetycznych — podstacji nie sprawdzono. Nie oznacza to braku podstacji."
+      ]
+    },
     "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
     "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
     "source": {
@@ -5189,7 +5249,7 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
     ]
   },
   "no_match": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "status": "no_match",
     "reason_code": "SEARCH_RADIUS_EXHAUSTED",
     "distance_reference": "parcel_polygon_to_power_line_axis",
@@ -5216,6 +5276,21 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
       "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
       "imported_at": "2026-09-02T09:00:00Z"
     },
+    "nearest_substation": {
+      "status": "no_coverage",
+      "reason_code": "SUBSTATIONS_NOT_IMPORTED",
+      "distance_reference": "parcel_polygon_to_substation_geometry",
+      "radius_m": 5000.0,
+      "distance_m": null,
+      "tolerance_m": 10.0,
+      "geometry_kind": null,
+      "feature_id": null,
+      "search_area_within_coverage": null,
+      "interpretation_note": "Podstacja z BDOT10k (skala topograficzna): odległość zaokrąglona do 10 m, tolerancja ±10 m; to najbliższa podstacja wśród zaimportowanych powiatów, a nie dowód, że jest najbliższa w kraju. Nie informuje o możliwości przyłączenia ani o mocy; nie zastępuje uzgodnień z operatorem sieci.",
+      "warnings": [
+        "Wydanie BDOT10k tego powiatu nie zawiera klas podstacji elektroenergetycznych — podstacji nie sprawdzono. Nie oznacza to braku podstacji."
+      ]
+    },
     "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
     "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
     "source": {
@@ -5240,7 +5315,7 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
     ]
   },
   "no_coverage": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "status": "no_coverage",
     "reason_code": "OUTSIDE_COVERAGE",
     "distance_reference": "parcel_polygon_to_power_line_axis",
@@ -5251,6 +5326,21 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
     "lines_truncated": false,
     "search_area_within_coverage": null,
     "release": null,
+    "nearest_substation": {
+      "status": "no_coverage",
+      "reason_code": "OUTSIDE_COVERAGE",
+      "distance_reference": "parcel_polygon_to_substation_geometry",
+      "radius_m": 5000.0,
+      "distance_m": null,
+      "tolerance_m": 10.0,
+      "geometry_kind": null,
+      "feature_id": null,
+      "search_area_within_coverage": null,
+      "interpretation_note": "Podstacja z BDOT10k (skala topograficzna): odległość zaokrąglona do 10 m, tolerancja ±10 m; to najbliższa podstacja wśród zaimportowanych powiatów, a nie dowód, że jest najbliższa w kraju. Nie informuje o możliwości przyłączenia ani o mocy; nie zastępuje uzgodnień z operatorem sieci.",
+      "warnings": [
+        "Brak wydania BDOT10k dla działki — podstacji nie sprawdzono. Nie oznacza to braku podstacji."
+      ]
+    },
     "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
     "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
     "source": {
@@ -5275,7 +5365,7 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
     ]
   },
   "class_not_imported": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "status": "no_coverage",
     "reason_code": "POWER_LINES_NOT_IMPORTED",
     "distance_reference": "parcel_polygon_to_power_line_axis",
@@ -5292,6 +5382,21 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
       "data_as_of": "2026-01-22",
       "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
       "imported_at": "2026-09-02T09:00:00Z"
+    },
+    "nearest_substation": {
+      "status": "no_coverage",
+      "reason_code": "SUBSTATIONS_NOT_IMPORTED",
+      "distance_reference": "parcel_polygon_to_substation_geometry",
+      "radius_m": 5000.0,
+      "distance_m": null,
+      "tolerance_m": 10.0,
+      "geometry_kind": null,
+      "feature_id": null,
+      "search_area_within_coverage": null,
+      "interpretation_note": "Podstacja z BDOT10k (skala topograficzna): odległość zaokrąglona do 10 m, tolerancja ±10 m; to najbliższa podstacja wśród zaimportowanych powiatów, a nie dowód, że jest najbliższa w kraju. Nie informuje o możliwości przyłączenia ani o mocy; nie zastępuje uzgodnień z operatorem sieci.",
+      "warnings": [
+        "Wydanie BDOT10k tego powiatu nie zawiera klas podstacji elektroenergetycznych — podstacji nie sprawdzono. Nie oznacza to braku podstacji."
+      ]
     },
     "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
     "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",
@@ -5317,7 +5422,7 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
     ]
   },
   "unavailable": {
-    "schema_version": "1.0",
+    "schema_version": "1.1",
     "status": "unavailable",
     "reason_code": "QUERY_TIMEOUT",
     "distance_reference": "parcel_polygon_to_power_line_axis",
@@ -5334,6 +5439,21 @@ export const POWER_LINES_CASES: Record<string, PowerLinesResult> = {
       "data_as_of": "2026-01-22",
       "package_sha256": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd4",
       "imported_at": "2026-09-02T09:00:00Z"
+    },
+    "nearest_substation": {
+      "status": "no_coverage",
+      "reason_code": "SUBSTATIONS_NOT_IMPORTED",
+      "distance_reference": "parcel_polygon_to_substation_geometry",
+      "radius_m": 5000.0,
+      "distance_m": null,
+      "tolerance_m": 10.0,
+      "geometry_kind": null,
+      "feature_id": null,
+      "search_area_within_coverage": null,
+      "interpretation_note": "Podstacja z BDOT10k (skala topograficzna): odległość zaokrąglona do 10 m, tolerancja ±10 m; to najbliższa podstacja wśród zaimportowanych powiatów, a nie dowód, że jest najbliższa w kraju. Nie informuje o możliwości przyłączenia ani o mocy; nie zastępuje uzgodnień z operatorem sieci.",
+      "warnings": [
+        "Wydanie BDOT10k tego powiatu nie zawiera klas podstacji elektroenergetycznych — podstacji nie sprawdzono. Nie oznacza to braku podstacji."
+      ]
     },
     "interpretation_note": "Linie z BDOT10k to oś obiektu o klasie napięcia (bez napięcia znamionowego i bez rozróżnienia linii napowietrznej od kablowej); dane nie są kompletne. Odległość nie jest oceną stref ochronnych ani ograniczeń zabudowy i nie zastępuje uzgodnień z operatorem sieci.",
     "strip_disclaimer": "orientacyjne, nie zastępują uzgodnień z operatorem sieci",

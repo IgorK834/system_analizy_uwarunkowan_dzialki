@@ -27,7 +27,18 @@ STOP_LAYER: Final[str] = "OT_OIKM_P"
 # #322: kompleksy sakralne ``OT_KUSC_A``; importowane są tylko cmentarze dla ludzi (cmentarz komunalny, wojenny, wyznaniowy). Klasa nie ma
 # pola ``kategoriaIstnienia`` ani nazwy w modelu importu (nazwa to tekst wolny, więc nie jest czytana).
 CEMETERY_LAYER: Final[str] = "OT_KUSC_A"
-NETWORK_LAYERS: Final[tuple[str, ...]] = (PATH_LAYER, STOP_LAYER, CEMETERY_LAYER)
+# #313: podstacje elektroenergetyczne BDOT10k to obiekty kompleksu przemysłowo-gospodarczego (``OT_KUPG_A`` poligon, ``OT_KUPG_P`` punkt) o
+# ``rodzaj`` = *podstacja elektroenergetyczna*; pozostałe rodzaje kompleksu (zakład produkcyjny, oczyszczalnia itd.) są pomijane z powodem
+# ``not_a_substation``. Klasa nie ma ``kategoriaIstnienia`` i nie czytamy ``nazwa`` (tekst wolny). Transformatory słupowe (``OT_BUIT_P``) i
+# stacje transformatorowe w budynkach (``OT_BUBD_A``) to nie podstacje i nie są importowane.
+SUBSTATION_AREA_LAYER: Final[str] = "OT_KUPG_A"
+SUBSTATION_POINT_LAYER: Final[str] = "OT_KUPG_P"
+SUBSTATION_LAYERS: Final[tuple[str, ...]] = (SUBSTATION_AREA_LAYER, SUBSTATION_POINT_LAYER)
+SUBSTATION_KINDS: Final[frozenset[str]] = frozenset({"podstacja elektroenergetyczna"})
+REJECT_NOT_A_SUBSTATION: Final[str] = "not_a_substation"
+NETWORK_LAYERS: Final[tuple[str, ...]] = (PATH_LAYER, STOP_LAYER, CEMETERY_LAYER, *SUBSTATION_LAYERS)
+# Klasy bez pola ``kategoriaIstnienia`` (obiekt w paczce jest istniejący).
+NO_EXISTENCE_LAYERS: Final[frozenset[str]] = frozenset({CEMETERY_LAYER, *SUBSTATION_LAYERS})
 CEMETERY_KINDS: Final[frozenset[str]] = frozenset({"cmentarz komunalny", "cmentarz wojenny", "cmentarz wyznaniowy"})
 REJECT_NOT_A_CEMETERY: Final[str] = "not_a_cemetery"
 

@@ -293,7 +293,9 @@ def analyze_power_lines(
 ) -> PowerLinesOutcome:
     """Linie energetyczne z lokalnego wydania BDOT10k; błąd to ``unavailable``, nigdy „brak linii” (#391)."""
     plan = PowerLineSearchPlan(
-        radius_m=float(settings.power_lines_radius_m), candidate_limit=settings.power_lines_candidate_limit
+        radius_m=float(settings.power_lines_radius_m),
+        candidate_limit=settings.power_lines_candidate_limit,
+        substation_radius_m=float(settings.power_lines_substation_radius_m),
     )
     if not _bdot_runnable(catalog):
         return PowerLinesOutcome(

@@ -1056,6 +1056,22 @@
   {% else %}
   <p class="empty" data-block="power-lines-empty">{{ power_lines.status_label|capitalize }}{% if power_lines.reason and power_lines.status != "unknown" %} ({{ power_lines.reason }}){% endif %}. Brak danych nie oznacza braku linii energetycznych.</p>
   {% endif %}
+  {% if power_lines.substation %}
+  <h4>Najbliższa podstacja elektroenergetyczna (BDOT10k) {{ kind("source_fact") }}</h4>
+  {% if power_lines.substation.status == "available" %}
+  <table class="data" data-block="power-lines-substation">
+    <tr><th>Odległość od działki</th><td>{{ power_lines.substation.distance }}</td></tr>
+    <tr><th>Obiekt w źródle</th><td>{{ power_lines.substation.kind }}</td></tr>
+    <tr><th>Promień szukania</th><td>{{ power_lines.substation.radius }}</td></tr>
+  </table>
+  {% elif power_lines.substation.status == "no_match" %}
+  <p class="empty" data-block="power-lines-substation">W promieniu {{ power_lines.substation.radius }} nie znaleziono podstacji BDOT10k; nie dowodzi to braku podstacji.</p>
+  {% else %}
+  <p class="empty" data-block="power-lines-substation">Podstacja: {{ power_lines.substation.status_label }}{% if power_lines.substation.reason %} ({{ power_lines.substation.reason }}){% endif %}. Brak danych nie oznacza braku podstacji.</p>
+  {% endif %}
+  <p class="informational">{{ power_lines.substation.note }}</p>
+  {% for warning in power_lines.substation.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
+  {% endif %}
   {% if power_lines.release %}<p class="note">Wydanie danych: powiat {{ power_lines.release.powiat }}, <span class="mono">{{ power_lines.release.label }}</span> (#{{ power_lines.release.id }}), stan danych na {{ na(power_lines.release.data_as_of) }}</p>{% endif %}
   {% if power_lines.source %}<p class="note">Źródło: {{ source_line(power_lines.source) }}</p>{% endif %}
   {% if power_lines.status != "unknown" %}{% for warning in power_lines.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}{% endif %}

@@ -12,10 +12,10 @@ from typing import Any, Final
 from shapely import from_wkt
 
 from app.core.settings import settings
-from app.modules.analysis.application.powerlines import PowerLinesOutcome
+from app.modules.analysis.application.powerlines import PowerLinesOutcome, SubstationOutcome
 from app.modules.analysis.domain.bdot import BDOT10K_SOURCE_ID
-from app.modules.analysis.domain.powerlines import PowerLineCandidate, PowerLineSummary
-from app.schemas.power_lines import PowerLineItem, PowerLinesResult, PowerLinesSummaryResult
+from app.modules.analysis.domain.powerlines import PowerLineCandidate, PowerLineSummary, round_substation_distance
+from app.schemas.power_lines import NearestSubstationResult, PowerLineItem, PowerLinesResult, PowerLinesSummaryResult
 from app.schemas.source import SourceMetadata, WarningMessage
 from app.services.bdot_context import (
     REASON_FEATURE_DISABLED,
@@ -71,6 +71,22 @@ def _summary(summary: PowerLineSummary) -> PowerLinesSummaryResult:
     )
 
 
+def _substation(outcome: SubstationOutcome | None) -> NearestSubstationResult | None:
+    if outcome is None:
+        return None
+    nearest = outcome.nearest
+    return NearestSubstationResult(
+        status=outcome.status,
+        reason_code=outcome.reason_code,
+        radius_m=outcome.radius_m,
+        distance_m=round_substation_distance(nearest.distance_m) if nearest is not None else None,
+        geometry_kind=nearest.geometry_kind if nearest is not None else None,
+        feature_id=nearest.feature_id if nearest is not None else None,
+        search_area_within_coverage=outcome.search_area_within_coverage,
+        warnings=list(outcome.warnings),
+    )
+
+
 def build_power_lines(outcome: PowerLinesOutcome) -> PowerLinesResult:
     """Sekcja ``power_lines`` z wyniku przypadku użycia."""
     covered = outcome.search_area_within_coverage
@@ -85,6 +101,7 @@ def build_power_lines(outcome: PowerLinesOutcome) -> PowerLinesResult:
         lines_truncated=outcome.truncated,
         search_area_within_coverage=covered,
         release=release_info(outcome.release),
+        nearest_substation=_substation(outcome.substation),
         source=bdot_source_metadata(
             outcome.release,
             available=outcome.status in {"available", "no_match"},

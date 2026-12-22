@@ -152,6 +152,12 @@ class _PowerLinesIndex:
             raise BdotIndexTimeout("fixture")
         return self._lines[:limit]
 
+    def substation_class_imported(self, release) -> bool:  # type: ignore[no-untyped-def]
+        return False  # fixtures UI: wydanie bez klas podstacji (no_coverage), osobny test pokrywa wynik z podstacją
+
+    def substations(self, release, parcel_wkt: str, radius_m: float, limit: int):  # type: ignore[no-untyped-def]
+        return []
+
 
 _MEDIUM = "linia elektroenergetyczna średniego napięcia"
 _HIGH = "linia elektroenergetyczna wysokiego napięcia"

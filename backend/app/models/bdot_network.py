@@ -31,7 +31,9 @@ class BdotNetworkFeature(Base):
     geometry: Mapped[Any] = mapped_column(Geometry("GEOMETRY", srid=2180, spatial_index=False), nullable=False)
     __table_args__ = (
         UniqueConstraint("data_release_id", "class_code", "local_id", name="uq_bdot_network_release_class_local_id"),
-        CheckConstraint("class_code IN ('OT_SKRP_L', 'OT_OIKM_P', 'OT_KUSC_A')", name="ck_bdot_network_class"),
+        CheckConstraint(
+            "class_code IN ('OT_SKRP_L', 'OT_OIKM_P', 'OT_KUSC_A', 'OT_KUPG_A', 'OT_KUPG_P')", name="ck_bdot_network_class"
+        ),
         CheckConstraint("NOT ST_IsEmpty(geometry) AND ST_IsValid(geometry)", name="ck_bdot_network_geometry"),
         Index("ix_bdot_network_geometry_gist", "geometry", postgresql_using="gist"),
         Index("ix_bdot_network_release_class", "data_release_id", "class_code"),

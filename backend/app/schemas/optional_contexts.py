@@ -15,7 +15,8 @@ from typing import Final
 # 1.4 (#314): ``heritage`` (zabytki i ochrona archeologiczna z rejestrów NID; sekcja informacyjna zapisywana razem z pakietem).
 # 1.5 (#320): ``geology`` (warunki budowlane 1:300 000, obiekty CBDH i otwory CBDG z PIG-PIB; sekcja sieciowa w macierzy jakości).
 # 1.6 (#322): ``special_zones`` (obszary CPK, cmentarze BDOT10k, rejestr uzdrowisk, tereny zamknięte; trzy sekcje sieciowe/lokalne w macierzy jakości).
-OPTIONAL_CONTEXTS_SCHEMA_VERSION: Final[str] = "1.6"
+# 1.7 (#313): ``power_lines.nearest_substation`` (najbliższa podstacja BDOT10k, odległość zaokrąglona do 10 m; schemat power_lines 1.1).
+OPTIONAL_CONTEXTS_SCHEMA_VERSION: Final[str] = "1.7"
 OPTIONAL_CONTEXT_KEYS: Final[tuple[str, ...]] = (
     "market", "accessibility", "permits", "additional_constraints", "power_lines", "landslides", "heritage", "geology", "special_zones",
 )

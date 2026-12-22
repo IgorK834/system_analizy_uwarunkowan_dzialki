@@ -24,6 +24,12 @@ from app.modules.imports.domain.bdot10k import (
 from app.modules.imports.domain.bdot_network import (
     CEMETERY_KINDS,
     CEMETERY_LAYER,
+    NETWORK_LAYERS,
+    NO_EXISTENCE_LAYERS,
+    REJECT_NOT_A_SUBSTATION,
+    SUBSTATION_AREA_LAYER,
+    SUBSTATION_KINDS,
+    SUBSTATION_LAYERS,
     PATH_KINDS,
     PATH_LAYER,
     REJECT_NOT_A_CEMETERY,
@@ -43,6 +49,20 @@ if TYPE_CHECKING:
 _MAX_LOCAL_ID = 64
 
 
+_ALLOWED_KINDS = {
+    PATH_LAYER: PATH_KINDS,
+    STOP_LAYER: STOP_KINDS,
+    CEMETERY_LAYER: CEMETERY_KINDS,
+    **{layer: SUBSTATION_KINDS for layer in SUBSTATION_LAYERS},
+}
+_REJECT_REASON = {
+    PATH_LAYER: REJECT_UNKNOWN_KIND,
+    STOP_LAYER: REJECT_NOT_A_STOP,
+    CEMETERY_LAYER: REJECT_NOT_A_CEMETERY,
+    **{layer: REJECT_NOT_A_SUBSTATION for layer in SUBSTATION_LAYERS},
+}
+
+
 class LineRepair(Protocol):
     def repair_line(self, wkb: bytes) -> RepairOutcome: ...
 
@@ -53,7 +73,7 @@ def prepare_network_layer(
     layer: str, features: Sequence[RawFeature], mapping: Mapping[str, str], geometry: LineRepair, stats: LayerStats
 ) -> tuple[NetworkFeatureRow, ...]:
     """Wiersze jednej klasy sieci (``OT_SKRP_L``, ``OT_OIKM_P`` albo ``OT_KUSC_A``); ``()`` to potwierdzona pusta klasa."""
-    if layer not in (PATH_LAYER, STOP_LAYER, CEMETERY_LAYER):
+    if layer not in NETWORK_LAYERS:
         raise ValueError(f"Nieznana klasa sieci: {layer}")
     rows: list[NetworkFeatureRow] = []
     for feature in features:
@@ -67,9 +87,9 @@ def prepare_network_layer(
             stats.reject(REJECT_ID_TOO_LONG)
             continue
         kind = clean_text(attributes.get("rodzaj"))
-        allowed = {PATH_LAYER: PATH_KINDS, STOP_LAYER: STOP_KINDS, CEMETERY_LAYER: CEMETERY_KINDS}[layer]
+        allowed = _ALLOWED_KINDS[layer]
         if kind not in allowed:
-            stats.reject({PATH_LAYER: REJECT_UNKNOWN_KIND, STOP_LAYER: REJECT_NOT_A_STOP, CEMETERY_LAYER: REJECT_NOT_A_CEMETERY}[layer])
+            stats.reject(_REJECT_REASON[layer])
             continue
         if feature.geometry_wkb is None:
             stats.reject(REJECT_NO_GEOMETRY)
@@ -85,7 +105,7 @@ def prepare_network_layer(
                 continue
             stats.repaired += int(repaired.repaired)
             wkb = repaired.wkb
-        elif layer == CEMETERY_LAYER:
+        elif layer in (CEMETERY_LAYER, SUBSTATION_AREA_LAYER):
             if not is_polygon(wkb):
                 stats.reject(REJECT_WRONG_GEOMETRY)
                 continue
@@ -101,8 +121,8 @@ def prepare_network_layer(
         version = parse_version(attributes.get(mapping["feature_version"]))
         if version and (stats.latest_version is None or version > stats.latest_version):
             stats.latest_version = version
-        existence = clean_text(attributes.get(mapping["existence_category"])) if layer != CEMETERY_LAYER else None
-        if layer != CEMETERY_LAYER:
+        existence = clean_text(attributes.get(mapping["existence_category"])) if layer not in NO_EXISTENCE_LAYERS else None
+        if layer not in NO_EXISTENCE_LAYERS:
             stats.existence[existence or "(brak)"] += 1
         position = clean_text(attributes.get(mapping["road_position"])) if layer == PATH_LAYER else None
         rows.append(NetworkFeatureRow(local_id, layer, kind, position, existence, wkb, version))

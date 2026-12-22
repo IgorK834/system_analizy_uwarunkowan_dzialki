@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-22.2",
+ "version": "2026-12-22.3",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -20,6 +20,7 @@
   "default": "wartość bez opisu w słowniku",
   "power_line_class": "klasa napięcia bez opisu w słowniku",
   "power_line_relation": "położenie linii bez opisu w słowniku",
+  "substation_geometry": "rodzaj obiektu podstacji bez opisu w słowniku",
   "risk_type": "obiekt ryzyka bez opisu w słowniku",
   "protection_type": "forma ochrony bez opisu w słowniku",
   "slope_class": "klasa nachylenia bez opisu w słowniku",
@@ -276,6 +277,7 @@
    "DATABASE_ERROR": "błąd zapytania do lokalnych danych",
    "TOO_MANY_CANDIDATES": "zbyt wiele obiektów w otoczeniu, by policzyć statystyki poprawnie",
    "POWER_LINES_NOT_IMPORTED": "wydanie BDOT10k tego powiatu nie zawiera klasy linii energetycznych",
+   "SUBSTATIONS_NOT_IMPORTED": "wydanie BDOT10k tego powiatu nie zawiera klas podstacji elektroenergetycznych",
    "EMPTY_PARTITION": "wydanie danych ma zadeklarowane obiekty, ale tabela nie ma ich wierszy — import niepełny",
    "FEATURE_DISABLED": "sekcja wyłączona w konfiguracji",
    "SECTION_NOT_RECORDED": "zapis sprzed tej sekcji — brak informacji (nie oznacza braku obiektów)",
@@ -632,6 +634,10 @@
    "high": "wysokie napięcie",
    "extra_high": "najwyższe napięcie",
    "unknown": "klasa napięcia nieustalona"
+  },
+  "substation_geometry": {
+   "area": "obszar (poligon) podstacji",
+   "point": "punkt podstacji"
   },
   "power_line_relation": {
    "intersects": "oś linii przecina działkę",

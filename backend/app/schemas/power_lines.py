@@ -16,11 +16,15 @@ from app.modules.analysis.domain.powerlines import (
     DISTANCE_REFERENCE,
     POWER_LINES_DISCLAIMER,
     STRIP_DISCLAIMER,
+    SUBSTATION_DISCLAIMER,
+    SUBSTATION_DISTANCE_REFERENCE,
+    SUBSTATION_TOLERANCE_M,
 )
 from app.schemas.bdot_context import BdotContextStatus, BdotReleaseInfo
 from app.schemas.source import SourceMetadata
 
-POWER_LINES_RESULT_SCHEMA_VERSION = "1.0"
+# 1.1 (#313): ``nearest_substation`` (najbliższa podstacja BDOT10k, odległość zaokrąglona do 10 m, tolerancja ±10 m).
+POWER_LINES_RESULT_SCHEMA_VERSION = "1.1"
 
 _STATUS_DESCRIPTION = (
     "available — w promieniu wyszukiwania jest istniejąca linia z lokalnego wydania BDOT10k; no_match — nic nie "
@@ -72,6 +76,39 @@ class PowerLinesSummaryResult(BaseModel):
     nearest_distance_m: float | None = Field(default=None, ge=0.0)
 
 
+class NearestSubstationResult(BaseModel):
+    """Najbliższa podstacja elektroenergetyczna z BDOT10k (``OT_KUPG_A``/``OT_KUPG_P``): dane topograficzne, nie ewidencyjne.
+
+    Odległość jest zaokrąglona do 10 m i ma jawną tolerancję ±10 m; kontrakt nie ma pól powierzchni ani udziałów.
+    ``null`` ≠ 0: odległość 0 znaczy, że działka przecina podstację albo leży w granicach tolerancji od niej.
+    """
+
+    status: BdotContextStatus = Field(description=_STATUS_DESCRIPTION)
+    reason_code: str | None = Field(default=None, description="Kod przyczyny statusu innego niż available.")
+    distance_reference: str = Field(default=SUBSTATION_DISTANCE_REFERENCE)
+    radius_m: float | None = Field(default=None, gt=0.0, description="Promień szukania podstacji od obrysu działki, m.")
+    distance_m: float | None = Field(default=None, ge=0.0, description="Odległość zaokrąglona do 10 m; null — nie ustalono (nie 0).")
+    tolerance_m: float = Field(default=SUBSTATION_TOLERANCE_M, description="Tolerancja położenia danych topograficznych, ±m.")
+    geometry_kind: Literal["area", "point"] | None = Field(default=None, description="Obiekt w źródle: poligon albo punkt.")
+    feature_id: str | None = Field(default=None, description="lokalnyId obiektu OT_KUPG_A/OT_KUPG_P.")
+    search_area_within_coverage: bool | None = Field(
+        default=None, description="Czy promień leży w całości w zasięgu wydania; false — bliższa podstacja mogła zostać nieuwzględniona."
+    )
+    interpretation_note: str = Field(default=SUBSTATION_DISCLAIMER)
+    warnings: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_consistency(self) -> Self:
+        if self.status == "available":
+            if self.distance_m is None or self.feature_id is None or self.geometry_kind is None:
+                raise ValueError("Wynik available wymaga odległości, identyfikatora i rodzaju geometrii podstacji.")
+        elif self.distance_m is not None or self.feature_id is not None:
+            raise ValueError("Bez ustalonej podstacji odległość i identyfikator muszą być null — brak danych to nie 0 m.")
+        if self.status not in {"available", "unknown"} and self.reason_code is None:
+            raise ValueError("Status inny niż available wymaga reason_code.")
+        return self
+
+
 class PowerLinesResult(BaseModel):
     """Linie energetyczne w otoczeniu działki z lokalnego wydania BDOT10k."""
 
@@ -91,6 +128,9 @@ class PowerLinesResult(BaseModel):
         default=None, description="Czy promień leży w całości w zasięgu wydania; false — wynik częściowy."
     )
     release: BdotReleaseInfo | None = None
+    nearest_substation: NearestSubstationResult | None = Field(
+        default=None, description="Najbliższa podstacja BDOT10k z własnym statusem; null — zapis sprzed #313 albo sekcja wyłączona."
+    )
     interpretation_note: str = Field(
         default=POWER_LINES_DISCLAIMER,
         description="Obowiązkowa uwaga interpretacyjna — ta sama w API, UI, PDF i pakiecie audytowym.",

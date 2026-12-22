@@ -21,7 +21,14 @@ from app.modules.imports.application.common import (
 )
 from app.modules.imports.application.bdot_network import prepare_network_layer
 from app.modules.imports.application.powerlines import prepare_powerlines
-from app.modules.imports.domain.bdot_network import CEMETERY_LAYER, PATH_LAYER, STOP_LAYER, NetworkFeatureRow
+from app.modules.imports.domain.bdot_network import (
+    CEMETERY_LAYER,
+    PATH_LAYER,
+    STOP_LAYER,
+    SUBSTATION_AREA_LAYER,
+    SUBSTATION_POINT_LAYER,
+    NetworkFeatureRow,
+)
 from app.modules.imports.domain.powerlines import PowerlineRow
 from app.modules.imports.domain.bdot10k import (
     REJECT_EMPTY_AFTER_REPAIR,
@@ -68,6 +75,9 @@ class Bdot10kBatch:
     stops: tuple[RawFeature, ...] | None = None
     # #322: kompleksy sakralne OT_KUSC_A (cmentarze); None = klasa nieobecna w paczce (nieustalona, nie „brak cmentarzy”).
     cemeteries: tuple[RawFeature, ...] | None = None
+    # #313: podstacje elektroenergetyczne z OT_KUPG_A (poligony) i OT_KUPG_P (punkty); None = klasa nieobecna (nieustalona, nie „brak podstacji”).
+    substations_area: tuple[RawFeature, ...] | None = None
+    substations_point: tuple[RawFeature, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -170,6 +180,14 @@ def run_bdot10k_import(
     stops = prepare_network_layer(STOP_LAYER, batch.stops or (), mapping, geometry, stop_stats)
     cemetery_stats = LayerStats()
     cemeteries = prepare_network_layer(CEMETERY_LAYER, batch.cemeteries or (), mapping, geometry, cemetery_stats)
+    substation_area_stats, substation_point_stats = LayerStats(), LayerStats()
+    substations_area = prepare_network_layer(
+        SUBSTATION_AREA_LAYER, batch.substations_area or (), mapping, geometry, substation_area_stats
+    )
+    substations_point = prepare_network_layer(
+        SUBSTATION_POINT_LAYER, batch.substations_point or (), mapping, geometry, substation_point_stats
+    )
+    substations_complete = batch.substations_area is not None and batch.substations_point is not None
     prepared = _Prepared()
     prepared.roads = _prepare_roads(batch, mapping, geometry, road_stats)
     prepared.buildings = _prepare_buildings(batch, mapping, geometry, building_stats)
@@ -186,6 +204,13 @@ def run_bdot10k_import(
         "paths": {**path_stats.as_dict(), "complete": batch.paths is not None},
         "stops": {**stop_stats.as_dict(), "complete": batch.stops is not None},
         "cemeteries": {**cemetery_stats.as_dict(), "complete": batch.cemeteries is not None},
+        # Obie klasy (poligony i punkty) muszą być w paczce — inaczej „brak podstacji” byłby niewiarygodny.
+        "substations": {
+            "area": substation_area_stats.as_dict(),
+            "point": substation_point_stats.as_dict(),
+            "imported": len(substations_area) + len(substations_point),
+            "complete": substations_complete,
+        },
         "land_cover": {**cover_stats.as_dict(), "complete": set(batch.land_cover) == set(LAND_COVER_LAYERS)
                        and not cover_stats.rejected, "layers": sorted(batch.land_cover)},
         "roads": road_stats.as_dict(),
@@ -207,6 +232,8 @@ def run_bdot10k_import(
         "stops_complete": int(batch.stops is not None),
         "cemeteries_imported": len(cemeteries),
         "cemeteries_complete": int(batch.cemeteries is not None),
+        "substations_imported": len(substations_area) + len(substations_point),
+        "substations_complete": int(substations_complete),
         "roads_read": road_stats.read,
         "roads_imported": road_stats.imported,
         "roads_rejected": sum(road_stats.rejected.values()),
@@ -244,7 +271,7 @@ def run_bdot10k_import(
             data_as_of=as_of,
             land_cover=tuple(cover),
             powerlines=powerlines,
-            network=(*paths, *stops, *cemeteries),
+            network=(*paths, *stops, *cemeteries, *substations_area, *substations_point),
         )
     )
     stats["created"] = int(result.created)

@@ -254,6 +254,8 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `power_lines.source.*` | 9 | Tabela 7.6 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `power_lines.release.*` | 7 | Sekcja 7 — wydanie danych: powiat, stan danych, SHA-256 paczki | metadane |
 | `power_lines.interpretation_note` | 7 | Uwaga pod nagłówkiem „Linie energetyczne” i w sekcji 10 | metadane |
+| `power_lines.nearest_substation.distance_m` | 7 | Sekcja 7 — najbliższa podstacja BDOT10k: odległość zaokrąglona do 10 m, tolerancja ±10 m (dane topograficzne) | przybliżenie |
+| `power_lines.nearest_substation.*` | 7 | Sekcja 7 — najbliższa podstacja: status, powód, promień szukania, rodzaj obiektu, zasięg i zastrzeżenie | fakt źródłowy |
 | `power_lines.strip_disclaimer` | 7 | Tabela 7.6 — zastrzeżenie do orientacyjnych pasów | metadane |
 | `power_lines.*` | 7 | Tabele 7.6–7.7 — status, promień i metadane wyszukiwania, pokrycie zasięgu | wynik obliczenia |
 | `landslides.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
@@ -333,4 +335,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1871.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 1882.

@@ -8,7 +8,7 @@ import {
 } from "@/lib/bdot";
 import { label } from "@/lib/labels";
 import { formatPlDate } from "@/lib/pogStatus";
-import type { PowerLineItem, PowerLinesResult } from "@/lib/types";
+import type { NearestSubstation, PowerLineItem, PowerLinesResult } from "@/lib/types";
 
 const TABLE_ROWS = 25;
 
@@ -16,6 +16,45 @@ function stripText(item: PowerLineItem): string {
   if (item.indicative_strip_half_width_m == null) return "nieustalony";
   const half = formatMeters(item.indicative_strip_half_width_m, 1);
   return `±${half} od osi; ${item.within_indicative_strip ? "działka w pasie" : "działka poza pasem"}`;
+}
+
+/**
+ * Najbliższa podstacja (#313): odległość zaokrąglona do 10 m z tolerancją, nigdy „brak podstacji” przy braku danych.
+ * Zapis sprzed #313 (pole nieobecne) nie pokazuje bloku, żeby nie sugerować sprawdzenia, którego nie było.
+ */
+function SubstationBlock({ value }: { value: NearestSubstation | null | undefined }) {
+  if (!value) return null;
+  const reason = value.status === "available" ? null : bdotReasonLabel(value.reason_code);
+  return (
+    <div data-testid="power-lines-substation" data-status={value.status}>
+      <dl className="result-summary bdot-summary">
+        <div>
+          <dt>Najbliższa podstacja</dt>
+          <dd data-testid="power-lines-substation-distance">
+            {value.status === "available" && value.distance_m != null
+              ? `${formatMeters(value.distance_m, 0)} (±${formatMeters(value.tolerance_m, 0)}; ${
+                  value.geometry_kind === "point" ? "punkt" : "obszar"
+                } w BDOT10k)`
+              : `${bdotStatusLabel(value.status)}${reason ? ` (${reason})` : ""}`}
+          </dd>
+        </div>
+      </dl>
+      <p className="field-hint" data-testid="power-lines-substation-note">
+        {value.interpretation_note}
+      </p>
+      {value.search_area_within_coverage === false && (
+        <p className="manual-review" data-testid="power-lines-substation-partial">
+          Promień szukania podstacji wykracza poza zasięg zaimportowanego powiatu — bliższa podstacja mogła zostać
+          pominięta.
+        </p>
+      )}
+      {value.warnings.map((warning) => (
+        <p key={warning} className="field-hint">
+          {warning}
+        </p>
+      ))}
+    </div>
+  );
 }
 
 /**
@@ -135,6 +174,7 @@ export function PowerLinesCard({ value }: { value: PowerLinesResult | null | und
           </table>
         </div>
       )}
+      <SubstationBlock value={section.nearest_substation} />
       {shown.length > 0 && (
         <p className="field-hint" data-testid="power-lines-strip-hint">
           Orientacyjny pas to półszerokość zależna od klasy napięcia, mierzona od osi linii ({section.strip_disclaimer}).

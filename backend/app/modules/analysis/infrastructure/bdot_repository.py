@@ -28,7 +28,7 @@ from app.modules.analysis.domain.bdot import (
     CoverageCheck,
 )
 from app.modules.analysis.domain.buildings import BuildingFootprint
-from app.modules.analysis.domain.powerlines import PowerLineCandidate
+from app.modules.analysis.domain.powerlines import PowerLineCandidate, SubstationCandidate
 from app.modules.analysis.domain.roads import RoadCandidate
 from app.modules.analysis.domain.special_zones import CemeteryFeature
 
@@ -109,6 +109,31 @@ _CEMETERIES = text(
     WHERE n.data_release_id = :release_id AND n.class_code = 'OT_KUSC_A'
       AND ST_DWithin(n.geometry, p.geom, :radius)
     ORDER BY n.geometry <-> p.geom, n.local_id
+    LIMIT :limit
+    """
+)
+_SUBSTATIONS_PARTITION_EMPTY = text(
+    """
+    SELECT COALESCE((SELECT (class_stats->'substations'->>'imported')::int FROM bdot_releases
+                     WHERE data_release_id = :release_id), 0) > 0
+           AND NOT EXISTS (SELECT 1 FROM bdot_network_features WHERE data_release_id = :release_id
+                           AND class_code IN ('OT_KUPG_A', 'OT_KUPG_P'))
+    """
+)
+_SUBSTATIONS_CLASS = text(
+    """
+    SELECT COALESCE((class_stats->'substations'->>'complete')::boolean, false)
+    FROM bdot_releases WHERE data_release_id = :release_id
+    """
+)
+# Podstacje (#313): poligony ``OT_KUPG_A`` i punkty ``OT_KUPG_P``; odległość od poligonu działki do geometrii podstacji (EPSG:2180).
+_SUBSTATIONS = text(
+    """
+    SELECT n.local_id, n.class_code, ST_Distance(n.geometry, p.geom) AS distance_m, ST_Intersects(n.geometry, p.geom) AS intersects
+    FROM bdot_network_features n, (SELECT ST_GeomFromText(:wkt, 2180) AS geom) p
+    WHERE n.data_release_id = :release_id AND n.class_code IN ('OT_KUPG_A', 'OT_KUPG_P')
+      AND ST_DWithin(n.geometry, p.geom, :radius)
+    ORDER BY ST_Distance(n.geometry, p.geom), n.local_id
     LIMIT :limit
     """
 )
@@ -319,6 +344,29 @@ class PostgisBdotIndex:
             self._ensure_partition_not_empty(_CEMETERIES_PARTITION_EMPTY, release, "cemeteries_partition")
         return [
             CemeteryFeature(feature_id=str(row["local_id"]), kind=str(row["kind"]), geometry=shapely_wkb.loads(bytes(row["geometry_wkb"])))
+            for row in rows
+        ]
+
+    def substation_class_imported(self, release: BdotReleaseRef) -> bool:
+        with self._guarded("substations_class"):
+            value = self._session.execute(_SUBSTATIONS_CLASS, {"release_id": release.data_release_id}).scalar_one_or_none()
+        return bool(value)
+
+    def substations(self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int) -> list[SubstationCandidate]:
+        with self._guarded("substations_nearest"):
+            rows = self._session.execute(
+                _SUBSTATIONS,
+                {"wkt": parcel_wkt, "release_id": release.data_release_id, "radius": float(radius_m), "limit": int(limit)},
+            ).mappings().all()
+        if not rows:
+            self._ensure_partition_not_empty(_SUBSTATIONS_PARTITION_EMPTY, release, "substations_partition")
+        return [
+            SubstationCandidate(
+                feature_id=str(row["local_id"]),
+                distance_m=float(row["distance_m"]),
+                geometry_kind="area" if row["class_code"] == "OT_KUPG_A" else "point",
+                intersects=bool(row["intersects"]),
+            )
             for row in rows
         ]
 

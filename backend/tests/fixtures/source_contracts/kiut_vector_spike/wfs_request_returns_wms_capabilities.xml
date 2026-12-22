@@ -1,0 +1,446 @@
+<?xml version='1.0' encoding="UTF-8" standalone="no" ?>
+<WMS_Capabilities version="1.3.0"  xmlns="http://www.opengis.net/wms"   xmlns:sld="http://www.opengis.net/sld"   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"   xmlns:ms="http://mapserver.gis.umn.edu/mapserver"   xmlns:inspire_common="http://inspire.ec.europa.eu/schemas/common/1.0"   xmlns:inspire_vs="http://inspire.ec.europa.eu/schemas/inspire_vs/1.0"   xsi:schemaLocation="http://www.opengis.net/wms http://schemas.opengis.net/wms/1.3.0/capabilities_1_3_0.xsd  http://www.opengis.net/sld http://schemas.opengis.net/sld/1.1.0/sld_capabilities.xsd  http://inspire.ec.europa.eu/schemas/inspire_vs/1.0  http://inspire.ec.europa.eu/schemas/inspire_vs/1.0/inspire_vs.xsd http://mapserver.gis.umn.edu/mapserver https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?service=WMS&amp;version=1.3.0&amp;request=GetSchemaExtension">
+	<Service>
+		<Name>WMS</Name>
+		<Title>Krajowa Integracja Uzbrojenia Terenu</Title>
+		<Abstract>Usługa Krajowa Integracja Uzbrojenia Terenu jest usługą zbiorczą prezentacji danych uzbrojenia terenu pochodzących bezpośrednio z jednostek szczebla powiatowego. Usługa zawiera jedynie dane tych jednostek, które dysponują usługą WMS o odpowiednich parametrach i zdecydowały się włączyć swoją usługę WMS do usługi zbiorczej KrajowaIntegracjaUzbrojeniaTerenu.</Abstract>
+		<KeywordList>
+			<Keyword>WMS</Keyword>
+			<Keyword>GUGiK</Keyword>
+			<Keyword>GESUT</Keyword>
+			<Keyword>sieci</Keyword>
+			<Keyword>uzbrojenie</Keyword>
+			<Keyword vocabulary="ISO">infoMapAccessService</Keyword>
+		</KeywordList>
+		<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+		<ContactInformation><!-- usunięto blok kontaktowy --></ContactInformation>
+		<Fees>Brak opłat / none</Fees>
+		<AccessConstraints>NONE</AccessConstraints>
+		<MaxWidth>4096</MaxWidth>
+		<MaxHeight>4096</MaxHeight>
+	</Service>
+	<Capability>
+		<Request>
+			<GetCapabilities>
+				<Format>text/xml</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</GetCapabilities>
+			<GetMap>
+				<Format>image/png</Format>
+				<Format>image/jpeg</Format>
+				<Format>image/png; mode=8bit</Format>
+				<Format>image/tiff</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</GetMap>
+			<GetFeatureInfo>
+				<Format>text/xml</Format>
+				<Format>text/html</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</GetFeatureInfo>
+			<sld:DescribeLayer>
+				<Format>text/xml</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</sld:DescribeLayer>
+			<sld:GetLegendGraphic>
+				<Format>image/png</Format>
+				<Format>image/jpeg</Format>
+				<Format>image/png; mode=8bit</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</sld:GetLegendGraphic>
+			<ms:GetStyles>
+				<Format>text/xml</Format>
+				<DCPType>
+					<HTTP>
+						<Get>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Get>
+						<Post>
+							<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?"/>
+						</Post>
+					</HTTP>
+				</DCPType>
+			</ms:GetStyles>
+		</Request>
+		<Exception>
+			<Format>XML</Format>
+			<Format>INIMAGE</Format>
+			<Format>BLANK</Format>
+		</Exception>
+		<sld:UserDefinedSymbolization SupportSLD="1" UserLayer="0" UserStyle="1" RemoteWFS="0" InlineFeature="0" RemoteWCS="0"/>
+		<inspire_vs:ExtendedCapabilities>
+			<!-- WARNING: Mandatory metadata '..._inspire_resourcelocator' was missing in this context. -->
+			<inspire_common:ResourceType>service</inspire_common:ResourceType>
+			<inspire_common:TemporalReference>
+				<inspire_common:DateOfLastRevision>2018-04-04</inspire_common:DateOfLastRevision>
+			</inspire_common:TemporalReference>
+			<inspire_common:Conformity>
+				<inspire_common:Specification>
+					<inspire_common:Title>-</inspire_common:Title>
+					<inspire_common:DateOfLastRevision>2018-04-04</inspire_common:DateOfLastRevision>
+				</inspire_common:Specification>
+				<inspire_common:Degree>notEvaluated</inspire_common:Degree>
+			</inspire_common:Conformity>
+			<inspire_common:MetadataPointOfContact>
+				<inspire_common:OrganisationName>Główny Urząd Geodezji i Kartografii</inspire_common:OrganisationName>
+				<inspire_common:EmailAddress>gugik@gugik.gov.pl</inspire_common:EmailAddress>
+			</inspire_common:MetadataPointOfContact>
+			<inspire_common:MetadataDate>2018-04-04</inspire_common:MetadataDate>
+			<inspire_common:SpatialDataServiceType>view</inspire_common:SpatialDataServiceType>
+			<inspire_common:MandatoryKeyword>
+				<inspire_common:KeywordValue>infoMapAccessService</inspire_common:KeywordValue>
+			</inspire_common:MandatoryKeyword>
+			<inspire_common:SupportedLanguages>
+				<inspire_common:DefaultLanguage>
+					<inspire_common:Language>pol</inspire_common:Language>
+				</inspire_common:DefaultLanguage>
+			</inspire_common:SupportedLanguages>
+			<inspire_common:ResponseLanguage>
+				<inspire_common:Language>pol</inspire_common:Language>
+			</inspire_common:ResponseLanguage>
+		</inspire_vs:ExtendedCapabilities>
+		<Layer>
+			<Title>Krajowa Integracja Uzbrojenia Terenu</Title>
+			<Abstract>Usługa Krajowa Integracja Uzbrojenia Terenu jest usługą zbiorczą prezentacji danych uzbrojenia terenu pochodzących bezpośrednio z jednostek szczebla powiatowego. Usługa zawiera jedynie dane tych jednostek, które dysponują usługą WMS o odpowiednich parametrach i zdecydowały się włączyć swoją usługę WMS do usługi zbiorczej KrajowaIntegracjaUzbrojeniaTerenu.</Abstract>
+			<KeywordList>
+			<Keyword>WMS</Keyword>
+			<Keyword>GUGiK</Keyword>
+			<Keyword>GESUT</Keyword>
+			<Keyword>sieci</Keyword>
+			<Keyword>uzbrojenie</Keyword>
+				<Keyword vocabulary="ISO">infoMapAccessService</Keyword>
+			</KeywordList>
+			<CRS>EPSG:2180</CRS>
+			<CRS>EPSG:2176</CRS>
+			<CRS>EPSG:2177</CRS>
+			<CRS>EPSG:2178</CRS>
+			<CRS>EPSG:2179</CRS>
+			<CRS>EPSG:4326</CRS>
+			<CRS>EPSG:3857</CRS>
+			<EX_GeographicBoundingBox>
+				<westBoundLongitude>13.8978</westBoundLongitude>
+				<eastBoundLongitude>24.6211</eastBoundLongitude>
+				<southBoundLatitude>48.9604</southBoundLatitude>
+				<northBoundLatitude>54.8378</northBoundLatitude>
+			</EX_GeographicBoundingBox>
+			<Attribution>
+				<LogoURL width="84" height="100">
+					<Format>image/png</Format>
+					<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/UzbrojenieTerenuIntegracja.png"/>
+				</LogoURL>
+			</Attribution>
+			<Style>
+				<Name>default</Name>
+				<Title>default</Title>
+			</Style>
+			<Layer queryable="1" opaque="0" cascaded="0">
+				<Name>gesut</Name>
+				<Title>Powiaty włączone do usługi</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+					<Name>default</Name>
+					<Title>default</Title>
+					<LegendURL width="97" height="38">
+						<Format>image/png</Format>
+						<OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=gesut&amp;format=image/png&amp;STYLE=default"/>
+					</LegendURL>
+				</Style>
+				<MinScaleDenominator>50000</MinScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="0">
+				<Name>kgesut</Name>
+				<Title>Jednostki włączone do KGESUT</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=kgesut&amp;format=image/png&amp;STYLE=default"/>
+				  </LegendURL>
+				</Style>
+				<MinScaleDenominator>50000</MinScaleDenominator>
+			</Layer>
+			<Layer queryable="0" opaque="0" cascaded="0">
+				<Name>kgesut_dane</Name>
+				<Title>Dane KGESUT</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu?version=1.3.0&amp;service=WMS&amp;request=GetLegendGraphic&amp;sld_version=1.1.0&amp;layer=kgesut&amp;format=image/png&amp;STYLE=default"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>2000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>przewod_urzadzenia</Name>
+				<Title>Urządzenia</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/u.png"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>1000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>przewod_niezidentyfikowany</Name>
+				<Title>Sieci niezidentyfikowane</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/ui.png"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>1000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>przewod_specjalny</Name>
+				<Title>Sieć specjalna</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/ui.png"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>1000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>przewod_telekomunikacyjny</Name>
+				<Title>Sieć telekomunikacyjna</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/ut.png"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>1000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>przewod_cieplowniczy</Name>
+				<Title>Sieć ciepłownicza</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/uc.png"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>1000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>przewod_gazowy</Name>
+				<Title>Sieć gazowa</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/ug.png"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>1000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>przewod_elektroenergetyczny</Name>
+				<Title>Sieć elektroenergetyczna</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/ue.png"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>1000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>przewod_kanalizacyjny</Name>
+				<Title>Sieć kanalizacyjna</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/uk.png"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>1000</MaxScaleDenominator>
+			</Layer>
+			<Layer queryable="1" opaque="0" cascaded="1">
+				<Name>przewod_wodociagowy</Name>
+				<Title>Sieć wodociągowa</Title>
+				<CRS>EPSG:2180</CRS>
+				<EX_GeographicBoundingBox>
+					<westBoundLongitude>13.8978</westBoundLongitude>
+					<eastBoundLongitude>24.6211</eastBoundLongitude>
+					<southBoundLatitude>48.9604</southBoundLatitude>
+					<northBoundLatitude>54.8378</northBoundLatitude>
+				</EX_GeographicBoundingBox>
+				<BoundingBox CRS="EPSG:2180"
+							minx="133223" miny="171677" maxx="774924" maxy="861883" />
+				<Style>
+				  <Name>default</Name>
+				  <Title>default</Title>
+				  <LegendURL width="216" height="22">
+					 <Format>image/png</Format>
+					 <OnlineResource xmlns:xlink="http://www.w3.org/1999/xlink" xlink:type="simple" xlink:href="https://integracja.gugik.gov.pl/ikonki/kiut/uw.png"/>
+				  </LegendURL>
+				</Style>
+				<MaxScaleDenominator>1000</MaxScaleDenominator>
+			</Layer>
+		</Layer>
+	</Capability>
+</WMS_Capabilities>

@@ -2,7 +2,30 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { PowerLinesCard } from "@/components/PowerLinesCard";
+import type { NearestSubstation, PowerLinesResult } from "@/lib/types";
 import { POWER_LINES_CASES } from "@/test/bdotFixtures";
+
+const NOTE = "Podstacja z BDOT10k: odległość zaokrąglona do 10 m, tolerancja ±10 m; nie dowód, że najbliższa w kraju.";
+
+function withSubstation(patch: Partial<NearestSubstation>): PowerLinesResult {
+  return {
+    ...POWER_LINES_CASES.available,
+    nearest_substation: {
+      status: "available",
+      reason_code: null,
+      distance_reference: "parcel_polygon_to_substation_geometry",
+      radius_m: 5000,
+      distance_m: 1410,
+      tolerance_m: 10,
+      geometry_kind: "area",
+      feature_id: "330474AF-BAB9-2EA6-E053-CA2BA8C08578",
+      search_area_within_coverage: true,
+      interpretation_note: NOTE,
+      warnings: [],
+      ...patch,
+    },
+  };
+}
 
 describe("PowerLinesCard", () => {
   it("pokazuje liczbę linii, najbliższą odległość, klasy napięcia i orientacyjny pas z zastrzeżeniem", () => {
@@ -93,5 +116,42 @@ describe("PowerLinesCard", () => {
     expect(screen.getByTestId("power-lines-status")).toHaveAttribute("data-status", "unknown");
     expect(screen.getByTestId("power-lines-status-note")).toHaveTextContent("Brak informacji nie oznacza braku linii");
     expect(screen.getByTestId("power-lines-note")).toHaveTextContent("operatorem sieci");
+  });
+
+  it("najbliższa podstacja: odległość zaokrąglona do 10 m z tolerancją i zastrzeżeniem, bez powierzchni", () => {
+    render(<PowerLinesCard value={withSubstation({})} />);
+
+    expect(screen.getByTestId("power-lines-substation")).toHaveAttribute("data-status", "available");
+    expect(screen.getByTestId("power-lines-substation-distance")).toHaveTextContent("1410 m (±10 m; obszar w BDOT10k)");
+    expect(screen.getByTestId("power-lines-substation-note")).toHaveTextContent("tolerancja ±10 m");
+    expect(screen.queryByTestId("power-lines-substation-partial")).not.toBeInTheDocument();
+  });
+
+  it("podstacja bez pokrycia, bez klasy w wydaniu i po awarii nie pokazuje 0 m ani „brak podstacji”", () => {
+    const { rerender } = render(
+      <PowerLinesCard
+        value={withSubstation({ status: "no_coverage", reason_code: "SUBSTATIONS_NOT_IMPORTED", distance_m: null, feature_id: null, geometry_kind: null })}
+      />,
+    );
+    const text = () => screen.getByTestId("power-lines-substation-distance").textContent ?? "";
+    expect(text()).toContain("brak pokrycia");
+    expect(text()).toContain("nie zawiera klas podstacji");
+    expect(text()).not.toMatch(/\b0 m\b/);
+
+    rerender(
+      <PowerLinesCard
+        value={withSubstation({ status: "unavailable", reason_code: "QUERY_TIMEOUT", distance_m: null, feature_id: null, geometry_kind: null })}
+      />,
+    );
+    expect(screen.getByTestId("power-lines-substation")).toHaveAttribute("data-status", "unavailable");
+    expect(text()).not.toMatch(/brak podstacji/i);
+  });
+
+  it("wynik częściowy podstacji ostrzega, że bliższa mogła zostać pominięta; zapis sprzed #313 nie pokazuje bloku", () => {
+    const { rerender } = render(<PowerLinesCard value={withSubstation({ search_area_within_coverage: false })} />);
+    expect(screen.getByTestId("power-lines-substation-partial")).toHaveTextContent("bliższa podstacja mogła zostać pominięta");
+
+    rerender(<PowerLinesCard value={{ ...POWER_LINES_CASES.available, nearest_substation: undefined }} />);
+    expect(screen.queryByTestId("power-lines-substation")).not.toBeInTheDocument();
   });
 });

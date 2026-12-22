@@ -1,0 +1,83 @@
+{
+  "service": "https://integracja.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu",
+  "captured_on": "2026-12-22",
+  "method": "GET, tylko odczyt; kilkanaście pojedynczych zapytań (bez skanowania siatką); #313 SW1",
+  "points_epsg2180_xy": {
+    "gora_kalwaria_1418": [
+      652141,
+      460420
+    ],
+    "krakow_rynek_1261": [
+      568150,
+      242450
+    ],
+    "wolow_0262": [
+      344700,
+      380000
+    ]
+  },
+  "getfeatureinfo_params": "WMS 1.3.0, CRS=EPSG:2180 (oś: północ,wschód), BBOX 224 m, WIDTH=HEIGHT=800, I=J=400 (skala ok. 1:1000)",
+  "files": {
+    "getmap_redirect_gora_kalwaria.headers.txt": {
+      "bytes": 474,
+      "sha256": "b972ecabe926565dd224bc7ddcf514b2dad20a070104e03c1a15fe2d1baffcda"
+    },
+    "gfi__gora_kalwaria_1418__gesut__text_html.txt": {
+      "bytes": 108,
+      "sha256": "bf7a22cc31a04502111c42132fef51bd3b490395db4cd8712d39be04b7cd8d92"
+    },
+    "gfi__gora_kalwaria_1418__gesut__text_xml.txt": {
+      "bytes": 108,
+      "sha256": "bf7a22cc31a04502111c42132fef51bd3b490395db4cd8712d39be04b7cd8d92"
+    },
+    "gfi__gora_kalwaria_1418__przewod_elektroenergetyczny__text_html.txt": {
+      "bytes": 108,
+      "sha256": "bf7a22cc31a04502111c42132fef51bd3b490395db4cd8712d39be04b7cd8d92"
+    },
+    "gfi__gora_kalwaria_1418__przewod_elektroenergetyczny__text_xml.txt": {
+      "bytes": 108,
+      "sha256": "bf7a22cc31a04502111c42132fef51bd3b490395db4cd8712d39be04b7cd8d92"
+    },
+    "gfi__krakow_rynek_1261__gesut__text_html.txt": {
+      "bytes": 459,
+      "sha256": "96a4408fb490451bd6f2401001380472a93a329dc01936298d47cdeb581646a3"
+    },
+    "gfi__krakow_rynek_1261__gesut__text_xml.txt": {
+      "bytes": 459,
+      "sha256": "96a4408fb490451bd6f2401001380472a93a329dc01936298d47cdeb581646a3"
+    },
+    "gfi__krakow_rynek_1261__przewod_elektroenergetyczny__text_html.txt": {
+      "bytes": 459,
+      "sha256": "e0705cdf325bed84594f0e89d8d5730d48ff22ff86e96009f2d214e0fbfb793f"
+    },
+    "gfi__krakow_rynek_1261__przewod_elektroenergetyczny__text_xml.txt": {
+      "bytes": 105,
+      "sha256": "b9d7dabc69a2bc61cabfee7e54dc516d8860bbd97bf4e0722035ae7e739c348c"
+    },
+    "gfi__wolow_0262__gesut__text_html.txt": {
+      "bytes": 104,
+      "sha256": "cda8fa6e3bfaa59706c350f865f37b0f9e9bfd9551cba8dd380a97aee0a1e5a7"
+    },
+    "gfi__wolow_0262__gesut__text_xml.txt": {
+      "bytes": 104,
+      "sha256": "cda8fa6e3bfaa59706c350f865f37b0f9e9bfd9551cba8dd380a97aee0a1e5a7"
+    },
+    "gfi__wolow_0262__przewod_elektroenergetyczny__text_html.txt": {
+      "bytes": 104,
+      "sha256": "cda8fa6e3bfaa59706c350f865f37b0f9e9bfd9551cba8dd380a97aee0a1e5a7"
+    },
+    "gfi__wolow_0262__przewod_elektroenergetyczny__text_xml.txt": {
+      "bytes": 104,
+      "sha256": "cda8fa6e3bfaa59706c350f865f37b0f9e9bfd9551cba8dd380a97aee0a1e5a7"
+    },
+    "wfs_describefeaturetype_returns_html.txt": {
+      "bytes": 3000,
+      "sha256": "50a2c7888303ed4915a982d8fa5da75fac7b1817db91a029218ceb76a6e88d4f"
+    },
+    "wfs_request_returns_wms_capabilities.xml": {
+      "bytes": 20155,
+      "sha256": "0735aacdec7378e2e48daf3212e93ef75723823f983118adb63c3215bfa4101a"
+    }
+  },
+  "redirect_observation": "GetMap bez przekierowania: HTTP 302 na integracja01/02.gugik.gov.pl/cgi-bin/KrajowaIntegracjaUzbrojeniaTerenu_<nr> (WMS 1.1.1, raster); dla powiatu 1418 po przekierowaniu odpowiedz PNG pochodzila z hosta powiatowego wykonawcy (WMS, raster). Nie zamrozono rastrow."
+}

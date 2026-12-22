@@ -158,7 +158,7 @@ export function powerLinesStatusNote(status: BdotContextStatus): string | null {
 export function powerLinesOrUnknown(value: PowerLinesResult | null | undefined): PowerLinesResult {
   return (
     value ?? {
-      schema_version: "1.0",
+      schema_version: "1.1",
       status: "unknown",
       reason_code: "SECTION_NOT_RECORDED",
       distance_reference: "parcel_polygon_to_power_line_axis",

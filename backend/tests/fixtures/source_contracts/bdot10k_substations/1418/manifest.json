@@ -1,0 +1,17 @@
+{
+  "source_url": "https://opendata.geoportal.gov.pl/bdot10k/schemat2021/14/1418_GML.zip",
+  "source_package_sha256": "b3ae64b39cbbbfa865de6d6de525719832be0ab435543cbdc0d3d5d7f886b226",
+  "source_package_bytes": 31690880,
+  "source_last_modified": "Fri, 02 Oct 2026 18:42:55 GMT",
+  "captured_on": "2026-12-22",
+  "members": {
+    "PL.PZGiK.330.1418/BDOT10k/PL.PZGiK.330.1418__OT_ADJA_A.xml": "3fb3d27b097ba0edbc3838d0b2567bef69debe1000b7568b309c5875b8c9b684",
+    "PL.PZGiK.330.1418/BDOT10k/PL.PZGiK.330.1418__OT_BUBD_A.xml": "7d5c6f27f2db2343f6a7ed12bd28e4e77798d4c97d39250e866c4d82dc3c5b44",
+    "PL.PZGiK.330.1418/BDOT10k/PL.PZGiK.330.1418__OT_SKJZ_L.xml": "ba018ddc4e25e9325ff585d6d7869c1885ff5e6ac81e59f00c75115879c9f853",
+    "PL.PZGiK.330.1418/BDOT10k/PL.PZGiK.330.1418__OT_SULN_L.xml": "d13644b51e4fa289d24a2aa8c75c58d636740cede8238a51398bc3131aa02656",
+    "PL.PZGiK.330.1418/BDOT10k/PL.PZGiK.330.1418__OT_KUPG_A.xml": "9d97544cc3e2e6ff7abd321d1db5d72fec7af8c76581cb5374d78ada63a0bfff",
+    "PL.PZGiK.330.1418/BDOT10k/PL.PZGiK.330.1418__OT_KUPG_P.xml": "20f56108c964e03031364b231d1f30ba6a2b5d1d5f8445dd274ec9b37cc9c05b"
+  },
+  "note": "OT_KUPG_A/OT_KUPG_P w całości, bajty źródła; OT_SULN_L tylko obiekty w promieniu 3 km od działki 141801_4.0701.23/8 (bloki featureMember bez zmian); OT_ADJA_A/OT_BUBD_A/OT_SKJZ_L z bdot_land_cover/1418 (wycinek wymagany przez import).",
+  "parcel_141801_4.0701.23/8": "bdot_land_cover/1418/uldk_response.txt"
+}

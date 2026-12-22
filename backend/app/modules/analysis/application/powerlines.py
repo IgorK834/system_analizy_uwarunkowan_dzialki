@@ -12,7 +12,7 @@ zawsze niesie provenance i metadane wyszukiwania, także gdy linii nie znalezion
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Protocol
 
@@ -27,10 +27,13 @@ from app.modules.analysis.domain.bdot import (
 from app.modules.analysis.domain.powerlines import (
     REASON_CLASS_NOT_IMPORTED,
     REASON_SEARCH_RADIUS_EXHAUSTED,
+    REASON_SUBSTATIONS_NOT_IMPORTED,
     PowerLineCandidate,
     PowerLineSearchPlan,
     PowerLineStatus,
     PowerLineSummary,
+    SubstationCandidate,
+    nearest_substation,
     sort_candidates,
     summarize,
 )
@@ -53,6 +56,28 @@ class PowerLineIndex(BdotReleaseLocator, Protocol):
         """Istniejące linie w odległości najwyżej ``radius_m`` od działki, od najbliższej; do ``limit``."""
         ...
 
+    def substation_class_imported(self, release: BdotReleaseRef) -> bool:
+        """Czy wydanie zawiera kompletnie zaimportowane klasy podstacji (``class_stats.substations.complete``)."""
+        ...
+
+    def substations(
+        self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int
+    ) -> list[SubstationCandidate]:
+        """Podstacje w odległości najwyżej ``radius_m`` od działki, od najbliższej; do ``limit``."""
+        ...
+
+
+@dataclass(frozen=True)
+class SubstationOutcome:
+    """Najbliższa podstacja elektroenergetyczna z BDOT10k; statusy rozłączne, błąd źródła nigdy nie jest „brakiem podstacji”."""
+
+    status: PowerLineStatus
+    radius_m: float
+    reason_code: str | None = None
+    nearest: SubstationCandidate | None = None
+    search_area_within_coverage: bool | None = None
+    warnings: tuple[str, ...] = field(default_factory=tuple)
+
 
 @dataclass(frozen=True)
 class PowerLinesOutcome:
@@ -68,10 +93,63 @@ class PowerLinesOutcome:
     search_area_within_coverage: bool | None = None
     release: BdotReleaseRef | None = None
     warnings: tuple[str, ...] = field(default_factory=tuple)
+    # #313: najbliższa podstacja (osobny status); None = nie sprawdzano (np. wynik zbudowany bez tego kroku).
+    substation: SubstationOutcome | None = None
 
 
 def find_power_lines(parcel_wkt: str, index: PowerLineIndex, plan: PowerLineSearchPlan) -> PowerLinesOutcome:
-    """Linie w promieniu od działki; błąd źródła ani brak pokrycia nigdy nie stają się „brakiem linii”."""
+    """Linie i najbliższa podstacja; błąd źródła ani brak pokrycia nigdy nie stają się „brakiem linii/podstacji”."""
+    outcome = _find_lines(parcel_wkt, index, plan)
+    return replace(outcome, substation=find_nearest_substation(parcel_wkt, index, plan.substation_radius_m))
+
+
+def find_nearest_substation(parcel_wkt: str, index: PowerLineIndex, radius_m: float) -> SubstationOutcome:
+    """Najbliższa podstacja w promieniu; ``no_match`` nie dowodzi braku podstacji, brak klasy to ``no_coverage``."""
+    try:
+        release = index.release_for(parcel_wkt)
+        if release is None:
+            reason = REASON_OUTSIDE_COVERAGE if index.has_active_releases() else REASON_NO_ACTIVE_RELEASE
+            return SubstationOutcome(
+                "no_coverage", radius_m, reason, warnings=("Brak wydania BDOT10k dla działki — podstacji nie sprawdzono. Nie oznacza to braku podstacji.",)
+            )
+        if not index.substation_class_imported(release):
+            return SubstationOutcome(
+                "no_coverage",
+                radius_m,
+                REASON_SUBSTATIONS_NOT_IMPORTED,
+                warnings=(
+                    "Wydanie BDOT10k tego powiatu nie zawiera klas podstacji elektroenergetycznych — podstacji nie sprawdzono. "
+                    "Nie oznacza to braku podstacji.",
+                ),
+            )
+        found = index.substations(release, parcel_wkt, radius_m, 50)
+        covered = index.coverage(release, parcel_wkt, radius_m).search_area_covered
+        warnings: list[str] = []
+        if not covered:
+            warnings.append(
+                f"Promień {radius_m:g} m wykracza poza zasięg zaimportowanego powiatu — podstacja poza zasięgiem mogłaby być bliższa."
+            )
+        best = nearest_substation(found)
+        if best is None:
+            warnings.append(f"Nie znaleziono podstacji BDOT10k w promieniu {radius_m:g} m. Brak kandydata w ograniczonym zasięgu nie dowodzi braku podstacji.")
+            return SubstationOutcome(
+                "no_match",
+                radius_m,
+                REASON_SEARCH_RADIUS_EXHAUSTED if covered else REASON_SEARCH_AREA_PARTIALLY_OUTSIDE_COVERAGE,
+                search_area_within_coverage=covered,
+                warnings=tuple(warnings),
+            )
+        return SubstationOutcome("available", radius_m, nearest=best, search_area_within_coverage=covered, warnings=tuple(warnings))
+    except BdotIndexError as exc:
+        return SubstationOutcome(
+            "unavailable",
+            radius_m,
+            exc.reason_code,
+            warnings=(f"Zapytanie o podstację nie powiodło się ({exc.reason_code}) — odległości nie policzono.",),
+        )
+
+
+def _find_lines(parcel_wkt: str, index: PowerLineIndex, plan: PowerLineSearchPlan) -> PowerLinesOutcome:
     started = datetime.now(timezone.utc)
     release: BdotReleaseRef | None = None
     try:

@@ -65,8 +65,12 @@ class FakeIndex:
         lines: list[PowerLineCandidate] | None = None,
         covered: bool = True,
         error: BdotIndexError | None = None,
+        substations: list | None = None,
+        substation_class_ok: bool = True,
+        substation_error: BdotIndexError | None = None,
     ) -> None:
         self.release, self.active, self.class_ok = release, active, class_ok
+        self._substations, self.substation_class_ok, self.substation_error = substations or [], substation_class_ok, substation_error
         self._lines, self.covered, self.error = lines or [], covered, error
         self.requested_limit: int | None = None
 
@@ -81,6 +85,14 @@ class FakeIndex:
 
     def class_imported(self, release: BdotReleaseRef) -> bool:
         return self.class_ok
+
+    def substation_class_imported(self, release: BdotReleaseRef) -> bool:
+        return self.substation_class_ok
+
+    def substations(self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int) -> list:
+        if self.substation_error is not None:
+            raise self.substation_error
+        return list(self._substations)[:limit]
 
     def lines(self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int) -> list[PowerLineCandidate]:
         if self.error is not None:

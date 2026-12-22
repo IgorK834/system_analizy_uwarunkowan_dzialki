@@ -1402,6 +1402,24 @@ export type PowerLinesSummary = {
   nearest_distance_m: number | null;
 };
 
+/**
+ * Najbliższa podstacja elektroenergetyczna z BDOT10k (#313): dane topograficzne, odległość zaokrąglona do 10 m z tolerancją ±10 m,
+ * bez powierzchni i udziałów. null ≠ 0: brak ustalonej podstacji to `distance_m: null`.
+ */
+export type NearestSubstation = {
+  status: BdotContextStatus;
+  reason_code: string | null;
+  distance_reference: string;
+  radius_m: number | null;
+  distance_m: number | null;
+  tolerance_m: number;
+  geometry_kind: "area" | "point" | null;
+  feature_id: string | null;
+  search_area_within_coverage: boolean | null;
+  interpretation_note: string;
+  warnings: string[];
+};
+
 /** Linie energetyczne w otoczeniu działki (#391). Brak linii w promieniu nie dowodzi ich braku. */
 export type PowerLinesResult = {
   schema_version: string;
@@ -1415,6 +1433,8 @@ export type PowerLinesResult = {
   lines_truncated: boolean;
   search_area_within_coverage: boolean | null;
   release: BdotReleaseInfo | null;
+  /** Najbliższa podstacja (#313); brak pola — zapis sprzed #313. */
+  nearest_substation?: NearestSubstation | null;
   interpretation_note: string;
   strip_disclaimer: string;
   source: SourceMetadata | null;

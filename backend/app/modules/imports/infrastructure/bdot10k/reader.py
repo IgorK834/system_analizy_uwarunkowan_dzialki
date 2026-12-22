@@ -34,7 +34,14 @@ from app.modules.imports.domain.bdot10k import (
     validate_powiat_teryt,
 )
 from app.shared.safe_archive import ArchiveLimits, extract_zip
-from app.modules.imports.domain.bdot_network import CEMETERY_LAYER, PATH_LAYER, STOP_LAYER
+from app.modules.imports.domain.bdot_network import (
+    CEMETERY_LAYER,
+    PATH_LAYER,
+    STOP_LAYER,
+    SUBSTATION_AREA_LAYER,
+    SUBSTATION_LAYERS,
+    SUBSTATION_POINT_LAYER,
+)
 from app.modules.imports.domain.powerlines import POWERLINE_LAYER
 from app.shared.safe_xml import iterparse_safe
 
@@ -48,7 +55,7 @@ BDOT10K_ARCHIVE_LIMITS = ArchiveLimits(
     max_compression_ratio=100.0,
     compression_ratio_floor_bytes=4 * 1024,
 )
-_MEMBER_SUFFIXES = tuple(f"__{layer}.xml".lower() for layer in (*REQUIRED_LAYERS, *LAND_COVER_LAYERS, POWERLINE_LAYER, PATH_LAYER, STOP_LAYER, CEMETERY_LAYER))
+_MEMBER_SUFFIXES = tuple(f"__{layer}.xml".lower() for layer in (*REQUIRED_LAYERS, *LAND_COVER_LAYERS, POWERLINE_LAYER, PATH_LAYER, STOP_LAYER, CEMETERY_LAYER, *SUBSTATION_LAYERS))
 _MEMBER_TERYT = re.compile(r"\.(\d{4})__ot_[a-z]{4}_[a-z]\.xml$", re.IGNORECASE)
 _CANONICAL_CRS = "EPSG:2180"
 class Bdot10kReadError(RuntimeError):
@@ -108,6 +115,11 @@ class ZipBdot10kReader:
                 # Nazwa kompleksu (tekst wolny) nie jest czytana — tylko rodzaj (cmentarz/zespół sakralny).
                 cemeteries=(_read_layer(by_layer[CEMETERY_LAYER], self._columns(("local_id", "feature_version")) + ("rodzaj",), CEMETERY_LAYER)
                             if CEMETERY_LAYER in by_layer else None),
+                # Podstacje (#313): tylko rodzaj, bez nazwy (tekst wolny).
+                substations_area=(_read_layer(by_layer[SUBSTATION_AREA_LAYER], self._columns(("local_id", "feature_version")) + ("rodzaj",), SUBSTATION_AREA_LAYER)
+                                  if SUBSTATION_AREA_LAYER in by_layer else None),
+                substations_point=(_read_layer(by_layer[SUBSTATION_POINT_LAYER], self._columns(("local_id", "feature_version")) + ("rodzaj",), SUBSTATION_POINT_LAYER)
+                                   if SUBSTATION_POINT_LAYER in by_layer else None),
                 land_cover={layer: _read_layer(path, (self._mapping["local_id"], self._mapping["feature_version"], self._mapping.get("land_cover_kind", "rodzaj")), layer)
                             for layer, path in by_layer.items() if layer in LAND_COVER_LAYERS},
                 roads=_read_layer(by_layer[ROAD_LAYER], self._columns(ROAD_FIELD_KEYS), ROAD_LAYER),
@@ -118,7 +130,7 @@ class ZipBdot10kReader:
     def _members_by_layer(self, extracted: list[Path]) -> dict[str, Path]:
         found: dict[str, Path] = {}
         for path in extracted:
-            for layer in (*REQUIRED_LAYERS, *LAND_COVER_LAYERS, POWERLINE_LAYER, PATH_LAYER, STOP_LAYER, CEMETERY_LAYER):
+            for layer in (*REQUIRED_LAYERS, *LAND_COVER_LAYERS, POWERLINE_LAYER, PATH_LAYER, STOP_LAYER, CEMETERY_LAYER, *SUBSTATION_LAYERS):
                 if path.name.lower().endswith(f"__{layer}.xml".lower()):
                     found[layer] = path
             match = _MEMBER_TERYT.search(path.name)

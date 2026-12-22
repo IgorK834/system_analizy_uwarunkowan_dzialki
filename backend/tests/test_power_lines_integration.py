@@ -28,6 +28,8 @@ from app.modules.analysis.application.bdot_ports import BdotIndexTimeout
 from app.modules.analysis.composition import analyze_power_lines
 from app.modules.analysis.domain.powerlines import INDICATIVE_STRIP_HALF_WIDTH_M, VOLTAGE_CLASS_BY_KIND
 from app.modules.analysis.infrastructure.bdot_repository import PostgisBdotIndex
+from app.schemas.optional_contexts import OPTIONAL_CONTEXTS_SCHEMA_VERSION
+from app.schemas.power_lines import POWER_LINES_RESULT_SCHEMA_VERSION
 from app.services import audit_package
 from tests.bdot_support import FIXTURES_DIR, corpus_parcels, import_package, purge_bdot
 from tests.test_audit_e2e import _catalog_with
@@ -242,7 +244,7 @@ def test_power_lines_survive_api_db_reread_cache_pdf_and_zip(release_with_lines)
     assert first.status_code == 200
     body = first.json()
     section = body["power_lines"]
-    assert section["status"] == "available" and section["schema_version"] == "1.0"
+    assert section["status"] == "available" and section["schema_version"] == POWER_LINES_RESULT_SCHEMA_VERSION
     assert section["radius_m"] == RADIUS and section["distance_reference"] == "parcel_polygon_to_power_line_axis"
     assert [item["line_id"] for item in section["lines"]] == [item["id"] for item in want]
     assert section["lines"][0]["distance_m"] == pytest.approx(want[0]["distance"], abs=0.01)
@@ -261,7 +263,8 @@ def test_power_lines_survive_api_db_reread_cache_pdf_and_zip(release_with_lines)
     with SessionLocal() as db:
         saved = db.get(Analysis, analysis_id)
         assert saved.optional_contexts["power_lines"] == section
-        assert "+powerlines-v1.0" in saved.result_contract_version and "+ctx-v1.6" in saved.result_contract_version
+        assert f"+powerlines-v{POWER_LINES_RESULT_SCHEMA_VERSION}" in saved.result_contract_version
+        assert f"+ctx-v{OPTIONAL_CONTEXTS_SCHEMA_VERSION}" in saved.result_contract_version
 
     # Odczyt historyczny i cache dają ten sam wynik bez ponownego liczenia.
     assert _reread(analysis_id)["power_lines"] == section
