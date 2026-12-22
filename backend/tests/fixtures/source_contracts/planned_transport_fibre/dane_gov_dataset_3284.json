@@ -1,0 +1,11 @@
+{
+ "id": "3284",
+ "attributes": {
+  "title": "internet.gov.pl - bezpłatna baza danych o zasięgach usług internetu szerokopasmowego w Polsce",
+  "update_frequency": "Miesięcznie",
+  "license_name": "CC0 1.0",
+  "modified": "2026-12-14T12:19:14Z",
+  "notes": "<p style=\"margin-left:0cm;margin-right:0cm\">Interaktywna mapa budynków oraz ich adresów, udostępniająca dla punktów adresowych informacje o usługach transmisji danych zapewniających stacjonarny, szerokopasmowy dostęp do internetu za pomocą stacjonarnych lub ruchomych publicznych sieci telekomunikacyjnych w zakresie:</p>\n\n<p style=\"margin-left:0cm;margin-right:0cm\">- możliwości świadczenia usług oraz ich charakterystyk;</p>\n\n<p style=\"margin-left:0cm;margin-right:0cm\">- planowanych inwestycjach, finansowanych ze środków publicznych, zapewniających możliwość świadczenia usług;</p>\n\n<p style=\"margin-left:0cm;margin-right:0cm\">- planowanych inwestycjach ze środków prywatnych operatorów, zapewniających możliwość świadczenia usług.</p>\n\n<p style=\"margin-left:0cm;margin-right:0cm\">Dodatkowo udostępniana jest informacja o oznaczeniu budynku jako pustostanu.</p>\n\n<p style=\"margin-left:0cm;margin-right:0cm\">Rozwiązanie realizuje zapisy ustawy z dnia 7 maja 2010 r. o wspieraniu rozwoju usług i sieci telekomunikacyjnych, zawarte w Rozdziale 2C - System informacyjny o dostępie do usług stacjonarnego Internetu szerokopasmowego, dotyczące otwartych danych.</p>",
+  "has_high_value_data": true
+ }
+}

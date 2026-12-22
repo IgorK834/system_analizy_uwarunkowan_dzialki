@@ -1,0 +1,12 @@
+{
+ "resource": "dane.gov.pl 2193694 stan-budowy-drog (2026-07-03), licencja CC0 1.0",
+ "sheet_dimension": "A1:D262",
+ "columns": [
+  "nazwa odcinka realizacyjnego",
+  "łączna długość odcinka",
+  "nr drogi",
+  "stan"
+ ],
+ "has_geometry_or_coordinates": false,
+ "has_voivodeship_or_teryt": false
+}

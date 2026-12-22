@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-22.3",
+ "version": "2026-12-22.4",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -639,7 +639,10 @@
    "gios_concentration_map": "GIOŚ — roczne rozkłady stężeń zanieczyszczeń (model)",
    "bdot10k_nuisance_objects": "Obiekty uciążliwe (BDOT10k) — kontrakt do ustalenia",
    "egms_subsidence": "Osiadanie terenu (EGMS, Copernicus) — kontrakt do ustalenia",
-   "nmt_water_stagnation": "Stagnacja wody (heurystyka z NMT) — kontrakt do ustalenia"
+   "nmt_water_stagnation": "Stagnacja wody (heurystyka z NMT) — kontrakt do ustalenia",
+   "gddkia_planned_roads": "GDDKiA — planowane drogi i drogi w budowie (brak potwierdzonego kontraktu)",
+   "plk_planned_rail": "PKP PLK / Port Polska — planowane koleje (brak publicznej usługi)",
+   "uke_fibre_access": "UKE — dostęp do światłowodu (brak publicznego dostępu maszynowego)"
   },
   "chain_outcome": {
    "single": "jeden akt",

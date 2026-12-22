@@ -2520,6 +2520,116 @@ sources:
       pomiar. Podsekcja `water_stagnation` ma stały status `no_coverage` z kodem NUISANCES_WATER_STAGNATION_CONTRACT_REQUIRED. Jeśli powstanie, musi być
       jawną heurystyką (model, nie źródło), liczoną w EPSG:2180 na rastrze NMT z progami w konfiguracji i opisem ograniczeń. Nie uruchamiać w produkcji.
 
+  - source_id: gddkia_planned_roads
+    name: "GDDKiA — drogi krajowe planowane i w budowie (Geoportal „Sieć drogowa”, dane.gov.pl „Stan budowy dróg”) — kontrakt niepotwierdzony"
+    owner: "Generalna Dyrekcja Dróg Krajowych i Autostrad (dane udostępnia Główny Urząd Geodezji i Kartografii w Geoportalu)"
+    status: contract_required
+    production_ready: false
+    contract_confirmed: false
+    access_type: wms
+    capabilities_url: "https://mapy.geoportal.gov.pl/wss/ext/GDDKiA/SiecDrogowa?SERVICE=WMS&REQUEST=GetCapabilities"
+    file_url: null
+    type_names: null
+    layers: ["punkty", "glowne", "glownep", "ekspresowe", "autostrady"]
+    protocol_version: "1.3.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane WMS (2026-12-22): Fees = NONE, AccessConstraints = NONE. Zbiór „Stan budowy dróg” na dane.gov.pl: CC0 1.0. Licencja nie rozstrzyga
+      braku kontraktu przestrzennego.
+    attribution: "Źródło: Generalna Dyrekcja Dróg Krajowych i Autostrad (Geoportal, usługa „Sieć drogowa”; dane.gov.pl, „Stan budowy dróg”)."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #323 (AU-217), spike SW1 2026-12-22 — wynik: contract_required (warunek stopu SW1), podsekcja „planowane drogi”. Sprawdzone oficjalne,
+      udokumentowane źródła: (1) Geoportal „Sieć drogowa (GDDKiA)”, https://mapy.geoportal.gov.pl/wss/ext/GDDKiA/SiecDrogowa — adres z oficjalnej listy
+      usług przeglądania Geoportalu; to wyłącznie WMS 1.3.0 (WFS: „WFS request not enabled”), pięć warstw sieci istniejącej (punkty, drogi główne,
+      główne ruchu przyspieszonego, ekspresowe, autostrady); brak statusu „w budowie/planowana” w kontrakcie, a obliczenia nie mogą opierać się na
+      rastrze WMS (SW3). (2) dane.gov.pl, zbiór 2753 „Stan budowy dróg” (GDDKiA, CC0 1.0, co pół roku, zasób 2193694 z 2026-07-03): XLSX z czterema
+      kolumnami tekstowymi (nazwa odcinka, długość, nr drogi, stan; 261 wierszy), bez geometrii, współrzędnych, województwa ani TERYT — nie da się
+      policzyć odległości 1 km od działki bez własnego, niezweryfikowanego dopasowania nazw do geometrii. (3) UKE „Rejestr inwestycji planowanych”
+      (zbiór 731, CC BY 4.0): CSV z opisem tekstowym (gmina, nazwa inwestycji, link do PDF), bez współrzędnych, ostatnia aktualizacja 2020-04-30 —
+      nieaktualny. Nie użyto: serwisów mapowych GDDKiA bez udokumentowanego API, polska.e-mapa.net i podobnych. Nie uruchamiać w produkcji.
+      Sekcja nie istnieje w API/UI/PDF/paczce audytowej; stan „nie sprawdzono” jest komunikowany wyłącznie w dokumentacji (ADR-073).
+      Fixtures: backend/tests/fixtures/source_contracts/planned_transport_fibre/. Ponowna kontrola: nowy wektor z statusem (WFS/GeoJSON/ZIP).
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Źródła nie są używane w produkcji, więc redystrybucji nie oceniono; Geoportal podaje Fees/AccessConstraints = NONE bez nazwanej licencji.
+      Otwarta decyzja właściciela po znalezieniu źródła wektorowego.
+
+  - source_id: plk_planned_rail
+    name: "PKP PLK / Port Polska — inwestycje kolejowe planowane i w budowie — brak publicznej, udokumentowanej usługi"
+    owner: "PKP Polskie Linie Kolejowe S.A. oraz CPK / Port Polska (program kolejowy)"
+    status: contract_required
+    production_ready: false
+    contract_confirmed: false
+    access_type: wfs
+    capabilities_url: null
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: "Brak — nie znaleziono publicznego zbioru ani usługi, więc nie ma warunków do oceny."
+    attribution: "Do ustalenia po znalezieniu publicznego źródła."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #323 (AU-217), spike SW1 2026-12-22 — wynik: contract_required, podsekcja „planowane koleje”. (1) PKP PLK publikuje inwestycje wyłącznie w
+      interaktywnej mapie (plk-inwestycje.pl → mapa.plk-sa.pl) i dokumentach PDF; w katalogu dane.gov.pl nie ma zbioru PLK (instytucji Urząd
+      Transportu Kolejowego dotyczy tylko wykaz bocznic i kolei wąskotorowych, bez geometrii inwestycji), a oficjalna lista usług Geoportalu
+      zawiera z kolei jedynie „Przejazdy kolejowe” (WFS sdi/Przejazdy, istniejące przejazdy, nie inwestycje). Nie sondowano nieudokumentowanych
+      punktów końcowych aplikacji mapy. (2) Usługa Port Polska (CPK) w Geoportalu (źródło `cpk_wfs`, #322) ma wyłącznie cztery warstwy
+      obszarowe (zakazy inwestycyjne, prawo pierwokupu, badania, rezerwacja terenu) — GetCapabilities WFS/WMS 2026-12-22 nie zawiera linii
+      kolejowych ani korytarzy; adaptera CPK nie powielono ani nie rozszerzono. Mapa inwestycji kolejowych Port Polska jest według
+      właściciela poglądowa i nie jest dokumentem urzędowym. Nie uruchamiać w produkcji. ADR-073.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: "Brak źródła, brak oceny. Otwarta decyzja właściciela po znalezieniu źródła."
+
+  - source_id: uke_fibre_access
+    name: "UKE — dostęp do światłowodu (internet.gov.pl, punkty adresowe w zasięgu) — brak publicznego, udokumentowanego dostępu maszynowego"
+    owner: "Prezes Urzędu Komunikacji Elektronicznej (system internet.gov.pl / SIDUSIS)"
+    status: contract_required
+    production_ready: false
+    contract_confirmed: false
+    access_type: rest
+    capabilities_url: null
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Zbiór dane.gov.pl nr 3284 deklaruje licencję CC0 1.0 i aktualizację miesięczną, ale jego jedyny zasób to strona HTML (interaktywna mapa);
+      nie ma pliku ani udokumentowanego API do pobrania danych.
+    attribution: "Do ustalenia po znalezieniu publicznego źródła maszynowego (Prezes UKE, internet.gov.pl)."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #323 (AU-217), spike SW1 2026-12-22 — wynik: contract_required, podsekcja „światłowód”. (1) internet.gov.pl (następca SIIS) to aplikacja SPA
+      z interaktywną mapą punktów adresowych; dane.gov.pl, zbiór 3284 (CC0 1.0, miesięcznie, zmieniony 2026-12-14) zawiera jeden zasób
+      typu html z linkiem do tej mapy. Korzeń `https://internet.gov.pl/api/` zwraca indeks REST aplikacji, ale `geoserver_address_points` i
+      `export_address_points` odpowiadają 403, a `investment_plans_export` 401 („Nie podano danych uwierzytelniających”); dokumentacji tego API
+      nie opublikowano, a serwis jest chroniony przed automatami (Incapsula) — nie obchodzono zabezpieczeń ani nie zakładano konta. (2)
+      SIIS API (zbiór 588) jest wyłączone i nie będzie aktualizowane; archiwa roczne (2013–2021, do 1,4 GB) są nieaktualne. (3) Zbiór COCOM
+      (2235) to zagregowane xlsx dla Komisji Europejskiej, bez adresów. Wymagana technologia (FTTH/światłowód) na punkcie adresowym i
+      przeliczenie „adresy w 200 m” wymagają danych punktowych, których nie ma w publicznym kontrakcie. Nie uruchamiać w produkcji. ADR-073.
+      Ponowna kontrola: zapytanie do UKE o publiczny eksport punktów adresowych albo udokumentowane, anonimowe API.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Brak dostępu maszynowego, więc brak oceny; deklaracja CC0 1.0 zbioru 3284 dotyczy wyłącznie strony mapy. Otwarta decyzja właściciela.
+
   # --- WARSTWY PLANOWANE (brak potwierdzonych źródeł) -----------------------
 
   - source_id: planned_restrictions
