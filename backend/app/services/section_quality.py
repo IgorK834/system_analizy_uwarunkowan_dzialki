@@ -44,6 +44,7 @@ from app.schemas.source import (
 from app.services.egib import egib_from_snapshot
 from app.services.land_cover import land_cover_from_snapshot
 from app.services.geology import geology_from_snapshot
+from app.services.soils import soils_from_snapshot
 from app.services.special_zones import special_zones_from_snapshot
 from app.services.nuisances import nuisances_from_snapshot
 from app.services.landslides import landslides_from_snapshot
@@ -299,6 +300,7 @@ def _drafts(response: AnalyzeResponse) -> dict[str, _Draft]:
         "egib": _egib(response),
         "landslides": _landslides(response),
         "geology": _geology(response),
+        "soils": _soils(response),
         "special_zones_cpk": _special_zones_cpk(response),
         "special_zones_cemeteries": _special_zones_cemeteries(response),
         "special_zones_spa": _special_zones_spa(response),
@@ -587,6 +589,21 @@ def _geology(response: AnalyzeResponse) -> _Draft:
             codes.append("GEOLOGY_PARTIAL")
         return _Draft("partial" if partial else "available", section.source, partial, list(dict.fromkeys(codes)))
     return _Draft(section.status, section.source, section.status == "unavailable", list(dict.fromkeys(codes or ["GEOLOGY_UNAVAILABLE"])))
+
+
+def _soils(response: AnalyzeResponse) -> _Draft:
+    """Gleby (#321): ``available`` z konturem pod punktem, ``partial`` gdy część punktów nie została sprawdzona.
+
+    ``no_match`` (punkty w zasięgu bez konturu) i ``no_coverage`` (punkty poza zasięgiem) zostają rozłączne; żadne z nich nie jest „brakiem gleb”.
+    """
+    section = response.soils or soils_from_snapshot(None)
+    codes = [section.reason_code] if section.reason_code else []
+    if section.status == "unknown":
+        return _Draft("unknown", section.source, False, ["SOILS_NOT_RECORDED"])
+    if section.status == "available":
+        partial = section.reason_code == "SOILS_PROBE_PARTIAL"
+        return _Draft("partial" if partial else "available", section.source, partial, list(dict.fromkeys(codes)))
+    return _Draft(section.status, section.source, section.status == "unavailable", list(dict.fromkeys(codes or ["SOILS_UNAVAILABLE"])))
 
 
 def _zones_codes(status: str, reason: str | None, fallback: str) -> list[str]:

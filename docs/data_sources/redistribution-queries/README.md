@@ -6,7 +6,7 @@ danych; tam, gdzie nie ma adresu zweryfikowanego 2026-12-20, jest wskazówka, gd
 
 | Plik | Adresat | Źródła katalogu | Wartość `redistribution` do czasu odpowiedzi |
 |---|---|---|---|
-| [01-gugik.md](01-gugik.md) | GUGiK (Geoportal) | `prg_commune_boundaries`, `uldk`, `emuia_uug`, `prg_address_dictionary`, `kimpzp`, `pog_wms`, `kiut_wms`, `orto_wmts`, `nmt`, `nmt_wcs`, `bdot10k`, `rcn_wfs`, `cpk_wfs` | wg katalogu |
+| [01-gugik.md](01-gugik.md) | GUGiK (Geoportal) | `prg_commune_boundaries`, `uldk`, `emuia_uug`, `prg_address_dictionary`, `kimpzp`, `pog_wms`, `kiut_wms`, `orto_wmts`, `nmt`, `nmt_wcs`, `bdot10k`, `rcn_wfs`, `cpk_wfs`, `geoportal_soil_agri_wms` | wg katalogu |
 | [02-rejestr-urbanistyczny.md](02-rejestr-urbanistyczny.md) | Rejestr Urbanistyczny | `mpzp_ru`, `pog_app` | `allowed` / `derived_only` |
 | [03-gdos.md](03-gdos.md) | GDOŚ, Ministerstwo Klimatu i Środowiska | `gdos`, `ekoportal_noise_wfs` | `derived_only` |
 | [04-wody-polskie-isok.md](04-wody-polskie-isok.md) | PGW Wody Polskie (ISOK) | `isok` | `allowed` |

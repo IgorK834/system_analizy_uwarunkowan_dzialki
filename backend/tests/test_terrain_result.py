@@ -71,7 +71,7 @@ def test_control_measurement_is_valid_and_serializes_units() -> None:
     terrain = _available()
     dumped = terrain.model_dump(mode="json")
     assert dumped["height_difference_m"] == 3.4
-    assert dumped["schema_version"] == "1.1"
+    assert dumped["schema_version"] == "1.2"
     assert TerrainResult.model_validate(dumped) == terrain
 
 

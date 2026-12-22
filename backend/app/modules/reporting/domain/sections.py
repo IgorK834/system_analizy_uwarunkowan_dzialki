@@ -98,6 +98,7 @@ QUALITY_SECTIONS: Final[tuple[QualitySection, ...]] = (
     QualitySection("buildings", "infrastructure", "Zabudowa sąsiednia"),
     QualitySection("landslides", "environment", "Osuwiska i ruchy masowe (SOPO)"),
     QualitySection("geology", "environment", "Geologia i wody podziemne (PIG-PIB)"),
+    QualitySection("soils", "environment", "Gleby (Mapa glebowo-rolnicza GUGiK)"),
     QualitySection("special_zones_cpk", "environment", "Strefy ochronne: obszary Portu Polska (CPK)"),
     QualitySection("special_zones_cemeteries", "environment", "Strefy ochronne: cmentarze (BDOT10k)"),
     QualitySection("special_zones_spa", "environment", "Strefy ochronne: uzdrowiska (rejestr MZ)"),

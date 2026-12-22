@@ -66,6 +66,7 @@ from app.services.power_lines import power_lines_from_snapshot
 from app.services.landslides import landslides_from_snapshot
 from app.services.heritage import heritage_from_snapshot
 from app.services.geology import geology_from_snapshot
+from app.services.soils import soils_from_snapshot
 from app.services.special_zones import special_zones_from_snapshot
 from app.services.nuisances import nuisances_from_snapshot
 from app.services.context import ContextResult
@@ -917,6 +918,7 @@ def build_analyze_response_from_analysis(
         landslides=landslides_from_snapshot((loaded.optional_contexts or {}).get("landslides")),
         heritage=heritage_from_snapshot((loaded.optional_contexts or {}).get("heritage")),
         geology=geology_from_snapshot((loaded.optional_contexts or {}).get("geology")),
+        soils=soils_from_snapshot((loaded.optional_contexts or {}).get("soils")),
         special_zones=special_zones_from_snapshot((loaded.optional_contexts or {}).get("special_zones")),
         nuisances=nuisances_from_snapshot((loaded.optional_contexts or {}).get("nuisances")),
         road_context=road_context_from_snapshot(loaded.road_context),
@@ -1069,6 +1071,7 @@ def _optional_contexts_snapshot(result: AnalyzeResponse) -> dict[str, Any] | Non
         "landslides": result.landslides,
         "heritage": result.heritage,
         "geology": result.geology,
+        "soils": result.soils,
         "special_zones": result.special_zones,
         "nuisances": result.nuisances,
     }
@@ -1085,6 +1088,7 @@ def _bdot_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
         result.power_lines,
         result.landslides,
         result.geology,
+        result.soils,
         result.land_cover,
         result.egib,
         result.market,

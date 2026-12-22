@@ -213,6 +213,14 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `terrain.relief.source.*` | 9 | Tabela 6.5 — źródło rastra; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `terrain.relief.raster.*` | 6 | Tabela 6.5 — okno rastra WCS, NoData, środowisko | metadane |
 | `terrain.relief.profile.*` | 6 | Tabela 6.4 i wykres — profil wysokościowy | wynik obliczenia |
+| `terrain.relief.sunlight.assumptions[]` | 6 | Nota pod tabelą 6.6 — założenia modelu nasłonecznienia | metadane |
+| `terrain.relief.sunlight.relation_note` | 6 | Nota pod tabelą 6.6 — relacja do modelu BK-805 | metadane |
+| `terrain.relief.sunlight.model_version` | 9 | Tabela 6.6 i 9.3 — wersja modelu nasłonecznienia | metadane |
+| `terrain.relief.sunlight.*` | 6 | Tabela 6.6 — godziny bezpośredniego Słońca na dobę w 4 datach (średnia, minimum, maksimum po pikselach), szerokość, próbka, status | przybliżenie |
+| `terrain.relief.earthworks.assumptions[]` | 6 | Nota pod tabelą 6.7 — założenia obliczenia objętości | metadane |
+| `terrain.relief.earthworks.model_version` | 9 | Tabela 6.7 i 9.3 — wersja metody objętości | metadane |
+| `terrain.relief.earthworks.method` | 6 | Nota pod tabelą 6.7 — metoda objętości | metadane |
+| `terrain.relief.earthworks.*` | 6 | Tabela 6.7 — wykop, nasyp i bilans [m³] dla wyrównania do poziomu i płaszczyzny, pole zmierzonych pikseli, status | przybliżenie |
 | `terrain.relief.*` | 6 | Tabele 6.2–6.3 — spadek, klasy nachylenia, ekspozycja | wynik obliczenia |
 | `terrain.*` | 6 | Tabela 6.1 — Hmin, Hmax, deniwelacja, siatka, status | wynik obliczenia |
 | `road_context.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
@@ -283,6 +291,13 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `geology.source.*` | 9 | Tabela 5.8 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `geology.interpretation_note` | 5 | Uwaga pod nagłówkiem „Geologia i wody podziemne” i w sekcji 10 | metadane |
 | `geology.*` | 5 | Tabele 5.7–5.9 — status sekcji, promień, kod przyczyny i ostrzeżenia | wynik obliczenia |
+| `soils.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
+| `soils.contours[].points_hit` | 5 | Tabela 5.16 — liczba punktów próbkowania, w których wskazano kontur | wynik obliczenia |
+| `soils.contours[].*` | 5 | Tabela 5.16 — kompleks, typ/podtyp, podłoże, szkieletowość, gleba organiczna, opracowanie i stan wg źródła (bez interpretacji) | fakt źródłowy |
+| `soils.not_covered[]` | 5 | Uwaga pod tabelą 5.16 i sekcja 10 — zagadnienia poza zakresem sekcji (w tym klimat) | metadane |
+| `soils.source.*` | 9 | Tabela 5.16 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `soils.interpretation_note` | 5 | Uwaga pod nagłówkiem „Gleby” i w sekcji 10 | metadane |
+| `soils.*` | 5 | Tabela 5.16 — status sekcji, liczba sprawdzonych punktów, kod przyczyny i ostrzeżenia | wynik obliczenia |
 | `special_zones.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
 | `special_zones.cpk.items[].geometry_geojson` | 5 | Mapa 5 (obszary CPK) i layers/special_zones_cpk.geojson w ZIP (dane pochodne: przycięte do promienia) | fakt źródłowy |
 | `special_zones.cpk.items[].relation` | 5 | Tabela 5.11 — położenie jako pasmo tolerancji ±10 m (within_or_near/outside) | wynik obliczenia |
@@ -352,4 +367,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 2031.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 2104.

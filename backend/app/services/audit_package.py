@@ -261,6 +261,7 @@ def _all_sources(response: AnalyzeResponse) -> list[SourceMetadata]:
             response.power_lines,
             response.landslides,
             response.geology,
+            response.soils,
             response.heritage,
             response.land_cover,
             response.egib,

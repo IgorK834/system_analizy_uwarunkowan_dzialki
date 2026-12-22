@@ -85,7 +85,7 @@ def test_asbestos_survives_api_db_reread_cache_pdf_and_zip(monkeypatch: pytest.M
     assert {f["properties"]["layer"] for f in layer["features"]} == {"nuisances_asbestos"} and "regon" not in json.dumps(layer).lower()
     analysis = json.loads(members["analysis.json"])["result"]["nuisances"]
     assert analysis["asbestos"]["items"][0]["geometry_geojson"] == {"moved_to_geojson_files": True}
-    assert "audit-exporter/1.14.0" in members["README.md"].decode("utf-8")
+    assert "audit-exporter/1.15.0" in members["README.md"].decode("utf-8")
 
 
 def test_the_asbestos_layer_is_copied_only_when_the_catalog_allows_it(monkeypatch: pytest.MonkeyPatch) -> None:

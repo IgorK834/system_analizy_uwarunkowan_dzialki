@@ -67,7 +67,9 @@ INTEGRITY_NOTE: Final[str] = (
 # 1.14.0 (#319): warstwa ``layers/nuisances_asbestos.geojson`` (wpisy Bazy Azbestowej: działki i budynki z wyrobami zawierającymi azbest, przycięte do
 # promienia; bez pól o podmiocie i ilości) oraz sekcja ``nuisances`` w ``analysis.json``; warstwa podlega regule redystrybucji źródła ``bazaazbestowa_wfs``
 # (``derived_only``).
-AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.14.0"
+# 1.15.0 (#321): sekcja ``soils`` (kontury glebowe z Mapy glebowo-rolniczej GUGiK pod punktami próbkowania) w ``analysis.json``; brak osobnej warstwy
+# (usługa nie udostępnia geometrii), więc nie ma pliku objętego regułą redystrybucji; źródło ``geoportal_soil_agri_wms`` ma ``unconfirmed``.
+AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.15.0"
 MANIFEST_NAME: Final[str] = "manifest.json"
 README_NAME: Final[str] = "README.md"
 

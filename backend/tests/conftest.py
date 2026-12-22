@@ -52,6 +52,13 @@ def heritage_context_offline(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def soils_context_offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Testy nie odpytują WMS Mapy glebowo-rolniczej GUGiK (#321): sekcja gleb jest wyłączona, dopóki test nie włączy jej jawnie i nie
+    wstrzyknie zamrożonych odpowiedzi (``tests/fixtures/source_contracts/soil_agri_wms``)."""
+    monkeypatch.setattr(settings, "soils_enabled", False)
+
+
+@pytest.fixture(autouse=True)
 def special_zones_context_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie odpytują usługi Port Polska (CPK) (#322): strefy ochronne są wyłączone, dopóki test nie włączy ich jawnie i nie
     wstrzyknie zamrożonych odpowiedzi (``tests/fixtures/source_contracts/cpk_wfs``)."""

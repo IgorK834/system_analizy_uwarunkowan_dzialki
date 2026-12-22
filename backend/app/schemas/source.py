@@ -254,7 +254,8 @@ def warnings_from_domain_messages(
 # 1.7 (#320): sekcja ``geology`` (warunki budowlane 1:300 000, CBDH, CBDG) w macierzy; źródło ``pig_geology_rest``.
 # 1.8 (#322): trzy sekcje ``special_zones_cpk`` (``cpk_wfs``), ``special_zones_cemeteries`` (``bdot10k``) i ``special_zones_spa`` (``mz_spa_register``).
 # 1.9 (#319): sekcja ``nuisances_asbestos`` (``bazaazbestowa_wfs``); hałas i powietrze mają wpisy w sekcji dodatkowych uwarunkowań, nie w macierzy.
-QUALITY_RESULT_SCHEMA_VERSION = "1.9"
+# 1.10 (#321): sekcja ``soils`` (kontury glebowe, Mapa glebowo-rolnicza GUGiK) w macierzy; źródło ``geoportal_soil_agri_wms``.
+QUALITY_RESULT_SCHEMA_VERSION = "1.10"
 
 SectionKey = Literal[
     "parcel",
@@ -271,6 +272,7 @@ SectionKey = Literal[
     "egib",
     "landslides",
     "geology",
+    "soils",
     "special_zones_cpk",
     "special_zones_cemeteries",
     "special_zones_spa",
@@ -486,7 +488,8 @@ class SectionQualityMatrix(BaseModel):
 
 # 1.1: transport i zabudowa sąsiednia wchodzą do zakresu kompletności (``completeness/1.1``).
 # 1.3 (AU-212): sekcja ``egib`` w zakresie kompletności; bez potwierdzonego kontraktu powiatu jest poza zakresem.
-COMPLETENESS_RESULT_SCHEMA_VERSION = "1.7"
+# 1.8 (#321): sekcja ``soils`` w zakresie kompletności; poza zakresem, gdy punkty działki są poza zasięgiem opracowania.
+COMPLETENESS_RESULT_SCHEMA_VERSION = "1.8"
 
 # ``checked`` — sekcja sprawdzona w źródle (``available`` albo potwierdzone ``no_match``); ``missing`` — brak
 # wiarygodnego wyniku (częściowy, niedostępny, brak pokrycia, nieustalony…); ``out_of_scope`` — sekcja poza zakresem

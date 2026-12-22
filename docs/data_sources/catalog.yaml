@@ -2082,6 +2082,109 @@ sources:
       znaleziono zbioru, a strona zasad PIG-PIB (zasady-korzystania-z-isp) jest za ochroną antybotową i nie została odczytana (nie obchodzono).
       Użycie komercyjne wymaga ponownego sprawdzenia z PIG-PIB. Zapytanie: docs/data_sources/redistribution-queries/05-pig-pib.md.
 
+  - source_id: geoportal_soil_agri_wms
+    name: "Mapa glebowo-rolnicza (GUGiK, Geoportal) — kontury glebowe, WMS GetFeatureInfo"
+    owner: "Główny Geodeta Kraju — Główny Urząd Geodezji i Kartografii (GUGiK), Geoportal"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wms
+    capabilities_url: "https://mapy.geoportal.gov.pl/wss/service/pub/guest/MapaGlebowoRolnicza/MapServer/WMSServer?SERVICE=WMS&REQUEST=GetCapabilities&VERSION=1.3.0"
+    file_url: null
+    type_names: null
+    layers:
+      - "0"
+      - "1"
+    protocol_version: "1.3.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      GetCapabilities (2026-12-22): Title „MapaGlebowoRolnicza w skali 1:5000”, wydawca GUGiK, Fees „no conditions apply”,
+      AccessConstraints „otherRestrictions” bez opisu; nazwanej licencji nie podano. System publikuje wyłącznie wyniki pochodne i opisowe
+      (kody kompleksu i typu gleby, podłoże, rok stanu opracowania) z atrybucją; geometrii konturów nie pobiera (usługa jej nie udostępnia).
+    attribution: "Źródło: Główny Urząd Geodezji i Kartografii, Geoportal — Mapa glebowo-rolnicza (usługa WMS)."
+    expected_update_interval: "not_published"
+    freshness_policy:
+      date_basis: fetched_at
+      max_age_days: 7
+      basis: project_decision
+      rationale: >-
+        Decyzja projektowa, nie deklaracja właściciela danych: wynik zapytania do usługi na żywo jest zamrażany w snapshocie, a 7 dni to
+        domyślny limit wieku takiego wyniku w cache analiz (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101). Rok stanu opracowania konturu (atrybut
+        AKTUALNOSC; mapy z lat 60.–70. są wektoryzowane) jest osobnym atrybutem i jest pokazywany obok wyniku. Zmiana wartości zmienia
+        quality_policy_version.
+    sla: "not_published"
+    last_manual_verification: 2026-12-22
+    field_mapping:
+      complex_code: "KOMPLEKS (warstwa 0; kod kompleksu przydatności rolniczej, bez słownika w usłudze)"
+      type_subtype: "TYPPODTYP (warstwa 0; typ/podtyp gleby, kod)"
+      substrate: "PODLOZE1..5 (kody podłoża)"
+      currency: "AKTUALNOSC (warstwa 0; data/rok stanu opracowania, „Null” gdy brak)"
+      contour_id: "LOKALNYID (stabilny; ESRI_OID zmienia się przy każdym zapytaniu)"
+    resources:
+      - role: soils_wms
+        access_type: wms
+        url: "https://mapy.geoportal.gov.pl/wss/service/pub/guest/MapaGlebowoRolnicza/MapServer/WMSServer"
+        source_crs: "EPSG:2180"
+    notes: >-
+      #321 (AU-215), spike SW1 2026-12-22. Usługa jest anonimowa tylko jako WMS 1.3.0 (warstwy 0 KONTURY_GLEBOWE, 1 ZASIEG_KONTUROW_GLEBOWYCH,
+      2 ODKRYWKI_GLEBOWE, wszystkie queryable, EPSG:2180). ArcGIS REST (`MapServer?f=json`) i WFS odpowiadają HTTP 401, więc geometria konturów
+      i pole przecięcia są poza kontraktem — sekcja pokazuje wyłącznie atrybuty konturów pod punktami próbkowania działki (okno 20 × 20 m,
+      piksel 1 m, jak NID WMS), bez m², % i odległości (zasada „małej skali”, ADR-064). BBOX w WMS 1.3.0 to (northing, easting); odwrócona
+      kolejność zwraca inny, niezwiązany kontur. Zapytanie `QUERY_LAYERS=0,1` zwraca w jednej odpowiedzi kontur (pole KOMPLEKS) i znacznik
+      zasięgu (`<FIELDS SYS_ID Shape/>`); pusta `FeatureInfoResponse` to punkt poza zasięgiem opracowania (morze, kraje ościenne), a nie
+      „brak gleb”. Warstwa 1 jest zgrubną obwiednią (obejmuje także Warszawę i Kraków Stare Miasto, gdzie kontury istnieją). ESRI_OID nie
+      jest stabilny — identyfikatorem jest LOKALNYID. Przypadek 23/8 (Góra Kalwaria): kompleks 6, typ/podtyp Bk, podłoże ps, źródło
+      Mgr5000, stan 01.01.1966. Pokrycie kraju nie jest pełne (ogłoszenia usługi wymieniają wybrane województwa) — brak konturu pod
+      punktem w zasięgu jest `no_match`, nie dowodem braku gleb. Adapter: app/modules/analysis/infrastructure/soils_wms.py. Fixtures:
+      backend/tests/fixtures/source_contracts/soil_agri_wms/ (README.md, manifest.json, skrypt backend/scripts/freeze_soils_fixtures.py). ADR-074.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Usługa nie podaje nazwanej licencji (Fees „no conditions apply”, AccessConstraints „otherRestrictions” bez treści). Decyzja właściciela
+      z 2026-12-21 (praca niekomercyjna, atrybucja) dotyczyła PIG-PIB i NID, nie GUGiK, więc nie jest rozciągana na to źródło. Pakiet audytowy
+      nie zawiera osobnej warstwy (usługa nie udostępnia geometrii); fakty pochodne zostają w analysis.json z atrybucją. Otwarta decyzja właściciela. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md (punkt 7).
+
+  - source_id: imgw_climate_normals
+    name: "IMGW-PIB — normy klimatyczne 1991–2020 (stacje synoptyczne) — brak maszynowego kontraktu przestrzennego"
+    owner: "Instytut Meteorologii i Gospodarki Wodnej — Państwowy Instytut Badawczy (IMGW-PIB)"
+    status: contract_required
+    production_ready: false
+    contract_confirmed: false
+    access_type: file
+    capabilities_url: null
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Regulamin danepubliczne.imgw.pl (2026-12-22): źródło danych musi być podane („Źródłem pochodzenia danych jest Instytut Meteorologii i
+      Gospodarki Wodnej – Państwowy Instytut Badawczy”), a wykorzystanie komercyjne wymaga umowy z kosztami (§3 ust. 2). Strony norm klimatycznych
+      (klimat.imgw.pl) nie mają osobnej licencji.
+    attribution: "Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #321 (AU-215), spike SW1 2026-12-22 — wynik: contract_required, podsekcja „klimat”. (1) Normy klimatyczne 1991–2020 IMGW-PIB są
+      publikowane jako tabele HTML i PDF dla stacji synoptycznych (klimat.imgw.pl/pl/climate-normals/); nie znaleziono pliku maszynowego
+      (CSV/JSON/XLSX), WFS ani API, więc wartości dla działki wymagałyby parsowania stron HTML. (2) Publiczny katalog danepubliczne.imgw.pl
+      zawiera listę stacji bez współrzędnych („oficjalne metadane stacji dostępne w Wydziale Inspekcji”), więc nie da się przypisać działki do
+      najbliższej stacji z kontraktu publicznego; interpolacja z kilkudziesięciu stacji synoptycznych na działkę byłaby własnym, niezweryfikowanym
+      modelem (poza zakresem „fakt ze źródła”). (3) Regulamin IMGW wymaga umowy dla wykorzystania komercyjnego. Nie użyto: prywatnych map
+      klimatycznych, serwisów komercyjnych, ominięcia ochrony. Nie uruchamiać w produkcji. Sekcja nie istnieje w API/UI/PDF; stan „nie sprawdzono”
+      jest komunikowany w dokumentacji i w polu not_covered sekcji gleb. Fixtures: backend/tests/fixtures/source_contracts/climate_imgw/.
+      Ponowna kontrola: udostępnienie normy klimatycznej jako pliku z współrzędnymi stacji albo umowa/zapytanie do IMGW. ADR-074.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Źródło nie jest używane w produkcji, więc redystrybucji nie oceniono. Regulamin IMGW wiąże użycie komercyjne z umową; otwarta decyzja
+      właściciela po znalezieniu maszynowego źródła.
+
   - source_id: nid_heritage_wfs
     name: "Zabytki — Pomniki Historii i Światowe Dziedzictwo UNESCO (NID, WFS INSPIRE PS.ProtectedSites)"
     owner: "Narodowy Instytut Dziedzictwa (NID)"

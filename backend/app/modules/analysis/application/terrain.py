@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Final, Protocol
 
+from app.modules.analysis.domain.earthworks import REASON_NO_VALID_PIXELS, EarthworksSummary, compute_earthworks
 from app.modules.analysis.domain.terrain import (
     ElevationGrid,
     TerrainDerivatives,
@@ -20,6 +21,12 @@ from app.modules.analysis.domain.terrain import (
     compute_derivatives,
     sample_profile,
     window_pixel_count,
+)
+from app.modules.analysis.domain.terrain_sunlight import (
+    REASON_LATITUDE_UNKNOWN,
+    REASON_NO_SAMPLES,
+    SeasonalSunlight,
+    compute_seasonal_sunlight,
 )
 from app.shared.geometry import BoundingBox
 from app.shared.provenance import Provenance
@@ -144,12 +151,20 @@ class ReliefOutcome:
     raster: RasterMetadata | None = None
     provenance: Provenance | None = None
     warnings: tuple[str, ...] = field(default_factory=tuple)
+    # #321 (AU-215): pochodne tego samego rastra — sezonowe nasłonecznienie i objętość robót ziemnych. ``None`` + kod przyczyny
+    # oznacza „nie policzono” (nie zero godzin ani zero m³).
+    sunlight: SeasonalSunlight | None = None
+    sunlight_reason: str | None = None
+    earthworks: EarthworksSummary | None = None
+    earthworks_reason: str | None = None
 
 
 def analyze_parcel_relief(
     footprint: ParcelFootprint,
     source: ElevationRasterSource,
     limits: ReliefLimits,
+    *,
+    latitude_deg: float | None = None,
 ) -> ReliefOutcome:
     """Pobiera wyrównany raster działki z buforem i liczy pochodne.
 
@@ -193,7 +208,8 @@ def analyze_parcel_relief(
     except ElevationRasterError as exc:
         return _failed(exc)
 
-    derivatives = compute_derivatives(raster.grid, footprint.pixel_mask(raster.grid))
+    mask = footprint.pixel_mask(raster.grid)
+    derivatives = compute_derivatives(raster.grid, mask)
     warnings = list(raster.warnings)
     if derivatives.parcel_pixel_count == 0:
         return _empty(
@@ -226,6 +242,19 @@ def analyze_parcel_relief(
             "jako teren płaski."
         )
 
+    sunlight_reason: str | None
+    if latitude_deg is None:
+        sunlight, sunlight_reason = None, REASON_LATITUDE_UNKNOWN
+    else:
+        sunlight = compute_seasonal_sunlight(raster.grid, mask, latitude_deg)
+        sunlight_reason = None if sunlight is not None else REASON_NO_SAMPLES
+    earthworks = compute_earthworks(raster.grid, mask)
+    if earthworks is not None and earthworks.valid_area_share_pct < 100.0:
+        warnings.append(
+            f"Objętość robót ziemnych policzono dla {earthworks.valid_area_share_pct:.2f}% pikseli działki (pozostałe nie mają danych "
+            "NMT i nie są wliczone jako teren równy poziomowi odniesienia) — wynik dotyczy tylko zmierzonej części działki."
+        )
+
     line = footprint.profile_line()
     profile = (
         sample_profile(raster.grid, line[0], line[1], footprint.contains)
@@ -240,6 +269,10 @@ def analyze_parcel_relief(
         raster=raster.metadata,
         provenance=raster.provenance,
         warnings=tuple(warnings),
+        sunlight=sunlight,
+        sunlight_reason=sunlight_reason,
+        earthworks=earthworks,
+        earthworks_reason=None if earthworks is not None else REASON_NO_VALID_PIXELS,
     )
 
 

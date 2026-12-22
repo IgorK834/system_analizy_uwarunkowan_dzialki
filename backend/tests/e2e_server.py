@@ -322,6 +322,8 @@ class FrozenUpstream:
             return self._sopo(request)
         if route == "pig_geology":
             return self._pig_geology(request)
+        if route == "soils_wms":
+            return self._soils_wms(request)
         if route == "cpk_wfs":
             return self._cpk_wfs(request)
         if route == "bazaazbestowa_wfs":
@@ -349,6 +351,17 @@ class FrozenUpstream:
                 directory = FIXTURES / "source_contracts" / "pig_geology" / "gora_kalwaria_23_8"
                 return fm.Reply((directory / name).read_bytes(), content_type="application/json")
         return fm.healthy_pig_geology(request)
+
+    @staticmethod
+    def _soils_wms(request: httpx.Request) -> fm.Reply:
+        """Mapa glebowo-rolnicza (#321): dla Góry Kalwarii 23/8 rzeczywista zamrożona odpowiedź (kompleks 6, typ Bk); pozostałe działki to
+        „punkt poza zasięgiem” (``no_coverage``). BBOX WMS 1.3.0 w EPSG:2180 ma kolejność (northing, easting)."""
+        numbers = [float(n) for n in request.url.params.get("BBOX", "").split(",") if n]
+        if len(numbers) == 4:
+            case = _case_at((numbers[1] + numbers[3]) / 2, (numbers[0] + numbers[2]) / 2)
+            if case is not None and case.parcel_id == GORA_KALWARIA_PARCEL_ID:
+                return fm.Reply((FIXTURES / "source_contracts" / "soil_agri_wms" / "gora_kalwaria_23_8" / "point_0.xml").read_bytes())
+        return fm.healthy_soils_wms(request)
 
     @staticmethod
     def _bazaazbestowa(request: httpx.Request) -> fm.Reply:
@@ -579,6 +592,7 @@ def install(upstream: FrozenUpstream) -> respx.MockRouter:
     settings.additional_constraints_enabled = True
     settings.permits_context_enabled = True
     settings.heritage_enabled = True
+    settings.soils_enabled = True
     settings.accessibility_context_enabled = True
     _freeze_optional_contexts_clock()
     router = respx.mock(assert_all_called=False, assert_all_mocked=False)
@@ -721,7 +735,7 @@ def make_control_app(upstream: FrozenUpstream) -> FastAPI:
 
     @control.post("/__e2e/faults")
     def set_fault(body: FaultRequest) -> dict[str, Any]:
-        if body.source in (*e2e_p2.P2_ROUTES, *e2e_heritage.NID_ROUTES, "pig_geology", "cpk_wfs", "bazaazbestowa_wfs"):
+        if body.source in (*e2e_p2.P2_ROUTES, *e2e_heritage.NID_ROUTES, "pig_geology", "soils_wms", "cpk_wfs", "bazaazbestowa_wfs"):
             # Źródła P2 poza macierzą awarii BK-604: ``http_5xx`` = HTTP 503 usługi (jak ULDK/ISOK w macierzy).
             if body.scenario != "http_5xx":
                 raise HTTPException(422, "źródła P2 obsługują wyłącznie scenariusz http_5xx")

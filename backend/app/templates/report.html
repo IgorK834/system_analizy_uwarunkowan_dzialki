@@ -869,6 +869,27 @@
   <p class="note" data-block="nuisances-not-covered">Poza zakresem sekcji: {{ nuisances.not_covered|join("; ") }}.</p>
   {% for warning in nuisances.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
   {% endif %}
+
+  {% if soils.status != "unknown" %}
+  <h3 id="sec-soils">Gleby (Mapa glebowo-rolnicza GUGiK)</h3>
+  <p class="informational" data-block="soils-note">{{ soils.note }}</p>
+  {% if soils.contours %}
+  <h4>Tabela 5.16. Kontury glebowe pod punktami próbkowania działki (sprawdzone punkty: {{ soils.points }}) {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="soils-contours">
+    <thead><tr><th>Kompleks</th><th>Typ/podtyp</th><th>Podłoże</th><th>Szkieletowość</th><th>Gleba organiczna</th><th>Opracowanie</th><th>Stan</th><th>Teren zalewowy</th><th class="num">Punkty</th></tr></thead>
+    <tbody>
+    {% for item in soils.contours %}
+      <tr><td class="mono">{{ item.complex }}</td><td class="mono">{{ item.type }}</td><td class="mono">{{ item.substrate }}</td><td class="mono">{{ item.skeleton }}</td><td class="mono">{{ item.organic }}</td><td>{{ item.study }}</td><td>{{ item.currency }}</td><td>{{ item.flooded }}</td><td class="num">{{ item.points_hit }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty" data-block="soils-empty">Gleby: {{ soils.status_label }}{% if soils.reason %} ({{ soils.reason }}){% endif %}. Sprawdzone punkty: {{ soils.points }}. Brak danych nie oznacza braku gleb.</p>
+  {% endif %}
+  <p class="note" data-block="soils-not-covered">Poza zakresem sekcji: {{ soils.not_covered|join("; ") }}.</p>
+  {% if soils.source %}<p class="note">Źródło: {{ source_line(soils.source) }}</p>{% endif %}
+  {% for warning in soils.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
+  {% endif %}
 </section>
 
 {# ---------- 6. Teren ---------- #}
@@ -943,6 +964,35 @@
   {% endif %}
   {% if relief.profile %}
   <p class="note">Profil: od {{ relief.profile.start }} do {{ relief.profile.end }} ({{ relief.profile.crs }}), długość {{ relief.profile.length }}, krok {{ relief.profile.step }}, {{ relief.profile.sample_count }} próbek ({{ relief.profile.inside_count }} w obrysie działki){% if relief.profile.missing_count %}, w tym {{ relief.profile.missing_count }} bez danych{% endif %}; interpolacja dwuliniowa.</p>
+  {% endif %}
+  {% if relief.sunlight %}
+  <h4>Tabela 6.6. Nasłonecznienie sezonowe z NMT (godziny bezpośredniego Słońca na dobę)</h4>
+  {% if relief.sunlight.status == "available" %}
+  <table class="data">
+    <thead><tr><th>Data</th><th class="num">Dzień (płaski horyzont)</th><th class="num">Średnio na działce {{ kind("approximation") }}</th><th class="num">Najmniej</th><th class="num">Najwięcej</th></tr></thead>
+    <tbody>
+    {% for day in relief.sunlight.days %}<tr><td>{{ day.label }}{% if day.polar %} <small>({{ day.polar }})</small>{% endif %}</td><td class="num">{{ day.day_length }}</td><td class="num">{{ day.mean }}</td><td class="num">{{ day.min }}</td><td class="num">{{ day.max }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Model <span class="mono">{{ relief.sunlight.model_version }}</span>: szerokość {{ relief.sunlight.latitude }}°, próbka {{ relief.sunlight.samples }}, krok czasu {{ relief.sunlight.step }}, horyzont w sektorach {{ relief.sunlight.sector }} do {{ relief.sunlight.distance }}. Założenia: {{ relief.sunlight.assumptions | join("; ") }}.</p>
+  <p class="note">{{ relief.sunlight.relation_note }}</p>
+  {% else %}
+  <p class="empty">Nasłonecznienia nie policzono ({{ relief.sunlight.status_label }}{% if relief.sunlight.reason_code %}, {{ relief.sunlight.reason_code|lbl("reason") }}{% endif %}) — brak wyniku nie oznacza 0 godzin Słońca.</p>
+  {% endif %}
+  {% endif %}
+  {% if relief.earthworks %}
+  <h4>Tabela 6.7. Objętość robót ziemnych z NMT (wyrównanie do poziomu i do płaszczyzny)</h4>
+  {% if relief.earthworks.status == "available" %}
+  <table class="data">
+    <thead><tr><th>Scenariusz</th><th>Poziom odniesienia</th><th>Płaszczyzna</th><th class="num">Wykop {{ kind("approximation") }}</th><th class="num">Nasyp {{ kind("approximation") }}</th><th class="num">Bilans</th><th class="num">Maks. głębokość wykopu</th><th class="num">Maks. wysokość nasypu</th></tr></thead>
+    <tbody>
+    {% for item in relief.earthworks.scenarios %}<tr><td>{{ item.label }}</td><td>{{ item.reference }}</td><td>{{ item.plane }}</td><td class="num">{{ item.cut }}</td><td class="num">{{ item.fill }}</td><td class="num">{{ item.net }}</td><td class="num">{{ item.max_cut }}</td><td class="num">{{ item.max_fill }}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Zmierzone piksele: {{ relief.earthworks.pixels }} ({{ relief.earthworks.area }}, {{ relief.earthworks.share }} pikseli działki). Metoda <span class="mono">{{ relief.earthworks.model_version }}</span>: {{ relief.earthworks.method }} Założenia: {{ relief.earthworks.assumptions | join("; ") }}.</p>
+  {% else %}
+  <p class="empty">Objętości nie policzono ({{ relief.earthworks.status_label }}{% if relief.earthworks.reason_code %}, {{ relief.earthworks.reason_code|lbl("reason") }}{% endif %}) — brak wyniku nie oznacza 0 m³.</p>
+  {% endif %}
   {% endif %}
   {% if relief.raster %}
   <h4>Tabela 6.5. Raster źródłowy</h4>

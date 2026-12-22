@@ -34,6 +34,10 @@ dowolnego wykorzystania, a Regulamin Geoportalu (w mocy od 2024-07-08, § 3) dop
    licencji. Czy możemy pokazywać wynik pochodny (relacja do obrysu działki, odległość zaokrąglona do 10 m, opis obszaru i podstawa prawna ze
    źródła) w analizie, raporcie i pakiecie audytowym dla jednej działki, z atrybucją? Czy dopuszczalne jest dołączanie do pakietu przyciętej
    geometrii obszaru? Jaka jest skala map z załączników do rozporządzenia, z których powstały granice (usługa jej nie podaje)?
+7. **Mapa glebowo-rolnicza.** Usługa WMS `mapy.geoportal.gov.pl/wss/service/pub/guest/MapaGlebowoRolnicza/MapServer/WMSServer` (tytuł „MapaGlebowoRolnicza
+   w skali 1:5000”, wydawca GUGiK) ma w metadanych `Fees = no conditions apply` i `AccessConstraints = otherRestrictions` bez treści. Czy możemy pokazywać
+   wynik pochodny (kody kompleksu i typu gleby, podłoże i rok stanu opracowania z GetFeatureInfo w kilku punktach działki, bez geometrii) w analizie,
+   raporcie i pakiecie audytowym dla jednej działki, z atrybucją? Czy dostępny jest słownik kodów (KOMPLEKS, TYPPODTYP) i zakres pokrycia kraju?
 
 Planowany zakres: odczyty na żądanie użytkownika (nie hurtowe), z limitami częstotliwości i zachowaniem atrybucji. Nie
 odsprzedajemy danych i nie udostępniamy surowych zbiorów osobom trzecim.

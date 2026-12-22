@@ -59,6 +59,7 @@ ROUTES: Final[tuple[str, ...]] = (
     "document",
     "sopo",
     "pig_geology",
+    "soils_wms",
     "cpk_wfs",
     "bazaazbestowa_wfs",
 )
@@ -90,6 +91,8 @@ def route_of(request: httpx.Request) -> str | None:
         "/geoinz/pmgip300k/" in path or "/hydrogeologia/cbdh_otwory/" in path or "/cbdg_otwory/MapServer" in path
     ):
         return "pig_geology"
+    if host == "mapy.geoportal.gov.pl" and "/MapaGlebowoRolnicza/" in path:
+        return "soils_wms"
     if host == "mapy.geoportal.gov.pl" and "/CPK/CentralnyPortKomunikacyjny" in path:
         return "cpk_wfs"
     if host == "esip.bazaazbestowa.gov.pl":
@@ -240,6 +243,15 @@ def healthy_pig_geology(request: httpx.Request) -> Reply:
     return Reply(b'{"features": []}', content_type="application/json")
 
 
+def healthy_soils_wms(_request: httpx.Request) -> Reply:
+    """Mapa glebowo-rolnicza (#321): syntetyczna, poprawna odpowiedź „punkt poza zasięgiem opracowania” (pusta ``FeatureInfoResponse``).
+
+    Działki macierzy nie mają zamrożonych odpowiedzi gleb; prawdziwe są w ``fixtures/source_contracts/soil_agri_wms`` (kontrakt).
+    Status sekcji to ``no_coverage``, nigdy „brak gleb”.
+    """
+    return Reply(b'<?xml version="1.0" encoding="UTF-8"?><FeatureInfoResponse xmlns="http://www.esri.com/wms"></FeatureInfoResponse>')
+
+
 def healthy_cpk_wfs(_request: httpx.Request) -> Reply:
     """Port Polska (#322): poprawna, pusta kolekcja WFS 2.0 (``numberMatched=0``) — status podwarstwy ``no_match`` (sprawdzono, brak obszaru).
 
@@ -280,6 +292,7 @@ HEALTHY: Final[dict[str, Callable[[httpx.Request], Reply]]] = {
     "document": lambda _r: healthy_document(),
     "sopo": healthy_sopo,
     "pig_geology": healthy_pig_geology,
+    "soils_wms": healthy_soils_wms,
     "cpk_wfs": healthy_cpk_wfs,
     "bazaazbestowa_wfs": healthy_bazaazbestowa_wfs,
 }

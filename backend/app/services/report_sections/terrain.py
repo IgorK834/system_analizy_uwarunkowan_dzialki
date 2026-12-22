@@ -19,6 +19,7 @@ from app.services.report_sections.common import (
     _area,
     _confidence_context,
     _format_datetime,
+    _format_number,
     _format_trimmed,
     _meters,
     _share,
@@ -144,6 +145,8 @@ def _relief_context(relief: TerrainReliefResult | None) -> dict[str, Any] | None
             else None
         ),
         "profile": _profile_context(relief),
+        "sunlight": _sunlight_context(relief),
+        "earthworks": _earthworks_context(relief),
         "raster": (
             {
                 "coverage_id": raster.coverage_id,
@@ -163,6 +166,81 @@ def _relief_context(relief: TerrainReliefResult | None) -> dict[str, Any] | None
         ),
         "source": _terrain_source_context(relief.source),
         "warnings": list(relief.warnings),
+    }
+
+
+def _hours(value: float | None) -> str:
+    return f"{_format_trimmed(value, 1)} h" if value is not None else "nie policzono"
+
+
+def _cubic(value: float | None) -> str:
+    return f"{_format_number(value, 1)} m³" if value is not None else "nie policzono"
+
+
+def _sunlight_context(relief: TerrainReliefResult) -> dict[str, Any] | None:
+    """Tabela 6.6 — sezonowe nasłonecznienie z NMT; ``None`` dla zapisu sprzed #321 (brak informacji, nie 0 h)."""
+    sunlight = relief.sunlight
+    if sunlight is None:
+        return None
+    return {
+        "status": sunlight.status,
+        "status_label": _TERRAIN_STATUS_LABELS[sunlight.status],
+        "reason_code": sunlight.reason_code,
+        "model_version": sunlight.model_version,
+        "latitude": _format_trimmed(sunlight.latitude_deg, 3),
+        "samples": f"{sunlight.sample_count} z {sunlight.eligible_pixel_count} pikseli" if sunlight.sample_count is not None else None,
+        "step": f"{_format_trimmed(sunlight.time_step_minutes, 1)} min",
+        "sector": f"{_format_trimmed(sunlight.horizon_sector_deg, 1)}°",
+        "distance": _meters(sunlight.search_distance_m),
+        "days": [
+            {
+                "label": f"{day.label} ({day.day}.{day.month:02d})",
+                "day_length": _hours(day.day_length_h),
+                "mean": _hours(day.mean_sun_hours),
+                "min": _hours(day.min_sun_hours),
+                "max": _hours(day.max_sun_hours),
+                "polar": day.polar,
+            }
+            for day in sunlight.days
+        ],
+        "assumptions": list(sunlight.assumptions),
+        "relation_note": sunlight.relation_note,
+    }
+
+
+def _earthworks_context(relief: TerrainReliefResult) -> dict[str, Any] | None:
+    """Tabela 6.7 — objętość robót ziemnych z NMT; ``None`` dla zapisu sprzed #321."""
+    earthworks = relief.earthworks
+    if earthworks is None:
+        return None
+    return {
+        "status": earthworks.status,
+        "status_label": _TERRAIN_STATUS_LABELS[earthworks.status],
+        "reason_code": earthworks.reason_code,
+        "model_version": earthworks.model_version,
+        "method": earthworks.method,
+        "pixels": earthworks.pixel_count,
+        "area": _area(earthworks.analysed_area_m2) if earthworks.analysed_area_m2 is not None else None,
+        "share": _share(earthworks.valid_area_share_pct) if earthworks.valid_area_share_pct is not None else None,
+        "scenarios": [
+            {
+                "label": item.label,
+                "reference": _meters(item.reference_height_m),
+                "plane": (
+                    f"{_format_trimmed(item.plane_slope_pct, 2)}%"
+                    + (f", ku {_format_trimmed(item.plane_downslope_azimuth_deg, 0)}°" if item.plane_downslope_azimuth_deg is not None else "")
+                    if item.plane_slope_pct is not None
+                    else "—"
+                ),
+                "cut": _cubic(item.cut_m3),
+                "fill": _cubic(item.fill_m3),
+                "net": _cubic(item.net_m3),
+                "max_cut": _meters(item.max_cut_depth_m),
+                "max_fill": _meters(item.max_fill_height_m),
+            }
+            for item in earthworks.scenarios
+        ],
+        "assumptions": list(earthworks.assumptions),
     }
 
 

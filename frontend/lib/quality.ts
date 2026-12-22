@@ -31,6 +31,7 @@ export const QUALITY_SECTION_LABELS: Record<SectionQualityKey, string> = {
   egib: "Dane ewidencyjne (EGiB, nieosobowe)",
   landslides: "Osuwiska i ruchy masowe (SOPO)",
   geology: "Geologia i wody podziemne (PIG-PIB)",
+  soils: "Gleby (Mapa glebowo-rolnicza GUGiK)",
   special_zones_cpk: "Strefy ochronne: obszary Portu Polska (CPK)",
   special_zones_cemeteries: "Strefy ochronne: cmentarze (BDOT10k)",
   special_zones_spa: "Strefy ochronne: uzdrowiska (rejestr MZ)",

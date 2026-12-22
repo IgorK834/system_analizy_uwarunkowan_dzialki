@@ -17,6 +17,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import httpx
+from pyproj import Transformer
 from shapely.geometry.base import BaseGeometry
 from sqlalchemy.orm import Session
 
@@ -170,6 +171,7 @@ def run_terrain_relief(
             ShapelyParcelFootprint(parcel_geometry),
             source,
             ReliefLimits(max_pixels=settings.terrain_raster_max_pixels),
+            latitude_deg=_parcel_latitude(parcel_geometry),
         )
     except Exception as exc:  # noqa: BLE001 - granica sekcji informacyjnej
         logger.exception("Nieoczekiwany błąd analizy rastra NMT")
@@ -185,6 +187,19 @@ def run_terrain_relief(
     finally:
         if owned_client:
             active_client.close()
+
+
+_EPSG2180_TO_WGS84 = Transformer.from_crs("EPSG:2180", "EPSG:4326", always_xy=True)
+
+
+def _parcel_latitude(parcel_geometry: BaseGeometry) -> float | None:
+    """Szerokość geograficzna punktu wewnątrz działki (WGS84) do modelu nasłonecznienia; ``None`` przy błędzie transformacji."""
+    try:
+        point = parcel_geometry.representative_point()
+        _, latitude = _EPSG2180_TO_WGS84.transform(point.x, point.y)
+        return float(latitude) if -90.0 <= latitude <= 90.0 else None
+    except Exception:  # noqa: BLE001 - brak szerokości to „nie policzono nasłonecznienia”, nie awaria sekcji
+        return None
 
 
 def _vertical_datum(coverage_id: str) -> str | None:
@@ -661,6 +676,39 @@ def analyze_geology_context_section(
     except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
         logger.exception("Nieoczekiwany błąd geologii (PIG-PIB)")
         return GeologyOutcome("unknown", REASON_UNEXPECTED_ERROR, radius_m=radius)
+
+
+# --- Gleby: Mapa glebowo-rolnicza GUGiK, WMS (#321, AU-215) ------------------------------------------------------------------
+
+
+def analyze_soils_section(
+    parcel_wkt: str | None, *, catalog: DataSourceCatalog | None = None, client: OgcClient | None = None
+):  # type: ignore[no-untyped-def]
+    """Kontury glebowe pod punktami próbkowania działki; bez potwierdzonego kontraktu nie wykonuje żądania."""
+    from app.modules.analysis.application.soils import analyze_soils
+    from app.modules.analysis.domain.soils import REASON_UNEXPECTED_ERROR, SOILS_SOURCE_ID, SoilsOutcome
+    from app.modules.analysis.infrastructure.soils_wms import SoilsWmsSource
+
+    max_points = int(settings.soils_probe_max_points)
+    try:
+        entry = ensure_source_runnable(SOILS_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_soils(None, parcel_wkt, max_points=max_points)
+    try:
+        return _with_ogc(
+            SOILS_SOURCE_ID, SoilsWmsSource.urls(entry),
+            {
+                "total_timeout_seconds": settings.soils_timeout_seconds,
+                "read_timeout_seconds": min(10.0, settings.soils_timeout_seconds),
+                "max_response_bytes": settings.soils_max_response_bytes,
+                "max_total_bytes": settings.soils_max_response_bytes * 32,
+                "retries": 1,
+            },
+            client, lambda ogc: analyze_soils(SoilsWmsSource(entry, ogc), parcel_wkt, max_points=max_points),
+        )
+    except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
+        logger.exception("Nieoczekiwany błąd gleb (Mapa glebowo-rolnicza)")
+        return SoilsOutcome("unknown", REASON_UNEXPECTED_ERROR)
 
 
 async def analyze_heritage_section(

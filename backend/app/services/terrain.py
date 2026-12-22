@@ -18,6 +18,8 @@ from shapely.geometry import LineString
 
 from app.core.settings import settings
 from app.modules.analysis.application.terrain import ReliefOutcome
+from app.modules.analysis.domain import earthworks as earthworks_domain
+from app.modules.analysis.domain import terrain_sunlight as sunlight_domain
 from app.modules.analysis.domain.terrain import (
     ALGORITHM_VERSION,
     SLOPE_CLASSES_VERSION,
@@ -28,10 +30,14 @@ from app.schemas.analyze import (
     TerrainProfileResult,
     TerrainProfileSample,
     TerrainRasterMetadata,
+    TerrainEarthworksResult,
+    TerrainEarthworksScenario,
     TerrainReliefResult,
     TerrainResult,
     TerrainSlopeClass,
     TerrainSlopeStatistics,
+    TerrainSunlightDay,
+    TerrainSunlightResult,
 )
 from app.schemas.source import SourceMetadata, WarningMessage
 from app.services.context import ContextSectionResult
@@ -196,6 +202,8 @@ def relief_result_from_outcome(outcome: ReliefOutcome) -> TerrainReliefResult:
             else None
         ),
         profile=_profile_result(outcome) if derivatives else None,
+        sunlight=_sunlight_result(outcome) if derivatives else None,
+        earthworks=_earthworks_result(outcome) if derivatives else None,
         raster=(
             TerrainRasterMetadata(
                 coverage_id=raster.coverage_id,
@@ -215,6 +223,54 @@ def relief_result_from_outcome(outcome: ReliefOutcome) -> TerrainReliefResult:
         ),
         source=_relief_source(outcome),
         warnings=list(outcome.warnings),
+    )
+
+
+SUNLIGHT_RELATION_NOTE: Final[str] = (
+    "Model pikselowy z NMT (zacienienie reliefem w oknie rastra) uzupełnia wiersz „nasłonecznienie” dodatkowych uwarunkowań (BK-805): "
+    "tamten model liczy współczynnik nachylenia jednej średniej powierzchni i korzysta z tej samej geometrii Słońca; oba nie "
+    "uwzględniają zabudowy ani roślinności."
+)
+
+
+def _sunlight_result(outcome: ReliefOutcome) -> TerrainSunlightResult:
+    base = {
+        "model_version": sunlight_domain.MODEL_VERSION,
+        "time_step_minutes": sunlight_domain.TIME_STEP_MINUTES,
+        "horizon_sector_deg": sunlight_domain.HORIZON_SECTOR_DEG,
+        "search_distance_m": sunlight_domain.MAX_SEARCH_DISTANCE_M,
+        "assumptions": list(sunlight_domain.ASSUMPTIONS),
+        "relation_note": SUNLIGHT_RELATION_NOTE,
+    }
+    model = outcome.sunlight
+    if model is None:
+        return TerrainSunlightResult(status="unavailable", reason_code=outcome.sunlight_reason, **base)  # type: ignore[arg-type]
+    return TerrainSunlightResult(
+        status="available",
+        latitude_deg=model.latitude_deg,
+        sample_count=model.sample_count,
+        eligible_pixel_count=model.eligible_pixel_count,
+        days=[TerrainSunlightDay(**day.__dict__) for day in model.days],
+        **base,  # type: ignore[arg-type]
+    )
+
+
+def _earthworks_result(outcome: ReliefOutcome) -> TerrainEarthworksResult:
+    base = {
+        "model_version": earthworks_domain.MODEL_VERSION,
+        "method": earthworks_domain.METHOD,
+        "assumptions": list(earthworks_domain.ASSUMPTIONS),
+    }
+    model = outcome.earthworks
+    if model is None:
+        return TerrainEarthworksResult(status="unavailable", reason_code=outcome.earthworks_reason, **base)  # type: ignore[arg-type]
+    return TerrainEarthworksResult(
+        status="available",
+        pixel_count=model.pixel_count,
+        analysed_area_m2=model.analysed_area_m2,
+        valid_area_share_pct=model.valid_area_share_pct,
+        scenarios=[TerrainEarthworksScenario(**item.__dict__) for item in model.scenarios],
+        **base,  # type: ignore[arg-type]
     )
 
 

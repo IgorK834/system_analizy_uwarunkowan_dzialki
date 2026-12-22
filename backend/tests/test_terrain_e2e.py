@@ -308,6 +308,8 @@ def test_control_measurement_survives_api_db_cache_and_pdf(
     assert [item["section"] for item in body["completeness"]["sections"] if item["state"] == "out_of_scope"] == [
         "utilities",
         "egib",
+        # Gleby (#321): w tym teście konteksty zewnętrzne są wyłączone (conftest), więc to „poza zakresem” (FEATURE_DISABLED).
+        "soils",
         # Strefy ochronne (#322): w tym teście konteksty zewnętrzne są wyłączone (conftest), więc to „poza zakresem”.
         "special_zones_cpk",
         "special_zones_cemeteries",

@@ -11,7 +11,13 @@ import {
   terrainStatusLabel,
   terrainStatusNote,
 } from "@/lib/terrain";
-import type { SourceMetadata, TerrainReliefResult, TerrainResult } from "@/lib/types";
+import type {
+  SourceMetadata,
+  TerrainEarthworksResult,
+  TerrainReliefResult,
+  TerrainResult,
+  TerrainSunlightResult,
+} from "@/lib/types";
 import { label as codeLabel } from "@/lib/labels";
 
 const PROFILE_WIDTH = 320;
@@ -177,6 +183,8 @@ function ReliefSection({ relief }: { relief: TerrainReliefResult | null }) {
             </table>
           </div>
           <ProfileChart relief={relief} />
+          <SunlightSection sunlight={relief.sunlight} />
+          <EarthworksSection earthworks={relief.earthworks} />
           {relief.raster && (
             <p className="field-hint" data-testid="relief-raster">
               Raster {relief.raster.coverage_id}
@@ -194,6 +202,105 @@ function ReliefSection({ relief }: { relief: TerrainReliefResult | null }) {
           {warning}
         </p>
       ))}
+    </div>
+  );
+}
+
+const formatHours = (value: number | null) =>
+  value == null ? "nie policzono" : `${formatNumber(value, 1)} h`;
+const formatCubic = (value: number | null) =>
+  value == null ? "nie policzono" : `${formatNumber(value, 1)} m³`;
+
+/** Nasłonecznienie sezonowe z NMT (#321): godziny Słońca w 4 datach; brak wyniku to nie 0 h. */
+function SunlightSection({ sunlight }: { sunlight: TerrainSunlightResult | null | undefined }) {
+  if (!sunlight) return null;
+  if (sunlight.status !== "available") {
+    return (
+      <p className="manual-review" data-testid="terrain-sunlight-unavailable">
+        Nasłonecznienia sezonowego nie policzono ({reasonLabel(sunlight.reason_code) ?? terrainStatusLabel(sunlight.status)}) — brak
+        wyniku nie oznacza 0 godzin Słońca.
+      </p>
+    );
+  }
+  return (
+    <div data-testid="terrain-sunlight">
+      <table className="result-table">
+        <caption>Nasłonecznienie sezonowe z NMT (godziny bezpośredniego Słońca na dobę)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Data</th>
+            <th scope="col">Dzień</th>
+            <th scope="col">Średnio</th>
+            <th scope="col">Najmniej</th>
+            <th scope="col">Najwięcej</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sunlight.days.map((day) => (
+            <tr key={day.label} data-testid="terrain-sunlight-day">
+              <th scope="row">
+                {day.label} ({day.day}.{String(day.month).padStart(2, "0")})
+                {day.polar ? ` — ${day.polar}` : ""}
+              </th>
+              <td>{formatHours(day.day_length_h)}</td>
+              <td>{formatHours(day.mean_sun_hours)}</td>
+              <td>{formatHours(day.min_sun_hours)}</td>
+              <td>{formatHours(day.max_sun_hours)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="field-hint">
+        Model z założeniami ({sunlight.model_version}): {sunlight.assumptions.join("; ")}. {sunlight.relation_note}
+      </p>
+    </div>
+  );
+}
+
+/** Objętość robót ziemnych z NMT (#321): wykop i nasyp [m³]; brak wyniku to nie 0 m³. */
+function EarthworksSection({ earthworks }: { earthworks: TerrainEarthworksResult | null | undefined }) {
+  if (!earthworks) return null;
+  if (earthworks.status !== "available") {
+    return (
+      <p className="manual-review" data-testid="terrain-earthworks-unavailable">
+        Objętości robót ziemnych nie policzono ({reasonLabel(earthworks.reason_code) ?? terrainStatusLabel(earthworks.status)}) — brak
+        wyniku nie oznacza 0 m³.
+      </p>
+    );
+  }
+  return (
+    <div data-testid="terrain-earthworks">
+      <table className="result-table">
+        <caption>Objętość robót ziemnych z NMT (wyrównanie działki)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Scenariusz</th>
+            <th scope="col">Wykop</th>
+            <th scope="col">Nasyp</th>
+            <th scope="col">Maks. głębokość wykopu</th>
+            <th scope="col">Maks. wysokość nasypu</th>
+          </tr>
+        </thead>
+        <tbody>
+          {earthworks.scenarios.map((item) => (
+            <tr key={item.scenario_id} data-testid="terrain-earthworks-scenario">
+              <th scope="row">
+                {item.label}
+                {item.plane_slope_pct != null ? ` (spadek płaszczyzny ${formatNumber(item.plane_slope_pct, 2)}%)` : ""}
+              </th>
+              <td>{formatCubic(item.cut_m3)}</td>
+              <td>{formatCubic(item.fill_m3)}</td>
+              <td>{formatMeters(item.max_cut_depth_m)}</td>
+              <td>{formatMeters(item.max_fill_height_m)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="field-hint">
+        Zmierzone piksele: {earthworks.pixel_count} ({formatNumber(earthworks.analysed_area_m2, 0)} m²,{" "}
+        {formatPercent(earthworks.valid_area_share_pct)} pikseli działki); to pole rastra, nie ewidencyjne. {earthworks.method}{" "}
+        Założenia: {earthworks.assumptions.join("; ")}.
+      </p>
     </div>
   );
 }

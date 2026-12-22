@@ -126,3 +126,50 @@ describe("TerrainCard", () => {
     expect(screen.getByTestId("terrain-height-difference")).toHaveTextContent("3,4 m");
   });
 });
+
+describe("TerrainCard: nasłonecznienie sezonowe i objętość ziemi (#321)", () => {
+  it("pokazuje cztery daty z godzinami Słońca, założenia modelu i relację do BK-805", () => {
+    render(<TerrainCard terrain={buildTerrain()} />);
+    const sunlight = screen.getByTestId("terrain-sunlight");
+    const days = within(sunlight).getAllByTestId("terrain-sunlight-day");
+    expect(days).toHaveLength(4);
+    expect(days[1]).toHaveTextContent("przesilenie letnie");
+    expect(days[1]).toHaveTextContent("16,7 h");
+    expect(days[1]).toHaveTextContent("16,1 h");
+    expect(sunlight).toHaveTextContent("terrain-sunlight-direct-horizon/1.0");
+    expect(sunlight).toHaveTextContent("bezchmurne niebo");
+    expect(sunlight).toHaveTextContent("BK-805");
+  });
+
+  it("pokazuje wykop i nasyp dwóch scenariuszy z założeniami i zastrzeżeniem o polu rastra", () => {
+    render(<TerrainCard terrain={buildTerrain()} />);
+    const scenarios = within(screen.getByTestId("terrain-earthworks")).getAllByTestId("terrain-earthworks-scenario");
+    expect(scenarios).toHaveLength(2);
+    expect(scenarios[0]).toHaveTextContent("72 m³");
+    expect(scenarios[1]).toHaveTextContent("spadek płaszczyzny 1,18%");
+    expect(scenarios[1]).toHaveTextContent("21,5 m³");
+    expect(screen.getByTestId("terrain-earthworks")).toHaveTextContent("nie ewidencyjne");
+    expect(screen.getByTestId("terrain-earthworks")).toHaveTextContent("nie kosztorys");
+  });
+
+  it("brak wyniku nie jest zerem: komunikaty zamiast tabel, bez surowych kodów", () => {
+    const relief = buildRelief({
+      sunlight: { ...buildRelief().sunlight!, status: "unavailable", reason_code: "LATITUDE_UNKNOWN", days: [] },
+      earthworks: { ...buildRelief().earthworks!, status: "unavailable", reason_code: "NO_VALID_PIXELS", scenarios: [] },
+    });
+    render(<TerrainCard terrain={buildTerrain({ relief })} />);
+    expect(screen.queryByTestId("terrain-sunlight")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("terrain-earthworks")).not.toBeInTheDocument();
+    expect(screen.getByTestId("terrain-sunlight-unavailable")).toHaveTextContent("nie oznacza 0 godzin");
+    expect(screen.getByTestId("terrain-earthworks-unavailable")).toHaveTextContent("nie oznacza 0 m³");
+    expect(screen.getByTestId("terrain-sunlight-unavailable")).not.toHaveTextContent("LATITUDE_UNKNOWN");
+    expect(screen.getByTestId("terrain-earthworks-unavailable")).not.toHaveTextContent("NO_VALID_PIXELS");
+  });
+
+  it("odpowiedź sprzed #321 (bez pól) nie pokazuje tych sekcji", () => {
+    const relief = buildRelief({ sunlight: undefined, earthworks: undefined });
+    render(<TerrainCard terrain={buildTerrain({ relief })} />);
+    expect(screen.queryByTestId("terrain-sunlight")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("terrain-earthworks")).not.toBeInTheDocument();
+  });
+});

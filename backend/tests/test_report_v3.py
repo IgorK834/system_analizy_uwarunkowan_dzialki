@@ -35,7 +35,7 @@ from tests.test_no_raw_codes import _html_text, _violations
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EXPORT_AT = datetime(2026, 12, 13, 10, 0, tzinfo=timezone.utc)
-MAX_MAIN_PAGES = 20  # #322: trzy podwarstwy stref ochronnych (wiersze macierzy kompletności i jakości, ustalenia, ograniczenia) przesunęły budżet o stronę (było 19: #315)
+MAX_MAIN_PAGES = 21  # #321: tabele nasłonecznienia i objętości ziemi oraz sekcja gleb przesunęły budżet o stronę (było 20); #322: trzy podwarstwy stref ochronnych (wiersze macierzy kompletności i jakości, ustalenia, ograniczenia) przesunęły budżet o stronę (było 19: #315)
 RECORD = AnalysisRecordMeta(result_contract_version="analysis-v9", data_release_ids=(7, 12), cache_signature="sig-123")
 GORA_KALWARIA_23_8 = (
     "POLYGON((652131.49914 460398.698376,652159.798258 460406.037279,652162.371949 460411.358288,"

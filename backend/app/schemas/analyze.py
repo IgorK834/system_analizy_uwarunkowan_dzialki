@@ -33,6 +33,7 @@ from app.schemas.power_lines import PowerLinesResult
 from app.schemas.landslides import LandslidesResult
 from app.schemas.heritage import HeritageResult
 from app.schemas.geology import GeologyResult
+from app.schemas.soils import SoilsResult
 from app.schemas.special_zones import SpecialZonesResult
 from app.schemas.nuisances import NuisancesResult
 from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EvidenceRegion, ReferenceTrace
@@ -2368,7 +2369,8 @@ class RiskSectionResult(BaseModel):
         return self
 
 
-TERRAIN_RESULT_SCHEMA_VERSION = "1.1"
+# 1.2 (#321, AU-215): ``relief.sunlight`` (sezonowe nasłonecznienie z NMT) i ``relief.earthworks`` (objętość robót ziemnych z NMT).
+TERRAIN_RESULT_SCHEMA_VERSION = "1.2"
 # Tolerancja spójności ``height_difference_m == max - min``. Usługa podaje
 # wysokości z dokładnością 0,1 m, a różnica jest zaokrąglana do 1 mm, więc
 # tolerancja pokrywa wyłącznie szum zmiennoprzecinkowy, nie inną wartość.
@@ -2512,6 +2514,79 @@ class TerrainRasterMetadata(BaseModel):
     gdal_version: str | None = Field(default=None, description="Wersja GDAL użyta do dekodowania rastra.")
 
 
+class TerrainSunlightDay(BaseModel):
+    """Godziny bezpośredniego Słońca na dobę w jednej z czterech dat charakterystycznych."""
+
+    label: str = Field(description="Nazwa daty charakterystycznej (równonoc, przesilenie).")
+    month: int = Field(ge=1, le=12)
+    day: int = Field(ge=1, le=31)
+    day_length_h: float = Field(ge=0.0, le=24.0, description="Długość dnia nad płaskim horyzontem bez przeszkód, h.")
+    mean_sun_hours: float | None = Field(default=None, ge=0.0, le=24.0, description="Średnia godzin Słońca po pikselach działki, h; null — dzień/noc polarna.")
+    min_sun_hours: float | None = Field(default=None, ge=0.0, le=24.0, description="Najmniej nasłonecznione piksele, h.")
+    max_sun_hours: float | None = Field(default=None, ge=0.0, le=24.0, description="Najbardziej nasłonecznione piksele, h.")
+    polar: str | None = Field(default=None, description="Dzień albo noc polarna (poza Polską); wtedy godziny są null.")
+
+
+class TerrainSunlightResult(BaseModel):
+    """Sezonowe nasłonecznienie z rastra NMT (#321, ADR-074): model z jawnymi założeniami, nie dokumentacja WT."""
+
+    model_version: str
+    status: TerrainStatus = Field(description="available — policzono; unavailable — nie policzono (kod w reason_code); null godzin nie oznacza 0 h.")
+    reason_code: str | None = None
+    latitude_deg: float | None = Field(default=None, description="Szerokość geograficzna punktu wewnątrz działki, ° (WGS84).")
+    sample_count: int | None = Field(default=None, ge=0, description="Liczba pikseli, po których uśredniono godziny (≤ 400).")
+    eligible_pixel_count: int | None = Field(default=None, ge=0, description="Piksele działki z gradientem 3×3, z których wybrano próbkę.")
+    time_step_minutes: float = Field(gt=0.0)
+    horizon_sector_deg: float = Field(gt=0.0)
+    search_distance_m: float = Field(gt=0.0)
+    days: list[TerrainSunlightDay] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+    relation_note: str = Field(default="", description="Relacja do wiersza „nasłonecznienie” dodatkowych uwarunkowań (BK-805).")
+
+    @model_validator(mode="after")
+    def validate_status(self) -> Self:
+        if self.status == "available" and (not self.days or self.sample_count is None or self.latitude_deg is None):
+            raise ValueError("Wynik available wymaga dni, próbki i szerokości geograficznej.")
+        if self.status != "available" and self.days:
+            raise ValueError("Wynik bez pomiaru nie może zawierać godzin (null, nie 0).")
+        return self
+
+
+class TerrainEarthworksScenario(BaseModel):
+    scenario_id: Literal["level_at_mean_height", "best_fit_plane"]
+    label: str
+    reference_height_m: float | None = Field(default=None, description="Wysokość płaszczyzny odniesienia (w środku ciężkości), m n.p.m.")
+    plane_slope_pct: float | None = Field(default=None, ge=0.0, description="Spadek płaszczyzny najmniejszych kwadratów, %.")
+    plane_downslope_azimuth_deg: float | None = Field(default=None, ge=0.0, lt=360.0, description="Kierunek spadku płaszczyzny (0° = N); null dla płaskiej.")
+    cut_m3: float = Field(ge=0.0, description="Wykop (teren powyżej poziomu odniesienia), m³.")
+    fill_m3: float = Field(ge=0.0, description="Nasyp (teren poniżej poziomu odniesienia), m³.")
+    net_m3: float = Field(description="Nasyp − wykop, m³; bilans ≈ 0 z założenia obu scenariuszy.")
+    max_cut_depth_m: float = Field(ge=0.0)
+    max_fill_height_m: float = Field(ge=0.0)
+
+
+class TerrainEarthworksResult(BaseModel):
+    """Objętość robót ziemnych z rastra NMT (#321, ADR-074): różnica rastra i poziomu albo płaszczyzny odniesienia."""
+
+    model_version: str
+    status: TerrainStatus = Field(description="available — policzono; unavailable — nie policzono; null m³ nie oznacza 0 m³.")
+    reason_code: str | None = None
+    method: str
+    pixel_count: int | None = Field(default=None, ge=0, description="Zmierzone piksele działki, z których policzono objętości.")
+    analysed_area_m2: float | None = Field(default=None, ge=0.0, description="Pole zmierzonych pikseli (nie pole ewidencyjne), m².")
+    valid_area_share_pct: float | None = Field(default=None, ge=0.0, le=100.0, description="Udział zmierzonych pikseli w pikselach działki, %.")
+    scenarios: list[TerrainEarthworksScenario] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_status(self) -> Self:
+        if self.status == "available" and (not self.scenarios or self.pixel_count is None or self.analysed_area_m2 is None):
+            raise ValueError("Wynik available wymaga scenariuszy i pola zmierzonych pikseli.")
+        if self.status != "available" and self.scenarios:
+            raise ValueError("Wynik bez pomiaru nie może zawierać objętości (null, nie 0 m³).")
+        return self
+
+
 class TerrainReliefResult(BaseModel):
     """Pochodne rastra NMT (BK-302): spadek, klasy, ekspozycja i profil."""
 
@@ -2534,6 +2609,14 @@ class TerrainReliefResult(BaseModel):
     slope_classes: list[TerrainSlopeClass] = Field(default_factory=list)
     aspect: TerrainAspectResult | None = None
     profile: TerrainProfileResult | None = None
+    sunlight: TerrainSunlightResult | None = Field(
+        default=None,
+        description="Sezonowe nasłonecznienie z NMT (#321): godziny Słońca w 4 datach. null — odpowiedź sprzed #321 albo relief bez pomiaru.",
+    )
+    earthworks: TerrainEarthworksResult | None = Field(
+        default=None,
+        description="Objętość robót ziemnych z NMT (#321): wykop i nasyp dla wyrównania do poziomu i płaszczyzny. null — jak sunlight.",
+    )
     raster: TerrainRasterMetadata | None = None
     source: SourceMetadata | None = Field(
         default=None, description="Provenance zapytania WCS — także dla wyniku pustego."
@@ -2764,6 +2847,15 @@ class AnalyzeResponse(BaseModel):
             "źródła nie podają głębokości zwierciadła wody ani profilu litologicznego (pole not_covered). Brak poligonu mapy to brak "
             "pokrycia (no_coverage), a brak obiektów w promieniu nie dowodzi braku wody; unavailable nie oznacza braku ograniczeń. "
             "null — odpowiedź sprzed #320."
+        ),
+    )
+    soils: SoilsResult | None = Field(
+        default=None,
+        description=(
+            "Gleby z Mapy glebowo-rolniczej GUGiK (#321): kontury glebowe pod punktami próbkowania działki (kody kompleksu, typu/podtypu, podłoża "
+            "i rok stanu opracowania wg źródła, bez interpretacji). Bez pola, udziału procentowego i odległości (dane archiwalne w małej skali). "
+            "Brak konturu w zasięgu opracowania to no_match i nie dowodzi braku gleb; no_coverage (poza zasięgiem) i unavailable nie oznaczają "
+            "braku ograniczeń. Klimat poza zakresem (contract_required). null — odpowiedź sprzed #321."
         ),
     )
     special_zones: SpecialZonesResult | None = Field(

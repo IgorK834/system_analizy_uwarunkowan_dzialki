@@ -42,7 +42,8 @@ from app.services.section_quality import build_section_quality
 # 1.5 (#320): ``geology`` poza zakresem, gdy działka nie ma wydzieleń mapy 1:300 000 i obiektów (``no_coverage``) — to nie „dobre warunki”.
 # 1.6 (#322): trzy sekcje stref ochronnych; poza zakresem, gdy brak pokrycia (cmentarze), nieznana gmina (uzdrowiska) albo zapis sprzed sekcji.
 # 1.7 (#319): ``nuisances_asbestos`` poza zakresem, gdy gmina nie ma wpisów w Bazie Azbestowej, gmina jest nieznana, zapis jest sprzed sekcji albo funkcja wyłączona.
-RULE_VERSION: Final[str] = "completeness/1.7"
+# 1.8 (#321): ``soils`` poza zakresem, gdy punkty działki są poza zasięgiem opracowania (``no_coverage``), zapis jest sprzed sekcji albo funkcja jest wyłączona.
+RULE_VERSION: Final[str] = "completeness/1.8"
 
 SHORT_LABELS: Final[dict[str, str]] = {
     "parcel": "geometria działki",
@@ -59,6 +60,7 @@ SHORT_LABELS: Final[dict[str, str]] = {
     "egib": "dane ewidencyjne (EGiB)",
     "landslides": "osuwiska i ruchy masowe",
     "geology": "geologia i wody podziemne",
+    "soils": "gleby (mapa glebowo-rolnicza)",
     "special_zones_cpk": "obszary CPK",
     "special_zones_cemeteries": "cmentarze",
     "special_zones_spa": "uzdrowiska",
@@ -117,6 +119,8 @@ def build_completeness(
             state, basis, extra = "out_of_scope", None, ["GEOLOGY_OUT_OF_COVERAGE"]
         elif spec.key == "geology" and "GEOLOGY_NOT_RECORDED" in item.reason_codes:
             state, basis, extra = "out_of_scope", None, [REASON_NO_SOURCE_CONTRACT]
+        elif spec.key == "soils" and (item.status == "no_coverage" or {"SOILS_NOT_RECORDED", "FEATURE_DISABLED"} & set(item.reason_codes)):
+            state, basis, extra = "out_of_scope", None, [REASON_NO_SOURCE_CONTRACT if "SOILS_NOT_RECORDED" in item.reason_codes else "SOILS_OUT_OF_COVERAGE"]
         elif spec.key.startswith("special_zones_") and (
             item.status == "no_coverage"
             or {"SPECIAL_ZONES_NOT_RECORDED", "SPECIAL_ZONES_SPA_COMMUNE_UNKNOWN", "FEATURE_DISABLED"} & set(item.reason_codes)

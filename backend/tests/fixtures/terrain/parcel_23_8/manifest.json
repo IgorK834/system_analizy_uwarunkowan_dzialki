@@ -1,0 +1,9 @@
+{
+  "slug": "gora_kalwaria_23_8",
+  "parcel_identifier": "141801_4.0701.23/8",
+  "note": "działka kontrolna 23/8 (porównanie z OnGeo bez odpytywania OnGeo, #321)",
+  "uldk_point_wgs84": null,
+  "wcs_request_url": "https://mapy.geoportal.gov.pl/wss/service/PZGIK/NMT/GRID1/WCS/DigitalTerrainModelFormatTIFF?service=WCS&version=2.0.1&request=GetCoverage&coverageId=DTM_PL-KRON86-NH_TIFF&format=image%2Ftiff&subset=x%28652119.343266%2C652165.343266%29&subset=y%28460396.66941%2C460446.66941%29",
+  "geotiff_sha256": "a1ba925af24b3efd770ec222c94e521a65a9e192a3dff1c1a09166124d8f156f",
+  "fetched_at": "2026-12-22T07:47:18.675725+00:00"
+}

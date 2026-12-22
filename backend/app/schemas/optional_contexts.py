@@ -17,7 +17,8 @@ from typing import Final
 # 1.6 (#322): ``special_zones`` (obszary CPK, cmentarze BDOT10k, rejestr uzdrowisk, tereny zamknięte; trzy sekcje sieciowe/lokalne w macierzy jakości).
 # 1.7 (#313): ``power_lines.nearest_substation`` (najbliższa podstacja BDOT10k, odległość zaokrąglona do 10 m; schemat power_lines 1.1).
 # 1.8 (#319): ``nuisances`` (hałas i powietrze odnotowane z ``additional_constraints``, azbest z Bazy Azbestowej; jedna sekcja sieciowa w macierzy jakości).
-OPTIONAL_CONTEXTS_SCHEMA_VERSION: Final[str] = "1.8"
+# 1.9 (#321): ``soils`` (kontury glebowe z Mapy glebowo-rolniczej GUGiK; sekcja sieciowa w macierzy jakości).
+OPTIONAL_CONTEXTS_SCHEMA_VERSION: Final[str] = "1.9"
 OPTIONAL_CONTEXT_KEYS: Final[tuple[str, ...]] = (
-    "market", "accessibility", "permits", "additional_constraints", "power_lines", "landslides", "heritage", "geology", "special_zones", "nuisances",
+    "market", "accessibility", "permits", "additional_constraints", "power_lines", "landslides", "heritage", "geology", "soils", "special_zones", "nuisances",
 )

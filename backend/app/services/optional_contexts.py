@@ -32,6 +32,7 @@ from app.modules.analysis.composition import (
     analyze_asbestos_section,
     analyze_special_zones_cpk_section,
     analyze_geology_section,
+    analyze_soils_section,
     analyze_landslides_section,
     analyze_hydrogeology_section,
     analyze_market_section,
@@ -62,6 +63,9 @@ from app.modules.analysis.application.geology import GeologyOutcome
 from app.modules.analysis.application.landslides import LandslidesOutcome
 from app.modules.analysis.domain.geology import REASON_UNEXPECTED_ERROR as GEOLOGY_UNEXPECTED_ERROR
 from app.schemas.geology import GeologyResult
+from app.modules.analysis.domain.soils import REASON_UNEXPECTED_ERROR as SOILS_UNEXPECTED_ERROR, SoilsOutcome
+from app.schemas.soils import SoilsResult
+from app.services.soils import build_soils, disabled_soils, failed_soils, soils_sources, soils_warnings
 from app.modules.analysis.application.special_zones import CemeteriesOutcome, CpkOutcome, SpaOutcome
 from app.modules.analysis.domain.special_zones import REASON_UNEXPECTED_ERROR as ZONES_UNEXPECTED_ERROR
 from app.schemas.special_zones import SpecialZonesResult
@@ -119,6 +123,7 @@ class NetworkContexts:
     air: AirQualityOutcome | None = None
     landslides: LandslidesOutcome | None = None
     geology_context: GeologyOutcome | None = None
+    soils_context: SoilsOutcome | None = None
     special_zones_cpk: CpkOutcome | None = None
     nuisances_asbestos: AsbestosOutcome | None = None
 
@@ -131,6 +136,7 @@ class OptionalContexts:
     permits: PermitsResult
     landslides: LandslidesResult
     geology: GeologyResult
+    soils: SoilsResult
     special_zones: SpecialZonesResult | None = None
     nuisances: NuisancesResult | None = None
 
@@ -143,6 +149,7 @@ class OptionalContexts:
             "permits": self.permits,
             "landslides": self.landslides,
             "geology": self.geology,
+            "soils": self.soils,
             "special_zones": self.special_zones,
             "nuisances": self.nuisances,
         }
@@ -153,6 +160,7 @@ class OptionalContexts:
             *additional_sources(self.additional_constraints),
             *landslides_sources(self.landslides),
             *geology_sources(self.geology),
+            *soils_sources(self.soils),
             *special_zones_sources(self.special_zones),
             *nuisances_sources(self.nuisances),
         ]
@@ -164,6 +172,7 @@ class OptionalContexts:
             *accessibility_warnings(self.accessibility),
             *landslides_warnings(self.landslides),
             *geology_warnings(self.geology),
+            *soils_warnings(self.soils),
             *special_zones_warnings(self.special_zones),
             *nuisances_warnings(self.nuisances),
         ]
@@ -218,6 +227,8 @@ async def start_network_contexts(
             "landslides", analyze_landslides_section, geometry.wkt,
             fallback=LandslidesOutcome("unknown", LANDSLIDES_UNEXPECTED_ERROR, radius_m=float(settings.landslides_radius_m)),
         )
+    if settings.soils_enabled:
+        tasks["soils_context"] = _guarded("soils", analyze_soils_section, geometry.wkt, fallback=SoilsOutcome("unknown", SOILS_UNEXPECTED_ERROR))
     if settings.geology_enabled:
         tasks["geology_context"] = _guarded(
             "geology", analyze_geology_context_section, geometry.wkt,
@@ -237,7 +248,7 @@ async def start_network_contexts(
     return NetworkContexts(
         done.get("market", missing_market("unavailable", "FEATURE_DISABLED")), done.get("hydrogeology"), geometry, reference_date,
         parcel_identifier, polygon, done.get("noise"), done.get("geology"), done.get("air"), done.get("landslides"),
-        done.get("geology_context"), done.get("special_zones_cpk"), done.get("nuisances_asbestos"),
+        done.get("geology_context"), done.get("soils_context"), done.get("special_zones_cpk"), done.get("nuisances_asbestos"),
     )
 
 
@@ -336,6 +347,17 @@ def _nuisances(network: NetworkContexts, additional: AdditionalConstraintsResult
         return failed_nuisances(type(exc).__name__)
 
 
+def _soils(network: NetworkContexts) -> SoilsResult:
+    """Gleby: wynik zapytania sieciowego mapowany na sekcję; wyłączenie i błąd mapowania są jawnym brakiem."""
+    if not settings.soils_enabled or network.soils_context is None:
+        return disabled_soils()
+    try:
+        return build_soils(network.soils_context)
+    except Exception as exc:  # noqa: BLE001
+        log_analysis_event("section_error", section="soils", status=type(exc).__name__)
+        return failed_soils(type(exc).__name__)
+
+
 def finalize_optional_contexts(
     network: NetworkContexts,
     *,
@@ -364,6 +386,7 @@ def finalize_optional_contexts(
         permits=_permits(network),
         landslides=_landslides(network),
         geology=_geology(network),
+        soils=_soils(network),
         special_zones=_special_zones(network, cemeteries, spa),
         nuisances=_nuisances(network, additional),
     )

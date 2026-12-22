@@ -19,6 +19,7 @@ from app.shared.model_reading import MODEL_READING_DISCLAIMER, MODEL_READING_MAR
 from app.shared.data_quality import reason_label_pl
 from app.shared.planning_status import LEGAL_STATUS_LABELS_PL
 from app.services.report_sections.geology import _geology_limitations
+from app.services.report_sections.soils import _soils_limitations
 from app.services.report_sections.special_zones import _special_zones_limitations
 from app.services.report_sections.nuisances import _nuisances_limitations
 from app.services.report_sections.landslides import _landslides_limitations
@@ -96,6 +97,10 @@ def _provenance_context(
         (
             "Geologia i wody podziemne (PIG-PIB)",
             response.geology.schema_version if response.geology else None,
+        ),
+        (
+            "Gleby (Mapa glebowo-rolnicza GUGiK)",
+            response.soils.schema_version if response.soils else None,
         ),
         (
             "Strefy ochronne i ograniczenia specjalne (CPK, cmentarze, uzdrowiska)",
@@ -310,6 +315,7 @@ def _build_limitations(response: AnalyzeResponse, maps: ReportMaps | None = None
     limitations.extend(_bdot_limitations(response.road_context, response.neighbour_buildings, response.power_lines))
     limitations.extend(_landslides_limitations(response.landslides))
     limitations.extend(_geology_limitations(response.geology))
+    limitations.extend(_soils_limitations(response.soils))
     limitations.extend(_special_zones_limitations(response.special_zones))
     limitations.extend(_nuisances_limitations(response.nuisances))
     limitations.extend(_heritage_limitations(response.heritage))

@@ -1205,6 +1205,60 @@ export type TerrainRasterMetadata = {
   gdal_version: string | null;
 };
 
+/** Godziny bezpośredniego Słońca na dobę w jednej z czterech dat charakterystycznych (#321). */
+export type TerrainSunlightDay = {
+  label: string;
+  month: number;
+  day: number;
+  day_length_h: number;
+  mean_sun_hours: number | null;
+  min_sun_hours: number | null;
+  max_sun_hours: number | null;
+  polar: string | null;
+};
+
+/** Sezonowe nasłonecznienie z NMT (#321, ADR-074): model z założeniami, nie dokumentacja WT; null godzin ≠ 0 h. */
+export type TerrainSunlightResult = {
+  model_version: string;
+  status: TerrainStatus;
+  reason_code: string | null;
+  latitude_deg: number | null;
+  sample_count: number | null;
+  eligible_pixel_count: number | null;
+  time_step_minutes: number;
+  horizon_sector_deg: number;
+  search_distance_m: number;
+  days: TerrainSunlightDay[];
+  assumptions: string[];
+  relation_note: string;
+};
+
+export type TerrainEarthworksScenario = {
+  scenario_id: "level_at_mean_height" | "best_fit_plane";
+  label: string;
+  reference_height_m: number | null;
+  plane_slope_pct: number | null;
+  plane_downslope_azimuth_deg: number | null;
+  cut_m3: number;
+  fill_m3: number;
+  net_m3: number;
+  max_cut_depth_m: number;
+  max_fill_height_m: number;
+};
+
+/** Objętość robót ziemnych z NMT (#321, ADR-074): wykop i nasyp dla wyrównania do poziomu i płaszczyzny; null ≠ 0 m³. */
+export type TerrainEarthworksResult = {
+  model_version: string;
+  status: TerrainStatus;
+  reason_code: string | null;
+  method: string;
+  pixel_count: number | null;
+  analysed_area_m2: number | null;
+  valid_area_share_pct: number | null;
+  scenarios: TerrainEarthworksScenario[];
+  assumptions: string[];
+};
+
 /** Pochodne rastra NMT (BK-302): spadek, klasy, ekspozycja i profil. */
 export type TerrainReliefResult = {
   schema_version: string;
@@ -1225,6 +1279,9 @@ export type TerrainReliefResult = {
   slope_classes: TerrainSlopeClass[];
   aspect: TerrainAspectResult | null;
   profile: TerrainProfileResult | null;
+  /** #321; brak pola/null — odpowiedź sprzed #321. */
+  sunlight?: TerrainSunlightResult | null;
+  earthworks?: TerrainEarthworksResult | null;
   raster: TerrainRasterMetadata | null;
   source: SourceMetadata | null;
   warnings: string[];
@@ -1637,6 +1694,39 @@ export type GeologyResult = {
   warnings: string[];
 };
 
+/** Kontur glebowy z Mapy glebowo-rolniczej GUGiK (#321); kody podane jak w źródle, bez interpretacji, bez pola/udziału/odległości. */
+export type SoilContourItem = {
+  item_id: string;
+  complex_code: string | null;
+  type_subtype: string | null;
+  substrate: string[];
+  skeleton: string[];
+  organic_soil: string[];
+  source_study: string | null;
+  /** Stan opracowania wg źródła (tekst jak w usłudze); null — brak. */
+  currency_date: string | null;
+  version_date: string | null;
+  flooded_area: boolean | null;
+  remarks: string | null;
+  points_hit: number;
+};
+
+/** Gleby z Mapy glebowo-rolniczej GUGiK (#321): kontury pod punktami próbkowania działki. Brak konturu nie dowodzi braku gleb. */
+export type SoilsResult = {
+  schema_version: string;
+  status: BdotContextStatus;
+  reason_code: string | null;
+  points_total: number | null;
+  points_checked: number | null;
+  probe_method: "wms_point_probe";
+  contours: SoilContourItem[];
+  /** Klucze zagadnień poza zakresem sekcji (etykiety: kategoria `soils_not_covered`). */
+  not_covered: string[];
+  interpretation_note: string;
+  source: SourceMetadata | null;
+  warnings: string[];
+};
+
 export type SpecialZoneRelation = "within_or_near" | "outside";
 export type SpecialZoneThresholdState = "within" | "threshold_band" | "beyond";
 export type CpkZoneKind = "pre_emption" | "investment_ban" | "survey_right" | "reservation_plan";
@@ -1843,6 +1933,7 @@ export type SectionQualityKey =
   | "egib"
   | "landslides"
   | "geology"
+  | "soils"
   | "special_zones_cpk"
   | "special_zones_cemeteries"
   | "special_zones_spa"
@@ -2186,6 +2277,8 @@ export type AnalyzeResponse = {
   heritage?: HeritageResult | null;
   /** Geologia i wody podziemne z PIG-PIB (#320); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
   geology?: GeologyResult | null;
+  /** Gleby z Mapy glebowo-rolniczej GUGiK (#321); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
+  soils?: SoilsResult | null;
   /** Strefy ochronne i ograniczenia specjalne (#322); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
   special_zones?: SpecialZonesResult | null;
   nuisances?: NuisancesResult | null;

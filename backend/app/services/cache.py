@@ -32,6 +32,7 @@ from app.schemas.power_lines import POWER_LINES_RESULT_SCHEMA_VERSION
 from app.schemas.landslides import LANDSLIDES_RESULT_SCHEMA_VERSION
 from app.schemas.heritage import HERITAGE_RESULT_SCHEMA_VERSION
 from app.schemas.geology import GEOLOGY_RESULT_SCHEMA_VERSION
+from app.schemas.soils import SOILS_RESULT_SCHEMA_VERSION
 from app.schemas.special_zones import SPECIAL_ZONES_SCHEMA_VERSION
 from app.schemas.nuisances import NUISANCES_SCHEMA_VERSION
 from app.schemas.source import (
@@ -85,6 +86,7 @@ RESULT_CONTRACT_VERSION: Final[str] = (
     f"+completeness-v{COMPLETENESS_RESULT_SCHEMA_VERSION}"
     f"+heritage-v{HERITAGE_RESULT_SCHEMA_VERSION}"
     f"+geology-v{GEOLOGY_RESULT_SCHEMA_VERSION}"
+    f"+soils-v{SOILS_RESULT_SCHEMA_VERSION}"
     f"+zones-v{SPECIAL_ZONES_SCHEMA_VERSION}"
     f"+nuis-v{NUISANCES_SCHEMA_VERSION}"
 )

@@ -1,8 +1,10 @@
 import type {
   SourceMetadata,
   TerrainAspectResult,
+  TerrainEarthworksResult,
   TerrainReliefResult,
   TerrainResult,
+  TerrainSunlightResult,
 } from "@/lib/types";
 
 /**
@@ -49,6 +51,41 @@ export const DISPERSED_ASPECT: TerrainAspectResult = {
   flat_threshold_pct: 2,
 };
 
+const SUNLIGHT: TerrainSunlightResult = {
+  model_version: "terrain-sunlight-direct-horizon/1.0",
+  status: "available",
+  reason_code: null,
+  latitude_deg: 51.989,
+  sample_count: 400,
+  eligible_pixel_count: 1199,
+  time_step_minutes: 6,
+  horizon_sector_deg: 10,
+  search_distance_m: 300,
+  days: [
+    { label: "równonoc wiosenna", month: 3, day: 20, day_length_h: 12.1, mean_sun_hours: 11.6, min_sun_hours: 11.2, max_sun_hours: 12.1, polar: null },
+    { label: "przesilenie letnie", month: 6, day: 21, day_length_h: 16.73, mean_sun_hours: 16.1, min_sun_hours: 15.9, max_sun_hours: 16.7, polar: null },
+    { label: "równonoc jesienna", month: 9, day: 22, day_length_h: 12.29, mean_sun_hours: 11.8, min_sun_hours: 11.4, max_sun_hours: 12.3, polar: null },
+    { label: "przesilenie zimowe", month: 12, day: 21, day_length_h: 7.75, mean_sun_hours: 7.1, min_sun_hours: 6.5, max_sun_hours: 7.7, polar: null },
+  ],
+  assumptions: ["bezchmurne niebo, tylko wiązka bezpośrednia", "zacienienie wyłącznie reliefem NMT w oknie rastra"],
+  relation_note: "Niezależna od klasy „nasłonecznienie” w dodatkowych uwarunkowaniach (model BK-805).",
+};
+
+const EARTHWORKS: TerrainEarthworksResult = {
+  model_version: "earthworks-pixel-columns/1.0",
+  status: "available",
+  reason_code: null,
+  method: "Suma różnic wysokości rastra i powierzchni odniesienia × pole piksela.",
+  pixel_count: 1199,
+  analysed_area_m2: 1199,
+  valid_area_share_pct: 100,
+  scenarios: [
+    { scenario_id: "level_at_mean_height", label: "wyrównanie do średniej wysokości", reference_height_m: 118.608, plane_slope_pct: null, plane_downslope_azimuth_deg: null, cut_m3: 72, fill_m3: 72, net_m3: 0, max_cut_depth_m: 0.351, max_fill_height_m: 0.355 },
+    { scenario_id: "best_fit_plane", label: "najlepiej dopasowana płaszczyzna", reference_height_m: null, plane_slope_pct: 1.18, plane_downslope_azimuth_deg: 357.2, cut_m3: 21.5, fill_m3: 21.5, net_m3: 0, max_cut_depth_m: 0.2, max_fill_height_m: 0.25 },
+  ],
+  assumptions: ["NMT to teren bez zabudowy i roślinności", "wynik to rząd wielkości, nie kosztorys"],
+};
+
 export function buildRelief(overrides: Partial<TerrainReliefResult> = {}): TerrainReliefResult {
   return {
     schema_version: "1.0",
@@ -83,6 +120,8 @@ export function buildRelief(overrides: Partial<TerrainReliefResult> = {}): Terra
       { class_id: "very_steep", label: "bardzo stromy (≥ 30%)", min_pct: 30, max_pct: null, pixel_count: 615, area_sqm: 615, share_pct: 6.15 },
     ],
     aspect: DISPERSED_ASPECT,
+    sunlight: SUNLIGHT,
+    earthworks: EARTHWORKS,
     profile: {
       method: "parcel_long_axis_through_rectangle_center",
       crs: "EPSG:2180",

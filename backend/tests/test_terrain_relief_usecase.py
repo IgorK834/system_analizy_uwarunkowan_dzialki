@@ -277,3 +277,26 @@ async def test_async_facade_returns_result_and_times_out(monkeypatch: pytest.Mon
     assert (outcome.status, outcome.reason_code) == ("unavailable", "SERVICE_TIMEOUT")
     assert outcome.provenance is not None and outcome.provenance.error_code == "timeout"
     await asyncio.sleep(0.35)
+
+
+def test_sunlight_and_earthworks_are_derived_from_the_same_raster() -> None:
+    """#321: bez szerokości geograficznej nasłonecznienie to „nie policzono” z kodem przyczyny (nie 0 h), objętość i tak jest liczona."""
+    without_latitude = _run(FakeFootprint(), FakeSource())
+    assert without_latitude.sunlight is None and without_latitude.sunlight_reason == "LATITUDE_UNKNOWN"
+    assert without_latitude.earthworks is not None and without_latitude.earthworks_reason is None
+
+    with_latitude = analyze_parcel_relief(FakeFootprint(), FakeSource(), ReliefLimits(max_pixels=10_000), latitude_deg=50.0)  # type: ignore[arg-type]
+    assert with_latitude.sunlight is not None and with_latitude.sunlight_reason is None
+    assert [day.month for day in with_latitude.sunlight.days] == [3, 6, 9, 12]
+
+
+def test_mapping_marks_missing_derivatives_as_unavailable_not_zero() -> None:
+    from app.services.terrain import relief_result_from_outcome
+
+    relief = relief_result_from_outcome(_run(FakeFootprint(), FakeSource()))
+    assert relief.sunlight is not None and relief.sunlight.status == "unavailable" and relief.sunlight.days == []
+    assert relief.sunlight.reason_code == "LATITUDE_UNKNOWN"
+    assert relief.earthworks is not None and relief.earthworks.status == "available"
+    assert {item.scenario_id for item in relief.earthworks.scenarios} == {"level_at_mean_height", "best_fit_plane"}
+    failed = relief_result_from_outcome(_run(FakeFootprint(), FakeSource(fetch_error=ElevationRasterError("x", reason_code="SERVICE_TIMEOUT", provenance=PROVENANCE))))
+    assert failed.sunlight is None and failed.earthworks is None  # relief bez pomiaru nie niesie pochodnych

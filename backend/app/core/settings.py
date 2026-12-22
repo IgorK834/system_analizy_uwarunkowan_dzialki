@@ -93,6 +93,11 @@ class Settings(BaseSettings):
     heritage_max_response_bytes: int = Field(default=16 * 1024 * 1024, ge=1024)
     heritage_layer_cache_ttl_seconds: float = Field(default=6 * 3600.0, ge=0)
     heritage_probe_max_points: int = Field(default=12, ge=1, le=64)
+    # #321 (AU-215): gleby z Mapy glebowo-rolniczej GUGiK (WMS Geoportalu, GetFeatureInfo w punktach działki; ADR-074).
+    soils_enabled: bool = True
+    soils_timeout_seconds: float = Field(default=30.0, gt=0, le=120)
+    soils_max_response_bytes: int = Field(default=1024 * 1024, ge=1024)
+    soils_probe_max_points: int = Field(default=9, ge=1, le=25)
     # Import paczek powiatowych BDOT10k (Task 23.1): limit rozmiaru ZIP i czas pobierania.
     bdot10k_max_package_bytes: int = 512 * 1024 * 1024
     bdot10k_download_timeout_seconds: float = 300.0
