@@ -107,9 +107,34 @@ export function collectAnalyzeBodies(page: Page): Array<Record<string, unknown>>
   return bodies;
 }
 
+/** Największa różnica kanału (0–255), którą uznajemy za szum programowego rasteryzera, a nie zmianę obrazu. */
+const RENDER_NOISE = 2;
+
+/** Czy dwa zrzuty PNG mają ten sam rozmiar i różnią się w każdym kanale najwyżej o `RENDER_NOISE` (dekoduje przeglądarka). */
+export async function sameRender(page: Page, first: Buffer, second: Buffer): Promise<boolean> {
+  if (first.equals(second)) return true;
+  return page.evaluate(
+    async ({ images, noise }) => {
+      const [a, b] = await Promise.all(
+        images.map(async (base64) => {
+          const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+          const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+          const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!;
+          context.drawImage(bitmap, 0, 0);
+          return context.getImageData(0, 0, bitmap.width, bitmap.height);
+        }),
+      );
+      if (a.width !== b.width || a.height !== b.height) return false;
+      return a.data.every((value, index) => Math.abs(value - b.data[index]) <= noise);
+    },
+    { images: [first.toString("base64"), second.toString("base64")], noise: RENDER_NOISE },
+  );
+}
+
 /**
- * Czeka, aż element przestanie się zmieniać (dwa kolejne zrzuty identyczne) — mapa kończy `fitBounds` bez haka w kodzie
- * produkcyjnym. Używane przed zrzutem wizualnym.
+ * Czeka, aż element przestanie się zmieniać (dwa kolejne zrzuty takie same) — mapa kończy `fitBounds` bez haka w kodzie
+ * produkcyjnym. Używane przed zrzutem wizualnym. Nie wymaga identycznych bajtów: SwiftShader potrafi bez końca
+ * przełączać kilkadziesiąt pikseli o 1/255 między zrzutami nieruchomej mapy (tablet 768×1024, wolna maszyna CI).
  */
 export async function waitForStableRender(page: Page, selector: string): Promise<void> {
   const locator = page.locator(selector);
@@ -118,7 +143,7 @@ export async function waitForStableRender(page: Page, selector: string): Promise
     .poll(
       async () => {
         const current = await locator.screenshot({ animations: "disabled", caret: "hide" });
-        const same = previous !== null && previous.equals(current);
+        const same = previous !== null && (await sameRender(page, previous, current));
         previous = current;
         return same;
       },
