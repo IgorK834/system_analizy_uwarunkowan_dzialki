@@ -292,3 +292,35 @@ def reset_shared_rate_limit_counters() -> None:
     store = shared_store()
     if store is not None:
         store.clear()
+
+
+# --- limit per klucz API (#348, ADR-066) ---------------------------------------------------------------------------------
+# Próg jest własnością klucza (kolumna ``api_keys.rate_limit_per_minute``), więc limiter powstaje leniwie dla pary
+# (polityka, próg); licznik we wspólnej tabeli ma klucz ``api_key:<id>``, czyli ten sam backend, okno i awaryjny licznik
+# lokalny co limity per IP. Zmiana progu klucza działa od następnego żądania.
+_KEYED_LIMITERS: dict[tuple[str, int], FixedWindowRateLimiter] = {}
+_KEYED_LIMITERS_MAX = 256
+
+
+def _keyed_limiter(policy: str, limit: int) -> FixedWindowRateLimiter:
+    limiter = _KEYED_LIMITERS.get((policy, limit))
+    if limiter is None:
+        if len(_KEYED_LIMITERS) >= _KEYED_LIMITERS_MAX:
+            _KEYED_LIMITERS.clear()
+        limiter = FixedWindowRateLimiter(limit=limit, window_seconds=_WINDOW_SECONDS, name=policy)
+        _KEYED_LIMITERS[(policy, limit)] = limiter
+        _LIMITERS.append(limiter)
+    return limiter
+
+
+async def enforce_keyed_limit(policy: str, key: str, limit: int) -> None:
+    """429 z ``Retry-After``, gdy ``key`` przekroczył ``limit`` żądań na minutę w polityce ``policy`` (wyłączane ``RATE_LIMIT_ENABLED``)."""
+    if not settings.rate_limit_enabled:
+        return
+    decision = await _decide(_keyed_limiter(policy, limit), key)
+    if not decision.allowed:
+        raise HTTPException(
+            status_code=429,
+            detail="Przekroczono limit zapytań dla tego klucza API. Spróbuj ponownie za chwilę.",
+            headers={"Retry-After": str(decision.retry_after_seconds), "RateLimit-Limit": str(limit)},
+        )

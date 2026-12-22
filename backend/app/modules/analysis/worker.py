@@ -58,12 +58,18 @@ class AnalysisWorker:
         config: WorkerConfig | None = None,
         *,
         worker_id: str | None = None,
+        housekeeping: Callable[[], object] | None = None,
+        housekeeping_interval_seconds: float = 1.0,
     ) -> None:
         self._store = store
         self._runner = runner
         self._classify = classify_error
         self.config = config or WorkerConfig()
         self.worker_id = worker_id or new_worker_id()
+        # #348: okresowe zadanie pomocnicze (dyspozytor partii publicznego API); błąd nie zatrzymuje pętli.
+        self._housekeeping = housekeeping
+        self._housekeeping_interval = housekeeping_interval_seconds
+        self._last_housekeeping = 0.0
 
     async def run(self, stop: asyncio.Event) -> None:
         """Działa do ustawienia ``stop``; na końcu czeka, aż trwające zadania oddadzą się do kolejki."""
@@ -71,6 +77,7 @@ class AnalysisWorker:
         stop_waiter = asyncio.create_task(stop.wait())
         try:
             while not stop.is_set():
+                await self._run_housekeeping()
                 if len(running) < self.config.concurrency:
                     try:
                         claimed = await asyncio.to_thread(
@@ -89,6 +96,15 @@ class AnalysisWorker:
             stop_waiter.cancel()
             if running:
                 await asyncio.gather(*running, return_exceptions=True)
+
+    async def _run_housekeeping(self) -> None:
+        if self._housekeeping is None or time.monotonic() - self._last_housekeeping < self._housekeeping_interval:
+            return
+        self._last_housekeeping = time.monotonic()
+        try:
+            await asyncio.to_thread(self._housekeeping)
+        except Exception:  # noqa: BLE001 - baza chwilowo niedostępna: ponów w następnym cyklu
+            logger.exception("analysis_worker_housekeeping_failed")
 
     async def _process(self, job: ClaimedAnalysisJob, stop: asyncio.Event) -> None:
         try:

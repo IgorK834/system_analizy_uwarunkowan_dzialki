@@ -23,6 +23,7 @@ from app.core.settings import settings
 from app.db.session import SessionLocal
 from app.modules.analysis.application.jobs import ClaimedAnalysisJob, JobFailure
 from app.modules.analysis.worker import AnalysisWorker, WorkerConfig
+from app.modules.analysis.batch_composition import batch_service
 from app.modules.analysis.infrastructure.job_store import SqlAnalysisJobStore
 from app.routers.error_handlers import describe_exception
 from app.schemas.analyze import AnalyzeInputRequest
@@ -51,6 +52,7 @@ def classify_error(exc: BaseException) -> JobFailure:
 
 
 def build_worker(config: WorkerConfig | None = None, *, store: SqlAnalysisJobStore | None = None) -> AnalysisWorker:
+    batches = batch_service()
     return AnalysisWorker(
         store or SqlAnalysisJobStore(SessionLocal, queue_timeout_seconds=settings.analysis_job_queue_timeout_seconds),
         run_job,
@@ -62,6 +64,8 @@ def build_worker(config: WorkerConfig | None = None, *, store: SqlAnalysisJobSto
             tick_seconds=settings.analysis_worker_tick_seconds,
             lease_seconds=settings.analysis_worker_lease_seconds,
         ),
+        housekeeping=lambda: batches.dispatch_pending(max_queue_depth=settings.analysis_job_queue_max_depth),
+        housekeeping_interval_seconds=settings.api_batch_dispatch_interval_seconds,
     )
 
 

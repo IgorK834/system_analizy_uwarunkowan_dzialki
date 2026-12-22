@@ -9,6 +9,8 @@ Kategorie (kolejność wykonania):
 * ``rate_limit_counters`` — wiersze limitera starsze niż ``RETENTION_RATE_LIMIT_COUNTER_HOURS`` (okno ma 60 s).
 * ``analysis_jobs`` — zakończone zadania analizy asynchronicznej (#338) starsze niż ``RETENTION_ANALYSIS_JOB_HOURS``
   (zadania w toku mają ``finished_at`` NULL i nie są ruszane; wynik analizy żyje w ``analyses``, nie w zadaniu).
+* ``api_jobs`` — partie i zlecenia publicznego API (#348, ADR-066) starsze niż ``RETENTION_API_JOB_DAYS`` (domyślnie 30; musi
+  przekraczać okno dobowego budżetu 24 h). Partia pociąga elementy (``ON DELETE CASCADE``); klucze API nie są usuwane.
 * ``llm_cache`` — ``mpzp_llm_extractions`` starsze niż ``MPZP_LLM_CACHE_RETENTION_DAYS`` (to samo, co ``purge-llm-cache``).
 * ``tile_cache`` — pliki kafli w ``MAP_TILE_CACHE_DIR`` nieodświeżane dłużej niż ``RETENTION_TILE_CACHE_DAYS``
   (siatka kafli NMT pod ``TERRAIN_TILES_CACHE_DIR`` jest przypięta do wydania i nie podlega TTL).
@@ -47,6 +49,7 @@ CATEGORIES: Final[tuple[str, ...]] = (
     "analyses",
     "rate_limit_counters",
     "analysis_jobs",
+    "api_jobs",
     "llm_cache",
     "tile_cache",
     "import_artifacts",
@@ -108,6 +111,7 @@ class RetentionPolicy:
     llm_cache_days: int
     batch_size: int
     analysis_job_hours: int = 24
+    api_job_days: int = 30
 
     @classmethod
     def from_settings(cls) -> RetentionPolicy:
@@ -120,6 +124,7 @@ class RetentionPolicy:
             llm_cache_days=settings.mpzp_llm_cache_retention_days,
             batch_size=settings.retention_batch_size,
             analysis_job_hours=settings.retention_analysis_job_hours,
+            api_job_days=settings.retention_api_job_days,
         )
 
 
@@ -233,6 +238,32 @@ def _purge_table_by_age(
         report.deleted += int(deleted)
         if deleted < batch:
             return report
+
+
+def _purge_api_jobs(engine: Engine, policy: RetentionPolicy, dry_run: bool) -> CategoryReport:
+    """Partie (z elementami przez CASCADE) i pojedyncze zlecenia publicznego API starsze niż ``api_job_days``."""
+    params = {"days": policy.api_job_days}
+    interval = "make_interval(days => :days)"
+    batches = _purge_table_by_age(engine, "api_jobs", "api_batches", "created_at", interval, params, policy.batch_size, dry_run)
+    singles = CategoryReport("api_jobs")
+    where = f"batch_id IS NULL AND created_at < now() - {interval}"
+    if dry_run:
+        with engine.connect() as connection:
+            singles.found = int(connection.execute(text(f"SELECT count(*) FROM api_jobs WHERE {where}"), params).scalar_one())  # noqa: S608
+    else:
+        while True:
+            with engine.begin() as connection:
+                deleted = connection.execute(
+                    text(f"DELETE FROM api_jobs WHERE id IN (SELECT id FROM api_jobs WHERE {where} LIMIT :batch)"),  # noqa: S608
+                    {**params, "batch": policy.batch_size},
+                ).rowcount
+            singles.found += int(deleted)
+            singles.deleted += int(deleted)
+            if deleted < policy.batch_size:
+                break
+    return CategoryReport(
+        "api_jobs", found=batches.found + singles.found, deleted=batches.deleted + singles.deleted, error=batches.error or singles.error
+    )
 
 
 # --- pliki -------------------------------------------------------------------------------------------------------
@@ -367,6 +398,7 @@ def purge(
                 "make_interval(hours => :hours)", {"hours": active_policy.analysis_job_hours},
                 active_policy.batch_size, dry_run,
             ),
+            "api_jobs": lambda: _purge_api_jobs(db_engine, active_policy, dry_run),
             "llm_cache": lambda: _purge_table_by_age(
                 db_engine, "llm_cache", "mpzp_llm_extractions", "created_at",
                 "make_interval(days => :days)", {"days": active_policy.llm_cache_days},

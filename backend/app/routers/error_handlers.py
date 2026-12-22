@@ -37,6 +37,15 @@ from app.core.request_id import (
 )
 from app.core.settings import settings
 from app.schemas.analyze import ErrorResponse
+from app.modules.analysis.application.batch import (
+    ApiConcurrencyLimitError,
+    ApiQuotaExceededError,
+    BatchInputError,
+    BatchNotFinishedError,
+    BatchTooLargeError,
+    IdempotencyConflictError,
+)
+from app.modules.identity.application.api_keys import ApiKeyAuthError, ApiKeyScopeError
 from app.services.geocoding import GeocodingServiceUnavailableError
 from app.services.geometry import (
     CoordinatesOutsidePolandError,
@@ -70,6 +79,8 @@ UPSTREAM_INVALID_RESPONSE_DETAIL: Final[str] = (
 DATABASE_UNAVAILABLE_DETAIL: Final[str] = (
     "Baza danych jest chwilowo niedostępna. Spróbuj ponownie za chwilę; podaj kod zgłoszenia, jeśli błąd się powtarza."
 )
+
+_PUBLIC_API_PREFIXES: Final[tuple[str, ...]] = ("/api/v1/analyses", "/api/v1/batches", "/api/v1/admin/")
 
 # Nagłówki odpowiedzi widoczne dla JavaScriptu między originami (CORS ``expose_headers``).
 EXPOSED_RESPONSE_HEADERS: Final[tuple[str, ...]] = (REQUEST_ID_HEADER, "Retry-After")
@@ -131,6 +142,15 @@ DOMAIN_ERRORS: Final[tuple[DomainErrorRule, ...]] = (
     DomainErrorRule(SingleFlightTimeoutError, 503, "ANALYSIS_IN_PROGRESS"),
     # #338: kolejka zadań analizy jest pełna; wyjątek niesie ``Retry-After``.
     DomainErrorRule(QueueFullError, 503, "QUEUE_FULL"),
+    # #348 (ADR-066): publiczne API z kluczami, limitami i partiami; wyjątki limitów niosą ``Retry-After``.
+    DomainErrorRule(ApiKeyAuthError, 401, "UNAUTHORIZED"),
+    DomainErrorRule(ApiKeyScopeError, 403, "INSUFFICIENT_SCOPE"),
+    DomainErrorRule(ApiQuotaExceededError, 429, "QUOTA_EXCEEDED"),
+    DomainErrorRule(ApiConcurrencyLimitError, 429, "CONCURRENCY_LIMIT"),
+    DomainErrorRule(IdempotencyConflictError, 409, "IDEMPOTENCY_KEY_REUSED"),
+    DomainErrorRule(BatchNotFinishedError, 409, "BATCH_NOT_FINISHED"),
+    DomainErrorRule(BatchTooLargeError, 422, "BATCH_TOO_LARGE"),
+    DomainErrorRule(BatchInputError, 422, "INVALID_BATCH_INPUT"),
     # Baza niedostępna (zerwane połączenie, ``statement_timeout``) poza sekcjami, które to degradują same
     # (np. cache lub zapis analizy): kontrolowany 503 z ``request_id`` zamiast surowego 500; treść wyjątku
     # (SQL, parametry) nie trafia do odpowiedzi. ``ProgrammingError`` ma osobny handler niżej.
@@ -220,6 +240,12 @@ async def validation_exception_handler(
     # Endpointy /api/v1/* zwracają błędy walidacji przez wspólny kontrakt
     # ErrorResponse (bez stack trace). Starsze endpointy zachowują dotychczasowy
     # format odpowiedzi FastAPI, aby nie zmieniać istniejącego kontraktu.
+    if request.url.path.startswith(_PUBLIC_API_PREFIXES):
+        # #348: publiczne API wskazuje pole i regułę (bez wartości z żądania), żeby integrator mógł poprawić treść.
+        problems = [
+            f"{'.'.join(str(part) for part in error['loc'][1:]) or error['loc'][0]}: {error['msg']}" for error in exc.errors()[:5]
+        ]
+        return error_response(request, 422, "VALIDATION_ERROR", "Nieprawidłowe żądanie: " + "; ".join(problems))
     if request.url.path.startswith("/api/v1/"):
         return error_response(
             request,

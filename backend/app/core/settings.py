@@ -510,6 +510,20 @@ class Settings(BaseSettings):
     analysis_job_queue_max_depth: int = Field(default=200, ge=1)
     analysis_job_token_ttl_seconds: int = Field(default=3600, ge=60)
     analysis_job_sse_max_seconds: float = Field(default=600.0, gt=0)
+    # Publiczne API (#348, ADR-066): ``/api/v1/analyses``, ``/api/v1/batches``, klucze API wydawane przez ``/api/v1/admin/api-keys``
+    # (X-Admin-Key). Wartości domyślne dotyczą NOWYCH kluczy (operator może je nadpisać per klucz); to propozycje, nie umowa handlowa.
+    # ``rate_limit_api_v1_per_minute`` to limit per IP przed uwierzytelnieniem (ochrona przed zgadywaniem kluczy), a limit per klucz
+    # liczy się po nim. ``api_batch_max_items`` jest twardym sufitem partii niezależnie od klucza; ``api_batch_csv_max_bytes`` — rozmiar CSV.
+    rate_limit_api_v1_per_minute: int = Field(default=600, ge=1)
+    api_key_default_rate_limit_per_minute: int = Field(default=60, ge=1)
+    api_key_default_daily_quota: int = Field(default=500, ge=0)
+    api_key_default_max_active_jobs: int = Field(default=4, ge=1, le=100)
+    api_key_default_max_batch_items: int = Field(default=50, ge=1)
+    api_batch_max_items: int = Field(default=100, ge=1, le=1000)
+    api_batch_csv_max_bytes: int = Field(default=262_144, ge=1_024)
+    api_batch_dispatch_interval_seconds: float = Field(default=1.0, gt=0)
+    api_batch_zip_max_items_with_reports: int = Field(default=50, ge=1)
+    retention_api_job_days: int = Field(default=30, ge=2, le=3_650)
     # Pomiar czasu etapów i liczby żądań wychodzących w nagłówkach odpowiedzi (Task 27.2, ``app/core/timing.py``); domyślnie wyłączony.
     request_timing_enabled: bool = False
     import_artifact_storage_dir: str = "/tmp/dzialki-import-artifacts"

@@ -104,25 +104,48 @@ class SqlAnalysisJobStore:
 
     # --- strona API ---------------------------------------------------------------------------------------------
     def enqueue(
-        self, request: dict[str, Any], *, force_refresh: bool, request_id: str | None, max_attempts: int
+        self,
+        request: dict[str, Any],
+        *,
+        force_refresh: bool,
+        request_id: str | None,
+        max_attempts: int,
+        priority: int = 0,
     ) -> str:
-        job_id = uuid.uuid4()
         with self._session_factory() as session:
-            session.execute(
-                text(
-                    "INSERT INTO analysis_jobs (id, request, force_refresh, request_id, max_attempts, sections) "
-                    "VALUES (:id, CAST(:request AS jsonb), :force, :request_id, :max_attempts, CAST(:sections AS jsonb))"
-                ),
-                {
-                    "id": job_id,
-                    "request": _json(request),
-                    "force": force_refresh,
-                    "request_id": request_id,
-                    "max_attempts": max_attempts,
-                    "sections": _json(empty_sections()),
-                },
+            job_id = self.enqueue_in_session(
+                session, request, force_refresh=force_refresh, request_id=request_id, max_attempts=max_attempts, priority=priority
             )
             session.commit()
+        return job_id
+
+    @staticmethod
+    def enqueue_in_session(
+        session: Session,
+        request: dict[str, Any],
+        *,
+        force_refresh: bool,
+        request_id: str | None,
+        max_attempts: int,
+        priority: int = 0,
+    ) -> str:
+        """Wstawia zadanie w transakcji wywołującego (bez ``commit``) — publiczne API wiąże je z kluczem w jednej transakcji (#348)."""
+        job_id = uuid.uuid4()
+        session.execute(
+            text(
+                "INSERT INTO analysis_jobs (id, request, force_refresh, request_id, max_attempts, sections, priority) "
+                "VALUES (:id, CAST(:request AS jsonb), :force, :request_id, :max_attempts, CAST(:sections AS jsonb), :priority)"
+            ),
+            {
+                "id": job_id,
+                "request": _json(request),
+                "force": force_refresh,
+                "request_id": request_id,
+                "max_attempts": max_attempts,
+                "sections": _json(empty_sections()),
+                "priority": priority,
+            },
+        )
         return str(job_id)
 
     def queue_depth(self) -> int:
@@ -193,7 +216,7 @@ class SqlAnalysisJobStore:
                     text(
                         "SELECT id, status, attempts, max_attempts, cancel_requested FROM analysis_jobs "
                         "WHERE status = 'queued' OR (status = 'running' AND lease_until < now()) "
-                        "ORDER BY created_at LIMIT 1 FOR UPDATE SKIP LOCKED"
+                        "ORDER BY priority, created_at LIMIT 1 FOR UPDATE SKIP LOCKED"
                     )
                 ).first()
                 if row is None:

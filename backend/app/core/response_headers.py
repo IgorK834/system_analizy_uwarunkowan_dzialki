@@ -22,7 +22,8 @@ SENSITIVE_RESPONSE_HEADERS: Final[dict[str, str]] = {
     "Referrer-Policy": "no-referrer",
     "Cache-Control": "private, no-store",
 }
-_SENSITIVE_PREFIXES: Final[tuple[str, ...]] = ("/report/", "/analyze/")
+# #348: publiczne API (wyniki analiz, partie, klucze) nigdy nie jest przechowywane przez przeglądarkę ani pośrednika.
+_SENSITIVE_PREFIXES: Final[tuple[str, ...]] = ("/report/", "/analyze/", "/api/v1/analyses", "/api/v1/batches", "/api/v1/usage", "/api/v1/admin/")
 _SENSITIVE_EXACT: Final[frozenset[str]] = frozenset({"/analyze"})
 
 
