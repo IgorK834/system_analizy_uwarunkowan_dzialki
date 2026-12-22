@@ -27,7 +27,7 @@ def test_every_production_source_has_evidence_or_justified_unconfirmed(catalog: 
             assert len((source.redistribution_note or "").strip()) >= 40, f"{source.source_id}: unconfirmed bez uzasadnienia"
 
 
-PROJECT_OWNER_DECISION_SOURCES = {"sopo_rest", "nid_heritage_wfs", "nid_heritage_wms"}
+PROJECT_OWNER_DECISION_SOURCES = {"sopo_rest", "nid_heritage_wfs", "nid_heritage_wms", "pig_geology_rest"}
 
 
 def test_project_owner_decision_2026_12_21_is_explicit_and_never_posed_as_owner_confirmation(catalog: DataSourceCatalog) -> None:

@@ -47,7 +47,7 @@ def test_upgrade_adds_and_downgrade_drops_the_nullable_jsonb_column() -> None:
         columns = {column["name"]: column for column in inspect(engine).get_columns("analyses")}
         assert columns["completeness"]["nullable"] is True
         assert columns["completeness"]["type"].__class__.__name__ == "JSONB"
-        assert columns["result_contract_version"]["type"].length == 256  # poszerzone w 036 (w 035: 128)
+        assert columns["result_contract_version"]["type"].length == 512  # poszerzone w 036 (256) i 058 (512); w 035: 128
         command.downgrade(config, "034_mpzp_status")
         after = {column["name"] for column in inspect(engine).get_columns("analyses")}
         assert "completeness" not in after
@@ -65,5 +65,5 @@ def test_result_contract_version_fits_its_column_with_room_to_grow() -> None:
     from app.services.cache import RESULT_CONTRACT_VERSION
 
     limit = Analysis.__table__.c.result_contract_version.type.length
-    assert limit == 256  # 036 poszerzyła kolumnę (97 znaków kontraktu przy limicie 128 zostawiało za mało zapasu)
+    assert limit == 512  # 036 i 058 poszerzyły kolumnę (97 znaków kontraktu przy limicie 128 zostawiało za mało zapasu)
     assert len(RESULT_CONTRACT_VERSION) <= limit - 32  # zapas na kolejne składniki i wersje dwucyfrowe

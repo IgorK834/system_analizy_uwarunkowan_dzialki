@@ -12,7 +12,7 @@ danymi geoinżynierskimi oraz — dla SOPO (osuwiska, usługa `geozagrozenia/sop
 odległością do stref aktywności osuwisk i terenów zagrożonych. GetCapabilities usługi GZWP odsyła w AccessConstraints do strony „Zasady wykorzystania informacji”
 PIG-PIB. Prosimy o:
 
-1. wskazanie licencji (np. CC BY 4.0) i wymaganej atrybucji dla usług `hydrogeologia/gzwp`, `geoinz/geoinz_wfs` i `geozagrozenia/sopo_obszary` (opis usługi SOPO wymaga cytowania autorów
+1. wskazanie licencji (np. CC BY 4.0) i wymaganej atrybucji dla usług `hydrogeologia/gzwp`, `geoinz/geoinz_wfs`, `geoinz/pmgip300k`, `hydrogeologia/cbdh_otwory`, `cbdg_otwory` (ArcGIS REST `query`) i `geozagrozenia/sopo_obszary` (opis usługi SOPO wymaga cytowania autorów
    i wskazuje cele niewskazane, m.in. łączenie z EGiB — prosimy o potwierdzenie, że pokazanie orientacyjnej odległości działki do strefy osuwiska jest dopuszczalne);
 2. potwierdzenie, że można prezentować użytkownikowi i dołączać do pakietu audytowego wyniki pochodne (przecięcie, powierzchnia,
    nazwa zbiornika, klasa) oraz — osobno — surowe fragmenty geometrii dla jednej działki;

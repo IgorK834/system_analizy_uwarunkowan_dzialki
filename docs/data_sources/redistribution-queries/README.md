@@ -10,7 +10,7 @@ danych; tam, gdzie nie ma adresu zweryfikowanego 2026-12-20, jest wskazówka, gd
 | [02-rejestr-urbanistyczny.md](02-rejestr-urbanistyczny.md) | Rejestr Urbanistyczny | `mpzp_ru`, `pog_app` | `allowed` / `derived_only` |
 | [03-gdos.md](03-gdos.md) | GDOŚ, Ministerstwo Klimatu i Środowiska | `gdos`, `ekoportal_noise_wfs` | `derived_only` |
 | [04-wody-polskie-isok.md](04-wody-polskie-isok.md) | PGW Wody Polskie (ISOK) | `isok` | `allowed` |
-| [05-pig-pib.md](05-pig-pib.md) | PIG-PIB | `gzwp_wfs`, `pig_geoinz_atlas`, `sopo_rest` | `unconfirmed`; `sopo_rest`: `allowed` (decyzja właściciela projektu 2026-12-21, użycie niekomercyjne) |
+| [05-pig-pib.md](05-pig-pib.md) | PIG-PIB | `gzwp_wfs`, `pig_geoinz_atlas`, `sopo_rest`, `pig_geology_rest` | `unconfirmed`; `sopo_rest`, `pig_geology_rest`: `allowed` (decyzja właściciela projektu 2026-12-21, użycie niekomercyjne) |
 | [06-warszawa-egib.md](06-warszawa-egib.md) | Urząd m.st. Warszawy | `egib_geometry_warsaw` | `unconfirmed` |
 | [07-gunb-gios.md](07-gunb-gios.md) | GUNB, GIOŚ | `gunb_rwdz`, `gios_api` | `unconfirmed` |
 | [08-nid-zabytki.md](08-nid-zabytki.md) | Narodowy Instytut Dziedzictwa | `nid_heritage_wfs`, `nid_heritage_wms` | `allowed` (decyzja właściciela projektu 2026-12-21, użycie niekomercyjne) |

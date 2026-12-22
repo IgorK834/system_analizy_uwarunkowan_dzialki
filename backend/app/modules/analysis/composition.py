@@ -627,6 +627,40 @@ def analyze_landslides_section(
         return LandslidesOutcome("unknown", REASON_UNEXPECTED_ERROR, radius_m=radius)
 
 
+# --- Geologia i wody podziemne: PIG-PIB (#320, AU-214) --------------------------------------------------------------------------
+
+
+def analyze_geology_context_section(
+    parcel_wkt: str | None, *, catalog: DataSourceCatalog | None = None, client: OgcClient | None = None
+):  # type: ignore[no-untyped-def]
+    """Warunki budowlane (PmgiP300K) oraz obiekty CBDH i CBDG w promieniu; bez potwierdzonego kontraktu nie wykonuje żądania."""
+    from app.modules.analysis.application.geology import GeologyOutcome, analyze_geology
+    from app.modules.analysis.domain.geology import GEOLOGY_SOURCE_ID, REASON_UNEXPECTED_ERROR
+    from app.modules.analysis.infrastructure.geology import GeologyRestSource
+
+    radius = float(settings.geology_radius_m)
+    limit = int(settings.geology_candidate_limit)
+    try:
+        entry = ensure_source_runnable(GEOLOGY_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_geology(None, parcel_wkt, radius_m=radius, candidate_limit=limit)
+    try:
+        return _with_ogc(
+            GEOLOGY_SOURCE_ID, GeologyRestSource.urls(entry),
+            {
+                "total_timeout_seconds": settings.geology_timeout_seconds,
+                "read_timeout_seconds": min(20.0, settings.geology_timeout_seconds),
+                "max_response_bytes": settings.geology_max_response_bytes,
+                "max_total_bytes": settings.geology_max_response_bytes * 4,
+                "retries": 1,
+            },
+            client, lambda ogc: analyze_geology(GeologyRestSource(entry, ogc), parcel_wkt, radius_m=radius, candidate_limit=limit),
+        )
+    except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
+        logger.exception("Nieoczekiwany błąd geologii (PIG-PIB)")
+        return GeologyOutcome("unknown", REASON_UNEXPECTED_ERROR, radius_m=radius)
+
+
 async def analyze_heritage_section(
     parcel_geometry: BaseGeometry,
     *,

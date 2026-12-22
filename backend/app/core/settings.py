@@ -58,6 +58,13 @@ class Settings(BaseSettings):
     landslides_candidate_limit: int = Field(default=200, ge=1, le=2000)
     landslides_timeout_seconds: float = Field(default=45.0, gt=0, le=300)
     landslides_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1024)
+    # #320 (AU-214): geologia i wody podziemne z PIG-PIB (ArcGIS REST query: PmgiP300K, CBDH, CBDG). Promień 200 m wynika z zakresu
+    # „obiekty hydrogeologiczne w 200 m” (parytet z OnGeo; do potwierdzenia przez właściciela).
+    geology_enabled: bool = True
+    geology_radius_m: float = Field(default=200.0, ge=50, le=2000)
+    geology_candidate_limit: int = Field(default=100, ge=1, le=1000)
+    geology_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+    geology_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1024)
     # #314 (Task 23.8): zabytki i ochrona archeologiczna z usług NID (Pomniki Historii i Światowe Dziedzictwo: WFS z geometrią;
     # rejestr zabytków nieruchomych i archeologicznych: WMS GetFeatureInfo bez geometrii). Promień od obrysu działki jest jawną
     # konfiguracją (wartość domyślna do potwierdzenia przez właściciela); brak obiektu nie dowodzi braku ochrony (ADR-063).

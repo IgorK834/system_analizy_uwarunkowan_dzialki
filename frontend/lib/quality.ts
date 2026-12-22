@@ -30,6 +30,7 @@ export const QUALITY_SECTION_LABELS: Record<SectionQualityKey, string> = {
   land_cover: "Pokrycie terenu i lasy",
   egib: "Dane ewidencyjne (EGiB, nieosobowe)",
   landslides: "Osuwiska i ruchy masowe (SOPO)",
+  geology: "Geologia i wody podziemne (PIG-PIB)",
   mpzp_pog_relation: "Relacja MPZP–POG",
 };
 

@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-21.3",
+ "version": "2026-12-22.1",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -45,7 +45,9 @@
   "heritage_method": "metoda sprawdzenia bez opisu w słowniku",
   "heritage_check_status": "stan sprawdzenia bez opisu w słowniku",
   "heritage_protection_class": "rodzaj ochrony bez opisu w słowniku",
-  "heritage_record_kind": "rodzaj obiektu bez opisu w słowniku"
+  "heritage_record_kind": "rodzaj obiektu bez opisu w słowniku",
+  "geology_object_kind": "rodzaj obiektu geologicznego bez opisu w słowniku",
+  "geology_not_covered": "zagadnienie bez opisu w słowniku"
  },
  "categories": {
   "risk_type": {
@@ -483,7 +485,20 @@
    "LANDSLIDES_COVERAGE_PARTIAL": "pokrycie opracowaniem SOPO niepełne lub niepotwierdzone",
    "LANDSLIDES_OUT_OF_COVERAGE": "gmina poza opracowaniem SOPO — sekcja poza zakresem kompletności",
    "REGISTER_WMS_POINT_PROBE_ONLY": "rejestr zabytków nieruchomych i archeologicznych sprawdzono tylko w wybranych punktach działki (usługa bez geometrii) — brak trafienia nie dowodzi braku obiektu",
-   "CONTRACT_VIOLATION": "odpowiedź usługi niezgodna z oczekiwanym kontraktem (zmiana schematu lub geometrii)"
+   "CONTRACT_VIOLATION": "odpowiedź usługi niezgodna z oczekiwanym kontraktem (zmiana schematu lub geometrii)",
+   "GEOLOGY_CONDITIONS_NOT_MAPPED": "działka poza wydzieleniami mapy geologiczno-inżynierskiej 1:300 000 — warunków budowlanych nie opisano",
+   "GEOLOGY_CONDITIONS_PARTIALLY_MAPPED": "wydzielenia mapy 1:300 000 obejmują tylko część działki",
+   "GEOLOGY_CONDITIONS_UNAVAILABLE": "nie udało się sprawdzić warunków budowlanych (mapa 1:300 000)",
+   "GEOLOGY_OBJECTS_UNAVAILABLE": "nie udało się sprawdzić obiektów hydrogeologicznych i otworów w promieniu",
+   "GEOLOGY_RESPONSE_TRUNCATED": "usługa PIG-PIB obcięła odpowiedź (limit rekordów) — wynik byłby niepełny",
+   "GEOLOGY_CONTRACT_MISMATCH": "odpowiedź usługi PIG-PIB niezgodna z kontraktem (zmiana schematu)",
+   "GEOLOGY_SERVICE_ERROR": "usługa PIG-PIB zwróciła błąd",
+   "GEOLOGY_SERVICE_TIMEOUT": "usługa PIG-PIB nie odpowiedziała w limicie czasu",
+   "GEOLOGY_SOURCE_NOT_RUNNABLE": "źródło geologii PIG-PIB nie ma potwierdzonego kontraktu w katalogu",
+   "GEOLOGY_NOT_RECORDED": "zapis sprzed sekcji geologii — brak informacji (nie oznacza dobrych warunków ani braku wody)",
+   "GEOLOGY_UNAVAILABLE": "źródło geologii niedostępne",
+   "GEOLOGY_PARTIAL": "geologia sprawdzona częściowo (brak pokrycia mapą albo awaria jednej części)",
+   "GEOLOGY_OUT_OF_COVERAGE": "działka poza wydzieleniami mapy 1:300 000 — sekcja poza zakresem kompletności"
   },
   "source": {
    "prg_commune_boundaries": "PRG — granice gmin",
@@ -563,7 +578,8 @@
    "Rejestr Wniosków, Decyzji i Zgłoszeń (GUNB) — pliki zbiorcze CSV": "Rejestr Wniosków, Decyzji i Zgłoszeń (GUNB) — pliki zbiorcze CSV",
    "sopo_rest": "PIG-PIB — osuwiska i ruchy masowe (SOPO10k)",
    "nid_heritage_wfs": "NID — Pomniki Historii i Światowe Dziedzictwo (WFS)",
-   "nid_heritage_wms": "NID — rejestr zabytków nieruchomych i archeologicznych (WMS)"
+   "nid_heritage_wms": "NID — rejestr zabytków nieruchomych i archeologicznych (WMS)",
+   "pig_geology_rest": "PIG-PIB — warunki budowlane 1:300 000, obiekty hydrogeologiczne (CBDH) i otwory (CBDG)"
   },
   "chain_outcome": {
    "single": "jeden akt",
@@ -578,7 +594,8 @@
    "parcel_polygon_to_forest_polygon": "od obrysu działki do granicy lasu",
    "parcel_polygon_to_power_line_axis": "od obrysu działki do osi linii energetycznej",
    "parcel_polygon_to_landslide_zone_boundary": "od obrysu działki do granicy strefy osuwiska",
-   "parcel_polygon_to_heritage_geometry": "od obrysu działki do geometrii obiektu zabytkowego"
+   "parcel_polygon_to_heritage_geometry": "od obrysu działki do geometrii obiektu zabytkowego",
+   "parcel_polygon_to_point_object": "od obrysu działki do punktu obiektu"
   },
   "power_line_class": {
    "medium": "średnie napięcie",
@@ -618,7 +635,8 @@
    "pog_wms": "Plan Ogólny Gminy (nakładka WMS)",
    "kiut_wms": "Uzbrojenie terenu (nakładka WMS, KIUT)",
    "landslides": "Osuwiska i tereny zagrożone (SOPO10k)",
-   "heritage": "Zabytki (Pomniki Historii i UNESCO, NID)"
+   "heritage": "Zabytki (Pomniki Historii i UNESCO, NID)",
+   "geology_objects": "Obiekty hydrogeologiczne CBDH i otwory CBDG"
   },
   "map_layer_note": {
    "parcel": "Brak geometrii działki w wyniku analizy.",
@@ -636,7 +654,8 @@
    "risk_no_geometry": "Wynik opisuje obiekty bez geometrii (odległości i opisy są w sekcji Ryzyka).",
    "risk_not_checked": "Sekcji nie sprawdzono dla tej analizy.",
    "landslides": "Brak stref osuwisk do pokazania (gmina poza opracowaniem SOPO, brak stref w promieniu albo awaria zapytania — to nie dowodzi braku osuwiska).",
-   "heritage": "Brak geometrii zabytków do pokazania (rejestr zabytków nieruchomych i archeologicznych nie ma geometrii w usłudze; brak obiektów w promieniu albo awaria zapytania — to nie dowodzi braku ochrony)."
+   "heritage": "Brak geometrii zabytków do pokazania (rejestr zabytków nieruchomych i archeologicznych nie ma geometrii w usłudze; brak obiektów w promieniu albo awaria zapytania — to nie dowodzi braku ochrony).",
+   "geology_objects": "Brak punktów CBDH i CBDG do pokazania (brak obiektów w promieniu albo awaria zapytania — to nie dowodzi braku wody)."
   },
   "landslide_kind": {
    "activity_zone": "strefa aktywności osuwiska",
@@ -693,6 +712,16 @@
    "communications": "obiekt łączności",
    "recreational": "obiekt rekreacyjny",
    "commercial": "obiekt handlowy"
+  },
+  "geology_object_kind": {
+   "hydro_object": "obiekt hydrogeologiczny (CBDH)",
+   "borehole": "otwór wiertniczy (CBDG)"
+  },
+  "geology_not_covered": {
+   "smgp_surface_geology": "Szczegółowa Mapa Geologiczna Polski 1:50 000 (brak publicznego kanału wektorowego)",
+   "water_table_depth": "głębokość zwierciadła wody (brak publicznego kanału wektorowego dla działek kontrolnych)",
+   "lithology_profile": "profil litologiczny gruntu (otwory CBDG nie publikują opisu warstw)",
+   "engineering_geology_large_scale": "mapy geologiczno-inżynierskie dużej skali (1:10 000–1:50 000) poza arkuszami MgiP50k i atlasami miast"
   }
  },
  "sources": {

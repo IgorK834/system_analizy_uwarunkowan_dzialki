@@ -89,7 +89,7 @@ class Analysis(Base):
     road_context: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     neighbour_buildings: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     data_release_ids: Mapped[list[int] | None] = mapped_column(JSONB, nullable=True)
-    result_contract_version: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    result_contract_version: Mapped[str | None] = mapped_column(String(512), nullable=True)
     cache_signature: Mapped[str | None] = mapped_column(String(128), nullable=True, index=True)
 
     # Pola trybu ręcznego wznowienia (status='waiting_for_zone_symbol'), gdy

@@ -58,6 +58,7 @@ ROUTES: Final[tuple[str, ...]] = (
     "kiut_wms",
     "document",
     "sopo",
+    "pig_geology",
 )
 
 
@@ -83,6 +84,10 @@ def route_of(request: httpx.Request) -> str | None:
         return "kiut_wms"
     if host == "cbdgmapa.pgi.gov.pl" and ("/sopo_obszary/" in path or "/sopo_stan/" in path):
         return "sopo"
+    if host == "cbdgmapa.pgi.gov.pl" and (
+        "/geoinz/pmgip300k/" in path or "/hydrogeologia/cbdh_otwory/" in path or "/cbdg_otwory/MapServer" in path
+    ):
+        return "pig_geology"
     if host == DOCUMENT_URL_HOST:
         return "document"
     return None
@@ -220,6 +225,15 @@ def healthy_sopo(request: httpx.Request) -> Reply:
     return Reply(b'{"results": []}', content_type="application/json")
 
 
+def healthy_pig_geology(request: httpx.Request) -> Reply:
+    """Geologia PIG-PIB (#320): syntetyczna, poprawna odpowiedź „brak wydzieleń i obiektów” (pusta lista cech).
+
+    Działki macierzy nie mają zamrożonych odpowiedzi geologii; prawdziwe są w ``fixtures/source_contracts/pig_geology``
+    (kontrakt). Status sekcji to ``no_coverage`` (brak poligonu mapy), nigdy „dobre warunki” ani „brak wody”.
+    """
+    return Reply(b'{"features": []}', content_type="application/json")
+
+
 HEALTHY: Final[dict[str, Callable[[httpx.Request], Reply]]] = {
     "uldk": lambda _r: healthy_uldk(),
     "kimpzp": lambda _r: healthy_kimpzp(),
@@ -234,6 +248,7 @@ HEALTHY: Final[dict[str, Callable[[httpx.Request], Reply]]] = {
     "kiut_wms": lambda _r: healthy_kiut_wms(),
     "document": lambda _r: healthy_document(),
     "sopo": healthy_sopo,
+    "pig_geology": healthy_pig_geology,
 }
 
 

@@ -153,6 +153,15 @@ export const HERITAGE_SOURCE_ID = "heritage-source";
 export const HERITAGE_FILL_LAYER_ID = "heritage-fill-layer";
 export const HERITAGE_LINE_LAYER_ID = "heritage-line-layer";
 
+// --- Obiekty hydrogeologiczne CBDH i otwory CBDG (#320): punkty w promieniu wyszukiwania ---
+export const GEOLOGY_COLOR = "#1f78b4";
+export const GEOLOGY_OUTLINE_COLOR = "#0b3c66";
+export const GEOLOGY_POINT_RADIUS = 5;
+export const GEOLOGY_SOURCE_ID = "geology-source";
+export const GEOLOGY_FILL_LAYER_ID = "geology-unused-fill";
+export const GEOLOGY_LINE_LAYER_ID = "geology-unused-line";
+export const GEOLOGY_POINT_LAYER_ID = "geology-point-layer";
+
 // --- Pokrycie terenu BDOT10k ---
 export const LAND_COVER_LEGEND_COLOR = "#4d7a2a";
 export const LAND_COVER_SOURCE_ID = "land-cover-source";
@@ -203,6 +212,7 @@ export const RESULT_LAYER_IDS = [
   "power_lines",
   "landslides",
   "heritage",
+  "geology_objects",
   "land_cover",
 ] as const;
 export type ResultLayerId = (typeof RESULT_LAYER_IDS)[number];
@@ -229,6 +239,7 @@ const LAYER_COLORS: Record<LayerId, string> = {
   power_lines: POWER_LINES_COLOR,
   landslides: LANDSLIDES_COLOR,
   heritage: HERITAGE_COLOR,
+  geology_objects: GEOLOGY_COLOR,
   land_cover: LAND_COVER_LEGEND_COLOR,
   mpzp_wms: "#2a5db0",
   pog_wms: "#7a3fae",
@@ -252,6 +263,7 @@ export const RESULT_MAP_LAYER_IDS: Record<ResultLayerId, readonly string[]> = {
   power_lines: [POWER_LINES_LINE_LAYER_ID],
   landslides: [LANDSLIDES_FILL_LAYER_ID, LANDSLIDES_LINE_LAYER_ID],
   heritage: [HERITAGE_FILL_LAYER_ID, HERITAGE_LINE_LAYER_ID],
+  geology_objects: [GEOLOGY_LINE_LAYER_ID, GEOLOGY_POINT_LAYER_ID],
   land_cover: [LAND_COVER_FILL_LAYER_ID, LAND_COVER_LINE_LAYER_ID],
 };
 

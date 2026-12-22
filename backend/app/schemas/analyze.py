@@ -32,6 +32,7 @@ from app.schemas.bdot_context import NeighbourBuildingsResult, RoadContextResult
 from app.schemas.power_lines import PowerLinesResult
 from app.schemas.landslides import LandslidesResult
 from app.schemas.heritage import HeritageResult
+from app.schemas.geology import GeologyResult
 from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EvidenceRegion, ReferenceTrace
 
 from app.core.access_control import make_analysis_token
@@ -2690,6 +2691,17 @@ class AnalyzeResponse(BaseModel):
             "orientacyjny, nie jest oceną stateczności. "
             "Brak stref w promieniu (no_match) nie dowodzi braku osuwiska, a no_coverage (gmina spoza opracowania) i unavailable "
             "nie oznaczają braku osuwisk. null — odpowiedź sprzed #315."
+        ),
+    )
+    geology: GeologyResult | None = Field(
+        default=None,
+        description=(
+            "Geologia i wody podziemne z PIG-PIB (#320): wydzielenia warunków budowlanych z Przeglądowej mapy geologiczno-inżynierskiej "
+            "Polski 1:300 000 (przecięcie z działką: opis, pole i udział) oraz obiekty hydrogeologiczne CBDH i otwory wiertnicze CBDG w "
+            "promieniu (odległość od obrysu w EPSG:2180, głębokość obiektu, przeznaczenie). Wskazówka regionalna, nie opis gruntu działki; "
+            "źródła nie podają głębokości zwierciadła wody ani profilu litologicznego (pole not_covered). Brak poligonu mapy to brak "
+            "pokrycia (no_coverage), a brak obiektów w promieniu nie dowodzi braku wody; unavailable nie oznacza braku ograniczeń. "
+            "null — odpowiedź sprzed #320."
         ),
     )
     heritage: HeritageResult | None = Field(

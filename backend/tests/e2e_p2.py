@@ -38,7 +38,7 @@ def route_of(request: httpx.Request) -> str | None:
         return "rcn"
     if host == "cbdgmapa.pgi.gov.pl" and "/hydrogeologia/gzwp/" in path:
         return "gzwp"
-    if host == "cbdgmapa.pgi.gov.pl" and "/geoinz/" in path:
+    if host == "cbdgmapa.pgi.gov.pl" and "/geoinz/geoinz_wfs/" in path:
         return "geology"
     if host == "iip.ekoportal.gov.pl":
         return "noise"

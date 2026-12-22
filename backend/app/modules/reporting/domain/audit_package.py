@@ -52,12 +52,15 @@ AUDIT_PACKAGE_SCHEMA_VERSION: Final[str] = "audit-package/1"
 # w pracy niekomercyjnej) i nie niesie pola ani udziału przecięcia (relacja ``within_or_near``/``outside``, odległość co 10 m);
 # README ma sekcję atrybucji źródeł oraz uwagę, że SHA-256 dowodzi integralności, a nie autentyczności (brak podpisu kryptograficznego);
 # manifest ma pole ``integrity_note``.
-AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.11.1"
 INTEGRITY_NOTE: Final[str] = (
     "Pakiet nie jest podpisany kryptograficznie (decyzja 2026-12-21, ADR-011). Zgodność sum SHA-256 dowodzi integralności "
     "względem przypadkowego uszkodzenia, a nie autentyczności względem celowego fałszerstwa: kto zmieni plik, może "
     "przeliczyć sumę w manifeście."
 )
+# 1.12.0 (#320): warstwy ``layers/geology_conditions.geojson`` (wydzielenia warunków budowlanych 1:300 000 przycięte do działki) i
+# ``layers/geology_objects.geojson`` (punkty CBDH i CBDG w promieniu) oraz sekcja ``geology`` w ``analysis.json``; pliki warstw podlegają
+# regule redystrybucji źródła ``pig_geology_rest`` (``allowed`` — decyzja właściciela 2026-12-21, praca niekomercyjna; atrybucja PIG-PIB).
+AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.12.0"
 MANIFEST_NAME: Final[str] = "manifest.json"
 README_NAME: Final[str] = "README.md"
 

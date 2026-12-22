@@ -261,7 +261,7 @@ def test_power_lines_survive_api_db_reread_cache_pdf_and_zip(release_with_lines)
     with SessionLocal() as db:
         saved = db.get(Analysis, analysis_id)
         assert saved.optional_contexts["power_lines"] == section
-        assert "+powerlines-v1.0" in saved.result_contract_version and "+ctx-v1.4" in saved.result_contract_version
+        assert "+powerlines-v1.0" in saved.result_contract_version and "+ctx-v1.5" in saved.result_contract_version
 
     # Odczyt historyczny i cache dają ten sam wynik bez ponownego liczenia.
     assert _reread(analysis_id)["power_lines"] == section
@@ -289,7 +289,7 @@ def test_power_lines_survive_api_db_reread_cache_pdf_and_zip(release_with_lines)
     assert {f["properties"]["voltage_class"] for f in layer["features"]} == {"medium", "high", "extra_high"}
     analysis = json.loads(members["analysis.json"])["result"]["power_lines"]
     assert analysis["status"] == "available" and analysis["lines"][0]["geometry_geojson"] == {"moved_to_geojson_files": True}
-    assert "audit-exporter/1.11.1" in members["README.md"].decode("utf-8")
+    assert "audit-exporter/1.12.0" in members["README.md"].decode("utf-8")
 
 
 def test_the_power_line_layer_is_copied_only_when_the_catalog_allows_redistribution(release_with_lines, monkeypatch) -> None:

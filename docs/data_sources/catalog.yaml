@@ -1962,6 +1962,101 @@ sources:
       ochroną antybotową i nie została odczytana (nie obchodzono). Użycie komercyjne wymaga ponownego sprawdzenia z PIG-PIB.
       Zapytanie: docs/data_sources/redistribution-queries/05-pig-pib.md.
 
+  - source_id: pig_geology_rest
+    name: "PIG-PIB — warunki budowlane (PmgiP300K) oraz obiekty hydrogeologiczne CBDH i otwory CBDG (ArcGIS REST, zapytania wektorowe)"
+    owner: "Państwowy Instytut Geologiczny — Państwowy Instytut Badawczy (PIG-PIB)"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: rest
+    capabilities_url: "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geoinz/pmgip300k/MapServer?f=json"
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane usług ArcGIS (MapServer) podają wyłącznie copyrightText „PIG-PIB”; nazwanej licencji usług nie potwierdzono. Zbiory
+      dane.gov.pl nr 460 (Bank HYDRO / CBDH) i nr 677 (CBDG, podsystem otwory wiertnicze) mają domyślną licencję CC BY 4.0 (odczyt API
+      2026-12-21), ale nie wskazują tych usług jako zasobu. Dla Przeglądowej mapy geologiczno-inżynierskiej 1:300 000 nie znaleziono
+      zbioru na dane.gov.pl. System publikuje wyłącznie wyniki pochodne i opisowe (przecięcie, odległość, atrybuty obiektu) z atrybucją.
+    attribution: "Źródło: PIG-PIB, Przeglądowa mapa geologiczno-inżynierska Polski 1:300 000; Centralna Baza Danych Hydrogeologicznych (CBDH); Centralna Baza Danych Geologicznych (CBDG)."
+    expected_update_interval: "CBDH i CBDG: codziennie (dane.gov.pl, zbiory 460 i 677); PmgiP300K: opracowanie archiwalne (arkusze z lat 1955–1958, wg atrybutu ROK), bez aktualizacji"
+    freshness_policy:
+      date_basis: fetched_at
+      max_age_days: 7
+      basis: project_decision
+      rationale: >-
+        Decyzja projektowa, nie deklaracja właściciela danych: wynik zapytania do usługi na żywo jest zamrażany w snapshocie, a 7 dni to domyślny
+        limit wieku takiego wyniku w cache analiz (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101). Rok opracowania arkusza mapy 1:300 000 jest
+        osobnym atrybutem i jest pokazywany obok wyniku. Zmiana wartości zmienia quality_policy_version.
+    sla: "not_published"
+    last_manual_verification: 2026-12-21
+    field_mapping:
+      conditions_text: "WARUNKI (PmgiP300K, warstwa 4)"
+      area_description: "OBSZAR (PmgiP300K, warstwa 4)"
+      series: "SERIA (PmgiP300K, warstwa 4)"
+      hydro_object_depth: "GLEBOKOSC [m] (CBDH, warstwa 0; głębokość obiektu, nie zwierciadła)"
+      hydro_object_liquidated: "ZLIKWIDOWANY (CBDH, Tak|Nie)"
+      borehole_depth: "GLEBOKOSC [m] (CBDG, warstwa 0)"
+    resources:
+      - role: geology_conditions
+        access_type: rest
+        url: "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/geoinz/pmgip300k/MapServer"
+        source_crs: "EPSG:2180"
+      - role: geology_cbdh
+        access_type: rest
+        url: "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/hydrogeologia/cbdh_otwory/MapServer"
+        source_crs: "EPSG:2180"
+      - role: geology_cbdg
+        access_type: rest
+        url: "https://cbdgmapa.pgi.gov.pl/arcgis/rest/services/cbdg_otwory/MapServer"
+        source_crs: "EPSG:2180"
+    notes: >-
+      #320 (AU-214), spike SW1 2026-12-21. Wszystkie trzy usługi MapServer mają capabilities „Map,Query,Data”, maxRecordCount 1000 i
+      obsługują `query` z obwiednią w EPSG:2180 (inSR/outSR=2180; punkty jako x/y, poligony jako pierścienie ESRI); nadmiar rekordów niesie
+      `exceededTransferLimit` — adapter traktuje to jako wynik niepełny (`unavailable`). Warstwy: `geoinz/pmgip300k` warstwa 4 „wydzielenia i
+      warunki budowlane” (poligony, 79 609 wydzieleń; pokrycie z lukami — np. punkt w Tatrach nie ma wydzielenia, a brak poligonu nie jest „dobrymi warunkami”; atrybuty SERIA, OBSZAR, WARUNKI, OPRACOWANIE, SKALA, NR_ARKUSZA, ROK),
+      `hydrogeologia/cbdh_otwory` warstwa 0 (obiekty hydrogeologiczne: studnie i otwory; GLEBOKOSC, TYP_OTWORU, PRZEZNACZENIE_OTWORU,
+      ZLIKWIDOWANY), `cbdg_otwory` warstwa 0 (otwory wiertnicze; GLEBOKOSC, STRAT, CEL_WIERC, ROK). Usługa `cbdg_otwory` bez ścieżki
+      /rest/services/<folder> zwraca „Token Required” na poziomie katalogu, ale `MapServer/0/query` działa publicznie. Przypadek 23/8
+      (`141801_4.0701.23/8`, Góra Kalwaria): wydzielenie serii 18 „Obszar glin zwałowych o nachyleniu zboczy 0-3%” (arkusz Radom, 1955), warunki
+      „dobre; pogarszają się w miarę wzrostu zawodnienia”, w 200 m jeden obiekt CBDH. Rozbieżność z OnGeo (warunki „dostateczne lub złe”,
+      woda 5–10 m p.p.t.): OnGeo prezentuje opracowania większej skali (SMGP 1:50 000), których nie udostępnia żaden publiczny kanał
+      wektorowy PIG-PIB. Sprawdzone i nieużyte: `geoinz/MgiP50k` (warstwy 10 „głębokość do pierwszego poziomu wodonośnego” i 34 „warunki
+      geologiczno-inżynierskie”) obejmuje wyłącznie 4 arkusze (Gdańsk, Turek, Józefów, Zebrzydowice); `geoinz/smgip50k` (warstwy 22, 28, 29)
+      — brak wydzieleń na działkach kontrolnych; `hydrogeologia/mwp` (monitoring wód, pole GLEBOKOSC_ZWIERCIADLA) to 3513 punktów bez
+      wartości w pobliżu przypadków kontrolnych — głębokość zwierciadła pozostaje poza zakresem. Szczegółowa mapa geologiczna Polski (SMGP) i
+      profile litologiczne nie mają kanału wektorowego (dane.gov.pl nr 377 to punkty dokumentacyjne w pliku). GZWP pozostaje w sekcji
+      „Dodatkowe uwarunkowania” (`gzwp_wfs`), Atlas geologiczno-inżynierski miast w `pig_geoinz_atlas`. Fixtures:
+      backend/tests/fixtures/source_contracts/pig_geology/ (README.md, manifest.json, skrypt backend/scripts/freeze_geology_fixtures.py).
+      Adapter: app/modules/analysis/infrastructure/geology.py. ADR-067.
+    redistribution: allowed
+    redistribution_owner_confirmed: false
+    redistribution_decision:
+      basis: project_owner_decision
+      decided_on: 2026-12-21
+      scope: non_commercial
+      attribution_required: true
+    redistribution_evidence:
+      - url: "https://api.dane.gov.pl/1.4/datasets/460"
+        retrieved_on: 2026-12-21
+        basis: service_metadata
+        statement: "Metadane zbioru 460 (Bank HYDRO / CBDH) na dane.gov.pl: domyślna licencja CC BY 4.0 (license_condition_default_cc40), aktualizacja codzienna; zasób nie wskazuje usługi ArcGIS."
+      - url: "https://api.dane.gov.pl/1.4/datasets/677"
+        retrieved_on: 2026-12-21
+        basis: service_metadata
+        statement: "Metadane zbioru 677 (CBDG, otwory wiertnicze) na dane.gov.pl: domyślna licencja CC BY 4.0, aktualizacja codzienna."
+    redistribution_note: >-
+      Decyzja właściciela projektu z 2026-12-21 (ta sama co dla sopo_rest, źródło PIG-PIB): redystrybucja (warstwy layers/geology_conditions.geojson
+      i layers/geology_objects.geojson w pakiecie audytowym) jest dopuszczona, bo to praca niekomercyjna; obowiązkowa atrybucja „PIG-PIB”. To NIE jest
+      pisemne potwierdzenie właściciela danych (redistribution_owner_confirmed pozostaje false). Podstawa informacyjna: usługi ArcGIS nie mają
+      własnych warunków (tylko copyrightText „PIG-PIB”), zbiory CBDH i CBDG mają na dane.gov.pl domyślną CC BY 4.0, dla mapy 1:300 000 nie
+      znaleziono zbioru, a strona zasad PIG-PIB (zasady-korzystania-z-isp) jest za ochroną antybotową i nie została odczytana (nie obchodzono).
+      Użycie komercyjne wymaga ponownego sprawdzenia z PIG-PIB. Zapytanie: docs/data_sources/redistribution-queries/05-pig-pib.md.
+
   - source_id: nid_heritage_wfs
     name: "Zabytki — Pomniki Historii i Światowe Dziedzictwo UNESCO (NID, WFS INSPIRE PS.ProtectedSites)"
     owner: "Narodowy Instytut Dziedzictwa (NID)"

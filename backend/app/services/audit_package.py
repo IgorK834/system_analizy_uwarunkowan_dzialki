@@ -260,6 +260,7 @@ def _all_sources(response: AnalyzeResponse) -> list[SourceMetadata]:
             response.neighbour_buildings,
             response.power_lines,
             response.landslides,
+            response.geology,
             response.heritage,
             response.land_cover,
             response.egib,
@@ -723,6 +724,43 @@ def _layers(response: AnalyzeResponse, catalog: DataSourceCatalog | None) -> lis
                 )
             ],
             [landslides.source],
+        )
+    geology = response.geology
+    if geology is not None and geology.conditions is not None and geology.conditions.items:
+        # Geometria wydzieleń i punktów PIG-PIB trafia do pakietu tylko, gdy redystrybucja ``pig_geology_rest`` na to pozwala
+        # (domyślnie ``unconfirmed``: plik jest pomijany z powodem w manifeście, a fakty pochodne zostają w ``analysis.json``).
+        add(
+            "geology_conditions",
+            "Warunki budowlane pod działką (PmgiP300K 1:300 000)",
+            "Wydzielenia Przeglądowej mapy geologiczno-inżynierskiej Polski 1:300 000 przycięte do działki, z opisem warunków "
+            "budowlanych. " + geology.interpretation_note,
+            [
+                f
+                for item in geology.conditions.items
+                for f in _features(
+                    item.geometry_geojson,
+                    {"layer": "geology_conditions", "item_id": item.item_id, "series": item.series, "conditions": item.conditions,
+                     "overlap_pct": item.overlap_pct},
+                )
+            ],
+            [geology.source],
+        )
+    if geology is not None and geology.objects is not None and geology.objects.items:
+        add(
+            "geology_objects",
+            "Obiekty hydrogeologiczne CBDH i otwory CBDG w promieniu wyszukiwania",
+            "Punkty obiektów hydrogeologicznych (CBDH) i otworów wiertniczych (CBDG) w promieniu wyszukiwania, z odległością od "
+            "obrysu działki liczoną w EPSG:2180 i głębokością obiektu (nie zwierciadła wody). " + geology.interpretation_note,
+            [
+                f
+                for item in geology.objects.items
+                for f in _features(
+                    item.geometry_geojson,
+                    {"layer": "geology_objects", "item_id": item.item_id, "kind": item.kind, "name": item.name,
+                     "depth_m": item.depth_m, "distance_m": item.distance_m, "liquidated": item.liquidated},
+                )
+            ],
+            [geology.source],
         )
     heritage = response.heritage
     if heritage is not None and any(item.geometry_geojson for item in heritage.objects):

@@ -42,7 +42,7 @@ def test_upgrade_creates_tables_columns_and_the_scoped_active_release_index() ->
         analyses = {column["name"]: column for column in inspector.get_columns("analyses")}
         assert analyses["road_context"]["nullable"] and analyses["neighbour_buildings"]["nullable"]
         assert analyses["road_context"]["type"].__class__.__name__ == "JSONB"
-        assert analyses["result_contract_version"]["type"].length == 256
+        assert analyses["result_contract_version"]["type"].length == 512
         releases = {column["name"]: column for column in inspector.get_columns("data_releases")}
         assert releases["scope_key"]["nullable"] is True and releases["scope_key"]["type"].length == 40
         for table in ("bdot_roads", "bdot_buildings", "bdot_releases"):

@@ -43,6 +43,7 @@ from app.schemas.source import (
 )
 from app.services.egib import egib_from_snapshot
 from app.services.land_cover import land_cover_from_snapshot
+from app.services.geology import geology_from_snapshot
 from app.services.landslides import landslides_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
 from app.services.risks import risk_sections_from_snapshot
@@ -295,6 +296,7 @@ def _drafts(response: AnalyzeResponse) -> dict[str, _Draft]:
         "land_cover": _land_cover(response),
         "egib": _egib(response),
         "landslides": _landslides(response),
+        "geology": _geology(response),
         "mpzp_pog_relation": _relation(response.pog),
     }
 
@@ -556,3 +558,26 @@ def _landslides(response: AnalyzeResponse) -> _Draft:
             codes.append("LANDSLIDES_COVERAGE_PARTIAL")
         return _Draft("partial" if partial else "available", section.source, partial, list(dict.fromkeys(codes)))
     return _Draft(section.status, section.source, section.status == "unavailable", list(dict.fromkeys(codes or ["LANDSLIDES_UNAVAILABLE"])))
+
+
+def _geology(response: AnalyzeResponse) -> _Draft:
+    """Geologia (PIG-PIB, #320): ``available`` tylko, gdy obie części (warunki i obiekty) zostały sprawdzone.
+
+    Awaria jednej części albo wydzielenia pokrywające tylko fragment działki to ``partial`` (ręczna weryfikacja); działka poza mapą
+    i bez obiektów to ``no_coverage`` — nigdy „dobre warunki” ani „brak wód”.
+    """
+    section = response.geology or geology_from_snapshot(None)
+    codes = [section.reason_code] if section.reason_code else []
+    if section.status == "unknown":
+        return _Draft("unknown", section.source, False, ["GEOLOGY_NOT_RECORDED"])
+    if section.status == "available":
+        parts = [block for block in (section.conditions, section.objects) if block is not None]
+        failed = any(block.status == "unavailable" for block in parts)
+        unmapped = section.conditions is not None and (
+            section.conditions.status != "available" or section.conditions.reason_code == "GEOLOGY_CONDITIONS_PARTIALLY_MAPPED"
+        )
+        partial = failed or unmapped
+        if partial:
+            codes.append("GEOLOGY_PARTIAL")
+        return _Draft("partial" if partial else "available", section.source, partial, list(dict.fromkeys(codes)))
+    return _Draft(section.status, section.source, section.status == "unavailable", list(dict.fromkeys(codes or ["GEOLOGY_UNAVAILABLE"])))

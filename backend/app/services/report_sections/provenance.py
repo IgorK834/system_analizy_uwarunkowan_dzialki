@@ -18,6 +18,7 @@ from app.shared.mpzp_status_text import MPZP_STATUS_MISSING_MESSAGE
 from app.shared.model_reading import MODEL_READING_DISCLAIMER, MODEL_READING_MARK
 from app.shared.data_quality import reason_label_pl
 from app.shared.planning_status import LEGAL_STATUS_LABELS_PL
+from app.services.report_sections.geology import _geology_limitations
 from app.services.report_sections.landslides import _landslides_limitations
 from app.services.report_sections.heritage import _heritage_limitations
 from app.services.report_sections.common import (
@@ -89,6 +90,10 @@ def _provenance_context(
         (
             "Zabytki i ochrona archeologiczna (NID)",
             response.heritage.schema_version if response.heritage else None,
+        ),
+        (
+            "Geologia i wody podziemne (PIG-PIB)",
+            response.geology.schema_version if response.geology else None,
         ),
         (
             "Discovery MPZP (KIMPZP)",
@@ -294,6 +299,7 @@ def _build_limitations(response: AnalyzeResponse, maps: ReportMaps | None = None
     limitations.extend(_terrain_limitations(response.terrain))
     limitations.extend(_bdot_limitations(response.road_context, response.neighbour_buildings, response.power_lines))
     limitations.extend(_landslides_limitations(response.landslides))
+    limitations.extend(_geology_limitations(response.geology))
     limitations.extend(_heritage_limitations(response.heritage))
     return limitations
 

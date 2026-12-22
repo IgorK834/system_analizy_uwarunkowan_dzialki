@@ -44,6 +44,14 @@ describe("legenda warstw wyniku (jedno źródło stylu)", () => {
     }
   });
 
+  it("warstwa obiektów geologicznych (CBDH, CBDG) ma własny kolor i warstwy punktowe", () => {
+    expect(LAYER_LEGEND.geology_objects.label).toMatch(/CBDH/);
+    expect(RESULT_MAP_LAYER_IDS.geology_objects).toEqual(["geology-unused-line", "geology-point-layer"]);
+    for (const other of RESULT_LAYER_IDS.filter((id) => id !== "geology_objects")) {
+      expect(LAYER_LEGEND[other].color).not.toBe(LAYER_LEGEND.geology_objects.color);
+    }
+  });
+
   it("zawiera strefy zalewowe z odległością, formy ochrony z nazwami, drogę i budynki w 50 m", () => {
     expect(LAYER_LEGEND.risk_flood.label).toMatch(/zalewowe.*odległości/);
     expect(LAYER_LEGEND.risk_nature.label).toMatch(/ochrony przyrody.*nazwami/);
@@ -80,6 +88,7 @@ describe("legenda warstw wyniku (jedno źródło stylu)", () => {
       "neighbour_buildings",
       "power_lines",
       "heritage",
+      "geology_objects",
       "risk_unavailable",
       "risk_unknown",
       "risk_none_within_radius",

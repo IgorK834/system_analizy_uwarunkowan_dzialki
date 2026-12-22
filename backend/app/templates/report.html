@@ -741,6 +741,52 @@
   {% if landslides.communes %}<p class="note">Opracowanie SOPO: {{ landslides.communes|join("; ") }}.</p>{% endif %}
   {% if landslides.source %}<p class="note">Źródło: {{ source_line(landslides.source) }}</p>{% endif %}
   {% if landslides.status != "unknown" %}{% for warning in landslides.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}{% endif %}
+
+  {% if geology.status != "unknown" %}
+  <h3 id="sec-geology">Geologia i wody podziemne (PIG-PIB)</h3>
+  <p class="informational" data-block="geology-note">{{ geology.note }}</p>
+  {% if geology.conditions_status == "available" %}
+  <h4>Tabela 5.7. Warunki budowlane pod działką (mapa geologiczno-inżynierska 1:300 000, pokrycie działki {{ geology.conditions_coverage }}) {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="geology-conditions">
+    <thead><tr><th>Seria</th><th>Obszar</th><th>Warunki budowlane</th><th>Przecięcie</th><th>Opracowanie</th></tr></thead>
+    <tbody>
+    {% for item in geology.conditions %}
+      <tr><td class="mono">{{ item.series }}</td><td>{{ item.area }}</td><td>{{ item.conditions }}</td><td>{{ item.overlap }}</td><td>{{ item.study }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty" data-block="geology-conditions-empty">Warunki budowlane (mapa 1:300 000): {{ geology.conditions_status_label }}{% if geology.conditions_reason %} ({{ geology.conditions_reason }}){% endif %}. Brak danych nie oznacza dobrych warunków gruntowych.</p>
+  {% endif %}
+  {% if geology.summary %}
+  <h4>Tabela 5.8. Obiekty hydrogeologiczne (CBDH) i otwory (CBDG) w promieniu {{ geology.radius }} od działki {{ kind("computed") }}</h4>
+  <table class="data" data-block="geology-summary">
+    <tr><th>Obiekty w promieniu</th><td>obiekty hydrogeologiczne: {{ geology.summary.hydro }}; otwory wiertnicze: {{ geology.summary.boreholes }}; zlikwidowane: {{ geology.summary.liquidated }}</td></tr>
+    <tr><th>Najbliższy obiekt hydrogeologiczny</th><td>{{ geology.summary.nearest_hydro }}</td></tr>
+    <tr><th>Najbliższy otwór wiertniczy</th><td>{{ geology.summary.nearest_borehole }}</td></tr>
+    <tr><th>Największa głębokość obiektu (nie zwierciadła wody)</th><td>{{ geology.summary.deepest }}</td></tr>
+  </table>
+  {% endif %}
+  {% if geology.listed %}
+  <h4>Tabela 5.9. Najbliższe obiekty {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="geology-list">
+    <thead><tr><th>Rodzaj</th><th>Nazwa</th><th class="num">Odległość</th><th class="num">Głębokość</th><th>Przeznaczenie</th><th>Stratygrafia</th><th>Rok</th><th>Zlikwidowany</th></tr></thead>
+    <tbody>
+    {% for item in geology.listed %}
+      <tr><td>{{ item.kind }}</td><td>{{ item.name }}</td><td class="num">{{ item.distance }}</td><td class="num">{{ item.depth }}</td><td>{{ item.purpose }}</td><td>{{ item.stratigraphy }}</td><td>{{ item.year }}</td><td>{{ item.liquidated }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if geology.items_total > geology.items_shown %}<p class="note">Pokazano {{ geology.items_shown }} z {{ geology.items_total }} najbliższych obiektów.</p>{% endif %}
+  {% elif geology.objects_status == "no_match" %}
+  <p class="empty" data-block="geology-objects-empty">W promieniu {{ geology.radius }} nie znaleziono obiektów hydrogeologicznych ani otworów; nie dowodzi to braku wody.</p>
+  {% elif geology.objects_status == "unavailable" %}
+  <p class="empty" data-block="geology-objects-empty">Obiekty w promieniu: {{ geology.objects_status_label }}{% if geology.objects_reason %} ({{ geology.objects_reason }}){% endif %}. Brak danych nie oznacza braku wody.</p>
+  {% endif %}
+  <p class="note" data-block="geology-not-covered">Poza zakresem sekcji: {{ geology.not_covered|join("; ") }}.</p>
+  {% if geology.source %}<p class="note">Źródło: {{ source_line(geology.source) }}</p>{% endif %}
+  {% for warning in geology.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
+  {% endif %}
 </section>
 
 {# ---------- 6. Teren ---------- #}

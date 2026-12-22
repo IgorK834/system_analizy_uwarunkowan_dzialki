@@ -28,6 +28,7 @@ from app.modules.analysis.application.additional import (
 )
 from app.modules.analysis.composition import (
     analyze_air_quality_section,
+    analyze_geology_context_section,
     analyze_geology_section,
     analyze_landslides_section,
     analyze_hydrogeology_section,
@@ -55,7 +56,11 @@ from app.schemas.accessibility import AccessibilityResult
 from app.schemas.permits import PermitsResult
 from app.services.accessibility import accessibility_warnings, build_accessibility_result, missing_accessibility
 from app.services.permits import build_permits_result, missing_permits
+from app.modules.analysis.application.geology import GeologyOutcome
 from app.modules.analysis.application.landslides import LandslidesOutcome
+from app.modules.analysis.domain.geology import REASON_UNEXPECTED_ERROR as GEOLOGY_UNEXPECTED_ERROR
+from app.schemas.geology import GeologyResult
+from app.services.geology import build_geology, disabled_geology, failed_geology, geology_sources, geology_warnings
 from app.modules.analysis.domain.landslides import REASON_UNEXPECTED_ERROR as LANDSLIDES_UNEXPECTED_ERROR
 from app.schemas.landslides import LandslidesResult
 from app.services.landslides import (
@@ -91,6 +96,7 @@ class NetworkContexts:
     geology: OverlayOutcome | None = None
     air: AirQualityOutcome | None = None
     landslides: LandslidesOutcome | None = None
+    geology_context: GeologyOutcome | None = None
 
 
 @dataclass(frozen=True)
@@ -100,6 +106,7 @@ class OptionalContexts:
     accessibility: AccessibilityResult
     permits: PermitsResult
     landslides: LandslidesResult
+    geology: GeologyResult
 
     def fields(self) -> dict[str, Any]:
         """Pola ``AnalyzeResponse`` z sekcjami opcjonalnymi."""
@@ -109,6 +116,7 @@ class OptionalContexts:
             "accessibility": self.accessibility,
             "permits": self.permits,
             "landslides": self.landslides,
+            "geology": self.geology,
         }
 
     def sources(self) -> list[SourceMetadata]:
@@ -116,6 +124,7 @@ class OptionalContexts:
             *market_sources(self.market),
             *additional_sources(self.additional_constraints),
             *landslides_sources(self.landslides),
+            *geology_sources(self.geology),
         ]
 
     def warnings(self) -> list[WarningMessage]:
@@ -124,6 +133,7 @@ class OptionalContexts:
             *additional_warnings(self.additional_constraints),
             *accessibility_warnings(self.accessibility),
             *landslides_warnings(self.landslides),
+            *geology_warnings(self.geology),
         ]
 
 
@@ -176,10 +186,16 @@ async def start_network_contexts(
             "landslides", analyze_landslides_section, geometry.wkt,
             fallback=LandslidesOutcome("unknown", LANDSLIDES_UNEXPECTED_ERROR, radius_m=float(settings.landslides_radius_m)),
         )
+    if settings.geology_enabled:
+        tasks["geology_context"] = _guarded(
+            "geology", analyze_geology_context_section, geometry.wkt,
+            fallback=GeologyOutcome("unknown", GEOLOGY_UNEXPECTED_ERROR, radius_m=float(settings.geology_radius_m)),
+        )
     done = dict(zip(tasks, await asyncio.gather(*tasks.values())))
     return NetworkContexts(
         done.get("market", missing_market("unavailable", "FEATURE_DISABLED")), done.get("hydrogeology"), geometry, reference_date,
         parcel_identifier, polygon, done.get("noise"), done.get("geology"), done.get("air"), done.get("landslides"),
+        done.get("geology_context"),
     )
 
 
@@ -239,6 +255,17 @@ def _landslides(network: NetworkContexts) -> LandslidesResult:
         return failed_landslides(type(exc).__name__)
 
 
+def _geology(network: NetworkContexts) -> GeologyResult:
+    """Geologia: wynik zapytania sieciowego mapowany na sekcję; wyłączenie i błąd mapowania są jawnym brakiem."""
+    if not settings.geology_enabled or network.geology_context is None:
+        return disabled_geology()
+    try:
+        return build_geology(network.geology_context)
+    except Exception as exc:  # noqa: BLE001
+        log_analysis_event("section_error", section="geology", status=type(exc).__name__)
+        return failed_geology(type(exc).__name__)
+
+
 def finalize_optional_contexts(
     network: NetworkContexts, *, terrain: TerrainResult | None, land_cover: LandCoverResult | None
 ) -> OptionalContexts:
@@ -261,5 +288,6 @@ def finalize_optional_contexts(
         accessibility=_accessibility(network),
         permits=_permits(network),
         landslides=_landslides(network),
+        geology=_geology(network),
     )
 

@@ -320,6 +320,8 @@ class FrozenUpstream:
             return self._p2(route, request)
         if route == "sopo":
             return self._sopo(request)
+        if route == "pig_geology":
+            return self._pig_geology(request)
         if route in e2e_heritage.NID_ROUTES:
             return e2e_heritage.reply(request)
         if route == "wms_tile":
@@ -329,6 +331,20 @@ class FrozenUpstream:
         if route == "document":
             return fm.Reply(document_pdf(DOCUMENT_HOSTS[request.url.host]), content_type="application/pdf")
         return fm.HEALTHY[route](request)
+
+    @staticmethod
+    def _pig_geology(request: httpx.Request) -> fm.Reply:
+        """Geologia PIG-PIB (#320): rzeczywiste zamrożone odpowiedzi dla Góry Kalwarii 23/8; pozostałe działki to „brak wydzieleń i obiektów”."""
+        params = request.url.params
+        numbers = [float(n) for n in re.findall(r"-?\d+(?:\.\d+)?", params.get("geometry", ""))]
+        if len(numbers) >= 4:
+            case = _case_at((numbers[0] + numbers[2]) / 2, (numbers[1] + numbers[3]) / 2)
+            if case is not None and case.parcel_id == GORA_KALWARIA_PARCEL_ID:
+                path = request.url.path
+                name = "conditions.json" if "/pmgip300k/" in path else "cbdh.json" if "/cbdh_otwory/" in path else "cbdg.json"
+                directory = FIXTURES / "source_contracts" / "pig_geology" / "gora_kalwaria_23_8"
+                return fm.Reply((directory / name).read_bytes(), content_type="application/json")
+        return fm.healthy_pig_geology(request)
 
     @staticmethod
     def _sopo(request: httpx.Request) -> fm.Reply:
@@ -654,7 +670,7 @@ def make_control_app(upstream: FrozenUpstream) -> FastAPI:
 
     @control.post("/__e2e/faults")
     def set_fault(body: FaultRequest) -> dict[str, Any]:
-        if body.source in (*e2e_p2.P2_ROUTES, *e2e_heritage.NID_ROUTES):
+        if body.source in (*e2e_p2.P2_ROUTES, *e2e_heritage.NID_ROUTES, "pig_geology"):
             # Źródła P2 poza macierzą awarii BK-604: ``http_5xx`` = HTTP 503 usługi (jak ULDK/ISOK w macierzy).
             if body.scenario != "http_5xx":
                 raise HTTPException(422, "źródła P2 obsługują wyłącznie scenariusz http_5xx")

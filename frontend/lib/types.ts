@@ -1538,6 +1538,85 @@ export type HeritageResult = {
   warnings: string[];
 };
 
+export type GeologyObjectKind = "hydro_object" | "borehole";
+
+/** Wydzielenie warunków budowlanych z mapy geologiczno-inżynierskiej 1:300 000 (#320); opis ze źródła, bez klasyfikacji własnej. */
+export type GeologyConditionItem = {
+  item_id: string;
+  series: string | null;
+  area_description: string | null;
+  conditions: string | null;
+  study: string | null;
+  scale: string | null;
+  sheet_number: string | null;
+  sheet_name: string | null;
+  year: number | null;
+  overlap_area_sqm: number;
+  overlap_pct: number;
+  geometry_geojson: Record<string, unknown> | null;
+};
+
+export type GeologyConditionsBlock = {
+  status: "available" | "no_coverage" | "unavailable";
+  reason_code: string | null;
+  scale: string;
+  /** null, gdy warunków nie sprawdzono (null ≠ 0%). */
+  covered_pct: number | null;
+  items: GeologyConditionItem[];
+};
+
+/** Obiekt hydrogeologiczny (CBDH) albo otwór wiertniczy (CBDG); głębokość dotyczy obiektu, nie zwierciadła wody. */
+export type GeologyObjectItem = {
+  item_id: string;
+  kind: GeologyObjectKind;
+  name: string | null;
+  depth_m: number | null;
+  elevation_m: number | null;
+  purpose: string | null;
+  object_type: string | null;
+  stratigraphy: string | null;
+  year: string | null;
+  location_basis: string | null;
+  location_verification: string | null;
+  liquidated: boolean | null;
+  distance_m: number;
+  geometry_geojson: Record<string, unknown> | null;
+};
+
+export type GeologyObjectsSummary = {
+  hydro_count: number;
+  borehole_count: number;
+  nearest_hydro_distance_m: number | null;
+  nearest_borehole_distance_m: number | null;
+  deepest_m: number | null;
+  liquidated_count: number;
+};
+
+export type GeologyObjectsBlock = {
+  status: "available" | "no_match" | "unavailable";
+  reason_code: string | null;
+  summary: GeologyObjectsSummary | null;
+  items: GeologyObjectItem[];
+  items_truncated: boolean;
+};
+
+/** Geologia i wody podziemne z PIG-PIB (#320). Brak poligonu mapy to brak pokrycia, a brak obiektów nie dowodzi braku wody. */
+export type GeologyResult = {
+  schema_version: string;
+  status: BdotContextStatus;
+  reason_code: string | null;
+  distance_reference: string;
+  radius_m: number | null;
+  candidate_limit: number | null;
+  conditions: GeologyConditionsBlock | null;
+  objects: GeologyObjectsBlock | null;
+  /** Klucze zagadnień poza zakresem sekcji (etykiety: kategoria `geology_not_covered`). */
+  not_covered: string[];
+  interpretation_note: string;
+  source: SourceMetadata | null;
+  warnings: string[];
+};
+
 /** Status sekcji według kontraktu źródła (BK-504) — niezależny od świeżości. */
 export type SectionQualityStatus =
   | "available"
@@ -1566,6 +1645,7 @@ export type SectionQualityKey =
   | "land_cover"
   | "egib"
   | "landslides"
+  | "geology"
   | "mpzp_pog_relation";
 
 export type FreshnessAssessment = {
@@ -1903,6 +1983,8 @@ export type AnalyzeResponse = {
   landslides?: LandslidesResult | null;
   /** Zabytki i ochrona archeologiczna z rejestrów NID (#314); brak pola = zapis sprzed sekcji (status unknown). */
   heritage?: HeritageResult | null;
+  /** Geologia i wody podziemne z PIG-PIB (#320); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
+  geology?: GeologyResult | null;
   /** Macierz kompletności i świeżości sekcji; brak pola = odpowiedź sprzed BK-504. */
   section_quality?: SectionQualityMatrix | null;
   /** Kompletność analizy (AU-104); brak pola = odpowiedź sprzed AU-104 (UI pokazuje wtedy sam status). */

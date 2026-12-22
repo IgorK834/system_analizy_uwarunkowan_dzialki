@@ -83,6 +83,13 @@ import {
   PARCEL_LINE_LAYER_ID,
   PARCEL_LINE_WIDTH,
   PARCEL_SOURCE_ID,
+  GEOLOGY_COLOR,
+  GEOLOGY_FILL_LAYER_ID,
+  GEOLOGY_LINE_LAYER_ID,
+  GEOLOGY_OUTLINE_COLOR,
+  GEOLOGY_POINT_LAYER_ID,
+  GEOLOGY_POINT_RADIUS,
+  GEOLOGY_SOURCE_ID,
   HERITAGE_COLOR,
   HERITAGE_FILL_LAYER_ID,
   HERITAGE_FILL_OPACITY,
@@ -122,6 +129,7 @@ import {
 import { buildingMapFeatures, powerLineMapFeatures, roadMapLayers } from "@/lib/bdot";
 import { landslideMapFeatures } from "@/lib/landslides";
 import { heritageMapFeatures } from "@/lib/heritage";
+import { geologyMapFeatures } from "@/lib/geology";
 import { actMapLayers } from "@/lib/mpzpActs";
 import {
   addOrUpdateGeojsonLayer,
@@ -235,6 +243,12 @@ export function useResultMapLayers(
     [result.heritage],
   );
 
+  // Obiekty hydrogeologiczne CBDH i otwory CBDG (#320): punkty w promieniu wyszukiwania.
+  const geologyGeojson = useMemo(
+    () => toFeatureCollection(geologyMapFeatures(result.geology)),
+    [result.geology],
+  );
+
   // Osuwiska i tereny zagrożone z SOPO10k (#315): strefy przycięte do promienia wyszukiwania.
   const landslidesGeojson = useMemo(
     () => toFeatureCollection(landslideMapFeatures(result.landslides)),
@@ -313,6 +327,17 @@ export function useResultMapLayers(
       fillOpacity: LANDSLIDES_FILL_OPACITY,
       lineColor: LANDSLIDES_COLOR,
       lineWidth: LANDSLIDES_LINE_WIDTH,
+    });
+    addOrUpdateGeojsonLayer(map, {
+      sourceId: GEOLOGY_SOURCE_ID,
+      fillLayerId: GEOLOGY_FILL_LAYER_ID,
+      lineLayerId: GEOLOGY_LINE_LAYER_ID,
+      circleLayerId: GEOLOGY_POINT_LAYER_ID,
+      geojson: geologyGeojson,
+      lineColor: GEOLOGY_OUTLINE_COLOR,
+      lineWidth: 1,
+      circleColor: GEOLOGY_COLOR,
+      circleRadius: GEOLOGY_POINT_RADIUS,
     });
     addOrUpdateGeojsonLayer(map, {
       sourceId: HERITAGE_SOURCE_ID,
@@ -466,6 +491,12 @@ export function useResultMapLayers(
         lineLayerId: LANDSLIDES_LINE_LAYER_ID,
       });
       removeGeojsonLayer(map, {
+        sourceId: GEOLOGY_SOURCE_ID,
+        fillLayerId: GEOLOGY_FILL_LAYER_ID,
+        lineLayerId: GEOLOGY_LINE_LAYER_ID,
+        circleLayerId: GEOLOGY_POINT_LAYER_ID,
+      });
+      removeGeojsonLayer(map, {
         sourceId: HERITAGE_SOURCE_ID,
         fillLayerId: HERITAGE_FILL_LAYER_ID,
         lineLayerId: HERITAGE_LINE_LAYER_ID,
@@ -513,6 +544,7 @@ export function useResultMapLayers(
     powerLinesGeojson,
     landslidesGeojson,
     heritageGeojson,
+    geologyGeojson,
     coverGeojson,
     areaPartsGeojson,
   ]);
@@ -562,6 +594,7 @@ export function useResultMapLayers(
     powerLinesGeojson,
     landslidesGeojson,
     heritageGeojson,
+    geologyGeojson,
     coverGeojson,
   ]);
 
@@ -587,6 +620,7 @@ export function useResultMapLayers(
     power_lines: { present: Boolean(powerLinesGeojson), noteCode: "power_lines" },
     landslides: { present: Boolean(landslidesGeojson), noteCode: "landslides" },
     heritage: { present: Boolean(heritageGeojson), noteCode: "heritage" },
+    geology_objects: { present: Boolean(geologyGeojson), noteCode: "geology_objects" },
     land_cover: { present: Boolean(coverGeojson), noteCode: "land_cover" },
   };
 

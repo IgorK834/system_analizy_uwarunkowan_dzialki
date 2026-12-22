@@ -65,6 +65,7 @@ from app.services.bdot_context import neighbour_buildings_from_snapshot, road_co
 from app.services.power_lines import power_lines_from_snapshot
 from app.services.landslides import landslides_from_snapshot
 from app.services.heritage import heritage_from_snapshot
+from app.services.geology import geology_from_snapshot
 from app.services.context import ContextResult
 from app.services.parcel_response import build_parcel_geometry_response
 from app.services.geometry import calculate_geometry_metrics, calculate_technical_setback
@@ -911,6 +912,7 @@ def build_analyze_response_from_analysis(
         power_lines=power_lines_from_snapshot((loaded.optional_contexts or {}).get("power_lines")),
         landslides=landslides_from_snapshot((loaded.optional_contexts or {}).get("landslides")),
         heritage=heritage_from_snapshot((loaded.optional_contexts or {}).get("heritage")),
+        geology=geology_from_snapshot((loaded.optional_contexts or {}).get("geology")),
         road_context=road_context_from_snapshot(loaded.road_context),
         neighbour_buildings=neighbour_buildings_from_snapshot(loaded.neighbour_buildings),
         buildable_area_sqm=loaded.buildable_area_sqm,
@@ -1060,6 +1062,7 @@ def _optional_contexts_snapshot(result: AnalyzeResponse) -> dict[str, Any] | Non
         "power_lines": result.power_lines,
         "landslides": result.landslides,
         "heritage": result.heritage,
+        "geology": result.geology,
     }
     present = {key: value.model_dump(mode="json") for key, value in sections.items() if value is not None}
     return present or None
@@ -1073,6 +1076,7 @@ def _bdot_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
         result.neighbour_buildings,
         result.power_lines,
         result.landslides,
+        result.geology,
         result.land_cover,
         result.egib,
         result.market,

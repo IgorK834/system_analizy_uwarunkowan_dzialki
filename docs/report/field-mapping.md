@@ -266,6 +266,21 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `landslides.source.*` | 9 | Tabela 5.5 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `landslides.interpretation_note` | 5 | Uwaga pod nagłówkiem „Osuwiska i ruchy masowe” i w sekcji 10 | metadane |
 | `landslides.*` | 5 | Tabele 5.5–5.6 — status, promień, pokrycie opracowaniem SOPO i ostrzeżenia | wynik obliczenia |
+| `geology.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
+| `geology.conditions.items[].geometry_geojson` | 5 | layers/geology_conditions.geojson w ZIP (tylko przy dozwolonej redystrybucji) | fakt źródłowy |
+| `geology.conditions.items[].overlap_*` | 5 | Tabela 5.7 — pole i udział przecięcia wydzielenia z działką | wynik obliczenia |
+| `geology.conditions.items[].*` | 5 | Tabela 5.7 — seria, opis obszaru, warunki budowlane i opracowanie (skala, arkusz, rok) wg źródła | fakt źródłowy |
+| `geology.conditions.covered_pct` | 5 | Tytuł tabeli 5.7 — udział działki objęty wydzieleniami mapy | wynik obliczenia |
+| `geology.conditions.*` | 5 | Tabela 5.7 — status części warunków budowlanych, skala mapy i przyczyna | wynik obliczenia |
+| `geology.objects.items[].geometry_geojson` | 5 | Mapa 5 (punkty CBDH i CBDG) i layers/geology_objects.geojson w ZIP (tylko przy dozwolonej redystrybucji) | fakt źródłowy |
+| `geology.objects.items[].distance_m` | 5 | Tabela 5.9 — odległość od obrysu działki do punktu [m] (EPSG:2180) | wynik obliczenia |
+| `geology.objects.items[].*` | 5 | Tabela 5.9 — rodzaj, nazwa, głębokość obiektu, przeznaczenie, stratygrafia, rok i likwidacja wg źródła | fakt źródłowy |
+| `geology.objects.summary.*` | 5 | Tabela 5.8 — liczby obiektów, najbliższe odległości i największa głębokość | wynik obliczenia |
+| `geology.objects.*` | 5 | Tabele 5.8–5.9 — status części obiektów, przyczyna i obcięcie listy | wynik obliczenia |
+| `geology.not_covered[]` | 5 | Uwaga pod tabelami 5.7–5.9 i sekcja 10 — zagadnienia poza zakresem sekcji | metadane |
+| `geology.source.*` | 9 | Tabela 5.8 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `geology.interpretation_note` | 5 | Uwaga pod nagłówkiem „Geologia i wody podziemne” i w sekcji 10 | metadane |
+| `geology.*` | 5 | Tabele 5.7–5.9 — status sekcji, promień, kod przyczyny i ostrzeżenia | wynik obliczenia |
 | `heritage.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
 | `heritage.objects[].geometry_geojson` | 7 | Mapa 5 (geometria Pomników Historii i UNESCO w promieniu wyszukiwania) i layers/heritage.geojson w ZIP | fakt źródłowy |
 | `heritage.objects[].distance_m` | 7 | Tabela 7.9 — odległość od poligonu działki do obiektu [m] (EPSG:2180); „nie określono” dla obiektów z WMS bez geometrii | wynik obliczenia |
@@ -298,4 +313,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1650.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 1713.
