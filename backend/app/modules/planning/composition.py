@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.data_sources import CatalogError, ensure_source_runnable
 from app.core.metrics import upstream_metrics
 from app.core.settings import Settings, settings
-from app.modules.imports.composition import build_ogc_client
+from app.modules.imports.composition import build_ogc_client, build_ru_published_client
 from app.modules.planning.application import llm_metrics
 from app.modules.planning.application.llm_extraction import ExtractionLimits, LlmExtractionService
 from app.modules.planning.application.llm_monitoring import (
@@ -37,6 +37,8 @@ from app.modules.planning.application.ports import (
 )
 from app.modules.planning.application.pog_state_queries import PogStateQueryService
 from app.modules.planning.application.pog_tiles import PogTileLimits, PogTileService
+from app.modules.planning.application.resolution_lookup import LookupLimits, ResolutionLookupService
+from app.modules.planning.domain.ru_mpzp_coverage import load_coverage
 from app.modules.planning.application.ru_pog_discovery import (
     CachedRuPogFeaturesSource,
     ThreadSafeRequestBudget,
@@ -62,6 +64,7 @@ from app.modules.planning.infrastructure.llm.resilience import CircuitBreaker, R
 from app.modules.planning.domain import extraction_contract as contract
 from app.modules.planning.domain.candidate_verifier import VerifierPolicy
 from app.modules.planning.infrastructure.kimpzp_feature_info import parse_kimpzp_feature_info
+from app.modules.planning.infrastructure.ru_act_catalog import RuPublishedActCatalog
 from app.modules.planning.infrastructure.ru_mpzp_acts import RuMpzpActsAdapter
 from app.modules.planning.infrastructure.ru_pog_features import BeforeRequest, RuPogFeaturesAdapter
 from app.modules.planning.infrastructure.mvt import (
@@ -117,6 +120,54 @@ def ru_mpzp_acts_source(app_settings: Settings | None = None) -> RuMpzpActsSourc
         )
 
     return RuMpzpActsAdapter(wfs_url=url, client_factory=client_factory)
+
+
+@lru_cache(maxsize=1)
+def _ru_act_catalog() -> RuPublishedActCatalog:
+    """Wykaz aktów MPZP gmin i ich dokumenty formalne (Task 28.10): jeden na proces, żeby pamięć podręczna była wspólna."""
+    entry = ensure_source_runnable("mpzp_ru")
+    client, base_url = build_ru_published_client(
+        entry,
+        max_gml_bytes=settings.ru_resolution_lookup_max_gml_bytes,
+        timeout_seconds=settings.ru_resolution_lookup_budget_seconds,
+    )
+    return RuPublishedActCatalog(
+        client,
+        base_url=base_url,
+        cache_ttl_seconds=settings.ru_resolution_lookup_cache_ttl_seconds,
+        max_nodes=settings.pog_national_xml_max_nodes,
+    )
+
+
+@lru_cache(maxsize=1)
+def _coverage_snapshot():  # noqa: ANN202 - RuMpzpCoverage | None
+    """Migawka wykazu gmin zasilających RU, czytana raz na proces (ADR-038 § 5)."""
+    return load_coverage()
+
+
+def ru_resolution_lookup_service(app_settings: Settings | None = None) -> ResolutionLookupService | None:
+    """Szukanie uchwały po numerze w RU (``ru_by_number``, ADR-070); ``None`` gdy wyłączone albo źródło niedozwolone."""
+    active = app_settings or settings
+    if not active.ru_resolution_lookup_enabled:
+        return None
+    try:
+        catalog = _ru_act_catalog()
+    except (CatalogError, ValueError):
+        logger.warning("ru_resolution_lookup_not_runnable")
+        return None
+    return ResolutionLookupService(
+        catalog,
+        limits=LookupLimits(
+            max_downloads=active.ru_resolution_lookup_max_downloads,
+            budget_seconds=active.ru_resolution_lookup_budget_seconds,
+        ),
+        coverage=_coverage_snapshot,
+    )
+
+
+def clear_ru_act_catalog() -> None:
+    """Czyści pamięć podręczną szukania uchwały (testy i obsługa operatora)."""
+    _ru_act_catalog.cache_clear()
 
 
 @lru_cache(maxsize=1)

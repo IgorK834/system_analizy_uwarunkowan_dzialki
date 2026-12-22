@@ -25,7 +25,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
-from typing import Final, Literal, Sequence
+from typing import TYPE_CHECKING, Final, Literal, Sequence
 from urllib.parse import urlsplit
 
 import shapely
@@ -37,6 +37,9 @@ from app.modules.planning.domain.kimpzp_discovery import (
     resolution_key,
     resolution_number_from_text,
 )
+
+if TYPE_CHECKING:  # pragma: no cover - tylko typ; moduł szukania importuje ``RuDocumentRecord`` z tego modułu
+    from app.modules.planning.domain.resolution_lookup import ResolutionLookupResult
 
 KIMPZP_SOURCE_ID: Final = "kimpzp"
 RU_SOURCE_ID: Final = "mpzp_ru"
@@ -351,6 +354,9 @@ class MpzpActRecord:
     repeals: tuple[ActAmendment, ...] = ()
     ru: RuActRecord | None = field(default=None, compare=False)
     kimpzp: KimpzpAct | None = field(default=None, compare=False)
+    # Wynik szukania uchwały po numerze (Task 28.10, ADR-070): ustawiany tylko dla aktu bez adresu tekstu; dowód, kanał
+    # (``ru_by_number`` / ``gazette_by_number``) i kod przyczyny, także gdy dokumentu nie znaleziono.
+    document_lookup: ResolutionLookupResult | None = field(default=None, compare=False)
 
     @property
     def in_force_candidate(self) -> bool:

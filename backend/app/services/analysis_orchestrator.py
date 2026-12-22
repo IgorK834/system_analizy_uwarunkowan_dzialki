@@ -111,6 +111,7 @@ from app.services.kiut_coverage import (
 from app.services.mpzp import MpzpDiscoveryResult, discover_mpzp, discovery_section
 from app.modules.planning.domain.mpzp_acts import MpzpActRecord
 from app.services.mpzp_document_candidate import MPZP_NO_ACT_AT_PARCEL, DocumentCandidate, select_document_candidate
+from app.services.mpzp_resolution_lookup import enrich_resolution_with_lookup
 from app.services.mpzp_acts import (
     MpzpActsResolution,
     RuChannelResult,
@@ -501,6 +502,11 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     mpzp_discovery = discovery_section(discovery)
     resolution = _resolve_mpzp_acts_safely(discovery, ru_channel, parcel_geometry)
     warnings.extend(resolution.warnings)
+    # Akt z numerem uchwały, ale bez adresu tekstu: szukanie uchwały po numerze w wykazie RU (Task 28.10, ADR-070).
+    resolution, lookup_sources, lookup_warnings = await _timed(
+        "mpzp_resolution_lookup", enrich_resolution_with_lookup(resolution, teryt=lookup.teryt, parcel_identifier=parcel_identifier)
+    )
+    warnings.extend(lookup_warnings)
     mpzp_acts = _acts_contract_safely(resolution)
     # Akt rozstrzygnięty regułą pierwszeństwa (np. KIMPZP: dwa obowiązujące, RU: jeden utracił moc) zastępuje
     # brak wyboru z AU-004; przy braku rozstrzygnięcia dokument nadal nie jest wybierany po cichu.
@@ -526,6 +532,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         sources.append(discovery.source_metadata)
     if "mpzp_ru" in resolution.sources:
         sources.append(resolution.sources["mpzp_ru"])
+    sources.extend(lookup_sources)
 
     has_vector_zones = vector is not None and bool(vector.positive_zones)
     if not has_vector_zones and discovery is not None and discovery.brak_wektorow:

@@ -129,7 +129,7 @@ from app.modules.imports.infrastructure.national_runtime import (
     SqlRegistryGateway,
 )
 from app.modules.imports.infrastructure.ru_catalog_store import SqlAlchemyRuCatalogStore
-from app.modules.imports.infrastructure.ru_published import RuPublishedClient, Throttle
+from app.modules.imports.infrastructure.ru_published import RuDownloadError, RuPublishedClient, Throttle
 from app.modules.imports.infrastructure.run_checkpoint import ImportRunCheckpoints
 from app.modules.imports.infrastructure.wfs import WfsFetcher, WfsFetchInterrupted, WfsResource
 from app.modules.imports.application.progress import ImportProgress
@@ -203,6 +203,9 @@ __all__ = [
     "OgcResult",
     "OgcTransportError",
     "RasterProcessingError",
+    "RuDownloadError",
+    "RuPublishedClient",
+    "build_ru_published_client",
 ]
 
 
@@ -776,20 +779,28 @@ def build_raster_decoder(command_timeout_s: float) -> GdalRasterProcessor:
 # --- Import krajowy POG z GML Rejestru Urbanistycznego (ADR-026) ---------------------------------------------------
 
 
-def build_ru_published_client(source: DataSourceEntry) -> tuple[RuPublishedClient, str]:
-    """Klient wykazu i plików GML RU z adresem z katalogu (zasób ``ru_published``); zwraca też adres bazowy."""
+def build_ru_published_client(
+    source: DataSourceEntry, *, max_gml_bytes: int | None = None, timeout_seconds: float | None = None
+) -> tuple[RuPublishedClient, str]:
+    """Klient wykazu i plików GML RU z adresem z katalogu (zasób ``ru_published``); zwraca też adres bazowy.
+
+    ``max_gml_bytes`` i ``timeout_seconds`` zawężają limity importu krajowego dla krótkich zapytań (np. szukanie uchwały
+    po numerze w analizie, Task 28.10); domyślnie obowiązują limity importu krajowego.
+    """
     resource = next((item for item in source.resources if item.role == "ru_published"), None)
     if resource is None:
-        raise ValueError("Katalog źródła pog_app nie deklaruje zasobu ru_published (import krajowy z GML).")
+        raise ValueError(f"Katalog źródła {source.source_id} nie deklaruje zasobu ru_published (publiczne API RU).")
+    byte_limit = max_gml_bytes or settings.ru_published_max_gml_bytes
+    total_timeout = timeout_seconds or settings.ru_published_timeout_seconds
     http = OgcClient.for_urls(
         source_id=source.source_id,
         urls=(resource.url,),
         config_overrides={
             "connect_timeout_seconds": 10.0,
-            "read_timeout_seconds": 120.0,
-            "total_timeout_seconds": settings.ru_published_timeout_seconds,
-            "max_response_bytes": settings.ru_published_max_gml_bytes,
-            "max_total_bytes": settings.ru_published_max_gml_bytes * 2,
+            "read_timeout_seconds": min(120.0, total_timeout),
+            "total_timeout_seconds": total_timeout,
+            "max_response_bytes": byte_limit,
+            "max_total_bytes": byte_limit * 2,
             "retries": 2,
             "backoff_seconds": 2.0,
         },
@@ -798,8 +809,8 @@ def build_ru_published_client(source: DataSourceEntry) -> tuple[RuPublishedClien
         http,
         base_url=resource.url,
         min_interval_seconds=settings.ru_published_min_interval_seconds,
-        max_gml_bytes=settings.ru_published_max_gml_bytes,
-        timeout_seconds=settings.ru_published_timeout_seconds,
+        max_gml_bytes=byte_limit,
+        timeout_seconds=total_timeout,
     )
     return client, resource.url
 

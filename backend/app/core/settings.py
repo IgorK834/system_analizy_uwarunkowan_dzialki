@@ -189,6 +189,16 @@ class Settings(BaseSettings):
     ru_mpzp_acts_enabled: bool = True
     ru_mpzp_timeout_seconds: float = 30.0
     ru_mpzp_max_response_bytes: int = 8 * 1024 * 1024
+    # Szukanie uchwały po numerze w wykazie RU, gdy KIMPZP nie podaje linku (Task 28.10, ADR-070). Wykaz gminy i pliki GML
+    # aktów są czytane z publicznego API RU (zasób ``ru_published`` źródła ``mpzp_ru``) z tym samym odstępem żądań co
+    # import krajowy (``ru_published_min_interval_seconds``). Jedno szukanie pobiera najwyżej ``..._max_downloads`` plików
+    # GML w budżecie czasu ``..._budget_seconds``; wynik częściowego przeglądu jest ``unknown`` (nigdy „brak aktu”), a
+    # pobrane dokumenty zostają w pamięci procesu (``..._cache_ttl_seconds``), więc kolejne szukanie dochodzi dalej.
+    ru_resolution_lookup_enabled: bool = True
+    ru_resolution_lookup_max_downloads: int = Field(default=12, ge=1, le=60)
+    ru_resolution_lookup_budget_seconds: float = Field(default=45.0, ge=1.0, le=600.0)
+    ru_resolution_lookup_cache_ttl_seconds: int = Field(default=6 * 3600, ge=60, le=7 * 24 * 3600)
+    ru_resolution_lookup_max_gml_bytes: int = Field(default=48 * 1024 * 1024, ge=1024 * 1024)
     # Indeks offline aktów MPZP (MP-06, ADR-037). Wyłączony domyślnie: analiza czyta z indeksu dopiero po świadomym
     # włączeniu (``MPZP_INDEX_ENABLED``), a akt spoza indeksu nadal idzie torem w żądaniu i trafia do kolejki.
     mpzp_index_enabled: bool = False

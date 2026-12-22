@@ -506,7 +506,7 @@ MpzpAssignmentMethod = Literal["vector_intersection", "document_candidate", "man
 # stronie, punkty PDF) i flagi jakości strony (``ocr_page_weak``/``ocr_page_unreadable``); tryb ``v3`` czyta tabele macierzowe
 # parametrów (``extraction_strategy = table_matrix``, flaga ``table_cell``); leksykon 1.1 (wysokość elewacji/attyki/kalenicy
 # budynku). Kanał RU dostaje kod ``MPZP_RU_FEED_ABSENT`` (gmina nieobecna w wykazie RU). Zapis 3.4 nie jest trafieniem cache.
-MPZP_RESULT_SCHEMA_VERSION = "3.5"
+MPZP_RESULT_SCHEMA_VERSION = "3.6"
 MPZP_DISCOVERY_SCHEMA_VERSION = "1.0"
 MPZP_ACTS_SCHEMA_VERSION = "1.0"
 MPZP_STATUS_SCHEMA_VERSION = "1.0"
@@ -806,6 +806,62 @@ class MpzpChainAct(BaseModel):
     is_text_act: bool = Field(default=False, description="Akt, którego tekst jest właściwy na dzień analizy.")
 
 
+MpzpLookupStatus = Literal["found", "ambiguous", "no_match", "no_coverage", "unavailable", "unknown", "not_applicable"]
+MpzpLookupChannel = Literal["ru_by_number", "gazette_by_number"]
+
+
+class MpzpLookupMatch(BaseModel):
+    """Dowód dopasowania uchwały po numerze: akt z wykazu RU i jego dokument formalny (Task 28.10)."""
+
+    published_act_id: int = Field(description="Identyfikator pozycji w wykazie RU (``publishedActId``, zmienia się z wersją aktu).")
+    act_identifier: str | None = None
+    act_title: str | None = None
+    commune: str | None = None
+    terc: str | None = None
+    document_identifier: str
+    document_number: str | None = None
+    document_title: str | None = None
+    document_role: str = Field(description="adopting, amending albo unspecified (tylko takie role są tekstem aktu).")
+    adopted_on: date | None = Field(default=None, description="Data uchwalenia odczytana z tytułu dokumentu.")
+    journal: str | None = None
+    link: str | None = Field(default=None, description="Adres tekstu uchwały z dokumentu formalnego RU, jeśli jest użyteczny.")
+    link_issue: str | None = Field(default=None, description="Kod problemu z adresem (brak, strona RU zamiast pliku, schemat).")
+    gml_sha256: str | None = None
+
+
+class MpzpLookupAttempt(BaseModel):
+    channel: MpzpLookupChannel
+    status: MpzpLookupStatus
+    reason_code: str
+
+
+class MpzpDocumentLookup(BaseModel):
+    """Wynik szukania uchwały po numerze, gdy KIMPZP wskazał plan bez linku do tekstu (Task 28.10, ADR-070).
+
+    ``status`` nigdy nie jest „brak planu”: ``no_match``/``no_coverage`` znaczą tylko, że w RU nie znaleziono uchwały o tym
+    numerze; ``unavailable`` i ``unknown`` — że źródło nie pozwoliło tego ustalić; ``ambiguous`` — że numer ma kilka aktów
+    i system nie wybiera między nimi.
+    """
+
+    rule_version: str
+    channel: MpzpLookupChannel = Field(description="Kanał rozstrzygający wynik (ru_by_number albo gazette_by_number).")
+    status: MpzpLookupStatus
+    reason_code: str
+    reason_codes: list[str] = Field(default_factory=list)
+    query_number: str | None = None
+    message: str
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    confidence_label: Literal["high", "medium", "low"] | None = None
+    document_url: str | None = None
+    listed_acts: int = 0
+    examined_acts: int = 0
+    downloaded_acts: int = 0
+    listing_url: str | None = None
+    listing_fetched_at: datetime | None = None
+    matches: list[MpzpLookupMatch] = Field(default_factory=list)
+    attempts: list[MpzpLookupAttempt] = Field(default_factory=list)
+
+
 class MpzpDocumentSelection(BaseModel):
     """Wybór dokumentu dla działki: łańcuch aktów, tekst właściwy na dzień analizy i kanały adresu oraz symbolu (MP-05).
 
@@ -829,6 +885,10 @@ class MpzpDocumentSelection(BaseModel):
         default=None, description="Kanał symboli stref (RU ich nie podaje — kimpzp albo brak)."
     )
     chain: list[MpzpChainAct] = Field(default_factory=list)
+    document_lookup: MpzpDocumentLookup | None = Field(
+        default=None,
+        description="Szukanie uchwały po numerze (RU, dziennik urzędowy), gdy KIMPZP nie podał linku; null = nie szukano.",
+    )
 
 
 class MpzpStatus(BaseModel):

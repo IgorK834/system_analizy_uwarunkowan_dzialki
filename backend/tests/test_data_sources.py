@@ -611,7 +611,9 @@ def test_all_configured_mpzp_type_names_exist_in_frozen_contracts() -> None:
         for type_name in entry.type_names or []:
             assert type_name in capabilities
         assert "schema" in describe
-        assert all(resource.type_name in capabilities for resource in entry.resources)
+        assert all(
+            resource.type_name in capabilities for resource in entry.resources if resource.type_name is not None
+        )
 
 
 # --- Kontrakt potwierdzony fixture GetCapabilities ---------------------------

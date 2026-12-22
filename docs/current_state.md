@@ -1650,3 +1650,17 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Redystrybucja:** `cpk_wfs` `derived_only` (dowód: metadane usługi; poza decyzją właściciela z 2026-12-21), `mz_spa_register` `unconfirmed`; pismo do GUGiK `redistribution-queries/01-gugik.md` pkt 6.
 * **Decyzje właściciela (otwarte):** ADR-069 pkt 9 — potwierdzenia GUGiK/MZ, granice stref uzdrowisk, źródło terenów zamkniętych i stref lotniskowych, promienie i progi, cmentarze zwierząt, agregat statusu sekcji, uzdrowiska dla terenu złożonego.
 
+## Task 28.10 — szukanie uchwały po numerze w RU i dzienniku urzędowym (#379, 2026-12-22)
+
+* **Stan faktyczny:** gdy KIMPZP daje numer uchwały bez linku, analiza szuka dokumentu w RU (`ru_by_number`, ADR-070). RU nie ma wyszukiwania po numerze (zmierzone: wykaz
+  bez numerów, `query` po nazwie gminy), więc to skan dokumentów (GML) aktów gminy z limitem 12 pobrań i 45 s, rankingiem po podpowiedzi `parcelIdentifier`, tytule i dacie
+  oraz pamięcią podręczną w procesie. Wynik w `document_selection.document_lookup` (kanał, `publishedActId`, dokument, rola, SHA-256 GML, liczniki, pewność, kody);
+  znaleziony adres przechodzi te same bramki co adres z KIMPZP. Kanał `gazette_by_number` zarejestrowany jako `unavailable` (`MPZP_GAZETTE_LOOKUP_NOT_PERMITTED`, brak zgody wydawców 28.6).
+* **Statusy:** `found | ambiguous | no_match | no_coverage | unavailable | unknown | not_applicable`; `no_match` tylko po pełnym przeglądzie kompletnego wykazu; dwa akty z tym samym numerem → `ambiguous`;
+  błędy źródła (504, timeout, 429, HTML zamiast JSON, pusta odpowiedź, zmiana schematu) → `unavailable`/`unknown`, nigdy „brak aktu”. `MPZP_RESULT_SCHEMA_VERSION` 3.6.
+* **Korpus (zamrożone, 2026-12-22):** Czarny Bór XXVIII/139/2026 → found (high, link do PDF); Pisz XXI/232/20 → `no_match` (RU ma tylko Wąglik 2014); Legnica XLI/366/09 → found w akcie 22612 (uchwała jest też jako
+  `uchyla` w 22651 — nie liczona); przy limicie 12 Legnica bywa `unknown` (168 aktów), po zbieżności cache 9/14 found, 5 no_match. Wyniki: `docs/evaluation/results/ru-resolution-lookup/`.
+* **Kontrakt:** nowa sekcja w `docs/data_sources/ru_contracts.md` (strona aktu, `lacze` do `/repository/<uuid>` to powłoka SPA, nie dokument); zamrożone odpowiedzi `backend/tests/fixtures/ru_resolution_lookup/` (2,9 MB, manifest SHA-256, skrypt `capture_ru_resolution_lookup.py`); katalog: zasób `ru_published` w `mpzp_ru`.
+* **Ustawienia:** `RU_RESOLUTION_LOOKUP_{ENABLED,MAX_DOWNLOADS,BUDGET_SECONDS,CACHE_TTL_SECONDS,MAX_GML_BYTES}` (domyślne, bez wpisu w `.env.example`).
+* **Nie zweryfikowano:** przebiegu `--live`; GML w przestrzeni APP 2.0 z żywego RU; pobrania dokumentu spod `rejestr-urbanistyczny.gov.pl/repository/…`; dziennika urzędowego; pamięci podręcznej pod wieloma procesami.
+* **Decyzje właściciela (otwarte):** zgoda wydawców 28.6; limity pobrań/czasu; trwały indeks dokumentów (migracja 061); polityka dla identycznego numeru w wielu aktach RU; koordynacja wersji kontraktu z #322.

@@ -1,0 +1,588 @@
+{
+  "counters": {
+    "acts_with_number": 14,
+    "by_municipality": {
+      "Czarny Bór": {
+        "acts_with_number": 4,
+        "found": 4,
+        "found_with_url": 4,
+        "parcels": 4
+      },
+      "Legnica": {
+        "acts_with_number": 5,
+        "found": 5,
+        "found_with_url": 5,
+        "parcels": 5
+      },
+      "Pisz": {
+        "acts_with_number": 5,
+        "found_with_url": 0,
+        "no_match": 5,
+        "parcels": 5
+      }
+    },
+    "by_status": {
+      "ambiguous": 0,
+      "found": 9,
+      "no_coverage": 0,
+      "no_match": 5,
+      "not_applicable": 0,
+      "unavailable": 0,
+      "unknown": 0
+    },
+    "found_with_fetchable_url": 9,
+    "lookups": 14,
+    "never_no_plan": true,
+    "parcels": 14,
+    "unique_documents_found": 5,
+    "with_kimpzp_link": 0
+  },
+  "mode": "frozen",
+  "parcels": [
+    {
+      "acts": [
+        {
+          "date": "2020-09-23",
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": null,
+            "confidence_label": null,
+            "document_url": null,
+            "downloaded_acts": 1,
+            "examined_acts": 1,
+            "gazette": {
+              "reason_code": "MPZP_GAZETTE_LOOKUP_NOT_PERMITTED",
+              "status": "unavailable"
+            },
+            "listed_acts": 1,
+            "matches": [],
+            "reason_code": "MPZP_LOOKUP_NUMBER_NOT_IN_RU",
+            "reason_codes": [
+              "MPZP_LOOKUP_NUMBER_NOT_IN_RU"
+            ],
+            "selected_act": null,
+            "status": "no_match"
+          },
+          "name": "DLA TERENU PRZEMYSŁOWEGO PRZY ULICY WARSZAWSKIEJ, OSIEDLA DUŻEGO, CZĘŚCI OSIEDLA WSCHÓD, WZDŁUŻ UL. WOJSKA POLSKIEGO I CZĘŚCI UL. WARSZAWSKIEJ, TERENU PRZY UL. GAŁCZYŃSKIEGO, UL. SŁOWACKIEGO I UL. MŁODZIEŻOWEJ W OBRĘBIE PISZ I",
+          "number": "XXI/232/20"
+        }
+      ],
+      "case_id": "live-pisz-496-5",
+      "kimpzp_status": "available",
+      "municipality": "Pisz",
+      "parcel": "281603_4.0001.496/5"
+    },
+    {
+      "acts": [
+        {
+          "date": null,
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": 0.5,
+            "confidence_label": "low",
+            "document_url": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XXVI_277_04.pdf",
+            "downloaded_acts": 127,
+            "examined_acts": 127,
+            "gazette": null,
+            "listed_acts": 168,
+            "matches": [
+              {
+                "act_title": "miejscowy plan zagospodarowania przestrzennego terenu śródmiejskiego ograniczonego ulicami Piastowską, Dziennikarską, Nowym Światem, Działkową, Senatorską w Legnicy",
+                "adopted_on": "2004-10-25",
+                "document_number": "XXVI/277/04",
+                "document_role": "adopting",
+                "link": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XXVI_277_04.pdf",
+                "link_issue": null,
+                "published_act_id": 22653
+              }
+            ],
+            "reason_code": "MPZP_LOOKUP_MATCHED",
+            "reason_codes": [
+              "MPZP_LOOKUP_MATCHED",
+              "MPZP_LOOKUP_PARTIAL_SCAN"
+            ],
+            "selected_act": 22653,
+            "status": "found"
+          },
+          "name": null,
+          "number": "XXVI/277/04"
+        }
+      ],
+      "case_id": "obs-legnica",
+      "kimpzp_status": "available",
+      "municipality": "Legnica",
+      "parcel": "026201_1.0009.1319/4"
+    },
+    {
+      "acts": [
+        {
+          "date": null,
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": 0.5,
+            "confidence_label": "low",
+            "document_url": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XLI_366_09.pdf",
+            "downloaded_acts": 2,
+            "examined_acts": 129,
+            "gazette": null,
+            "listed_acts": 168,
+            "matches": [
+              {
+                "act_title": "zmiana miejscowego planu zagospodarowania przestrzennego Obszaru Staromiejskiego Centrum w Legnicy - dla terenu MU9.9",
+                "adopted_on": "2009-07-23",
+                "document_number": "XLI/366/09",
+                "document_role": "adopting",
+                "link": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XLI_366_09.pdf",
+                "link_issue": null,
+                "published_act_id": 22612
+              }
+            ],
+            "reason_code": "MPZP_LOOKUP_MATCHED",
+            "reason_codes": [
+              "MPZP_LOOKUP_MATCHED",
+              "MPZP_LOOKUP_PARTIAL_SCAN"
+            ],
+            "selected_act": 22612,
+            "status": "found"
+          },
+          "name": null,
+          "number": "XLI/366/09"
+        }
+      ],
+      "case_id": "obs-legnica-1-0010-410-1",
+      "kimpzp_status": "available",
+      "municipality": "Legnica",
+      "parcel": "026201_1.0010.410/1"
+    },
+    {
+      "acts": [
+        {
+          "date": null,
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": 0.5,
+            "confidence_label": "low",
+            "document_url": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XVI_164_99.pdf",
+            "downloaded_acts": 23,
+            "examined_acts": 152,
+            "gazette": null,
+            "listed_acts": 168,
+            "matches": [
+              {
+                "act_title": "miejscowy plan zagospodarowania przestrzennego dzielnicy Tarninów w Legnicy obejmujący obszar ograniczony ulicami: Muzealną, Fryderyka Skarbka, Wojciecha Korfantego, Adama Mickiewicza, Aleją Zwycięstwa, Leśną, Złotoryjską, Hutników i Nowym Światem",
+                "adopted_on": "1999-10-25",
+                "document_number": "XVI/164/99",
+                "document_role": "adopting",
+                "link": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XVI_164_99.pdf",
+                "link_issue": null,
+                "published_act_id": 22679
+              }
+            ],
+            "reason_code": "MPZP_LOOKUP_MATCHED",
+            "reason_codes": [
+              "MPZP_LOOKUP_MATCHED",
+              "MPZP_LOOKUP_PARTIAL_SCAN"
+            ],
+            "selected_act": 22679,
+            "status": "found"
+          },
+          "name": null,
+          "number": "XVI/164/99"
+        }
+      ],
+      "case_id": "obs-legnica-1-0015-530",
+      "kimpzp_status": "available",
+      "municipality": "Legnica",
+      "parcel": "026201_1.0015.530"
+    },
+    {
+      "acts": [
+        {
+          "date": null,
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": 0.5,
+            "confidence_label": "low",
+            "document_url": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XV_151_11.pdf",
+            "downloaded_acts": 0,
+            "examined_acts": 152,
+            "gazette": null,
+            "listed_acts": 168,
+            "matches": [
+              {
+                "act_title": "miejscowy plan zagospodarowania przestrzennego - dzielnicy Fabryczna w Legnicy",
+                "adopted_on": "2011-12-27",
+                "document_number": "XV/151/11",
+                "document_role": "adopting",
+                "link": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XV_151_11.pdf",
+                "link_issue": null,
+                "published_act_id": 22593
+              }
+            ],
+            "reason_code": "MPZP_LOOKUP_MATCHED",
+            "reason_codes": [
+              "MPZP_LOOKUP_MATCHED",
+              "MPZP_LOOKUP_PARTIAL_SCAN"
+            ],
+            "selected_act": 22593,
+            "status": "found"
+          },
+          "name": null,
+          "number": "XV/151/11"
+        }
+      ],
+      "case_id": "obs-legnica-1-0009-579-9",
+      "kimpzp_status": "available",
+      "municipality": "Legnica",
+      "parcel": "026201_1.0009.579/9"
+    },
+    {
+      "acts": [
+        {
+          "date": "2020-09-23",
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": null,
+            "confidence_label": null,
+            "document_url": null,
+            "downloaded_acts": 0,
+            "examined_acts": 1,
+            "gazette": {
+              "reason_code": "MPZP_GAZETTE_LOOKUP_NOT_PERMITTED",
+              "status": "unavailable"
+            },
+            "listed_acts": 1,
+            "matches": [],
+            "reason_code": "MPZP_LOOKUP_NUMBER_NOT_IN_RU",
+            "reason_codes": [
+              "MPZP_LOOKUP_NUMBER_NOT_IN_RU"
+            ],
+            "selected_act": null,
+            "status": "no_match"
+          },
+          "name": "DLA TERENU PRZEMYSŁOWEGO PRZY ULICY WARSZAWSKIEJ, OSIEDLA DUŻEGO, CZĘŚCI OSIEDLA WSCHÓD, WZDŁUŻ UL. WOJSKA POLSKIEGO I CZĘŚCI UL. WARSZAWSKIEJ, TERENU PRZY UL. GAŁCZYŃSKIEGO, UL. SŁOWACKIEGO I UL. MŁODZIEŻOWEJ W OBRĘBIE PISZ I",
+          "number": "XXI/232/20"
+        }
+      ],
+      "case_id": "obs-pisz-4-0001-358",
+      "kimpzp_status": "available",
+      "municipality": "Pisz",
+      "parcel": "281603_4.0001.358"
+    },
+    {
+      "acts": [
+        {
+          "date": "2020-09-23",
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": null,
+            "confidence_label": null,
+            "document_url": null,
+            "downloaded_acts": 0,
+            "examined_acts": 1,
+            "gazette": {
+              "reason_code": "MPZP_GAZETTE_LOOKUP_NOT_PERMITTED",
+              "status": "unavailable"
+            },
+            "listed_acts": 1,
+            "matches": [],
+            "reason_code": "MPZP_LOOKUP_NUMBER_NOT_IN_RU",
+            "reason_codes": [
+              "MPZP_LOOKUP_NUMBER_NOT_IN_RU"
+            ],
+            "selected_act": null,
+            "status": "no_match"
+          },
+          "name": "DLA TERENU PRZEMYSŁOWEGO PRZY ULICY WARSZAWSKIEJ, OSIEDLA DUŻEGO, CZĘŚCI OSIEDLA WSCHÓD, WZDŁUŻ UL. WOJSKA POLSKIEGO I CZĘŚCI UL. WARSZAWSKIEJ, TERENU PRZY UL. GAŁCZYŃSKIEGO, UL. SŁOWACKIEGO I UL. MŁODZIEŻOWEJ W OBRĘBIE PISZ I",
+          "number": "XXI/232/20"
+        }
+      ],
+      "case_id": "obs-pisz-4-0001-740",
+      "kimpzp_status": "available",
+      "municipality": "Pisz",
+      "parcel": "281603_4.0001.740"
+    },
+    {
+      "acts": [
+        {
+          "date": "2010-08-13",
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": null,
+            "confidence_label": null,
+            "document_url": null,
+            "downloaded_acts": 0,
+            "examined_acts": 1,
+            "gazette": {
+              "reason_code": "MPZP_GAZETTE_LOOKUP_NOT_PERMITTED",
+              "status": "unavailable"
+            },
+            "listed_acts": 1,
+            "matches": [],
+            "reason_code": "MPZP_LOOKUP_NUMBER_NOT_IN_RU",
+            "reason_codes": [
+              "MPZP_LOOKUP_NUMBER_NOT_IN_RU"
+            ],
+            "selected_act": null,
+            "status": "no_match"
+          },
+          "name": "TERENU POŁOŻONEGO MIĘDZY ULICĄ STASZICA A RZEKĄ PISĄ W PISZU",
+          "number": "XLVII/602/10"
+        }
+      ],
+      "case_id": "obs-pisz-4-0002-130",
+      "kimpzp_status": "available",
+      "municipality": "Pisz",
+      "parcel": "281603_4.0002.130"
+    },
+    {
+      "acts": [
+        {
+          "date": "2026-03-31",
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": 0.95,
+            "confidence_label": "high",
+            "document_url": "https://mapa.inspire-hub.pl/upload/XXVIII_139_2026_tekst__czarny_bor.pdf",
+            "downloaded_acts": 9,
+            "examined_acts": 9,
+            "gazette": null,
+            "listed_acts": 9,
+            "matches": [
+              {
+                "act_title": "Miejscowy plan zagospodarowania przestrzennego gminy Czarny Bór dla obszaru nr 4 w granicy ewidencyjnej obrębu Czarny Bór",
+                "adopted_on": "2026-03-31",
+                "document_number": "XXVIII/139/2026",
+                "document_role": "adopting",
+                "link": "https://mapa.inspire-hub.pl/upload/XXVIII_139_2026_tekst__czarny_bor.pdf",
+                "link_issue": null,
+                "published_act_id": 22255
+              }
+            ],
+            "reason_code": "MPZP_LOOKUP_MATCHED",
+            "reason_codes": [
+              "MPZP_LOOKUP_MATCHED"
+            ],
+            "selected_act": 22255,
+            "status": "found"
+          },
+          "name": "GMINY CZARNY BÓR DLA OBSZARU NR 4 W GRANICY EWIDENCYJNEJ OBRĘBU CZARNY BÓR",
+          "number": "XXVIII/139/2026"
+        }
+      ],
+      "case_id": "obs-czarny-bor-2-0002-352",
+      "kimpzp_status": "available",
+      "municipality": "Czarny Bór",
+      "parcel": "022104_2.0002.352"
+    },
+    {
+      "acts": [
+        {
+          "date": "2026-03-31",
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": 0.95,
+            "confidence_label": "high",
+            "document_url": "https://mapa.inspire-hub.pl/upload/XXVIII_139_2026_tekst__czarny_bor.pdf",
+            "downloaded_acts": 0,
+            "examined_acts": 9,
+            "gazette": null,
+            "listed_acts": 9,
+            "matches": [
+              {
+                "act_title": "Miejscowy plan zagospodarowania przestrzennego gminy Czarny Bór dla obszaru nr 4 w granicy ewidencyjnej obrębu Czarny Bór",
+                "adopted_on": "2026-03-31",
+                "document_number": "XXVIII/139/2026",
+                "document_role": "adopting",
+                "link": "https://mapa.inspire-hub.pl/upload/XXVIII_139_2026_tekst__czarny_bor.pdf",
+                "link_issue": null,
+                "published_act_id": 22255
+              }
+            ],
+            "reason_code": "MPZP_LOOKUP_MATCHED",
+            "reason_codes": [
+              "MPZP_LOOKUP_MATCHED"
+            ],
+            "selected_act": 22255,
+            "status": "found"
+          },
+          "name": "GMINY CZARNY BÓR DLA OBSZARU NR 4 W GRANICY EWIDENCYJNEJ OBRĘBU CZARNY BÓR",
+          "number": "XXVIII/139/2026"
+        }
+      ],
+      "case_id": "obs-czarny-bor-2-0002-288-20",
+      "kimpzp_status": "available",
+      "municipality": "Czarny Bór",
+      "parcel": "022104_2.0002.288/20"
+    },
+    {
+      "acts": [
+        {
+          "date": "2026-03-31",
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": 0.95,
+            "confidence_label": "high",
+            "document_url": "https://mapa.inspire-hub.pl/upload/XXVIII_139_2026_tekst__czarny_bor.pdf",
+            "downloaded_acts": 0,
+            "examined_acts": 9,
+            "gazette": null,
+            "listed_acts": 9,
+            "matches": [
+              {
+                "act_title": "Miejscowy plan zagospodarowania przestrzennego gminy Czarny Bór dla obszaru nr 4 w granicy ewidencyjnej obrębu Czarny Bór",
+                "adopted_on": "2026-03-31",
+                "document_number": "XXVIII/139/2026",
+                "document_role": "adopting",
+                "link": "https://mapa.inspire-hub.pl/upload/XXVIII_139_2026_tekst__czarny_bor.pdf",
+                "link_issue": null,
+                "published_act_id": 22255
+              }
+            ],
+            "reason_code": "MPZP_LOOKUP_MATCHED",
+            "reason_codes": [
+              "MPZP_LOOKUP_MATCHED"
+            ],
+            "selected_act": 22255,
+            "status": "found"
+          },
+          "name": "GMINY CZARNY BÓR DLA OBSZARU NR 4 W GRANICY EWIDENCYJNEJ OBRĘBU CZARNY BÓR",
+          "number": "XXVIII/139/2026"
+        }
+      ],
+      "case_id": "obs-czarny-bor-2-0002-776",
+      "kimpzp_status": "available",
+      "municipality": "Czarny Bór",
+      "parcel": "022104_2.0002.776"
+    },
+    {
+      "acts": [
+        {
+          "date": "2026-03-31",
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": 0.95,
+            "confidence_label": "high",
+            "document_url": "https://mapa.inspire-hub.pl/upload/XXVIII_139_2026_tekst__czarny_bor.pdf",
+            "downloaded_acts": 0,
+            "examined_acts": 9,
+            "gazette": null,
+            "listed_acts": 9,
+            "matches": [
+              {
+                "act_title": "Miejscowy plan zagospodarowania przestrzennego gminy Czarny Bór dla obszaru nr 4 w granicy ewidencyjnej obrębu Czarny Bór",
+                "adopted_on": "2026-03-31",
+                "document_number": "XXVIII/139/2026",
+                "document_role": "adopting",
+                "link": "https://mapa.inspire-hub.pl/upload/XXVIII_139_2026_tekst__czarny_bor.pdf",
+                "link_issue": null,
+                "published_act_id": 22255
+              }
+            ],
+            "reason_code": "MPZP_LOOKUP_MATCHED",
+            "reason_codes": [
+              "MPZP_LOOKUP_MATCHED"
+            ],
+            "selected_act": 22255,
+            "status": "found"
+          },
+          "name": "GMINY CZARNY BÓR DLA OBSZARU NR 4 W GRANICY EWIDENCYJNEJ OBRĘBU CZARNY BÓR",
+          "number": "XXVIII/139/2026"
+        }
+      ],
+      "case_id": "obs-czarny-bor-2-0002-230-2",
+      "kimpzp_status": "available",
+      "municipality": "Czarny Bór",
+      "parcel": "022104_2.0002.230/2"
+    },
+    {
+      "acts": [
+        {
+          "date": "2015-10-15",
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": null,
+            "confidence_label": null,
+            "document_url": null,
+            "downloaded_acts": 0,
+            "examined_acts": 1,
+            "gazette": {
+              "reason_code": "MPZP_GAZETTE_LOOKUP_NOT_PERMITTED",
+              "status": "unavailable"
+            },
+            "listed_acts": 1,
+            "matches": [],
+            "reason_code": "MPZP_LOOKUP_NUMBER_NOT_IN_RU",
+            "reason_codes": [
+              "MPZP_LOOKUP_NUMBER_NOT_IN_RU"
+            ],
+            "selected_act": null,
+            "status": "no_match"
+          },
+          "name": "W POŁUDNIOWEJ CZĘŚCI MIASTA PISZ I W OBRĘBIE JAGODNE W SĄSIEDZTWIE RZEKI PISY I DRÓG KRAJOWYCH NR 58 (UL. MECENASA ANDRZEJA STEFANA MIRECKIEGO I UL. KWIATOWA) ORAZ NR 63 (UL. WARSZAWSKA)",
+          "number": "XVI/139/15"
+        }
+      ],
+      "case_id": "obs-pisz-4-0001-431-66",
+      "kimpzp_status": "available",
+      "municipality": "Pisz",
+      "parcel": "281603_4.0001.431/66"
+    },
+    {
+      "acts": [
+        {
+          "date": null,
+          "kimpzp_text_url": null,
+          "lookup": {
+            "channel": "ru_by_number",
+            "confidence": 0.5,
+            "confidence_label": "low",
+            "document_url": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XV_151_11.pdf",
+            "downloaded_acts": 0,
+            "examined_acts": 152,
+            "gazette": null,
+            "listed_acts": 168,
+            "matches": [
+              {
+                "act_title": "miejscowy plan zagospodarowania przestrzennego - dzielnicy Fabryczna w Legnicy",
+                "adopted_on": "2011-12-27",
+                "document_number": "XV/151/11",
+                "document_role": "adopting",
+                "link": "https://mapy.legnica.eu/data/262011/mpzp/pdf/XV_151_11.pdf",
+                "link_issue": null,
+                "published_act_id": 22593
+              }
+            ],
+            "reason_code": "MPZP_LOOKUP_MATCHED",
+            "reason_codes": [
+              "MPZP_LOOKUP_MATCHED",
+              "MPZP_LOOKUP_PARTIAL_SCAN"
+            ],
+            "selected_act": 22593,
+            "status": "found"
+          },
+          "name": null,
+          "number": "XV/151/11"
+        }
+      ],
+      "case_id": "obs-legnica-1-0009-578-2",
+      "kimpzp_status": "available",
+      "municipality": "Legnica",
+      "parcel": "026201_1.0009.578/2"
+    }
+  ],
+  "schema": "ru-resolution-lookup-evaluation/1"
+}

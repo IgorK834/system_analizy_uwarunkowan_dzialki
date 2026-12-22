@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Final
@@ -146,13 +146,24 @@ class RuPublishedClient:
     # --- wykaz ---------------------------------------------------------------------------------------------
 
     def list_acts(
-        self, versions: str = "CURRENT", *, plan_type: str = PLAN_TYPE_POG, sort_direction: str = "desc"
+        self,
+        versions: str = "CURRENT",
+        *,
+        plan_type: str = PLAN_TYPE_POG,
+        sort_direction: str = "desc",
+        terc_codes: Sequence[str] = (),
+        parcel_identifier: str | None = None,
     ) -> RuListing:
         """Pobiera cały wykaz aktów danego rodzaju (``CURRENT`` albo ``ALL``); niekompletny wykaz jest oznaczony, nie ukrywany.
 
         ``plan_type`` — ``MUNICIPAL_GENERAL_PLAN`` (POG, domyślnie) albo ``LOCAL_SPATIAL_DEVELOPMENT_PLAN`` (MPZP). Długi
         wykaz (MPZP: ~186 stron) warto czytać rosnąco po dacie publikacji (``sort_direction="asc"``): akt opublikowany w
         trakcie odczytu trafia na ostatnią stronę zamiast przesuwać wszystkie kolejne.
+
+        ``terc_codes`` zawęża wykaz do wskazanych gmin (``tercCodeList``; kod 6-cyfrowy działa tak samo jak 7-cyfrowy) —
+        używa tego szukanie uchwały po numerze (Task 28.10), które czyta jedną-dwie strony zamiast całego kraju.
+        ``parcel_identifier`` (np. ``026201_1.0010.410/1``) zawęża wykaz do aktów, które RU wiąże z działką — RU rozwiązuje
+        identyfikator przez ULDK, więc odpowiedź bywa błędem ``code 1024`` (wtedy wyjątek kontraktu/transportu).
         """
         if versions not in {"CURRENT", "ALL"}:
             raise ValueError("Wersje wykazu: CURRENT albo ALL.")
@@ -165,10 +176,10 @@ class RuPublishedClient:
                 "page": {"number": number, "size": PAGE_SIZE, "sort": {"sortBy": "publishDate", "direction": sort_direction}},
                 "criteria": {
                     "query": None,
-                    "parcelIdentifier": None,
+                    "parcelIdentifier": parcel_identifier,
                     "statusList": [],
                     "publishedActVersions": versions,
-                    "tercCodeList": [],
+                    "tercCodeList": list(terc_codes),
                     "publishDateFrom": None,
                     "publishDateTo": None,
                     "planValidFrom": None,

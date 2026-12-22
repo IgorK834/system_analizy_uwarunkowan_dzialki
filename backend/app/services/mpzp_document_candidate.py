@@ -216,12 +216,16 @@ def select_document_candidate(
     }
     if not url:
         missing = "linku do tekstu uchwały ani symbolu strefy" if not symbols else "linku do tekstu uchwały"
+        lookup = act.document_lookup
+        # Szukanie po numerze (Task 28.10): wynik z kodem przyczyny zastępuje milczące „brak linku”.
+        lookup_note = f" Szukanie uchwały po numerze: {lookup.message}" if lookup is not None else ""
         return DocumentCandidate(
             outcome="no_document",
             gate_code=MPZP_DOCUMENT_OR_SYMBOL_MISSING,
             message=(
                 f"Wskazano {plan} ({_channels_label(act.sources)}), ale nie podano {missing} — ani Rejestr "
                 "Urbanistyczny, ani KIMPZP. Parametry strefy nie zostały ustalone — sprawdź rysunek i tekst planu."
+                + lookup_note
             ),
             **common,  # type: ignore[arg-type]
         )

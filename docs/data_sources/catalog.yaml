@@ -327,6 +327,17 @@ sources:
         source_crs: "EPSG:2180"
         supported_crs: ["EPSG:2180"]
         output_formats: ["application/gml+xml; version=3.2"]
+      # Szukanie uchwały po numerze (Task 28.10, ADR-070): wykaz aktów gminy (POST /query z tercCodeList) i plik GML aktu
+      # (GET /{publishedActId}/download) z dokumentami formalnymi. To samo publiczne API co zasób ``ru_published`` źródła
+      # ``pog_app``; kontrakt przypięty w docs/data_sources/ru_contracts.md i zamrożony w tests/fixtures/ru_resolution_lookup/.
+      - role: ru_published
+        access_type: rest
+        url: "https://rejestr-urbanistyczny.gov.pl/api/public/published"
+        layer: null
+        protocol_version: "ru-public-api/2026-10"
+        source_crs: "EPSG:2180"
+        supported_crs: ["EPSG:2180"]
+        output_formats: ["application/json", "application/octet-stream"]
     notes: >-
       WFS RU udostępnia lokalizację przestrzenną obszaru aktu, dokument formalny
       i rysunek z georeferencją. Kontrakt nie zawiera warstwy wydzieleń

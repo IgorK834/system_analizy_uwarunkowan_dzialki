@@ -88,6 +88,7 @@ Test nie zależy od commita; po zmianie lub dodaniu pliku wyników trzeba urucho
 | BK-504–505: kompletność i pakiet audytowy | `docs/evaluation/results/bk-504-505` | odpowiedzi API, raporty, stany rozłączne, pakiet audytowy | `python backend/scripts/verify_audit_package.py`, [protokół](../evaluation/results/bk-504-505-verification.md) | ręczny |
 | BK-504–505: odbiór | `docs/evaluation/results/bk-504-505-verification.md` | protokół odbioru | opis w pliku | ręczny |
 | BK-601–603: logi testów | `docs/evaluation/results/bk-601-603` | pełny przebieg testów i pokrycie przy odbiorze badań | [protokół](../evaluation/bk-601-603-verification.md) | test |
+| Task 28.10: szukanie uchwały po numerze w RU | `docs/evaluation/results/ru-resolution-lookup` | wynik wyszukiwania numerów uchwał bez linku na zamrożonych odpowiedziach RU (limity 12 i 500 pobrań) | `python backend/scripts/evaluate_ru_resolution_lookup.py`, [ADR-070](../adr/ADR-070-szukanie-uchwaly-po-numerze-w-ru-i-dzienniku-urzedowym.md) | offline |
 
 ## Wersje danych i ograniczenia odtwarzania
 

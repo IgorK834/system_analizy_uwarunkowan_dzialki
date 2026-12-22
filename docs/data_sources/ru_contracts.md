@@ -255,3 +255,42 @@ trakcie odczytu trafił na koniec, a nie przesuwał stron.
 Tego samego dnia zapytania `GetFeature` usługi WFS `app-mpzp` bez filtra i z filtrem przestrzeni nazw kończyły się HTTP 504 po 60 s (bramka), a
 `GetCapabilities` działało — wykaz JSON jest więc także zapasowym źródłem „czy gmina zasila RU”, gdy WFS nie odpowiada.
 
+
+## Strona aktu RU i szukanie uchwały po numerze (Task 28.10, ADR-070, zmierzone 2026-12-22)
+
+Pytanie: czy RU ma publiczną „stronę aktu” z numerem uchwały, którą można odpytać po numerze, gdy KIMPZP podaje numer bez linku? **Nie.** Kontrakt,
+na którym działa szukanie (`ru_by_number`), składa się z dwóch publicznych wywołań `ru_published`:
+
+| Wywołanie | Co zawiera | Czego brakuje |
+|---|---|---|
+| `POST …/api/public/published/query` (kryteria: `tercCodeList`, `planTypeList:["LOCAL_SPATIAL_DEVELOPMENT_PLAN"]`, `plansGroup`, `publishedActVersions`, `size` ≤ 100; opcjonalnie `parcelIdentifier`) | `publishedActId`, `tercCode`, `commune`, `title`, `spatialPlanningActStatus`, `publishDate`, `validFrom`, `validTo` | **numeru uchwały**; swobodne `query` szuka po nazwie gminy, nie po numerze (0 trafień dla numerów) |
+| `GET …/api/public/published/{publishedActId}/download` | GML całego aktu (APP 3.0, w starszych aktach przestrzeń 2.0), w tym `DokumentFormalny` | jest ciężki (do kilkudziesięciu KB na akt, 2,25 MB dla 168 aktów Legnicy), bez filtra po numerze |
+
+Numer uchwały jest więc tylko w `DokumentFormalny` w GML aktu: tytuł („UCHWAŁA NR XXVIII/139/2026 … z dnia 31 marca 2026 r.”), `numerIdentyfikacyjny`
+(często odwołanie do dziennika urzędowego, nie numer uchwały), `lacze` (adres pliku), `dziennikUrzedowy` i relacje do aktu (`uchwala`, `przystapienie`,
+`zmienia`, `uchyla`, `uniewaznia`). Szukanie po numerze to dlatego **skan dokumentów aktów gminy** z kolejnością od najbardziej prawdopodobnych, limitem
+pobrań (`RU_RESOLUTION_LOOKUP_MAX_DOWNLOADS`, 12) i budżetem czasu (45 s), z pamięcią podręczną wykazu i dokumentów w procesie.
+
+Ustalenia, na których opiera się reguła:
+
+* **Rola relacji ma znaczenie.** Ten sam numer występuje jako dokument `uchyla` w innym akcie (Legnica XLI/366/09: akt 22612 uchwala, akt 22651 uchyla) —
+  dopasowaniem jest tylko `uchwala` (rola `adopting`) i `zmienia` (`amending`); `przystapienie`, `uchyla`, `uniewaznia` nie są dopasowaniem.
+* **`lacze` nie zawsze jest plikiem.** Adres `https://rejestr-urbanistyczny.gov.pl/repository/<uuid>` zwraca powłokę aplikacji Angular (HTML, 22 530 B,
+  `text/html`), a nie dokument; klasyfikowany jest jako `MPZP_LOOKUP_LINK_NOT_A_DOCUMENT` i nie trafia do pobrania. Próba odgadnięcia `/api/public/repository/…`
+  dała HTTP 500 — sondowania zaniechano (nie obchodzimy zabezpieczeń ani nie zgadujemy niedokumentowanych adresów). W korpusie zamrożonych 173 dokumentów
+  uchwalających każdy miał też adres pliku gminy; wariant „tylko repozytorium RU” jest w testach konstrukcją pochodną z aktu 22611.
+* **`parcelIdentifier` jest tylko podpowiedzią kolejności.** RU odpytuje ULDK po stronie serwera i bywa, że zwraca `{"code":1024,…}` — błąd traktowany jako brak
+  podpowiedzi, nie jako brak aktu.
+* **Gdy RU nie ma aktu gminy**, wykaz jest pusty (`totalElements = 0`, `totalUnfilteredElements` może być > 0): `no_coverage`, nie „brak planu”. Pisz (281603)
+  ma w RU jeden akt MPZP (Wąglik, 2014) — uchwały XXI/232/20 tam nie ma (`no_match` po pełnym przeglądzie, z komunikatem, że to nie dowód braku planu).
+* **Limit żądań:** powyżej kilku żądań na sekundę RU odpowiada 429; klient rozstawia żądania (1,2 s) i traktuje 429/5xx/timeout jako `unavailable`.
+
+Zamrożone odpowiedzi: `backend/tests/fixtures/ru_resolution_lookup/` (Czarny Bór 022104 — 9 aktów, Pisz 281603 — 1, Legnica 026201 — 168; manifest z SHA-256,
+adresem i rozmiarem każdego pliku; nagrane 2026-12-22 przez `backend/scripts/capture_ru_resolution_lookup.py`, 1,5 s między żądaniami). Jedna odpowiedź
+zamrożona ma status 500 (`parcel_listing.json` Czarnego Boru — błąd ULDK po stronie RU) i służy jako przypadek awarii. Testy: `test_ru_act_catalog.py`,
+`test_mpzp_resolution_lookup.py`, `test_resolution_lookup_domain.py`; ewaluacja: `scripts/evaluate_ru_resolution_lookup.py`
+(wyniki w `docs/evaluation/results/ru-resolution-lookup/`).
+
+Kanał `gazette_by_number` (dziennik urzędowy) jest zarejestrowany, ale nie wykonuje żądań: [dzienniki_urzedowe_xml.md](dzienniki_urzedowe_xml.md) dopuszcza
+pobieranie wyłącznie publicznie podlinkowanych dokumentów, bez przeglądania list, do czasu zgody wydawców (Task 28.6). Wynik: `unavailable` z kodem
+`MPZP_GAZETTE_LOOKUP_NOT_PERMITTED`.

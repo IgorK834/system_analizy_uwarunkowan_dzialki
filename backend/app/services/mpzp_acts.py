@@ -51,6 +51,7 @@ from app.modules.planning.domain.mpzp_acts import (
     ru_legal_status,
 )
 from app.modules.planning.domain.mpzp_status import StatusDecision, derive_mpzp_status
+from app.modules.planning.domain.resolution_lookup import ResolutionLookupResult
 from app.modules.planning.domain.ru_mpzp_coverage import RuMpzpCoverage, load_coverage, municipality_state
 from app.modules.planning.infrastructure.ru_mpzp_acts import (
     RU_GEOMETRY_UNUSABLE,
@@ -62,7 +63,10 @@ from app.schemas.analyze import (
     MpzpChainAct,
     MpzpChainStep,
     MpzpChannelStatus,
+    MpzpDocumentLookup,
     MpzpDocumentSelection,
+    MpzpLookupAttempt,
+    MpzpLookupMatch,
     MpzpRejectedAct,
     MpzpStatus,
 )
@@ -541,6 +545,52 @@ def _deciding_source(
     return next(iter(resolution.sources.values()), None)
 
 
+def document_lookup_model(result: ResolutionLookupResult | None) -> MpzpDocumentLookup | None:
+    """Wynik szukania uchwały po numerze w kształcie odpowiedzi API (Task 28.10); ``None`` = nie szukano."""
+    if result is None:
+        return None
+    return MpzpDocumentLookup(
+        rule_version=result.rule_version,
+        channel=result.channel,
+        status=result.status,
+        reason_code=result.reason_code,
+        reason_codes=list(result.reason_codes),
+        query_number=result.query_number,
+        message=result.message,
+        confidence=result.confidence,
+        confidence_label=result.confidence_label,
+        document_url=result.document_url,
+        listed_acts=result.listed_acts,
+        examined_acts=result.examined_acts,
+        downloaded_acts=result.downloaded_acts,
+        listing_url=result.listing_url,
+        listing_fetched_at=result.listing_fetched_at,
+        matches=[
+            MpzpLookupMatch(
+                published_act_id=item.published_act_id,
+                act_identifier=item.act_identifier,
+                act_title=item.act_title,
+                commune=item.commune,
+                terc=item.terc,
+                document_identifier=item.document_identifier,
+                document_number=item.document_number,
+                document_title=item.document_title,
+                document_role=item.document_role,
+                adopted_on=item.adopted_on,
+                journal=item.journal,
+                link=item.link,
+                link_issue=item.link_issue,
+                gml_sha256=item.gml_sha256,
+            )
+            for item in result.matches
+        ],
+        attempts=[
+            MpzpLookupAttempt(channel=channel, status=status, reason_code=code)  # type: ignore[arg-type]
+            for channel, status, code in result.attempts
+        ],
+    )
+
+
 def document_selection_model(candidate: DocumentCandidate) -> MpzpDocumentSelection:
     """Wybór dokumentu (łańcuch aktów, kanały adresu i symbolu) w kształcie odpowiedzi API (MP-05)."""
     chain = candidate.chain
@@ -559,6 +609,7 @@ def document_selection_model(candidate: DocumentCandidate) -> MpzpDocumentSelect
         document_channel=candidate.url_channel,
         zone_symbols=list(candidate.symbols),
         zone_symbols_channel=candidate.symbols_channel,
+        document_lookup=document_lookup_model(candidate.act.document_lookup if candidate.act else None),
         chain=[
             MpzpChainAct(
                 label=item.label,
