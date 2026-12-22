@@ -83,6 +83,20 @@ import {
   PARCEL_LINE_LAYER_ID,
   PARCEL_LINE_WIDTH,
   PARCEL_SOURCE_ID,
+  SPECIAL_ZONES_CEMETERIES_COLOR,
+  SPECIAL_ZONES_CEMETERIES_FILL_COLOR,
+  SPECIAL_ZONES_CEMETERIES_FILL_LAYER_ID,
+  SPECIAL_ZONES_CEMETERIES_FILL_OPACITY,
+  SPECIAL_ZONES_CEMETERIES_LINE_LAYER_ID,
+  SPECIAL_ZONES_CEMETERIES_LINE_WIDTH,
+  SPECIAL_ZONES_CEMETERIES_SOURCE_ID,
+  SPECIAL_ZONES_CPK_COLOR,
+  SPECIAL_ZONES_CPK_FILL_COLOR,
+  SPECIAL_ZONES_CPK_FILL_LAYER_ID,
+  SPECIAL_ZONES_CPK_FILL_OPACITY,
+  SPECIAL_ZONES_CPK_LINE_LAYER_ID,
+  SPECIAL_ZONES_CPK_LINE_WIDTH,
+  SPECIAL_ZONES_CPK_SOURCE_ID,
   GEOLOGY_COLOR,
   GEOLOGY_FILL_LAYER_ID,
   GEOLOGY_LINE_LAYER_ID,
@@ -130,6 +144,7 @@ import { buildingMapFeatures, powerLineMapFeatures, roadMapLayers } from "@/lib/
 import { landslideMapFeatures } from "@/lib/landslides";
 import { heritageMapFeatures } from "@/lib/heritage";
 import { geologyMapFeatures } from "@/lib/geology";
+import { specialZonesCemeteryFeatures, specialZonesCpkFeatures } from "@/lib/specialZones";
 import { actMapLayers } from "@/lib/mpzpActs";
 import {
   addOrUpdateGeojsonLayer,
@@ -249,6 +264,16 @@ export function useResultMapLayers(
     [result.geology],
   );
 
+  // Strefy ochronne (#322): obszary CPK i cmentarze BDOT10k przycięte do promienia wyszukiwania.
+  const specialZonesCpkGeojson = useMemo(
+    () => toFeatureCollection(specialZonesCpkFeatures(result.special_zones)),
+    [result.special_zones],
+  );
+  const specialZonesCemeteriesGeojson = useMemo(
+    () => toFeatureCollection(specialZonesCemeteryFeatures(result.special_zones)),
+    [result.special_zones],
+  );
+
   // Osuwiska i tereny zagrożone z SOPO10k (#315): strefy przycięte do promienia wyszukiwania.
   const landslidesGeojson = useMemo(
     () => toFeatureCollection(landslideMapFeatures(result.landslides)),
@@ -338,6 +363,26 @@ export function useResultMapLayers(
       lineWidth: 1,
       circleColor: GEOLOGY_COLOR,
       circleRadius: GEOLOGY_POINT_RADIUS,
+    });
+    addOrUpdateGeojsonLayer(map, {
+      sourceId: SPECIAL_ZONES_CPK_SOURCE_ID,
+      fillLayerId: SPECIAL_ZONES_CPK_FILL_LAYER_ID,
+      lineLayerId: SPECIAL_ZONES_CPK_LINE_LAYER_ID,
+      geojson: specialZonesCpkGeojson,
+      fillColor: SPECIAL_ZONES_CPK_FILL_COLOR,
+      fillOpacity: SPECIAL_ZONES_CPK_FILL_OPACITY,
+      lineColor: SPECIAL_ZONES_CPK_COLOR,
+      lineWidth: SPECIAL_ZONES_CPK_LINE_WIDTH,
+    });
+    addOrUpdateGeojsonLayer(map, {
+      sourceId: SPECIAL_ZONES_CEMETERIES_SOURCE_ID,
+      fillLayerId: SPECIAL_ZONES_CEMETERIES_FILL_LAYER_ID,
+      lineLayerId: SPECIAL_ZONES_CEMETERIES_LINE_LAYER_ID,
+      geojson: specialZonesCemeteriesGeojson,
+      fillColor: SPECIAL_ZONES_CEMETERIES_FILL_COLOR,
+      fillOpacity: SPECIAL_ZONES_CEMETERIES_FILL_OPACITY,
+      lineColor: SPECIAL_ZONES_CEMETERIES_COLOR,
+      lineWidth: SPECIAL_ZONES_CEMETERIES_LINE_WIDTH,
     });
     addOrUpdateGeojsonLayer(map, {
       sourceId: HERITAGE_SOURCE_ID,
@@ -497,6 +542,16 @@ export function useResultMapLayers(
         circleLayerId: GEOLOGY_POINT_LAYER_ID,
       });
       removeGeojsonLayer(map, {
+        sourceId: SPECIAL_ZONES_CPK_SOURCE_ID,
+        fillLayerId: SPECIAL_ZONES_CPK_FILL_LAYER_ID,
+        lineLayerId: SPECIAL_ZONES_CPK_LINE_LAYER_ID,
+      });
+      removeGeojsonLayer(map, {
+        sourceId: SPECIAL_ZONES_CEMETERIES_SOURCE_ID,
+        fillLayerId: SPECIAL_ZONES_CEMETERIES_FILL_LAYER_ID,
+        lineLayerId: SPECIAL_ZONES_CEMETERIES_LINE_LAYER_ID,
+      });
+      removeGeojsonLayer(map, {
         sourceId: HERITAGE_SOURCE_ID,
         fillLayerId: HERITAGE_FILL_LAYER_ID,
         lineLayerId: HERITAGE_LINE_LAYER_ID,
@@ -545,6 +600,8 @@ export function useResultMapLayers(
     landslidesGeojson,
     heritageGeojson,
     geologyGeojson,
+    specialZonesCpkGeojson,
+    specialZonesCemeteriesGeojson,
     coverGeojson,
     areaPartsGeojson,
   ]);
@@ -595,6 +652,8 @@ export function useResultMapLayers(
     landslidesGeojson,
     heritageGeojson,
     geologyGeojson,
+    specialZonesCpkGeojson,
+    specialZonesCemeteriesGeojson,
     coverGeojson,
   ]);
 
@@ -621,6 +680,8 @@ export function useResultMapLayers(
     landslides: { present: Boolean(landslidesGeojson), noteCode: "landslides" },
     heritage: { present: Boolean(heritageGeojson), noteCode: "heritage" },
     geology_objects: { present: Boolean(geologyGeojson), noteCode: "geology_objects" },
+    special_zones_cpk: { present: Boolean(specialZonesCpkGeojson), noteCode: "special_zones_cpk" },
+    special_zones_cemeteries: { present: Boolean(specialZonesCemeteriesGeojson), noteCode: "special_zones_cemeteries" },
     land_cover: { present: Boolean(coverGeojson), noteCode: "land_cover" },
   };
 

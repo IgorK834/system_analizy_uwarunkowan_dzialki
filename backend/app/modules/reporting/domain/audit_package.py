@@ -60,7 +60,11 @@ INTEGRITY_NOTE: Final[str] = (
 # 1.12.0 (#320): warstwy ``layers/geology_conditions.geojson`` (wydzielenia warunków budowlanych 1:300 000 przycięte do działki) i
 # ``layers/geology_objects.geojson`` (punkty CBDH i CBDG w promieniu) oraz sekcja ``geology`` w ``analysis.json``; pliki warstw podlegają
 # regule redystrybucji źródła ``pig_geology_rest`` (``allowed`` — decyzja właściciela 2026-12-21, praca niekomercyjna; atrybucja PIG-PIB).
-AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.12.0"
+# 1.13.0 (#322): warstwy ``layers/special_zones_cpk.geojson`` (obszary Portu Polska przycięte do promienia: prawo pierwokupu, zakazy
+# inwestycyjne, prawo badań, plany rezerwacji) i ``layers/special_zones_cemeteries.geojson`` (cmentarze BDOT10k) oraz sekcja
+# ``special_zones`` w ``analysis.json``; warstwy nie niosą pola ani udziału przecięcia (relacja ``within_or_near``/``outside``,
+# odległość co 10 m) i podlegają regule redystrybucji źródeł ``cpk_wfs`` (``derived_only``) i ``bdot10k``.
+AUDIT_EXPORTER_VERSION: Final[str] = "audit-exporter/1.13.0"
 MANIFEST_NAME: Final[str] = "manifest.json"
 README_NAME: Final[str] = "README.md"
 

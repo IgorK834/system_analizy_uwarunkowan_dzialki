@@ -136,7 +136,7 @@ def test_audit_package_end_to_end_from_persisted_snapshot() -> None:
     package_sha = response.headers["x-audit-package-sha256"]
     assert package_sha == hashlib.sha256(response.content).hexdigest()  # hash poza archiwum
     assert int(response.headers["content-length"]) == len(response.content)
-    assert response.headers["x-audit-exporter-version"] == "audit-exporter/1.12.0"
+    assert response.headers["x-audit-exporter-version"] == "audit-exporter/1.13.0"
 
     members = _members(response.content)
     assert {"analysis.json", "sources.json", "parcel.geojson", "manifest.json", "README.md"} <= set(members)
@@ -174,7 +174,7 @@ def test_audit_package_end_to_end_from_persisted_snapshot() -> None:
     # KIUT to podgląd bez pobrania, a BDOT10k bez wydania (brak pokrycia) i EGiB bez potwierdzonego kontraktu (AU-212)
     # niczego nie odczytały — czasu pobrania nie ma.
     # SOPO oraz zabytki NID wyłączone w testach (HERITAGE_ENABLED=false) też niczego nie odczytały.
-    no_read = {"bdot10k", "egib_powiat_wfs", "sopo_rest", "pig_geology_rest", "nid_heritage_wfs", "nid_heritage_wms"}
+    no_read = {"bdot10k", "egib_powiat_wfs", "sopo_rest", "pig_geology_rest", "nid_heritage_wfs", "nid_heritage_wms", "cpk_wfs", "mz_spa_register"}  # #322: strefy ochronne z siecią wyłączoną w testach i działka testowa bez gminy
     unread = [(i["source_id"], i["source_name"]) for i in sources if not i["fetched_at"] and i["source_name"] != "KIUT" and i["source_id"] not in no_read]
     assert not unread, unread
     assert all(item["fetched_at"] is None for item in sources if item["source_id"] in no_read)

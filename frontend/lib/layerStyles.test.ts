@@ -89,6 +89,8 @@ describe("legenda warstw wyniku (jedno źródło stylu)", () => {
       "power_lines",
       "heritage",
       "geology_objects",
+      "special_zones_cpk",
+      "special_zones_cemeteries",
       "risk_unavailable",
       "risk_unknown",
       "risk_none_within_radius",

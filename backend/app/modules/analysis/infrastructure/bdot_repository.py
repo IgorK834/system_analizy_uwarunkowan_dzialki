@@ -30,6 +30,7 @@ from app.modules.analysis.domain.bdot import (
 from app.modules.analysis.domain.buildings import BuildingFootprint
 from app.modules.analysis.domain.powerlines import PowerLineCandidate
 from app.modules.analysis.domain.roads import RoadCandidate
+from app.modules.analysis.domain.special_zones import CemeteryFeature
 
 logger = logging.getLogger(__name__)
 
@@ -84,6 +85,31 @@ _POWERLINES_CLASS = text(
     """
     SELECT COALESCE((class_stats->'powerlines'->>'complete')::boolean, false)
     FROM bdot_releases WHERE data_release_id = :release_id
+    """
+)
+_CEMETERIES_PARTITION_EMPTY = text(
+    """
+    SELECT COALESCE((SELECT (class_stats->'cemeteries'->>'imported')::int FROM bdot_releases
+                     WHERE data_release_id = :release_id), 0) > 0
+           AND NOT EXISTS (SELECT 1 FROM bdot_network_features WHERE data_release_id = :release_id AND class_code = 'OT_KUSC_A')
+    """
+)
+_CEMETERIES_CLASS = text(
+    """
+    SELECT COALESCE((class_stats->'cemeteries'->>'complete')::boolean, false)
+    FROM bdot_releases WHERE data_release_id = :release_id
+    """
+)
+# Cmentarze (#322): poligony ``OT_KUSC_A`` bez filtra ``kategoriaIstnienia`` (klasa jej nie ma); geometria pełna, bo odległość i pasmo
+# tolerancji liczy domena w EPSG:2180 z poligonem działki.
+_CEMETERIES = text(
+    """
+    SELECT n.local_id, n.kind, ST_AsBinary(n.geometry) AS geometry_wkb
+    FROM bdot_network_features n, (SELECT ST_GeomFromText(:wkt, 2180) AS geom) p
+    WHERE n.data_release_id = :release_id AND n.class_code = 'OT_KUSC_A'
+      AND ST_DWithin(n.geometry, p.geom, :radius)
+    ORDER BY n.geometry <-> p.geom, n.local_id
+    LIMIT :limit
     """
 )
 _COVERAGE = text(
@@ -277,6 +303,24 @@ class PostgisBdotIndex:
         with self._guarded("powerlines_class"):
             value = self._session.execute(_POWERLINES_CLASS, {"release_id": release.data_release_id}).scalar_one_or_none()
         return bool(value)
+
+    def cemetery_class_imported(self, release: BdotReleaseRef) -> bool:
+        with self._guarded("cemeteries_class"):
+            value = self._session.execute(_CEMETERIES_CLASS, {"release_id": release.data_release_id}).scalar_one_or_none()
+        return bool(value)
+
+    def cemeteries(self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int) -> list[CemeteryFeature]:
+        with self._guarded("cemeteries_nearest"):
+            rows = self._session.execute(
+                _CEMETERIES,
+                {"wkt": parcel_wkt, "release_id": release.data_release_id, "radius": float(radius_m), "limit": int(limit)},
+            ).mappings().all()
+        if not rows:
+            self._ensure_partition_not_empty(_CEMETERIES_PARTITION_EMPTY, release, "cemeteries_partition")
+        return [
+            CemeteryFeature(feature_id=str(row["local_id"]), kind=str(row["kind"]), geometry=shapely_wkb.loads(bytes(row["geometry_wkb"])))
+            for row in rows
+        ]
 
     def lines(
         self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int

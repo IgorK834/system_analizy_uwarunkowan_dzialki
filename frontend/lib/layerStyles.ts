@@ -162,6 +162,22 @@ export const GEOLOGY_FILL_LAYER_ID = "geology-unused-fill";
 export const GEOLOGY_LINE_LAYER_ID = "geology-unused-line";
 export const GEOLOGY_POINT_LAYER_ID = "geology-point-layer";
 
+// --- Strefy ochronne (#322): obszary CPK i cmentarze BDOT10k, przycięte do promienia wyszukiwania ---
+export const SPECIAL_ZONES_CPK_COLOR = "#8a1c1c";
+export const SPECIAL_ZONES_CPK_FILL_COLOR = "#e07b7b";
+export const SPECIAL_ZONES_CPK_FILL_OPACITY = 0.25;
+export const SPECIAL_ZONES_CPK_LINE_WIDTH = 2;
+export const SPECIAL_ZONES_CPK_SOURCE_ID = "special-zones-cpk-source";
+export const SPECIAL_ZONES_CPK_FILL_LAYER_ID = "special-zones-cpk-fill-layer";
+export const SPECIAL_ZONES_CPK_LINE_LAYER_ID = "special-zones-cpk-line-layer";
+export const SPECIAL_ZONES_CEMETERIES_COLOR = "#3d3d3d";
+export const SPECIAL_ZONES_CEMETERIES_FILL_COLOR = "#9a9a9a";
+export const SPECIAL_ZONES_CEMETERIES_FILL_OPACITY = 0.35;
+export const SPECIAL_ZONES_CEMETERIES_LINE_WIDTH = 2;
+export const SPECIAL_ZONES_CEMETERIES_SOURCE_ID = "special-zones-cemeteries-source";
+export const SPECIAL_ZONES_CEMETERIES_FILL_LAYER_ID = "special-zones-cemeteries-fill-layer";
+export const SPECIAL_ZONES_CEMETERIES_LINE_LAYER_ID = "special-zones-cemeteries-line-layer";
+
 // --- Pokrycie terenu BDOT10k ---
 export const LAND_COVER_LEGEND_COLOR = "#4d7a2a";
 export const LAND_COVER_SOURCE_ID = "land-cover-source";
@@ -213,6 +229,8 @@ export const RESULT_LAYER_IDS = [
   "landslides",
   "heritage",
   "geology_objects",
+  "special_zones_cpk",
+  "special_zones_cemeteries",
   "land_cover",
 ] as const;
 export type ResultLayerId = (typeof RESULT_LAYER_IDS)[number];
@@ -240,6 +258,8 @@ const LAYER_COLORS: Record<LayerId, string> = {
   landslides: LANDSLIDES_COLOR,
   heritage: HERITAGE_COLOR,
   geology_objects: GEOLOGY_COLOR,
+  special_zones_cpk: SPECIAL_ZONES_CPK_COLOR,
+  special_zones_cemeteries: SPECIAL_ZONES_CEMETERIES_COLOR,
   land_cover: LAND_COVER_LEGEND_COLOR,
   mpzp_wms: "#2a5db0",
   pog_wms: "#7a3fae",
@@ -264,6 +284,8 @@ export const RESULT_MAP_LAYER_IDS: Record<ResultLayerId, readonly string[]> = {
   landslides: [LANDSLIDES_FILL_LAYER_ID, LANDSLIDES_LINE_LAYER_ID],
   heritage: [HERITAGE_FILL_LAYER_ID, HERITAGE_LINE_LAYER_ID],
   geology_objects: [GEOLOGY_LINE_LAYER_ID, GEOLOGY_POINT_LAYER_ID],
+  special_zones_cpk: [SPECIAL_ZONES_CPK_FILL_LAYER_ID, SPECIAL_ZONES_CPK_LINE_LAYER_ID],
+  special_zones_cemeteries: [SPECIAL_ZONES_CEMETERIES_FILL_LAYER_ID, SPECIAL_ZONES_CEMETERIES_LINE_LAYER_ID],
   land_cover: [LAND_COVER_FILL_LAYER_ID, LAND_COVER_LINE_LAYER_ID],
 };
 

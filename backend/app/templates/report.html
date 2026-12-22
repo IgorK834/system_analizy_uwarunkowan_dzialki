@@ -787,6 +787,59 @@
   {% if geology.source %}<p class="note">Źródło: {{ source_line(geology.source) }}</p>{% endif %}
   {% for warning in geology.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
   {% endif %}
+
+  {% if special_zones.status != "unknown" %}
+  <h3 id="sec-special-zones">Strefy ochronne i ograniczenia specjalne</h3>
+  <p class="informational" data-block="special-zones-note">{{ special_zones.note }}</p>
+  <h4>Tabela 5.10. Podwarstwy stref ochronnych i ich status {{ kind("computed") }}</h4>
+  <table class="data" data-block="special-zones-blocks">
+    <thead><tr><th>Podwarstwa</th><th>Status</th><th>Przyczyna</th></tr></thead>
+    <tbody>
+    {% for block in special_zones.blocks %}
+      <tr><td>{{ block.name }}</td><td>{{ block.status_label }}</td><td>{{ block.reason or "—" }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if special_zones.cpk_listed %}
+  <h4>Tabela 5.11. Obszary Portu Polska (CPK) w promieniu {{ special_zones.cpk_radius }} od działki {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="special-zones-cpk">
+    <thead><tr><th>Rodzaj</th><th>Opis ze źródła</th><th>Podstawa prawna</th><th>Załączniki</th><th>Położenie</th><th class="num">Odległość</th></tr></thead>
+    <tbody>
+    {% for item in special_zones.cpk_listed %}
+      <tr><td>{{ item.kind }}</td><td>{{ item.title }}</td><td>{{ item.legal_basis }}</td><td>{{ item.annex }}</td><td>{{ item.relation }}</td><td class="num">{{ item.distance }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if special_zones.cpk_total > special_zones.cpk_shown %}<p class="note">Pokazano {{ special_zones.cpk_shown }} z {{ special_zones.cpk_total }} najbliższych obszarów.</p>{% endif %}
+  {% endif %}
+  {% if special_zones.cpk_failed_layers %}<p class="informational" data-block="special-zones-cpk-failed">Nie wszystkie warstwy CPK odpowiedziały: {{ special_zones.cpk_failed_layers|join(", ") }} — brak danych nie oznacza braku obszaru.</p>{% endif %}
+  {% if special_zones.cemetery_listed %}
+  <h4>Tabela 5.12. Cmentarze w promieniu {{ special_zones.cemetery_radius }} od działki (BDOT10k) {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="special-zones-cemeteries">
+    <thead><tr><th>Rodzaj</th><th>Położenie</th><th class="num">Odległość</th><th>Próg 50 m</th><th>Próg 300 m</th></tr></thead>
+    <tbody>
+    {% for item in special_zones.cemetery_listed %}
+      <tr><td>{{ item.kind }}</td><td>{{ item.relation }}</td><td class="num">{{ item.distance }}</td><td>{{ item.near }}</td><td>{{ item.presence }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if special_zones.cemetery_total > special_zones.cemetery_shown %}<p class="note">Pokazano {{ special_zones.cemetery_shown }} z {{ special_zones.cemetery_total }} najbliższych cmentarzy.</p>{% endif %}
+  {% endif %}
+  {% if special_zones.spa_listed %}
+  <h4>Tabela 5.13. Gmina w rejestrze uzdrowisk (wersja rejestru {{ special_zones.spa_register or "—" }}) {{ kind("source_fact") }}</h4>
+  <table class="data" data-block="special-zones-spa">
+    <thead><tr><th>Rodzaj</th><th>Nazwa</th><th>Gmina</th><th>Powierzchnie stref</th><th>Podstawa prawna</th></tr></thead>
+    <tbody>
+    {% for item in special_zones.spa_listed %}
+      <tr><td>{{ item.kind }}</td><td>{{ item.name }}</td><td>{{ item.commune }}</td><td>{{ item.zones }}</td><td>{{ item.legal_basis }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="informational" data-block="special-zones-spa-note">Rejestr wskazuje gminę, a nie granice stref A, B i C — nie ustalono, czy działka leży w strefie uzdrowiskowej.</p>
+  {% endif %}
+  <p class="note" data-block="special-zones-not-covered">Poza zakresem sekcji: {{ special_zones.not_covered|join("; ") }}.</p>
+  {% for warning in special_zones.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
+  {% endif %}
 </section>
 
 {# ---------- 6. Teren ---------- #}

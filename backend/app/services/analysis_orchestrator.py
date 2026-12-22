@@ -182,6 +182,7 @@ from app.services.persistence import (
     save_analysis,
 )
 from app.services.completeness import with_completeness
+from app.modules.analysis.application.special_zones import CemeteriesOutcome, SpaOutcome
 from app.services.section_quality import with_section_quality
 from app.modules.analysis.application.egib import ParcelRef
 from app.modules.analysis.application.terrain import ReliefOutcome
@@ -191,6 +192,8 @@ from app.modules.analysis.composition import (
     analyze_heritage_section,
     analyze_power_lines,
     analyze_road_context,
+    analyze_special_zones_cemeteries_section,
+    analyze_special_zones_spa_section,
     analyze_terrain_relief,
 )
 from app.modules.documents.composition import (
@@ -440,6 +443,14 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     )
     warnings.extend(bdot_warnings(road_context, neighbour_buildings))
     warnings.extend(power_lines_warnings(power_lines))
+    # Cmentarze (BDOT10k) i rejestr uzdrowisk (#322): lokalne zapytania, sekwencyjnie na sesji ``db``; składane z CPK w sekcji ``special_zones``.
+    zones_cemeteries, zones_spa = await _timed(
+        "special_zones_local",
+        asyncio.to_thread(
+            _analyze_special_zones_local_safely, db, parcel_geometry, lookup.parcel_identifier,
+            bool(lookup.composition is not None and lookup.composition.kind == "polygon"),
+        ),
+    )
     land_cover = missing_land_cover("unavailable", "FEATURE_DISABLED")
     if settings.land_cover_enabled:
         try:
@@ -461,7 +472,9 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     # Nieosobowe dane ewidencyjne (AU-212): zapytanie sieciowe tylko dla powiatu z potwierdzonym kontraktem w katalogu.
     egib = await _timed("egib", _analyze_egib_safely(lookup, metrics.area_sqm))
     warnings.extend(egib_warnings(egib))
-    optional_contexts = finalize_optional_contexts(await optional_task, terrain=terrain, land_cover=land_cover)
+    optional_contexts = finalize_optional_contexts(
+        await optional_task, terrain=terrain, land_cover=land_cover, cemeteries=zones_cemeteries, spa=zones_spa
+    )
     warnings.extend(optional_contexts.warnings())
     heritage = await heritage_task
     warnings.extend(heritage_warnings(heritage))
@@ -919,6 +932,25 @@ def _analyze_bdot_context_safely(
         log_analysis_event("section_error", section="power_lines", status=type(exc).__name__)
         power_lines = failed_power_lines(type(exc).__name__)
     return road, buildings, power_lines
+
+
+def _analyze_special_zones_local_safely(
+    db: Session, parcel_geometry: BaseGeometry, parcel_identifier: str | None, polygon: bool
+) -> tuple[CemeteriesOutcome | None, SpaOutcome | None]:
+    """Cmentarze i rejestr uzdrowisk; wyjątek to ``None`` (sekcja zgłosi ``unknown``), nigdy „brak cmentarza”."""
+    if not settings.special_zones_enabled:
+        return None, None
+    try:
+        cemeteries: CemeteriesOutcome | None = analyze_special_zones_cemeteries_section(db, parcel_geometry)
+    except Exception as exc:  # noqa: BLE001 - granica sekcji informacyjnej
+        log_analysis_event("section_error", section="special_zones_cemeteries", status=type(exc).__name__)
+        cemeteries = None
+    try:
+        spa: SpaOutcome | None = analyze_special_zones_spa_section(None if polygon else parcel_identifier)
+    except Exception as exc:  # noqa: BLE001
+        log_analysis_event("section_error", section="special_zones_spa", status=type(exc).__name__)
+        spa = None
+    return cemeteries, spa
 
 
 async def _analyze_heritage_safely(parcel_geometry: BaseGeometry) -> HeritageResult:

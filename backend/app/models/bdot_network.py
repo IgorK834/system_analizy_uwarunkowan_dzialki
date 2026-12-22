@@ -1,6 +1,6 @@
-"""Wersjonowane ścieżki piesze (``OT_SKRP_L``) i przystanki (``OT_OIKM_P``) BDOT10k w EPSG:2180 (BK-803, migracja 046).
+"""Wersjonowane ścieżki piesze (``OT_SKRP_L``), przystanki (``OT_OIKM_P``) i cmentarze (``OT_KUSC_A``, #322, migracja 060) BDOT10k w EPSG:2180 (BK-803, migracja 046).
 
-Jedna tabela dla dwóch klas o różnej geometrii (linia / punkt): ``class_code`` je rozróżnia. Nazwy przystanków (tekst wolny) nie są
+Jedna tabela dla klas o różnej geometrii (linia / punkt / poligon): ``class_code`` je rozróżnia. Nazwy przystanków (tekst wolny) nie są
 przechowywane — tylko rodzaj, położenie i kategoria istnienia (minimalizacja zakresu, jak w pozostałych tabelach BDOT10k).
 """
 
@@ -31,7 +31,7 @@ class BdotNetworkFeature(Base):
     geometry: Mapped[Any] = mapped_column(Geometry("GEOMETRY", srid=2180, spatial_index=False), nullable=False)
     __table_args__ = (
         UniqueConstraint("data_release_id", "class_code", "local_id", name="uq_bdot_network_release_class_local_id"),
-        CheckConstraint("class_code IN ('OT_SKRP_L', 'OT_OIKM_P')", name="ck_bdot_network_class"),
+        CheckConstraint("class_code IN ('OT_SKRP_L', 'OT_OIKM_P', 'OT_KUSC_A')", name="ck_bdot_network_class"),
         CheckConstraint("NOT ST_IsEmpty(geometry) AND ST_IsValid(geometry)", name="ck_bdot_network_geometry"),
         Index("ix_bdot_network_geometry_gist", "geometry", postgresql_using="gist"),
         Index("ix_bdot_network_release_class", "data_release_id", "class_code"),

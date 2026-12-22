@@ -59,6 +59,7 @@ from app.services.report_sections.findings import (
 from app.services.report_sections.landslides import _landslides_context
 from app.services.report_sections.heritage import _heritage_context
 from app.services.report_sections.geology import _geology_context
+from app.services.report_sections.special_zones import _special_zones_context
 from app.services.report_sections.infrastructure import (
     _buildings_context,
     _infrastructure_context,
@@ -265,6 +266,7 @@ def _build_report_context(
         "landslides": _landslides_context(response.landslides),
         "heritage": _heritage_context(response.heritage),
         "geology": _geology_context(response.geology),
+        "special_zones": _special_zones_context(response.special_zones),
         "utilities_preview": _utilities_preview_context(response),
         "infrastructure": [_infrastructure_context(item) for item in response.infrastructure],
         "quality": _quality_context(response, quality, domains, export_time),

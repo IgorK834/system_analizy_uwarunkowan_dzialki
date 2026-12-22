@@ -14,7 +14,8 @@ from typing import Final
 # 1.3.1 (#315): ``landslides`` (osuwiska SOPO10k PIG-PIB; sekcja sieciowa wchodząca do macierzy jakości).
 # 1.4 (#314): ``heritage`` (zabytki i ochrona archeologiczna z rejestrów NID; sekcja informacyjna zapisywana razem z pakietem).
 # 1.5 (#320): ``geology`` (warunki budowlane 1:300 000, obiekty CBDH i otwory CBDG z PIG-PIB; sekcja sieciowa w macierzy jakości).
-OPTIONAL_CONTEXTS_SCHEMA_VERSION: Final[str] = "1.5"
+# 1.6 (#322): ``special_zones`` (obszary CPK, cmentarze BDOT10k, rejestr uzdrowisk, tereny zamknięte; trzy sekcje sieciowe/lokalne w macierzy jakości).
+OPTIONAL_CONTEXTS_SCHEMA_VERSION: Final[str] = "1.6"
 OPTIONAL_CONTEXT_KEYS: Final[tuple[str, ...]] = (
-    "market", "accessibility", "permits", "additional_constraints", "power_lines", "landslides", "heritage", "geology",
+    "market", "accessibility", "permits", "additional_constraints", "power_lines", "landslides", "heritage", "geology", "special_zones",
 )

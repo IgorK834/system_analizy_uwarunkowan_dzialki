@@ -308,6 +308,10 @@ def test_control_measurement_survives_api_db_cache_and_pdf(
     assert [item["section"] for item in body["completeness"]["sections"] if item["state"] == "out_of_scope"] == [
         "utilities",
         "egib",
+        # Strefy ochronne (#322): w tym teście konteksty zewnętrzne są wyłączone (conftest), więc to „poza zakresem”.
+        "special_zones_cpk",
+        "special_zones_cemeteries",
+        "special_zones_spa",
         "mpzp_pog_relation",
     ]
     # Osuwiska (SOPO10k, #315) są w zakresie; tu źródło nie jest zamrożone, więc sekcja to „brak” (obok pokrycia terenu).

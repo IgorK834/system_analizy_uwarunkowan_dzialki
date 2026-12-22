@@ -59,6 +59,7 @@ ROUTES: Final[tuple[str, ...]] = (
     "document",
     "sopo",
     "pig_geology",
+    "cpk_wfs",
 )
 
 
@@ -88,6 +89,8 @@ def route_of(request: httpx.Request) -> str | None:
         "/geoinz/pmgip300k/" in path or "/hydrogeologia/cbdh_otwory/" in path or "/cbdg_otwory/MapServer" in path
     ):
         return "pig_geology"
+    if host == "mapy.geoportal.gov.pl" and "/CPK/CentralnyPortKomunikacyjny" in path:
+        return "cpk_wfs"
     if host == DOCUMENT_URL_HOST:
         return "document"
     return None
@@ -234,6 +237,18 @@ def healthy_pig_geology(request: httpx.Request) -> Reply:
     return Reply(b'{"features": []}', content_type="application/json")
 
 
+def healthy_cpk_wfs(_request: httpx.Request) -> Reply:
+    """Port Polska (#322): poprawna, pusta kolekcja WFS 2.0 (``numberMatched=0``) — status podwarstwy ``no_match`` (sprawdzono, brak obszaru).
+
+    Prawdziwe odpowiedzi usługi są zamrożone w ``fixtures/source_contracts/cpk_wfs`` (kontrakt).
+    """
+    body = (
+        b'<?xml version="1.0" encoding="UTF-8"?><wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs/2.0" '
+        b'numberMatched="0" numberReturned="0" timeStamp="2026-12-22T00:00:00"/>'
+    )
+    return Reply(body, content_type="text/xml; subtype=gml/3.2")
+
+
 HEALTHY: Final[dict[str, Callable[[httpx.Request], Reply]]] = {
     "uldk": lambda _r: healthy_uldk(),
     "kimpzp": lambda _r: healthy_kimpzp(),
@@ -249,6 +264,7 @@ HEALTHY: Final[dict[str, Callable[[httpx.Request], Reply]]] = {
     "document": lambda _r: healthy_document(),
     "sopo": healthy_sopo,
     "pig_geology": healthy_pig_geology,
+    "cpk_wfs": healthy_cpk_wfs,
 }
 
 

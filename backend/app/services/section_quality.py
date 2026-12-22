@@ -44,6 +44,7 @@ from app.schemas.source import (
 from app.services.egib import egib_from_snapshot
 from app.services.land_cover import land_cover_from_snapshot
 from app.services.geology import geology_from_snapshot
+from app.services.special_zones import special_zones_from_snapshot
 from app.services.landslides import landslides_from_snapshot
 from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
 from app.services.risks import risk_sections_from_snapshot
@@ -297,6 +298,9 @@ def _drafts(response: AnalyzeResponse) -> dict[str, _Draft]:
         "egib": _egib(response),
         "landslides": _landslides(response),
         "geology": _geology(response),
+        "special_zones_cpk": _special_zones_cpk(response),
+        "special_zones_cemeteries": _special_zones_cemeteries(response),
+        "special_zones_spa": _special_zones_spa(response),
         "mpzp_pog_relation": _relation(response.pog),
     }
 
@@ -581,3 +585,53 @@ def _geology(response: AnalyzeResponse) -> _Draft:
             codes.append("GEOLOGY_PARTIAL")
         return _Draft("partial" if partial else "available", section.source, partial, list(dict.fromkeys(codes)))
     return _Draft(section.status, section.source, section.status == "unavailable", list(dict.fromkeys(codes or ["GEOLOGY_UNAVAILABLE"])))
+
+
+def _zones_codes(status: str, reason: str | None, fallback: str) -> list[str]:
+    return [reason] if reason else ([fallback] if status in {"unavailable", "no_coverage"} else [])
+
+
+def _special_zones_cpk(response: AnalyzeResponse) -> _Draft:
+    """Obszary CPK (#322): ``available`` także dla pustego wyniku (sprawdzono), ``partial`` gdy któraś warstwa WFS nie odpowiedziała."""
+    section = response.special_zones or special_zones_from_snapshot(None)
+    block = section.cpk
+    if block is None:
+        if section.status == "unknown":
+            return _Draft("unknown", None, False, ["SPECIAL_ZONES_NOT_RECORDED"])
+        return _Draft("unavailable", None, True, _zones_codes("unavailable", section.reason_code, "SPECIAL_ZONES_UNAVAILABLE"))
+    codes = _zones_codes(block.status, block.reason_code, "SPECIAL_ZONES_CPK_UNAVAILABLE")
+    if block.status in {"available", "no_match"}:
+        partial = bool(block.layers_failed)
+        return _Draft("partial" if partial else "available", block.source, partial, list(dict.fromkeys(codes)))
+    return _Draft(block.status, block.source, block.status == "unavailable", list(dict.fromkeys(codes)))
+
+
+def _special_zones_cemeteries(response: AnalyzeResponse) -> _Draft:
+    """Cmentarze (#322): ``partial`` gdy promień wykracza poza zasięg wydania BDOT10k; brak wydania lub klasy to ``no_coverage``."""
+    section = response.special_zones or special_zones_from_snapshot(None)
+    block = section.cemeteries
+    if block is None:
+        if section.status == "unknown":
+            return _Draft("unknown", None, False, ["SPECIAL_ZONES_NOT_RECORDED"])
+        return _Draft("unavailable", None, True, _zones_codes("unavailable", section.reason_code, "SPECIAL_ZONES_UNAVAILABLE"))
+    codes = _zones_codes(block.status, block.reason_code, "SPECIAL_ZONES_CEMETERIES_UNAVAILABLE")
+    if block.status in {"available", "no_match"}:
+        partial = block.search_area_within_coverage is False
+        return _Draft("partial" if partial else "available", block.source, partial, list(dict.fromkeys(codes)))
+    return _Draft(block.status, block.source, block.status == "unavailable", list(dict.fromkeys(codes)))
+
+
+def _special_zones_spa(response: AnalyzeResponse) -> _Draft:
+    """Uzdrowiska (#322): gmina w rejestrze to ``partial`` (położenie względem stref A, B, C nieustalone); brak wpisu to ``available``."""
+    section = response.special_zones or special_zones_from_snapshot(None)
+    block = section.spa
+    if block is None:
+        if section.status == "unknown":
+            return _Draft("unknown", None, False, ["SPECIAL_ZONES_NOT_RECORDED"])
+        return _Draft("unavailable", None, True, _zones_codes("unavailable", section.reason_code, "SPECIAL_ZONES_UNAVAILABLE"))
+    codes = _zones_codes(block.status, block.reason_code, "SPECIAL_ZONES_SPA_REGISTER_UNAVAILABLE")
+    if block.status == "available":
+        return _Draft("partial", block.source, True, list(dict.fromkeys(codes)))
+    if block.status == "no_match":
+        return _Draft("available", block.source, False, list(dict.fromkeys(codes)))
+    return _Draft(block.status, block.source, block.status == "unavailable", list(dict.fromkeys(codes)))

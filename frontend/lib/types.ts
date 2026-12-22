@@ -1617,6 +1617,108 @@ export type GeologyResult = {
   warnings: string[];
 };
 
+export type SpecialZoneRelation = "within_or_near" | "outside";
+export type SpecialZoneThresholdState = "within" | "threshold_band" | "beyond";
+export type CpkZoneKind = "pre_emption" | "investment_ban" | "survey_right" | "reservation_plan";
+
+type SpecialZonesBlockBase = {
+  status: BdotContextStatus;
+  reason_code: string | null;
+  source: SourceMetadata | null;
+  warnings: string[];
+};
+
+export type CpkItem = {
+  item_id: string;
+  kind: CpkZoneKind;
+  layer: string;
+  title: string | null;
+  legal_basis: string | null;
+  annex: string | null;
+  relation: SpecialZoneRelation;
+  /** Poza pasem tolerancji: odległość zaokrąglona do 10 m (nigdy 0); w pasie null. */
+  distance_m: number | null;
+  geometry_geojson: Record<string, unknown> | null;
+};
+
+export type CpkBlock = SpecialZonesBlockBase & {
+  radius_m: number | null;
+  layers_failed: string[];
+  summary: {
+    count: number;
+    counts_by_kind: Record<string, number>;
+    within_or_near_count: number;
+    nearest_distance_m: number | null;
+    pre_emption_within_or_near: boolean;
+  } | null;
+  items: CpkItem[];
+  items_truncated: boolean;
+};
+
+export type CemeteryItem = {
+  item_id: string;
+  kind: string;
+  relation: SpecialZoneRelation;
+  distance_m: number | null;
+  near_state: SpecialZoneThresholdState;
+  presence_state: SpecialZoneThresholdState;
+  geometry_geojson: Record<string, unknown> | null;
+};
+
+export type CemeteriesBlock = SpecialZonesBlockBase & {
+  radius_m: number | null;
+  search_area_within_coverage: boolean | null;
+  summary: {
+    count: number;
+    within_or_near_count: number;
+    nearest_distance_m: number | null;
+    near_state: SpecialZoneThresholdState | null;
+    presence_state: SpecialZoneThresholdState | null;
+  } | null;
+  items: CemeteryItem[];
+  items_truncated: boolean;
+};
+
+export type SpaItem = {
+  kind: "spa" | "spa_protection_area";
+  name: string;
+  commune_name: string | null;
+  county: string | null;
+  voivodeship: string | null;
+  legal_basis: string | null;
+  zone_a_ha: number | null;
+  zone_b_ha: number | null;
+  zone_c_ha: number | null;
+  total_ha: number | null;
+};
+
+export type SpaBlock = SpecialZonesBlockBase & {
+  commune_teryt6: string | null;
+  register_version: string | null;
+  zones_located: false;
+  items: SpaItem[];
+};
+
+export type ClosedAreasBlock = SpecialZonesBlockBase;
+
+/** Strefy ochronne i ograniczenia specjalne (#322): CPK, cmentarze, uzdrowiska, tereny zamknięte; brak wpisu nie dowodzi braku ograniczenia. */
+export type SpecialZonesResult = {
+  schema_version: string;
+  status: BdotContextStatus;
+  reason_code: string | null;
+  distance_reference: string;
+  positional_tolerance_m: number;
+  distance_rounding_m: number;
+  cpk: CpkBlock | null;
+  cemeteries: CemeteriesBlock | null;
+  spa: SpaBlock | null;
+  closed_areas: ClosedAreasBlock | null;
+  /** Klucze zagadnień poza zakresem sekcji (etykiety: kategoria `special_zones_not_covered`). */
+  not_covered: string[];
+  interpretation_note: string;
+  warnings: string[];
+};
+
 /** Status sekcji według kontraktu źródła (BK-504) — niezależny od świeżości. */
 export type SectionQualityStatus =
   | "available"
@@ -1646,6 +1748,9 @@ export type SectionQualityKey =
   | "egib"
   | "landslides"
   | "geology"
+  | "special_zones_cpk"
+  | "special_zones_cemeteries"
+  | "special_zones_spa"
   | "mpzp_pog_relation";
 
 export type FreshnessAssessment = {
@@ -1985,6 +2090,8 @@ export type AnalyzeResponse = {
   heritage?: HeritageResult | null;
   /** Geologia i wody podziemne z PIG-PIB (#320); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
   geology?: GeologyResult | null;
+  /** Strefy ochronne i ograniczenia specjalne (#322); brak pola (starsze odpowiedzi) jest traktowany jak status unknown. */
+  special_zones?: SpecialZonesResult | null;
   /** Macierz kompletności i świeżości sekcji; brak pola = odpowiedź sprzed BK-504. */
   section_quality?: SectionQualityMatrix | null;
   /** Kompletność analizy (AU-104); brak pola = odpowiedź sprzed AU-104 (UI pokazuje wtedy sam status). */

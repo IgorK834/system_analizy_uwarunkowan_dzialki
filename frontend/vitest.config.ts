@@ -39,6 +39,7 @@ export default defineConfig({
         "lib/bdot.ts",
         "lib/landslides.ts",
         "lib/geology.ts",
+        "lib/specialZones.ts",
         "lib/heritage.ts",
         "lib/area.ts",
         "lib/watch.ts",

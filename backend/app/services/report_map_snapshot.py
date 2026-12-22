@@ -541,6 +541,17 @@ def _environment_map(
             "fill": "#1f78b4", "outline": "#0b3c66", "pattern": None},
             [_feature(item.item_id, item.name or ("otwór" if item.kind == "borehole" else "obiekt hydrogeologiczny"),
                       _clip_geojson(item.geometry_geojson, clip)) for item in geology.objects.items]))
+    zones = getattr(response, "special_zones", None)
+    if zones is not None and zones.cpk is not None and any(item.geometry_geojson for item in zones.cpk.items):
+        layers.append(_layer("special_zones_cpk", {**styles["nature"], "label": "Obszary Portu Polska (CPK)",
+            "fill": "#e07b7b", "outline": "#8a1c1c", "pattern": None},
+            [_feature(item.item_id, item.title or "obszar CPK", _clip_geojson(item.geometry_geojson, clip))
+             for item in zones.cpk.items if item.geometry_geojson]))
+    if zones is not None and zones.cemeteries is not None and any(item.geometry_geojson for item in zones.cemeteries.items):
+        layers.append(_layer("special_zones_cemeteries", {**styles["nature"], "label": "Cmentarze BDOT10k",
+            "fill": "#9a9a9a", "outline": "#3d3d3d", "pattern": None},
+            [_feature(item.item_id, item.kind, _clip_geojson(item.geometry_geojson, clip))
+             for item in zones.cemeteries.items if item.geometry_geojson]))
     heritage = getattr(response, "heritage", None)
     if heritage is not None and any(item.geometry_geojson for item in heritage.objects):
         layers.append(_layer("heritage", {**styles["nature"], "label": "Zabytki NID (Pomniki Historii, UNESCO)",
@@ -747,6 +758,11 @@ def _map_data_provenance(response: Any, map_id: str) -> tuple[list[str], list[in
         geology = getattr(response, "geology", None)
         if geology is not None and geology.objects is not None and geology.objects.items and geology.source is not None:
             sources.append(geology.source)
+        zones = getattr(response, "special_zones", None)
+        if zones is not None:
+            for block in (zones.cpk, zones.cemeteries):
+                if block is not None and any(item.geometry_geojson for item in block.items) and block.source is not None:
+                    sources.append(block.source)
         heritage = getattr(response, "heritage", None)
         if heritage is not None and any(item.geometry_geojson for item in heritage.objects) and heritage.source is not None:
             sources.append(heritage.source)

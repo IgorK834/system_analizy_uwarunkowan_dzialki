@@ -97,13 +97,15 @@ def _unavailable_source(section: str) -> RiskSectionResult:
 def test_all_sections_in_scope_checked_gives_complete_with_the_scope_listed() -> None:
     completeness = build_completeness(_base())
 
-    assert completeness.complete and completeness.rule_version == RULE_VERSION == "completeness/1.5"
+    assert completeness.complete and completeness.rule_version == RULE_VERSION == "completeness/1.6"
     assert (completeness.checked, completeness.total) == (11, 11)
     # Od Task 23.2–23.3 droga i zabudowa sąsiednia mają kontrakt źródła (BDOT10k) i wchodzą do zakresu. Od AU-212 sekcja EGiB
     # jest poza zakresem, dopóki nie ma potwierdzonego kontraktu powiatu (tu: odpowiedź bez sekcji = zapis sprzed AU-212).
-    assert {item.section for item in completeness.sections if item.state == "out_of_scope"} == {"utilities", "egib", "landslides", "geology"}
+    assert {item.section for item in completeness.sections if item.state == "out_of_scope"} == {
+        "utilities", "egib", "landslides", "geology", "special_zones_cpk", "special_zones_cemeteries", "special_zones_spa",
+    }  # #322: zapis bez sekcji stref ochronnych = poza zakresem
     assert completeness.headline.startswith("Sprawdzono wszystkie 11 sekcji w zakresie analizy.")
-    assert "Poza zakresem: uzbrojenie terenu, dane ewidencyjne (EGiB), osuwiska i ruchy masowe, geologia i wody podziemne." in completeness.headline
+    assert "Poza zakresem: uzbrojenie terenu, dane ewidencyjne (EGiB), osuwiska i ruchy masowe, geologia i wody podziemne, obszary CPK, cmentarze, uzdrowiska." in completeness.headline
 
 
 def test_header_status_is_derived_from_completeness_and_never_set_by_hand() -> None:
@@ -449,7 +451,7 @@ def test_out_of_scope_sections_are_listed_not_silently_dropped() -> None:
 
     assert [item.section for item in completeness.sections] == [
         "parcel", "mpzp", "pog", "pog_overlays", "flood", "nature", "terrain", "utilities", "transport", "land_cover", "egib",
-        "buildings", "landslides", "geology", "mpzp_pog_relation",
+        "buildings", "landslides", "geology", "special_zones_cpk", "special_zones_cemeteries", "special_zones_spa", "mpzp_pog_relation",
     ]
     assert all(item.label and item.short_label for item in completeness.sections)
 
@@ -496,11 +498,11 @@ def test_record_from_before_au104_is_reconstructed_and_labelled() -> None:
 
 
 def test_result_contract_version_changes_the_cache_signature() -> None:
-    assert "+completeness-v1.5" in RESULT_CONTRACT_VERSION and "+road-v1.0" in RESULT_CONTRACT_VERSION
-    assert "+buildings-v1.1" in RESULT_CONTRACT_VERSION and "+quality-v1.7" in RESULT_CONTRACT_VERSION
+    assert "+completeness-v1.6" in RESULT_CONTRACT_VERSION and "+road-v1.0" in RESULT_CONTRACT_VERSION
+    assert "+buildings-v1.1" in RESULT_CONTRACT_VERSION and "+quality-v1.8" in RESULT_CONTRACT_VERSION
     # AU-210/211/212: geometria, skład terenu i EGiB są częścią kontraktu wyniku, więc zmieniają sygnaturę cache.
     assert all(part in RESULT_CONTRACT_VERSION for part in ("+geometry-v1.1", "+area-v1.0", "+egib-v1.0"))
-    assert all(part in RESULT_CONTRACT_VERSION for part in ("+completeness-v1.5", "+landslides-v1.1", "+heritage-v1.0", "+geology-v1.0"))
+    assert all(part in RESULT_CONTRACT_VERSION for part in ("+completeness-v1.6", "+landslides-v1.1", "+heritage-v1.0", "+geology-v1.0"))
     assert len(RESULT_CONTRACT_VERSION) <= 256  # kolumna analyses.result_contract_version
 
 
@@ -513,3 +515,28 @@ def test_matrix_from_the_response_is_reused_instead_of_being_assessed_twice() ->
 
     assert explicit.model_dump() == matrix.model_dump()
     assert isinstance(base.sources[0], SourceMetadata) and TerrainResult.__name__
+
+
+# --- strefy ochronne (#322): sekcja informacyjna ------------------------------------------------------------------------------
+
+
+def test_special_zones_are_checked_when_available_or_partial_missing_when_the_source_failed_and_out_of_scope_when_off() -> None:
+    from app.modules.analysis.application.special_zones import CemeteriesOutcome, analyze_cpk, analyze_spa
+    from app.modules.analysis.infrastructure.spa_register import JsonSpaRegister
+    from app.services.special_zones import build_special_zones, disabled_special_zones
+    from tests.special_zones_support import case_wkt, cpk_source
+
+    cpk = analyze_cpk(cpk_source("baranow_zaby_83")[0], case_wkt("baranow_zaby_83"), radius_m=500.0, candidate_limit=50)
+    spa_in_register = analyze_spa(JsonSpaRegister(), "121011")  # gmina w rejestrze: wynik „częściowy” (strefy A, B, C nieustalone)
+    no_release = CemeteriesOutcome("no_coverage", "SPECIAL_ZONES_CEMETERIES_NO_BDOT_RELEASE", radius_m=300.0)
+    states = _states(_base(special_zones=build_special_zones(cpk, no_release, spa_in_register)))
+    assert states["special_zones_cpk"] == "checked" and states["special_zones_spa"] == "checked"
+    assert states["special_zones_cemeteries"] == "out_of_scope"  # brak wydania BDOT10k: poza zakresem, nie „brak cmentarza”
+
+    broken = CemeteriesOutcome("unavailable", "QUERY_TIMEOUT", radius_m=300.0)
+    failed = build_special_zones(analyze_cpk(None, None, radius_m=500.0, candidate_limit=50), broken, analyze_spa(None, None))
+    assert _states(_base(special_zones=failed))["special_zones_cemeteries"] == "missing"  # źródło nie odpowiedziało: jawny brak
+    assert _states(_base(special_zones=failed))["special_zones_cpk"] == "missing"
+
+    off = _states(_base(special_zones=disabled_special_zones()))
+    assert {off["special_zones_cpk"], off["special_zones_cemeteries"], off["special_zones_spa"]} == {"out_of_scope"}

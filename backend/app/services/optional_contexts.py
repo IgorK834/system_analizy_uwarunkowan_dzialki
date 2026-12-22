@@ -29,6 +29,7 @@ from app.modules.analysis.application.additional import (
 from app.modules.analysis.composition import (
     analyze_air_quality_section,
     analyze_geology_context_section,
+    analyze_special_zones_cpk_section,
     analyze_geology_section,
     analyze_landslides_section,
     analyze_hydrogeology_section,
@@ -60,6 +61,16 @@ from app.modules.analysis.application.geology import GeologyOutcome
 from app.modules.analysis.application.landslides import LandslidesOutcome
 from app.modules.analysis.domain.geology import REASON_UNEXPECTED_ERROR as GEOLOGY_UNEXPECTED_ERROR
 from app.schemas.geology import GeologyResult
+from app.modules.analysis.application.special_zones import CemeteriesOutcome, CpkOutcome, SpaOutcome
+from app.modules.analysis.domain.special_zones import REASON_UNEXPECTED_ERROR as ZONES_UNEXPECTED_ERROR
+from app.schemas.special_zones import SpecialZonesResult
+from app.services.special_zones import (
+    build_special_zones,
+    disabled_special_zones,
+    failed_special_zones,
+    special_zones_sources,
+    special_zones_warnings,
+)
 from app.services.geology import build_geology, disabled_geology, failed_geology, geology_sources, geology_warnings
 from app.modules.analysis.domain.landslides import REASON_UNEXPECTED_ERROR as LANDSLIDES_UNEXPECTED_ERROR
 from app.schemas.landslides import LandslidesResult
@@ -97,6 +108,7 @@ class NetworkContexts:
     air: AirQualityOutcome | None = None
     landslides: LandslidesOutcome | None = None
     geology_context: GeologyOutcome | None = None
+    special_zones_cpk: CpkOutcome | None = None
 
 
 @dataclass(frozen=True)
@@ -107,6 +119,7 @@ class OptionalContexts:
     permits: PermitsResult
     landslides: LandslidesResult
     geology: GeologyResult
+    special_zones: SpecialZonesResult | None = None
 
     def fields(self) -> dict[str, Any]:
         """Pola ``AnalyzeResponse`` z sekcjami opcjonalnymi."""
@@ -117,6 +130,7 @@ class OptionalContexts:
             "permits": self.permits,
             "landslides": self.landslides,
             "geology": self.geology,
+            "special_zones": self.special_zones,
         }
 
     def sources(self) -> list[SourceMetadata]:
@@ -125,6 +139,7 @@ class OptionalContexts:
             *additional_sources(self.additional_constraints),
             *landslides_sources(self.landslides),
             *geology_sources(self.geology),
+            *special_zones_sources(self.special_zones),
         ]
 
     def warnings(self) -> list[WarningMessage]:
@@ -134,6 +149,7 @@ class OptionalContexts:
             *accessibility_warnings(self.accessibility),
             *landslides_warnings(self.landslides),
             *geology_warnings(self.geology),
+            *special_zones_warnings(self.special_zones),
         ]
 
 
@@ -191,11 +207,16 @@ async def start_network_contexts(
             "geology", analyze_geology_context_section, geometry.wkt,
             fallback=GeologyOutcome("unknown", GEOLOGY_UNEXPECTED_ERROR, radius_m=float(settings.geology_radius_m)),
         )
+    if settings.special_zones_enabled:
+        tasks["special_zones_cpk"] = _guarded(
+            "special_zones_cpk", analyze_special_zones_cpk_section, geometry.wkt,
+            fallback=CpkOutcome("unknown", ZONES_UNEXPECTED_ERROR, radius_m=float(settings.special_zones_cpk_radius_m)),
+        )
     done = dict(zip(tasks, await asyncio.gather(*tasks.values())))
     return NetworkContexts(
         done.get("market", missing_market("unavailable", "FEATURE_DISABLED")), done.get("hydrogeology"), geometry, reference_date,
         parcel_identifier, polygon, done.get("noise"), done.get("geology"), done.get("air"), done.get("landslides"),
-        done.get("geology_context"),
+        done.get("geology_context"), done.get("special_zones_cpk"),
     )
 
 
@@ -266,8 +287,30 @@ def _geology(network: NetworkContexts) -> GeologyResult:
         return failed_geology(type(exc).__name__)
 
 
+def _special_zones(
+    network: NetworkContexts, cemeteries: CemeteriesOutcome | None, spa: SpaOutcome | None
+) -> SpecialZonesResult:
+    """Strefy ochronne: CPK z zapytania sieciowego, cmentarze (BDOT10k) i rejestr uzdrowisk z lokalnych wyników; wyłączenie i błąd to jawny brak."""
+    if not settings.special_zones_enabled or network.special_zones_cpk is None:
+        return disabled_special_zones()
+    try:
+        return build_special_zones(
+            network.special_zones_cpk,
+            cemeteries or CemeteriesOutcome("unknown", ZONES_UNEXPECTED_ERROR, radius_m=float(settings.special_zones_cemetery_radius_m)),
+            spa or SpaOutcome("unknown", ZONES_UNEXPECTED_ERROR),
+        )
+    except Exception as exc:  # noqa: BLE001
+        log_analysis_event("section_error", section="special_zones", status=type(exc).__name__)
+        return failed_special_zones(type(exc).__name__)
+
+
 def finalize_optional_contexts(
-    network: NetworkContexts, *, terrain: TerrainResult | None, land_cover: LandCoverResult | None
+    network: NetworkContexts,
+    *,
+    terrain: TerrainResult | None,
+    land_cover: LandCoverResult | None,
+    cemeteries: CemeteriesOutcome | None = None,
+    spa: SpaOutcome | None = None,
 ) -> OptionalContexts:
     """Składa sekcję dodatkowych uwarunkowań z wyników sieciowych, NMT i pokrycia terenu (bez dodatkowych zapytań)."""
     if not settings.additional_constraints_enabled:
@@ -289,5 +332,6 @@ def finalize_optional_contexts(
         permits=_permits(network),
         landslides=_landslides(network),
         geology=_geology(network),
+        special_zones=_special_zones(network, cemeteries, spa),
     )
 

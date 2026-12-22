@@ -252,7 +252,8 @@ def warnings_from_domain_messages(
 # 1.4 (AU-212): sekcja ``egib`` (nieosobowe dane ewidencyjne) w macierzy; źródło ``egib_powiat_wfs``.
 # 1.6 (#315): sekcja ``landslides`` (osuwiska SOPO10k) w macierzy; źródło ``sopo_rest``.
 # 1.7 (#320): sekcja ``geology`` (warunki budowlane 1:300 000, CBDH, CBDG) w macierzy; źródło ``pig_geology_rest``.
-QUALITY_RESULT_SCHEMA_VERSION = "1.7"
+# 1.8 (#322): trzy sekcje ``special_zones_cpk`` (``cpk_wfs``), ``special_zones_cemeteries`` (``bdot10k``) i ``special_zones_spa`` (``mz_spa_register``).
+QUALITY_RESULT_SCHEMA_VERSION = "1.8"
 
 SectionKey = Literal[
     "parcel",
@@ -269,6 +270,9 @@ SectionKey = Literal[
     "egib",
     "landslides",
     "geology",
+    "special_zones_cpk",
+    "special_zones_cemeteries",
+    "special_zones_spa",
     "mpzp_pog_relation",
 ]
 
@@ -480,7 +484,7 @@ class SectionQualityMatrix(BaseModel):
 
 # 1.1: transport i zabudowa sąsiednia wchodzą do zakresu kompletności (``completeness/1.1``).
 # 1.3 (AU-212): sekcja ``egib`` w zakresie kompletności; bez potwierdzonego kontraktu powiatu jest poza zakresem.
-COMPLETENESS_RESULT_SCHEMA_VERSION = "1.5"
+COMPLETENESS_RESULT_SCHEMA_VERSION = "1.6"
 
 # ``checked`` — sekcja sprawdzona w źródle (``available`` albo potwierdzone ``no_match``); ``missing`` — brak
 # wiarygodnego wyniku (częściowy, niedostępny, brak pokrycia, nieustalony…); ``out_of_scope`` — sekcja poza zakresem

@@ -716,3 +716,76 @@ async def analyze_heritage_section(
             plan=plan,
             warnings=("Wystąpił nieoczekiwany błąd kontekstu zabytków — rejestrów NID nie sprawdzono.",),
         )
+
+
+# --- Strefy ochronne i ograniczenia specjalne (#322, AU-216) ------------------------------------------------------------------
+
+
+def analyze_special_zones_cpk_section(
+    parcel_wkt: str | None, *, catalog: DataSourceCatalog | None = None, client: OgcClient | None = None
+):  # type: ignore[no-untyped-def]
+    """Obszary CPK z WFS GUGiK; bez potwierdzonego kontraktu nie wykonuje żądania (``unavailable``)."""
+    from app.modules.analysis.application.special_zones import CpkOutcome, analyze_cpk
+    from app.modules.analysis.domain.special_zones import CPK_SOURCE_ID, REASON_UNEXPECTED_ERROR as ZONES_UNEXPECTED_ERROR
+    from app.modules.analysis.infrastructure.cpk_wfs import CpkWfsSource
+
+    radius = float(settings.special_zones_cpk_radius_m)
+    limit = int(settings.special_zones_candidate_limit)
+    try:
+        entry = ensure_source_runnable(CPK_SOURCE_ID, catalog)
+    except CatalogError:
+        return analyze_cpk(None, parcel_wkt, radius_m=radius, candidate_limit=limit)
+    try:
+        return _with_ogc(
+            CPK_SOURCE_ID, CpkWfsSource.urls(entry),
+            {
+                "total_timeout_seconds": settings.special_zones_timeout_seconds,
+                "read_timeout_seconds": min(20.0, settings.special_zones_timeout_seconds),
+                "max_response_bytes": settings.special_zones_max_response_bytes,
+                "max_total_bytes": settings.special_zones_max_response_bytes * 4,
+                "retries": 1,
+            },
+            client, lambda ogc: analyze_cpk(CpkWfsSource(entry, ogc), parcel_wkt, radius_m=radius, candidate_limit=limit),
+        )
+    except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
+        logger.exception("Nieoczekiwany błąd obszarów CPK")
+        return CpkOutcome("unknown", ZONES_UNEXPECTED_ERROR, radius_m=radius)
+
+
+def analyze_special_zones_cemeteries_section(session: Session, parcel_geometry: BaseGeometry, *, catalog: DataSourceCatalog | None = None):  # type: ignore[no-untyped-def]
+    """Cmentarze z lokalnego wydania BDOT10k; błąd to ``unavailable``, nigdy „brak cmentarza”."""
+    from app.modules.analysis.application.special_zones import CemeteriesOutcome, analyze_cemeteries
+    from app.modules.analysis.domain.special_zones import REASON_UNEXPECTED_ERROR as ZONES_UNEXPECTED_ERROR
+
+    radius = float(settings.special_zones_cemetery_radius_m)
+    limit = int(settings.special_zones_candidate_limit)
+    if not _bdot_runnable(catalog):
+        return analyze_cemeteries(parcel_geometry.wkt, None, radius_m=radius, candidate_limit=limit)
+    try:
+        index = PostgisBdotIndex(session, statement_timeout_ms=settings.special_zones_statement_timeout_ms)
+        return analyze_cemeteries(parcel_geometry.wkt, index, radius_m=radius, candidate_limit=limit)
+    except Exception:  # noqa: BLE001 - granica sekcji informacyjnej
+        logger.exception("Nieoczekiwany błąd kontekstu cmentarzy")
+        return CemeteriesOutcome(
+            "unavailable", ZONES_UNEXPECTED_ERROR, radius_m=radius,
+            warnings=("Wystąpił nieoczekiwany błąd kontekstu cmentarzy — odległości nie policzono.",),
+        )
+
+
+def analyze_special_zones_spa_section(parcel_identifier: str | None, *, register=None):  # type: ignore[no-untyped-def]
+    """Status uzdrowiskowy gminy z migawki rejestru Ministra Zdrowia; polygon i złożenie nie mają gminy (``unknown``)."""
+    import re
+
+    from app.modules.analysis.application.special_zones import SpaOutcome, analyze_spa
+    from app.modules.analysis.domain.special_zones import REASON_UNEXPECTED_ERROR as ZONES_UNEXPECTED_ERROR
+    from app.modules.analysis.infrastructure.spa_register import default_register
+
+    commune = None
+    if parcel_identifier:
+        match = re.match(r"^(\d{6})_\d\.", parcel_identifier)
+        commune = match.group(1) if match else None
+    try:
+        return analyze_spa(register or default_register(), commune)
+    except Exception:  # noqa: BLE001 - uszkodzona migawka to „rejestr niedostępny”
+        logger.exception("Nieoczekiwany błąd rejestru uzdrowisk")
+        return SpaOutcome("unavailable", ZONES_UNEXPECTED_ERROR, commune)

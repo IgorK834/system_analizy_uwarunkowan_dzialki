@@ -25,6 +25,7 @@ from app.modules.imports.application.bdot10k_import import (
     Bdot10kPublicationResult,
 )
 from app.modules.imports.domain.bdot10k import BDOT10K_SOURCE_ID, scope_key
+from app.modules.imports.domain.bdot_network import CEMETERY_LAYER
 from app.modules.imports.infrastructure.artifacts import LocalArtifactStore
 from app.modules.imports.infrastructure.repository import SqlAlchemyImportRepository
 
@@ -115,6 +116,11 @@ class SqlAlchemyBdot10kRepository(SqlAlchemyImportRepository):
             elif publication.network and not self._has_network(data_release.id):
                 # Wydanie sprzed BK-803 (ta sama paczka, bez ścieżek i przystanków): uzupełnienie w miejscu zamiast nowej etykiety wydania.
                 self._insert_network(data_release.id, publication)
+                self._merge_class_stats(data_release.id, publication)
+                backfilled = True
+            elif "cemeteries" in publication.class_stats and not self._has_class_stats(data_release.id, "cemeteries"):
+                # Wydanie sprzed #322 (ta sama paczka, bez cmentarzy): uzupełnienie w miejscu tylko o wiersze OT_KUSC_A.
+                self._insert_network(data_release.id, publication, only_class=CEMETERY_LAYER)
                 self._merge_class_stats(data_release.id, publication)
                 backfilled = True
             run.data_release_id = data_release.id
@@ -226,11 +232,16 @@ class SqlAlchemyBdot10kRepository(SqlAlchemyImportRepository):
             select(func.count()).select_from(BdotNetworkFeature).where(BdotNetworkFeature.data_release_id == release_id)
         ).scalar_one())
 
-    def _insert_network(self, release_id: int, publication: Bdot10kPublication) -> None:
+    def _has_class_stats(self, release_id: int, key: str) -> bool:
+        stats = self.session.execute(select(BdotRelease.class_stats).where(BdotRelease.data_release_id == release_id)).scalar_one_or_none()
+        return isinstance(stats, dict) and key in stats
+
+    def _insert_network(self, release_id: int, publication: Bdot10kPublication, *, only_class: str | None = None) -> None:
         network_stmt = insert(cast(Table, BdotNetworkFeature.__table__)).values(
             geometry=func.ST_SetSRID(func.ST_GeomFromWKB(bindparam("geometry_wkb", type_=LargeBinary)), 2180)
         )
-        for chunk in _batches(publication.network, BATCH_SIZE):
+        rows = tuple(row for row in publication.network if only_class is None or row.class_code == only_class)
+        for chunk in _batches(rows, BATCH_SIZE):
             self.session.execute(network_stmt, [
                 {"data_release_id": release_id, "class_code": row.class_code, "local_id": row.local_id, "kind": row.kind,
                  "position": row.position, "existence_category": row.existence_category,
@@ -241,7 +252,7 @@ class SqlAlchemyBdot10kRepository(SqlAlchemyImportRepository):
     def _merge_class_stats(self, release_id: int, publication: Bdot10kPublication) -> None:
         row = self.session.execute(select(BdotRelease).where(BdotRelease.data_release_id == release_id)).scalar_one()
         merged = dict(row.class_stats or {})
-        for key in ("paths", "stops"):
+        for key in ("paths", "stops", "cemeteries"):
             if key in publication.class_stats:
                 merged[key] = dict(publication.class_stats[key])
         row.class_stats = merged  # nowy obiekt: JSONB nie śledzi mutacji w miejscu

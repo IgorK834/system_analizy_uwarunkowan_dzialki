@@ -33,6 +33,7 @@ from app.schemas.power_lines import PowerLinesResult
 from app.schemas.landslides import LandslidesResult
 from app.schemas.heritage import HeritageResult
 from app.schemas.geology import GeologyResult
+from app.schemas.special_zones import SpecialZonesResult
 from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EvidenceRegion, ReferenceTrace
 
 from app.core.access_control import make_analysis_token
@@ -2702,6 +2703,17 @@ class AnalyzeResponse(BaseModel):
             "źródła nie podają głębokości zwierciadła wody ani profilu litologicznego (pole not_covered). Brak poligonu mapy to brak "
             "pokrycia (no_coverage), a brak obiektów w promieniu nie dowodzi braku wody; unavailable nie oznacza braku ograniczeń. "
             "null — odpowiedź sprzed #320."
+        ),
+    )
+    special_zones: SpecialZonesResult | None = Field(
+        default=None,
+        description=(
+            "Strefy ochronne i ograniczenia specjalne (#322): obszary Portu Polska (CPK; prawo pierwokupu, zakazy inwestycyjne, prawo badań, "
+            "plany rezerwacji) z WFS GUGiK, cmentarze z BDOT10k z progami 50 m i 300 m, status uzdrowiskowy gminy z rejestru Ministra Zdrowia "
+            "(tylko poziom gminy, bez granic stref A, B, C) oraz tereny zamknięte (brak publicznego źródła: no_coverage). Położenie to pasmo "
+            "tolerancji ±10 m (within_or_near/outside), odległości zaokrąglone do 10 m, bez pola i udziału przecięcia, bo mapy źródłowe są "
+            "w skali 1:10 000 lub mniejszej, a obrys działki z EGiB jest wielokrotnie dokładniejszy. Sekcja informacyjna, nie opinia prawna: "
+            "brak wpisu (no_match), no_coverage, unavailable i unknown nie oznaczają braku ograniczenia. null — odpowiedź sprzed #322."
         ),
     )
     heritage: HeritageResult | None = Field(

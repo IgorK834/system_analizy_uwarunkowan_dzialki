@@ -281,6 +281,26 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `geology.source.*` | 9 | Tabela 5.8 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `geology.interpretation_note` | 5 | Uwaga pod nagłówkiem „Geologia i wody podziemne” i w sekcji 10 | metadane |
 | `geology.*` | 5 | Tabele 5.7–5.9 — status sekcji, promień, kod przyczyny i ostrzeżenia | wynik obliczenia |
+| `special_zones.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
+| `special_zones.cpk.items[].geometry_geojson` | 5 | Mapa 5 (obszary CPK) i layers/special_zones_cpk.geojson w ZIP (dane pochodne: przycięte do promienia) | fakt źródłowy |
+| `special_zones.cpk.items[].relation` | 5 | Tabela 5.11 — położenie jako pasmo tolerancji ±10 m (within_or_near/outside) | wynik obliczenia |
+| `special_zones.cpk.items[].distance_m` | 5 | Tabela 5.11 — odległość poza pasem, zaokrąglona do 10 m (nigdy 0) | wynik obliczenia |
+| `special_zones.cpk.items[].*` | 5 | Tabela 5.11 — rodzaj, opis ze źródła, podstawa prawna i załączniki (warstwy WFS GUGiK) | fakt źródłowy |
+| `special_zones.cpk.summary.*` | 5 | Tabela 5.10 i wiersz ustalenia — liczby obszarów wg rodzaju oraz prawo pierwokupu w pasie ±10 m | wynik obliczenia |
+| `special_zones.cpk.source.*` | 9 | Tabela 5.10 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `special_zones.cpk.*` | 5 | Tabele 5.10–5.11 — status podwarstwy CPK, promień, warstwy bez odpowiedzi i ostrzeżenia | wynik obliczenia |
+| `special_zones.cemeteries.items[].geometry_geojson` | 5 | Mapa 5 (cmentarze) i layers/special_zones_cemeteries.geojson w ZIP (dane pochodne: przycięte do promienia) | fakt źródłowy |
+| `special_zones.cemeteries.items[].*` | 5 | Tabela 5.12 — rodzaj cmentarza (BDOT10k), położenie, odległość zaokrąglona do 10 m i stany względem progów 50 m i 300 m | wynik obliczenia |
+| `special_zones.cemeteries.summary.*` | 5 | Tabela 5.10 i wiersz ustalenia — liczba cmentarzy i najgorszy stan progu | wynik obliczenia |
+| `special_zones.cemeteries.source.*` | 9 | Tabela 5.10 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `special_zones.cemeteries.*` | 5 | Tabele 5.10 i 5.12 — status podwarstwy cmentarzy, promień, pokrycie wydaniem BDOT10k i ostrzeżenia | wynik obliczenia |
+| `special_zones.spa.items[].*` | 5 | Tabela 5.13 — wpis rejestru uzdrowisk (gmina, podstawa prawna, powierzchnie stref A, B, C w ha) | fakt źródłowy |
+| `special_zones.spa.source.*` | 9 | Tabela 5.10 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `special_zones.spa.*` | 5 | Tabele 5.10 i 5.13 — status podwarstwy uzdrowisk, gmina, wersja rejestru i ostrzeżenia | wynik obliczenia |
+| `special_zones.closed_areas.*` | 5 | Tabela 5.10 — tereny zamknięte: stała podwarstwa no_coverage (brak publicznego źródła) | metadane |
+| `special_zones.not_covered[]` | 5 | Uwaga pod tabelami 5.10–5.13 i sekcja 10 — zagadnienia poza zakresem sekcji | metadane |
+| `special_zones.interpretation_note` | 5 | Uwaga pod nagłówkiem „Strefy ochronne i ograniczenia specjalne” i w sekcji 10 | metadane |
+| `special_zones.*` | 5 | Tabele 5.10–5.13 — status zbiorczy, tolerancja położenia, zaokrąglenie odległości i ostrzeżenia | wynik obliczenia |
 | `heritage.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
 | `heritage.objects[].geometry_geojson` | 7 | Mapa 5 (geometria Pomników Historii i UNESCO w promieniu wyszukiwania) i layers/heritage.geojson w ZIP | fakt źródłowy |
 | `heritage.objects[].distance_m` | 7 | Tabela 7.9 — odległość od poligonu działki do obiektu [m] (EPSG:2180); „nie określono” dla obiektów z WMS bez geometrii | wynik obliczenia |
@@ -313,4 +333,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 1713.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 1839.

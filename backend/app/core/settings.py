@@ -65,6 +65,15 @@ class Settings(BaseSettings):
     geology_candidate_limit: int = Field(default=100, ge=1, le=1000)
     geology_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
     geology_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1024)
+    # #322 (AU-216): strefy ochronne i ograniczenia specjalne. Promień CPK (500 m) i cmentarzy (300 m: próg obecności z OnGeo) są
+    # jawną konfiguracją (wartości do potwierdzenia przez właściciela); brak obiektu nie dowodzi braku ograniczenia (ADR-069).
+    special_zones_enabled: bool = True
+    special_zones_cpk_radius_m: float = Field(default=500.0, ge=50, le=5000)
+    special_zones_cemetery_radius_m: float = Field(default=300.0, ge=50, le=2000)
+    special_zones_candidate_limit: int = Field(default=50, ge=1, le=500)
+    special_zones_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
+    special_zones_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1024)
+    special_zones_statement_timeout_ms: int = Field(default=3_000, ge=100, le=60_000)
     # #314 (Task 23.8): zabytki i ochrona archeologiczna z usług NID (Pomniki Historii i Światowe Dziedzictwo: WFS z geometrią;
     # rejestr zabytków nieruchomych i archeologicznych: WMS GetFeatureInfo bez geometrii). Promień od obrysu działki jest jawną
     # konfiguracją (wartość domyślna do potwierdzenia przez właściciela); brak obiektu nie dowodzi braku ochrony (ADR-063).

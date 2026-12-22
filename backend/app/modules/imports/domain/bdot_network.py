@@ -7,6 +7,10 @@ Klasy są w każdej paczce powiatowej, ale do iteracji 2 nie były importowane. 
 * ``OT_OIKM_P`` — 1 769 punktów: *przystanek autobusowy lub tramwajowy* 1 728, *stacja lub przystanek kolejowy* 26 i *lądowisko dla
   helikopterów* 5 (to nie jest przystanek — pomijane z powodem ``not_a_stop``).
 
+#322 (strefy ochronne): ``OT_KUSC_A`` (kompleks sakralny) — w paczce Kraków kompleksy o ``rodzaj`` *cmentarz komunalny*, *cmentarz wojenny* i
+*cmentarz wyznaniowy* są cmentarzami dla ludzi; *zespół sakralny lub klasztorny* i *cmentarz dla zwierząt* są pomijane z powodem
+``not_a_cemetery``. Klasa nie ma ``kategoriaIstnienia`` — obiekt w paczce jest istniejący.
+
 Pole ``nazwa`` przystanku jest tekstem wolnym, więc — zgodnie z zasadą importu BDOT10k (dane osobowe nie wchodzą do bazy) — **nie jest
 czytane**; punkt niesie wyłącznie rodzaj. Klasa nieobecna w paczce (starszy wycinek) to ``None`` (nieustalona), a nie „brak przystanków”.
 """
@@ -20,7 +24,12 @@ from typing import Final
 
 PATH_LAYER: Final[str] = "OT_SKRP_L"
 STOP_LAYER: Final[str] = "OT_OIKM_P"
-NETWORK_LAYERS: Final[tuple[str, ...]] = (PATH_LAYER, STOP_LAYER)
+# #322: kompleksy sakralne ``OT_KUSC_A``; importowane są tylko cmentarze dla ludzi (cmentarz komunalny, wojenny, wyznaniowy). Klasa nie ma
+# pola ``kategoriaIstnienia`` ani nazwy w modelu importu (nazwa to tekst wolny, więc nie jest czytana).
+CEMETERY_LAYER: Final[str] = "OT_KUSC_A"
+NETWORK_LAYERS: Final[tuple[str, ...]] = (PATH_LAYER, STOP_LAYER, CEMETERY_LAYER)
+CEMETERY_KINDS: Final[frozenset[str]] = frozenset({"cmentarz komunalny", "cmentarz wojenny", "cmentarz wyznaniowy"})
+REJECT_NOT_A_CEMETERY: Final[str] = "not_a_cemetery"
 
 PATH_KINDS: Final[frozenset[str]] = frozenset({"aleja lub pasaż", "ścieżka", "droga dla rowerów"})
 STOP_KINDS: Final[frozenset[str]] = frozenset({"przystanek autobusowy lub tramwajowy", "stacja lub przystanek kolejowy"})
@@ -28,9 +37,10 @@ STOP_KINDS: Final[frozenset[str]] = frozenset({"przystanek autobusowy lub tramwa
 REJECT_UNKNOWN_KIND: Final[str] = "unknown_kind"
 REJECT_NOT_A_STOP: Final[str] = "not_a_stop"
 
-# Typy geometrii WKB (ISO i EWKB z flagami wymiaru Z/M): 1 punkt, 2 linia, 4 multipunkt, 5 multilinia.
+# Typy geometrii WKB (ISO i EWKB z flagami wymiaru Z/M): 1 punkt, 2 linia, 3 poligon, 4 multipunkt, 5 multilinia, 6 multipoligon.
 _POINT_TYPES: Final[frozenset[int]] = frozenset({1, 4})
 _LINE_TYPES: Final[frozenset[int]] = frozenset({2, 5})
+_POLYGON_TYPES: Final[frozenset[int]] = frozenset({3, 6})
 
 
 def wkb_base_type(wkb: bytes) -> int | None:
@@ -48,6 +58,10 @@ def is_point(wkb: bytes) -> bool:
 
 def is_line(wkb: bytes) -> bool:
     return wkb_base_type(wkb) in _LINE_TYPES
+
+
+def is_polygon(wkb: bytes) -> bool:
+    return wkb_base_type(wkb) in _POLYGON_TYPES
 
 
 @dataclass(frozen=True)

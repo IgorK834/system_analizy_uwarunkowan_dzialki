@@ -1,0 +1,1475 @@
+{
+ "register": "Rejestr uzdrowisk i obszarów ochrony uzdrowiskowej wraz z kierunkami leczniczymi (Minister Zdrowia)",
+ "register_page": "https://www.gov.pl/web/zdrowie/rejestr-uzdrowisk-i-obszarow-ochrony-uzdrowiskowej-wraz-z-kierunkami-leczniczymi",
+ "register_version": "17.0",
+ "data_as_of": "2026-12-17",
+ "retrieved_on": "2026-12-22",
+ "files": {
+  "rejestr_uzdrowisk_v17.xlsx": "e053eac16a10f22ac9b363fb1ba3c2785131d5362f752e239efa41d7145e618a",
+  "rejestr_obszarow_ochrony_v17.xlsx": "e262512077b093e9c3255548b8d6953a2ea1eca9def13b5fe5e6dfda06110fec"
+ },
+ "zones_located": false,
+ "note": "Rejestr wskazuje gminy; granice stref A, B i C nie są jego częścią (są w rozporządzeniach Rady Ministrów).",
+ "entries": [
+  {
+   "kind": "spa",
+   "name": "Augustów",
+   "commune_name": "Augustów",
+   "county": "augustowski",
+   "voivodeship": "podlaskie",
+   "commune_teryt6": [
+    "200101"
+   ],
+   "legal_basis": "Zarządzenie MZiOS* z dnia 14 października 1993 r. w sprawie uznania miasta Augustowa za uzdrowisko (Dz. Urz. MZiOS Nr 14, poz. 37)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 88.87
+    },
+    {
+     "zone": "B",
+     "ha": 305.09
+    },
+    {
+     "zone": "C",
+     "ha": 2909.86
+    }
+   ],
+   "total_ha": 3303.82
+  },
+  {
+   "kind": "spa",
+   "name": "Busko-Zdrój",
+   "commune_name": "Busko-Zdrój",
+   "county": "buski",
+   "voivodeship": "świętokrzyskie",
+   "commune_teryt6": [
+    "260101"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 164.9
+    },
+    {
+     "zone": "B",
+     "ha": 814.7
+    },
+    {
+     "zone": "C",
+     "ha": 3559.0
+    }
+   ],
+   "total_ha": 4538.6
+  },
+  {
+   "kind": "spa",
+   "name": "Ciechocinek",
+   "commune_name": "Ciechocinek",
+   "county": "aleksandrowski",
+   "voivodeship": "kujawsko-pomorskie",
+   "commune_teryt6": [
+    "040102"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 308.9
+    },
+    {
+     "zone": "B",
+     "ha": 537.9
+    },
+    {
+     "zone": "C",
+     "ha": 679.2
+    }
+   ],
+   "total_ha": 1526.0
+  },
+  {
+   "kind": "spa",
+   "name": "Cieplice",
+   "commune_name": "Jelenia Góra",
+   "county": "Jelenia Góra, miasto na prawach powiatu",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "026101"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 111.0
+    },
+    {
+     "zone": "B",
+     "ha": 240.0
+    },
+    {
+     "zone": "C",
+     "ha": 1043.0
+    }
+   ],
+   "total_ha": 1394.0
+  },
+  {
+   "kind": "spa",
+   "name": "Czerniawa-Zdrój",
+   "commune_name": "Świeradów-Zdrój",
+   "county": "lubański",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "021002"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 99.0
+    },
+    {
+     "zone": "B",
+     "ha": 1350.46
+    },
+    {
+     "zone": "C",
+     "ha": 1306.54
+    }
+   ],
+   "total_ha": 2756.0
+  },
+  {
+   "kind": "spa",
+   "name": "Dąbki",
+   "commune_name": "Darłowo",
+   "county": "sławieński",
+   "voivodeship": "zachodniopomorskie",
+   "commune_teryt6": [
+    "321303"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 28 września 2007 r. w sprawie nadania statusu uzdrowiska miejscowości Dąbki (Dz. U. Nr 194, poz. 1401)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 328.17
+    },
+    {
+     "zone": "B",
+     "ha": 2645.7
+    },
+    {
+     "zone": "C",
+     "ha": 3135.24
+    }
+   ],
+   "total_ha": 6109.11
+  },
+  {
+   "kind": "spa",
+   "name": "Długopole-Zdrój",
+   "commune_name": "Bystrzyca Kłodzka",
+   "county": "kłodzki",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "020806"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 40.1
+    },
+    {
+     "zone": "B",
+     "ha": 592.0
+    },
+    {
+     "zone": "C",
+     "ha": 1574.1
+    }
+   ],
+   "total_ha": 2206.2
+  },
+  {
+   "kind": "spa",
+   "name": "Duszniki-Zdrój",
+   "commune_name": "Duszniki-Zdrój",
+   "county": "kłodzki",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "020801"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 210.0
+    },
+    {
+     "zone": "B",
+     "ha": 475.0
+    },
+    {
+     "zone": "C",
+     "ha": 1541.0
+    }
+   ],
+   "total_ha": 2226.0
+  },
+  {
+   "kind": "spa",
+   "name": "Goczałkowice-Zdrój",
+   "commune_name": "Goczałkowice-Zdrój",
+   "county": "pszczyński",
+   "voivodeship": "śląskie",
+   "commune_teryt6": [
+    "241001"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 139.39
+    },
+    {
+     "zone": "B",
+     "ha": 675.82
+    },
+    {
+     "zone": "C",
+     "ha": 4128.5
+    }
+   ],
+   "total_ha": 4943.71
+  },
+  {
+   "kind": "spa",
+   "name": "Gołdap",
+   "commune_name": "Gołdap",
+   "county": "gołdapski",
+   "voivodeship": "warmińsko-mazurskie",
+   "commune_teryt6": [
+    "281803"
+   ],
+   "legal_basis": "Rozporządzenie Ministra Zdrowia z dnia 31 sierpnia 2000 r. w sprawie uznania miasta Gołdap za uzdrowisko (Dz. U. Nr 82, poz. 936)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 131.5
+    },
+    {
+     "zone": "B",
+     "ha": 476.1
+    },
+    {
+     "zone": "C",
+     "ha": 7386.3
+    }
+   ],
+   "total_ha": 7993.9
+  },
+  {
+   "kind": "spa",
+   "name": "Horyniec-Zdrój",
+   "commune_name": "Horyniec-Zdrój",
+   "county": "lubaczowski",
+   "voivodeship": "podkarpackie",
+   "commune_teryt6": [
+    "180903"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A1",
+     "ha": 116.0
+    },
+    {
+     "zone": "A2",
+     "ha": 26.0
+    },
+    {
+     "zone": "B",
+     "ha": 2474.0
+    },
+    {
+     "zone": "C",
+     "ha": 10309.0
+    }
+   ],
+   "total_ha": 12925.0
+  },
+  {
+   "kind": "spa",
+   "name": "Inowrocław",
+   "commune_name": "Inowrocław",
+   "county": "inowrocławski",
+   "voivodeship": "kujawsko-pomorskie",
+   "commune_teryt6": [
+    "040701"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 110.0
+    },
+    {
+     "zone": "B",
+     "ha": 203.0
+    },
+    {
+     "zone": "C",
+     "ha": 607.0
+    }
+   ],
+   "total_ha": 920.0
+  },
+  {
+   "kind": "spa",
+   "name": "Iwonicz-Zdrój",
+   "commune_name": "Iwonicz-Zdrój",
+   "county": "krośnieński",
+   "voivodeship": "podkarpackie",
+   "commune_teryt6": [
+    "180703"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 155.0
+    },
+    {
+     "zone": "B",
+     "ha": 434.0
+    },
+    {
+     "zone": "C",
+     "ha": 3961.0
+    }
+   ],
+   "total_ha": 4550.0
+  },
+  {
+   "kind": "spa",
+   "name": "Jedlina-Zdrój",
+   "commune_name": "Jedlina-Zdrój",
+   "county": "wałbrzyski",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "022102"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 81.58
+    },
+    {
+     "zone": "B",
+     "ha": 151.65
+    },
+    {
+     "zone": "C",
+     "ha": 1510.82
+    }
+   ],
+   "total_ha": 1744.05
+  },
+  {
+   "kind": "spa",
+   "name": "Kamień Pomorski",
+   "commune_name": "Kamień Pomorski",
+   "county": "kamieński",
+   "voivodeship": "zachodniopomorskie",
+   "commune_teryt6": [
+    "320703"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 11.06
+    },
+    {
+     "zone": "B",
+     "ha": 66.89
+    },
+    {
+     "zone": "C",
+     "ha": 1916.58
+    }
+   ],
+   "total_ha": 1994.53
+  },
+  {
+   "kind": "spa",
+   "name": "Kołobrzeg",
+   "commune_name": "Kołobrzeg",
+   "county": "kołobrzeski",
+   "voivodeship": "zachodniopomorskie",
+   "commune_teryt6": [
+    "320801"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "Az",
+     "ha": 94.13
+    },
+    {
+     "zone": "Aw",
+     "ha": 654.44
+    },
+    {
+     "zone": "Bz",
+     "ha": 278.34
+    },
+    {
+     "zone": "Bw",
+     "ha": 1039.95
+    },
+    {
+     "zone": "C",
+     "ha": 671.32
+    }
+   ],
+   "total_ha": 2738.18
+  },
+  {
+   "kind": "spa",
+   "name": "Konstancin-Jeziorna",
+   "commune_name": "Konstancin-Jeziorna",
+   "county": "piaseczyński",
+   "voivodeship": "mazowieckie",
+   "commune_teryt6": [
+    "141802"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 331.0
+    },
+    {
+     "zone": "B",
+     "ha": 1045.0
+    },
+    {
+     "zone": "C",
+     "ha": 6524.0
+    }
+   ],
+   "total_ha": 7900.0
+  },
+  {
+   "kind": "spa",
+   "name": "Krasnobród",
+   "commune_name": "Krasnobród",
+   "county": "zamojski",
+   "voivodeship": "lubelskie",
+   "commune_teryt6": [
+    "062004"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 30 lipca 2002 r. w sprawie uznania miasta Krasnobród za uzdrowisko (Dz. U. Nr 129, poz. 1103)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 215.0
+    },
+    {
+     "zone": "B",
+     "ha": 1041.0
+    },
+    {
+     "zone": "C",
+     "ha": 6650.5
+    }
+   ],
+   "total_ha": 7906.5
+  },
+  {
+   "kind": "spa",
+   "name": "Krynica-Zdrój",
+   "commune_name": "Krynica-Zdrój",
+   "county": "nowosądecki",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "121007"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 288.3
+    },
+    {
+     "zone": "B",
+     "ha": 836.0
+    },
+    {
+     "zone": "C",
+     "ha": 5438.7
+    }
+   ],
+   "total_ha": 6563.0
+  },
+  {
+   "kind": "spa",
+   "name": "Kudowa-Zdrój",
+   "commune_name": "Kudowa-Zdrój",
+   "county": "kłodzki",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "020803"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 92.99
+    },
+    {
+     "zone": "B",
+     "ha": 367.49
+    },
+    {
+     "zone": "C",
+     "ha": 2938.52
+    }
+   ],
+   "total_ha": 3399.0
+  },
+  {
+   "kind": "spa",
+   "name": "Latoszyn",
+   "commune_name": "Dębica",
+   "county": "dębicki",
+   "voivodeship": "podkarpackie",
+   "commune_teryt6": [
+    "180304"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 27 października 2022 r. w sprawie nadania statusu uzdrowiska sołectwom Latoszyn i Podgrodzie, położonym na obszarze gminy Dębica (Dz. U. z 2022 r. poz. 2397)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 100.21
+    },
+    {
+     "zone": "B",
+     "ha": 369.37
+    },
+    {
+     "zone": "C",
+     "ha": 786.52
+    }
+   ],
+   "total_ha": 1256.1
+  },
+  {
+   "kind": "spa",
+   "name": "Lądek-Zdrój",
+   "commune_name": "Lądek-Zdrój",
+   "county": "kłodzki",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "020808"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 294.92
+    },
+    {
+     "zone": "B",
+     "ha": 1402.52
+    },
+    {
+     "zone": "C",
+     "ha": 5053.34
+    }
+   ],
+   "total_ha": 6750.78
+  },
+  {
+   "kind": "spa",
+   "name": "Lidzbark Warmiński",
+   "commune_name": "Lidzbark Warmiński",
+   "county": "lidzbarski",
+   "voivodeship": "warmińsko-mazurskie",
+   "commune_teryt6": [
+    "280901",
+    "280903"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 24 października 2025 r. w sprawie nadania statusu uzdrowiska Osiedlu Uzdrowiskowemu Miasta Lidzbark Warmiński i sołectwom: Medyny i Łabno, położonym na obszarze gminy Lidzbark Warmiński (Dz. U. z 2025 r. poz. 1487)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 119.95
+    },
+    {
+     "zone": "B",
+     "ha": 486.77
+    },
+    {
+     "zone": "C",
+     "ha": 1116.24
+    }
+   ],
+   "total_ha": 1722.96
+  },
+  {
+   "kind": "spa",
+   "name": "Muszyna",
+   "commune_name": "Muszyna",
+   "county": "nowosądecki",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "121011"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A1-M",
+     "ha": 104.97
+    },
+    {
+     "zone": "A2-M",
+     "ha": 47.67
+    },
+    {
+     "zone": "B-M",
+     "ha": 539.28
+    },
+    {
+     "zone": "C-M",
+     "ha": 2847.2
+    }
+   ],
+   "total_ha": 3539.12
+  },
+  {
+   "kind": "spa",
+   "name": "Nałęczów",
+   "commune_name": "Nałęczów",
+   "county": "puławski",
+   "voivodeship": "lubelskie",
+   "commune_teryt6": [
+    "061408"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 133.9
+    },
+    {
+     "zone": "B",
+     "ha": 962.7
+    },
+    {
+     "zone": "C",
+     "ha": 1292.4
+    }
+   ],
+   "total_ha": 2389.0
+  },
+  {
+   "kind": "spa",
+   "name": "Piwniczna-Zdrój",
+   "commune_name": "Piwniczna-Zdrój",
+   "county": "nowosądecki",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "121013"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 56.86
+    },
+    {
+     "zone": "B",
+     "ha": 429.27
+    },
+    {
+     "zone": "C",
+     "ha": 3343.87
+    }
+   ],
+   "total_ha": 3830.0
+  },
+  {
+   "kind": "spa",
+   "name": "Polanica-Zdrój",
+   "commune_name": "Polanica-Zdrój",
+   "county": "kłodzki",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "020805"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 190.25
+    },
+    {
+     "zone": "B",
+     "ha": 502.75
+    },
+    {
+     "zone": "C",
+     "ha": 1029.0
+    }
+   ],
+   "total_ha": 1722.0
+  },
+  {
+   "kind": "spa",
+   "name": "Polańczyk",
+   "commune_name": "Solina",
+   "county": "leski",
+   "voivodeship": "podkarpackie",
+   "commune_teryt6": [
+    "182105"
+   ],
+   "legal_basis": "Rozporządzenie MZiOS z dnia 27 stycznia 1999 r. w sprawie uznania miejscowości Polańczyk za uzdrowisko (Dz. U. Nr 10, poz. 93)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 144.0
+    },
+    {
+     "zone": "B",
+     "ha": 279.0
+    },
+    {
+     "zone": "C",
+     "ha": 1034.4
+    }
+   ],
+   "total_ha": 1457.4
+  },
+  {
+   "kind": "spa",
+   "name": "Połczyn-Zdrój",
+   "commune_name": "Połczyn-Zdrój",
+   "county": "świdwiński",
+   "voivodeship": "zachodniopomorskie",
+   "commune_teryt6": [
+    "321603"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 188.76
+    },
+    {
+     "zone": "B",
+     "ha": 1583.0
+    },
+    {
+     "zone": "C",
+     "ha": 10132.0
+    }
+   ],
+   "total_ha": 11903.76
+  },
+  {
+   "kind": "spa",
+   "name": "Przerzeczyn-Zdrój",
+   "commune_name": "Niemcza",
+   "county": "dzierżonowski",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "020207"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 30 września 1997 r. w sprawie uznania Przerzeczyna-Zdroju za uzdrowisko (Dz. Urz. MZiOS Nr 15, poz. 38)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 60.1
+    },
+    {
+     "zone": "B",
+     "ha": 259.9
+    },
+    {
+     "zone": "C",
+     "ha": 1636.81
+    }
+   ],
+   "total_ha": 1956.81
+  },
+  {
+   "kind": "spa",
+   "name": "Rabka-Zdrój",
+   "commune_name": "Rabka-Zdrój",
+   "county": "nowotarski",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "121112"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 168.1
+    },
+    {
+     "zone": "B",
+     "ha": 722.4
+    },
+    {
+     "zone": "C",
+     "ha": 2779.3
+    }
+   ],
+   "total_ha": 3669.8
+  },
+  {
+   "kind": "spa",
+   "name": "Rymanów-Zdrój",
+   "commune_name": "Rymanów",
+   "county": "krośnieński",
+   "voivodeship": "podkarpackie",
+   "commune_teryt6": [
+    "180708"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 115.89
+    },
+    {
+     "zone": "B",
+     "ha": 548.41
+    },
+    {
+     "zone": "C",
+     "ha": 7468.92
+    }
+   ],
+   "total_ha": 8133.22
+  },
+  {
+   "kind": "spa",
+   "name": "Solec-Zdrój",
+   "commune_name": "Solec-Zdrój",
+   "county": "buski",
+   "voivodeship": "świętokrzyskie",
+   "commune_teryt6": [
+    "260105"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 81.41
+    },
+    {
+     "zone": "B",
+     "ha": 546.59
+    },
+    {
+     "zone": "C",
+     "ha": 4092.5
+    }
+   ],
+   "total_ha": 4720.5
+  },
+  {
+   "kind": "spa",
+   "name": "Sopot",
+   "commune_name": "Sopot",
+   "county": "Sopot, miasto na prawach powiatu",
+   "voivodeship": "pomorskie",
+   "commune_teryt6": [
+    "226401"
+   ],
+   "legal_basis": "Rozporządzenie MZiOS z dnia 27 stycznia 1999 r. w sprawie uznania miasta Sopot za uzdrowisko (Dz. U. Nr 10, poz. 94)",
+   "zones_ha": [
+    {
+     "zone": "A1",
+     "ha": 124.0
+    },
+    {
+     "zone": "A2",
+     "ha": 26.0
+    },
+    {
+     "zone": "B1",
+     "ha": 251.0
+    },
+    {
+     "zone": "B2",
+     "ha": 840.0
+    },
+    {
+     "zone": "C",
+     "ha": 1528.0
+    }
+   ],
+   "total_ha": 2769.0
+  },
+  {
+   "kind": "spa",
+   "name": "Supraśl",
+   "commune_name": "Supraśl",
+   "county": "białostocki",
+   "voivodeship": "podlaskie",
+   "commune_teryt6": [
+    "200209"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 28 grudnia 2001 r. w sprawie uznania miasta Supraśl za uzdrowisko (Dz. U. Nr 1, poz. 5)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 422.48
+    },
+    {
+     "zone": "B",
+     "ha": 1410.46
+    },
+    {
+     "zone": "C",
+     "ha": 8890.6
+    }
+   ],
+   "total_ha": 10723.54
+  },
+  {
+   "kind": "spa",
+   "name": "Swoszowice",
+   "commune_name": "Kraków",
+   "county": "Kraków, miasto na prawach powiatu",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "126101"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 54.2148
+    },
+    {
+     "zone": "B",
+     "ha": 95.9596
+    },
+    {
+     "zone": "C",
+     "ha": 533.921
+    }
+   ],
+   "total_ha": 684.0954
+  },
+  {
+   "kind": "spa",
+   "name": "Szczawnica",
+   "commune_name": "Szczawnica",
+   "county": "nowotarski",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "121102"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 119.5
+    },
+    {
+     "zone": "B",
+     "ha": 248.18
+    },
+    {
+     "zone": "C",
+     "ha": 2922.11
+    }
+   ],
+   "total_ha": 3289.79
+  },
+  {
+   "kind": "spa",
+   "name": "Szczawno-Zdrój",
+   "commune_name": "Szczawno-Zdrój",
+   "county": "wałbrzyski",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "022103"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 84.06
+    },
+    {
+     "zone": "B",
+     "ha": 359.3
+    },
+    {
+     "zone": "C",
+     "ha": 1037.73
+    }
+   ],
+   "total_ha": 1481.09
+  },
+  {
+   "kind": "spa",
+   "name": "Świeradów-Zdrój",
+   "commune_name": "Świeradów-Zdrój",
+   "county": "lubański",
+   "voivodeship": "dolnośląskie",
+   "commune_teryt6": [
+    "021002"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 219.85
+    },
+    {
+     "zone": "B",
+     "ha": 1229.61
+    },
+    {
+     "zone": "C",
+     "ha": 1306.54
+    }
+   ],
+   "total_ha": 2756.0
+  },
+  {
+   "kind": "spa",
+   "name": "Świnoujście",
+   "commune_name": "Świnoujście",
+   "county": "Świnoujście, miasto na prawach powiatu",
+   "voivodeship": "zachodniopomorskie",
+   "commune_teryt6": [
+    "326301"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 161.99
+    },
+    {
+     "zone": "B",
+     "ha": 258.32
+    },
+    {
+     "zone": "C",
+     "ha": 535.96
+    }
+   ],
+   "total_ha": 956.27
+  },
+  {
+   "kind": "spa",
+   "name": "Uniejów",
+   "commune_name": "Uniejów",
+   "county": "poddębicki",
+   "voivodeship": "łódzkie",
+   "commune_teryt6": [
+    "101104"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 27 czerwca 2012 r. w sprawie nadania statusu uzdrowiska miastu Uniejów wraz z sołectwami: Spycimierz, Spycimierz-Kolonia, Zieleń i Człopy położonym na obszarze gminy Uniejów (Dz. U. poz. 782)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 129.919
+    },
+    {
+     "zone": "B",
+     "ha": 707.1
+    },
+    {
+     "zone": "C",
+     "ha": 2370.0
+    }
+   ],
+   "total_ha": 3207.019
+  },
+  {
+   "kind": "spa",
+   "name": "Ustka",
+   "commune_name": "Ustka",
+   "county": "słupski",
+   "voivodeship": "pomorskie",
+   "commune_teryt6": [
+    "221201",
+    "221210"
+   ],
+   "legal_basis": "Uchwała Rady Ministrów nr 210 z dnia 23 grudnia 1987 r. w sprawie uznania miasta Ustki za uzdrowisko (M.P. Nr 38, poz. 333)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 178.83
+    },
+    {
+     "zone": "B",
+     "ha": 466.16
+    },
+    {
+     "zone": "C",
+     "ha": 6282.02
+    }
+   ],
+   "total_ha": 6927.01
+  },
+  {
+   "kind": "spa",
+   "name": "Ustroń",
+   "commune_name": "Ustroń",
+   "county": "cieszyński",
+   "voivodeship": "śląskie",
+   "commune_teryt6": [
+    "240302"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 244.55
+    },
+    {
+     "zone": "B",
+     "ha": 597.56
+    },
+    {
+     "zone": "C",
+     "ha": 5084.89
+    }
+   ],
+   "total_ha": 5927.0
+  },
+  {
+   "kind": "spa",
+   "name": "Wapienne",
+   "commune_name": "Sękowa",
+   "county": "gorlicki",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "120509"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 38.0
+    },
+    {
+     "zone": "B",
+     "ha": 221.0
+    },
+    {
+     "zone": "C",
+     "ha": 1436.0
+    }
+   ],
+   "total_ha": 1695.0
+  },
+  {
+   "kind": "spa",
+   "name": "Wieniec-Zdrój",
+   "commune_name": "Brześć Kujawski",
+   "county": "włocławski",
+   "voivodeship": "kujawsko-pomorskie",
+   "commune_teryt6": [
+    "041804"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 120.28
+    },
+    {
+     "zone": "B",
+     "ha": 310.14
+    },
+    {
+     "zone": "C",
+     "ha": 1208.62
+    }
+   ],
+   "total_ha": 1639.04
+  },
+  {
+   "kind": "spa",
+   "name": "Wysowa-Zdrój",
+   "commune_name": "Uście Gorlickie",
+   "county": "gorlicki",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "120510"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 114.0
+    },
+    {
+     "zone": "B",
+     "ha": 1216.0
+    },
+    {
+     "zone": "C",
+     "ha": 2527.0
+    }
+   ],
+   "total_ha": 3857.0
+  },
+  {
+   "kind": "spa",
+   "name": "Złockie",
+   "commune_name": "Muszyna",
+   "county": "nowosądecki",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "121011"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 1 czerwca 2022 r. w sprawie nadania statusu uzdrowiska sołectwom Złockie, Szczawnik oraz Jastrzębik, położonym na obszarze gminy Muszyna (Dz. U. z 2022 r. poz. 1290)",
+   "zones_ha": [
+    {
+     "zone": "A-Z",
+     "ha": 87.7
+    },
+    {
+     "zone": "B-Z",
+     "ha": 672.1
+    },
+    {
+     "zone": "C-Z",
+     "ha": 3290.6
+    }
+   ],
+   "total_ha": 4050.4
+  },
+  {
+   "kind": "spa",
+   "name": "Żegiestów-Zdrój",
+   "commune_name": "Muszyna",
+   "county": "nowosądecki",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "121011"
+   ],
+   "legal_basis": "Zarządzenie MZiOS z dnia 25 lipca 1967 r. w sprawie wykazu miejscowości uznanych za uzdrowiska (M.P. Nr 45, poz. 228)",
+   "zones_ha": [
+    {
+     "zone": "A1-Ż",
+     "ha": 54.9
+    },
+    {
+     "zone": "A2-Ż",
+     "ha": 37.4
+    },
+    {
+     "zone": "B-Ż",
+     "ha": 424.05
+    },
+    {
+     "zone": "C-Ż",
+     "ha": 1640.97
+    }
+   ],
+   "total_ha": 2157.32
+  },
+  {
+   "kind": "spa_protection_area",
+   "name": "Czarniecka Góra",
+   "commune_name": "Stąporków",
+   "county": "konecki",
+   "voivodeship": "świętokrzyskie",
+   "commune_teryt6": [
+    "260508"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 23 października 2023 r. w sprawie nadania statusu obszaru ochrony uzdrowiskowej sołectwom: Czarna, Czarniecka Góra, Janów i Błotnica, położonym na obszarze gminy Stąporków (Dz. U. z 2023 r. poz. 2363)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 108.0
+    },
+    {
+     "zone": "B",
+     "ha": 620.0
+    },
+    {
+     "zone": "C",
+     "ha": 1632.0
+    }
+   ],
+   "total_ha": 2360.0
+  },
+  {
+   "kind": "spa_protection_area",
+   "name": "Czarny Dunajec",
+   "commune_name": "Czarny Dunajec",
+   "county": "nowotarski",
+   "voivodeship": "małopolskie",
+   "commune_teryt6": [
+    "121103"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 17 maja 2016 r. w sprawie nadania statusu obszaru ochrony uzdrowiskowej sołectwom: Czarny Dunajec i Piekielnik położonym na obszarze gminy Czarny Dunajec (Dz. U. z 2016 r. poz. 755)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 149.41
+    },
+    {
+     "zone": "B",
+     "ha": 796.8
+    },
+    {
+     "zone": "C",
+     "ha": 5934.76
+    }
+   ],
+   "total_ha": 6880.97
+  },
+  {
+   "kind": "spa_protection_area",
+   "name": "Frombork",
+   "commune_name": "Frombork",
+   "county": "braniewski",
+   "voivodeship": "warmińsko-mazurskie",
+   "commune_teryt6": [
+    "280203"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 13 stycznia 2015 r. w sprawie nadania statusu obszaru ochrony uzdrowiskowej miastu Frombork i sołectwom Bogdany i Ronin położonym na obszarze gminy Frombork (Dz. U. z 2015 r. poz. 152)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 99.47
+    },
+    {
+     "zone": "B",
+     "ha": 697.62
+    },
+    {
+     "zone": "C",
+     "ha": 1617.07
+    }
+   ],
+   "total_ha": 2414.16
+  },
+  {
+   "kind": "spa_protection_area",
+   "name": "Górowo Iławeckie",
+   "commune_name": "Górowo Iławeckie",
+   "county": "bartoszycki",
+   "voivodeship": "warmińsko-mazurskie",
+   "commune_teryt6": [
+    "280105"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 21 października 2019 r. w sprawie nadania statusu obszaru ochrony uzdrowiskowej sołectwom: Gałajny, Czyprki i Woryny położonym na obszarze gminy Górowo Iławeckie (Dz. U. z 2019 r. poz. 2180)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 105.0
+    },
+    {
+     "zone": "B",
+     "ha": 839.0
+    },
+    {
+     "zone": "C",
+     "ha": 4346.0
+    }
+   ],
+   "total_ha": 5290.0
+  },
+  {
+   "kind": "spa_protection_area",
+   "name": "Kazimierza Wielka",
+   "commune_name": "Kazimierza Wielka",
+   "county": "kazimierski",
+   "voivodeship": "świętokrzyskie",
+   "commune_teryt6": [
+    "260303"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 31 maja 2019 r. w sprawie nadania statusu obszaru ochrony uzdrowiskowej miastu Kazimierza Wielka oraz sołectwom: Cudzynowice, Donosy i Słonowice położonym na obszarze gminy Kazimierza Wielka (Dz. U. z 2019 r. poz. 1132)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 93.82
+    },
+    {
+     "zone": "B",
+     "ha": 474.07
+    },
+    {
+     "zone": "C",
+     "ha": 1384.73
+    }
+   ],
+   "total_ha": 1952.62
+  },
+  {
+   "kind": "spa_protection_area",
+   "name": "Miłomłyn",
+   "commune_name": "Miłomłyn",
+   "county": "ostródzki",
+   "voivodeship": "warmińsko-mazurskie",
+   "commune_teryt6": [
+    "281507"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 17 maja 2016 r. w sprawie nadania statusu obszaru ochrony uzdrowiskowej miastu Miłomłyn oraz sołectwom Bagieńsko i Tarda położonym na obszarze gminy Miłomłyn (Dz. U. z 2016 r. poz. 756)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 110.26
+    },
+    {
+     "zone": "B",
+     "ha": 1151.22
+    },
+    {
+     "zone": "C",
+     "ha": 3376.55
+    }
+   ],
+   "total_ha": 4638.03
+  },
+  {
+   "kind": "spa_protection_area",
+   "name": "Pińczów",
+   "commune_name": "Pińczów",
+   "county": "pińczowski",
+   "voivodeship": "świętokrzyskie",
+   "commune_teryt6": [
+    "260804"
+   ],
+   "legal_basis": "Rozporządzenie Rady Ministrów z dnia 5 sierpnia 2024 r. w sprawie nadania statusu obszaru ochrony uzdrowiskowej części miasta Pińczów – Osiedlu Zdrojowemu, części sołectwa Włochy – Osiedlu Górki-Włochy i sołectwom: Pasturka, Bogucice Drugie oraz Grochowiska, położonym na obszarze gminy Pińczów (Dz. U. z 2024 r. poz. 1213)",
+   "zones_ha": [
+    {
+     "zone": "A",
+     "ha": 51.37
+    },
+    {
+     "zone": "B",
+     "ha": 173.76
+    },
+    {
+     "zone": "C",
+     "ha": 2189.22
+    }
+   ],
+   "total_ha": 2414.35
+  }
+ ]
+}

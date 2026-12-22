@@ -29,6 +29,11 @@ dowolnego wykorzystania, a Regulamin Geoportalu (w mocy od 2024-07-08, § 3) dop
    dla okolicy działki, bez wierszy transakcji? Usługa jest opisana jako „rozwiązanie tymczasowe” — czy po 30.09.2026 zmienią się
    adresy lub warunki?
 5. Czy zalecany jest identyfikator klienta (nagłówek User-Agent z adresem kontaktowym) dla ruchu automatycznego?
+6. **Port Polska (CPK).** Usługa WFS/WMS `mapy.geoportal.gov.pl/wss/ext/CPK/CentralnyPortKomunikacyjny` (obszary zakazów inwestycyjnych,
+   prawa pierwokupu, prawa wykonywania badań, plany rezerwacji terenu) ma w metadanych `Fees = NONE` i `AccessConstraints = NONE`, bez nazwanej
+   licencji. Czy możemy pokazywać wynik pochodny (relacja do obrysu działki, odległość zaokrąglona do 10 m, opis obszaru i podstawa prawna ze
+   źródła) w analizie, raporcie i pakiecie audytowym dla jednej działki, z atrybucją? Czy dopuszczalne jest dołączanie do pakietu przyciętej
+   geometrii obszaru? Jaka jest skala map z załączników do rozporządzenia, z których powstały granice (usługa jej nie podaje)?
 
 Planowany zakres: odczyty na żądanie użytkownika (nie hurtowe), z limitami częstotliwości i zachowaniem atrybucji. Nie
 odsprzedajemy danych i nie udostępniamy surowych zbiorów osobom trzecim.

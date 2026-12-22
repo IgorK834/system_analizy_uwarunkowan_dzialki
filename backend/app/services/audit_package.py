@@ -267,6 +267,12 @@ def _all_sources(response: AnalyzeResponse) -> list[SourceMetadata]:
         )
         if section is not None and section.source is not None
     )
+    if response.special_zones is not None:
+        found.extend(
+            block.source
+            for block in (response.special_zones.cpk, response.special_zones.cemeteries, response.special_zones.spa)
+            if block is not None and block.source is not None
+        )
     if response.heritage is not None and response.heritage.probe_source is not None:
         found.append(response.heritage.probe_source)
     return found
@@ -761,6 +767,42 @@ def _layers(response: AnalyzeResponse, catalog: DataSourceCatalog | None) -> lis
                 )
             ],
             [geology.source],
+        )
+    zones = response.special_zones
+    if zones is not None and zones.cpk is not None and any(item.geometry_geojson for item in zones.cpk.items):
+        add(
+            "special_zones_cpk",
+            "Obszary Portu Polska (CPK) w promieniu wyszukiwania",
+            "Obszary zakazów inwestycyjnych, szczególnych zasad nabywania nieruchomości (prawo pierwokupu), prawa wykonywania badań i "
+            "planów rezerwacji terenu z usługi WFS GUGiK, przycięte do promienia wyszukiwania; położenie jako pasmo tolerancji ±10 m, "
+            "odległość poza pasem zaokrąglona do 10 m. " + zones.interpretation_note,
+            [
+                f
+                for item in zones.cpk.items
+                for f in _features(
+                    item.geometry_geojson,
+                    {"layer": "special_zones_cpk", "item_id": item.item_id, "kind": item.kind, "title": item.title,
+                     "legal_basis": item.legal_basis, "relation": item.relation, "distance_m": item.distance_m},
+                )
+            ],
+            [zones.cpk.source],
+        )
+    if zones is not None and zones.cemeteries is not None and any(item.geometry_geojson for item in zones.cemeteries.items):
+        add(
+            "special_zones_cemeteries",
+            "Cmentarze w promieniu wyszukiwania (BDOT10k)",
+            "Obrysy cmentarzy komunalnych, wojennych i wyznaniowych (OT_KUSC_A) przycięte do promienia wyszukiwania; położenie jako pasmo "
+            "tolerancji ±10 m, odległość poza pasem zaokrąglona do 10 m, stany względem progów 50 m i 300 m. " + zones.interpretation_note,
+            [
+                f
+                for item in zones.cemeteries.items
+                for f in _features(
+                    item.geometry_geojson,
+                    {"layer": "special_zones_cemeteries", "item_id": item.item_id, "kind": item.kind, "relation": item.relation,
+                     "distance_m": item.distance_m, "near_state": item.near_state, "presence_state": item.presence_state},
+                )
+            ],
+            [zones.cemeteries.source],
         )
     heritage = response.heritage
     if heritage is not None and any(item.geometry_geojson for item in heritage.objects):

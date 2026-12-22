@@ -24,6 +24,7 @@ import { SourcesSection } from "@/components/ResultSourcesSection";
 import { ResultSummary } from "@/components/ResultSummary";
 import { WarningsSection } from "@/components/ResultWarningsSection";
 import { GeologyCard } from "@/components/GeologyCard";
+import { SpecialZonesCard } from "@/components/SpecialZonesCard";
 import { LandslidesCard } from "@/components/LandslidesCard";
 import { HeritageCard } from "@/components/HeritageCard";
 import { PowerLinesCard } from "@/components/PowerLinesCard";
@@ -93,6 +94,7 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
       <PowerLinesCard value={result.power_lines} />
       <LandslidesCard value={result.landslides} />
       <GeologyCard value={result.geology} />
+      <SpecialZonesCard value={result.special_zones} />
       <HeritageCard value={result.heritage} />
       <LandCoverCard value={result.land_cover} />
       <EgibCard value={result.egib} />

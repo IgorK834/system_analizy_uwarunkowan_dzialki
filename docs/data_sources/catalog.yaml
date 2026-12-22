@@ -968,6 +968,7 @@ sources:
           - "OT_PTWZ_A"
           - "OT_PTNZ_A"
           - "OT_SULN_L"
+          - "OT_KUSC_A"
         protocol_version: "BDOT10k schemat 2021 (GML 3.2)"
         namespace_uri: "urn:gugik:specyfikacje:gmlas:bazaDanychObiektowTopograficznych10k:2.0"
         source_crs: "EPSG:2180"
@@ -988,7 +989,10 @@ sources:
       EPSG:2180 z osiami (easting northing) i brak pliku XSD. Importujemy OT_SKJZ_L (osie jezdni), OT_BUBD_A (obrysy budynków), OT_ADJA_A
       (granica powiatu = zasięg wydania), 12 klas OT_PT*_A (pokrycie terenu) i
       OT_SULN_L (linie elektroenergetyczne: średnie, wysokie, najwyższe napięcie;
-      bez domniemanego napięcia w kV). OT_SKDR_L nie jest importowane. AU-201:
+      bez domniemanego napięcia w kV). OT_SKDR_L nie jest importowane. #322 (AU-216): OT_KUSC_A (kompleks
+      sakralny) importowany wyłącznie dla rodzajów cmentarz komunalny, wojenny i wyznaniowy (bez cmentarzy dla zwierząt i zespołów
+      sakralnych); klasa nie ma kategoriaIstnienia, nazwa (tekst wolny) nie jest przechowywana; kontrakt sprawdzony 2026-12-22 na
+      paczkach 0262 (6 cmentarzy dla ludzi z 25 obiektów) i 1261 (40 z 152), fixtures bdot10k_cemeteries; migracja 060. AU-201:
       pełne OT_SULN_L potwierdzone 2026-10-17 dla 1261, 0262, 2461, zamrożone
       w tests/fixtures/source_contracts/bdot10k_base. Starszy wycinek bez klasy
       ma nieustaloną kompletność tej klasy (null w pokryciu), nie 0. Pola tekstu wolnego (nazwa,
@@ -2173,6 +2177,133 @@ sources:
       pisemne potwierdzenie właściciela danych. Licencja CC BY 4.0 dotyczy zbiorów danych (dane.gov.pl 1130 i 210); usługa WMS nie udostępnia geometrii,
       a w pakiecie audytowym zapisujemy tylko atrybuty obiektów znalezionych pod punktami działki. Użycie komercyjne wymaga ponownego sprawdzenia z NID.
       Zapytanie: docs/data_sources/redistribution-queries/08-nid-zabytki.md.
+
+  - source_id: cpk_wfs
+    name: "Port Polska (CPK) — obszary zakazów inwestycyjnych, prawa pierwokupu, badań i rezerwacji terenu (WFS GUGiK)"
+    owner: "Główny Geodeta Kraju — Główny Urząd Geodezji i Kartografii (GUGiK), Geoportal"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wfs
+    capabilities_url: "https://mapy.geoportal.gov.pl/wss/ext/CPK/CentralnyPortKomunikacyjny?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities"
+    file_url: null
+    type_names: ["ms:Zakazy_inwestycyjne_sz", "ms:Zakazy_inwestycyjne", "ms:Prawo_wykonywania_badan", "ms:Plany_Rezerwacji_Terenu"]
+    layers: null
+    protocol_version: "2.0.0"
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Metadane usługi (GetCapabilities, 2026-12-22): Fees = NONE, AccessConstraints = NONE; nazwanej licencji nie podano. System publikuje
+      wyłącznie wyniki pochodne (relacja, odległość zaokrąglona do 10 m, atrybuty opisowe) z atrybucją.
+    attribution: "Źródło: Główny Urząd Geodezji i Kartografii, Geoportal — usługa Port Polska (CPK)."
+    expected_update_interval: "not_published"
+    freshness_policy:
+      date_basis: fetched_at
+      max_age_days: 7
+      basis: project_decision
+      rationale: >-
+        Decyzja projektowa, nie deklaracja właściciela danych (usługa nie publikuje częstotliwości ani daty zestawu). Wynik zapytania do usługi na
+        żywo jest zamrażany w snapshocie; 7 dni to domyślny limit wieku takiego wyniku w cache analiz (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101).
+        Zmiana wartości zmienia quality_policy_version.
+    sla: "not_published"
+    last_manual_verification: 2026-12-22
+    field_mapping:
+      title: "info (Zakazy_inwestycyjne*), NAZWA (Prawo_wykonywania_badan), Podstawa (Plany_Rezerwacji_Terenu)"
+      legal_basis: "podst_praw"
+      annex: "zalacznik"
+    resources:
+      - role: cpk_wfs
+        access_type: wfs
+        url: "https://mapy.geoportal.gov.pl/wss/ext/CPK/CentralnyPortKomunikacyjny"
+        type_names: ["ms:Zakazy_inwestycyjne_sz", "ms:Zakazy_inwestycyjne", "ms:Prawo_wykonywania_badan", "ms:Plany_Rezerwacji_Terenu"]
+        protocol_version: "2.0.0"
+        source_crs: "EPSG:2180"
+    notes: >-
+      #322 (AU-216), spike SW1 2026-12-22. Usługa MapServer 7.0.4 (WMS 1.3.0 + WFS 2.0.0) pod adresem z komunikatu Geoportalu o aktualizacji
+      usługi Port Polska; podstawa: rozporządzenie Rady Ministrów (załączniki 3, 4, 13, 14 — mapy obszarów) i zarządzenia wojewody
+      o planach rezerwacji. Warstwy: `Zakazy_inwestycyjne_sz` (zakazy inwestycyjne oraz szczególne zasady nabywania nieruchomości, w tym prawo
+      pierwokupu, art. 29b ustawy o CPK; 7 obiektów), `Zakazy_inwestycyjne` (1), `Prawo_wykonywania_badan` (1 duży obiekt; prawo wykonywania
+      badań), `Plany_Rezerwacji_Terenu` (6). Geometria `msGeometry` (Polygon/MultiSurface) w EPSG:2180, urn z osiami (northing, easting) także w
+      `bbox`; obiekty bez stabilnego identyfikatora. Pusty wynik to poprawna kolekcja (numberMatched=0); nieznana warstwa albo błąd to
+      `ows:ExceptionReport` z HTTP 200. Skala map z załączników nie jest podana w usłudze, więc stosujemy ostrożną regułę ADR-064 (pasmo
+      tolerancji ±10 m, odległość zaokrąglona do 10 m, bez pola i udziału przecięcia). Sprawdzone i nieużyte: usługi PZGIK (Unauthorized),
+      regionalny WMS „Port Polska” Łódzkiego (tylko WMS, rezerwacja zamiast pierwokupu). Fixtures:
+      backend/tests/fixtures/source_contracts/cpk_wfs/ (skrypt backend/scripts/freeze_cpk_fixtures.py). Adapter:
+      app/modules/analysis/infrastructure/cpk_wfs.py. ADR-069.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://mapy.geoportal.gov.pl/wss/ext/CPK/CentralnyPortKomunikacyjny?SERVICE=WFS&VERSION=2.0.0&REQUEST=GetCapabilities"
+        retrieved_on: 2026-12-22
+        basis: service_metadata
+        statement: "GetCapabilities odczytane 2026-12-22: Fees = NONE; AccessConstraints = NONE (wlasciciel: Glowny Geodeta Kraju)."
+    redistribution_note: >-
+      Metadane usługi nie nakładają opłat ani ograniczeń dostępu, ale nie nazywają licencji; zachowano ostrożne derived_only (fakty pochodne w
+      analysis.json i warstwa z geometrią przyciętą do okna wyszukiwania; surowe odpowiedzi usługi nie są przepisywane do pakietu audytowego) do pisemnego potwierdzenia GUGiK. Dane CPK nie
+      objęte decyzją właściciela projektu z 2026-12-21 (ta dotyczyła PIG-PIB i NID). Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
+
+  - source_id: mz_spa_register
+    name: "Rejestr uzdrowisk i obszarów ochrony uzdrowiskowej (Minister Zdrowia) — migawka rejestru gmin"
+    owner: "Ministerstwo Zdrowia"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: file
+    capabilities_url: null
+    file_url: "https://www.gov.pl/web/zdrowie/rejestr-uzdrowisk-i-obszarow-ochrony-uzdrowiskowej-wraz-z-kierunkami-leczniczymi"
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: >-
+      Rejestr jest publikowany jako dwa pliki XLSX na stronie Ministerstwa Zdrowia (gov.pl); strona nie podaje nazwanej licencji dla rejestru
+      (stopka serwisu wspomina o CC BY-SA 3.0 PL dla treści serwisu). System publikuje wyłącznie fakt, że gmina figuruje w rejestrze, nazwę
+      wpisu i podstawę prawną z atrybucją.
+    attribution: "Źródło: Ministerstwo Zdrowia, Rejestr uzdrowisk i obszarów ochrony uzdrowiskowej wraz z kierunkami leczniczymi."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #322 (AU-216), spike SW1 2026-12-22. Rejestr (wersja 17.0, stan 2026-12-17) to dwie tabele niespacjalne: uzdrowiska (48 pozycji) i obszary
+      ochrony uzdrowiskowej (7); kolumny: nazwa, gmina, rodzaj gminy, powiat, województwo, podstawa prawna, kierunki lecznicze, powierzchnie
+      stref A, B, C. Brak TERYT i granic stref (mapy stref A 1:5000, B 1:10 000, C 1:25 000 są wyłącznie załącznikami do rozporządzeń i uchwał),
+      dlatego wynik dotyczy GMINY, a położenie działki względem stref pozostaje nieustalone. Pozycje przypisano do gmin kodem TERYT z granic
+      PRG (backend/app/data/commune_boundaries.geojson) skryptem backend/scripts/build_spa_register.py; migawka: backend/app/data/spa_register.json
+      (SHA-256 plików źródłowych w pliku). Odświeżanie ręczne, po nowej wersji rejestru. ADR-069.
+    redistribution: unconfirmed
+    redistribution_owner_confirmed: false
+    redistribution_note: >-
+      Strona rejestru nie podaje warunków ponownego wykorzystania; stopka serwisu gov.pl wspomina o CC BY-SA 3.0 PL dla treści serwisu, co nie jest
+      jednoznaczne dla rejestru. Wartość unconfirmed do odpowiedzi Ministerstwa Zdrowia (decyzja właściciela projektu z 2026-12-21 jej nie obejmuje). Zapytanie: docs/data_sources/redistribution-queries/09-ministerstwo-zdrowia.md.
+
+  - source_id: closed_areas_geoportal
+    name: "Tereny zamknięte (Geoportal) — brak publicznej usługi po wycofaniu warstwy w 2022 r."
+    owner: "Główny Urząd Geodezji i Kartografii / Ministerstwo Infrastruktury (decyzje o terenach zamkniętych)"
+    status: contract_required
+    production_ready: false
+    contract_confirmed: false
+    access_type: wms
+    capabilities_url: null
+    file_url: null
+    type_names: null
+    layers: null
+    protocol_version: null
+    source_crs: "EPSG:2180"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["*"]
+    license: "Brak — nie znaleziono publicznej usługi ani zbioru, więc nie ma warunków do oceny."
+    attribution: "Do ustalenia po znalezieniu publicznego źródła."
+    expected_update_interval: "unknown"
+    sla: "unknown"
+    last_manual_verification: 2026-12-22
+    notes: >-
+      #322 (AU-216), spike SW1 2026-12-22 — wynik: contract_required. GUGiK wycofał warstwę terenów zamkniętych z Geoportalu w 2022 r. (publicznie
+      omawiane m.in. na geoforum.pl); nie znaleziono publicznego WMS/WFS ani zbioru dla Polski. Podwarstwa `closed_areas` ma w API status
+      `no_coverage` z kodem SPECIAL_ZONES_CLOSED_AREAS_NO_PUBLIC_SOURCE i komunikatem, że terenów zamkniętych nie sprawdzono — to NIE „brak terenu
+      zamkniętego”. Nie uruchamiać w produkcji. Podobnie bez publicznego źródła: strefy lotniskowe PAŻP/ULC (nieuwzględnione, lista not_covered).
 
   # --- WARSTWY PLANOWANE (brak potwierdzonych źródeł) -----------------------
 

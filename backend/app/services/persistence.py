@@ -66,6 +66,7 @@ from app.services.power_lines import power_lines_from_snapshot
 from app.services.landslides import landslides_from_snapshot
 from app.services.heritage import heritage_from_snapshot
 from app.services.geology import geology_from_snapshot
+from app.services.special_zones import special_zones_from_snapshot
 from app.services.context import ContextResult
 from app.services.parcel_response import build_parcel_geometry_response
 from app.services.geometry import calculate_geometry_metrics, calculate_technical_setback
@@ -275,6 +276,7 @@ def collect_source_records(
     records.extend(_terrain_source_records(result))
     records.extend(_bdot_source_records(result))
     records.extend(_heritage_source_records(result))
+    records.extend(_special_zones_source_records(result))
     records.extend(_risk_section_source_records(result))
 
     if context_result is not None:
@@ -913,6 +915,7 @@ def build_analyze_response_from_analysis(
         landslides=landslides_from_snapshot((loaded.optional_contexts or {}).get("landslides")),
         heritage=heritage_from_snapshot((loaded.optional_contexts or {}).get("heritage")),
         geology=geology_from_snapshot((loaded.optional_contexts or {}).get("geology")),
+        special_zones=special_zones_from_snapshot((loaded.optional_contexts or {}).get("special_zones")),
         road_context=road_context_from_snapshot(loaded.road_context),
         neighbour_buildings=neighbour_buildings_from_snapshot(loaded.neighbour_buildings),
         buildable_area_sqm=loaded.buildable_area_sqm,
@@ -1063,6 +1066,7 @@ def _optional_contexts_snapshot(result: AnalyzeResponse) -> dict[str, Any] | Non
         "landslides": result.landslides,
         "heritage": result.heritage,
         "geology": result.geology,
+        "special_zones": result.special_zones,
     }
     present = {key: value.model_dump(mode="json") for key, value in sections.items() if value is not None}
     return present or None
@@ -1088,6 +1092,22 @@ def _bdot_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
         record = _source_record_data(section.source, result)
         if section.status != "available":
             record = replace(record, response_status=section.status)
+        records.append(record)
+    return records
+
+
+def _special_zones_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
+    """Źródła podwarstw stref ochronnych (CPK, cmentarze, rejestr uzdrowisk) z jawnym statusem; tereny zamknięte nie mają źródła."""
+    section = result.special_zones
+    records: list[SourceRecordData] = []
+    if section is None:
+        return records
+    for block in (section.cpk, section.cemeteries, section.spa):
+        if block is None or block.source is None:
+            continue
+        record = _source_record_data(block.source, result)
+        if block.status != "available":
+            record = replace(record, response_status=block.status)
         records.append(record)
     return records
 

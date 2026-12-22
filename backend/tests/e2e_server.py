@@ -322,6 +322,8 @@ class FrozenUpstream:
             return self._sopo(request)
         if route == "pig_geology":
             return self._pig_geology(request)
+        if route == "cpk_wfs":
+            return self._cpk_wfs(request)
         if route in e2e_heritage.NID_ROUTES:
             return e2e_heritage.reply(request)
         if route == "wms_tile":
@@ -345,6 +347,29 @@ class FrozenUpstream:
                 directory = FIXTURES / "source_contracts" / "pig_geology" / "gora_kalwaria_23_8"
                 return fm.Reply((directory / name).read_bytes(), content_type="application/json")
         return fm.healthy_pig_geology(request)
+
+    @staticmethod
+    def _cpk_wfs(request: httpx.Request) -> fm.Reply:
+        """Port Polska (#322): dla Góry Kalwarii 23/8 jedna warstwa z OPISEM z prawdziwej odpowiedzi usługi i SYNTETYCZNĄ geometrią
+        (prostokąt kilkadziesiąt metrów od obrysu — w danych usługi działka 23/8 nie ma obszarów CPK); pozostałe działki i warstwy to
+        poprawna pusta kolekcja (``no_match``). Geometria rzeczywistych obszarów jest zamrożona w ``source_contracts/cpk_wfs`` (kontrakt)."""
+        params = {key.lower(): value for key, value in request.url.params.multi_items()}
+        parts = params.get("bbox", "").split(",")
+        if len(parts) >= 4 and params.get("typenames", params.get("typename", "")).endswith(":Zakazy_inwestycyjne_sz"):
+            north = (float(parts[0]) + float(parts[2])) / 2
+            east = (float(parts[1]) + float(parts[3])) / 2
+            case = _case_at(east, north)
+            if case is not None and case.parcel_id == GORA_KALWARIA_PARCEL_ID:
+                real = (FIXTURES / "source_contracts" / "cpk_wfs" / "baranow_zaby_83" / "Zakazy_inwestycyjne_sz.xml").read_text("utf-8")
+                min_e, min_n, max_e, max_n = case.region.bounds
+                left, right = max_e + 60.0, max_e + 260.0
+                ring = [(min_n, left), (min_n, right), (max_n, right), (max_n, left), (min_n, left)]
+                pos = " ".join(f"{n:.3f} {e:.3f}" for n, e in ring)
+                start = real.index("<gml:posList")
+                end = real.index("</gml:posList>") + len("</gml:posList>")
+                text = real[:start] + f'<gml:posList srsDimension="2">{pos}</gml:posList>' + real[end:]
+                return fm.Reply(text.encode("utf-8"), content_type="text/xml; subtype=gml/3.2")
+        return fm.healthy_cpk_wfs(request)
 
     @staticmethod
     def _sopo(request: httpx.Request) -> fm.Reply:
@@ -670,7 +695,7 @@ def make_control_app(upstream: FrozenUpstream) -> FastAPI:
 
     @control.post("/__e2e/faults")
     def set_fault(body: FaultRequest) -> dict[str, Any]:
-        if body.source in (*e2e_p2.P2_ROUTES, *e2e_heritage.NID_ROUTES, "pig_geology"):
+        if body.source in (*e2e_p2.P2_ROUTES, *e2e_heritage.NID_ROUTES, "pig_geology", "cpk_wfs"):
             # Źródła P2 poza macierzą awarii BK-604: ``http_5xx`` = HTTP 503 usługi (jak ULDK/ISOK w macierzy).
             if body.scenario != "http_5xx":
                 raise HTTPException(422, "źródła P2 obsługują wyłącznie scenariusz http_5xx")
