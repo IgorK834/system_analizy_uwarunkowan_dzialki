@@ -65,6 +65,15 @@ def test_release_procedure_documents_exist(repo: Path) -> None:
     assert (repo / "scripts" / "release_candidate.sh").is_file()
 
 
+def test_manifest_has_no_gitignored_logs(repo: Path) -> None:
+    """`*.log` nie trafia do gita, więc wpis w manifeście wywracałby weryfikację w czystym checkoucie (CI)."""
+    entries, _ = ep.parse_manifest((repo / ep.MANIFEST_REL).read_text(encoding="utf-8"))
+
+    assert "*.log" in (repo / ".gitignore").read_text(encoding="utf-8").splitlines()
+    assert [rel for rel in entries if rel.endswith(".log")] == []
+    assert [rel for rel in ep.result_files(repo) if rel.endswith(".log")] == []
+
+
 # --- zachowanie narzędzia na syntetycznym drzewie --------------------------------------------------------------------
 @pytest.fixture()
 def tree(tmp_path: Path) -> Path:

@@ -116,6 +116,8 @@ def sha256_file(path: Path) -> str:
 
 def _is_evidence_file(path: Path, base: Path) -> bool:
     rel_parts = path.relative_to(base).parts
+    if path.suffix == ".log":  # `*.log` jest w .gitignore: taki plik istnieje tylko lokalnie, nie w czystym checkoucie
+        return False
     return path.is_file() and path.name not in _IGNORED_NAMES and not (_IGNORED_PARTS & set(rel_parts))
 
 
