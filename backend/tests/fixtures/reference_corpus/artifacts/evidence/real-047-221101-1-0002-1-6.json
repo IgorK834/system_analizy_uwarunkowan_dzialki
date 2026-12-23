@@ -1,0 +1,127 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-047-221101-1-0002-1-6",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 4,
+      "features": [
+        {
+          "area_ratio": 0.23500276,
+          "intersection_area_sqm": 16964223.709,
+          "name": "Zatoka Pucka i Półwysep Helski",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        },
+        {
+          "area_ratio": 0.86959268,
+          "intersection_area_sqm": 62773581.89,
+          "name": "Zatoka Pucka",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        },
+        {
+          "area_ratio": 6.093e-05,
+          "intersection_area_sqm": 4398.231,
+          "name": "Nadmorski Park Krajobrazowy",
+          "probability_class": null,
+          "severity": null,
+          "type": "park_krajobrazowy"
+        },
+        {
+          "area_ratio": 2.837e-05,
+          "intersection_area_sqm": 2047.826,
+          "name": "Helski Cypel",
+          "probability_class": null,
+          "severity": null,
+          "type": "zespol_przyrodniczo_krajobrazowy"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 5,
+      "features": [
+        {
+          "area_ratio": 2.68e-06,
+          "intersection_area_sqm": 193.222,
+          "name": null,
+          "probability_class": "scenariusz H 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.00053314,
+          "intersection_area_sqm": 38486.105,
+          "name": null,
+          "probability_class": "scenariusz H 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 2.1e-07,
+          "intersection_area_sqm": 15.273,
+          "name": null,
+          "probability_class": "scenariusz H 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.00017307,
+          "intersection_area_sqm": 12493.198,
+          "name": null,
+          "probability_class": "scenariusz H 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.00034842,
+          "intersection_area_sqm": 25151.379,
+          "name": null,
+          "probability_class": "scenariusz H 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        }
+      ],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 4315.517,
+          "local_id": "1POG-21SN",
+          "share_pct": 0.005978,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 68.99,
+          "local_id": "1POG-4SN",
+          "share_pct": 9.6e-05,
+          "symbol": "SN"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "221101_1.0002.1/6",
+  "verified_at": "2026-12-22"
+}

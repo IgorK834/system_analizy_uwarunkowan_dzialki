@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Live smoke korpusu referencyjnego (AU-011, Task 21.11).
 
-Przepuszcza wszystkie działki z ``manifest.json`` przez ``POST /analyze`` działającego backendu
+Przepuszcza wszystkie działki z ``manifest.json`` (z ``--manifest …/manifest_v2.json`` — korpus 2.0) przez ``POST /analyze`` działającego backendu
 (równoległość domyślnie 3, respektuje ``Retry-After`` przy HTTP 429) i zapisuje wynik jako JSON
 oraz Markdown: histogram statusów HTTP i ``status`` analizy, kody błędów, czasy p50/p95, liczbę stref
 MPZP/POG oraz liczbę analiz ``complete``. Raport porównuje się z poprzednim przebiegiem (sekcja
@@ -82,7 +82,19 @@ def load_manifest(path: Path) -> tuple[dict[str, Any], str]:
         raise SmokeError(f"Nie można wczytać manifestu {path}: {exc}") from exc
     if not isinstance(manifest, dict) or not isinstance(manifest.get("cases"), list):
         raise SmokeError(f"Manifest {path} nie ma listy 'cases'.")
-    return manifest, hashlib.sha256(payload).hexdigest()
+    digest = hashlib.sha256(payload)
+    if "extends" in manifest:
+        # AU-608: manifest_v2 zawiera tylko nowe przypadki; bazowy leży obok i jest przypięty skrótem.
+        extends = manifest["extends"]
+        try:
+            base_payload = (path.parent / extends["manifest"]).read_bytes()
+            if hashlib.sha256(base_payload).hexdigest() != extends["sha256"]:
+                raise SmokeError(f"Manifest bazowy {extends['manifest']} ma inny SHA-256 niż zapisany w {path}.")
+            manifest = {**manifest, "cases": [*json.loads(base_payload)["cases"], *manifest["cases"]]}
+        except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+            raise SmokeError(f"Nie można wczytać manifestu bazowego z {path}: {exc!r}") from exc
+        digest.update(base_payload)
+    return manifest, digest.hexdigest()
 
 
 def manifest_cases(manifest: Mapping[str, Any], limit: int | None = None) -> list[dict[str, Any]]:

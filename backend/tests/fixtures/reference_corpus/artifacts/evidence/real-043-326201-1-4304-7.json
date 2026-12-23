@@ -1,0 +1,114 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-043-326201-1-4304-7",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 1,
+      "features": [
+        {
+          "area_ratio": 0.9999999,
+          "intersection_area_sqm": 9381.897,
+          "name": "Dolina Dolnej Odry",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 6,
+      "features": [
+        {
+          "area_ratio": 0.68227891,
+          "intersection_area_sqm": 6401.071,
+          "name": null,
+          "probability_class": "scenariusz H 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.49360526,
+          "intersection_area_sqm": 4630.954,
+          "name": null,
+          "probability_class": "scenariusz H 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.26261018,
+          "intersection_area_sqm": 2463.782,
+          "name": null,
+          "probability_class": "scenariusz Q 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.17373416,
+          "intersection_area_sqm": 1629.956,
+          "name": null,
+          "probability_class": "scenariusz Q 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.01222976,
+          "intersection_area_sqm": 114.738,
+          "name": null,
+          "probability_class": "scenariusz Q 10% (raz na 10 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.49413555,
+          "intersection_area_sqm": 4635.929,
+          "name": null,
+          "probability_class": "scenariusz calkowitego zniszczenia walu przeciwpowodziowego lub przeciwsztormowego przy poziomie morza H 1%",
+          "severity": null,
+          "type": "flood"
+        }
+      ],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "max_elevation_m": 8.3,
+      "min_elevation_m": 0.1,
+      "relief_m": 8.2,
+      "status": "available",
+      "warnings": []
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 1564.511,
+          "local_id": "1POG-282SI",
+          "share_pct": 16.675844,
+          "symbol": "SI"
+        },
+        {
+          "area_sqm": 7817.387,
+          "local_id": "1POG-370SI",
+          "share_pct": 83.324156,
+          "symbol": "SI"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "326201_1.4304.7",
+  "verified_at": "2026-12-22"
+}

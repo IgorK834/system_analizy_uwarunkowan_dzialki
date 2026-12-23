@@ -1,0 +1,512 @@
+{
+ "seed": 20261222,
+ "protocol": "docs/evaluation/corpus_selection_protocol.md",
+ "rejected": [
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 1,
+   "point_2180": [
+    356055.35,
+    501325.36
+   ],
+   "parcel_identifier": "306401_1.0060.AR_29.358",
+   "reason": "mniej niż 100 wierzchołków (7)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 2,
+   "point_2180": [
+    364941.02,
+    510309.27
+   ],
+   "parcel_identifier": "306401_1.0015.AR_12.5/2",
+   "reason": "mniej niż 100 wierzchołków (7)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 3,
+   "point_2180": [
+    365854.63,
+    508389.66
+   ],
+   "parcel_identifier": "306401_1.0001.AR_57.9186/1",
+   "reason": "mniej niż 100 wierzchołków (13)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 4,
+   "point_2180": [
+    355910.68,
+    502162.92
+   ],
+   "parcel_identifier": "306401_1.0060.AR_24.164",
+   "reason": "mniej niż 100 wierzchołków (67)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 5,
+   "point_2180": [
+    352581.6,
+    509625.44
+   ],
+   "parcel_identifier": "306401_1.0022.AR_16.121",
+   "reason": "mniej niż 100 wierzchołków (35)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 6,
+   "point_2180": [
+    365584.49,
+    506174.14
+   ],
+   "parcel_identifier": "306401_1.0002.AR_31.1",
+   "reason": "mniej niż 100 wierzchołków (42)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 7,
+   "point_2180": [
+    353900.76,
+    513656.25
+   ],
+   "parcel_identifier": "306401_1.0025.AR_01.8/10",
+   "reason": "mniej niż 100 wierzchołków (46)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 8,
+   "point_2180": [
+    351130.79,
+    506864.92
+   ],
+   "parcel_identifier": "306401_1.0038.AR_01.5/5",
+   "reason": "mniej niż 100 wierzchołków (61)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 9,
+   "point_2180": [
+    363361.26,
+    504602.91
+   ],
+   "parcel_identifier": "306401_1.0007.AR_09.1/5",
+   "reason": "mniej niż 100 wierzchołków (24)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 10,
+   "point_2180": [
+    358873.38,
+    498162.39
+   ],
+   "parcel_identifier": "306401_1.0011.AR_51.1",
+   "reason": "mniej niż 100 wierzchołków (23)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 11,
+   "point_2180": [
+    356069.83,
+    511286.5
+   ],
+   "parcel_identifier": "306401_1.0020.AR_03.94",
+   "reason": "mniej niż 100 wierzchołków (6)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 12,
+   "point_2180": [
+    359527.27,
+    513970.29
+   ],
+   "parcel_identifier": "306401_1.0056.AR_07.373/33",
+   "reason": "mniej niż 100 wierzchołków (6)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 13,
+   "point_2180": [
+    364074.94,
+    502523.49
+   ],
+   "parcel_identifier": "306401_1.0008.AR_33.49",
+   "reason": "mniej niż 100 wierzchołków (4)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 14,
+   "point_2180": [
+    353480.97,
+    500276.45
+   ],
+   "parcel_identifier": "302101_1.0003.AR_8.1/15",
+   "reason": "działka innej gminy"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 15,
+   "point_2180": [
+    353796.43,
+    503838.42
+   ],
+   "parcel_identifier": "306401_1.0036.AR_39.69/4",
+   "reason": "mniej niż 100 wierzchołków (6)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 16,
+   "point_2180": [
+    362047.94,
+    500179.86
+   ],
+   "parcel_identifier": "306401_1.0010.AR_16.1/1",
+   "reason": "mniej niż 100 wierzchołków (22)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 17,
+   "point_2180": [
+    363398.71,
+    496404.98
+   ],
+   "parcel_identifier": "306401_1.0013.AR_01.2/18",
+   "reason": "mniej niż 100 wierzchołków (25)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 18,
+   "point_2180": [
+    350465.71,
+    514887.19
+   ],
+   "parcel_identifier": "306401_1.0024.AR_01.2/1",
+   "reason": "mniej niż 100 wierzchołków (36)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 19,
+   "point_2180": [
+    356235.0,
+    503312.05
+   ],
+   "parcel_identifier": "306401_1.0035.AR_21.53/10",
+   "reason": "mniej niż 100 wierzchołków (5)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 20,
+   "point_2180": [
+    363764.58,
+    499554.54
+   ],
+   "parcel_identifier": "306401_1.0010.AR_25.1/2",
+   "reason": "mniej niż 100 wierzchołków (5)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 21,
+   "point_2180": [
+    352434.88,
+    506360.12
+   ],
+   "parcel_identifier": "306401_1.0038.AR_14.8",
+   "reason": "mniej niż 100 wierzchołków (24)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 22,
+   "point_2180": [
+    357275.14,
+    499607.41
+   ],
+   "parcel_identifier": "306401_1.0011.AR_36.2/4",
+   "reason": "mniej niż 100 wierzchołków (57)"
+  },
+  {
+   "municipality": "Poznań",
+   "slot": "B",
+   "attempt": 23,
+   "point_2180": [
+    357081.1,
+    501816.85
+   ],
+   "parcel_identifier": "306401_1.0060.AR_20.18",
+   "reason": "mniej niż 100 wierzchołków (8)"
+  },
+  {
+   "municipality": "Białystok",
+   "slot": "B",
+   "attempt": 1,
+   "point_2180": [
+    780829.64,
+    597513.91
+   ],
+   "parcel_identifier": "206101_1.0014.1704/2",
+   "reason": "powierzchnia nie przekracza 20 ha (0.07 ha)"
+  },
+  {
+   "municipality": "Białystok",
+   "slot": "B",
+   "attempt": 2,
+   "point_2180": [
+    781554.74,
+    592474.32
+   ],
+   "parcel_identifier": "206101_1.0020.66/2",
+   "reason": "powierzchnia nie przekracza 20 ha (0.30 ha)"
+  },
+  {
+   "municipality": "Białystok",
+   "slot": "B",
+   "attempt": 3,
+   "point_2180": [
+    777480.1,
+    589467.72
+   ],
+   "parcel_identifier": "206101_1.0022.36/148",
+   "reason": "powierzchnia nie przekracza 20 ha (13.71 ha)"
+  },
+  {
+   "municipality": "Białystok",
+   "slot": "C",
+   "attempt": 1,
+   "point_2180": [
+    773166.52,
+    598497.1
+   ],
+   "parcel_identifier": "200203_2.0011.167/12",
+   "reason": "działka innej gminy"
+  },
+  {
+   "municipality": "Szczecin",
+   "slot": "B",
+   "attempt": 1,
+   "point_2180": [
+    212384.17,
+    621539.48
+   ],
+   "parcel_identifier": "326201_1.4069.1/7",
+   "reason": "mniej niż 100 wierzchołków (7)"
+  },
+  {
+   "municipality": "Szczecin",
+   "slot": "B",
+   "attempt": 2,
+   "point_2180": [
+    205587.88,
+    638778.0
+   ],
+   "parcel_identifier": "326201_1.3017.14",
+   "reason": "mniej niż 100 wierzchołków (28)"
+  },
+  {
+   "municipality": "Szczecin",
+   "slot": "B",
+   "attempt": 3,
+   "point_2180": [
+    206327.64,
+    638651.33
+   ],
+   "parcel_identifier": "326201_1.3017.13",
+   "reason": "mniej niż 100 wierzchołków (4)"
+  },
+  {
+   "municipality": "Szczecin",
+   "slot": "B",
+   "attempt": 4,
+   "point_2180": [
+    209403.14,
+    637885.27
+   ],
+   "parcel_identifier": "326201_1.3050.40/3",
+   "reason": "mniej niż 100 wierzchołków (67)"
+  },
+  {
+   "municipality": "Szczecin",
+   "slot": "B",
+   "attempt": 5,
+   "point_2180": [
+    214506.73,
+    620828.39
+   ],
+   "parcel_identifier": "326201_1.4194.82/7",
+   "reason": "mniej niż 100 wierzchołków (22)"
+  },
+  {
+   "municipality": "Szczecin",
+   "slot": "B",
+   "attempt": 6,
+   "point_2180": [
+    206092.46,
+    623704.88
+   ],
+   "parcel_identifier": "326201_1.1113.391",
+   "reason": "mniej niż 100 wierzchołków (12)"
+  },
+  {
+   "municipality": "Szczecin",
+   "slot": "B",
+   "attempt": 7,
+   "point_2180": [
+    210913.02,
+    624968.72
+   ],
+   "parcel_identifier": "326201_1.4001.1/60",
+   "reason": "duplikat"
+  },
+  {
+   "municipality": "Izbicko",
+   "slot": "B",
+   "attempt": 1,
+   "point_2180": [
+    443041.08,
+    300254.03
+   ],
+   "parcel_identifier": "161101_2.0014.112",
+   "reason": "powierzchnia nie przekracza 20 ha (2.75 ha)"
+  },
+  {
+   "municipality": "Izbicko",
+   "slot": "B",
+   "attempt": 2,
+   "point_2180": [
+    444428.91,
+    306085.42
+   ],
+   "parcel_identifier": "161101_2.0006.173/1",
+   "reason": "powierzchnia nie przekracza 20 ha (0.51 ha)"
+  },
+  {
+   "municipality": "Izbicko",
+   "slot": "B",
+   "attempt": 3,
+   "point_2180": [
+    438499.85,
+    302174.56
+   ],
+   "parcel_identifier": "161101_2.0025.182/1",
+   "reason": "powierzchnia nie przekracza 20 ha (0.20 ha)"
+  },
+  {
+   "municipality": "Hel",
+   "slot": "B",
+   "attempt": 1,
+   "point_2180": [
+    484806.81,
+    747412.48
+   ],
+   "parcel_identifier": "221101_1.0002.1/6",
+   "reason": "duplikat"
+  },
+  {
+   "municipality": "Hel",
+   "slot": "B",
+   "attempt": 2,
+   "point_2180": [
+    480954.45,
+    755701.19
+   ],
+   "parcel_identifier": "221101_1.0002.1/6",
+   "reason": "duplikat"
+  },
+  {
+   "municipality": "Hel",
+   "slot": "B",
+   "attempt": 3,
+   "point_2180": [
+    487040.9,
+    746730.91
+   ],
+   "parcel_identifier": "221101_1.0002.1/6",
+   "reason": "duplikat"
+  },
+  {
+   "municipality": "Hel",
+   "slot": "C",
+   "attempt": 1,
+   "point_2180": [
+    478791.94,
+    753695.03
+   ],
+   "parcel_identifier": "221101_1.0002.1/6",
+   "reason": "duplikat"
+  },
+  {
+   "municipality": "Hel",
+   "slot": "C",
+   "attempt": 2,
+   "point_2180": [
+    477387.66,
+    752112.12
+   ],
+   "parcel_identifier": "221101_1.0002.1/6",
+   "reason": "duplikat"
+  },
+  {
+   "municipality": "Wrocław",
+   "slot": "B",
+   "attempt": 1,
+   "point_2180": [
+    361930.62,
+    360450.79
+   ],
+   "parcel_identifier": "026401_1.0022.2174",
+   "reason": "mniej niż 100 wierzchołków (13)"
+  },
+  {
+   "municipality": "Wrocław",
+   "slot": "B",
+   "attempt": 2,
+   "point_2180": [
+    363928.65,
+    364913.98
+   ],
+   "parcel_identifier": "026401_1.0050.1629",
+   "reason": "mniej niż 100 wierzchołków (6)"
+  },
+  {
+   "municipality": "Białowieża",
+   "slot": "B",
+   "attempt": 1,
+   "point_2180": [
+    830265.01,
+    548823.31
+   ],
+   "parcel_identifier": "200502_2.0004.1250/1",
+   "reason": "powierzchnia nie przekracza 20 ha (2.78 ha)"
+  },
+  {
+   "municipality": "Kazimierz Dolny",
+   "slot": "B",
+   "attempt": 1,
+   "point_2180": [
+    706928.14,
+    386874.24
+   ],
+   "parcel_identifier": "061404_4.0005.17",
+   "reason": "mniej niż 100 wierzchołków (19)"
+  }
+ ]
+}

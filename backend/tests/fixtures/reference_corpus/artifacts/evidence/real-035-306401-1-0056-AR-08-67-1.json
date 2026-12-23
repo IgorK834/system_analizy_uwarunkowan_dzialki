@@ -1,0 +1,57 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-035-306401-1-0056-AR-08-67-1",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": {
+      "brak_wektorow": false,
+      "candidate_zone_symbols": [],
+      "mode": "unknown",
+      "plan_id": "LII/903/VII/2017",
+      "status": "found",
+      "uchwala_url": "https://www.gov.pl/zagospodarowanieprzestrzenne/app/DokumentFormalny/PL.ZIPPZP.4177/306401-MPZP/Doc_Mau"
+    },
+    "nmt": {
+      "max_elevation_m": 95.0,
+      "min_elevation_m": 92.8,
+      "relief_m": 2.2,
+      "status": "available",
+      "warnings": []
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 1249.463,
+          "local_id": "1POG-1724SJ",
+          "share_pct": 100.0,
+          "symbol": "SJ"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "306401_1.0056.AR_08.67/1",
+  "verified_at": "2026-12-22"
+}

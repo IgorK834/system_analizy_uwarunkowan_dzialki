@@ -1,0 +1,66 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-036-306401-1-0023-AR-01-56-36",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": {
+      "brak_wektorow": false,
+      "candidate_zone_symbols": [],
+      "mode": "unknown",
+      "plan_id": "LXXXIII/941/IV/2005",
+      "status": "found",
+      "uchwala_url": "https://www.gov.pl/zagospodarowanieprzestrzenne/app/DokumentFormalny/PL.ZIPPZP.4177/306401-MPZP/Doc_Xd"
+    },
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 179522.067,
+          "local_id": "1POG-1152SU",
+          "share_pct": 11.881562,
+          "symbol": "SU"
+        },
+        {
+          "area_sqm": 1303023.56,
+          "local_id": "1POG-15SK",
+          "share_pct": 86.239848,
+          "symbol": "SK"
+        },
+        {
+          "area_sqm": 28383.208,
+          "local_id": "1POG-865SI",
+          "share_pct": 1.878526,
+          "symbol": "SI"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "306401_1.0023.AR_01.56/36",
+  "verified_at": "2026-12-22"
+}

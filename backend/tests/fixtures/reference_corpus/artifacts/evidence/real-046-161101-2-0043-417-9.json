@@ -1,0 +1,71 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-046-161101-2-0043-417-9",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 1,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 38976.472,
+          "name": "Lasy Stobrawsko - Turawskie",
+          "probability_class": null,
+          "severity": null,
+          "type": "obszar_chronionego_krajobrazu"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "max_elevation_m": 178.9,
+      "min_elevation_m": 174.0,
+      "relief_m": 4.9,
+      "status": "available",
+      "warnings": []
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 4123.578,
+      "ouz_share_pct": 10.57966,
+      "zones": [
+        {
+          "area_sqm": 21777.255,
+          "local_id": "1POG-167SJ",
+          "share_pct": 55.872823,
+          "symbol": "SJ"
+        },
+        {
+          "area_sqm": 4648.747,
+          "local_id": "1POG-58SR",
+          "share_pct": 11.927061,
+          "symbol": "SR"
+        },
+        {
+          "area_sqm": 12550.466,
+          "local_id": "1POG-59SO",
+          "share_pct": 32.200107,
+          "symbol": "SO"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "161101_2.0043.417/9",
+  "verified_at": "2026-12-22"
+}

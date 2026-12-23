@@ -1,0 +1,197 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-042-326201-1-3005-24-1",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 2,
+      "features": [
+        {
+          "area_ratio": 0.1627354,
+          "intersection_area_sqm": 161362.495,
+          "name": "Dolina Dolnej Odry",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        },
+        {
+          "area_ratio": 0.8246741,
+          "intersection_area_sqm": 817716.807,
+          "name": "Ujście Odry i Zalew Szczeciński",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 6,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 991563.584,
+          "name": null,
+          "probability_class": "scenariusz H 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.99996469,
+          "intersection_area_sqm": 991528.569,
+          "name": null,
+          "probability_class": "scenariusz H 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.9941789,
+          "intersection_area_sqm": 985791.595,
+          "name": null,
+          "probability_class": "scenariusz Q 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.99164979,
+          "intersection_area_sqm": 983283.815,
+          "name": null,
+          "probability_class": "scenariusz Q 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.98927292,
+          "intersection_area_sqm": 980927.003,
+          "name": null,
+          "probability_class": "scenariusz Q 10% (raz na 10 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.99987843,
+          "intersection_area_sqm": 991443.04,
+          "name": null,
+          "probability_class": "scenariusz calkowitego zniszczenia walu przeciwpowodziowego lub przeciwsztormowego przy poziomie morza H 1%",
+          "severity": null,
+          "type": "flood"
+        }
+      ],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 46.51,
+          "local_id": "1POG-10SO",
+          "share_pct": 0.004691,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 8.606,
+          "local_id": "1POG-11SO",
+          "share_pct": 0.000868,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 35.761,
+          "local_id": "1POG-12SO",
+          "share_pct": 0.003607,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 1.587,
+          "local_id": "1POG-13SO",
+          "share_pct": 0.00016,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 10397.413,
+          "local_id": "1POG-143SO",
+          "share_pct": 1.048588,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 1318.451,
+          "local_id": "1POG-14SO",
+          "share_pct": 0.132967,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 47.825,
+          "local_id": "1POG-15SO",
+          "share_pct": 0.004823,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 1655.671,
+          "local_id": "1POG-16SO",
+          "share_pct": 0.166976,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 6583.482,
+          "local_id": "1POG-18SO",
+          "share_pct": 0.66395,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 897.32,
+          "local_id": "1POG-4SO",
+          "share_pct": 0.090495,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 9.132,
+          "local_id": "1POG-5SO",
+          "share_pct": 0.000921,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 41.865,
+          "local_id": "1POG-6SO",
+          "share_pct": 0.004222,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 40.96,
+          "local_id": "1POG-7SO",
+          "share_pct": 0.004131,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 2.119,
+          "local_id": "1POG-8SO",
+          "share_pct": 0.000214,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 98.978,
+          "local_id": "1POG-9SO",
+          "share_pct": 0.009982,
+          "symbol": "SO"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "326201_1.3005.24/1",
+  "verified_at": "2026-12-22"
+}

@@ -54,6 +54,9 @@ frontend/tmp/
 *.shx
 *.prj
 
+# Surowe odpowiedzi źródeł `derived_only` korpusu 2.0 (repo publiczne; wykaz z SHA-256: raw_excerpts_index.json)
+backend/tests/fixtures/reference_corpus/artifacts/excerpts/
+
 # Duże dokumenty pobierane z BIP w trakcie testów ręcznych
 
 # Logi zadań cyklicznych MPZP (scripts/install_mpzp_cron.sh)

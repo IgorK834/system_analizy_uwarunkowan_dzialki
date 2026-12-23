@@ -1,0 +1,44 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-064-180105-2-0013-135",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 1,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 183339.844,
+          "name": "Wschodniobeskidzki Obszar Chronionego Krajobrazu",
+          "probability_class": null,
+          "severity": null,
+          "type": "obszar_chronionego_krajobrazu"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": null
+  },
+  "parcel_identifier": "180105_2.0013.135",
+  "verified_at": "2026-12-22"
+}

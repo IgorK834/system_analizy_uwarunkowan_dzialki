@@ -1,5 +1,8 @@
 # Rzeczywisty korpus referencyjny działek (BK-002)
 
+> Poniższy opis dotyczy korpusu 1.0 (30 działek). Rozszerzenie 2.0 (64 działki) opisuje
+> [osobny rozdział](#korpus-20-au-608-rozszerzenie-do-64-działek).
+
 ## Wynik
 
 Korpus znajduje się w
@@ -123,3 +126,84 @@ stref POG/MPZP, tylko ich udziały, więc dokładną część eksperymentu wykon
 warstwach zamrożonych osobno narzędziem `freeze_pog_zone_layers.py`. Opis wyników i
 ograniczeń: [odbiór BK-601–603](bk-601-603-verification.md).
 
+
+## Korpus 2.0 (AU-608): rozszerzenie do 64 działek
+
+**Wartości oczekiwane nowych 34 działek wyznaczył model, nie na ślepo; czekają na przegląd człowieka.** Nie są ground
+truth człowieka i nie są podstawą żadnego twierdzenia o ogólności. Druga sesja (20%) **nie została wykonana**.
+
+| Wymiar | 1.0 | 2.0 |
+|---|---:|---:|
+| działki | 30 | 64 |
+| gminy | 7 | 18 |
+| województwa | 5 | 12 |
+
+Macierz pokrycia (typ przypadku × działki): [`corpus_coverage_matrix.md`](corpus_coverage_matrix.md), generowana przez
+`backend/scripts/reference_corpus_matrix.py` (test pilnuje aktualności). Protokół doboru spisany przed wynikami:
+[`corpus_selection_protocol.md`](corpus_selection_protocol.md); odrzuceni kandydaci z powodami (46) w
+`selection_log.json`.
+
+### Wersjonowanie
+
+`manifest.json` zostaje bajt w bajt, a `manifest_v2.json` zawiera tylko nowe przypadki i dziedziczy bazę przez
+`extends` z przypiętym SHA-256. Domyślne zachowanie skryptów (ewaluacja, smoke, benchmark, centroid, paczka dowodów)
+się nie zmienia, więc opublikowane wyniki z korpusu 1.0 są odtwarzalne; korpus 2.0 włącza się jawnie
+(`--corpus …/manifest_v2.json`, `--manifest …/manifest_v2.json`). Ewaluator przy korpusie scalonym dodatkowo raportuje
+obie części osobno. To wersjonowanie danych testowych, nie decyzja architektoniczna, więc bez ADR.
+
+Dwie zmiany ewaluatora wpływają tylko na korpus 2.0 (wyniki 1.0 porównane: identyczne): błąd udziałów porównuje sumę
+udziałów symbolu (plan może mieć kilka stref o tym samym symbolu), a status prawny i tryb MPZP są brane z obserwacji.
+
+### Co wyznaczono niezależnie, a co jest `unknown`
+
+Wartości liczy `backend/scripts/reference_corpus_derive.py` (Shapely/GEOS, EPSG:2180, bez kodu aplikacji) z
+zamrożonych wycinków `artifacts/excerpts/*.json.gz`. Wycinków **nie ma w repozytorium** (niżej), więc test odtwarzający
+wartości działa tylko tam, gdzie leżą lokalnie, a w CI jest pomijany. Ten sam autor napisał reguły i
+obserwacje, więc **ewaluacja offline na nowych przypadkach jest w dużej mierze tautologiczna**; realnym porównaniem z
+aplikacją jest tryb `--mode live`.
+
+- wyznaczone: geometria; strefy POG i OUZ tam, gdzie WFS zwrócił strefę; przecięcia ISOK i 11 warstw GDOŚ; NMT dla
+  działek do 100 000 m²; numery uchwał i adresy dokumentów z odpowiedzi KIMPZP;
+- zawsze `unknown`: udziały stref MPZP z KIMPZP (discovery), `severity` ryzyk;
+- `unknown` z powodem: POG/OUZ bez strefy w WFS (to nie jest brak aktu), MPZP bez wymienionego aktu („brak wyniku”,
+  „brak serwisu”, błąd serwera gminy w HTTP 200), NMT powyżej limitu albo przy HTTP 414;
+- `manual_review`: MPZP z odpowiedzi KIMPZP, strefy o różnych statusach, styk poniżej 1 m².
+
+### Ograniczenia
+
+- Próba jest celowa (listy gmin, sloty kształtu i warstw), więc udziały typów nie opisują kraju.
+- Gmina „bez POG” oznacza brak aktu w wykazie RU w dniu zamrożenia, nie dowód braku planu.
+- Audyt wymienia cztery identyfikatory, choć zadanie mówi o pięciu; piątego nie dopisano.
+- Legnica ma w wykazie RU wiążący POG (od 2026-06-25), a korpus 1.0 zapisuje dla niej `unknown`; wartości 1.0 nie
+  zmieniono.
+- Działki 042 i 047 mają strefy POG tylko na 2,14% i 0,01% pola; przyczyny (np. wody) nie zweryfikowano.
+- Surowe odpowiedzi źródeł (HTML KIMPZP, geometrie RU, ISOK i GDOŚ) nie są publikowane: mają w katalogu status
+  `derived_only`, a repozytorium jest publiczne (decyzja właściciela 2026-12-23). Publikowane są wyniki pochodne,
+  SHA-256 wycinków w `manifest_v2.json` oraz adres, czas, status i SHA-256 każdej odpowiedzi w
+  `raw_excerpts_index.json`. Kto nie ma wycinków, może ponowić zapytania, ale usługi żywe mogły się już zmienić.
+
+### Wyniki z 2026-12-22
+
+Szczegóły i polecenia: [`results/reference-corpus-v2/`](results/reference-corpus-v2/README.md). Liczby rozszerzenia
+nie dowodzą poprawności aplikacji.
+
+| metryka (offline / live) | korpus 1.0 | rozszerzenie |
+|---|---|---|
+| identyfikacja działki | 1,000 / 1,000 | 1,000 / 1,000 |
+| zgodność klas stref | 1,000 / 0,900 | 1,000 / 0,826 |
+| MAE udziałów [p.p.] | 0,000 / 0,005 | 0,000 / 0,002 |
+| kompletność pól | 0,676 / 0,702 | 0,636 / 0,572 |
+| udział przypadków z `unknown` | 1,000 / 0,933 | 0,853 / 0,971 |
+| powódź live (tp/fp/fn/tn) | 7/0/0/18 | 8/0/0/17 |
+| przyroda live (tp/fp/fn/tn) | 1/0/0/11 | 8/0/0/2 |
+| OUZ live (tp/fp/fn/tn) | 4/0/0/2 | 6/0/1/14 |
+
+Przypadki `unknown` w live (awarie ISOK/GDOŚ) nie wchodzą do macierzy. Live smoke: 64 × HTTP 200, zero 5xx, 0
+analiz `complete`. Ewaluator w trybie live liczył dotąd obiekty „w pobliżu” (AU-205/206, `proximity_status=near`) jako
+przecięcia; poprawiono to w adapterze i dodano test.
+
+### Druga sesja
+
+Próba 13 z 64 (ziarno 20261222, warstwowa), pusty arkusz i instrukcja:
+[`second_session/`](second_session/README.md); zgodność liczy
+`python backend/scripts/reference_corpus_second_session.py agreement`. Próg akceptacji jest otwartą decyzją właściciela.

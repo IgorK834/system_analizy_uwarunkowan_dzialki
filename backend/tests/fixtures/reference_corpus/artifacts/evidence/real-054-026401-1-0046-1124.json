@@ -1,0 +1,44 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-054-026401-1-0046-1124",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "isok": {
+      "count": 1,
+      "features": [
+        {
+          "area_ratio": 0.02533306,
+          "intersection_area_sqm": 60088.198,
+          "name": null,
+          "probability_class": "scenariusz zniszczenia lub uszkodzenia budowli piętrzących (scenariusz zdarzeń ekstremalnych)",
+          "severity": null,
+          "type": "flood"
+        }
+      ],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": null
+  },
+  "parcel_identifier": "026401_1.0046.1124",
+  "verified_at": "2026-12-22"
+}

@@ -1,0 +1,54 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-059-061404-4-0005-170-1",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 1,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 2280.189,
+          "name": "Kazimierski Park Krajobrazowy",
+          "probability_class": null,
+          "severity": null,
+          "type": "park_krajobrazowy"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": {
+      "brak_wektorow": false,
+      "candidate_zone_symbols": [],
+      "mode": "vector_discovery",
+      "plan_id": "XXXIX/276/17",
+      "status": "found",
+      "uchwala_url": "https://kazimierzdolny.e-mapa.net/implementation/kazimierzdolny/pln/pelna_tresc/017.pdf"
+    },
+    "nmt": {
+      "max_elevation_m": 214.3,
+      "min_elevation_m": 213.4,
+      "relief_m": 0.9,
+      "status": "available",
+      "warnings": []
+    },
+    "pog_ouz": null
+  },
+  "parcel_identifier": "061404_4.0005.170/1",
+  "verified_at": "2026-12-22"
+}

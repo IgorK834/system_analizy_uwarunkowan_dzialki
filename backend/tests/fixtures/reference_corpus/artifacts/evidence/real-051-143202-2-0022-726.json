@@ -1,0 +1,73 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-051-143202-2-0022-726",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 2,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 243595.536,
+          "name": "Puszcza Kampinoska",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        },
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 243595.536,
+          "name": "Kampinoski Park Narodowy",
+          "probability_class": null,
+          "severity": null,
+          "type": "park_narodowy"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 1,
+      "features": [
+        {
+          "area_ratio": 0.92709496,
+          "intersection_area_sqm": 225836.192,
+          "name": null,
+          "probability_class": "scenariusz calkowitego zniszczenia walu przeciwpowodziowego przy przeplywie Q 1%",
+          "severity": null,
+          "type": "flood"
+        }
+      ],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 243595.536,
+          "local_id": "1POG-1SO",
+          "share_pct": 100.0,
+          "symbol": "SO"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "143202_2.0022.726",
+  "verified_at": "2026-12-22"
+}

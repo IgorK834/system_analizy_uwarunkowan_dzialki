@@ -1,0 +1,66 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-031-141801-4-0701-23-7",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 1,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 1199.105,
+          "name": "Warszawski",
+          "probability_class": null,
+          "severity": null,
+          "type": "obszar_chronionego_krajobrazu"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": {
+      "brak_wektorow": false,
+      "candidate_zone_symbols": [],
+      "mode": "unknown",
+      "plan_id": null,
+      "status": "found",
+      "uchwala_url": null
+    },
+    "nmt": {
+      "max_elevation_m": 118.6,
+      "min_elevation_m": 117.9,
+      "relief_m": 0.7,
+      "status": "available",
+      "warnings": []
+    },
+    "pog_ouz": {
+      "legal_status": "in_progress",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 1199.105,
+          "local_id": "1POG-326SJ",
+          "share_pct": 100.0,
+          "symbol": "SJ"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "141801_4.0701.23/7",
+  "verified_at": "2026-12-22"
+}

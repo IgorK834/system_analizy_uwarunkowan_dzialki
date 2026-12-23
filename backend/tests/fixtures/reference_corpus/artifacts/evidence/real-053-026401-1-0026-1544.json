@@ -1,0 +1,50 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-053-026401-1-0026-1544",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "max_elevation_m": 129.3,
+      "min_elevation_m": 128.6,
+      "relief_m": 0.7,
+      "status": "available",
+      "warnings": []
+    },
+    "pog_ouz": {
+      "legal_status": "in_progress",
+      "ouz_area_sqm": 358.614,
+      "ouz_share_pct": 100.0,
+      "zones": [
+        {
+          "area_sqm": 358.482,
+          "local_id": "1POG-542SJ",
+          "share_pct": 99.963274,
+          "symbol": "SJ"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "026401_1.0026.1544",
+  "verified_at": "2026-12-22"
+}

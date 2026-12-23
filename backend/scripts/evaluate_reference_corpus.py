@@ -40,6 +40,7 @@ try:
     from app.services.geometry import calculate_geometry_metrics  # noqa: E402
     from tests.parcel_fixtures_config import (  # noqa: E402
         ReferenceCorpusError,
+        read_corpus_manifest,
         validate_reference_corpus,
     )
 finally:
@@ -166,7 +167,8 @@ def _pog_section(raw: object) -> dict[str, object]:
     return {
         "status": "available",
         "values": {
-            "legal_status": "legal_force",
+            # Korpus 1.0 obejmuje tylko akty obowiązujące; rozszerzenie zapisuje status aktu jawnie (projekt POG).
+            "legal_status": raw.get("legal_status", "legal_force"),
             "zone_count": len(zones),
             "zones": zones,
         },
@@ -234,7 +236,8 @@ def _mpzp_section(discovery_raw: object, derived_raw: object) -> dict[str, objec
     if discovery.get("status") == "found":
         symbols = discovery.get("candidate_zone_symbols")
         symbols = symbols if isinstance(symbols, list) else []
-        mode = "raster_manual" if discovery.get("brak_wektorow") else "vector_discovery"
+        # Rozszerzenie korpusu zapisuje tryb jawnie (odpowiedź nie musi ujawniać, czy są wektory).
+        mode = discovery.get("mode") or ("raster_manual" if discovery.get("brak_wektorow") else "vector_discovery")
         return {
             "status": "manual_review",
             "values": {
@@ -319,6 +322,9 @@ def risk_section_from_structured(
     for risk in risks:
         if not isinstance(risk, Mapping):
             continue
+        # AU-205/206: lista ryzyk zawiera też obiekty w promieniu wyszukiwania — nie przecinają działki.
+        if risk.get("proximity_status") in {"near", "none_within_radius"}:
+            continue
         area = risk.get("intersection_area_sqm")
         touches = risk.get("touches_boundary")
         if touches is None and isinstance(area, (int, float)):
@@ -389,8 +395,8 @@ def load_corpus(path: Path) -> tuple[dict[str, Any], str]:
 
     try:
         payload = path.read_bytes()
-        manifest = json.loads(payload)
-    except (OSError, json.JSONDecodeError) as exc:
+        manifest = read_corpus_manifest(path)
+    except (OSError, ReferenceCorpusError) as exc:
         raise EvaluationError(f"Cannot load corpus {path}: {exc}") from exc
     errors = validate_reference_corpus(manifest, path.parent)
     if errors:
@@ -522,21 +528,21 @@ def _share_errors(
     actual_zones = actual_values.get("zones")
     if not isinstance(expected_zones, list) or not isinstance(actual_zones, list):
         return []
-    actual_by_symbol = {
-        zone.get("symbol"): zone
-        for zone in actual_zones
-        if isinstance(zone, Mapping) and zone.get("symbol")
-    }
-    errors = []
-    for expected_zone in expected_zones:
-        if not isinstance(expected_zone, Mapping):
-            continue
-        actual_zone = actual_by_symbol.get(expected_zone.get("symbol"))
-        expected_share = expected_zone.get("share")
-        actual_share = actual_zone.get("share") if isinstance(actual_zone, Mapping) else None
-        if isinstance(expected_share, (int, float)) and isinstance(actual_share, (int, float)):
-            errors.append(abs(float(expected_share) - float(actual_share)))
-    return errors
+    # Plan może mieć kilka stref o tym samym symbolu — porównuje się sumę udziałów symbolu, a nie jedną z nich.
+    expected_totals, actual_totals = _share_by_symbol(expected_zones), _share_by_symbol(actual_zones)
+    return [
+        abs(share - actual_totals[symbol])
+        for symbol, share in expected_totals.items()
+        if symbol in actual_totals
+    ]
+
+
+def _share_by_symbol(zones: Sequence[object]) -> dict[object, float]:
+    totals: dict[object, float] = {}
+    for zone in zones:
+        if isinstance(zone, Mapping) and zone.get("symbol") and isinstance(zone.get("share"), (int, float)):
+            totals[zone["symbol"]] = totals.get(zone["symbol"], 0.0) + float(zone["share"])
+    return totals
 
 
 def _risk_errors(
@@ -967,12 +973,49 @@ def _svg(metrics: Mapping[str, Any]) -> str:
     )
 
 
+def subset_metrics(
+    manifest: Mapping[str, Any], records: Sequence[Mapping[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    """Metryki osobno dla korpusu 1.0 i rozszerzenia (tylko przy korpusie scalonym przez ``extends``).
+
+    Rozszerzenie ma adnotacje modelu czekające na przegląd człowieka, więc jego liczb nie wolno sumować z liczbami
+    korpusu 1.0 w twierdzeniach o jakości.
+    """
+    if "extends" not in manifest:
+        return {}
+    extension = {case["case_id"] for case in manifest["cases"] if "annotation" in case}
+    groups = {
+        "base_1.0": [record for record in records if record["case_id"] not in extension],
+        "extension_model_annotated_pending_review": [r for r in records if r["case_id"] in extension],
+    }
+    return {name: calculate_metrics(group) for name, group in groups.items()}
+
+
+def _subsets_markdown(subsets: Mapping[str, Mapping[str, Any]]) -> str:
+    names = ("parcel_identification_accuracy", "zone_class_accuracy", "zone_share_mae", "field_completeness",
+             "unknown_case_share", "manual_review_case_share", "failed_cases")
+    lines = ["", "## Osobno: korpus 1.0 i rozszerzenie", "",
+             "Rozszerzenie: wartości oczekiwane wyznaczył model (nie na ślepo, bez przeglądu człowieka). Nie są "
+             "podstawą twierdzeń o ogólności.", "",
+             "| metryka | " + " | ".join(subsets) + " |", "|---|" + "---:|" * len(subsets)]
+    for name in names:
+        lines.append(f"| {name} | " + " | ".join(_format_value(subsets[key][name]) for key in subsets) + " |")
+    for condition in ("flood_intersection", "nature_intersection", "ouz_presence"):
+        cells = []
+        for key in subsets:
+            counts = subsets[key]["binary_conditions"][condition]
+            cells.append("/".join(str(counts[field]) for field in ("tp", "fp", "fn", "tn")))
+        lines.append(f"| {condition} (tp/fp/fn/tn) | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
+
+
 def write_outputs(
     output_dir: Path,
     metadata: Mapping[str, Any],
     metrics: Mapping[str, Any],
     records: Sequence[Mapping[str, Any]],
     regressions: Sequence[str],
+    subsets: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
     report = {
@@ -981,6 +1024,8 @@ def write_outputs(
         "regressions": list(regressions),
         "cases": list(records),
     }
+    if subsets:
+        report["subsets"] = subsets
     (output_dir / "evaluation.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
@@ -1045,7 +1090,8 @@ def write_outputs(
                 }
             )
     (output_dir / "report.md").write_text(
-        _markdown(metadata, metrics, records, regressions), encoding="utf-8"
+        _markdown(metadata, metrics, records, regressions) + (_subsets_markdown(subsets) if subsets else ""),
+        encoding="utf-8",
     )
     (output_dir / "metrics.svg").write_text(_svg(metrics), encoding="utf-8")
 
@@ -3173,7 +3219,8 @@ def _main_live(args: argparse.Namespace) -> int:
         }
         regressions = _threshold_failures(live_metrics, manifest.get("evaluation_thresholds", {}))
         output_dir = args.output_dir.resolve()
-        write_outputs(output_dir, metadata, live_metrics, live_records, regressions)
+        write_outputs(output_dir, metadata, live_metrics, live_records, regressions,
+                      subset_metrics(manifest, live_records))
         comparison = compare_offline_live(offline_metrics, live_metrics, offline_records, live_records)
         (output_dir / "offline-vs-live.json").write_text(
             json.dumps({"metadata": metadata, **comparison}, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
@@ -3246,7 +3293,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         metadata = build_metadata(manifest, corpus_sha256, started_at, finished_at)
         thresholds = manifest.get("evaluation_thresholds", {})
         regressions = _threshold_failures(metrics, thresholds)
-        write_outputs(args.output_dir.resolve(), metadata, metrics, records, regressions)
+        write_outputs(args.output_dir.resolve(), metadata, metrics, records, regressions,
+                      subset_metrics(manifest, records))
     except (EvaluationError, ReferenceCorpusError, OSError, ValueError) as exc:
         print(f"evaluation failed: {exc}", file=sys.stderr)
         return 1

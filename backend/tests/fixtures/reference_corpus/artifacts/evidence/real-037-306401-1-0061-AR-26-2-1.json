@@ -1,0 +1,74 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-037-306401-1-0061-AR-26-2-1",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "isok": {
+      "count": 2,
+      "features": [
+        {
+          "area_ratio": 0.01598473,
+          "intersection_area_sqm": 475.4,
+          "name": null,
+          "probability_class": "scenariusz calkowitego zniszczenia walu przeciwpowodziowego przy przeplywie Q 1%",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.71557706,
+          "intersection_area_sqm": 21281.911,
+          "name": null,
+          "probability_class": "scenariusz calkowitego zniszczenia walu przeciwpowodziowego przy przeplywie Q 1%",
+          "severity": null,
+          "type": "flood"
+        }
+      ],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": {
+      "brak_wektorow": false,
+      "candidate_zone_symbols": [],
+      "mode": "unknown",
+      "plan_id": "LIV/722/V/2009",
+      "status": "found",
+      "uchwala_url": "https://www.gov.pl/zagospodarowanieprzestrzenne/app/DokumentFormalny/PL.ZIPPZP.4177/306401-MPZP/Doc_Db"
+    },
+    "nmt": {
+      "max_elevation_m": 59.3,
+      "min_elevation_m": 56.0,
+      "relief_m": 3.3,
+      "status": "available",
+      "warnings": []
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 29740.3,
+          "local_id": "1POG-15SK",
+          "share_pct": 99.997958,
+          "symbol": "SK"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "306401_1.0061.AR_26.2/1",
+  "verified_at": "2026-12-22"
+}

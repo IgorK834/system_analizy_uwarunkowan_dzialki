@@ -1,0 +1,52 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-056-200502-2-0006-863",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 2,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 4864334.54,
+          "name": "Puszcza Białowieska",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        },
+        {
+          "area_ratio": 0.99993522,
+          "intersection_area_sqm": 4864019.452,
+          "name": "Białowieski Park Narodowy",
+          "probability_class": null,
+          "severity": null,
+          "type": "park_narodowy"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": null
+  },
+  "parcel_identifier": "200502_2.0006.863",
+  "verified_at": "2026-12-22"
+}

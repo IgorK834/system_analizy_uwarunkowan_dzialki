@@ -1,0 +1,75 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": [
+      {
+        "area_sqm": 0.0,
+        "name": "None",
+        "point": true,
+        "type": "pomnik_przyrody"
+      }
+    ]
+  },
+  "case_id": "real-039-206101-1-0002-1714-17",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 1,
+      "features": [
+        {
+          "area_ratio": 8.067e-05,
+          "intersection_area_sqm": 26.466,
+          "name": "Antoniuk",
+          "probability_class": null,
+          "severity": null,
+          "type": "rezerwat_przyrody"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 9568.63,
+      "ouz_share_pct": 2.916614,
+      "zones": [
+        {
+          "area_sqm": 289091.418,
+          "local_id": "1POG-11SO",
+          "share_pct": 88.117944,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 9567.409,
+          "local_id": "1POG-13SU",
+          "share_pct": 2.916242,
+          "symbol": "SU"
+        },
+        {
+          "area_sqm": 29412.439,
+          "local_id": "1POG-25SN",
+          "share_pct": 8.965205,
+          "symbol": "SN"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "206101_1.0002.1714/17",
+  "verified_at": "2026-12-22"
+}

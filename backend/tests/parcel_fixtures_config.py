@@ -61,6 +61,13 @@ REFERENCE_CORPUS_RELATIVE_PATH = (
     "backend/tests/fixtures/reference_corpus/manifest.json"
 )
 REFERENCE_CORPUS_DIR_RELATIVE_PATH = "backend/tests/fixtures/reference_corpus"
+REFERENCE_CORPUS_V2_RELATIVE_PATH = (
+    "backend/tests/fixtures/reference_corpus/manifest_v2.json"
+)
+# Surowe odpowiedzi źródeł ``derived_only`` nie są publikowane: w czystym klonie plików tych artefaktów nie ma, a manifest
+# zachowuje ich SHA-256. Obecny plik nadal musi mieć zgodny skrót.
+LOCAL_ONLY_ARTIFACT_PREFIX = "excerpt:"
+ANNOTATION_REQUIRED_FIELDS: frozenset[str] = frozenset({"annotator", "blind", "human_review"})
 VERIFICATION_LOG_RELATIVE_PATH = "docs/evaluation/verification_log.csv"
 REFERENCE_REQUIRED_CASE_FIELDS: frozenset[str] = frozenset(
     {
@@ -240,14 +247,7 @@ def load_reference_corpus(repo_root: Path) -> dict:
     zablokowanym egress.
     """
 
-    manifest_path = repo_root / REFERENCE_CORPUS_RELATIVE_PATH
-    try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        raise ReferenceCorpusError(
-            f"Nie można odczytać manifestu korpusu: {exc}"
-        ) from exc
-
+    manifest = read_corpus_manifest(repo_root / REFERENCE_CORPUS_RELATIVE_PATH)
     errors = validate_reference_corpus(
         manifest,
         repo_root / REFERENCE_CORPUS_DIR_RELATIVE_PATH,
@@ -255,6 +255,58 @@ def load_reference_corpus(repo_root: Path) -> dict:
     if errors:
         raise ReferenceCorpusError("; ".join(errors))
     return manifest
+
+
+def load_extended_reference_corpus(repo_root: Path) -> dict:
+    """Korpus 2.0: 30 przypadków 1.0 i rozszerzenie z ``manifest_v2.json`` (AU-608), w pełni zwalidowane."""
+    path = repo_root / REFERENCE_CORPUS_V2_RELATIVE_PATH
+    manifest = read_corpus_manifest(path)
+    errors = validate_reference_corpus(manifest, path.parent)
+    if errors:
+        raise ReferenceCorpusError("; ".join(errors))
+    return manifest
+
+
+def read_corpus_manifest(path: Path) -> dict:
+    """Czyta manifest; ``extends`` scala go z manifestem bazowym przypiętym skrótem SHA-256.
+
+    Manifest bazowy (korpus 1.0) zostaje bajt w bajt, więc opublikowane wyniki z niego pozostają odtwarzalne.
+    Rozszerzenie nie może nadpisać przypadku, artefaktu ani źródła bazowego, a każdy jego przypadek musi nieść
+    blok ``annotation`` (kto wyznaczył wartości i czy człowiek je przejrzał).
+    """
+    try:
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ReferenceCorpusError(f"Nie można odczytać manifestu korpusu: {exc}") from exc
+    if not isinstance(manifest, dict) or "extends" not in manifest:
+        return manifest
+    extends = manifest["extends"]
+    name = extends.get("manifest") if isinstance(extends, dict) else None
+    if not isinstance(name, str) or Path(name).name != name:
+        raise ReferenceCorpusError("extends.manifest musi być nazwą pliku w katalogu korpusu.")
+    try:
+        payload = (path.parent / name).read_bytes()
+        base = json.loads(payload)
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ReferenceCorpusError(f"Nie można odczytać manifestu bazowego: {exc}") from exc
+    if hashlib.sha256(payload).hexdigest() != extends.get("sha256"):
+        raise ReferenceCorpusError("SHA-256 manifestu bazowego nie zgadza się z extends.sha256.")
+    for case in manifest.get("cases", []):
+        annotation = case.get("annotation") if isinstance(case, dict) else None
+        if not isinstance(annotation, dict) or not ANNOTATION_REQUIRED_FIELDS <= annotation.keys():
+            raise ReferenceCorpusError(
+                f"Przypadek rozszerzenia wymaga bloku annotation z polami {sorted(ANNOTATION_REQUIRED_FIELDS)}."
+            )
+        if annotation["annotator"] == "model" and (annotation["blind"] is not False):
+            raise ReferenceCorpusError("Adnotacja modelu nie może być oznaczona jako ślepa.")
+    merged = {**base, **{key: value for key, value in manifest.items() if key not in {"sources", "artifacts", "cases"}}}
+    for key in ("sources", "artifacts"):
+        clash = sorted(set(base[key]) & set(manifest.get(key, {})))
+        if clash:
+            raise ReferenceCorpusError(f"Rozszerzenie nadpisuje {key} manifestu bazowego: {clash}.")
+        merged[key] = {**base[key], **manifest.get(key, {})}
+    merged["cases"] = [*base["cases"], *manifest.get("cases", [])]
+    return merged
 
 
 def load_verification_log(repo_root: Path, manifest: dict | None = None) -> list[dict[str, str]]:
@@ -604,7 +656,8 @@ def _validate_reference_artifacts(
             errors.append(f"{label}: ścieżka wychodzi poza katalog korpusu.")
             continue
         if not resolved.is_file():
-            errors.append(f"{label}: brak pliku {relative!r}.")
+            if not str(artifact_id).startswith(LOCAL_ONLY_ARTIFACT_PREFIX):
+                errors.append(f"{label}: brak pliku {relative!r}.")
             continue
         actual_digest = hashlib.sha256(resolved.read_bytes()).hexdigest()
         if actual_digest != digest:

@@ -1,0 +1,68 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-045-161101-2-0073-457",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 1,
+      "features": [
+        {
+          "area_ratio": 0.99999398,
+          "intersection_area_sqm": 538145.423,
+          "name": "Kamień Śląski",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 1.079,
+          "local_id": "1POG-10SK",
+          "share_pct": 0.0002,
+          "symbol": "SK"
+        },
+        {
+          "area_sqm": 25490.616,
+          "local_id": "1POG-14SN",
+          "share_pct": 4.736724,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 512656.966,
+          "local_id": "1POG-43SO",
+          "share_pct": 95.263076,
+          "symbol": "SO"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "161101_2.0073.457",
+  "verified_at": "2026-12-22"
+}

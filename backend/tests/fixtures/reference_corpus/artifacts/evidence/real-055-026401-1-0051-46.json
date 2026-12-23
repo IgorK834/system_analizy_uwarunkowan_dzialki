@@ -1,0 +1,87 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-055-026401-1-0051-46",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "isok": {
+      "count": 3,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 40408.134,
+          "name": null,
+          "probability_class": "scenariusz Q 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.99993037,
+          "intersection_area_sqm": 40405.32,
+          "name": null,
+          "probability_class": "scenariusz Q 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.85023744,
+          "intersection_area_sqm": 34356.509,
+          "name": null,
+          "probability_class": "scenariusz Q 10% (raz na 10 lat)",
+          "severity": null,
+          "type": "flood"
+        }
+      ],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "max_elevation_m": 113.5,
+      "min_elevation_m": 110.0,
+      "relief_m": 3.5,
+      "status": "available",
+      "warnings": []
+    },
+    "pog_ouz": {
+      "legal_status": "in_progress",
+      "ouz_area_sqm": 0.0,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 1475.91,
+          "local_id": "1POG-573SN",
+          "share_pct": 3.652508,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 23018.352,
+          "local_id": "1POG-576SN",
+          "share_pct": 56.964651,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 15913.871,
+          "local_id": "1POG-585SN",
+          "share_pct": 39.382841,
+          "symbol": "SN"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "026401_1.0051.46",
+  "verified_at": "2026-12-22"
+}

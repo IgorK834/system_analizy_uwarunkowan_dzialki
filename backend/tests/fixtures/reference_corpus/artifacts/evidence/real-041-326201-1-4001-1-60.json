@@ -1,0 +1,253 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-041-326201-1-4001-1-60",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 3,
+      "features": [
+        {
+          "area_ratio": 0.99948656,
+          "intersection_area_sqm": 55511529.64,
+          "name": "Dolina Dolnej Odry",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        },
+        {
+          "area_ratio": 0.00645581,
+          "intersection_area_sqm": 358556.128,
+          "name": "Dolna Odra",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        },
+        {
+          "area_ratio": 0.00331686,
+          "intersection_area_sqm": 184218.676,
+          "name": "Dębina",
+          "probability_class": null,
+          "severity": null,
+          "type": "zespol_przyrodniczo_krajobrazowy"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 6,
+      "features": [
+        {
+          "area_ratio": 0.99995019,
+          "intersection_area_sqm": 55537279.395,
+          "name": null,
+          "probability_class": "scenariusz H 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.9997928,
+          "intersection_area_sqm": 55528538.233,
+          "name": null,
+          "probability_class": "scenariusz H 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.99942547,
+          "intersection_area_sqm": 55508136.247,
+          "name": null,
+          "probability_class": "scenariusz Q 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.99805824,
+          "intersection_area_sqm": 55432200.458,
+          "name": null,
+          "probability_class": "scenariusz Q 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.99447039,
+          "intersection_area_sqm": 55232931.229,
+          "name": null,
+          "probability_class": "scenariusz Q 10% (raz na 10 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.99997236,
+          "intersection_area_sqm": 55538510.76,
+          "name": null,
+          "probability_class": "scenariusz calkowitego zniszczenia walu przeciwpowodziowego lub przeciwsztormowego przy poziomie morza H 1%",
+          "severity": null,
+          "type": "flood"
+        }
+      ],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": {
+      "legal_status": "unknown",
+      "ouz_area_sqm": 0.058,
+      "ouz_share_pct": 0.0,
+      "zones": [
+        {
+          "area_sqm": 312.102,
+          "local_id": "1POG-1210SW",
+          "share_pct": 0.000562,
+          "symbol": "SW"
+        },
+        {
+          "area_sqm": 1739.489,
+          "local_id": "1POG-1224SW",
+          "share_pct": 0.003132,
+          "symbol": "SW"
+        },
+        {
+          "area_sqm": 18.394,
+          "local_id": "1POG-1292SW",
+          "share_pct": 3.3e-05,
+          "symbol": "SW"
+        },
+        {
+          "area_sqm": 23014.877,
+          "local_id": "1POG-165SN",
+          "share_pct": 0.041438,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 70.189,
+          "local_id": "1POG-18SO",
+          "share_pct": 0.000126,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 6.965,
+          "local_id": "1POG-21SO",
+          "share_pct": 1.3e-05,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 53.222,
+          "local_id": "1POG-328SN",
+          "share_pct": 9.6e-05,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 52.96,
+          "local_id": "1POG-330SN",
+          "share_pct": 9.5e-05,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 513716.644,
+          "local_id": "1POG-334SN",
+          "share_pct": 0.924948,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 8.339,
+          "local_id": "1POG-33SO",
+          "share_pct": 1.5e-05,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 717.645,
+          "local_id": "1POG-349SN",
+          "share_pct": 0.001292,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 9.438,
+          "local_id": "1POG-43SO",
+          "share_pct": 1.7e-05,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 9.135,
+          "local_id": "1POG-46SO",
+          "share_pct": 1.6e-05,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 54958985.238,
+          "local_id": "1POG-53SO",
+          "share_pct": 98.953799,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 37391.881,
+          "local_id": "1POG-68SN",
+          "share_pct": 0.067324,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 110.858,
+          "local_id": "1POG-777SU",
+          "share_pct": 0.0002,
+          "symbol": "SU"
+        },
+        {
+          "area_sqm": 330.198,
+          "local_id": "1POG-780SU",
+          "share_pct": 0.000595,
+          "symbol": "SU"
+        },
+        {
+          "area_sqm": 923.612,
+          "local_id": "1POG-824SU",
+          "share_pct": 0.001663,
+          "symbol": "SU"
+        },
+        {
+          "area_sqm": 10.646,
+          "local_id": "1POG-826SU",
+          "share_pct": 1.9e-05,
+          "symbol": "SU"
+        },
+        {
+          "area_sqm": 94.855,
+          "local_id": "1POG-827SU",
+          "share_pct": 0.000171,
+          "symbol": "SU"
+        },
+        {
+          "area_sqm": 223.157,
+          "local_id": "1POG-836SU",
+          "share_pct": 0.000402,
+          "symbol": "SU"
+        },
+        {
+          "area_sqm": 165.511,
+          "local_id": "1POG-180SO",
+          "share_pct": 0.000298,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 16.614,
+          "local_id": "1POG-190SO",
+          "share_pct": 3e-05,
+          "symbol": "SO"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "326201_1.4001.1/60",
+  "verified_at": "2026-12-22"
+}

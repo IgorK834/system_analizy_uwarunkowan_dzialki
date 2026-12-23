@@ -1,0 +1,101 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-048-221101-1-0001-647-4",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 3,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 4147826.146,
+          "name": "Zatoka Pucka i Półwysep Helski",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        },
+        {
+          "area_ratio": 0.99999999,
+          "intersection_area_sqm": 4147826.119,
+          "name": "Nadmorski Park Krajobrazowy",
+          "probability_class": null,
+          "severity": null,
+          "type": "park_krajobrazowy"
+        },
+        {
+          "area_ratio": 0.67061448,
+          "intersection_area_sqm": 2781592.281,
+          "name": "Helski Cypel",
+          "probability_class": null,
+          "severity": null,
+          "type": "zespol_przyrodniczo_krajobrazowy"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 2,
+      "features": [
+        {
+          "area_ratio": 0.0697277,
+          "intersection_area_sqm": 289218.373,
+          "name": null,
+          "probability_class": "scenariusz H 0,2% (raz na 500 lat)",
+          "severity": null,
+          "type": "flood"
+        },
+        {
+          "area_ratio": 0.00133036,
+          "intersection_area_sqm": 5518.085,
+          "name": null,
+          "probability_class": "scenariusz H 1% (raz na 100 lat)",
+          "severity": null,
+          "type": "flood"
+        }
+      ],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 1.12,
+      "ouz_share_pct": 2.7e-05,
+      "zones": [
+        {
+          "area_sqm": 4144111.007,
+          "local_id": "1POG-15SO",
+          "share_pct": 99.910432,
+          "symbol": "SO"
+        },
+        {
+          "area_sqm": 3710.795,
+          "local_id": "1POG-21SN",
+          "share_pct": 0.089464,
+          "symbol": "SN"
+        },
+        {
+          "area_sqm": 1.166,
+          "local_id": "1POG-2SK",
+          "share_pct": 2.8e-05,
+          "symbol": "SK"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "221101_1.0001.647/4",
+  "verified_at": "2026-12-22"
+}

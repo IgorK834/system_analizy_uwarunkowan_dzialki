@@ -1,0 +1,60 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-057-200502-2-0002-599",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 3,
+      "features": [
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 277390.763,
+          "name": "Puszcza Białowieska",
+          "probability_class": null,
+          "severity": null,
+          "type": "natura2000"
+        },
+        {
+          "area_ratio": 1.0,
+          "intersection_area_sqm": 277390.763,
+          "name": "Puszcza Białowieska",
+          "probability_class": null,
+          "severity": null,
+          "type": "obszar_chronionego_krajobrazu"
+        },
+        {
+          "area_ratio": 0.99932851,
+          "intersection_area_sqm": 277204.499,
+          "name": "Lasy Naturalne Puszczy Białowieskiej",
+          "probability_class": null,
+          "severity": null,
+          "type": "rezerwat_przyrody"
+        }
+      ],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "error": "działka przekracza limit usługi 100000 m²",
+      "status": "unknown"
+    },
+    "pog_ouz": null
+  },
+  "parcel_identifier": "200502_2.0002.599",
+  "verified_at": "2026-12-22"
+}

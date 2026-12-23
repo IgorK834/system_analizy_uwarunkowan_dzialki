@@ -178,6 +178,14 @@ wartość źródłową zaokrągloną według schematu. Przy różnicy ponad tole
 uśrednia się obserwacji: trzeba wrócić do źródła, sprawdzić CRS i wydanie, a
 następnie wykonać trzecią kontrolę i opisać decyzję.
 
+### Korpus 2.0 (AU-608)
+
+Dla rozszerzenia (`manifest_v2.json`) każdy przypadek niesie blok `annotation` (`annotator`, `blind`, `human_review`).
+Wartości 34 nowych działek wyznaczył model z zamrożonych urzędowych odpowiedzi (`annotator=model`, `blind=false`,
+`human_review=pending`); **nie są ground truth człowieka**. Dla N=64 druga sesja obejmuje 13 przypadków i nie została
+wykonana. Materiały i instrukcja: [`second_session/`](second_session/README.md). Zgodności modelu z samym sobą się nie
+liczy.
+
 ## 8. `ambiguous`, `unknown`, `null` i kompletność
 
 - `unknown` oznacza brak wystarczającego dowodu lub niedostępne źródło.

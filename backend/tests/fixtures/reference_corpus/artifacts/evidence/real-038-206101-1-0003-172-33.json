@@ -1,0 +1,50 @@
+{
+  "annotation": {
+    "annotator": "model",
+    "blind": false,
+    "human_review": "pending",
+    "note": "Wartości wyznaczone przez model z zamrożonych urzędowych odpowiedzi, bez ślepej próby i bez przeglądu człowieka. To nie jest ground truth wyznaczone przez człowieka."
+  },
+  "boundary_touches": {
+    "flood": [],
+    "nature": []
+  },
+  "case_id": "real-038-206101-1-0003-172-33",
+  "notes": "Znormalizowane obserwacje wyliczone z wycinka; brak danych osobowych.",
+  "observations": {
+    "gdos": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "isok": {
+      "count": 0,
+      "features": [],
+      "status": "available"
+    },
+    "krakow_mpzp_derived": null,
+    "mpzp_discovery": null,
+    "nmt": {
+      "max_elevation_m": 125.4,
+      "min_elevation_m": 124.2,
+      "relief_m": 1.2,
+      "status": "available",
+      "warnings": []
+    },
+    "pog_ouz": {
+      "legal_status": "legal_force",
+      "ouz_area_sqm": 685.165,
+      "ouz_share_pct": 99.996158,
+      "zones": [
+        {
+          "area_sqm": 685.165,
+          "local_id": "1POG-108SW",
+          "share_pct": 99.996158,
+          "symbol": "SW"
+        }
+      ]
+    }
+  },
+  "parcel_identifier": "206101_1.0003.172/33",
+  "verified_at": "2026-12-22"
+}
