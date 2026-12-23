@@ -178,7 +178,7 @@ def _valid(geometry: BaseGeometry) -> tuple[BaseGeometry, bool]:
     return shapely.make_valid(geometry), True
 
 
-def _polygonal(geometry: BaseGeometry) -> BaseGeometry:
+def polygonal_part(geometry: BaseGeometry) -> BaseGeometry:
     """Zostawia z wyniku ``make_valid``/przecięcia tylko część powierzchniową."""
     if geometry.geom_type in {"Polygon", "MultiPolygon"}:
         return geometry
@@ -217,8 +217,8 @@ def intersect_act_with_parcel(parcel: BaseGeometry, act_geometry: BaseGeometry |
             round(float(act_valid.distance(parcel_valid)), 3),
             repaired,
         )
-    local = _polygonal(shapely.intersection(act_valid, window))
-    shared = _polygonal(shapely.intersection(parcel_valid, local))
+    local = polygonal_part(shapely.intersection(act_valid, window))
+    shared = polygonal_part(shapely.intersection(parcel_valid, local))
     area = float(shared.area)
     if shared.is_empty or area <= 0.0:
         distance = float(act_valid.distance(parcel_valid))

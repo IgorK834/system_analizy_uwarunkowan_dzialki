@@ -8,15 +8,18 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 import app.main as main_module
+import app.services.basemap_tiles as basemap_tiles
 from app.core.rate_limit import FixedWindowRateLimiter
 from app.core.settings import settings
 from app.main import app
+from app.services.wms_tiles import WmsTileUnavailableError
 
 HTTP_METHODS = {"get", "post", "put", "patch", "delete"}
 _PATH_PARAM = re.compile(r"\{[^}]+\}")
@@ -79,7 +82,14 @@ def test_every_public_operation_has_a_rate_limiter(method: str, path: str) -> No
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
+def client(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[TestClient]:
+    # Kafel podkładu przechodzi walidację argumentami „1”, więc bez podmiany pierwsze żądanie pobierało go z upstreamu.
+    async def unavailable(*_: object, **__: object) -> None:
+        raise WmsTileUnavailableError("test offline")
+
+    monkeypatch.setattr(settings, "map_tile_cache_dir", str(tmp_path))
+    monkeypatch.setattr(basemap_tiles, "_proxy", None)
+    monkeypatch.setattr(basemap_tiles.BasemapTileProxy, "_fetch", unavailable)
     # Bez ``with``: nie uruchamiamy lifespan (zamykanie klienta WMS) przy każdym teście.
     yield TestClient(app)
 

@@ -304,9 +304,16 @@ def test_status_builder_error_degrades_to_unknown(monkeypatch: pytest.MonkeyPatc
     assert state.status == "unknown"
 
 
-def test_contract_conversion_error_gives_an_empty_list_not_an_exception(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.asyncio
+async def test_contract_conversion_error_is_unknown_and_never_found_with_an_empty_act_table(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.setattr(orchestrator, "acts_to_contract", lambda _resolution: (_ for _ in ()).throw(ValueError("x")))
-    assert orchestrator._acts_contract_safely(service.unresolved_resolution()) == []
+
+    response, _ = await _analyze(f"{_PREFIX}CONTRACT_BROKEN", GORA_KALWARIA, "gora_kalwaria_141801_4.0701.23_8.html")
+
+    assert response.mpzp_acts == []
+    assert response.mpzp_status is not None and response.mpzp_status.status == "unknown"
 
 
 def test_selected_act_replaces_the_missing_choice_only_when_precedence_resolved_it() -> None:

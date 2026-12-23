@@ -23,10 +23,19 @@ from app.core.timing import (
 
 
 @pytest.fixture()
-def counter():
-    install_httpx_counter()
+def pristine_httpx():
+    """Czyste ``httpx`` na czas testu, potem stan zastany: licznik włączony przez aplikację zasila metryki w innych testach."""
+    was_installed = getattr(httpx.AsyncClient.send, "_timing_wrapped", False)
+    uninstall_httpx_counter()
     yield
     uninstall_httpx_counter()
+    if was_installed:
+        install_httpx_counter()
+
+
+@pytest.fixture()
+def counter(pristine_httpx):
+    install_httpx_counter()
 
 
 def _handler(request: httpx.Request) -> httpx.Response:
@@ -127,7 +136,7 @@ def test_requests_without_a_trace_are_not_recorded_and_still_work(counter) -> No
     assert asyncio.run(scenario()) == 200
 
 
-def test_install_is_idempotent_and_uninstall_restores_the_original() -> None:
+def test_install_is_idempotent_and_uninstall_restores_the_original(pristine_httpx) -> None:
     original_async, original_sync = httpx.AsyncClient.send, httpx.Client.send
     install_httpx_counter()
     wrapped = httpx.AsyncClient.send

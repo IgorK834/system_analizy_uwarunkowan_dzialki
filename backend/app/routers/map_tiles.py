@@ -8,6 +8,7 @@ Szczegóły obiektu dla inspektora (BK-404) i gotowe agregaty stref aktu/gminy
 """
 
 import asyncio
+from contextlib import suppress
 from datetime import date, datetime
 from typing import Annotated, Literal, cast
 
@@ -74,6 +75,7 @@ from app.services.wms_tiles import (
 
 router = APIRouter(prefix="/api/v1/map", tags=["map-tiles"])
 PreviewSourceKey = Literal["mpzp", "pog", "kiut", "orto"]
+DISCONNECT_POLL_SECONDS = 0.05
 
 _coverage_limit = rate_limit(settings.rate_limit_coverage_per_minute)
 # Kafle (WMS PNG i MVT) mapa pobiera seriami — osobny, wyższy próg (AU-006); metadane
@@ -121,24 +123,32 @@ async def _load_tile_until_disconnect(
     """Anuluje kosztowny MISS, gdy MapLibre porzuci kafel podczas zoomowania."""
 
     tile_task = asyncio.create_task(proxy.get_tile(z, x, y))
+    finished = asyncio.Event()
 
     async def wait_for_disconnect() -> None:
-        while not await request.is_disconnected():
-            await asyncio.sleep(0.05)
+        # Koniec przez flagę, nigdy przez ``cancel()``: ``is_disconnected()`` czyta ASGI wewnątrz anulowanego zakresu
+        # anyio, który potrafi pochłonąć równoczesne natywne anulowanie. Pętla odpytująca działałaby wtedy dalej, a
+        # gotowy kafel nie zostałby odesłany, dopóki klient się nie rozłączy.
+        while not finished.is_set() and not await request.is_disconnected():
+            with suppress(TimeoutError):
+                await asyncio.wait_for(finished.wait(), DISCONNECT_POLL_SECONDS)
 
     disconnect_task = asyncio.create_task(wait_for_disconnect())
-    done, _ = await asyncio.wait(
-        {tile_task, disconnect_task},
-        return_when=asyncio.FIRST_COMPLETED,
-    )
-    if tile_task in done:
-        disconnect_task.cancel()
-        await asyncio.gather(disconnect_task, return_exceptions=True)
-        return await tile_task
-
-    tile_task.cancel()
-    await asyncio.gather(tile_task, return_exceptions=True)
-    return None
+    try:
+        done, _ = await asyncio.wait(
+            {tile_task, disconnect_task},
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if tile_task in done:
+            finished.set()
+            await disconnect_task
+            return tile_task.result()
+        return None
+    finally:
+        # Także przy anulowaniu całej obsługi żądania: żadne z zadań nie może zostać osierocone.
+        finished.set()
+        tile_task.cancel()
+        await asyncio.gather(tile_task, disconnect_task, return_exceptions=True)
 
 
 @router.get(

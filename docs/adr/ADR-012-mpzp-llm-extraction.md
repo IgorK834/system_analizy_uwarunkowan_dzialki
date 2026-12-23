@@ -366,7 +366,8 @@ Wykonane 2026-10-05 (kod i testy offline, bez wywołań na żywo). Liczby i mapo
    dopasowanym tekście bloku, bez uciętych liczb, G5 przeliczenie tą samą normalizacją co rdzeń
    (`normalize_quantity`) — liczba modelu nie jest wymagana, a różna od wyliczonej odrzuca kandydata;
    `manual` tylko dla zapisów z flagą artefaktu, G6 `validate_planning_rule` (procent 0–100, dodatnie
-   wysokości i intensywność, min ≤ max także między kandydatami), G7 zakres (symbol w `scope_quote` leżącym w
+   wysokości, liczba kondygnacji i pole działki; nieujemne intensywność, linia zabudowy i parking — „0,00 - 0,30” jest
+   ustaleniem planu (poprawka 2026-12-23); min ≤ max także między kandydatami), G7 zakres (symbol w `scope_quote` leżącym w
    bloku albo blok o `scope_confidence` ≥ 0,6; inaczej `applicability=unresolved` i brak przypisania; cytat
    nazywający tylko inną strefę — odrzucony), G8 deduplikacja. Strona i zakres znaków pochodzą wyłącznie z
    dopasowania w bloku. Każde odrzucenie ma bramkę i kod, liczniki per bramka trafiają do metryk procesu.

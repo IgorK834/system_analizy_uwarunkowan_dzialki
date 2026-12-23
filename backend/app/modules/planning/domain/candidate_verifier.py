@@ -70,7 +70,7 @@ from app.modules.planning.domain.zone_blocks import DocumentStructureView, ZoneB
 from app.shared.numbers import NUMBER_PATTERN, negative_sign_start, parse_polish_number
 from app.shared.zone_symbol import find_zone_symbol_mentions, same_zone_symbol
 
-VERIFIER_VERSION: Final[str] = "llm-candidate-verifier/1"
+VERIFIER_VERSION: Final[str] = "llm-candidate-verifier/2"
 EXTRACTION_METHOD_LLM_VERIFIED: Final[str] = "llm_verified"
 REVIEW_STATUS: Final[str] = contract.CANDIDATE_REVIEW_STATUS  # "ai_candidate", nigdy "verified"
 

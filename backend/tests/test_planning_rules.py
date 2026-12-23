@@ -315,3 +315,33 @@ def test_rules_and_the_mpzp_parser_read_descriptive_findings_with_the_same_engin
     assert {r.text_value for r in rules if r.code == "primary_use"} == {
         "tereny zabudowy mieszkaniowej wielorodzinnej", "tereny zabudowy usługowej",
     }
+
+
+def test_zero_minimum_intensity_from_a_real_resolution_is_a_rule_not_a_persistence_error() -> None:
+    """Czarny Bór, uchwała XXVIII/139/2026 (korpus 022–024): „0,00” wywracało zapis całego dokumentu."""
+    quote = (
+        "3) minimalny wskaźnik powierzchni biologicznie czynnej 70%; 4) nadziemna intensywność zabudowy 0,00 - 0,30; "
+        "5) maksymalny wskaźnik powierzchni zabudowy 20%."
+    )
+
+    rules = extract_planning_rules(LegalTextUnit(legal_unit_id=1, source_text=quote), parser_version="test")
+
+    values = {rule.code: rule.value for rule in rules}
+    assert values["min_intensity"] == 0.0
+    assert values["max_intensity"] == pytest.approx(0.3)
+
+
+def test_negative_intensity_is_still_rejected() -> None:
+    with pytest.raises(PlanningRuleValidationError):
+        validate_planning_rule(
+            PlanningRuleCandidate(
+                legal_unit_id=1,
+                code="min_intensity",
+                operator="gte",
+                value=-0.1,
+                parser_version="test",
+                confidence=0.5,
+                source_text="x",
+                raw_value="-0,1",
+            )
+        )

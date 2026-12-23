@@ -28,6 +28,15 @@ python backend/scripts/evaluate_reference_corpus.py --corpus backend/tests/fixtu
 
 - `real-051`: błąd aplikacji — `PogZoneResult.area_pct` = 100,00000000000003 nie przechodzi walidacji (`≤ 100`), lokalne
   wydanie POG jest odrzucane i analiza pokazuje plan wiążący z zerem stref.
-- `real-045`, `048`, `049`: strefy `SK` o polu 1–3 m² są w wartościach oczekiwanych (próg 1 m²), a nie ma ich w
-  odpowiedzi; `048` także OUZ 1,12 m² wobec 0,00001 m². Przyczyna nie została ustalona.
+- `real-045`, `048`, `049` (strefy `SK` 1–3 m²) i `048` (OUZ 1,12 m² wobec 0,00001 m²): przyczyna ustalona 2026-12-23,
+  **to nie jest błąd aplikacji** (kodu nie zmieniano, wartości oczekiwanych też nie). Aplikacja i korpus biorą te same
+  obiekty z Rejestru Urbanistycznego, ale w różnych układach: aplikacja czyta plik GML aktu w układzie źródłowym
+  (EPSG:2177) i sama przelicza go do EPSG:2180 (PROJ), a korpus pobierał z WFS geometrię przeliczoną przez serwer
+  (`srsName` EPSG:2180). Zmierzone przesunięcie jest stałe w obrębie gminy: przy `048` i `049` wynik serwera leży 4,02 mm na północ od wyniku
+  aplikacji (odchylenie standardowe 0,03 mm); PROJ zgadza się z niezależnym przeliczeniem szeregami Krügera do
+  0,0001 mm. Po cofnięciu przesunięcia pola z aplikacji odtwarzają korpus (2SK: 2,645 wobec 2,635 m²; 2SK przy `048`:
+  1,164 wobec 1,166 m²; reszta różnicy to zapis współrzędnych źródła z 2 miejscami po przecinku). Te „strefy” to paski o szerokości kilku
+  milimetrów wzdłuż granicy działki. W aplikacji mają poniżej 1 m² i udział poniżej 0,5%, więc trafiają do
+  `topological_slivers` (zachowane w wyniku, poza tabelą stref), zgodnie z AU-110. Przy `045` przesunięcie wynosi
+  4,5 mm (10SK: po cofnięciu 1,089 wobec 1,079 m²).
 - `flood`/`nature` `unknown` w live: usługi ISOK/GDOŚ nie odpowiedziały; to nie jest brak zagrożenia.

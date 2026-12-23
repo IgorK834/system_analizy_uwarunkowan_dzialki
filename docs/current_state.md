@@ -1751,3 +1751,12 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Zbiór ślepy (`--blind`):** odmowa niekompletnej lub nieprzejrzanej prawdy, ekran i raport tylko zbiorcze, szczegóły poza repozytorium, `freeze.json` ze skrótami, bez nadpisywania. Instrukcja: `docs/evaluation/mpzp_parcel_funnel_blind_run.md`.
 * **Narzędzia:** `capture_mpzp_funnel_fixtures.py --parcels` nagrywa dowolne działki i pisze `frozen.json`; konwerter prawdy oznacza plik `"dataset": "mpzp-blind"` i uznaje „brak planu” z dwóch zgodnych arkuszy za przejrzany (dotąd zawsze `pending`, więc żaden zbiór z takim przypadkiem nie przeszedłby bramki).
 * **Parsera i toru produkcyjnego nie zmieniono;** architektura bez zmian (bez nowego ADR).
+
+## Poprawki po testach na żywo — kafle, akty MPZP, reguły, etykiety (2026-12-23)
+
+* **Zawieszające się kafle (produkcja):** `_load_tile_until_disconnect` kończyło odpytywanie o rozłączenie przez `cancel()`. `Request.is_disconnected()` czyta ASGI w anulowanym zakresie anyio, który potrafił to anulowanie pochłonąć: gotowy kafel (podkład i nakładki WMS) nie był odsyłany, dopóki klient się nie rozłączył. Zadanie kończy się teraz przez flagę, a anulowanie obsługi nie zostawia osieroconych zadań. Test limitu zapytań nie łączy się już z dostawcą kafli.
+* **Pusta tabela aktów MPZP:** granica aktu z Rejestru Urbanistycznego bywa po `make_valid` kolekcją z luźnymi odcinkami (`KeyError: 'coordinates'`), co usuwało **wszystkie** akty z odpowiedzi przy stanie „ustalono akt”. Pokazywana jest część powierzchniowa; gdyby budowanie kontraktu zawiodło z innego powodu, stan MPZP to teraz `unknown`.
+* **Zapis dokumentu MPZP:** reguła `min_intensity` = 0 („intensywność zabudowy 0,00 - 0,30”) była odrzucana jako niedodatnia i wycofywała zapis całego dokumentu. Zero jest dozwolone dla intensywności, linii zabudowy i miejsc parkingowych (także w bramce G6 kandydatów modelu językowego); wartości ujemne nadal są odrzucane.
+* **Etykiety:** 5 kodów `KIMPZP_*` i 31 kodów `MPZP_*` nie miały etykiet („przyczyna bez opisu w słowniku”); słownik `2026-12-23.1`, pilnuje tego `test_reason_code_labels.py`.
+* **Strefy 1–3 m² w korpusie:** nie jest to błąd aplikacji (przesunięcie ok. 4 mm między przeliczeniem układu przez serwer RU i przez PROJ); opis w `docs/evaluation/results/reference-corpus-v2/README.md`.
+* **Zapisane wcześniej analizy** nie są przeliczane: brakujące akty MPZP albo brak cytowalnej struktury dokumentu poprawia ponowna analiza działki.

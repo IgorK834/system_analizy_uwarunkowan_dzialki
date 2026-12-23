@@ -49,6 +49,7 @@ from app.modules.planning.domain.mpzp_acts import (
     merge_channels,
     ru_candidates,
     ru_legal_status,
+    polygonal_part,
 )
 from app.modules.planning.domain.mpzp_status import StatusDecision, derive_mpzp_status
 from app.modules.planning.domain.resolution_lookup import ResolutionLookupResult
@@ -445,7 +446,9 @@ def _boundary_geometry(record: MpzpActRecord, parcel: BaseGeometry | None) -> tu
     geometry = record.ru.geometry
     if not geometry.is_valid:
         geometry = shapely.make_valid(geometry)
-    clipped = shapely.intersection(geometry, _boundary_window(parcel))
+    # ``make_valid`` i przecięcie z oknem potrafią dać kolekcję z luźnymi odcinkami; granicą aktu jest tylko część
+    # powierzchniowa (kolekcja nie ma w GeoJSON pola ``coordinates``).
+    clipped = polygonal_part(shapely.intersection(geometry, _boundary_window(parcel)))
     if clipped.is_empty:
         return None, False
     tolerance = _BOUNDARY_SIMPLIFY_M

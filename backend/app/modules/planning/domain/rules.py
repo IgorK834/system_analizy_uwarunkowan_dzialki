@@ -62,11 +62,15 @@ _PERCENT_CODES = {
 _POSITIVE_CODES = {
     "max_building_height",
     "max_storeys",
+    "min_plot_area",
+}
+# Zero jest tu pełnoprawnym ustaleniem planu („intensywność zabudowy 0,00 - 0,30”, linia zabudowy w granicy działki,
+# brak wymaganych miejsc postojowych), więc odrzucamy tylko wartości ujemne.
+_NON_NEGATIVE_CODES = {
     "min_intensity",
     "max_intensity",
     "setback",
     "parking_minimum",
-    "min_plot_area",
 }
 
 
@@ -151,6 +155,10 @@ def validate_planning_rule(rule: PlanningRuleCandidate) -> None:
     if rule.code in _POSITIVE_CODES and any(value <= 0 for value in numeric_values):
         raise PlanningRuleValidationError(
             f"Wartość {rule.code} musi być dodatnia."
+        )
+    if rule.code in _NON_NEGATIVE_CODES and any(value < 0 for value in numeric_values):
+        raise PlanningRuleValidationError(
+            f"Wartość {rule.code} nie może być ujemna."
         )
     if (
         rule.min_value is not None

@@ -508,6 +508,9 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     )
     warnings.extend(lookup_warnings)
     mpzp_acts = _acts_contract_safely(resolution)
+    if mpzp_acts is None:
+        # Pusta tabela przy stanie „ustalono akt” udawałaby brak aktów: cały MPZP przechodzi w „nie ustalono”.
+        resolution, mpzp_acts = unresolved_resolution(parcel_geometry), []
     # Akt rozstrzygnięty regułą pierwszeństwa (np. KIMPZP: dwa obowiązujące, RU: jeden utracił moc) zastępuje
     # brak wyboru z AU-004; przy braku rozstrzygnięcia dokument nadal nie jest wybierany po cichu.
     candidate = select_document_candidate(resolution)
@@ -807,12 +810,13 @@ def _resolve_mpzp_acts_safely(
         return unresolved_resolution(parcel_geometry)
 
 
-def _acts_contract_safely(resolution: MpzpActsResolution) -> list[MpzpActResult]:
+def _acts_contract_safely(resolution: MpzpActsResolution) -> list[MpzpActResult] | None:
+    """Akty w kształcie kontraktu; ``None`` = nie udało się ich zbudować (to nie jest „brak aktów”)."""
     try:
         return acts_to_contract(resolution)
     except Exception as exc:  # noqa: BLE001
         log_analysis_event("section_error", section="mpzp_acts_contract", status=type(exc).__name__)
-        return []
+        return None
 
 
 def _mpzp_status_safely(resolution: MpzpActsResolution, *, has_zones: bool, manual_zone_required: bool) -> MpzpStatus:

@@ -312,8 +312,9 @@ def test_g5_and_g6_reject_numbers_that_are_missing_inconsistent_or_out_of_domain
     assert rejected(cand(evidence_quote="maksymalna wysokość zabudowy: 0 m", raw_value="0 m", value=0.0), zero) == (
         "G6", "domain_invalid")
     intensity_zero = block("minimalna intensywność zabudowy: 0;")
-    assert rejected(cand(parameter="min_intensity", operator="min", raw_value="0", value=0.0, unit="ratio",
-                         evidence_quote="minimalna intensywność zabudowy: 0"), intensity_zero) == ("G6", "domain_invalid")
+    # Zero jest dla intensywności pełnoprawnym ustaleniem planu („0,00 - 0,30”), inaczej niż zerowa wysokość.
+    assert accepted(cand(parameter="min_intensity", operator="min", raw_value="0", value=0.0, unit="ratio",
+                         evidence_quote="minimalna intensywność zabudowy: 0"), intensity_zero).value == 0.0
     word = block("maksymalna wysokość zabudowy: dwanaście metrów;")
     assert rejected(cand(evidence_quote="maksymalna wysokość zabudowy: dwanaście metrów", raw_value="dwanaście metrów",
                          value=None), word) == ("G5", "raw_value_not_numeric")
