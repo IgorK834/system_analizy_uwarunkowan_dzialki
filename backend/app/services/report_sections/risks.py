@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from typing import Any, Literal
+from app.modules.analysis.domain.environment import BELOW_PRINTED_DISTANCE_TEXT, is_below_printed_distance
 from app.schemas.analyze import AnalyzeResponse, RiskResult, RiskSectionResult
 from app.services.risks import risk_sections_from_snapshot
 from app.services.report_sections.common import (
@@ -12,6 +13,11 @@ from app.services.report_sections.common import (
     _share,
     _source_brief,
 )
+
+def _gap(value: float) -> str:
+    """Odległość od działki; dodatnia nigdy nie jest drukowana jako 0,0 m."""
+    return BELOW_PRINTED_DISTANCE_TEXT if is_below_printed_distance(value) else _meters(value, 1)
+
 
 def _risk_sections(response: AnalyzeResponse) -> list[RiskSectionResult]:
     sections = {section.section: section for section in response.risk_sections}
@@ -26,7 +32,7 @@ def _risk_finding(section: RiskSectionResult) -> tuple[str, str | None]:
         if section.union_intersection_pct is not None and section.relation == "intersection":
             finding += f" — łącznie {_area(section.union_intersection_area_sqm)} ({_share(section.union_intersection_pct)} działki)"
         elif section.nearest_distance_m is not None:
-            finding += f" — najbliższy obiekt {_meters(section.nearest_distance_m, 1)} od granicy działki"
+            finding += f" — najbliższy obiekt {_gap(section.nearest_distance_m)} od granicy działki"
         return finding + ".", "computed"
     return "Nie ustalono — brak obiektów nie oznacza braku ograniczeń.", None
 
@@ -100,7 +106,7 @@ def _risk_section_context(section: RiskSectionResult, items: list[RiskResult]) -
         "boundary_count": section.boundary_feature_count,
         "near_count": section.near_feature_count,
         "nearest_distance": (
-            _meters(section.nearest_distance_m, 1) if section.nearest_distance_m is not None else None
+            _gap(section.nearest_distance_m) if section.nearest_distance_m is not None else None
         ),
         "union_area": _area(section.union_intersection_area_sqm)
         if section.union_intersection_area_sqm is not None
@@ -116,11 +122,11 @@ def _risk_section_context(section: RiskSectionResult, items: list[RiskResult]) -
                 "result": (
                     "przecięcie (0 m)"
                     if item.status == "intersection"
-                    else f"{_meters(item.distance_m, 1)} od granicy działki"
+                    else f"{_gap(item.distance_m)} od granicy działki"
                     if item.status == "near" and item.distance_m is not None
                     else f"brak obiektu w promieniu {_meters(item.search_radius_m, 0)}"
                 ),
-                "distance": (_meters(item.distance_m, 1) if item.distance_m is not None else None),
+                "distance": (_gap(item.distance_m) if item.distance_m is not None else None),
                 "radius": _meters(item.search_radius_m, 0),
                 "name": item.name,
                 "feature_id": item.feature_id,
@@ -159,7 +165,7 @@ def _risk_context(item: RiskResult) -> dict[str, Any]:
         "pct": _share(item.intersection_pct) if item.intersection_pct is not None else None,
         "touches_boundary": item.touches_boundary,
         "proximity_status": item.proximity_status,
-        "distance": _meters(item.distance_m, 1) if item.distance_m is not None else None,
+        "distance": _gap(item.distance_m) if item.distance_m is not None else None,
         "search_radius": (_meters(item.search_radius_m, 0) if item.search_radius_m is not None else None),
         "layer_name": item.layer_name,
         "informational_only": item.informational_only,

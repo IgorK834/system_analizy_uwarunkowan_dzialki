@@ -21,10 +21,20 @@ export function riskSectionOf(item: RiskResult): RiskSectionName {
   return item.risk_type === "flood" || item.risk_type === "flood_zone" ? "flood" : "nature";
 }
 
+/** Odległość od działki; dodatnia poniżej 5 cm nie jest drukowana jako „0 m”. */
+export function gapText(distance: number): string {
+  return `${gapNumber(distance)} m`;
+}
+
+function gapNumber(distance: number): string {
+  if (distance > 0 && distance < 0.05) return "mniej niż 0,1";
+  return distance.toLocaleString("pl-PL", { maximumFractionDigits: 1 });
+}
+
 function distanceText(distance: number | null | undefined): string | null {
   if (distance == null) return null;
   if (distance <= 0) return term("map_label_intersects");
-  const text = distance.toLocaleString("pl-PL", { maximumFractionDigits: distance < 10 ? 1 : 0 });
+  const text = distance < 10 ? gapNumber(distance) : distance.toLocaleString("pl-PL", { maximumFractionDigits: 0 });
   return `${text} ${term("map_label_distance_suffix")}`;
 }
 

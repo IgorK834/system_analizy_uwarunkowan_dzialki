@@ -17,6 +17,7 @@ from typing import Any, Final, Iterable, Literal, Sequence
 from shapely import union_all
 from shapely.geometry.base import BaseGeometry
 
+from app.modules.analysis.domain.environment import BELOW_PRINTED_DISTANCE_TEXT, is_below_printed_distance
 from app.schemas.analyze import (
     PreliminaryFloodRiskAssessment,
     RiskProximityResult,
@@ -274,7 +275,8 @@ def _with_proximity(
 ) -> str:
     if status != "near":
         return description
-    return f"{description.rstrip('.')} Najbliższy obiekt: {_pl(distance_m, 1)} m od granicy działki."
+    distance = BELOW_PRINTED_DISTANCE_TEXT if is_below_printed_distance(distance_m) else f"{_pl(distance_m, 1)} m"
+    return f"{description.rstrip('.')} Najbliższy obiekt: {distance} od granicy działki."
 
 
 def _proximity_result(item: Any) -> RiskProximityResult:

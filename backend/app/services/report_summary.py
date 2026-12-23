@@ -22,6 +22,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Final
 
+from app.modules.analysis.domain.environment import BELOW_PRINTED_DISTANCE_TEXT, is_below_printed_distance
 from app.modules.reporting.domain.sections import QUALITY_SECTIONS
 from app.schemas.analyze import AnalyzeResponse, MpzpZoneResult, PogResult, RiskSectionResult
 from app.schemas.warning_consolidation import consolidate_warnings
@@ -241,7 +242,9 @@ def _risk_outcome(response: AnalyzeResponse, name: str) -> _Outcome:
         return _Outcome(known="obiekt tej warstwy tylko styka się z granicą działki")
     if relation == "near":
         if section.nearest_distance_m is not None:
-            return _Outcome(known=f"najbliższy obiekt {_num(section.nearest_distance_m)} m od granicy działki")
+            distance = section.nearest_distance_m
+            text = BELOW_PRINTED_DISTANCE_TEXT if is_below_printed_distance(distance) else f"{_num(distance)} m"
+            return _Outcome(known=f"najbliższy obiekt {text} od granicy działki")
         return _Outcome(known="obiekt tej warstwy jest w pobliżu działki (odległość nieustalona)")
     return _Outcome(unknown="relacja działki do obiektów warstwy nieustalona")
 

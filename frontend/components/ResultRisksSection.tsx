@@ -1,6 +1,6 @@
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { label as codeLabel } from "@/lib/labels";
-import { riskTitle } from "@/lib/riskLayers";
+import { gapText, riskTitle } from "@/lib/riskLayers";
 import type { RiskResult, RiskSectionResult } from "@/lib/types";
 
 const RISK_SECTION_LABEL: Record<RiskSectionResult["section"], string> = {
@@ -11,7 +11,7 @@ const RISK_SECTION_LABEL: Record<RiskSectionResult["section"], string> = {
 function proximityText(item: RiskSectionResult["proximities"][number]): string {
   if (item.status === "intersection") return "przecina działkę (0 m)";
   if (item.status === "near" && item.distance_m !== null) {
-    return `${item.distance_m.toLocaleString("pl-PL", { maximumFractionDigits: 1 })} m od granicy działki`;
+    return `${gapText(item.distance_m)} od granicy działki`;
   }
   return `brak obiektu w promieniu ${item.search_radius_m.toLocaleString("pl-PL")} m`;
 }
@@ -40,7 +40,7 @@ export function RisksSection({
               )}
               {section.nearest_distance_m !== null && (
                 <p>
-                  Najbliższy obiekt: {section.nearest_distance_m.toLocaleString("pl-PL", { maximumFractionDigits: 1 })} m od granicy działki.
+                  Najbliższy obiekt: {gapText(section.nearest_distance_m)} od granicy działki.
                 </p>
               )}
               <ul className="result-list">

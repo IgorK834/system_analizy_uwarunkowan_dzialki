@@ -75,6 +75,8 @@ describe("etykiety i sekcje ryzyka na mapie", () => {
       "Strefa zagrożenia powodziowego · przecina działkę",
     );
     expect(riskMapLabel(risk({ distance_m: 4.25, proximity_status: "near" }))).toContain("4,3 m od działki");
+    // Dodatnia odległość poniżej 5 cm nie jest drukowana jako „0 m”.
+    expect(riskMapLabel(risk({ distance_m: 0.004, proximity_status: "near" }))).toContain("mniej niż 0,1 m od działki");
     // Brak pomiaru (null) nie jest 0 m: etykieta nie twierdzi, że obiekt przecina działkę.
     expect(riskMapLabel(risk({ distance_m: null, proximity_status: null }))).toBe("Strefa zagrożenia powodziowego");
   });

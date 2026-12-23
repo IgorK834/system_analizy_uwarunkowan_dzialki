@@ -12,6 +12,7 @@
  */
 import { capitalizeFirst, label as codeLabel, plainWarning } from "@/lib/labels";
 import { consolidateWarnings } from "@/lib/warnings";
+import { gapText } from "@/lib/riskLayers";
 import { actLinks, statusPresentation } from "@/lib/mpzpActs";
 import { legalStatusShort, coverageStatusLabel } from "@/lib/pogStatus";
 import { QUALITY_SECTION_LABELS } from "@/lib/quality";
@@ -187,7 +188,7 @@ function riskOutcome(result: AnalyzeResponse, name: RiskSectionName): TopicOutco
       return {
         known:
           section.nearest_distance_m != null
-            ? `najbliższy obiekt ${METERS.format(section.nearest_distance_m)} m od granicy działki`
+            ? `najbliższy obiekt ${gapText(section.nearest_distance_m)} od granicy działki`
             : "obiekt tej warstwy jest w pobliżu działki (odległość nieustalona)",
       };
     default:

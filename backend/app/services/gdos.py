@@ -44,7 +44,7 @@ import httpx
 from shapely.geometry.base import BaseGeometry
 
 from app.core.settings import settings
-from app.modules.analysis.domain.environment import EnvironmentalProximity
+from app.modules.analysis.domain.environment import CONTACT_TOLERANCE_M, EnvironmentalProximity, contact_geometry
 from app.schemas.analyze import SourceMetadata
 from app.services.dataset_dates import aggregate_dataset_dates, response_dataset_date
 from app.services.gml import GmlFeature, GmlResponseError, parse_feature_collection
@@ -57,7 +57,16 @@ logger = logging.getLogger(__name__)
 # pomiarach zbyt ciasny, gdy działka leży w dużym obszarze chronionym.
 GDOS_TIMEOUT_S: Final[float] = 20.0
 GDOS_MAX_RESPONSE_BYTES: Final[int] = 16 * 1024 * 1024
-GDOS_MAX_ATTEMPTS: Final[int] = 2
+GDOS_MAX_ATTEMPTS: Final[int] = 3
+# Próba 2026-12-23 (182 żądania, pojedyncze bez ponowień): przy 14 i 4 równoległych zapytaniach 9 ze 112 zakończyło
+# się 500 albo raportem wyjątku, przy 2 równoległych 0 z 70. Sprawdzenie 14 warstw trwa wtedy ok. 2 s zamiast 1 s.
+GDOS_MAX_CONCURRENT_LAYERS: Final[int] = 2
+# Termin całej sekcji. Bez niego najgorszy przypadek to 14/2 warstw * (3 * 20 s + 0,6 s) = 424 s; przed
+# ograniczeniem równoległości było to 2 * 20 s + 0,2 s = 40,2 s. 45 s mieści się w terminie ISOK (3 * 30 s).
+GDOS_SECTION_DEADLINE_S: Final[float] = 45.0
+# GeoServer GDOŚ pod równoległym ruchem zwraca tę usterkę jako ``ows:ExceptionReport`` z HTTP 200. Tylko ona
+# jest ponawiana; raporty o błędnym żądaniu (brak ``typeNames``, ``Join filter inconsistent``) są trwałe.
+_GDOS_TRANSIENT_REPORT_MARKER: Final[str] = "java.util.ConcurrentModificationException"
 # Sekcja jest atomowa (14 warstw), więc jedno przejściowe 500 unieważniałoby cały wynik.
 # Pojedyncze 500 warstwy StanowiskaDokumentacyjne zaobserwowano 2026-10-27; trzy kolejne
 # identyczne żądania zwróciły 200, dlatego 500 jest ponawiane jak 5xx bramy.
@@ -261,7 +270,7 @@ async def _fetch_all_layers(
         )
         for type_name in GDOS_PROTECTION_LAYERS
     ]
-    per_layer = await asyncio.gather(*(_fetch_layer(client, type_name, bbox) for type_name, _radius, bbox in requests))
+    per_layer = await _fetch_layers_bounded(client, [(type_name, bbox) for type_name, _radius, bbox in requests], fetched_at)
 
     results: list[NatureProtectionFeature] = []
     proximities: list[EnvironmentalProximity] = []
@@ -368,6 +377,39 @@ def _resolve_protection_type(gml_feature: GmlFeature, default_type: str) -> str 
     return _LAYER_LOCAL_NAME_TO_TYPE.get(gml_feature.layer, default_type)
 
 
+async def _fetch_layers_bounded(
+    client: httpx.AsyncClient,
+    layers: list[tuple[str, str]],
+    started_at: datetime,
+) -> list[tuple[list[GmlFeature], str, str, dict]]:
+    """Pobiera warstwy po najwyżej ``GDOS_MAX_CONCURRENT_LAYERS`` naraz, w terminie ``GDOS_SECTION_DEADLINE_S``.
+
+    Pierwsza niesprawdzona warstwa unieważnia sekcję, więc pozostałe żądania są anulowane.
+    """
+    slots = asyncio.Semaphore(GDOS_MAX_CONCURRENT_LAYERS)
+
+    async def fetch(type_name: str, bbox: str) -> tuple[list[GmlFeature], str, str, dict]:
+        async with slots:
+            return await _fetch_layer(client, type_name, bbox)
+
+    tasks = [asyncio.create_task(fetch(type_name, bbox)) for type_name, bbox in layers]
+    try:
+        return await asyncio.wait_for(asyncio.gather(*tasks), GDOS_SECTION_DEADLINE_S)
+    except TimeoutError as exc:
+        logger.warning("GDOŚ: przekroczony termin sekcji %.0f s.", GDOS_SECTION_DEADLINE_S)
+        raise GdosServiceUnavailableError(
+            "Usługa GDOŚ nie odpowiedziała w terminie sekcji.",
+            reason_code=REASON_TIMEOUT,
+            source_metadata=_section_source(
+                str(settings.gdos_wfs_base_url), started_at, None, failed=True, response_status=None
+            ),
+        ) from exc
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
 async def _fetch_layer(
     client: httpx.AsyncClient,
     type_name: str,
@@ -426,6 +468,11 @@ async def _fetch_gdos_response_text(
                         str(response.url), attempted_at, None, failed=True, response_status=response.status_code
                     ),
                 )
+            if attempt + 1 < GDOS_MAX_ATTEMPTS and _is_transient_exception_report(response.text):
+                logger.warning("GDOŚ %s: przejściowy raport wyjątku, próba %d.", params.get("typeNames"), attempt + 1)
+                await asyncio.sleep(0.2 * (attempt + 1))
+                continue
+            # Po wyczerpaniu prób raport trafia do parsera, który zgłasza jawną niedostępność warstwy.
             return response.text, str(response.url), response_dataset_date(response)
         except GdosServiceUnavailableError:
             raise
@@ -465,6 +512,11 @@ async def _fetch_gdos_response_text(
     raise last_error
 
 
+def _is_transient_exception_report(text: str) -> bool:
+    head = text[:4000]
+    return "ExceptionReport" in head and _GDOS_TRANSIENT_REPORT_MARKER in head
+
+
 def _parse_layer_response(
     text: str,
     type_name: str = "",
@@ -486,6 +538,7 @@ def _parse_layer_response(
     try:
         return parse_feature_collection(text)
     except GmlResponseError as exc:
+        logger.warning("GDOŚ %s: odpowiedź odrzucona (%s): %.200s", type_name, type(exc).__name__, exc)
         layer_info = f" (warstwa {type_name})" if type_name else ""
         raise GdosServiceUnavailableError(
             f"Nie udało się sparsować odpowiedzi GDOŚ{layer_info}: {exc}",
@@ -573,7 +626,9 @@ def _build_nature_protection_feature(
     jest ``None``, uruchamiana jest zapasowa klasyfikacja po atrybutach.
     """
     distance_m = float(parcel.distance(zone))
-    intersects = parcel.intersects(zone)
+    overlaps = parcel.intersects(zone)
+    # Szczelina poniżej tolerancji to styk (patrz ``CONTACT_TOLERANCE_M``).
+    intersects = overlaps or distance_m < CONTACT_TOLERANCE_M
     if not intersects and (not include_near or distance_m > search_radius_m):
         return None
 
@@ -594,7 +649,9 @@ def _build_nature_protection_feature(
     # dotychczasową ostrożną regułę pola epsilon.
     point_like = zone.geom_type in {"Point", "MultiPoint"}
     touches_boundary = intersects and (
-        parcel.boundary.intersects(zone) if point_like else intersection_area_sqm < _INTERSECTION_AREA_EPSILON_SQM
+        (not overlaps or parcel.boundary.intersects(zone))
+        if point_like
+        else intersection_area_sqm < _INTERSECTION_AREA_EPSILON_SQM
     )
     if touches_boundary:
         # Styk granicą nie jest powierzchniowym ograniczeniem, więc nadpisuje
@@ -618,7 +675,12 @@ def _build_nature_protection_feature(
             "wyłączenia ani samodzielnego ograniczenia prawnego."
         )
 
-    display_geometry = intersection_geom if intersects else zone.intersection(parcel.buffer(search_radius_m))
+    if overlaps:
+        display_geometry = intersection_geom
+    elif intersects:
+        display_geometry = contact_geometry(parcel, zone)
+    else:
+        display_geometry = zone.intersection(parcel.buffer(search_radius_m))
 
     return NatureProtectionFeature(
         protection_type=protection_type,

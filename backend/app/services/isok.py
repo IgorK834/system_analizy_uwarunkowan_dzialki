@@ -51,7 +51,7 @@ import httpx
 from shapely.geometry.base import BaseGeometry
 
 from app.core.settings import settings
-from app.modules.analysis.domain.environment import EnvironmentalProximity
+from app.modules.analysis.domain.environment import CONTACT_TOLERANCE_M, EnvironmentalProximity, contact_geometry
 from app.schemas.analyze import SourceMetadata
 from app.services.dataset_dates import response_dataset_date
 from app.services.gml import GmlFeature, GmlResponseError, parse_feature_collection
@@ -572,7 +572,9 @@ def _build_risk_feature(
     nakładania powierzchni.
     """
     distance_m = float(parcel.distance(zone))
-    intersects = parcel.intersects(zone)
+    overlaps = parcel.intersects(zone)
+    # Szczelina poniżej tolerancji to styk (patrz ``CONTACT_TOLERANCE_M``).
+    intersects = overlaps or distance_m < CONTACT_TOLERANCE_M
     if not intersects and (not include_near or distance_m > search_radius_m):
         return None
 
@@ -604,7 +606,12 @@ def _build_risk_feature(
         # klasę strefy, lecz severity opisuje wyłącznie jej scenariusz.
         severity = probability_severity
 
-    display_geometry = intersection_geom if intersects else zone.intersection(parcel.buffer(search_radius_m))
+    if overlaps:
+        display_geometry = intersection_geom
+    elif intersects:
+        display_geometry = contact_geometry(parcel, zone)
+    else:
+        display_geometry = zone.intersection(parcel.buffer(search_radius_m))
 
     return RiskFeature(
         risk_type="flood",
