@@ -1,5 +1,6 @@
 {
   "schema": "mpzp-parcel-funnel-truth/1",
+  "dataset": "mpzp-blind",
   "description": "Prawda lejka ze zbioru ślepego v2 (MP-01), zbudowana z arkusza działek i rozstrzygniętego manifestu przez mpzp_blind_parcels_to_funnel_truth.py.",
   "documents": {
     "blind-ctl-a": {
@@ -232,9 +233,9 @@
       "parcel_identifier": "221501_2.0002.9",
       "municipality": "Gmina Beta",
       "annotation": {
-        "annotator": "A",
-        "independent_human_review": "pending",
-        "basis": "Działka bez planu według koordynatora (BRAK_PLANU)."
+        "annotator": "A+B",
+        "independent_human_review": "completed",
+        "basis": "Działka bez planu (BRAK_PLANU) według obu arkuszy działek."
       },
       "frozen": {
         "as_of": "2026-11-25",

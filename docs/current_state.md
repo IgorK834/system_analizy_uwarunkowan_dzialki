@@ -1743,3 +1743,11 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Braki oznaczone w tekście:** #355 (badanie użyteczności), #358 i #371 (jakość parsera na zbiorze ślepym, lejek, decyzja o modelu), #359 (druga sesja i przegląd adnotacji).
 * **Zauważone przy pisaniu:** opis przebiegu live korpusu 2.0 nie wymienia przypadku `real-007` (inny zestaw symboli MPZP w Krakowie), który jest jedną z pięciu różnic klas stref; przyczyna nie jest zbadana. Raport bramki parsera z 2026-10-05 jest starszy niż przebieg live modelu z 2026-11-10.
 * **Zmiany w kodzie:** brak. Nie dodano grupy dowodów.
+
+## 2026-12-23 — Lejek „od działki” przygotowany pod zbiór ślepy (issue 371, MP-02)
+
+* **Stan:** raportu lejka dla zbioru ślepego **nie ma** — prawda podstawowa powstanie z anotacji ludzi (issue 370). Gotowe jest wszystko, co od niej nie zależy; wyniki na `control.json` i `truth_live.json` to dane rozwojowe.
+* **Raport (`schema_version` 1.1.0):** licznik, mianownik i Wilson 95% dla 5 etapów; iloczyn z czynnikami, `path_decided` i `end_to_end`; pusty mianownik to `null` z `null_reason`; `reason_summary` z kodem oceny i kodem `MPZP_*`/`KIMPZP_*` zgłoszonym przez tor (`null` = cicha pomyłka); kod spoza rejestru przerywa bieg; `determinism`.
+* **Zbiór ślepy (`--blind`):** odmowa niekompletnej lub nieprzejrzanej prawdy, ekran i raport tylko zbiorcze, szczegóły poza repozytorium, `freeze.json` ze skrótami, bez nadpisywania. Instrukcja: `docs/evaluation/mpzp_parcel_funnel_blind_run.md`.
+* **Narzędzia:** `capture_mpzp_funnel_fixtures.py --parcels` nagrywa dowolne działki i pisze `frozen.json`; konwerter prawdy oznacza plik `"dataset": "mpzp-blind"` i uznaje „brak planu” z dwóch zgodnych arkuszy za przejrzany (dotąd zawsze `pending`, więc żaden zbiór z takim przypadkiem nie przeszedłby bramki).
+* **Parsera i toru produkcyjnego nie zmieniono;** architektura bez zmian (bez nowego ADR).

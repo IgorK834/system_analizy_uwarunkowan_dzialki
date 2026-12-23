@@ -5,7 +5,10 @@ from __future__ import annotations
 import asyncio
 import copy
 import json
+import os
 import socket
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
@@ -139,16 +142,178 @@ def test_two_runs_give_identical_digest_and_output() -> None:
     assert funnel.run_corpus(CONTROL, ["legacy"])["determinism_digest"] != first["determinism_digest"]
 
 
-def test_runs_without_network_and_restores_http_client(monkeypatch: pytest.MonkeyPatch) -> None:
-    def blocked(*_args: Any, **_kwargs: Any) -> None:
-        raise AssertionError("ewaluator nie może łączyć się z siecią")
+def _block_network(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Każda próba wyjścia do sieci jest zapisywana i kończy się błędem (nawet gdyby tor go przechwycił)."""
+    attempts: list[str] = []
 
-    monkeypatch.setattr(socket.socket, "connect", blocked)
-    monkeypatch.setattr(socket, "getaddrinfo", blocked)
+    def blocker(name: str) -> Any:
+        def blocked(*_args: Any, **_kwargs: Any) -> None:
+            attempts.append(name)
+            raise AssertionError(f"ewaluator nie może łączyć się z siecią ({name})")
+
+        return blocked
+
+    for name in ("connect", "connect_ex", "sendto"):
+        monkeypatch.setattr(socket.socket, name, blocker(name))
+    for name in ("getaddrinfo", "gethostbyname", "create_connection"):
+        monkeypatch.setattr(socket, name, blocker(name))
+    return attempts
+
+
+@pytest.mark.parametrize("truth_path", [CONTROL, LIVE], ids=["control", "live"])
+def test_runs_without_network_and_restores_http_client(monkeypatch: pytest.MonkeyPatch, truth_path: Path) -> None:
+    attempts = _block_network(monkeypatch)
     before = httpx.AsyncClient
-    report = funnel.run_corpus(LIVE, ["v3"])
+    report = funnel.run_repeated(truth_path, list(funnel.PARSER_MODES), 2)
+    assert attempts == []
     assert httpx.AsyncClient is before
-    assert report["results"]["v3"]["funnel"]["cases"] == 5
+    assert report["determinism"] == {"runs": 2, "identical": True, "digests": [report["determinism_digest"]] * 2}
+
+
+def test_network_guard_of_the_test_is_effective(monkeypatch: pytest.MonkeyPatch) -> None:
+    attempts = _block_network(monkeypatch)
+    with pytest.raises(AssertionError), socket.socket() as sock:
+        sock.connect(("192.0.2.1", 80))
+    assert attempts == ["connect"]
+
+
+def test_separate_processes_with_different_hash_seeds_give_the_same_digest(tmp_path: Path) -> None:
+    digests = []
+    for seed in ("1", "2"):
+        target = tmp_path / f"seed{seed}.json"
+        subprocess.run(
+            [sys.executable, "-m", "scripts.evaluate_mpzp_parcel_funnel", "--truth", str(CONTROL), "--repeat", "1",
+             "--json", str(target)],
+            cwd=funnel.BACKEND_DIR, env={**os.environ, "PYTHONHASHSEED": seed, "PYTHONDONTWRITEBYTECODE": "1"},
+            check=True, capture_output=True, timeout=120,
+        )
+        digests.append(json.loads(target.read_text("utf-8"))["determinism_digest"])
+    assert digests[0] == digests[1]
+
+
+# --- liczniki, mianowniki, przedziały i kody ----------------------------------------------------------------
+
+
+@pytest.mark.parametrize("mode", ["legacy", "v3"])
+def test_control_hand_table_matches_expected_and_computed(control_runs: dict[str, Any], mode: str) -> None:
+    expected = json.loads(CONTROL.read_text("utf-8"))["expected_funnel"]
+    table = expected["hand_computation_per_case"][mode]
+    letters = {funnel.PASS: "P", funnel.FAIL: "F", funnel.NOT_EVALUABLE: "N", funnel.NOT_REACHED: "-"}
+    computed = {
+        row["case_id"]: "".join(letters[row["stages"][name]["status"]] for name in funnel.STAGES)
+        for row in control_runs[mode]["cases"]
+    }
+    assert computed == table
+    for index, name in enumerate(funnel.STAGES):
+        column = [row[index] for row in table.values()]
+        assert [column.count("P"), column.count("P") + column.count("F")] == expected[mode]["stages"][name]
+
+
+@pytest.mark.parametrize("mode", ["legacy", "v3"])
+def test_every_stage_has_fraction_and_wilson_from_the_hand_table(control_runs: dict[str, Any], mode: str) -> None:
+    intervals = json.loads(CONTROL.read_text("utf-8"))["expected_funnel"]["hand_computation_wilson"]["przedzialy"]
+    result = control_runs[mode]["funnel"]
+    for item in [*result["stages"].values(), result["end_to_end"], result["path_decided"]]:
+        assert item["wilson_level"] == 0.95 and item["null_reason"] is None
+        assert item["wilson"] == pytest.approx(tuple(intervals[f"{item['k']}/{item['n']}"]), abs=1e-4)
+    assert [f"{f['k']}/{f['n']}" for f in result["product"]["factors"]] == [
+        f"{stage['k']}/{stage['n']}" for stage in result["stages"].values()
+    ]
+    # ctl-08 jest nie do oceny, więc iloczyn nie jest proporcją z próby
+    assert result["product"]["wilson"] is None
+    assert result["product"]["wilson_null_reason"].startswith("PRODUCT_IS_NOT_A_SAMPLE_PROPORTION")
+
+
+def test_product_without_gaps_is_a_fraction_with_wilson_interval() -> None:
+    rows = [_row("PPPPP"), _row("PPPPF"), _row("F----")]
+    counts = funnel.funnel_counts(rows)
+    assert (counts["product"]["k"], counts["product"]["n"]) == (1, 3)
+    assert counts["product"]["rate"] == counts["end_to_end"]["rate"] == 0.3333
+    assert counts["product"]["wilson"] == funnel.wilson_interval(1, 3)
+
+
+def _row(letters: str) -> dict[str, Any]:
+    codes = {"act": "ACT_WRONG", "document": "DOCUMENT_WRONG", "symbol": "SYMBOL_MISMATCH",
+             "section": "PARSER_FAILED", "value": "VALUE_WRONG"}
+    statuses = {"P": funnel.PASS, "F": funnel.FAIL, "N": funnel.NOT_EVALUABLE, "-": funnel.NOT_REACHED}
+    stages = {}
+    for name, letter in zip(funnel.STAGES, letters):
+        code = codes[name] if letter == "F" else "FROZEN_RESPONSE_MISSING" if letter == "N" else None
+        stages[name] = {"status": statuses[letter], "code": code}
+    return {"stages": stages}
+
+
+@pytest.mark.parametrize(
+    ("rows", "stage", "reason", "product_reason"),
+    [
+        ([], "act", "NO_CASES_IN_FUNNEL", "EMPTY_DENOMINATOR_AT_STAGE:act"),
+        (["N----"], "act", "ALL_ENTERING_CASES_NOT_EVALUABLE", "EMPTY_DENOMINATOR_AT_STAGE:act"),
+        (["F----"], "value", "NO_CASE_PASSED_EARLIER_STAGES", "EMPTY_DENOMINATOR_AT_STAGE:document"),
+    ],
+)
+def test_empty_denominator_is_null_with_a_reason_never_zero(
+    rows: list[str], stage: str, reason: str, product_reason: str
+) -> None:
+    counts = funnel.funnel_counts([_row(item) for item in rows])
+    empty = counts["stages"][stage]
+    assert (empty["k"], empty["n"], empty["rate"], empty["wilson"], empty["null_reason"]) == (0, 0, None, None, reason)
+    assert counts["product"]["rate"] is None and counts["product"]["null_reason"] == product_reason
+    assert funnel._negatives_summary([])["null_reason"] == "NO_EVALUABLE_NO_PLAN_CASES"
+    assert funnel._value_metrics([])["reached_stage_value"]["rate"] is None
+
+
+def test_unknown_reason_code_is_an_error_not_a_new_group() -> None:
+    bad = _row("F----")
+    bad["stages"]["act"]["code"] = "COS_INNEGO"
+    with pytest.raises(funnel.FunnelError, match="nieznany kod przyczyny"):
+        funnel.funnel_counts([bad])
+    with pytest.raises(funnel.FunnelError, match="nieznany kod zatrzymania"):
+        funnel.production_code_for("act", "MPZP_CALKIEM_NOWY")
+    assert funnel.production_code_for("symbol", "MPZP_SOURCE_UNAVAILABLE") is None
+
+
+def test_every_production_gate_code_is_registered() -> None:
+    from app.services import mpzp_document_candidate
+
+    registered = frozenset().union(*funnel.PRODUCTION_CODES.values())
+    declared = {
+        getattr(module, name)
+        for module in (funnel.mpzp_status, funnel.mpzp_act_chain, mpzp_document_candidate)
+        for name in dir(module)
+        if name.startswith(("MPZP_", "KIMPZP_")) and isinstance(getattr(module, name), str)
+    }
+    not_gates = {
+        "MPZP_STATUS_SCHEMA_VERSION", "1.0", "MPZP_ZONES_INTERSECTED", "MPZP_MANUAL_ZONE_REQUIRED",
+        "MPZP_MANUAL_ZONE_SELECTED", "MPZP_ACT_FOUND", "MPZP_ACTS_UNRESOLVED", "MPZP_ACT_CHAIN_RESOLVED",
+        "MPZP_ACT_CHAIN_NO_ACT", "MPZP_ACT_TEXT_MAY_BE_AMENDED", "MPZP_NOT_FOUND",
+    }
+    assert declared - not_gates == registered
+
+
+def test_reason_summary_covers_every_drop_out_with_pipeline_codes(control_runs: dict[str, Any]) -> None:
+    for result in control_runs.values():
+        summary = result["reason_summary"]
+        stages = result["funnel"]["stages"]
+        for name in funnel.STAGES:
+            assert sum(i["count"] for i in summary if i["stage"] == name and i["status"] == funnel.FAIL) == (
+                stages[name]["n"] - stages[name]["k"]
+            )
+        codes = {(i["stage"], i["code"]): i["mpzp_code"] for i in summary}
+        assert codes[("act", "DISCOVERY_UNAVAILABLE")] == "MPZP_SOURCE_UNAVAILABLE"
+        assert codes[("document", "DOCUMENT_URL_MISSING")] == "MPZP_DOCUMENT_OR_SYMBOL_MISSING"
+        assert codes[("symbol", "SYMBOL_NOT_PROVIDED")] == "MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL"
+        # cicha pomyłka: tor nie zgłosił nic, błąd widać tylko w porównaniu z prawdą
+        assert codes[("document", "DOCUMENT_WRONG")] is None and codes[("value", "VALUE_WRONG")] is None
+
+
+def test_development_report_is_labelled_and_repeats_no_percentage_without_denominator() -> None:
+    report = funnel.run_repeated(CONTROL, ["v3"], 2)
+    assert report["data_label"] == "development"
+    assert report["confidence"] == {"method": "wilson", "level": 0.95, "z": funnel.WILSON_Z}
+    text = funnel.render_markdown(report)
+    assert "Dane rozwojowe" in text and "poziom ufności 95%" in text
+    assert "8/9 × 6/8 × 4/6 × 4/4 × 3/4 = 33.3%" in text
+    assert "`MPZP_SOURCE_UNAVAILABLE`" in text
 
 
 def test_rejects_non_deterministic_modes() -> None:
@@ -435,14 +600,14 @@ def test_cli_reports_non_identical_runs(monkeypatch: pytest.MonkeyPatch, capsys:
     from scripts import evaluate_mpzp_parcel_funnel as cli
 
     calls = iter(range(10))
-    real = cli.run_corpus
+    real = funnel.run_corpus
 
     def drifting(*args: Any, **kwargs: Any) -> dict[str, Any]:
         report = real(*args, **kwargs)
         report["determinism_digest"] = str(next(calls))
         return report
 
-    monkeypatch.setattr(cli, "run_corpus", drifting)
+    monkeypatch.setattr(funnel, "run_corpus", drifting)
     assert cli.main(["--truth", str(CONTROL), "--mode", "v3", "--repeat", "2"]) == 2
     assert "RÓŻNE" in capsys.readouterr().out
 

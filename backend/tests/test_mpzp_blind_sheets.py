@@ -591,7 +591,7 @@ def test_funnel_truth_is_pending_with_one_sheet_or_unfinished_review() -> None:
     assert "drugiego arkusza działek" in single["cases"][0]["annotation"]["basis"]
     manifest["samples"][0]["annotator"]["independent_human_review"] = "pending"
     reviews = [c["annotation"]["independent_human_review"] for c in _build(texts, manifest).truth["cases"]]
-    assert reviews == ["pending", "completed", "completed", "pending"]
+    assert reviews == ["pending", "completed", "completed", "completed"]
 
 
 def test_funnel_truth_refuses_inconsistent_inputs() -> None:

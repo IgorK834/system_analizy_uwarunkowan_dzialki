@@ -20,6 +20,11 @@ Najwyżej 4 żądania na działkę (+ jedno ponowienie po błędzie transportu a
 ``ok`` | ``service_exception`` | ``http_error`` | ``transport_error`` | ``too_large``), nie powtarza ich dalej.
 Odpowiedzi są zapisywane bajt w bajt; manifesty (``kimpzp/manifest.json``, ``ru/manifest.json``) mają URL,
 czas UTC, status HTTP, typ treści, rozmiar i SHA-256. Istniejące pliki nie są nadpisywane.
+
+Zbiór ślepy (issue 371): ``--parcels DZIALKI.json --fixtures-root KATALOG`` nagrywa wskazane działki zamiast korpusu
+referencyjnego (``{parcel_id: {"municipality": …, "wkt": "POLYGON(…) w EPSG:2180"}}``; ``target`` musi leżeć w
+``KATALOG``) i zapisuje ``target/frozen.json`` dla ``mpzp_blind_parcels_to_funnel_truth.py --frozen``. Kanał bez
+odpowiedzi (błąd transportu) nie trafia do ``frozen.json``, a ponowne uruchomienie próbuje go nagrać jeszcze raz.
 """
 
 from __future__ import annotations
@@ -172,17 +177,78 @@ def save_manifest(path: Path, manifest: dict) -> None:
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", "utf-8")
 
 
-def main() -> int:
+def build_frozen(
+    plan: list[dict], kim_manifest: dict, ru_manifest: dict, relative: str, as_of: str
+) -> tuple[dict[str, dict], list[str]]:
+    """``frozen`` dla konwertera prawdy lejka i lista kanałów, których nie udało się nagrać."""
+    frozen: dict[str, dict] = {}
+    missing: list[str] = []
+    for item in plan:
+        slug, identifier = item["slug"], item["identifier"]
+        entry: dict = {"as_of": as_of, "parcel": {"wkt": item["wkt"]}}
+        kimpzp = kim_manifest["files"].get(f"{slug}.html")
+        if kimpzp and "sha256" in kimpzp:
+            entry["kimpzp"] = {
+                "file": f"{relative}/kimpzp/{slug}.html",
+                "http_status": kimpzp["http_status"],
+                "content_type": kimpzp["content_type"],
+            }
+        else:
+            missing.append(f"{identifier}: kimpzp")
+        acts = ru_manifest["files"].get(f"{slug}__acts.xml")
+        if acts and "sha256" in acts:
+            entry["ru"] = {"case": slug, "dir": f"{relative}/ru", "acts_http_status": acts["http_status"]}
+        else:
+            missing.append(f"{identifier}: ru")
+        frozen[identifier] = entry
+    return frozen, missing
+
+
+def parcel_plan(path: Path) -> list[dict]:
+    """Działki z pliku ``--parcels``; obrys w EPSG:2180."""
+    data = json.loads(path.read_text("utf-8"))
+    return [
+        {
+            "slug": ascii_slug(spec["municipality"], identifier),
+            "municipality": spec["municipality"],
+            "identifier": identifier,
+            "case_id": None,
+            "wkt": spec["wkt"],
+        }
+        for identifier, spec in data.items()
+    ]
+
+
+def forget_transport_errors(manifest: dict, slugs: set[str]) -> None:
+    """Usuwa zapisy bez odpowiedzi (błąd transportu), żeby ponowny bieg spróbował je nagrać."""
+    for name, entry in list(manifest["files"].items()):
+        slug = name.split("__")[0].removesuffix(".html")
+        if slug in slugs and entry["status"] in {"transport_error", "too_large"}:
+            del manifest["files"][name]
+            if name.endswith("__acts.xml"):
+                manifest["cases"].pop(slug, None)
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("target", help="katalog wyjścia (podkatalogi kimpzp/ i ru/)")
     parser.add_argument("--only", nargs="*", default=None, help="tylko wskazane slugi")
     parser.add_argument("--dry-run", action="store_true", help="pokaż plan bez żądań")
     parser.add_argument("--pause", type=float, default=PAUSE_SECONDS)
-    args = parser.parse_args()
+    parser.add_argument("--parcels", type=Path, help="JSON działek zbioru ślepego zamiast korpusu referencyjnego")
+    parser.add_argument("--fixtures-root", type=Path, help="(z --parcels) katalog danych lejka, w którym leży target")
+    args = parser.parse_args(argv)
     target = Path(args.target).resolve()
+    relative = ""
+    if args.parcels is not None:
+        if args.fixtures_root is None or args.fixtures_root.resolve() not in target.parents:
+            parser.error("--parcels wymaga --fixtures-root zawierającego katalog target")
+        relative = target.relative_to(args.fixtures_root.resolve()).as_posix()
+        args.parcels = args.parcels.resolve()
 
     os.chdir(BACKEND_DIR)
     import httpx
+    from shapely import from_wkt
     from shapely.geometry import shape
 
     from app.modules.planning.infrastructure.ru_mpzp_acts import (
@@ -196,23 +262,35 @@ def main() -> int:
     )
     from app.services.mpzp import _build_get_feature_info_params
 
-    corpus = json.loads((CORPUS / "manifest.json").read_text("utf-8"))["cases"]
-    have_kimpzp = covered(CONTRACTS / "kimpzp/manifest.json", "files")
-    have_ru = covered(CONTRACTS / "ru_mpzp_acts/manifest.json", "cases")
-
-    plan = []
-    for case in corpus:
-        identifier = case.get("parcel_identifier") or case.get("identifier") or case["case_id"]
-        municipality = case.get("municipality") or case.get("gmina")
-        plan.append((ascii_slug(municipality, identifier), municipality, identifier, case["case_id"]))
+    if args.parcels is not None:
+        plan = parcel_plan(args.parcels)
+        have_kimpzp: set[str] = set()
+        have_ru: set[str] = set()
+    else:
+        corpus = json.loads((CORPUS / "manifest.json").read_text("utf-8"))["cases"]
+        have_kimpzp = covered(CONTRACTS / "kimpzp/manifest.json", "files")
+        have_ru = covered(CONTRACTS / "ru_mpzp_acts/manifest.json", "cases")
+        plan = []
+        for case in corpus:
+            identifier = case.get("parcel_identifier") or case.get("identifier") or case["case_id"]
+            municipality = case.get("municipality") or case.get("gmina")
+            plan.append(
+                {"slug": ascii_slug(municipality, identifier), "municipality": municipality,
+                 "identifier": identifier, "case_id": case["case_id"], "wkt": None}
+            )
     if args.only is not None:
-        plan = [item for item in plan if item[0] in args.only]
+        plan = [item for item in plan if item["slug"] in args.only]
 
     kim_dir, ru_dir = target / "kimpzp", target / "ru"
     kim_manifest = load_manifest(kim_dir / "manifest.json")
     ru_manifest = load_manifest(ru_dir / "manifest.json")
+    if args.parcels is not None:
+        slugs = {item["slug"] for item in plan}
+        forget_transport_errors(kim_manifest, slugs)
+        forget_transport_errors(ru_manifest, slugs)
     if args.dry_run:
-        for slug, _municipality, identifier, _case_id in plan:
+        for item in plan:
+            slug, identifier = item["slug"], item["identifier"]
             print(slug, "KIMPZP" if identifier not in have_kimpzp else "-", "RU" if identifier not in have_ru else "-")
         return 0
     kim_dir.mkdir(parents=True, exist_ok=True)
@@ -225,11 +303,18 @@ def main() -> int:
     }
     with httpx.Client(timeout=TIMEOUT_SECONDS, follow_redirects=False, verify=True) as client:
         recorder = Recorder(client, pause=args.pause)
-        for slug, municipality, identifier, case_id in plan:
-            feature = json.loads((CORPUS / "artifacts/parcels" / f"{case_id}.geojson").read_text("utf-8"))
-            geometry = feature["geometry"] if feature.get("type") == "Feature" else feature
-            polygon = shape(geometry)
-            wkt = polygon.wkt
+        for item in plan:
+            slug, municipality, identifier, case_id = (
+                item["slug"], item["municipality"], item["identifier"], item["case_id"]
+            )
+            if item["wkt"] is None:
+                feature = json.loads((CORPUS / "artifacts/parcels" / f"{case_id}.geojson").read_text("utf-8"))
+                geometry = feature["geometry"] if feature.get("type") == "Feature" else feature
+                polygon = shape(geometry)
+                wkt = polygon.wkt
+            else:
+                polygon = from_wkt(item["wkt"])
+                wkt = item["wkt"]
             point = polygon.representative_point()
             x, y = round(point.x, 3), round(point.y, 3)
             bbox = tuple(polygon.bounds)
@@ -290,6 +375,13 @@ def main() -> int:
         print(f"żądania: {recorder.requests}, błędy usług: {recorder.errors}")
     save_manifest(kim_dir / "manifest.json", kim_manifest)
     save_manifest(ru_dir / "manifest.json", ru_manifest)
+    if args.parcels is not None:
+        as_of = datetime.now(timezone.utc).date().isoformat()
+        frozen, missing = build_frozen(plan, kim_manifest, ru_manifest, relative, as_of)
+        (target / "frozen.json").write_text(json.dumps(frozen, ensure_ascii=False, indent=2) + "\n", "utf-8")
+        for line in missing:
+            print(f"BRAK odpowiedzi — {line}")
+        return 1 if missing else 0
     return 0
 
 

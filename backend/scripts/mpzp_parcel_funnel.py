@@ -22,6 +22,11 @@ Etapy lejka (każdy zakłada poprzednie):
 
 Statusy etapu: ``pass``, ``fail``, ``not_evaluable`` (brak zamrożonej odpowiedzi lub prawdy — nie jest to
 porażka toru) i ``not_reached``. Przedziały: Wilson (95 %) oraz bootstrap po gminach (stałe ziarno).
+
+Kody przyczyn: każde odpadnięcie ma kod z zamkniętego rejestru ``FAIL_REASONS`` / ``NOT_EVALUABLE_REASONS`` (kod
+spoza rejestru to błąd, a nie osobna grupa), a obok niego ``mpzp_code`` — kod zatrzymania, który zgłosił sam tor
+produkcyjny (taksonomia ``MPZP_*`` / ``KIMPZP_*``). ``mpzp_code = null`` to „cicha pomyłka”: tor nie zgłosił
+żadnego kodu dla tego etapu, a porażkę wykryło dopiero porównanie z prawdą.
 """
 
 from __future__ import annotations
@@ -58,19 +63,21 @@ try:
 
     from app.modules.imports.infrastructure.ogc_client import OgcClient, OgcClientConfig
     from app.modules.planning.domain.kimpzp_discovery import resolution_key
+    from app.modules.planning.domain import mpzp_act_chain, mpzp_status
     from app.modules.planning.infrastructure.ru_mpzp_acts import RuMpzpActsAdapter
     from app.schemas.source import SourceMetadata
     from app.services import mpzp as mpzp_service
+    from app.services import mpzp_document_candidate
     from app.services.mpzp import MpzpDiscoveryResult
     from app.services.mpzp_acts import RuChannelResult, fetch_ru_channel, resolve_mpzp_acts
     from app.services.mpzp_document_candidate import DocumentCandidate, select_document_candidate
     from app.services.mpzp_fetch import DocumentBlob
-    from app.services.mpzp_parser import parse_mpzp_document
+    from app.services.mpzp_parser import MPZP_PARSER_VERSION, MPZP_PARSER_VERSION_BLOCKS, parse_mpzp_document
     from app.services.mpzp_parser_extract import ExtractedTable, TextExtractionResult
 finally:
     os.chdir(_IMPORT_CWD)
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"
 TRUTH_SCHEMA = "mpzp-parcel-funnel-truth/1"
 FIXTURES_ROOT = BACKEND_DIR / "tests" / "fixtures"
 FUNNEL_DIR = FIXTURES_ROOT / "mpzp_parcel_funnel"
@@ -87,6 +94,7 @@ STAGE_LABELS = {
 }
 PASS, FAIL, NOT_EVALUABLE, NOT_REACHED = "pass", "fail", "not_evaluable", "not_reached"
 WILSON_Z = 1.959964
+CONFIDENCE_LEVEL = 0.95
 BOOTSTRAP_RESAMPLES = 2000
 BOOTSTRAP_SEED = 20260001
 PARSER_MODES = ("legacy", "v3")
@@ -105,6 +113,76 @@ VALUE_REASON_ORDER = (
 
 class FunnelError(ValueError):
     """Prawda podstawowa albo zamrożone dane są niespójne."""
+
+
+# --- rejestr kodów przyczyn --------------------------------------------------------------------------------
+
+FAIL_REASONS: dict[str, frozenset[str]] = {
+    "act": frozenset(
+        {
+            "ACT_WRONG",
+            "ACT_AMBIGUOUS",
+            "ACT_AMBIGUOUS_TRUTH_LISTED",
+            "ACT_ONLY_NOT_BINDING",
+            "NO_ACT_FOUND",
+            "DISCOVERY_UNAVAILABLE",
+            "DISCOVERY_NO_COVERAGE",
+            "DISCOVERY_UNKNOWN",
+            "RU_UNAVAILABLE",
+        }
+    ),
+    "document": frozenset({"DOCUMENT_URL_MISSING", "DOCUMENT_FETCH_FAILED", "DOCUMENT_WRONG"}),
+    "symbol": frozenset({"SYMBOL_NOT_PROVIDED", "SYMBOL_MISMATCH", "SYMBOL_EXTRA", "SYMBOL_INCOMPLETE"}),
+    "section": frozenset(
+        {
+            "PARSER_FAILED",
+            "ZONE_NOT_FOUND_IN_RESULT",
+            "ZONE_EVIDENCE_OUTSIDE_SECTION",
+            "VALUES_OUTSIDE_SECTION",
+            "ZONE_VALUES_RETURNED_FOR_ABSENT_ZONE",
+            "ZONE_REASON_NOT_REPORTED",
+        }
+    ),
+    "value": frozenset({*VALUE_REASON_ORDER, "VALUE_UNEXPECTED"}),
+}
+NOT_EVALUABLE_REASONS = frozenset({"FROZEN_RESPONSE_MISSING", "FROZEN_DOCUMENT_MISSING"})
+
+# Kody zatrzymania toru produkcyjnego i etap, którego dotyczą. Kod spoza tych zbiorów oznacza, że produkcja
+# zyskała nowy powód zatrzymania i ewaluator musi go jawnie przypisać do etapu.
+PRODUCTION_CODES: dict[str, frozenset[str]] = {
+    "act": frozenset(
+        {
+            mpzp_act_chain.MPZP_ACT_CHAIN_UNRESOLVED,
+            mpzp_act_chain.MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS,
+            mpzp_status.MPZP_NO_CHANNEL_QUERIED,
+            mpzp_status.MPZP_SOURCE_UNAVAILABLE,
+            mpzp_status.MPZP_NOT_DETERMINED,
+            mpzp_status.MPZP_ONLY_NON_BINDING_ACTS,
+            mpzp_status.MPZP_NO_ACT_AT_PARCEL,
+            mpzp_status.KIMPZP_NO_SERVICE_FOR_AREA,
+        }
+    ),
+    "document": frozenset({mpzp_document_candidate.MPZP_DOCUMENT_OR_SYMBOL_MISSING}),
+    "symbol": frozenset({mpzp_document_candidate.MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL}),
+    "section": frozenset(),
+    "value": frozenset(),
+}
+
+
+def check_reason(stage: str, status: str, code: str | None) -> None:
+    """Porażka i „nie do oceny” muszą mieć kod z rejestru; inaczej błąd (nigdy zbiorcze „inne”)."""
+    allowed = FAIL_REASONS[stage] if status == FAIL else NOT_EVALUABLE_REASONS if status == NOT_EVALUABLE else None
+    if allowed is not None and code not in allowed:
+        raise FunnelError(f"nieznany kod przyczyny etapu {stage!r} ({status}): {code!r}")
+
+
+def production_code_for(stage: str, gate_code: str | None) -> str | None:
+    """Kod zatrzymania toru produkcyjnego, gdy dotyczy etapu ``stage`` (``None`` = tor nic tu nie zgłosił)."""
+    if gate_code is None:
+        return None
+    if gate_code not in frozenset().union(*PRODUCTION_CODES.values()):
+        raise FunnelError(f"nieznany kod zatrzymania toru produkcyjnego: {gate_code!r}")
+    return gate_code if gate_code in PRODUCTION_CODES[stage] else None
 
 
 # --- statystyka ------------------------------------------------------------------------------------------
@@ -650,6 +728,22 @@ def score_case(
     documents: Mapping[str, LoadedDocument],
     document_urls: Mapping[str, Mapping[str, Any]],
 ) -> dict[str, Any]:
+    """Statusy pięciu etapów dla przypadku z kompletną prawdą; porażki dostają też ``mpzp_code`` z toru."""
+    stages = _score_stages(case, observation, documents, document_urls)
+    gate = observation.production_gate_code if observation is not None else None
+    for name, stage in stages.items():
+        check_reason(name, stage["status"], stage["code"])
+        if stage["status"] == FAIL:
+            stage["mpzp_code"] = production_code_for(name, gate)
+    return stages
+
+
+def _score_stages(
+    case: Mapping[str, Any],
+    observation: Observation | None,
+    documents: Mapping[str, LoadedDocument],
+    document_urls: Mapping[str, Mapping[str, Any]],
+) -> dict[str, Any]:
     """Statusy pięciu etapów dla przypadku z kompletną prawdą (``plan_exists`` = prawda)."""
     truth = case["truth"]
     stages: dict[str, dict[str, Any]] = {name: _stage(NOT_REACHED) for name in STAGES}
@@ -801,6 +895,9 @@ def _check_value(zone: Mapping[str, Any], expected: Mapping[str, Any], result: M
     return {**base, "ok": True, "code": None}
 
 
+NEGATIVE_REASONS = frozenset({"ACT_CLAIMED_WITHOUT_PLAN", "NO_PLAN_INCONCLUSIVE", "FROZEN_RESPONSE_MISSING"})
+
+
 def score_negative(observation: Observation | None, frozen: Mapping[str, Any]) -> dict[str, Any]:
     """Przypadek bez planu: poprawnie, gdy tor nie wskazuje aktu, a zamrożone kanały odpowiadają „brak wyniku”."""
     if observation is None or not (frozen.get("kimpzp") or frozen.get("ru")):
@@ -820,43 +917,102 @@ def score_negative(observation: Observation | None, frozen: Mapping[str, Any]) -
 # --- lejek i raport -----------------------------------------------------------------------------------------
 
 
+def _fraction(k: int, n: int, empty_reason: str) -> dict[str, Any]:
+    """Odsetek zawsze z licznikiem i mianownikiem; pusty mianownik to ``null`` z powodem, nigdy 0."""
+    return {
+        "k": k,
+        "n": n,
+        "rate": _rate(k, n),
+        "wilson": wilson_interval(k, n),
+        "wilson_level": CONFIDENCE_LEVEL,
+        "null_reason": None if n else empty_reason,
+    }
+
+
 def funnel_counts(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Zagnieżdżony lejek z przypadków (każdy ma ``stages``): n, k, nie-do-oceny i odsetki na każdym etapie."""
     entering = list(rows)
     total = len(entering)
     stages_out: dict[str, Any] = {}
     product: float | None = 1.0
+    empty_stage: str | None = None
     for name in STAGES:
+        for row in entering:
+            check_reason(name, row["stages"][name]["status"], row["stages"][name]["code"])
         evaluable = [r for r in entering if r["stages"][name]["status"] in (PASS, FAIL)]
         passed = [r for r in evaluable if r["stages"][name]["status"] == PASS]
         not_evaluable = [r for r in entering if r["stages"][name]["status"] == NOT_EVALUABLE]
-        rate = _rate(len(passed), len(evaluable))
+        if evaluable:
+            empty_reason = None
+        elif not_evaluable:
+            empty_reason = "ALL_ENTERING_CASES_NOT_EVALUABLE"
+        elif total:
+            empty_reason = "NO_CASE_PASSED_EARLIER_STAGES"
+        else:
+            empty_reason = "NO_CASES_IN_FUNNEL"
         stages_out[name] = {
+            **_fraction(len(passed), len(evaluable), str(empty_reason)),
             "entering": len(entering),
-            "n": len(evaluable),
-            "k": len(passed),
             "not_evaluable": len(not_evaluable),
-            "rate": rate,
-            "wilson": wilson_interval(len(passed), len(evaluable)),
             "cumulative_k": len(passed),
+            "cumulative_n": total,
             "cumulative_rate": _rate(len(passed), total),
             "reasons": dict(sorted(Counter(r["stages"][name]["code"] for r in evaluable if r["stages"][name]["status"] == FAIL).items())),
             "not_evaluable_reasons": dict(sorted(Counter(r["stages"][name]["code"] for r in not_evaluable).items())),
         }
-        product = None if (rate is None or product is None) else product * rate
+        if stages_out[name]["rate"] is None:
+            product = None
+            empty_stage = empty_stage or name
+        elif product is not None:
+            product *= stages_out[name]["k"] / stages_out[name]["n"]
         entering = passed
     last = stages_out[STAGES[-1]]
+    undecided = sum(1 for r in rows if any(r["stages"][name]["status"] == NOT_EVALUABLE for name in STAGES))
+    decided = _fraction(last["k"], total - undecided, "NO_CASE_WITH_DECIDED_PATH")
+    product_out: dict[str, Any] = {
+        "rate": round(product, 4) if product is not None else None,
+        "factors": [{"stage": name, "k": stages_out[name]["k"], "n": stages_out[name]["n"]} for name in STAGES],
+        "k": None,
+        "n": None,
+        "wilson": None,
+        "wilson_level": CONFIDENCE_LEVEL,
+        "null_reason": None if product is not None else f"EMPTY_DENOMINATOR_AT_STAGE:{empty_stage}",
+        "wilson_null_reason": None,
+    }
+    # Iloczyn odsetków ma przedział Wilsona tylko wtedy, gdy sam jest ułamkiem k/n (brak przypadków nie do oceny);
+    # inaczej nie jest proporcją z próby i przedział Wilsona nie istnieje (zostaje bootstrap po gminach).
+    if product is not None and not undecided:
+        product_out.update(k=decided["k"], n=decided["n"], wilson=decided["wilson"])
+    else:
+        product_out["wilson_null_reason"] = (
+            "PRODUCT_UNDEFINED" if product is None else "PRODUCT_IS_NOT_A_SAMPLE_PROPORTION_WITH_NOT_EVALUABLE_CASES"
+        )
     return {
         "cases": total,
         "stages": stages_out,
-        "product_of_rates": round(product, 4) if product is not None else None,
-        "end_to_end": {
-            "k": last["k"],
-            "n": total,
-            "rate": _rate(last["k"], total),
-            "wilson": wilson_interval(last["k"], total),
-        },
+        "product_of_rates": product_out["rate"],
+        "product": product_out,
+        "path_decided": {**decided, "not_evaluable": undecided},
+        "end_to_end": _fraction(last["k"], total, "NO_CASES_IN_FUNNEL"),
     }
+
+
+def reason_summary(funnel_rows: Sequence[Mapping[str, Any]], negatives: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Wszystkie odpadnięcia pogrupowane: etap, rodzaj, kod oceny i kod zgłoszony przez tor (``null`` = cisza)."""
+    counted: Counter[tuple[str, str, str, str]] = Counter()
+    for row in funnel_rows:
+        for name in STAGES:
+            stage = row["stages"][name]
+            if stage["status"] in (FAIL, NOT_EVALUABLE):
+                counted[(name, stage["status"], stage["code"], stage.get("mpzp_code") or "")] += 1
+    for row in negatives:
+        if row["status"] in (FAIL, NOT_EVALUABLE):
+            counted[("no_plan", row["status"], row["code"], row.get("mpzp_code") or "")] += 1
+    order = {name: index for index, name in enumerate((*STAGES, "no_plan"))}
+    return [
+        {"stage": stage, "status": status, "code": code, "mpzp_code": mpzp or None, "count": counted[(stage, status, code, mpzp)]}
+        for stage, status, code, mpzp in sorted(counted, key=lambda key: (order[key[0]], key[1], key[2], key[3]))
+    ]
 
 
 def _bootstrap_statistic(rows: Sequence[Mapping[str, Any]]) -> dict[str, float | None]:
@@ -895,7 +1051,12 @@ def score_corpus(
         if truth_case["status"] == "partial":
             observed.append({**head, "reason": truth_case.get("partial_reason"), "observation": _observation_dict(observation)})
         elif truth_case["plan_exists"] is False:
-            negatives.append({**head, **score_negative(observation, frozen), "observation": _observation_dict(observation)})
+            scored = score_negative(observation, frozen)
+            if scored["code"] is not None and scored["code"] not in NEGATIVE_REASONS:
+                raise FunnelError(f"nieznany kod przyczyny przypadku bez planu: {scored['code']!r}")
+            if scored["status"] == FAIL:
+                scored["mpzp_code"] = production_code_for("act", observation.production_gate_code if observation else None)
+            negatives.append({**head, **scored, "observation": _observation_dict(observation)})
         else:
             funnel_rows.append(
                 {**head, "stages": score_case(case, observation, documents, document_urls), "observation": _observation_dict(observation)}
@@ -911,6 +1072,7 @@ def score_corpus(
         "mode": mode,
         "funnel": counts,
         "values": _value_metrics(funnel_rows),
+        "reason_summary": reason_summary(funnel_rows, negatives),
         "by_municipality": {
             municipality: funnel_counts([r for r in funnel_rows if r["municipality"] == municipality])["end_to_end"]
             for municipality in sorted({r["municipality"] for r in funnel_rows})
@@ -954,6 +1116,8 @@ def _negatives_summary(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         "correct": correct,
         "rate": _rate(correct, len(evaluable)),
         "wilson": wilson_interval(correct, len(evaluable)),
+        "wilson_level": CONFIDENCE_LEVEL,
+        "null_reason": None if evaluable else "NO_EVALUABLE_NO_PLAN_CASES",
         "not_evaluable": sum(1 for r in rows if r["status"] == NOT_EVALUABLE),
         "rows": [{k: v for k, v in r.items() if k != "observation"} for r in rows],
     }
@@ -980,9 +1144,38 @@ def _value_metrics(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
             "matched": matched,
             "rate": _rate(matched, expected_total),
             "wilson": wilson_interval(matched, expected_total),
+            "wilson_level": CONFIDENCE_LEVEL,
+            "null_reason": None if expected_total else "NO_EXPECTED_VALUE_REACHED_STAGE",
             "reasons": dict(sorted(reasons.items())),
         }
     }
+
+
+BLIND_DATASET = "mpzp-blind"
+
+
+def is_blind_truth(truth: Mapping[str, Any]) -> bool:
+    """Prawda zbioru ślepego: oznaczenie konwertera albo identyfikatory ``blind-*`` (także po usunięciu oznaczenia)."""
+    return truth.get("dataset") == BLIND_DATASET or any(
+        str(case.get("case_id", "")).startswith("blind-") for case in truth.get("cases") or []
+    )
+
+
+def data_label(truth: Mapping[str, Any]) -> str:
+    return "blind" if is_blind_truth(truth) else "development"
+
+
+def run_repeated(
+    truth_path: Path, modes: Sequence[str], repeat: int, *, fixtures_root: Path = FIXTURES_ROOT, only: Iterable[str] | None = None
+) -> dict[str, Any]:
+    """``repeat`` kolejnych biegów; raport pierwszego z zapisem, ile biegów porównano i czy skróty były równe."""
+    selected = list(only) if only else None
+    reports = [run_corpus(truth_path, modes, fixtures_root=fixtures_root, only=selected) for _ in range(max(1, repeat))]
+    digests = [report["determinism_digest"] for report in reports]
+    report = reports[0]
+    # poza skrótem: liczba sprawdzeń nie jest częścią wyniku
+    report["determinism"] = {"runs": len(digests), "identical": len(set(digests)) == 1, "digests": digests}
+    return report
 
 
 def run_corpus(truth_path: Path, modes: Sequence[str], *, fixtures_root: Path = FIXTURES_ROOT, only: Iterable[str] | None = None) -> dict[str, Any]:
@@ -995,6 +1188,9 @@ def run_corpus(truth_path: Path, modes: Sequence[str], *, fixtures_root: Path = 
     results = {mode: score_corpus(truth, mode, reader, only=only) for mode in modes}
     payload = {
         "schema_version": SCHEMA_VERSION,
+        "data_label": data_label(truth),
+        "confidence": {"method": "wilson", "level": CONFIDENCE_LEVEL, "z": WILSON_Z},
+        "parser_versions": {"legacy": MPZP_PARSER_VERSION, "v3": MPZP_PARSER_VERSION_BLOCKS},
         "truth_file": truth_path.name,
         "truth_description": truth.get("description"),
         "truth_sha256": sha256_hex(truth_path.read_bytes()),
@@ -1013,12 +1209,31 @@ def _interval(value: Sequence[float] | None) -> str:
     return "—" if not value else f"[{value[0] * 100:.1f}%; {value[1] * 100:.1f}%]"
 
 
+def _fraction_text(item: Mapping[str, Any]) -> str:
+    if item.get("rate") is None:
+        return f"{item.get('k', item.get('correct'))}/{item['n']} = — ({item.get('null_reason')})"
+    return f"{item['k']}/{item['n']} = {_pct(item['rate'])}"
+
+
 def render_markdown(report: Mapping[str, Any]) -> str:
+    """Raport Markdown; raport bez pól ``cases`` (zbiór ślepy) pokazuje wyłącznie liczby zbiorcze."""
+    label = report.get("data_label", "development")
     lines = [
         "# Lejek „od działki” — ewaluator MPZP (MP-02)",
         "",
+        "> **Zbiór ślepy v2 — wyłącznie wyniki zbiorcze.** Szczegóły przypadków zapisano poza repozytorium."
+        if label == "blind"
+        else "> **Dane rozwojowe — to nie jest wynik na zbiorze ślepym** i nie mierzy jakości toru.",
+        "",
         f"Prawda podstawowa: `{report['truth_file']}` (`{report['truth_sha256'][:12]}`). "
-        f"Skrót determinizmu: `{report['determinism_digest']}`.",
+        f"Skrót determinizmu: `{report['determinism_digest']}`"
+        + (
+            f" (biegi: {report['determinism']['runs']}, identyczne)."
+            if report.get("determinism", {}).get("identical")
+            else "."
+        ),
+        "",
+        f"Przedziały: Wilson, poziom ufności {int(CONFIDENCE_LEVEL * 100)}% (z = {WILSON_Z}); bootstrap percentylowy po gminach.",
         "",
     ]
     for mode, result in report["results"].items():
@@ -1041,24 +1256,37 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         for name in STAGES:
             stage = funnel["stages"][name]
             reasons = ", ".join(f"{code}={count}" for code, count in stage["reasons"].items()) or "—"
+            rate = _pct(stage["rate"]) if stage["rate"] is not None else f"— ({stage['null_reason']})"
             lines.append(
-                f"| {name}: {STAGE_LABELS[name]} | {stage['k']}/{stage['n']} | {_pct(stage['rate'])} | "
+                f"| {name}: {STAGE_LABELS[name]} | {stage['k']}/{stage['n']} | {rate} | "
                 f"{_interval(stage['wilson'])} | {_interval(stage['bootstrap_municipality'])} | "
-                f"{stage['cumulative_k']}/{funnel['cases']} | {stage['not_evaluable']} | {reasons} |"
+                f"{stage['cumulative_k']}/{stage['cumulative_n']} | {stage['not_evaluable']} | {reasons} |"
             )
+        product = funnel["product"]
+        factors = " × ".join(f"{f['k']}/{f['n']}" for f in product["factors"])
+        product_value = _pct(product["rate"]) if product["rate"] is not None else f"— ({product['null_reason']})"
+        product_interval = (
+            _interval(product["wilson"]) if product["wilson"] else f"— ({product['wilson_null_reason']})"
+        )
+        decided = funnel["path_decided"]
         end = funnel["end_to_end"]
         lines += [
             "",
-            f"Iloczyn odsetków etapów: {_pct(funnel['product_of_rates'])} "
-            f"(bootstrap {_interval(funnel['product_bootstrap_municipality'])}). "
-            f"Cały tor, przypadki nie do oceny liczone jako porażka: {end['k']}/{end['n']} = {_pct(end['rate'])}, "
+            f"Iloczyn odsetków etapów: {factors} = {product_value}; Wilson {product_interval}; "
+            f"bootstrap {_interval(funnel['product_bootstrap_municipality'])}.",
+            "",
+            f"Cały tor wśród przypadków rozstrzygniętych: {_fraction_text(decided)}, Wilson {_interval(decided['wilson'])} "
+            f"(nie do oceny: {decided['not_evaluable']}).",
+            "",
+            f"Cały tor, przypadki nie do oceny liczone jako porażka: {_fraction_text(end)}, "
             f"Wilson {_interval(end['wilson'])}, bootstrap {_interval(end['bootstrap_municipality'])}.",
             "",
         ]
         values = result["values"]["reached_stage_value"]
+        values_rate = _pct(values["rate"]) if values["rate"] is not None else f"— ({values['null_reason']})"
         lines.append(
             f"Wartości oczekiwane w przypadkach, które doszły do etapu „wartość”: {values['matched']}/{values['expected']} "
-            f"({_pct(values['rate'])}, Wilson {_interval(values['wilson'])})."
+            f"({values_rate}, Wilson {_interval(values['wilson'])})."
         )
         negatives = result["negatives"]
         if negatives["cases"]:
@@ -1066,7 +1294,17 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 f"Przypadki bez planu: poprawnie {negatives['correct']}/{negatives['n']} "
                 f"(nie do oceny: {negatives['not_evaluable']})."
             )
-        if result["observed_only"]:
+        lines += [
+            "",
+            "Zestawienie przyczyn (`mpzp_code` = kod zgłoszony przez tor; „—” = tor nie zgłosił nic):",
+            "",
+            "| Etap | rodzaj | kod | mpzp_code | liczba |",
+            "|---|---|---|---|---:|",
+        ]
+        for item in result["reason_summary"]:
+            mpzp = f"`{item['mpzp_code']}`" if item["mpzp_code"] else "—"
+            lines.append(f"| {item['stage']} | {item['status']} | `{item['code']}` | {mpzp} | {item['count']} |")
+        if result.get("observed_only"):
             lines += ["", "Przypadki z niepełną prawdą (tylko obserwacja, poza liczbami):", ""]
             for row in result["observed_only"]:
                 obs = row["observation"] or {}
@@ -1074,12 +1312,13 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                     f"- `{row['case_id']}`: akt wybrany `{obs.get('selected_act')}`, akty `{obs.get('listed_acts')}`, "
                     f"adres `{obs.get('document_url')}`, symbole `{obs.get('symbols')}` — {row['reason']}"
                 )
-        lines += ["", "| Przypadek | akt | dokument | symbol | sekcja | wartość |", "|---|---|---|---|---|---|"]
-        for row in result["cases"]:
-            cells = []
-            for name in STAGES:
-                stage = row["stages"][name]
-                cells.append(stage["status"] if not stage["code"] else f"{stage['status']} `{stage['code']}`")
-            lines.append(f"| `{row['case_id']}` | " + " | ".join(cells) + " |")
+        if result.get("cases"):
+            lines += ["", "| Przypadek | akt | dokument | symbol | sekcja | wartość |", "|---|---|---|---|---|---|"]
+            for row in result["cases"]:
+                cells = []
+                for name in STAGES:
+                    stage = row["stages"][name]
+                    cells.append(stage["status"] if not stage["code"] else f"{stage['status']} `{stage['code']}`")
+                lines.append(f"| `{row['case_id']}` | " + " | ".join(cells) + " |")
         lines.append("")
     return "\n".join(lines)

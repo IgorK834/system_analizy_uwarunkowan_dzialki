@@ -170,7 +170,6 @@ def build_truth(
     used_docs: dict[str, dict[str, Any]] = {}
     urls: dict[str, dict[str, Any]] = {}
     cases: list[dict[str, Any]] = []
-    done_samples: list[bool] = []
     for parcel, parcel_rows in by_parcel.items():
         head = parcel_rows[0]
         case_frozen = dict(frozen.get(parcel) or {})
@@ -185,12 +184,14 @@ def build_truth(
             cases.append({
                 "case_id": f"blind-{parcel}", "parcel_identifier": parcel,
                 "municipality": (doc or {}).get("gmina") or "",
-                "annotation": {"annotator": head["annotator_id"], "independent_human_review": "pending",
-                               "basis": "Działka bez planu według koordynatora (BRAK_PLANU)."},
+                # „brak planu” nie ma próbki w manifeście: przeglądem są dwa zgodne arkusze działek (A i B)
+                "annotation": {"annotator": "+".join(sorted({r["annotator_id"] for s in sheets for r in s})),
+                               "independent_human_review": "completed" if len(sheets) == 2 else "pending",
+                               "basis": "Działka bez planu (BRAK_PLANU) według "
+                               + ("obu arkuszy działek." if len(sheets) == 2 else "jednego arkusza działek.")},
                 "frozen": case_frozen,
                 "truth": {"status": "complete", "plan_exists": False},
             })
-            done_samples.append(False)
             continue
         acts = {r["act_id"] for r in parcel_rows}
         docs = {r["document_id"] for r in parcel_rows}
@@ -227,7 +228,6 @@ def build_truth(
             samples_done.append(who.get("independent_human_review") == "done")
             zones.append(_zone_truth(parcel, row["zone_symbol"], row["symbol_source"], zone, skipped, problems))
         completed = bool(samples_done) and all(samples_done) and len(sheets) == 2
-        done_samples.append(completed)
         rationale = "; ".join(sorted({r["act_choice_rationale"] for r in parcel_rows if r["act_choice_rationale"]}))
         basis = (
             "Zbiór ślepy v2 (MP-01): akt i symbole z arkusza działek, wartości z rozstrzygniętej anotacji dwóch osób."
@@ -248,6 +248,7 @@ def build_truth(
         raise TruthRefused(problems)
     truth = {
         "schema": TRUTH_SCHEMA,
+        "dataset": "mpzp-blind",
         "description": (
             "Prawda lejka ze zbioru ślepego v2 (MP-01), zbudowana z arkusza działek i rozstrzygniętego manifestu "
             "przez mpzp_blind_parcels_to_funnel_truth.py."

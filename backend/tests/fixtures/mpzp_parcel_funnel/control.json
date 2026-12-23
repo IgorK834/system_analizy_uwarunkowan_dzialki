@@ -799,6 +799,80 @@
      "VALUE_WRONG": 1
     }
    }
+  },
+  "hand_computation_per_case": {
+   "_legenda": "Etapy w kolejności: akt, dokument, symbol, sekcja, wartość. P = pass, F = fail, N = nie do oceny, - = nie doszło. Licznik etapu = liczba P w kolumnie, mianownik = liczba P + F w kolumnie.",
+   "legacy": {
+    "ctl-01-pelny-tor": "PPPPP",
+    "ctl-02-wartosc-bledna": "PPPPF",
+    "ctl-03-dokument-zly": "PF---",
+    "ctl-04-brak-linku": "PF---",
+    "ctl-05-usluga-niedostepna": "F----",
+    "ctl-06-symbol-bledny": "PPF--",
+    "ctl-07-sekcja": "PPPF-",
+    "ctl-08-luka-fixtures": "N----",
+    "ctl-12-ru-adres-bez-symbolu": "PPF--",
+    "ctl-13-ru-adres-przed-kimpzp": "PPPPP"
+   },
+   "v3": {
+    "ctl-01-pelny-tor": "PPPPP",
+    "ctl-02-wartosc-bledna": "PPPPF",
+    "ctl-03-dokument-zly": "PF---",
+    "ctl-04-brak-linku": "PF---",
+    "ctl-05-usluga-niedostepna": "F----",
+    "ctl-06-symbol-bledny": "PPF--",
+    "ctl-07-sekcja": "PPPPP",
+    "ctl-08-luka-fixtures": "N----",
+    "ctl-12-ru-adres-bez-symbolu": "PPF--",
+    "ctl-13-ru-adres-przed-kimpzp": "PPPPP"
+   }
+  },
+  "hand_computation_wilson": {
+   "wzor": "z = 1,959964 (95%); p = k/n; środek = (p + z²/2n) / (1 + z²/n); margines = z·√(p(1−p)/n + z²/4n²) / (1 + z²/n); przedział = [środek − margines; środek + margines].",
+   "przyklad_8_z_9": "p = 0,888889; z² = 3,841459; 1 + z²/9 = 1,426829; środek = (0,888889 + 0,213414) / 1,426829 = 0,772555; p(1−p)/9 = 0,010974; z²/324 = 0,011856; √0,022830 = 0,151097; margines = 1,959964 · 0,151097 / 1,426829 = 0,207555; przedział = [0,5650; 0,9801].",
+   "przedzialy": {
+    "8/9": [
+     0.565,
+     0.9801
+    ],
+    "6/8": [
+     0.4093,
+     0.9285
+    ],
+    "4/6": [
+     0.3,
+     0.9032
+    ],
+    "3/4": [
+     0.3006,
+     0.9544
+    ],
+    "4/4": [
+     0.5101,
+     1.0
+    ],
+    "2/3": [
+     0.2077,
+     0.9385
+    ],
+    "2/10": [
+     0.0567,
+     0.5098
+    ],
+    "3/10": [
+     0.1078,
+     0.6032
+    ],
+    "2/9": [
+     0.0632,
+     0.5474
+    ],
+    "3/9": [
+     0.1206,
+     0.6458
+    ]
+   },
+   "cala_sciezka": "Jeden przypadek (ctl-08) jest nie do oceny, więc iloczyn (2/9 albo 3/9) to ułamek 9 rozstrzygniętych przypadków tylko liczbowo; raport nie przypisuje mu przedziału Wilsona, lecz podaje osobno k/n rozstrzygniętych (2/9, 3/9) i k/N wszystkich (2/10, 3/10)."
   }
  }
 }

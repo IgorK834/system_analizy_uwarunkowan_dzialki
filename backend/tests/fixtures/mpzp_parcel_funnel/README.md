@@ -11,12 +11,14 @@ który przechodzi tor produkcyjny **bez podpowiedzi symboli stref** na zamrożon
 
 | Plik | Co to jest |
 |---|---|
-| `control.json` | Zestaw kontrolny z **ręcznie policzonym** lejkiem (`expected_funnel`): 13 przypadków kończących tor na różnych etapach, w tym luka fixtures, dwa przypadki „brak planu”, wpis z niepełną prawdą i dwa przypadki kanału RU (MP-05: `ctl-12`, `ctl-13` na zamrożonych odpowiedziach RU Bielska-Białej). Dokumenty `control/documents/ctl-doc-{a,b}` i odpowiedzi `control/kimpzp/*.html` są syntetyczne (format KIMPZP jak w `source_contracts/kimpzp`); dwa przypadki używają rzeczywistych zamrożonych odpowiedzi (`bielsko_biala…` błąd usługi, `ruciane_nida…` „brak wyniku”). |
+| `control.json` | Zestaw kontrolny z **ręcznie policzonym** lejkiem (`expected_funnel`; tabela przypadek × etap i przykład rachunku Wilsona w `hand_computation_per_case` i `hand_computation_wilson`): 13 przypadków kończących tor na różnych etapach, w tym luka fixtures, dwa przypadki „brak planu”, wpis z niepełną prawdą i dwa przypadki kanału RU (MP-05: `ctl-12`, `ctl-13` na zamrożonych odpowiedziach RU Bielska-Białej). Dokumenty `control/documents/ctl-doc-{a,b}` i odpowiedzi `control/kimpzp/*.html` są syntetyczne (format KIMPZP jak w `source_contracts/kimpzp`); dwa przypadki używają rzeczywistych zamrożonych odpowiedzi (`bielsko_biala…` błąd usługi, `ruciane_nida…` „brak wyniku”). |
 | `recorded/{kimpzp,ru}/` | Nagrane odpowiedzi usług z 2026-11-25 z własnymi manifestami (URL, czas UTC, status HTTP, SHA-256, `status` nagrania); powstały skryptem `scripts/capture_mpzp_funnel_fixtures.py`. |
 | `truth_live.json` | Wpisy dla działek zbioru `mpzp_live` (pole `corpus_parcel` w jego `manifest.json`) i obserwacyjne `obs-*` dla pozostałych działek korpusu referencyjnego (30), na odpowiedziach `source_contracts/kimpzp`, `source_contracts/ru_mpzp_acts` i `recorded/` oraz tekstach `mpzp_live/*`. **Prawda podstawowa jest `annotator: pending_human`, `independent_human_review: pending`** — zapożyczona z adnotacji asystenta AI, nie przeglądu człowieka. Wyniki nie są pomiarem jakości. |
 
 Ludzka prawda podstawowa (zbiór ślepy v2) powstanie w MP-01; trafi do pliku w tym samym formacie
-(`independent_human_review: completed` dopiero po przeglądzie).
+(`independent_human_review: completed` dopiero po przeglądzie) z polem `"dataset": "mpzp-blind"`. Taką prawdę
+(także plik z `case_id` zaczynającym się od `blind-`) ewaluator przyjmuje wyłącznie z `--blind`: instrukcja w
+`docs/evaluation/mpzp_parcel_funnel_blind_run.md`. **Wszystkie wyniki z plików w tym katalogu to dane rozwojowe.**
 
 ## Format prawdy podstawowej (`mpzp-parcel-funnel-truth/1`)
 
@@ -56,7 +58,7 @@ python -m pytest tests/test_mpzp_parcel_funnel.py
 
 Kod wyjścia: 0 — dobrze; 1 — niespójna prawda; 2 — skróty determinizmu dwóch biegów różne. Raport JSON ma
 `determinism_digest` (SHA-256 z kanonicznego JSON bez pól zależnych od czasu; wchodzą w niego skróty odczytanych
-plików, więc zmiana fixtures zmienia skrót).
+plików, więc zmiana fixtures zmienia skrót) oraz `determinism` (liczba porównanych biegów i ich skróty, poza skrótem).
 
 ## Etapy lejka i kody przyczyn
 
@@ -72,6 +74,12 @@ przypadkami nie do oceny liczonymi jako porażka (dolne ograniczenie).
 | `symbol` — symbol strefy | symbole kandydata (z KIMPZP; RU symboli nie podaje) = symbole stref z prawdy (porównanie bez spacji, kropek, `/` i wielkości liter) | `SYMBOL_NOT_PROVIDED`, `SYMBOL_MISMATCH`, `SYMBOL_EXTRA`, `SYMBOL_INCOMPLETE` |
 | `section` — sekcja strefy | parser (`parse_mpzp_document` z symbolami z odkrycia) zwraca strefę, której dowód i wartości leżą w sekcji z prawdy; dla stref z powodem — brak wartości i oczekiwane ostrzeżenie | `PARSER_FAILED`, `ZONE_NOT_FOUND_IN_RESULT`, `ZONE_EVIDENCE_OUTSIDE_SECTION`, `VALUES_OUTSIDE_SECTION`, `ZONE_VALUES_RETURNED_FOR_ABSENT_ZONE`, `ZONE_REASON_NOT_REPORTED` |
 | `value` — wartość z cytatem | każda oczekiwana wartość: zwrócona, równa (tolerancja 0,1 %), ze stroną w sekcji i tekstem dowodu zgodnym z cytatem (≥ 60 % słów albo zawieranie) | `VALUE_NOT_RETURNED`, `VALUE_WRONG`, `CITATION_PAGE_OUTSIDE_SECTION`, `CITATION_TEXT_MISMATCH`, `VALUE_UNEXPECTED` |
+
+Rejestry kodów (`FAIL_REASONS`, `NOT_EVALUABLE_REASONS`, `PRODUCTION_CODES` w `mpzp_parcel_funnel.py`) są
+zamknięte: kod spoza rejestru przerywa bieg. Obok kodu oceny porażka ma `mpzp_code` — kod `MPZP_*`/`KIMPZP_*`,
+którym tor sam zgłosił zatrzymanie na tym etapie; `null` to cicha pomyłka. `reason_summary` zbiera wszystkie
+odpadnięcia. Iloczyn odsetków ma przedział Wilsona tylko, gdy nie ma przypadków nie do oceny; obok jest
+`path_decided` (cały tor wśród rozstrzygniętych). Pusty mianownik to `null` z `null_reason`.
 
 Przypadek z kilkoma kodami dostaje ten o najwyższym priorytecie (kolejność jak w tabeli); wszystkie kody wartości są w
 `cases[].stages.value.checks`. Poza lejkiem raport podaje odsetek poprawnych wartości oczekiwanych w przypadkach, które

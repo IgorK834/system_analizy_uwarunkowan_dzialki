@@ -387,6 +387,8 @@ kotwica lub strona wiersza nie zgadza się z tekstem źródłowym albo arkusz ł
 `mpzp_blind_parcels_to_funnel_truth.py` zamienia arkusz(e) i rozstrzygnięty manifest w plik prawdy lejka
 (`mpzp-parcel-funnel-truth/1`); czego format lejka nie przyjmuje, opisuje
 `backend/tests/fixtures/mpzp_blind_control/README.md`.
+Pomiar lejka na zbiorze ślepym (nagranie odpowiedzi, odmowy, zamrożenie raportu) opisuje
+`docs/evaluation/mpzp_parcel_funnel_blind_run.md`.
 
 Stan różnic zgłoszonych w pierwszej wersji protokołu (decyzja właściciela 13 z 2026-11-25 zleciła osobne zadanie):
 

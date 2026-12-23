@@ -40,4 +40,4 @@ więcej, niż arkusz zawiera:
 6. **`symbol_source`, `act_choice_rationale`** nie mają pola w lejku; zapisane jako dodatkowe pola (`zones[*].symbol_source`, `truth.act_choice_rationale`),
    które kod lejka ignoruje. Etap „symbol” porównuje symbole z KIMPZP niezależnie od tego, skąd anotator odczytał symbol.
 7. **Brak planu:** arkusz nie ma takiego pola; konwerter przyjmuje `act_id = BRAK_PLANU` (protokół, pkt 16).
-8. **`independent_human_review`** w lejku to `pending` / `completed`: `completed` tylko przy dwóch zgodnych arkuszach działek i oznaczeniu `done` w manifeście.
+8. **`independent_human_review`** w lejku to `pending` / `completed`: `completed` tylko przy dwóch zgodnych arkuszach działek i oznaczeniu `done` w manifeście. Przypadek „brak planu” nie ma próbki w manifeście: `completed` przy dwóch zgodnych arkuszach. Konwerter oznacza plik `"dataset": "mpzp-blind"`, więc ewaluator przyjmuje go tylko z `--blind`.
