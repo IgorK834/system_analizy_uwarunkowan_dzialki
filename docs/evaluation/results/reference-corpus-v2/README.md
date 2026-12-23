@@ -1,4 +1,4 @@
-# Korpus referencyjny 2.0 (AU-608): przebiegi z 2026-12-22
+# Korpus referencyjny 2.0 (AU-608): przebiegi z 2026-12-22 i 2026-12-23
 
 Wartości oczekiwane 34 nowych działek wyznaczył model, nie na ślepo, bez przeglądu człowieka. **Żadna liczba z tego
 katalogu nie dowodzi poprawności aplikacji ani ogólności**; obie części korpusu raportowane są osobno.
@@ -13,7 +13,11 @@ katalogu nie dowodzi poprawności aplikacji ani ogólności**; obie części kor
 Pole `commit_sha`/`Commit` w przebiegach live to `unknown` (przebieg w kontenerze bez `.git`, na drzewie z
 niezatwierdzonymi zmianami AU-608 na bazie `ee5912f`). W przebiegu offline `commit_sha` to `ee5912f`.
 
-Polecenia:
+- `live-2026-12-23/` — powtórny przebieg na commicie `4b5f82e`, jedna analiza naraz, z osobnymi wynikami pierwszego
+  przejścia i po jednym ponowieniu: [porównanie z 2026-12-22](live-2026-12-23/comparison.md). Próg nadal niespełniony
+  (29/33 po ponowieniu), 1 × HTTP 500 w pierwszym przejściu, przyroda `unknown` w 52/64. Stare wyniki bez zmian.
+
+Polecenia (przebieg 2026-12-22):
 
 ```bash
 python3 backend/scripts/evaluate_reference_corpus.py --corpus backend/tests/fixtures/reference_corpus/manifest_v2.json \
@@ -26,8 +30,9 @@ python backend/scripts/evaluate_reference_corpus.py --corpus backend/tests/fixtu
 
 ## Przyczyny różnic w trybie live (zbadane częściowo)
 
-- `real-051`: błąd aplikacji — `PogZoneResult.area_pct` = 100,00000000000003 nie przechodzi walidacji (`≤ 100`), lokalne
-  wydanie POG jest odrzucane i analiza pokazuje plan wiążący z zerem stref.
+- `real-051`: błąd aplikacji — `PogZoneResult.area_pct` = 100,00000000000003 nie przechodził walidacji (`≤ 100`), lokalne
+  wydanie POG było odrzucane i analiza pokazywała plan wiążący z zerem stref. Naprawiony w `94e883a`, potwierdzony
+  przebiegiem 2026-12-23.
 - `real-045`, `048`, `049` (strefy `SK` 1–3 m²) i `048` (OUZ 1,12 m² wobec 0,00001 m²): przyczyna ustalona 2026-12-23,
   **to nie jest błąd aplikacji** (kodu nie zmieniano, wartości oczekiwanych też nie). Aplikacja i korpus biorą te same
   obiekty z Rejestru Urbanistycznego, ale w różnych układach: aplikacja czyta plik GML aktu w układzie źródłowym
@@ -39,4 +44,5 @@ python backend/scripts/evaluate_reference_corpus.py --corpus backend/tests/fixtu
   milimetrów wzdłuż granicy działki. W aplikacji mają poniżej 1 m² i udział poniżej 0,5%, więc trafiają do
   `topological_slivers` (zachowane w wyniku, poza tabelą stref), zgodnie z AU-110. Przy `045` przesunięcie wynosi
   4,5 mm (10SK: po cofnięciu 1,089 wobec 1,079 m²).
-- `flood`/`nature` `unknown` w live: usługi ISOK/GDOŚ nie odpowiedziały; to nie jest brak zagrożenia.
+- `flood`/`nature` `unknown` w live: usługi ISOK/GDOŚ nie dały użytecznej odpowiedzi; to nie jest brak zagrożenia. Dla
+  GDOŚ zobacz defekt 2 w [porównaniu](live-2026-12-23/comparison.md).

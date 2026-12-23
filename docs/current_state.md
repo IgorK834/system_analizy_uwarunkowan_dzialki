@@ -1767,3 +1767,11 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Dane rozwojowe** (anotacje asystenta AI bez przeglądu człowieka, podzbiór `final` nie jest niezależny): hybryda precision 248/248, recall 248/250, `source_consistent` 373/382 (< 0,98), dodatkowe p95 58,7 s (> 30 s), 40 wartości `ai_candidate` (< 100 wymaganych do przeglądu); żadnej dodatkowej poprawnej wartości względem `v3`.
 * **Weryfikator w wersji 2:** w zapisanym biegu znika 6 odrzuceń G6, wartości i metryki bez zmian. Bieżący kod nie odtwarza 3 z 21 próbek z zapisanych odpowiedzi (brak 8 odpowiedzi).
 * **Narzędzie:** `mpzp_quality_gate.py gate` przyjmuje `--engine-dir`, `--name`, `--generated-on`, `--commit`, `--annex` (raport odtwarzalny ze skrótami wejść). Parsera, progów, anotacji, trybu domyślnego i `mpzp_parser_rollout.json` nie zmieniono; bez wywołań modelu i sieci.
+
+## Powtórny pomiar live korpusu 2.0 (64 działki, 2026-12-23)
+
+* **Stan faktyczny:** commit `4b5f82e`, ten sam manifest, wartości oczekiwane i progi, jedna analiza naraz. Wyniki obok starych w `docs/evaluation/results/reference-corpus-v2/live-2026-12-23/` ([porównanie](evaluation/results/reference-corpus-v2/live-2026-12-23/comparison.md)). Kodu aplikacji nie zmieniano.
+* **Klasa strefy:** 28/32 w pierwszym przejściu, 29/33 po jednym ponowieniu (22.12: 28/33); próg 0,95 nadal niespełniony. `real-051` naprawione; różnice `real-007`, `045`, `048`, `049` bez zmian.
+* **Braki:** `complete` 0/64; przyroda `unknown` 48/63 (pierwsze) i 52/64 (po ponowieniu), powódź 15/63 i 13/64. Mniejsza równoległość korpusu nie pomogła.
+* **Znalezione błędy aplikacji (nienaprawione):** (1) HTTP 500 dla `306401_1.0061.AR_26.2/1`: odległość `4,8e-11` m do użytku ekologicznego zaokrąglona do 0 przy statusie `near` (`services/risks.py`, walidator w `schemas/analyze.py`); (2) GDOŚ zwraca `ows:ExceptionReport` (`ConcurrentModificationException`) z HTTP 200 przy równoległych zapytaniach, klient tego nie ponawia, a jedna warstwa unieważnia sekcję.
+* **Niezweryfikowane:** udział defektu (2) w brakach przyrody; przyczyny błędów ISOK i NMT; wartości rozszerzenia bez przeglądu człowieka.

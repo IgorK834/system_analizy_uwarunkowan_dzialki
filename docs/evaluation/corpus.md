@@ -198,6 +198,9 @@ nie dowodzą poprawności aplikacji.
 | przyroda live (tp/fp/fn/tn) | 1/0/0/11 | 8/0/0/2 |
 | OUZ live (tp/fp/fn/tn) | 4/0/0/2 | 6/0/1/14 |
 
+Liczby live w tabeli pochodzą z 2026-12-22; powtórny przebieg z 2026-12-23 opisuje
+[porównanie](results/reference-corpus-v2/live-2026-12-23/comparison.md).
+
 Przypadki `unknown` w live (awarie ISOK/GDOŚ) nie wchodzą do macierzy. Live smoke: 64 × HTTP 200, zero 5xx, 0
 analiz `complete`. Ewaluator w trybie live liczył dotąd obiekty „w pobliżu” (AU-205/206, `proximity_status=near`) jako
 przecięcia; poprawiono to w adapterze i dodano test.
