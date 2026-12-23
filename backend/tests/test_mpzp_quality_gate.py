@@ -193,8 +193,8 @@ def test_a_pinned_report_is_identical_across_runs_and_names_its_inputs(results: 
     assert report["evaluated_at"] == "2026-01-02" and report["provenance"]["commit"] == "abc1234"
     assert report["decision"] == "NOT_DECIDABLE" and report["model_values"] > 0
     paths = [item["path"] for item in report["provenance"]["inputs"]]
-    assert str((hybrid / "metrics.json").resolve()) in paths and str(annex.resolve()) in paths
-    assert "backend/scripts/mpzp_quality_gate.py" in paths
+    # W obrazie testowym kod leży w /app, więc zapis ścieżek zależy od układu katalogów.
+    assert {gate._relative(path) for path in (hybrid / "metrics.json", annex, Path(gate.__file__))} <= set(paths)
     markdown = outputs[0]["dated.md"]
     assert "Czego brakuje" in markdown and markdown.rstrip().endswith("Zbiór rozwojowy.")
     assert all("nierozstrzygalne" in line for line in markdown.splitlines() if line.startswith("| precision |"))
