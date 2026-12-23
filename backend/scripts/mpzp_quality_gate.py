@@ -14,6 +14,10 @@ pierwszym biegiem na zbiorze końcowym). Polecenia:
     python3 scripts/mpzp_quality_gate.py gate --results RESULTS --review review.json --variance variance.json \\
         --output-dir ../docs/evaluation/results/parser-v3
 
+Raport odtwarzalny (dwa biegi dają identyczne pliki): ``--generated-on`` i ``--commit`` zastępują zegar,
+dopisują skróty plików wejściowych, polecenie i tabelę ze źródłem i brakami każdego kryterium; ``--engine-dir``
+pozwala złożyć silniki z różnych biegów, ``--name`` zachowuje poprzedni raport, ``--annex`` dołącza uwagi.
+
 Decyzja: ``GO`` wyłącznie, gdy zbiór jest niezależnym zbiorem końcowym (profil ``final-v2`` z Task 20.2),
 każde kryterium jest zmierzone i spełnione, a przegląd ręczny ma ≥ 100 ocenionych wartości; przy brakach —
 ``NOT_DECIDABLE`` z listą braków; przy niespełnionym kryterium — ``NO_GO``. Raport jest rekomendacją
@@ -24,9 +28,11 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import math
 import random
+import shlex
 import sys
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
@@ -34,6 +40,7 @@ from pathlib import Path
 from typing import Any
 
 BACKEND = Path(__file__).resolve().parents[1]
+REPO = BACKEND.parent
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
@@ -57,6 +64,18 @@ REVIEW_COLUMNS = (
 )
 VERDICTS = ("correct", "incorrect", "unclear")
 WILSON_Z = 1.959964
+ENGINES = ("legacy", "v3", "hybrid")
+# Pliki katalogu silnika, z których czyta bramka — wszystkie trafiają do skrótów wejścia.
+ENGINE_FILES = ("metrics.json", "observations.json", "parameter_results.json", "run_manifest.json", "determinism.json")
+# Skąd pochodzi wartość kryterium (raport z pochodzeniem).
+SOURCES = {
+    "precision": "hybrid: metrics.json", "recall": "hybrid: metrics.json", "source_consistent": "hybrid: metrics.json",
+    "unverified_quotes": "hybrid: parameter_results.json + teksty korpusu",
+    "zone_assignment_error_rate": "hybrid: metrics.json", "ece": "hybrid: metrics.json",
+    "cost_per_analysis_usd": "hybrid: observations.json (na próbkę korpusu)",
+    "additional_latency_p95_s": "hybrid i v3: observations.json (wall_ms)",
+    "manual_review_count": "arkusz przeglądu (--review)",
+}
 
 
 def wilson(successes: int, total: int) -> list[float] | None:
@@ -247,8 +266,10 @@ def evaluate_gate(
     corpus: Path,
     review: Mapping[str, Any] | None,
     variance_report: Mapping[str, Any] | None,
+    engine_dirs: Mapping[str, Path] | None = None,
 ) -> dict[str, Any]:
-    engines = {name: _engine_summary(results / name) for name in ("legacy", "v3", "hybrid")}
+    directories = {name: (engine_dirs or {}).get(name, results / name) for name in ENGINES}
+    engines = {name: _engine_summary(directory) for name, directory in directories.items()}
     hybrid, v3 = engines["hybrid"], engines["v3"]
     blockers: list[str] = []
     problems = corpus_problems(corpus)
@@ -275,15 +296,17 @@ def evaluate_gate(
         counts["recall"] = f"{hybrid['recall']['numerator']}/{hybrid['recall']['denominator']}"
         measured["source_consistent"] = hybrid["source_consistent"]["value"]
         counts["source_consistent"] = f"{hybrid['source_consistent']['numerator']}/{hybrid['source_consistent']['denominator']}"
-        quotes = unverified_quotes(results / "hybrid", corpus)
+        quotes = unverified_quotes(directories["hybrid"], corpus)
         measured["unverified_quotes"] = quotes["unverified"]
         counts["unverified_quotes"] = f"{quotes['unverified']}/{quotes['checked']}"
         measured["zone_assignment_error_rate"] = round(hybrid["cross_zone_errors"] / found, 4) if found else None
         counts["zone_assignment_error_rate"] = f"{hybrid['cross_zone_errors']}/{found}"
         measured["ece"] = hybrid["ece"]
-        counts["ece"] = f"n={_read(results / 'hybrid' / 'metrics.json')['overall']['calibration'].get('n_values')}"
+        counts["ece"] = f"n={_read(directories['hybrid'] / 'metrics.json')['overall']['calibration'].get('n_values')}"
         measured["cost_per_analysis_usd"] = hybrid["observations"].get("cost_usd_per_sample")
-        counts["cost_per_analysis_usd"] = f"{hybrid['observations'].get('calls')} wywołań"
+        observed = hybrid["observations"]
+        total = observed.get("cost_usd_total")
+        counts["cost_per_analysis_usd"] = (f"{total:.4f} USD/{observed.get('samples')} próbek, " if total is not None else "") + f"{observed.get('calls')} wywołań"
         if v3 is not None:
             deltas = [
                 (wall - v3["per_sample_wall_ms"][sample]) / 1000.0
@@ -314,7 +337,8 @@ def evaluate_gate(
         "gate_version": GATE_VERSION,
         "criteria_frozen_on": FROZEN_ON,
         "evaluated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        "corpus": str(corpus),
+        "corpus": _relative(corpus),
+        "model_values": len(ai_candidates(directories["hybrid"])) if hybrid is not None else None,
         "decision": decision,
         "blockers": blockers,
         "unmeasured": unmeasured,
@@ -326,6 +350,35 @@ def evaluate_gate(
         "disclaimer": ("Wynik jest rekomendacją opartą na pomiarze z jawnymi ograniczeniami (liczba gmin, formaty, "
                        "zmienność modelu, anotacje), a nie gwarancją jakości."),
     }
+
+
+def _relative(path: Path) -> str:
+    resolved = path.resolve()
+    return resolved.relative_to(REPO).as_posix() if resolved.is_relative_to(REPO) else str(resolved)
+
+
+def input_hashes(directories: Sequence[Path], files: Sequence[Path]) -> list[dict[str, str]]:
+    paths = [directory / name for directory in directories for name in ENGINE_FILES if (directory / name).is_file()]
+    return sorted(
+        ({"path": _relative(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for path in {*paths, *files}),
+        key=lambda item: item["path"],
+    )
+
+
+def missing_for(row: Mapping[str, Any], report: Mapping[str, Any]) -> str:
+    missing = []
+    if row["criterion"] == "manual_review_count":
+        missing.append("przegląd wykonany przez człowieka")
+        values = report.get("model_values")
+        if values is not None and values < row["threshold"]:
+            missing.append(f"bieg ma tylko {values} przyjętych wartości ai_candidate (< {row['threshold']:g})")
+    elif row["value"] is None:
+        missing.append("pomiar tej wielkości w wynikach silnika")
+    if report["blockers"]:
+        missing.append("niezależny zbiór końcowy (final-v2) i bieg --live na nim")
+    if row["passed"] is False and row["criterion"] != "manual_review_count":
+        missing.append("próg niespełniony także na obecnych danych")
+    return "; ".join(missing) or "—"
 
 
 def _without_samples(summary: Mapping[str, Any] | None) -> Mapping[str, Any] | None:
@@ -354,11 +407,23 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     ]
     if report["blockers"]:
         lines += ["## Braki uniemożliwiające decyzję", ""] + [f"- {item}" for item in report["blockers"]] + [""]
-    lines += ["## Kryteria", "", "| Kryterium | Próg | Wynik | Liczniki | Spełnione |", "|---|---|---|---|---|"]
-    for row in report["criteria"]:
-        status = {True: "tak", False: "**nie**", None: "nie zmierzono"}[row["passed"]]
-        lines.append(f"| {row['label']} | {row['operator']} {row['threshold']} | {fmt(row['value'])} | "
-                     f"{row['counts'] or '—'} | {status} |")
+    provenance = report.get("provenance")
+    if provenance is None:
+        lines += ["## Kryteria", "", "| Kryterium | Próg | Wynik | Liczniki | Spełnione |", "|---|---|---|---|---|"]
+        for row in report["criteria"]:
+            status = {True: "tak", False: "**nie**", None: "nie zmierzono"}[row["passed"]]
+            lines.append(f"| {row['label']} | {row['operator']} {row['threshold']} | {fmt(row['value'])} | "
+                         f"{row['counts'] or '—'} | {status} |")
+    else:
+        lines += ["## Kryteria", "",
+                  "| Kryterium | Próg | Wynik | Licznik / mianownik | Źródło | Na obecnych danych | Dla bramki | Czego brakuje |",
+                  "|---|---|---|---|---|---|---|---|"]
+        for row in report["criteria"]:
+            measured = {True: "spełnione", False: "**niespełnione**", None: "nie zmierzono"}[row["passed"]]
+            gate_status = "nierozstrzygalne" if report["blockers"] or row["passed"] is None else measured
+            lines.append(f"| {row['label']} | {row['operator']} {row['threshold']:g} | {fmt(row['value'])} | "
+                         f"{row['counts'] or '—'} | {SOURCES[row['criterion']]} | {measured} | {gate_status} | "
+                         f"{missing_for(row, report)} |")
     lines += ["", "## Silniki (całość)", "", "| Silnik | Precision | Recall | source_consistent | ECE |", "|---|---|---|---|---|"]
     for name, summary in report["engines"].items():
         if summary is None:
@@ -379,14 +444,22 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                   f"Pary z wartością modelu: {variance_report['pairs_with_model_values']}, identyczne we wszystkich "
                   f"{variance_report['runs']} biegach: {variance_report['identical_across_runs']} "
                   f"(zgodność {fmt(variance_report['agreement'])}, CI95 {variance_report['agreement_ci95']})."]
+    if provenance is not None:
+        lines += ["", "## Pochodzenie", "",
+                  f"Data: {report['evaluated_at']}; commit: `{provenance['commit']}`. Polecenie (z katalogu `backend`):", "",
+                  "```bash", provenance["command"], "```", "",
+                  "| Plik wejściowy | SHA-256 |", "|---|---|"]
+        lines += [f"| `{item['path']}` | `{item['sha256']}` |" for item in provenance["inputs"]]
+    if report.get("annex"):
+        lines += ["", report["annex"].rstrip("\n")]
     return "\n".join(lines) + "\n"
 
 
-def write_gate(report: Mapping[str, Any], output_dir: Path) -> None:
+def write_gate(report: Mapping[str, Any], output_dir: Path, name: str = "gate_report") -> None:
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "gate_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
+    (output_dir / f"{name}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True) + "\n",
                                                  encoding="utf-8")
-    (output_dir / "gate_report.md").write_text(render_markdown(report), encoding="utf-8")
+    (output_dir / f"{name}.md").write_text(render_markdown(report), encoding="utf-8")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -409,7 +482,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     gate.add_argument("--review", type=Path)
     gate.add_argument("--variance", type=Path)
     gate.add_argument("--output-dir", type=Path, required=True)
-    args = parser.parse_args(argv)
+    gate.add_argument("--engine-dir", action="append", default=[], metavar="ENGINE=DIR",
+                      help="katalog wyników silnika zamiast RESULTS/ENGINE")
+    gate.add_argument("--name", default="gate_report", help="nazwa plików raportu (bez rozszerzenia)")
+    gate.add_argument("--generated-on", help="data raportu; razem z --commit daje raport odtwarzalny z pochodzeniem")
+    gate.add_argument("--commit", help="SHA commita, na którym liczono raport")
+    gate.add_argument("--annex", type=Path, help="plik Markdown dołączany na końcu raportu")
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(arguments)
 
     if args.command == "review-sheet":
         written = review_sheet(args.results, args.output, args.n, args.seed)
@@ -422,12 +502,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "variance":
         _emit(variance(args.runs), args.output)
         return 0
+    engine_dirs = {}
+    for item in args.engine_dir:
+        engine, separator, directory = item.partition("=")
+        if not separator or engine not in ENGINES:
+            parser.error(f"--engine-dir expects ENGINE=DIR with ENGINE in {ENGINES}, got {item!r}")
+        engine_dirs[engine] = Path(directory)
+    if (args.generated_on is None) != (args.commit is None):
+        parser.error("--generated-on and --commit must be given together")
     report = evaluate_gate(
         args.results, args.corpus,
         _read(args.review) if args.review else None,
         _read(args.variance) if args.variance else None,
+        engine_dirs,
     )
-    write_gate(report, args.output_dir)
+    if args.annex:
+        report["annex"] = args.annex.read_text(encoding="utf-8")
+    if args.generated_on:
+        files = [args.corpus, Path(__file__), *(path for path in (args.review, args.variance, args.annex) if path)]
+        report["evaluated_at"] = args.generated_on
+        report["provenance"] = {
+            "commit": args.commit,
+            "command": "python3 scripts/mpzp_quality_gate.py " + shlex.join(arguments),
+            "inputs": input_hashes([engine_dirs.get(name, args.results / name) for name in ENGINES], files),
+        }
+    write_gate(report, args.output_dir, args.name)
     print(f"gate decision: {report['decision']} -> {args.output_dir}")
     for blocker in report["blockers"]:
         print(f"  blocker: {blocker}")

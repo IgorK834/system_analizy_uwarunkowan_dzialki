@@ -4,6 +4,12 @@ Stan na 2026-10-05: **decyzja NIEROZSTRZYGALNA (`NOT_DECIDABLE`)** — nie dlate
 tylko dlatego, że brakuje wejść, których nie da się wytworzyć bez ludzi i bez decyzji właściciela.
 Raport: [`gate_report.md`](gate_report.md) (dane: `gate_report.json`).
 
+**Przeliczenie 2026-12-23** na zapisanym biegu hybrydy z 2026-11-10:
+[`gate_report_2026-12-23.md`](gate_report_2026-12-23.md) (dane: `.json`, uwagi: `gate_annex_2026-12-23.md`). Decyzja
+nadal `NOT_DECIDABLE`. Poniższy opis i `gate_report.*` dotyczą stanu z 2026-10-05 i zostają jako historia (skrót
+`gate_report.json` jest zapisany w `mpzp_parser_rollout.json`). Polecenie przeliczenia jest w raporcie, w sekcji
+„Pochodzenie”; dwa biegi dają identyczne pliki.
+
 ## Co jest w katalogu
 
 | Ścieżka | Zawartość |

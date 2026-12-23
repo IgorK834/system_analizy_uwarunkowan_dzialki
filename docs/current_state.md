@@ -1760,3 +1760,10 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Etykiety:** 5 kodów `KIMPZP_*` i 31 kodów `MPZP_*` nie miały etykiet („przyczyna bez opisu w słowniku”); słownik `2026-12-23.1`, pilnuje tego `test_reason_code_labels.py`.
 * **Strefy 1–3 m² w korpusie:** nie jest to błąd aplikacji (przesunięcie ok. 4 mm między przeliczeniem układu przez serwer RU i przez PROJ); opis w `docs/evaluation/results/reference-corpus-v2/README.md`.
 * **Zapisane wcześniej analizy** nie są przeliczane: brakujące akty MPZP albo brak cytowalnej struktury dokumentu poprawia ponowna analiza działki.
+
+## 2026-12-23 — Bramka jakości parsera przeliczona na zapisanym biegu z modelem (przygotowanie #358, #373)
+
+* **Stan:** `NOT_DECIDABLE`. Nowy raport: `docs/evaluation/results/parser-v3/gate_report_2026-12-23.md`; raport z 2026-10-05 zachowany. Issues #358 i #373 pozostają otwarte.
+* **Dane rozwojowe** (anotacje asystenta AI bez przeglądu człowieka, podzbiór `final` nie jest niezależny): hybryda precision 248/248, recall 248/250, `source_consistent` 373/382 (< 0,98), dodatkowe p95 58,7 s (> 30 s), 40 wartości `ai_candidate` (< 100 wymaganych do przeglądu); żadnej dodatkowej poprawnej wartości względem `v3`.
+* **Weryfikator w wersji 2:** w zapisanym biegu znika 6 odrzuceń G6, wartości i metryki bez zmian. Bieżący kod nie odtwarza 3 z 21 próbek z zapisanych odpowiedzi (brak 8 odpowiedzi).
+* **Narzędzie:** `mpzp_quality_gate.py gate` przyjmuje `--engine-dir`, `--name`, `--generated-on`, `--commit`, `--annex` (raport odtwarzalny ze skrótami wejść). Parsera, progów, anotacji, trybu domyślnego i `mpzp_parser_rollout.json` nie zmieniono; bez wywołań modelu i sieci.

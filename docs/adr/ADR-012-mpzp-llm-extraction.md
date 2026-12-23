@@ -538,6 +538,16 @@ Mapowanie kryteriów i polecenia: `docs/evaluation/pv3-21-verification.md`.
    gdy uchwała podaje minimalną intensywność 0 (Raszków, Białystok) — błąd sprzed PV3-21; polityka „> 0” jest wspólna
    z parserem i bramką G6, więc jej zmiana wymaga decyzji właściciela.
 
+## Aneks 2026-12-23: przeliczenie bramki na biegu z 2026-11-10
+
+Bramkę przeliczono bez wywołań modelu z zapisanych wyników
+([raport](../evaluation/results/parser-v3/gate_report_2026-12-23.md)). Kryteria, progi, anotacje i domyślny tryb bez
+zmian. Stan: **`NOT_DECIDABLE`**; decyzji go/no-go nie podjęto. Braki: niezależny zbiór końcowy, badanie zmienności,
+przegląd człowieka (bieg ma 40 przyjętych wartości `ai_candidate`, próg to 100). Na danych rozwojowych poniżej progu są
+`source_consistent` (373/382) i dodatkowe opóźnienie p95 (58,7 s); model nie dodał poprawnych wartości względem `v3`.
+Zapis o braku biegu `--live` w starszych aneksach opisuje stan z 2026-10-05. `mpzp_parser_rollout.json` nadal wskazuje
+raport z 2026-10-05.
+
 ## Artefakty pomiarowe i ich skróty (SHA-256)
 
 Skróty policzone 2026-10-05 poleceniem `shasum -a 256 <plik>` (ścieżki względem korzenia repozytorium). Zmiana pliku

@@ -176,6 +176,42 @@ def test_variance_measures_agreement_between_live_runs(results: Path, tmp_path: 
     assert gate.main(["variance", "--runs", *map(str, runs), "--output", str(tmp_path / "v.json")]) == 0
 
 
+def test_a_pinned_report_is_identical_across_runs_and_names_its_inputs(results: Path, tmp_path: Path) -> None:
+    hybrid = synthetic_hybrid(results, tmp_path / "run") / "hybrid"
+    annex = tmp_path / "annex.md"
+    annex.write_text("## Uwagi\n\nZbiór rozwojowy.\n", encoding="utf-8")
+    arguments = ["gate", "--results", str(results), "--engine-dir", f"hybrid={hybrid}", "--name", "dated",
+                 "--generated-on", "2026-01-02", "--commit", "abc1234", "--annex", str(annex), "--output-dir"]
+    outputs = []
+    for run in ("first", "second"):
+        assert gate.main([*arguments, str(tmp_path / run)]) == 3
+        outputs.append({path.name: path.read_text("utf-8") for path in (tmp_path / run).iterdir()})
+    assert sorted(outputs[0]) == ["dated.json", "dated.md"]
+    # Jedyna różnica między biegami to katalog wyjścia w zapisanym poleceniu.
+    assert {k: v.replace(str(tmp_path / "second"), str(tmp_path / "first")) for k, v in outputs[1].items()} == outputs[0]
+    report = json.loads(outputs[0]["dated.json"])
+    assert report["evaluated_at"] == "2026-01-02" and report["provenance"]["commit"] == "abc1234"
+    assert report["decision"] == "NOT_DECIDABLE" and report["model_values"] > 0
+    paths = [item["path"] for item in report["provenance"]["inputs"]]
+    assert str((hybrid / "metrics.json").resolve()) in paths and str(annex.resolve()) in paths
+    assert "backend/scripts/mpzp_quality_gate.py" in paths
+    markdown = outputs[0]["dated.md"]
+    assert "Czego brakuje" in markdown and markdown.rstrip().endswith("Zbiór rozwojowy.")
+    assert all("nierozstrzygalne" in line for line in markdown.splitlines() if line.startswith("| precision |"))
+
+
+def test_a_model_run_below_the_review_minimum_says_it_cannot_be_met(results: Path, tmp_path: Path) -> None:
+    row = {"criterion": "manual_review_count", "value": None, "threshold": 100, "passed": None}
+    assert "tylko 40" in gate.missing_for(row, {"blockers": ["x"], "model_values": 40})
+
+
+@pytest.mark.parametrize("extra", [["--engine-dir", "other=x"], ["--commit", "abc"]], ids=["engine", "unpinned"])
+def test_incomplete_report_options_are_refused(results: Path, tmp_path: Path, extra: list[str]) -> None:
+    with pytest.raises(SystemExit) as error:
+        gate.main(["gate", "--results", str(results), "--output-dir", str(tmp_path), *extra])
+    assert error.value.code == 2 and not list(tmp_path.iterdir())
+
+
 def test_helpers() -> None:
     assert gate.p95([]) is None and gate.p95([1.0] * 19 + [10.0]) == 1.0 and gate.p95(list(range(1, 101))) == 95
     assert gate.wilson(0, 0) is None and gate.wilson(98, 100)[0] < 0.98 < gate.wilson(98, 100)[1]
