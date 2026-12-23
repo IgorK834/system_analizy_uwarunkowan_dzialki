@@ -217,12 +217,12 @@ def parse_args(argv: Sequence[str] | None = None) -> CliCommand:
     national.add_argument("--concurrency", type=_national_concurrency, metavar="N", help="Równoległe akty (1–6).")
     national.add_argument("--no-withdraw", action="store_true", help="Nie dezaktywuj aktów wycofanych z RU.")
     national.add_argument(
-        "--allow-mass-withdrawal", action="store_true", help="Zezwól na dezaktywację > 10% aktywnych aktów naraz."
+        "--allow-mass-withdrawal", action="store_true", help="Zezwól na dezaktywację > 10%% aktywnych aktów naraz."
     )
     national.add_argument("--no-csw", action="store_true", help="Nie dołączaj metadanych CSW (szybciej).")
     national.add_argument(
         "--allow-regression", action="store_true",
-        help="Pomiń odrzucenie importu przy spadku liczby obiektów aktu o ponad 50%.",
+        help="Pomiń odrzucenie importu przy spadku liczby obiektów aktu o ponad 50%%.",
     )
     national.add_argument("--progress-interval", type=_positive_seconds, metavar="SEKUNDY")
 

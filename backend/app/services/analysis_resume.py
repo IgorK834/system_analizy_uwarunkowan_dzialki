@@ -43,6 +43,7 @@ from app.services.mpzp_parser import parse_mpzp_document
 from app.services.mpzp_parser_options import build_mpzp_parser_options
 from app.modules.planning.composition import new_analysis_llm_budget
 from app.shared.act_identifier import bounded_act_identifier
+from app.shared.area_share import area_share
 from app.shared.zone_symbol import same_zone_symbol
 from app.services.mpzp_contract import (
     REASON_DOCUMENT_UNAVAILABLE,
@@ -472,7 +473,7 @@ def _pog_scenario_for_resume(
         in_ouz=pog_record.in_ouz,
         intersection_area_sqm=ouz_area,
         area_ratio=(
-            ouz_area / parcel_area_sqm * 100.0 if parcel_area_sqm > 0 else 0.0
+            area_share(ouz_area, parcel_area_sqm) * 100.0 if parcel_area_sqm > 0 else 0.0
         ),
         touches_ouz_boundary=pog_record.touches_ouz_boundary,
         manual_review_required=(

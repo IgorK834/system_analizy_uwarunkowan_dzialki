@@ -78,6 +78,7 @@ from app.services.risks import risk_sections_from_snapshot
 from app.services.terrain import terrain_from_snapshot
 from app.services.mpzp_zones import ZONE_SYMBOL_ALLOWED_PATTERN, ZONE_SYMBOL_MAX_LENGTH
 from app.shared.act_identifier import bounded_act_identifier
+from app.shared.area_share import area_share
 from app.shared.zone_symbol import ZONE_SYMBOL_RULES_VERSION
 from app.services.report_basemap_fetch import (
     REASON_DISABLED,
@@ -1241,7 +1242,7 @@ def pog_result_from_record(
     if pog.result_v2 is not None:
         return PogResult.model_validate(pog.result_v2)
     area = pog.ouz_intersection_area_sqm
-    area_pct = area / parcel_area_sqm * 100.0 if area is not None and parcel_area_sqm > 0 else None
+    area_pct = area_share(area, parcel_area_sqm) * 100.0 if area is not None and parcel_area_sqm > 0 else None
     source_record = _find_source_record(
         source_records,
         pog.source_url,

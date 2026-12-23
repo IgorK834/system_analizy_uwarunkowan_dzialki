@@ -44,6 +44,7 @@ from app.schemas.source import SourceMetadata, WarningMessage
 from app.services.geojson import analysis_layer_geometry_to_geojson
 from app.services.ouz import OuzStatusResult, calculate_ouz_status
 from app.services.pog_fetch import PogVectorData, PogVectorFeature
+from app.shared.area_share import area_share
 from app.shared.planning_status import PogStatusDecision, StatusEvidence
 
 # Przecięcia poniżej tolerancji numerycznej nie są interpretowane domenowo jako
@@ -207,7 +208,7 @@ def analyze_pog_vectors(
                 zone_type=zone_type,
                 source_zone_type=source_zone_type,
                 area_sqm=intersection_area,
-                area_ratio=intersection_area / parcel.area,
+                area_ratio=area_share(intersection_area, parcel.area),
                 parameters=parameters,
                 parameters_informational=informational,
                 manual_review_required=informational,
@@ -484,7 +485,7 @@ def _analyze_area_layer(
     # temu działka częściowo leżąca w OUZ nie jest myląco opisana jako "dotykająca".
     boundary_touch = not has_surface_intersection and parcel.touches(combined)
     effective_area = intersection_area if has_surface_intersection else 0.0
-    return effective_area, effective_area / parcel.area * 100, boundary_touch
+    return effective_area, area_share(effective_area, parcel.area) * 100.0, boundary_touch
 
 
 def _area_intersections(
@@ -507,7 +508,7 @@ def _area_intersections(
             symbol=_first_string_attribute(feature.attributes, SYMBOL_KEYS),
             label=_first_string_attribute(feature.attributes, LABEL_KEYS),
             area_sqm=area if area > INTERSECTION_AREA_TOLERANCE_SQM else 0.0,
-            area_pct=(area / parcel.area * 100.0) if area > INTERSECTION_AREA_TOLERANCE_SQM else 0.0,
+            area_pct=area_share(area, parcel.area) * 100.0 if area > INTERSECTION_AREA_TOLERANCE_SQM else 0.0,
             touches_boundary=touches,
             feature_version=_first_string_attribute(feature.attributes, ("feature_version",)),
             gml_url=_first_string_attribute(feature.attributes, ("gml_url",)),

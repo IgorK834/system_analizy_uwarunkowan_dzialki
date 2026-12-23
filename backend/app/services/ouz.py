@@ -12,6 +12,7 @@ from shapely.ops import unary_union
 
 from app.schemas.source import WarningMessage
 from app.services.pog_fetch import PogVectorFeature
+from app.shared.area_share import area_share
 
 # Jeden metr kwadratowy jest świadomym progiem produktowym dla OUZ. Jest dużo
 # większy niż epsilon 1e-6 m² w ISOK, ponieważ decyzja o ``in_ouz`` ma odsiać
@@ -100,7 +101,7 @@ def calculate_ouz_status(
     # nakładające się części OUZ albo MultiPolygon jako kilka obiektów.
     combined_ouz = unary_union(normalized_ouz)
     intersection_area_sqm = parcel.intersection(combined_ouz).area
-    area_ratio = intersection_area_sqm / parcel.area * 100.0
+    area_ratio = area_share(intersection_area_sqm, parcel.area) * 100.0
     in_ouz = (
         intersection_area_sqm > intersection_area_epsilon_sqm
         or area_ratio > minimum_area_ratio_percent
