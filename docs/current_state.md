@@ -1736,3 +1736,10 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Sprawdzenie na żywo (izolowana baza, gmina 1432022):** działka `143202_2.0022.726` przed poprawką — `binding`/`partial`, brak stref; po poprawce — `binding`/`available`, strefa SO 100%.
 * **Testy:** `backend/tests/test_area_share.py`, `backend/tests/test_imports_cli_help.py`.
 * **Zapisane wcześniej analizy** nie są przeliczane: wynik zapisany bez stref wymaga ponownej analizy działki.
+
+## Task 27.9 — szkic rozdziału „Ograniczenia i wnioski” (#360, AU-609, 2026-12-23)
+
+* **Stan faktyczny:** powstał szkic `docs/thesis/ograniczenia-i-wnioski.md` z odnośnikami do plików wyników i z nową tabelą parytetu (stan 2026-12-23, commit `94e883a`; pierwotna tabela z audytu zaginęła z `docs/audit/`). Komórki OnGeo i RPOG opierają się wyłącznie na publicznych opisach stron albo są oznaczone „niezweryfikowane”. #360 pozostaje otwarte.
+* **Braki oznaczone w tekście:** #355 (badanie użyteczności), #358 i #371 (jakość parsera na zbiorze ślepym, lejek, decyzja o modelu), #359 (druga sesja i przegląd adnotacji).
+* **Zauważone przy pisaniu:** opis przebiegu live korpusu 2.0 nie wymienia przypadku `real-007` (inny zestaw symboli MPZP w Krakowie), który jest jedną z pięciu różnic klas stref; przyczyna nie jest zbadana. Raport bramki parsera z 2026-10-05 jest starszy niż przebieg live modelu z 2026-11-10.
+* **Zmiany w kodzie:** brak. Nie dodano grupy dowodów.
