@@ -158,7 +158,12 @@ def healthy_ru_pog(type_name: str) -> Reply:
 
 
 def healthy_isok() -> Reply:
-    return Reply(contract_bytes("isok_getfeature.xml"), content_type="text/xml; subtype=gml/3.2.1")
+    # Nagranie przycięto z 3 obiektów do 1, a nagłówek został (numberMatched=3, numberReturned=1). Adapter uznaje taką
+    # odpowiedź za uciętą i dopytuje stronami, więc atrapa podaje liczbę zgodną z treścią.
+    body = contract_bytes("isok_getfeature.xml")
+    assert body.count(b'numberMatched="3"') == 1
+    body = body.replace(b'numberMatched="3"', b'numberMatched="1"')
+    return Reply(body, content_type="text/xml; subtype=gml/3.2.1")
 
 
 def healthy_gdos() -> Reply:

@@ -36,6 +36,27 @@ obejmuje bufor 1 km i pozwala zmierzyć odległość od poligonu działki do baz
 klas Q10/Q100/Q500. ``RiskZone`` i ``ExposedElement`` są widoczne w kontrakcie
 INSPIRE, ale ich równoważność z produktem WORP OnGeo nie została potwierdzona;
 sekcja API zwraca zatem ``contract_required`` zamiast pozornej oceny.
+
+**Duże odpowiedzi (pomiar 2026-12-24).** Filtr ``bbox`` usługi zwraca także
+strefy, których sam prostokąt ograniczający nachodzi na okno, choć geometria
+leży wiele kilometrów dalej (np. 18 km). Jedna taka cecha ma do 34 MB, a cała
+odpowiedź 40-90 MB, więc przekraczała limit ``ISOK_MAX_RESPONSE_BYTES``.
+Usługa nie obsługuje ``propertyName`` ani ``DWithin``, ale obsługuje ``filter``
+z ``fes:Intersects`` i stronicowanie ``count``/``startIndex``. Dlatego:
+
+1. pierwsze zapytanie jest bez zmian (``bbox``) i gdy mieści się w limicie, jest
+   jedynym zapytaniem;
+2. gdy przekracza limit albo jest ucięte (``numberReturned`` < ``numberMatched``;
+   usługa ma ``CountDefault`` = 100), pytamy o przecięcie geometrii z tym samym
+   oknem powiększonym o ``_FILTER_MARGIN_M``. Każdy obiekt w promieniu wyszukiwania
+   od działki leży w tym oknie, więc wynik jest taki sam;
+3. to zapytanie jest zawsze stronicowane, a strony mieszczą się w limicie.
+   Wynik wymaga dowodu kompletności: stałe ``numberMatched`` i tyle różnych
+   ``gml:id``, ile wynosi. Każdy brak kończy sekcję błędem, nigdy pustą listą.
+
+Skrót ``artifact_sha256`` obejmuje wtedy treści wszystkich przyjętych stron
+sklejone w kolejności ``startIndex``; ``source_url`` to zapytanie bez ``count``
+i ``startIndex``.
 """
 
 from __future__ import annotations
@@ -43,6 +64,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
+import re
 from dataclasses import dataclass, replace, field
 from datetime import datetime, timezone
 from typing import Final
@@ -53,7 +75,7 @@ from shapely.geometry.base import BaseGeometry
 from app.core.settings import settings
 from app.modules.analysis.domain.environment import CONTACT_TOLERANCE_M, EnvironmentalProximity, contact_geometry
 from app.schemas.analyze import SourceMetadata
-from app.services.dataset_dates import response_dataset_date
+from app.services.dataset_dates import aggregate_dataset_dates, response_dataset_date
 from app.services.gml import GmlFeature, GmlResponseError, parse_feature_collection
 from app.services.kiut import bbox_from_geometry
 
@@ -68,6 +90,22 @@ ISOK_MAX_RESPONSE_BYTES: Final[int] = 32 * 1024 * 1024
 # prób kończy się znanym błędem serwera opisanym niżej (a nieudana próba wraca po
 # 2-3 s), więc przy dwóch próbach ok. 1/4 analiz traciła sekcję powodziową.
 ISOK_MAX_ATTEMPTS: Final[int] = 3
+# Termin całej sekcji: przy dużych strefach zapytań jest kilkanaście, a każde ma
+# własne ponowienia. Trzy próby po 30 s dawały dotąd ok. 90 s w najgorszym razie.
+ISOK_SECTION_DEADLINE_S: Final[float] = 180.0
+# Ile obiektów wolno pobrać stronami; więcej to jawny błąd, nie wynik częściowy.
+ISOK_MAX_PAGED_FEATURES: Final[int] = 100
+# Rozmiar strony: za duża strona jest dzielona na pół (aż do 1 obiektu), a po
+# małej rozmiar rośnie. Im mniej zapytań, tym mniejsze ryzyko błędu 500 — przy
+# 29 zapytaniach po 1 obiekcie 7 kończyło się 500 (pomiar 2026-12-24).
+_ISOK_FIRST_PAGE_SIZE: Final[int] = 4
+_ISOK_MAX_PAGE_SIZE: Final[int] = 16
+# Zapas okna filtra przestrzennego: serwer przelicza je do układu warstwy
+# (EPSG:4258), więc krawędzie mogą się minimalnie różnić od krawędzi ``bbox``.
+_FILTER_MARGIN_M: Final[float] = 10.0
+# Atrybuty ``numberMatched``/``numberReturned`` stoją w znaczniku głównym.
+_RESPONSE_HEAD_CHARS: Final[int] = 16_384
+_COUNT_ATTRIBUTE_RE: Final[re.Pattern[str]] = re.compile(r'\bnumber(Matched|Returned)="([^"]*)"')
 # GeoServer ISOK sporadycznie zwraca wewnętrzny ``java.lang.NullPointerException``
 # jako HTTP 400 z ``ows:ExceptionReport`` (pomiar 2026-10-27: 5 z 11 identycznych
 # żądań, a następne żądanie zwykle przechodziło). To błąd po stronie serwera, nie
@@ -240,58 +278,21 @@ async def fetch_flood_risk_section(
 
     Strefy o tym samym ``gml:id`` (np. powtórzone w odpowiedzi) są liczone raz.
     """
-    minx, miny, maxx, maxy = bbox_from_geometry(parcel_geometry)
-    minx -= FLOOD_SEARCH_RADIUS_M
-    miny -= FLOOD_SEARCH_RADIUS_M
-    maxx += FLOOD_SEARCH_RADIUS_M
-    maxy += FLOOD_SEARCH_RADIUS_M
-    params = {
-        "service": "WFS",
-        "version": "2.0.0",
-        "request": "GetFeature",
-        "typeNames": ISOK_TYPE_NAME,
-        # Geometria musi wrócić w układzie metrycznym; bez tego byłaby w
-        # stopniach (EPSG:4258 jest DefaultCRS warstwy) i nigdy nie przecięłaby
-        # się z geometrią działki.
-        "srsName": ISOK_SRS_NAME,
-        # BBOX jest natomiast przyjmowany w kolejności (minE,minN,maxE,maxN),
-        # odwrotnie do kolejności osi w zwracanej geometrii — patrz gml.py.
-        "bbox": f"{minx},{miny},{maxx},{maxy},EPSG:2180",
-    }
-
-    if client is not None:
-        response_text, source_url, dates = await _fetch_isok_response_text(client, params)
-    else:
-        async with httpx.AsyncClient() as owned_client:
-            response_text, source_url, dates = await _fetch_isok_response_text(owned_client, params)
-
-    fetched_at = datetime.now(timezone.utc)
-    artifact_sha256 = hashlib.sha256(response_text.encode("utf-8")).hexdigest()
-    zone_features = _parse_zone_response(
-        response_text,
-        _section_source(source_url, fetched_at, artifact_sha256, failed=True),
-    )
-
-    candidates: list[RiskFeature] = []
-    seen_ids: set[str] = set()
-    for zone in zone_features:
-        if zone.feature_id is not None:
-            if zone.feature_id in seen_ids:
-                continue
-            seen_ids.add(zone.feature_id)
-        risk = _build_risk_feature(
-            parcel_geometry,
-            zone.geometry,
-            zone.properties,
-            source_url,
-            fetched_at,
-            feature_id=zone.feature_id,
-            include_near=True,
-            search_radius_m=FLOOD_SEARCH_RADIUS_M,
-        )
-        if risk is not None:
-            risk = replace(risk, source_metadata=risk.source_metadata.model_copy(update=dates))
-            candidates.append(risk)
+    try:
+        async with asyncio.timeout(ISOK_SECTION_DEADLINE_S):
+            if client is not None:
+                candidates, source = await _collect_candidates(parcel_geometry, client)
+            else:
+                async with httpx.AsyncClient() as owned_client:
+                    candidates, source = await _collect_candidates(parcel_geometry, owned_client)
+    except TimeoutError as exc:
+        raise IsokServiceUnavailableError(
+            "Sekcja ISOK nie zakończyła się w wyznaczonym terminie.",
+            reason_code=REASON_TIMEOUT,
+            source_metadata=_section_source(
+                settings.isok_wfs_base_url, datetime.now(timezone.utc), None, failed=True, response_status=None
+            ),
+        ) from exc
 
     # Zachowujemy wszystkie przecięcia oraz po jednej najbliższej strefie
     # każdej klasy Q10/Q100/Q500. Scenariusze awarii wału pozostają widoczne,
@@ -316,11 +317,196 @@ async def fetch_flood_risk_section(
                 return_period_years=period,
             )
         )
-    return FloodRiskSection(
-        features=selected,
-        source_metadata=_section_source(source_url, fetched_at, artifact_sha256).model_copy(update=dates),
-        proximities=proximities,
+    return FloodRiskSection(features=selected, source_metadata=source, proximities=proximities)
+
+
+@dataclass(frozen=True)
+class _Response:
+    body: bytes
+    text: str
+    url: str
+    dates: dict
+
+
+class _ResponseTooLargeError(IsokServiceUnavailableError):
+    """Odpowiedź przekracza limit pamięci; wywołujący może zawęzić zapytanie."""
+
+
+async def _collect_candidates(
+    parcel_geometry: BaseGeometry, client: httpx.AsyncClient
+) -> tuple[list[RiskFeature], SourceMetadata]:
+    """Strefy w promieniu od działki wraz z provenance zapytania, które je dało."""
+    minx, miny, maxx, maxy = bbox_from_geometry(parcel_geometry)
+    window = (
+        minx - FLOOD_SEARCH_RADIUS_M,
+        miny - FLOOD_SEARCH_RADIUS_M,
+        maxx + FLOOD_SEARCH_RADIUS_M,
+        maxy + FLOOD_SEARCH_RADIUS_M,
     )
+    base = {
+        "service": "WFS",
+        "version": "2.0.0",
+        "request": "GetFeature",
+        "typeNames": ISOK_TYPE_NAME,
+        # Geometria musi wrócić w układzie metrycznym; bez tego byłaby w
+        # stopniach (EPSG:4258 jest DefaultCRS warstwy) i nigdy nie przecięłaby
+        # się z geometrią działki.
+        "srsName": ISOK_SRS_NAME,
+    }
+    # BBOX jest natomiast przyjmowany w kolejności (minE,minN,maxE,maxN),
+    # odwrotnie do kolejności osi w zwracanej geometrii — patrz gml.py.
+    bbox_params = {**base, "bbox": "{},{},{},{},EPSG:2180".format(*window)}
+
+    try:
+        response = await _fetch_isok_response(client, bbox_params)
+    except _ResponseTooLargeError:
+        response = None
+    if response is None or _is_truncated(response.text):
+        logger.info("Odpowiedź ISOK dla bbox nie mieści się w limicie; strony przecięcia geometrii.")
+        response = None  # zwalniamy odrzuconą odpowiedź przed kolejnym pobraniem
+        return await _collect_paged(parcel_geometry, client, {**base, "filter": _intersects_filter(window)})
+
+    fetched_at = datetime.now(timezone.utc)
+    artifact_sha256 = hashlib.sha256(response.body).hexdigest()
+    response = replace(response, body=b"")  # parser potrzebuje tylko tekstu
+    zones = _parse_zone_response(
+        response.text,
+        _section_source(response.url, fetched_at, artifact_sha256, failed=True),
+    )
+    seen_ids: set[str] = set()
+    candidates: list[RiskFeature] = []
+    for zone in zones:
+        if zone.feature_id is not None:
+            if zone.feature_id in seen_ids:
+                continue
+            seen_ids.add(zone.feature_id)
+        risk = _zone_candidate(parcel_geometry, zone, response.url, fetched_at, response.dates)
+        if risk is not None:
+            candidates.append(risk)
+    source = _section_source(response.url, fetched_at, artifact_sha256)
+    return candidates, source.model_copy(update=response.dates)
+
+
+async def _collect_paged(
+    parcel_geometry: BaseGeometry, client: httpx.AsyncClient, params: dict[str, str]
+) -> tuple[list[RiskFeature], SourceMetadata]:
+    """Pobiera obiekty stronami i przetwarza każdą przed pobraniem następnej.
+
+    Zwraca wynik tylko wtedy, gdy zebrano dokładnie ``numberMatched`` różnych
+    obiektów; w przeciwnym razie podnosi ``IsokServiceUnavailableError``.
+    """
+    query_url = str(httpx.URL(settings.isok_wfs_base_url, params=params))
+    digest = hashlib.sha256()
+    candidates: list[RiskFeature] = []
+    seen_ids: set[str] = set()
+    dates: list[dict] = []
+    total: int | None = None
+    size, pages = _ISOK_FIRST_PAGE_SIZE, 0
+    while total is None or len(seen_ids) < total:
+        page_params = {**params, "count": str(size), "startIndex": str(len(seen_ids))}
+        try:
+            response = await _fetch_isok_response(client, page_params)
+        except _ResponseTooLargeError:
+            if size == 1:
+                raise  # pojedynczy obiekt większy niż limit: jawny brak wyniku
+            size //= 2
+            continue
+        fetched_at = datetime.now(timezone.utc)
+        digest.update(response.body)
+        page_bytes = len(response.body)
+        response = replace(response, body=b"")
+        failure = _section_source(response.url, fetched_at, digest.hexdigest(), failed=True)
+        zones = _parse_zone_response(response.text, failure)
+        matched, returned = _response_counts(response.text)
+        if total is None:
+            total = matched
+        if total is None or matched != total or total > ISOK_MAX_PAGED_FEATURES:
+            raise IsokServiceUnavailableError(
+                f"Nie da się potwierdzić kompletności stron ISOK (numberMatched={matched}, wcześniej {total}).",
+                source_metadata=failure,
+            )
+        expected = min(size, total - len(seen_ids))
+        ids = {zone.feature_id for zone in zones if zone.feature_id is not None}
+        if returned != expected or len(zones) != expected or len(ids) != expected or ids & seen_ids:
+            raise IsokServiceUnavailableError(
+                f"Strona ISOK od pozycji {len(seen_ids)} nie zawiera {expected} nowych obiektów z geometrią i gml:id.",
+                source_metadata=failure,
+            )
+        seen_ids |= ids
+        dates.append(response.dates)
+        pages += 1
+        for zone in zones:
+            risk = _zone_candidate(parcel_geometry, zone, query_url, fetched_at, response.dates)
+            if risk is not None:
+                candidates.append(risk)
+        del response, zones  # duża strona nie może czekać w pamięci na następną
+        if page_bytes < ISOK_MAX_RESPONSE_BYTES // 4:
+            size = min(size * 2, _ISOK_MAX_PAGE_SIZE)
+
+    source = _section_source(
+        query_url,
+        datetime.now(timezone.utc),
+        digest.hexdigest(),
+        version_note=f"; fes:Intersects, stron: {pages}",
+    )
+    same = all(item == dates[0] for item in dates)
+    return candidates, source.model_copy(update=dates[0] if same else aggregate_dataset_dates(dates))
+
+
+def _zone_candidate(
+    parcel_geometry: BaseGeometry,
+    zone: GmlFeature,
+    source_url: str,
+    fetched_at: datetime,
+    dates: dict,
+) -> RiskFeature | None:
+    risk = _build_risk_feature(
+        parcel_geometry,
+        zone.geometry,
+        zone.properties,
+        source_url,
+        fetched_at,
+        feature_id=zone.feature_id,
+        include_near=True,
+        search_radius_m=FLOOD_SEARCH_RADIUS_M,
+    )
+    if risk is None:
+        return None
+    return replace(risk, source_metadata=risk.source_metadata.model_copy(update=dates))
+
+
+def _intersects_filter(window: tuple[float, float, float, float]) -> str:
+    """``fes:Intersects`` z oknem wyszukiwania; osie w kolejności (N, E), bo ``srsName`` to URN."""
+    minx, miny, maxx, maxy = window
+    minx -= _FILTER_MARGIN_M
+    miny -= _FILTER_MARGIN_M
+    maxx += _FILTER_MARGIN_M
+    maxy += _FILTER_MARGIN_M
+    ring = " ".join(
+        f"{northing:.3f} {easting:.3f}"
+        for easting, northing in ((minx, miny), (maxx, miny), (maxx, maxy), (minx, maxy), (minx, miny))
+    )
+    return (
+        '<fes:Filter xmlns:fes="http://www.opengis.net/fes/2.0" xmlns:gml="http://www.opengis.net/gml/3.2" '
+        'xmlns:nz-core="http://inspire.ec.europa.eu/schemas/nz-core/4.0">'
+        "<fes:Intersects><fes:ValueReference>nz-core:geometry</fes:ValueReference>"
+        f'<gml:Polygon gml:id="search" srsName="{ISOK_SRS_NAME}"><gml:exterior><gml:LinearRing>'
+        f"<gml:posList>{ring}</gml:posList>"
+        "</gml:LinearRing></gml:exterior></gml:Polygon></fes:Intersects></fes:Filter>"
+    )
+
+
+def _response_counts(text: str) -> tuple[int | None, int | None]:
+    """``numberMatched`` i ``numberReturned``; ``None``, gdy brak albo ``unknown``."""
+    found = dict(_COUNT_ATTRIBUTE_RE.findall(text[:_RESPONSE_HEAD_CHARS]))
+    matched, returned = found.get("Matched", ""), found.get("Returned", "")
+    return (int(matched) if matched.isdigit() else None, int(returned) if returned.isdigit() else None)
+
+
+def _is_truncated(text: str) -> bool:
+    """Czy serwer oddał mniej obiektów, niż pasuje do zapytania."""
+    matched, returned = _response_counts(text)
+    return matched is not None and returned is not None and returned < matched
 
 
 def _risk_identity(feature: RiskFeature) -> tuple[str | None, str | None]:
@@ -334,12 +520,13 @@ def _section_source(
     *,
     failed: bool = False,
     response_status: int | None = 200,
+    version_note: str = "",
 ) -> SourceMetadata:
     """Provenance sprawdzenia całej warstwy — także gdy strefy nie wystąpiły."""
     return SourceMetadata(
         source_id=ISOK_SOURCE_ID,
         source_name=ISOK_SOURCE_NAME,
-        source_version=f"WFS 2.0.0 {ISOK_TYPE_NAME}",
+        source_version=f"WFS 2.0.0 {ISOK_TYPE_NAME}{version_note}",
         source_url=source_url,
         fetched_at=fetched_at,
         response_status=response_status,
@@ -351,15 +538,45 @@ def _section_source(
 
 def _is_transient_http_fault(response: httpx.Response) -> bool:
     """Błąd HTTP wart ponowienia: przeciążenie/5xx bramy albo znany NPE serwera ISOK pod kodem 400."""
-    if response.status_code in {429, 502, 503, 504}:
+    # 500 też bywa przejściowe: te same adresy odpowiadały potem poprawnie (pomiar 2026-12-23).
+    if response.status_code in {429, 500, 502, 503, 504}:
         return True
     return response.status_code == 400 and _ISOK_TRANSIENT_FAULT_MARKER in response.text
 
 
-async def _fetch_isok_response_text(
+async def _read_limited(
+    client: httpx.AsyncClient, params: dict[str, str], attempted_at: datetime
+) -> httpx.Response:
+    """GET z limitem liczonym po dekompresji, sprawdzanym w trakcie pobierania."""
+    async with client.stream("GET", settings.isok_wfs_base_url, params=params, timeout=ISOK_TIMEOUT_S) as streamed:
+        declared = streamed.headers.get("content-length")
+        body = bytearray()
+        too_large = bool(declared and declared.isdigit() and int(declared) > ISOK_MAX_RESPONSE_BYTES)
+        if not too_large:
+            async for chunk in streamed.aiter_bytes():
+                body += chunk
+                if len(body) > ISOK_MAX_RESPONSE_BYTES:
+                    too_large = True
+                    break
+        if too_large and streamed.is_success:
+            raise _ResponseTooLargeError(
+                f"Odpowiedź ISOK przekracza limit {ISOK_MAX_RESPONSE_BYTES} bajtów.",
+                reason_code=REASON_INVALID_RESPONSE,
+                source_metadata=_section_source(
+                    str(streamed.url), attempted_at, None, failed=True, response_status=streamed.status_code
+                ),
+            )
+        # Treść jest już zdekodowana, więc nagłówki kompresji nie mogą przejść dalej.
+        headers = {key: streamed.headers[key] for key in ("content-type", "last-modified") if key in streamed.headers}
+        content = bytes(body)
+        del body
+        return httpx.Response(streamed.status_code, headers=headers, content=content, request=streamed.request)
+
+
+async def _fetch_isok_response(
     client: httpx.AsyncClient,
     params: dict[str, str],
-) -> tuple[str, str, dict]:
+) -> _Response:
     request_url = str(httpx.URL(settings.isok_wfs_base_url, params=params))
     attempted_at = datetime.now(timezone.utc)
     parsed = httpx.URL(settings.isok_wfs_base_url)
@@ -373,30 +590,9 @@ async def _fetch_isok_response_text(
     last_error: httpx.HTTPError | None = None
     for attempt in range(ISOK_MAX_ATTEMPTS):
         try:
-            response = await client.get(
-                settings.isok_wfs_base_url,
-                params=params,
-                timeout=ISOK_TIMEOUT_S,
-            )
+            response = await _read_limited(client, params, attempted_at)
             response.raise_for_status()
-            declared = response.headers.get("content-length")
-            if declared and declared.isdigit() and int(declared) > ISOK_MAX_RESPONSE_BYTES:
-                raise IsokServiceUnavailableError(
-                    f"Odpowiedź ISOK przekracza limit {ISOK_MAX_RESPONSE_BYTES} bajtów.",
-                    reason_code=REASON_INVALID_RESPONSE,
-                    source_metadata=_section_source(
-                        str(response.url), attempted_at, None, failed=True, response_status=response.status_code
-                    ),
-                )
-            if len(response.content) > ISOK_MAX_RESPONSE_BYTES:
-                raise IsokServiceUnavailableError(
-                    f"Odpowiedź ISOK przekracza limit {ISOK_MAX_RESPONSE_BYTES} bajtów.",
-                    reason_code=REASON_INVALID_RESPONSE,
-                    source_metadata=_section_source(
-                        str(response.url), attempted_at, None, failed=True, response_status=response.status_code
-                    ),
-                )
-            return response.text, str(response.url), response_dataset_date(response)
+            return _Response(response.content, response.text, str(response.url), response_dataset_date(response))
         except IsokServiceUnavailableError:
             raise
         except httpx.TimeoutException as exc:

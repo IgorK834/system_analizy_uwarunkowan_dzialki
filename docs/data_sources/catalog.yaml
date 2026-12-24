@@ -734,7 +734,17 @@ sources:
       11 żądań dla bufora 1 km działki 141801_4.0701.23/8): odpowiedź ma ok. 15,7 MB,
       a 5 z 11 żądań kończy się wewnętrznym NullPointerException serwera pod kodem
       HTTP 400 (fixture source_contracts/isok_proximity/upstream-npe-400.xml);
-      adapter ponawia taki 400 (trzy próby), inne kody 400 nie. Adapter: app/services/isok.py.
+      adapter ponawia taki 400 (trzy próby), inne kody 400 nie. Ponawiany jest też
+      HTTP 500, 429, 502, 503, 504, timeout i zerwane połączenie. Duże odpowiedzi
+      (pomiar 2026-12-24): bbox zwraca także strefy, których sam prostokąt
+      ograniczający nachodzi na okno (nawet 18 km od działki), a jedna cecha ma do
+      34 MB, więc odpowiedź osiąga 90 MB przy limicie klienta 32 MB. Wtedy adapter
+      pyta filtrem fes:Intersects o to samo okno (z zapasem 10 m), stronami
+      count/startIndex z kontrolą numberMatched i gml:id.
+      Usługa obsługuje gzip, resultType=hits, count/startIndex i Intersects;
+      CountDefault=100. Nie działają: propertyName (ExceptionReport), resourceID
+      i featureID (0 obiektów), DWithin (HTTP 500). Termin sekcji 180 s.
+      Adapter: app/services/isok.py.
     redistribution: derived_only
     redistribution_owner_confirmed: false
     redistribution_evidence:
