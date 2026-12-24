@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-23.1",
+ "version": "2026-12-24.1",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -388,6 +388,8 @@
    "SERVICE_REPORTED_ERROR": "usługa zgłosiła błąd w odpowiedzi",
    "INVALID_RESPONSE": "odpowiedź usługi niezgodna z kontraktem",
    "NO_COVERAGE_SENTINEL": "usługa potwierdziła brak pokrycia obszaru",
+   "PARCEL_AREA_EXCEEDS_SERVICE_LIMIT": "działka przekracza limit powierzchni usługi wysokościowej — ponowienie tego nie zmieni",
+   "PARTIAL_COVERAGE": "usługa ma dane tylko dla części działki",
    "UNEXPECTED_ERROR": "nieoczekiwany błąd przetwarzania",
    "LEGACY_SNAPSHOT": "zapis sprzed wprowadzenia sekcji",
    "MISSING_MEASUREMENT": "usługa nie zwróciła pomiaru",

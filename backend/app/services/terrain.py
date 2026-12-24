@@ -90,12 +90,7 @@ def build_terrain_result(
             warnings=list(measurement.warnings),
             relief=relief_result,
             elevation_method="polygon_service",
-            elevation_note=(
-                f"Raster WCS niedostępny — wysokości z GetMinMaxByPolygon; siatka "
-                f"{_pl(measurement.grid_size_m)} m, mniejsza dokładność."
-                if measurement.grid_size_m is not None else
-                "Raster WCS niedostępny — wysokości z GetMinMaxByPolygon; rozdzielczość siatki nieznana, mniejsza dokładność."
-            ),
+            elevation_note=_polygon_service_note(measurement),
         )
         return terrain
 
@@ -122,6 +117,37 @@ def build_terrain_result(
         source=section.source_metadata or _attempt_source(),
         warnings=list(section.warnings),
         relief=relief_result,
+    )
+
+
+def _polygon_service_note(measurement: TerrainExtremes) -> str:
+    grid = measurement.grid_size_m
+    if measurement.part_count > 1:
+        spacing = f"siatką do {_pl(grid)} m" if grid is not None else "siatką o nieznanej rozdzielczości"
+        return (
+            "Brak wysokości z rastra WCS — wysokości z GetMinMaxByPolygon. Działka przekracza limit 10 ha "
+            f"usługi, więc zapytano o {measurement.part_count} części pokrywających cały obrys i przyjęto "
+            f"najniższą i najwyższą wartość ze wszystkich. Usługa próbkuje teren {spacing}; rzeczywiste "
+            "skrajne wysokości mogą wykraczać poza ten przedział."
+        )
+    if grid is not None:
+        return (
+            f"Raster WCS niedostępny — wysokości z GetMinMaxByPolygon; siatka {_pl(grid)} m, "
+            "mniejsza dokładność."
+        )
+    return (
+        "Raster WCS niedostępny — wysokości z GetMinMaxByPolygon; rozdzielczość siatki nieznana, "
+        "mniejsza dokładność."
+    )
+
+
+def raster_has_heights(relief: ReliefOutcome | None) -> bool:
+    """Czy raster WCS dał Hmin/Hmax (wtedy usługa poligonowa jest tylko kontrolą krzyżową)."""
+    derivatives = relief.derivatives if relief is not None and relief.status == "available" else None
+    return (
+        derivatives is not None
+        and derivatives.min_height_m is not None
+        and derivatives.max_height_m is not None
     )
 
 

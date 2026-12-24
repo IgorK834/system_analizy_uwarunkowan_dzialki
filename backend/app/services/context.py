@@ -38,7 +38,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any, Literal
 
 import httpx
@@ -60,7 +60,15 @@ from app.services.kiut import (
     bbox_from_geometry,
     fetch_kiut_network_section,
 )
-from app.services.nmt import NmtServiceUnavailableError, fetch_terrain_extremes
+from app.services.nmt import (
+    REASON_AREA_LIMIT,
+    REASON_HTTP_ERROR,
+    REASON_PARTIAL_COVERAGE,
+    REASON_REPORTED_ERROR,
+    NmtServiceUnavailableError,
+    fetch_terrain_extremes,
+    fetch_terrain_extremes_in_parts,
+)
 from app.shared.geometry import GeometryPayload
 
 logger = logging.getLogger(__name__)
@@ -96,6 +104,8 @@ class ContextSectionResult:
     source_metadata: SourceMetadata | None = None
     warnings: list[str] = field(default_factory=list)
     reason_code: str | None = None
+    # Brak, który nie odbiera wyniku sekcji (np. sama kontrola krzyżowa) — nie jest błędem.
+    informational: bool = False
 
     @property
     def is_known_source_gap(self) -> bool:
@@ -165,6 +175,40 @@ async def analyze_context(parcel_geometry: BaseGeometry) -> ContextResult:
         gdos=_finalize_section("gdos", gdos_outcome),
         nmt=_finalize_section("nmt", nmt_outcome),
     )
+
+
+async def complete_nmt_section(
+    context: ContextResult,
+    parcel_geometry: BaseGeometry,
+    *,
+    raster_has_heights: bool,
+) -> ContextResult:
+    """Domyka sekcję NMT dla obrysu większego niż limit usługi (10 ha na zapytanie).
+
+    Gdy raster WCS dał wysokości, brakuje tylko kontroli krzyżowej: nie wysyłamy dodatkowych
+    zapytań, bo rzadsza siatka usługi nie jest wzorcem dla rastra 1 m. Gdy raster ich nie dał,
+    pytamy o części obrysu — usługa jest wtedy jedynym źródłem wysokości.
+    """
+    if context.nmt.reason_code != REASON_AREA_LIMIT:
+        return context
+    if raster_has_heights:
+        return replace(
+            context,
+            nmt=replace(
+                context.nmt,
+                informational=True,
+                warnings=[
+                    "Kontroli krzyżowej GetMinMaxByPolygon nie wykonano: działka przekracza limit "
+                    "10 ha na zapytanie tej usługi. Wysokości pochodzą z rastra WCS."
+                ],
+            ),
+        )
+    try:
+        with stage("nmt_extremes_parts"):
+            outcome: Any = [await fetch_terrain_extremes_in_parts(parcel_geometry)]
+    except Exception as exc:  # noqa: BLE001 - granica sekcji informacyjnej
+        outcome = exc
+    return replace(context, nmt=_finalize_section("nmt", outcome))
 
 
 async def _run_kiut_section(
@@ -291,7 +335,36 @@ def _unavailable_warning(section: SectionName, outcome: BaseException) -> str:
             "braku sieci."
         )
     display_name = {"gdos": "GDOŚ"}.get(section, section.upper())
+    if isinstance(outcome, NmtServiceUnavailableError):
+        permanent = _permanent_nmt_warning(outcome)
+        if permanent is not None:
+            return permanent
     return f"Usługa {display_name} jest tymczasowo niedostępna — dane tej sekcji mogą być niepełne."
+
+
+def _permanent_nmt_warning(error: NmtServiceUnavailableError) -> str | None:
+    """Tekst dla przyczyn, których ponowienie nie usunie; ``None`` dla chwilowej niedostępności."""
+    status = error.source_metadata.response_status if error.source_metadata else None
+    if error.reason_code == REASON_AREA_LIMIT:
+        return (
+            "Rzeźby terenu nie ustalono: działka przekracza limit powierzchni usługi NMT (10 ha na "
+            "zapytanie, także po podziale na dopuszczalną liczbę części). Ponowienie tego nie zmieni; "
+            "brak danych nie oznacza płaskiego terenu."
+        )
+    if error.reason_code == REASON_PARTIAL_COVERAGE:
+        return (
+            "Rzeźby terenu nie ustalono: usługa NMT ma dane tylko dla części działki. "
+            "Brak danych nie oznacza płaskiego terenu."
+        )
+    if error.reason_code == REASON_REPORTED_ERROR or (
+        error.reason_code == REASON_HTTP_ERROR and status is not None and 400 <= status < 500
+        and status != 429
+    ):
+        return (
+            "Usługa NMT odrzuciła zapytanie o tę działkę — dane tej sekcji są niedostępne. "
+            "Brak danych nie oznacza płaskiego terenu."
+        )
+    return None
 
 
 def _collect_feature_warnings(features: list[Any]) -> list[str]:

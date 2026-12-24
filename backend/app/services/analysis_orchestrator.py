@@ -75,6 +75,7 @@ from app.services.context import (
     ContextResult,
     ContextSectionResult,
     analyze_context,
+    complete_nmt_section,
 )
 from app.services.geojson import analysis_layer_geometry_to_geojson
 from app.services.geometry import (
@@ -173,6 +174,7 @@ from app.services.dataset_dates import dataset_date
 from app.services.terrain import (
     REASON_UNEXPECTED_ERROR,
     build_terrain_result,
+    raster_has_heights,
     terrain_sources,
     terrain_warnings,
 )
@@ -398,6 +400,14 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             _analyze_context_safely(parcel_geometry),
             _timed("kiut_coverage", _check_kiut_coverage_safely(parcel_geometry, lookup.teryt)),
             _timed("terrain_relief", _analyze_terrain_relief_safely(parcel_geometry)),
+        ),
+    )
+    context = await _timed(
+        "nmt_large_parcel",
+        complete_nmt_section(
+            context,
+            parcel_geometry,
+            raster_has_heights=raster_has_heights(relief),
         ),
     )
     (
@@ -1497,7 +1507,10 @@ def _map_context(
         # Znana luka źródła (KIUT bez potwierdzonego kontraktu) to informacja,
         # nie awaria — nie może wyglądać jak błąd przy każdej analizie.
         severity: Literal["warning", "error"] = (
-            "error" if section.status in {"unavailable", "error"} and not section.is_known_source_gap else "warning"
+            "error"
+            if section.status in {"unavailable", "error"}
+            and not (section.is_known_source_gap or section.informational)
+            else "warning"
         )
         warnings.extend(
             warnings_from_domain_messages(

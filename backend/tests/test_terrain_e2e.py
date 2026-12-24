@@ -223,7 +223,7 @@ def _post_analyze(identifier: str, parcel_wkt: str, nmt_response, discovery=None
     try:
         with respx.mock(assert_all_called=False) as router:
             route = router.get(settings.nmt_base_url)
-            if isinstance(nmt_response, Exception):
+            if isinstance(nmt_response, Exception) or callable(nmt_response):
                 route.mock(side_effect=nmt_response)
             else:
                 route.mock(return_value=httpx.Response(200, text=nmt_response))

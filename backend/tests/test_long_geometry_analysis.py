@@ -36,7 +36,7 @@ LONG_GEOMETRY = FIXTURES / "parcels" / "long_geometry"
 CORPUS = FIXTURES / "reference_corpus"
 _SOURCE_URL_LIMIT = 1000  # dawny limit ``source_records.source_url``
 
-# (case_id, identyfikator ULDK, wierzchołki, (Hmin, Hmax) albo None, gdy NMT odmawia pomiaru)
+# (case_id, identyfikator ULDK, wierzchołki, (Hmin, Hmax))
 FAILING_PARCELS = [
     ("real-001-146510-8-0502-1-3", "146510_8.0502.1/3", 76, (109.1, 113.7)),
     ("real-005-126105-9-0001-580-4", "126105_9.0001.580/4", 134, (209.4, 212.0)),
@@ -45,9 +45,11 @@ FAILING_PARCELS = [
     ("real-014-026201-1-0010-410-1", "026201_1.0010.410/1", 28, (118.8, 120.8)),
     ("real-030-026201-1-0009-578-2", "026201_1.0009.578/2", 35, (118.5, 121.0)),
     ("real-017-281603-4-0001-496-5", "281603_4.0001.496/5", 87, (117.2, 118.3)),
-    # Rzeczywista odpowiedź NMT: poligon > 100 000 m² jest odrzucany przez usługę ze statusem HTTP 200.
-    ("real-025-281603-4-0001-431-66", "281603_4.0001.431/66", 98, None),
+    # Działka ponad limit 100 000 m² usługi: całego obrysu nie wysyłamy (zamrożona odmowa jest w
+    # ``test_nmt_large_parcels``), tylko części — tu z syntetycznymi wysokościami.
+    ("real-025-281603-4-0001-431-66", "281603_4.0001.431/66", 98, (100.0, 101.5)),
 ]
+_SPLIT_PARTS = {"real-025-281603-4-0001-431-66": 3}
 THE_TWO_FROM_THE_ACCEPTANCE_CRITERIA = {"real-001-146510-8-0502-1-3", "real-005-126105-9-0001-580-4"}
 
 
@@ -64,6 +66,15 @@ def _wkt(case: str) -> str:
 
 def _nmt(case: str) -> str:
     return (LONG_GEOMETRY / f"{case}.nmt.txt").read_text(encoding="utf-8")
+
+
+def _synthetic_part(request: httpx.Request) -> httpx.Response:
+    part = shapely.from_wkt(request.url.params["polygon"])
+    assert part.area <= 100_000
+    return httpx.Response(
+        200,
+        text=f"Polygon area:\t{part.area}\nPoints count:\t900\nGrid size [m]:\t10\nHmin:\t100\nHmax:\t101.5\n",
+    )
 
 
 def _old_style_url(wkt: str) -> str:
@@ -111,27 +122,26 @@ def test_exactly_the_eight_audit_parcels_of_the_30_corpus_parcels_exceeded_the_o
     ids=[identifier for _, identifier, _, _ in FAILING_PARCELS],
 )
 def test_long_geometry_parcel_survives_analysis_save_reread_cache_and_pdf(
-    case: str, identifier: str, vertices: int, heights: tuple[float, float] | None
+    case: str, identifier: str, vertices: int, heights: tuple[float, float]
 ) -> None:
     stored_identifier = f"{base._PREFIX}{identifier}"
     wkt = _wkt(case)
 
-    response, nmt_calls = base._post_analyze(stored_identifier, wkt, _nmt(case))
+    parts = _SPLIT_PARTS.get(case)
+    reply = _synthetic_part if parts else _nmt(case)
 
-    # API: bez HTTP 500, z pełnym wynikiem; NMT dostał pełny wielokąt dokładnie raz.
+    response, nmt_calls = base._post_analyze(stored_identifier, wkt, reply)
+
+    # API: bez HTTP 500, z pełnym wynikiem; NMT dostał pełny wielokąt dokładnie raz (albo każdą część raz).
     assert response.status_code == 200, response.text
-    assert nmt_calls == 1
+    assert nmt_calls == (parts or 1)
     body = response.json()
     analysis_id = body["analysis_id"]
     terrain = body["terrain"]
-    if heights is not None:
-        assert terrain["status"] == "available"
-        assert (terrain["min_height_m"], terrain["max_height_m"]) == heights
-    else:
-        # Odmowa usługi nie jest „brakiem deniwelacji”: sekcja jest niedostępna z kodem przyczyny.
-        assert terrain["status"] == "unavailable"
-        assert terrain["reason_code"] == "SERVICE_REPORTED_ERROR"
-        assert terrain["min_height_m"] is None and terrain["height_difference_m"] is None
+    assert terrain["status"] == "available"
+    assert (terrain["min_height_m"], terrain["max_height_m"]) == heights
+    if parts:
+        assert f"{parts} części" in terrain["elevation_note"]
 
     # Adres źródła niesie skrót wielokąta i liczbę wierzchołków, nie sam wielokąt.
     source_url = terrain["source"]["source_url"]
@@ -153,7 +163,7 @@ def test_long_geometry_parcel_survives_analysis_save_reread_cache_and_pdf(
 
     # Odczyt historyczny i cache.
     assert base._reread(analysis_id)["terrain"] == terrain
-    cached, cached_nmt_calls = base._post_analyze(stored_identifier, wkt, _nmt(case))
+    cached, cached_nmt_calls = base._post_analyze(stored_identifier, wkt, reply)
     assert cached.status_code == 200 and cached_nmt_calls == 0
     assert cached.json()["analysis_id"] == analysis_id
 
@@ -163,11 +173,10 @@ def test_long_geometry_parcel_survives_analysis_save_reread_cache_and_pdf(
     assert report.headers["content-type"].startswith("application/pdf") and report.content[:4] == b"%PDF"
     pdf_text = base._pdf_text(report.content)
     assert "6. Teren (NMT)" in pdf_text
-    if heights is not None:
-        # Raport pomija zbędne zero po przecinku (``212 m``, ale ``113,7 m``).
-        low, high = (f"{value:g}".replace(".", ",") for value in heights)
-        assert re.search(rf"Najniższa wysokość \(Hmin\) {re.escape(low)}(?:,0)? m", pdf_text)
-        assert re.search(rf"Najwyższa wysokość \(Hmax\) {re.escape(high)}(?:,0)? m", pdf_text)
+    # Raport pomija zbędne zero po przecinku (``212 m``, ale ``113,7 m``).
+    low, high = (f"{value:g}".replace(".", ",") for value in heights)
+    assert re.search(rf"Najniższa wysokość \(Hmin\) {re.escape(low)}(?:,0)? m", pdf_text)
+    assert re.search(rf"Najwyższa wysokość \(Hmax\) {re.escape(high)}(?:,0)? m", pdf_text)
 
 
 @pytest.mark.parametrize("case", sorted(THE_TWO_FROM_THE_ACCEPTANCE_CRITERIA))

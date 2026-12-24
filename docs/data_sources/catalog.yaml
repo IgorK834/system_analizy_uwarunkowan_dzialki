@@ -795,7 +795,7 @@ sources:
         (ANALYSIS_CACHE_MAX_AGE_DAYS, BK-101). Zmiana wartości zmienia
         quality_policy_version.
     sla: "not_published"
-    last_manual_verification: 2026-07-30
+    last_manual_verification: 2026-12-24
     notes: >-
       Kontrakt GetMinMaxByPolygon potwierdzony realnym zapytaniem 2026-07-30
       (fixtures nmt_getminmaxbypolygon.txt oraz
@@ -809,6 +809,16 @@ sources:
       wysokościowych to sentinel Hmin=2500 / Hmax=0. Sekcja jest informacyjna
       (rzeźba terenu, deniwelacja), nie prawna, więc jej niedostępność nie
       obniża statusu analizy. Adapter: app/services/nmt.py.
+      Ustalenia z 2026-12-24 (t408, zapytania na żywo): usługa odrzuca poligon o polu netto
+      powyżej 100 000 m2 (błąd ze statusem 200: "Powierzchnia poligonu (X) większa niż
+      100000 m2"), niezależnie od liczby wierzchołków; adres GET o długości 13 403 znaków
+      daje HTTP 414 (6 516 przechodzi), a ten sam formularz metodą POST jest przyjmowany
+      (strona usługi dokumentuje tylko GET). Usługa próbkuje teren siatką zależną od pola
+      (ok. 900 punktów: 4 m dla 1 ha, 11 m dla 10 ha), więc Hmin/Hmax są skrajnymi
+      wartościami próbek. MULTIPOLYGON z częścią bez danych obok części z danymi nie
+      zwrócił odpowiedzi w 45-60 s. Adapter dzieli większy obrys na najwyżej 100 części
+      (bez upraszczania geometrii, 3 zapytania naraz, termin 90 s, jedno ponowienie przy
+      timeoucie, błędzie transportu i 5xx) tylko wtedy, gdy raster WCS nie dał wysokości.
     redistribution: allowed
     redistribution_owner_confirmed: false
     redistribution_evidence:
