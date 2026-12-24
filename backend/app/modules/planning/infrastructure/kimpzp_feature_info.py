@@ -13,7 +13,7 @@ Każdy segment ma własny format; zaobserwowane (fixtures
 * warstwy QGIS Server: tabela „Layer” z zagnieżdżonymi tabelami obiektów (Pisz);
 * komunikaty tekstowe: „brak serwisu dla wskazanego obszaru” (``no_coverage``),
   „<gmina>: brak wyniku dla wskazanego obszaru” (``no_match``);
-* błędy usług gminnych z HTTP 200: ``<oms_error>``, ``ServiceExceptionReport``
+* błędy usług gminnych z HTTP 200: ``<oms_error>``, ``ServiceExceptionReport``, ``<ServerException>``
   (``unavailable`` — nigdy „brak planu”);
 * „brak wyniku” usługi z ``KIMPZP_UNVERIFIED_NO_RESULT_SERVICES`` (Warszawa od 2026-12-16): ``unknown``
   z ``KIMPZP_NO_RESULT_UNVERIFIED`` — usługa odpowiada tak w całym mieście, więc to nie dowód braku planu.
@@ -64,6 +64,9 @@ _ERROR_MARKERS: Final[tuple[str, ...]] = (
     "exceptionreport",
     "<ows:exception",
 )
+# „Layer(s) not valid” usług gminnych: tylko znacznik ``<ServerException>`` (z atrybutami lub bez), nigdy same słowa
+# „server exception” w treści ani nazwa zaczynająca się tak samo.
+_SERVER_EXCEPTION_TAG = re.compile(r"<serverexception(?=[\s/>])")
 _NO_SERVICE = "brak serwisu dla wskazanego obszaru"
 _NO_RESULT = "brak wyniku dla wskazanego obszaru"
 _AMENDMENT_LABEL = re.compile(r"\bzmian\w*")
@@ -221,7 +224,7 @@ def _table_nesting_exceeds_limit(segment: str) -> bool:
 
 def _parse_segment(segment: str) -> _Segment:
     lowered = segment.casefold()
-    if any(marker in lowered for marker in _ERROR_MARKERS):
+    if any(marker in lowered for marker in _ERROR_MARKERS) or _SERVER_EXCEPTION_TAG.search(lowered):
         return _Segment(
             status="unavailable",
             reason=KIMPZP_SERVICE_ERROR,

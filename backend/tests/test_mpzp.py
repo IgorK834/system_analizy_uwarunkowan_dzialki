@@ -6,6 +6,8 @@ import respx
 from shapely.geometry import MultiPolygon, Polygon
 
 from app.core.settings import settings
+from app.services.section_quality import build_section_quality
+from tests.report_map_reference import load_fixture
 from pathlib import Path
 
 from app.modules.planning.domain.kimpzp_discovery import KimpzpAct, KimpzpPointResult
@@ -21,6 +23,13 @@ from app.services.mpzp import (
 )
 
 KIMPZP_FIXTURES = Path(__file__).parent / "fixtures" / "source_contracts" / "kimpzp"
+
+
+def _mpzp_section_quality(discovery):
+    """Sekcja MPZP macierzy jakości dla odpowiedzi bez stref, z podanym rozpoznaniem KIMPZP."""
+    response, _ = load_fixture("multizone")
+    response = response.model_copy(update={"mpzp_zones": [], "mpzp_discovery": discovery, "section_quality": None})
+    return next(item for item in build_section_quality(response).sections if item.section == "mpzp")
 
 
 def _fixture(name: str) -> str:
@@ -494,6 +503,24 @@ async def test_municipal_service_error_with_http_200_is_unavailable(fixture: str
     assert result.acts == []
     assert [issue.code for issue in result.issues] == ["MPZP_DISCOVERY_UNAVAILABLE"]
     assert result.source_metadata.confidence == 0.3
+
+
+@pytest.mark.asyncio
+@respx.mock
+async def test_server_exception_with_http_200_is_unavailable_in_discovery() -> None:
+    respx.get(settings.kimpzp_wms_base_url).mock(
+        return_value=httpx.Response(200, text="<hr/><ServerException>Layer(s) not valid</ServerException>")
+    )
+
+    result = await discover_mpzp(SMALL_SQUARE)
+
+    assert result.status == "unavailable"
+    assert result.reason_codes == ["KIMPZP_SERVICE_ERROR"]
+    assert [issue.code for issue in result.issues] == ["MPZP_DISCOVERY_UNAVAILABLE"]
+    assert not any("Nie znaleziono miejscowego planu" in warning for warning in result.warnings)
+    quality = _mpzp_section_quality(discovery_section(result))
+    assert quality.status == "unavailable"
+    assert quality.reason_codes[0] == "MPZP_DISCOVERY_UNAVAILABLE"
 
 
 @pytest.mark.asyncio

@@ -57,12 +57,18 @@ musi być bezwzględnym `http(s)://` — nazwa pliku nie jest linkiem.
 | „<gmina>: brak wyniku dla wskazanego obszaru”, dokument HTML bez tabel | `no_match` | `KIMPZP_NO_RESULT_FOR_AREA` |
 | „m. Warszawa: brak wyniku…” (usługa gminna wymieniona w `KIMPZP_UNVERIFIED_NO_RESULT_SERVICES`; odpowiada tak w całym obszarze) | `unknown` | `KIMPZP_NO_RESULT_UNVERIFIED` |
 | „brak serwisu dla wskazanego obszaru” | `no_coverage` | `KIMPZP_NO_SERVICE_FOR_AREA` |
-| `<oms_error>`, `ServiceExceptionReport`, błąd HTTP/sieci wszystkich punktów | `unavailable` | `KIMPZP_SERVICE_ERROR` |
+| `<oms_error>`, `ServiceExceptionReport`, `<ServerException>` (od 2026-12-24), błąd HTTP/sieci wszystkich punktów | `unavailable` | `KIMPZP_SERVICE_ERROR` |
 | pusta lub nierozpoznana odpowiedź | `unknown` | `KIMPZP_EMPTY_RESPONSE` / `KIMPZP_UNRECOGNIZED_RESPONSE` |
 
 Status wielu segmentów/punktów: `available` > `unavailable` > `unknown` > `no_match` > `no_coverage`. Tylko `no_match`
 daje ostrzeżenie `MPZP_NOT_FOUND`; pozostałe mają własne kody (`KIMPZP_NO_SERVICE_FOR_AREA`, `MPZP_DISCOVERY_UNAVAILABLE`
 z `severity=error`, `MPZP_DISCOVERY_UNKNOWN`) i w macierzy jakości status sekcji MPZP `no_coverage`/`unavailable`.
+
+Uzupełnienie 2026-12-24: usługa gminna za KIMPZP potrafi odpowiedzieć HTTP 200 z treścią
+`<ServerException>Layer(s) not valid</ServerException>`. Wcześniej był to `unknown` / `KIMPZP_UNRECOGNIZED_RESPONSE`;
+jest to błąd usługi (`unavailable` / `KIMPZP_SERVICE_ERROR`, z regułą błędu częściowego przy innych usługach).
+Rozpoznawany jest wyłącznie znacznik, nie słowa w treści. Pusta strona „GeoServer GetFeatureInfo output” (sam
+tytuł, bez obiektów) nadal jest `unknown` — czy oznacza brak planu, pozostaje otwartą decyzją właściciela.
 
 ### 5. Bez cichego wyboru aktu
 

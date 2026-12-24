@@ -58,10 +58,16 @@ gminnych (separator `<hr/>`) w kilku formatach: bloki „Obowiązujące MPZP” 
 tabelami zmian, tabele atrybutów Esri/GeoServer, pary `<th>`/`<td>`, warstwy
 QGIS Server oraz komunikaty „brak serwisu dla wskazanego obszaru” (gmina poza
 KIMPZP → `no_coverage`) i „<gmina>: brak wyniku…” (`no_match`). Błędy usług
-gminnych (`<oms_error>`, `ServiceExceptionReport`) mają HTTP 200 i są
-`unavailable`, nie „brakiem planu”. Wynik to lista aktów w punkcie z ich
+gminnych (`<oms_error>`, `ServiceExceptionReport`, `<ServerException>`) mają
+HTTP 200 i są `unavailable`, nie „brakiem planu”. Wynik to lista aktów w punkcie z ich
 zmianami; przy kilku aktach system nie wybiera dokumentu (ADR-016, AU-004).
 Zamrożone odpowiedzi 10 gmin: `backend/tests/fixtures/source_contracts/kimpzp/`.
+
+Obserwacja 2026-12-24 (działki korpusu w Piszu, Rucianem-Nidzie i Czarnym Borze, 9 punktów): KIMPZP odpowiada
+`<ServerException>Layer(s) not valid</ServerException>`, choć rano tego samego dnia zwracała plany. Zapytania o
+jedną warstwę `plany_granice` są zgodne z bieżącym GetCapabilities (warstwa istnieje i jest `queryable`); ta sama
+odpowiedź przychodzi dla `wektor-str`, formatów `text/plain` i GML oraz WMS 1.3.0, a działka kontrolna w innej
+gminie zwraca akty. Błąd leży po stronie usługi za KIMPZP; po naszej stronie nie ma listy warstw do poprawienia.
 
 ### Kraków MSIP
 

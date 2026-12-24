@@ -257,6 +257,8 @@ sources:
       Endpoint i warstwa `plany_granice` potwierdzone w bieżącym GetCapabilities
       usługi (fixture: tests/fixtures/source_contracts/kimpzp_getcapabilities.xml).
       Adapter: app/services/mpzp.py (settings.kimpzp_wms_base_url).
+      Błąd usługi gminnej z HTTP 200 (w tym `<ServerException>`, obserwacja
+      2026-12-24) to `unavailable`, nigdy brak planu.
     redistribution: derived_only
     redistribution_owner_confirmed: false
     redistribution_evidence:

@@ -146,8 +146,31 @@ _COVERAGE = text(
     WHERE br.data_release_id = :release_id
     """
 )
+# Obrys o tysiącach wierzchołków (działka kilku tysięcy hektarów) sprawdzany w całości przeciw każdej osi z jego
+# prostokąta otaczającego przekraczał limit czasu. Najpierw więc tani odsiew: ``ST_DWithin`` po częściach obrysu
+# (``ST_Subdivide``) z zapasem ``_PREFILTER_SLACK_M`` — nadzbiór wyniku (części różnią się od obrysu tylko
+# zaokrągleniem na liniach cięcia, o rzędy wielkości mniej niż zapas) — a potem ten sam warunek na pełnym obrysie.
+# Wynik, odległości i kolejność liczy wyłącznie niezmieniony obrys. Geometrii niepoprawnej nie dzielimy.
+# ``MATERIALIZED`` i tablica identyfikatorów nie pozwalają planiście wrócić do sprawdzania całego prostokąta.
+_SUBDIVIDE_MAX_VERTICES = 128
+_PREFILTER_SLACK_M = 1.0
 _NEAREST = text(
-    """
+    f"""
+    WITH p AS MATERIALIZED (SELECT ST_GeomFromText(:wkt, 2180) AS geom),
+    pieces AS MATERIALIZED (
+        SELECT ST_Subdivide(geom, {_SUBDIVIDE_MAX_VERTICES}) AS geom FROM p WHERE ST_IsValid(geom)
+        UNION ALL
+        SELECT geom FROM p WHERE NOT ST_IsValid(geom)
+    ),
+    near AS MATERIALIZED (
+        SELECT * FROM bdot_roads WHERE id = ANY (ARRAY(
+            SELECT r.id FROM pieces s
+            JOIN bdot_roads r
+              ON r.geometry && ST_Expand(s.geom, :radius + {_PREFILTER_SLACK_M})
+             AND ST_DWithin(r.geometry, s.geom, :radius + {_PREFILTER_SLACK_M})
+            WHERE r.data_release_id = :release_id AND r.existence_category = :in_operation
+        ))
+    )
     SELECT r.local_id,
            ST_Distance(r.geometry, p.geom) AS distance_m,
            ST_Intersects(r.geometry, p.geom) AS intersects,
@@ -157,10 +180,8 @@ _NEAREST = text(
            ST_AsText(r.geometry) AS road_wkt,
            CASE WHEN ST_Distance(r.geometry, p.geom) > 0
                 THEN ST_AsText(ST_ShortestLine(p.geom, r.geometry)) END AS link_wkt
-    FROM bdot_roads r, (SELECT ST_GeomFromText(:wkt, 2180) AS geom) p
-    WHERE r.data_release_id = :release_id
-      AND r.existence_category = :in_operation
-      AND ST_DWithin(r.geometry, p.geom, :radius)
+    FROM near r, p
+    WHERE ST_DWithin(r.geometry, p.geom, :radius)
     ORDER BY r.geometry <-> p.geom, r.local_id
     LIMIT :limit
     """

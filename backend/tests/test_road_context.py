@@ -6,12 +6,13 @@ aplikacji (współrzędne z ``gml:posList``, Shapely). Adapter dostaje te same d
 
 from __future__ import annotations
 
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from shapely.geometry import LineString, box
+from shapely.geometry import LineString, MultiPolygon, Polygon, box
 from sqlalchemy import text
 
 from app.db.session import SessionLocal
@@ -326,6 +327,103 @@ def test_roads_not_in_operation_are_ignored(all_releases) -> None:
         session.rollback()
 
     assert outcome.status == "no_match"  # nic nie jest „eksploatowany”: ani przecięcie, ani sąsiedztwo nie liczą się jako droga
+
+
+# --- odsiew po częściach obrysu (działki o tysiącach wierzchołków) --------------------------------------
+
+_CENTRE = (500_000.0, 500_000.0)
+# Ten sam warunek, odległości i kolejność bez odsiewu: wzorzec, z którym adapter musi się zgadzać.
+_REFERENCE_NEAREST = text(
+    """
+    SELECT r.local_id, ST_Distance(r.geometry, p.geom), ST_Intersects(r.geometry, p.geom), ST_Touches(r.geometry, p.geom)
+    FROM bdot_roads r, (SELECT ST_GeomFromText(:wkt, 2180) AS geom) p
+    WHERE r.data_release_id = :release_id AND r.existence_category = 'eksploatowany' AND ST_DWithin(r.geometry, p.geom, :radius)
+    ORDER BY r.geometry <-> p.geom, r.local_id
+    LIMIT 25
+    """
+)
+
+
+def _star(radius: float, vertices: int, centre: tuple[float, float] = _CENTRE) -> Polygon:
+    """Poszarpany, poprawny wielokąt: promień zmienia się o 1% między kolejnymi wierzchołkami."""
+    x, y = centre
+    return Polygon(
+        (x + radius * (1 + 0.01 * (k % 7) / 7) * math.cos(2 * math.pi * k / vertices),
+         y + radius * (1 + 0.01 * (k % 7) / 7) * math.sin(2 * math.pi * k / vertices))
+        for k in range(vertices)
+    )
+
+
+def _replace_roads(session, roads: list[LineString]) -> BdotReleaseRef:
+    """Zastępuje osie wydania syntetycznymi; wywołujący wycofuje transakcję."""
+    release = PostgisBdotIndex(session, statement_timeout_ms=5000).release_for(
+        corpus_parcels()["real-005-126105-9-0001-580-4"].wkt
+    )
+    session.execute(text("DELETE FROM bdot_roads WHERE data_release_id = :id"), {"id": release.data_release_id})
+    session.execute(
+        text(
+            "INSERT INTO bdot_roads (data_release_id, local_id, existence_category, geometry) "
+            "VALUES (:id, :local_id, 'eksploatowany', ST_Multi(ST_GeomFromText(:wkt, 2180)))"
+        ),
+        [{"id": release.data_release_id, "local_id": f"S{n:05d}", "wkt": road.wkt} for n, road in enumerate(roads)],
+    )
+    return release
+
+
+def _synthetic_roads() -> list[LineString]:
+    x, y = _CENTRE
+    grid = [LineString([(x + i, y + j), (x + i + 40, y + j + 25)]) for i in range(-1400, 1400, 130) for j in range(-1400, 1400, 130)]
+    return grid + [
+        LineString([(x - 2000, y), (x + 2000, y)]),  # przecina
+        LineString([(x + 3000, y), (x + 3000, y + 100)]),  # styka się z krawędzią prostokąta
+        LineString([(x + 3125, y), (x + 3125, y + 100)]),  # dokładnie na promieniu 25 m od niego
+        LineString([(x + 3125.001, y), (x + 3125.001, y + 50)]),  # tuż za promieniem
+    ]
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "parcel",
+    [
+        pytest.param(box(_CENTRE[0] + 3000, _CENTRE[1], _CENTRE[0] + 3100, _CENTRE[1] + 100), id="touching-and-at-radius"),
+        pytest.param(box(_CENTRE[0] - 20, _CENTRE[1] - 20, _CENTRE[0] + 20, _CENTRE[1] + 20), id="crossed"),
+        pytest.param(_star(1200.0, 4443), id="many-vertices"),
+        pytest.param(Polygon(_star(1200.0, 3000).exterior.coords, [_star(600.0, 900).exterior.coords]), id="hole"),
+        pytest.param(MultiPolygon([_star(90.0, 500), _star(200.0, 700, (_CENTRE[0] + 900, _CENTRE[1] + 900))]), id="multipart"),
+        pytest.param(Polygon([(499_900, 499_900), (500_100, 500_100), (500_100, 499_900), (499_900, 500_100)]), id="invalid"),
+    ],
+)
+def test_the_prefilter_returns_exactly_what_the_full_outline_query_returns(all_releases, parcel) -> None:
+    found = 0
+    with SessionLocal() as session:
+        release = _replace_roads(session, _synthetic_roads())
+        index = PostgisBdotIndex(session, statement_timeout_ms=20_000)
+        for radius in (25.0, 100.0, 500.0):
+            expected_rows = session.execute(
+                _REFERENCE_NEAREST, {"wkt": parcel.wkt, "release_id": release.data_release_id, "radius": radius}
+            ).all()
+            actual = index.nearest(release, parcel.wkt, radius, 25)
+            found += len(actual)
+            assert [(r.road_id, r.distance_m, r.intersects, r.touches) for r in actual] == [tuple(row) for row in expected_rows]
+        session.rollback()
+    assert found
+
+
+@pytest.mark.integration
+def test_a_parcel_with_thousands_of_vertices_answers_within_the_time_limit(all_releases) -> None:
+    """Osie w narożnikach prostokąta otaczającego (poza promieniem) kosztowały pełne liczenie odległości od obrysu."""
+    x, y = _CENTRE
+    corners = [  # łamane o 300 wierzchołkach, jak gęste osie BDOT10k
+        LineString([(x + sx * (2550 + i * 16 + k * 0.05), y + sy * (2550 + j * 16 + (k % 3) * 0.2)) for k in range(300)])
+        for sx in (-1, 1) for sy in (-1, 1) for i in range(20) for j in range(20)
+    ]
+    near = LineString([(x - 10, y), (x + 10, y)])
+    with SessionLocal() as session:
+        release = _replace_roads(session, [*corners, near])
+        rows = PostgisBdotIndex(session, statement_timeout_ms=1000).nearest(release, _star(3000.0, 20_000).wkt, 25.0, 25)
+        session.rollback()
+
+    assert [(row.road_id, row.distance_m) for row in rows] == [(f"S{len(corners):05d}", 0.0)]
 
 
 # --- awarie źródła: żadna nie kończy się „brakiem drogi” ----------------------------------------------

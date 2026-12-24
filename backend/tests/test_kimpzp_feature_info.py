@@ -123,6 +123,68 @@ def test_old_oms_error_response_stays_unavailable_never_no_match() -> None:
     assert not result.acts
 
 
+# Ogólny komunikat błędu usługi (bez danych działki), zaobserwowany 2026-12-24 w odpowiedziach HTTP 200.
+SERVER_EXCEPTION = "<hr/><ServerException>Layer(s) not valid</ServerException>\n"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        SERVER_EXCEPTION,
+        "<ServerException>Layer(s) not valid</ServerException>",
+        '<hr/><SERVEREXCEPTION code="x">Layer(s) not valid</SERVEREXCEPTION>',
+        "<hr/><ServerException/>",
+    ],
+)
+def test_server_exception_is_a_service_error(text: str) -> None:
+    result = parse_kimpzp_feature_info(text)
+
+    assert result.status == "unavailable"
+    assert result.reason_codes == ("KIMPZP_SERVICE_ERROR",)
+    assert not result.acts and not result.zone_symbols
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "<hr/><p>Server exception: Layer(s) not valid</p>",
+        "<hr/><p>&lt;ServerException&gt;Layer(s) not valid&lt;/ServerException&gt;</p>",
+        "<hr/><ServerExceptionLog>Layer(s) not valid</ServerExceptionLog>",
+        "Layer(s) not valid",
+    ],
+)
+def test_words_of_the_error_without_the_tag_stay_unrecognized(text: str) -> None:
+    result = parse_kimpzp_feature_info(text)
+
+    assert result.status == "unknown"
+    assert result.reason_codes == ("KIMPZP_UNRECOGNIZED_RESPONSE",)
+
+
+def test_server_exception_next_to_other_services_follows_the_partial_error_rule() -> None:
+    with_act = parse_kimpzp_feature_info(SERVER_EXCEPTION + _read("krakow_126105_9.0001.580_4.html"))
+    assert with_act.status == "available"
+    assert _numbers(with_act) == ["XII/131/11"]
+    assert with_act.reason_codes == ("KIMPZP_PARTIAL_SERVICE_ERROR",)
+
+    # „Brak wyniku” innej usługi nie unieważnia błędu: nigdy „brak planu”.
+    without_act = parse_kimpzp_feature_info(SERVER_EXCEPTION + _read("ruciane_nida_281604_5.0011.107.html"))
+    assert without_act.status == "unavailable"
+    assert without_act.reason_codes == ("KIMPZP_SERVICE_ERROR",)
+
+
+def test_empty_geoserver_output_page_stays_unknown() -> None:
+    """Czy strona z samym tytułem GeoServera oznacza brak planu — otwarta decyzja właściciela."""
+    page = (
+        "<hr/><html><head><title>GeoServer GetFeatureInfo output</title></head>"
+        "<style type=\"text/css\">table.featureInfo { border: 0; }</style><body></body></html>"
+    )
+
+    result = parse_kimpzp_feature_info(page)
+
+    assert result.status == "unknown"
+    assert result.reason_codes == ("KIMPZP_UNRECOGNIZED_RESPONSE",)
+
+
 def test_warsaw_no_result_is_unknown_not_no_plan() -> None:
     """Od 2026-12-16 usługa zwraca dla całej Warszawy „brak wyniku” (także w planie w mocy z RU)."""
     result = parse_kimpzp_feature_info(_read("warszawa_146510_8.0502.1_3.html"))

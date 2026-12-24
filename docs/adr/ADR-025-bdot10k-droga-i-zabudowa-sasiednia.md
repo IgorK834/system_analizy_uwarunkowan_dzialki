@@ -37,6 +37,11 @@ Backlog zakładał dwa osobne źródła: najbliższą drogę (BK-305, początkow
    silniejsza relacja, potem identyfikator. Wynik niesie promień, w którym znaleziono drogę, listę sprawdzonych promieni, kategorię zarządzania, klasę drogi, numer, nazwę ulicy, wersję obiektu i wydanie.
    **Nie istnieje pole „prawny dostęp do drogi publicznej” w żadnym kontrakcie** (API, cache, UI, PDF, pakiet audytowy); każda postać wyniku niesie zdanie: „Bliskość lub sąsiedztwo geometryczne nie jest potwierdzeniem prawnego
    dostępu działki do drogi publicznej.” (testy sprawdzają brak takiego pola w schemacie, odpowiedzi API, szablonie i treści PDF, pakiecie audytowym oraz w komponentach UI).
+   Uzupełnienie 2026-12-24: zapytanie o najbliższe osie najpierw odsiewa kandydatów po częściach obrysu
+   (`ST_Subdivide`, najwyżej 128 wierzchołków, zapas 1 m), a dopiero na nich liczy ten sam warunek, odległości i
+   kolejność na pełnym obrysie (geometria niepoprawna nie jest dzielona). Obrys o 4443 wierzchołkach i ok. 5554 ha
+   porównywał pełną odległość z każdą osią z prostokąta otaczającego (ok. 1600) i przekraczał limit 3 s; wynik
+   zapytania i limit bez zmian.
 6. **Zabudowa:** pierścienie `buffer(działka, r) − działka` (okrągły, `quad_segs = 16`) dla r = 50/100/200 m, statystyki kumulatywne; budynek w pierścieniu, gdy pole jego części > 0,01 m² (unikalne identyfikatory), pole sumy
    (union) nie liczy nakładających się obrysów podwójnie; budynek wystający poza działkę liczy się na działce i w pierścieniu; wskaźnik pokrycia działki jest „wynikiem obliczenia, nie oceną prawną”. Do tabeli i mapy trafia
    do 100 budynków (na działce i w buforze 50 m); statystyki obejmują wszystkie. Przekroczenie limitu kandydatów (20 000) to `unavailable`, nie zaniżona liczba. Nie zapisujemy nazw, właścicieli ani identyfikatorów ewidencyjnych
