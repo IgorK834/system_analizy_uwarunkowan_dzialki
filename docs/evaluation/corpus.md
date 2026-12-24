@@ -199,10 +199,12 @@ nie dowodzą poprawności aplikacji.
 | OUZ live (tp/fp/fn/tn) | 4/0/0/2 | 6/0/1/14 |
 
 Liczby live w tabeli pochodzą z 2026-12-22; powtórny przebieg z 2026-12-23 opisuje
-[porównanie](results/reference-corpus-v2/live-2026-12-23/comparison.md), a najnowszy, z 2026-12-24 na commicie `0ae7593`,
-[porównanie z 2026-12-23](results/reference-corpus-v2/live-2026-12-24/comparison.md): klasa strefy 29/33 po ponowieniu
-(próg 0,95 niespełniony), powódź i przyroda `unknown` w 0/63 udanych analiz, jedna analiza bez odpowiedzi (503, ULDK),
-`complete` 0/63.
+[porównanie](results/reference-corpus-v2/live-2026-12-23/comparison.md), przebieg z 2026-12-24 na commicie `0ae7593`
+[porównanie z 2026-12-23](results/reference-corpus-v2/live-2026-12-24/comparison.md), a najnowszy, z tego samego dnia na
+commicie `5971100`, po imporcie BDOT10k dla 17 powiatów,
+[porównanie przebiegów 2026-12-24](results/reference-corpus-v2/live-2026-12-24-b/comparison.md): klasa strefy 29/33
+(próg 0,95 niespełniony), powódź i przyroda `unknown` w 0/64, teren w 2/64, 64 × HTTP 200, `complete` 8/64 (bez
+BDOT10k było to niemożliwe), strefa MPZP dla 8 działek zamiast 13 (inne odpowiedzi KIMPZP).
 
 Przypadki `unknown` w live (awarie ISOK/GDOŚ) nie wchodzą do macierzy. Live smoke: 64 × HTTP 200, zero 5xx, 0
 analiz `complete`. Ewaluator w trybie live liczył dotąd obiekty „w pobliżu” (AU-205/206, `proximity_status=near`) jako

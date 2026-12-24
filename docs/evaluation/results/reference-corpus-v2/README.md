@@ -1,4 +1,4 @@
-# Korpus referencyjny 2.0 (AU-608): przebiegi z 2026-12-22, 2026-12-23 i 2026-12-24
+# Korpus referencyjny 2.0 (AU-608): przebiegi z 2026-12-22, 2026-12-23 i 2026-12-24 (dwa)
 
 Wartości oczekiwane 34 nowych działek wyznaczył model, nie na ślepo, bez przeglądu człowieka. **Żadna liczba z tego
 katalogu nie dowodzi poprawności aplikacji ani ogólności**; obie części korpusu raportowane są osobno.
@@ -20,6 +20,11 @@ niezatwierdzonymi zmianami AU-608 na bazie `ee5912f`). W przebiegu offline `comm
   [porównanie z 2026-12-23](live-2026-12-24/comparison.md). Próg nadal niespełniony (29/33 po ponowieniu), powódź i
   przyroda `unknown` w 0/63 udanych analiz, 1 × HTTP 503 (ULDK) na przejście, `complete` 0/63 (bez importu BDOT10k nie
   może być inaczej). Dwa pojedyncze przebiegi nie dowodzą przyczyny poprawy.
+- `live-2026-12-24-b/` — przebieg z tego samego dnia na commicie `5971100`, ta sama metoda, limit klienta 600 s, po
+  imporcie BDOT10k dla 17 powiatów, jedno ponowienie 2 działek:
+  [porównanie przebiegów 2026-12-24](live-2026-12-24-b/comparison.md). Próg nadal niespełniony (29/33), 64 × HTTP 200,
+  powódź i przyroda `unknown` w 0/64, teren w 2/64 (limit usługi NMT), `complete` 8/64 (dzięki danym BDOT10k; bez nich
+  niemożliwe), strefa MPZP dla 8 działek zamiast 13 (inne odpowiedzi KIMPZP).
 
 Polecenia (przebieg 2026-12-22):
 

@@ -1,6 +1,6 @@
 # Ograniczenia i wnioski
 
-> **Status: WERSJA ROBOCZA** (issue #360), stan na 2026-12-24. Najnowsze liczby live korpusu 64 działek: 2026-12-24, commit `0ae7593`.
+> **Status: WERSJA ROBOCZA** (issue #360), stan na 2026-12-24. Najnowsze liczby live korpusu 64 działek: 2026-12-24, commit `5971100` (drugi przebieg tego dnia).
 >
 > Brakuje następujących dowodów. Bez nich część wniosków pozostaje otwarta.
 >
@@ -26,8 +26,8 @@ Ważne skróty: miejscowy plan zagospodarowania przestrzennego (MPZP), plan ogó
 ## 2. Główne wnioski
 
 1. Na zamrożonych danych potwierdzono dwie własności: w przetestowanych scenariuszach awarie źródeł nie dawały fałszywego „brak ograniczeń” (sekcja 4.1, wyjątki w 3.7), a raport można odtworzyć bajt w bajt z zapisanej analizy (sekcja 4.2).
-2. Wyniki na żywych usługach są słabsze niż offline. Na korpusie 64 działek zgodność klasy strefy wyniosła 2026-12-24 0,879 (29/33, po jednym ponowieniu; 28/32 w pierwszym przejściu) wobec wymaganego 0,95; 2026-12-23 tyle samo, 2026-12-22 0,848 (28/33) ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md)). **Próg nie został spełniony.**
-3. Żadna analiza live nie była kompletna (status `complete`: 0/63 po ponowieniu, 2026-12-24). W tym stanowisku pomiarowym nie mogła być: bez importu BDOT10k trzech sekcji brakuje w każdej analizie. Jedna analiza na przejście zakończyła się błędem HTTP 503 (brak odpowiedzi ULDK; [porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md)). System zwracał wyniki częściowe i wskazywał braki.
+2. Wyniki na żywych usługach są słabsze niż offline. Na korpusie 64 działek zgodność klasy strefy wyniosła 2026-12-24 (commit `5971100`) 0,879 (29/33, w obu przejściach) wobec wymaganego 0,95; wcześniej tego dnia (`0ae7593`) i 2026-12-23 po ponowieniu tyle samo, 2026-12-22 0,848 (28/33) ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24-b/comparison.md)). **Próg nie został spełniony.**
+3. Kompletnych analiz live jest mało: w najnowszym przebiegu (2026-12-24, `5971100`) status `complete` miało 8 z 64, po raz pierwszy po imporcie BDOT10k dla 17 powiatów; bez tego importu (wcześniejsze przebiegi, 0/63) trzech sekcji brakowało w każdej analizie. Najczęściej blokowały MPZP (46 z 56 niekompletnych) i POG (30) ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24-b/comparison.md)). `complete` nie oznacza, że wynik jest poprawny. System zwracał wyniki częściowe i wskazywał braki.
 4. Parser MPZP czyta wartości dobrze na zbiorze rozwojowym, ale cały tor „od działki do wartości” jest słaby (sekcja 3.5).
 5. System nie dorównuje szerokością serwisom komercyjnym. Jego przewagą, której u porównywanych serwisów nie zweryfikowano, jest możliwość sprawdzenia pochodzenia wyniku (sekcja 6).
 
@@ -37,7 +37,7 @@ Ważne skróty: miejscowy plan zagospodarowania przestrzennego (MPZP), plan ogó
 
 Większość analiz wymaga zapytań do usług państwowych i gminnych. Ich awaria zmniejsza zakres wyniku.
 
-- W przebiegu live 2026-12-23 (jedna analiza naraz) sekcja ochrony przyrody miała status `unknown` w 48 z 63 udanych analiz w pierwszym przejściu i w 52 z 64 po jednym ponowieniu, a sekcja powodziowa odpowiednio w 15 z 63 i 13 z 64 ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-23/comparison.md)). Po zmianach w obsłudze GDOŚ i ISOK, 2026-12-24, obie sekcje były `unknown` w 0 z 63 udanych analiz w obu przejściach ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md)). Część poprawy sekcji powodziowej da się przypisać zmianie kodu (13 działek przeszło nową ścieżką dla odpowiedzi ponad limit); dla przyrody przypisanie jest tylko prawdopodobne, bo dwa pojedyncze przebiegi w różnych dniach nie dowodzą przyczyny. W tym samym przebiegu 2026-12-24 status terenu był `unknown` w 14 z 63 analiz.
+- W przebiegu live 2026-12-23 (jedna analiza naraz) sekcja ochrony przyrody miała status `unknown` w 48 z 63 udanych analiz w pierwszym przejściu i w 52 z 64 po jednym ponowieniu, a sekcja powodziowa odpowiednio w 15 z 63 i 13 z 64 ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-23/comparison.md)). Po zmianach w obsłudze GDOŚ i ISOK, 2026-12-24, obie sekcje były `unknown` w 0 z 63 udanych analiz w obu przejściach ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md)). Część poprawy sekcji powodziowej da się przypisać zmianie kodu (13 działek przeszło nową ścieżką dla odpowiedzi ponad limit); dla przyrody przypisanie jest tylko prawdopodobne, bo dwa pojedyncze przebiegi w różnych dniach nie dowodzą przyczyny. W tym samym przebiegu 2026-12-24 status terenu był `unknown` w 14 z 63 analiz. W powtórzeniu na `5971100` powódź i przyroda były `unknown` w 0 z 64, a teren w 2 z 64 (działki ponad 5500 ha, limit usługi NMT); dla większości dużych działek nadal nie ma rzeźby terenu ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24-b/comparison.md)).
 - W drugim pomiarze wydajności 2026-12-10 analiza bez pamięci podręcznej nie powiodła się w 9 z 20 prób, z błędami serwera wynikającymi z niedostępności źródeł. Czas udanych prób: mediana 47,7 s, maksimum 204 s ([wyniki](../evaluation/results/performance/2026-12-10-live-run2/summary.md), [opis warunków](../evaluation/results/performance/README.md)).
 - Ten sam kod bez sieci, na zamrożonych odpowiedziach: mediana 213 ms (30/30 udanych; [wyniki](../evaluation/results/performance/2026-12-10-frozen/summary.md)). Czas analizy zależy więc głównie od usług zewnętrznych. Pomiar wykonano na jednym komputerze, bez modelu językowego.
 - Usługa gminna za KIMPZP dla Bielska-Białej zwracała błąd w 5 kolejnych cotygodniowych przebiegach od 2026-11-16 do 2026-12-14 ([rejestr awarii](../operations/kimpzp-outages.json)).
@@ -49,13 +49,13 @@ Większość analiz wymaga zapytań do usług państwowych i gminnych. Ich awari
 
 - W próbce 120 aktów MPZP z RU żaden nie miał atrybutów parametrów ani wydzieleń ([badanie z 2026-11-11](../research/mpzp-parser-improvement-report.md), próbka mała i skupiona, nie jest oszacowaniem dla kraju).
 - Na 30 działkach korpusu 1.0 (nagrania z 2026-11-25) KIMPZP wskazał akt dla 18, łącze do uchwały dla 4, a błąd usługi zwrócił dla 11. RU pokazywał akt przecinający działkę dla 3 ([tabela](../data_sources/mpzp_contracts.md)).
-- W przebiegu live 2026-12-24 strefę MPZP dostało 13 z 64 działek (2026-12-23: 12; 2026-12-22: 11; [porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md)). Nie wiadomo, ile z pozostałych działek jest objętych planem. Liczba 13/64 nie jest więc miarą czułości.
+- W przebiegu live 2026-12-24 strefę MPZP dostało 13 z 64 działek (2026-12-23: 12; 2026-12-22: 11; [porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md)). Nie wiadomo, ile z pozostałych działek jest objętych planem. Liczba 13/64 nie jest więc miarą czułości. W powtórzeniu 2026-12-24 (`5971100`) strefę dostało 8 z 64 działek, bez zmiany kodu MPZP: dla sprawdzonych działek usługa powiatowa odpowiadała przez KIMPZP wyjątkiem „Layer(s) not valid” albo pustą stroną, a system zwracał `unknown` ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24-b/comparison.md)).
 
 **POG.** Plan ogólny istnieje tylko dla części gmin.
 
 - Import krajowy z 2026-10-13/14 objął 464 aktywne akty w 461 gminach: 327 wiążących, 112 w opracowaniu, 25 projektów. Jeden akt odrzuciła kontrola jakości z powodu błędnej wartości w źródle ([odbiór](../evaluation/pog-national-verification.md)). Liczby opisują stan z tego dnia.
 - Brak aktu w RU nie dowodzi braku planu. System pokazuje wtedy „nieustalony”.
-- W przebiegach live 2026-12-22, 2026-12-23 i 2026-12-24 strefy POG dostało 36 z 64 działek, po imporcie POG dla dziesięciu gmin (w pierwszym przejściu 12-23, [live smoke](../evaluation/results/reference-corpus-v2/live-2026-12-23/first-pass/live-smoke.md); [opis](../evaluation/results/reference-corpus-v2/README.md)).
+- W przebiegach live 2026-12-22, 2026-12-23 i 2026-12-24 strefy POG dostało 36 z 64 działek (w powtórzeniu na `5971100` 37, bo wszystkie 64 miały odpowiedź), po imporcie POG dla dziesięciu gmin (w pierwszym przejściu 12-23, [live smoke](../evaluation/results/reference-corpus-v2/live-2026-12-23/first-pass/live-smoke.md); [opis](../evaluation/results/reference-corpus-v2/README.md)).
 
 Inne dane lokalne (BDOT10k) są dostępne tylko dla zaimportowanych powiatów ([ADR-025](../adr/ADR-025-bdot10k-droga-i-zabudowa-sasiednia.md)).
 
@@ -67,18 +67,18 @@ Także nieosobowe atrybuty EGiB (pole ewidencyjne, klasoużytki) są niedostępn
 
 ### 3.4. Różnica między offline a live
 
-| Metryka (korpus 2.0, 64 działki) | Offline | Live 2026-12-22 | Live 2026-12-23, pierwsze przejście | Live 2026-12-23, po ponowieniu | Live 2026-12-24, pierwsze przejście | Live 2026-12-24, po ponowieniu |
-|---|---:|---:|---:|---:|---:|---:|
-| identyfikacja działki | 64/64 | 64/64 | 63/64 (błąd 500) | 64/64 | 63/64 (błąd 503) | 63/64 (błąd 503) |
-| klasa strefy (próg 0,95) | 33/33 | **28/33** | **28/32** | **29/33** | **28/32** | **29/33** |
-| warunki binarne (powódź, przyroda, obszar uzupełnienia zabudowy): czułość | 1,000 | 34/35 | 30/31 | 28/29 | 59/60 | 59/60 |
-| kompletność pól (mianownik 1152) | 0,655 | 0,633 | 0,597 | 0,610 | 0,717 | 0,725 |
+| Metryka (korpus 2.0, 64 działki) | Offline | Live 2026-12-22 | Live 2026-12-23, pierwsze przejście | Live 2026-12-23, po ponowieniu | Live 2026-12-24, pierwsze przejście | Live 2026-12-24, po ponowieniu | Live 2026-12-24 b (`5971100`), pierwsze przejście | Live 2026-12-24 b, po ponowieniu |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| identyfikacja działki | 64/64 | 64/64 | 63/64 (błąd 500) | 64/64 | 63/64 (błąd 503) | 63/64 (błąd 503) | 64/64 | 64/64 |
+| klasa strefy (próg 0,95) | 33/33 | **28/33** | **28/32** | **29/33** | **28/32** | **29/33** | **29/33** | **29/33** |
+| warunki binarne (powódź, przyroda, obszar uzupełnienia zabudowy): czułość | 1,000 | 34/35 | 30/31 | 28/29 | 59/60 | 59/60 | 60/61 | 60/61 |
+| kompletność pól (mianownik 1152) | 0,655 | 0,633 | 0,597 | 0,610 | 0,717 | 0,725 | 0,748 | 0,748 |
 
-Źródło: [porównanie 2026-12-23 z 2026-12-24](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md), [raport 2026-12-24 po ponowieniu](../evaluation/results/reference-corpus-v2/live-2026-12-24/after-retry/report.md), [porównanie z 2026-12-22](../evaluation/results/reference-corpus-v2/live-2026-12-23/comparison.md), [raport po ponowieniu](../evaluation/results/reference-corpus-v2/live-2026-12-23/after-retry/report.md), [offline i live po ponowieniu](../evaluation/results/reference-corpus-v2/live-2026-12-23/after-retry/offline-vs-live.md), [raport z 2026-12-22](../evaluation/results/reference-corpus-v2/live/report.md). „Po ponowieniu” to ostatnia odpowiedź każdej działki; ponowienie poprawiło część sekcji, a część pogorszyło.
+Źródło: [porównanie przebiegów 2026-12-24](../evaluation/results/reference-corpus-v2/live-2026-12-24-b/comparison.md), [raport 2026-12-24 b po ponowieniu](../evaluation/results/reference-corpus-v2/live-2026-12-24-b/after-retry/report.md), [porównanie 2026-12-23 z 2026-12-24](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md), [raport 2026-12-24 po ponowieniu](../evaluation/results/reference-corpus-v2/live-2026-12-24/after-retry/report.md), [porównanie z 2026-12-22](../evaluation/results/reference-corpus-v2/live-2026-12-23/comparison.md), [raport po ponowieniu](../evaluation/results/reference-corpus-v2/live-2026-12-23/after-retry/report.md), [offline i live po ponowieniu](../evaluation/results/reference-corpus-v2/live-2026-12-23/after-retry/offline-vs-live.md), [raport z 2026-12-22](../evaluation/results/reference-corpus-v2/live/report.md). „Po ponowieniu” to ostatnia odpowiedź każdej działki; ponowienie poprawiło część sekcji, a część pogorszyło.
 
 **Wyniki offline nie dowodzą poprawności.** Dla 34 nowych działek te same reguły wyznaczyły zamrożone obserwacje i wartości oczekiwane, więc zgodność jest w dużej mierze tautologiczna ([opis](../evaluation/results/reference-corpus-v2/README.md)). Także w korpusie 1.0 udziały stref są w narzędziu oceny odczytem zapisanych obserwacji, a nie ponownym przecięciem ([raport poprawności](../evaluation/results/accuracy/report.md)).
 
-W przebiegach 2026-12-23 i 2026-12-24 (po ponowieniu) klasy stref różnią się od wartości oczekiwanych w czterech przypadkach ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-23/comparison.md)):
+W przebiegach 2026-12-23 i obu z 2026-12-24 (po ponowieniu) klasy stref różnią się od wartości oczekiwanych w czterech przypadkach ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-23/comparison.md)):
 
 - `real-045`, `real-048`, `real-049`: w tabeli stref brak pasków poniżej 1–3 m², obecnych w wartościach oczekiwanych. Przyczyną jest przesunięcie o około 4 mm między przeliczeniem układu w aplikacji i na serwerze źródła; aplikacja zachowuje te paski osobno jako resztki topologiczne ([opis](../evaluation/results/reference-corpus-v2/README.md)).
 - `real-007`: inny zestaw symboli MPZP w Krakowie (oczekiwano `KD/L+T`, `U.11`, `ZP.4`; otrzymano `U.9`, `ZP.4`). Przyczyna nie jest tu zbadana.
@@ -87,7 +87,7 @@ Piąta różnica z 2026-12-22, `real-051` (odrzucone całe wydanie POG przez zao
 
 Przebieg 2026-12-23 ujawnił też błąd aplikacji: dla działki stykającej się z użytkiem ekologicznym zaokrąglenie odległości do zera kończyło całą analizę błędem HTTP 500 (`real-037`; [porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-23/comparison.md)). Kodu w ramach pomiaru nie zmieniano. Błąd naprawiono w commicie `4c258e9`; 2026-12-24 ta działka zwróciła HTTP 200 ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md)).
 
-Przebieg 2026-12-24 ujawnił dwie inne usterki: dla działki o 4436 punktach granicznych zapytanie o wysokości nie mieści się w adresie żądania i sekcja terenu jest `unknown`, a narzędzie ewaluacji paruje jedną cechę przyrodniczą błędnie, co zawyża średni błąd pola ryzyka ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md), defekty 1 i 2).
+Przebieg 2026-12-24 ujawnił dwie inne usterki: dla działki o 4436 punktach granicznych zapytanie o wysokości nie mieści się w adresie żądania i sekcja terenu jest `unknown`, a narzędzie ewaluacji paruje jedną cechę przyrodniczą błędnie, co zawyża średni błąd pola ryzyka ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md), defekty 1 i 2). Obie usterki poprawiono przed powtórzeniem na `5971100`, w którym ujawniły się inne: nierozpoznane komunikaty wyjątku i puste odpowiedzi KIMPZP oraz przekroczenie limitu czasu zapytania o drogi dla działki ok. 5554 ha ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-24-b/comparison.md)).
 
 ### 3.5. Jakość parsera MPZP
 
@@ -176,7 +176,7 @@ Na 13 działkach z trzech gmin z zamrożonymi geometriami stref przypisanie po c
 
   > **DO UZUPEŁNIENIA po #359:** zgodność drugiej sesji (13 przypadków) z pierwszą, próg zgodności przyjęty przed pomiarem, wynik przeglądu 34 działek.
 
-- **Trzy przebiegi live, po jednym dziennie.** Nie mierzą zmienności usług. Przebieg z 2026-12-22 nie ma zapisanego identyfikatora commita, przebieg z 2026-12-23 wykonano na `4b5f82e`, przebieg z 2026-12-24 na `0ae7593` ([opis](../evaluation/results/reference-corpus-v2/README.md)).
+- **Cztery przebiegi live (dwa z nich 2026-12-24).** Nie mierzą zmienności usług. Przebieg z 2026-12-22 nie ma zapisanego identyfikatora commita, przebieg z 2026-12-23 wykonano na `4b5f82e`, przebiegi z 2026-12-24 na `0ae7593` i `5971100` ([opis](../evaluation/results/reference-corpus-v2/README.md)).
 - **Zmiany kodu po pomiarach.** Każda liczba dotyczy wersji z daty pomiaru, nie obecnego commita.
 
 ## 6. Tabela parytetu
@@ -221,7 +221,7 @@ Pytania pochodzą z [planu pracy](../../backlog.md) (sekcja 4).
 
 | Pytanie | Odpowiedź na obecnych dowodach | Stan |
 |---|---|---|
-| RQ1. Poprawność przestrzenna | pole i obwód działki zgodne (największy błąd pola poniżej 0,001 m², 30 działek, offline); klasa strefy live 29/33 po ponowieniu, 2026-12-24 ([raport](../evaluation/results/accuracy/report.md), [live](../evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md)) | częściowa; czeka na #359 |
+| RQ1. Poprawność przestrzenna | pole i obwód działki zgodne (największy błąd pola poniżej 0,001 m², 30 działek, offline); klasa strefy live 29/33 po ponowieniu, 2026-12-24 ([raport](../evaluation/results/accuracy/report.md), [live](../evaluation/results/reference-corpus-v2/live-2026-12-24-b/comparison.md)) | częściowa; czeka na #359 |
 | RQ2. Centroid a pełne przecięcie | centroid pomija strefę w 5/13 ([eksperyment](../evaluation/results/au112-113/centroid/report.md)) | odpowiedź dla małej próby |
 | RQ3. Niepełne źródła | 167/167 poprawnych degradacji ([wyniki](../evaluation/results/failure-injection/README.md)) | odpowiedź dla przewidzianych awarii |
 | RQ4. Ekstrakcja z dokumentów | wynik rozwojowy 248/250 czułości; symbole bez podpowiedzi 11/47 ([raport](../evaluation/results/mpzp-ai-live-2026-11-10/v3/report.md)) | **otwarta**; czeka na #358 |
