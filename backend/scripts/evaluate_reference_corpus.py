@@ -545,47 +545,71 @@ def _share_by_symbol(zones: Sequence[object]) -> dict[object, float]:
     return totals
 
 
+_RiskGroup = tuple[str, list[Mapping[str, Any]], list[Mapping[str, Any]]]
+
+
+def _group_risk_features(expected: object, actual: object) -> list[_RiskGroup]:
+    """Grupuje obiekty ryzyka obu stron po atrybutach tożsamości: ``(etykieta, oczekiwane, faktyczne)``.
+
+    Etykietą jest klasa prawdopodobieństwa albo nazwa formy ochrony; rodzaj
+    ochrony należy do klucza, gdy podaje go wartość oczekiwana. Grupa 1:1 to
+    para, grupa z jedną pustą stroną to brak albo nadmiar obiektu, a każda
+    inna jest niejednoznaczna. Pole powierzchni nigdy nie decyduje o parze,
+    a obiektów grupy nie sumujemy — ich geometrie mogą się pokrywać (np. obszar
+    ptasi i siedliskowy Natura 2000 o tej samej nazwie).
+    Obiekt o tej samej nazwie, lecz innym rodzaju, tworzy parę tylko wtedy,
+    gdy po obu stronach jest jedyny — błąd rodzaju pozostaje wtedy widoczny.
+    Styk granicy (``touches_boundary``, bez wspólnej powierzchni) odkładamy jako
+    obiekt nadmiarowy, gdy pozostałych faktycznych jest tyle, ile oczekiwanych.
+    """
+    expected_items, actual_items = _dict_list(expected), _dict_list(actual)
+    typed = any(item.get("type") is not None for item in expected_items)
+    groups: dict[tuple[object, object], tuple[list[Mapping[str, Any]], list[Mapping[str, Any]]]] = {}
+    for side, items in enumerate((expected_items, actual_items)):
+        for item in items:
+            key = (item.get("class") or item.get("name"), item.get("type") if typed else None)
+            groups.setdefault(key, ([], []))[side].append(item)
+    for name in {name for name, _type in groups if name is not None}:
+        missing = [key for key, (left, right) in groups.items() if key[0] == name and left and not right]
+        extra = [key for key, (left, right) in groups.items() if key[0] == name and right and not left]
+        if len(missing) == len(extra) == 1 and len(groups[missing[0]][0]) == len(groups[extra[0]][1]) == 1:
+            groups[missing[0]][1].extend(groups.pop(extra[0])[1])
+    touches: list[_RiskGroup] = []
+    for (name, _kind), (left, right) in groups.items():
+        solid = [item for item in right if item.get("touches_boundary") is not True]
+        if left and len(solid) == len(left) < len(right):
+            touches.append((f"{name}|styk", [], [item for item in right if item not in solid]))
+            right[:] = solid
+    names = [name for name, _type in groups]
+    return [
+        (f"{name}|{kind}" if names.count(name) > 1 else f"{name}", left, right)
+        for (name, kind), (left, right) in sorted(groups.items(), key=lambda entry: not entry[1][0])
+    ] + touches
+
+
 def _risk_errors(
     expected: Mapping[str, Any], actual: Mapping[str, Any]
 ) -> tuple[list[float], list[float]]:
     """Błędy pola [m²] i udziału [pp] dopasowanych obiektów ryzyka.
 
-    Obiekty dopasowuje się po klasie (klasa prawdopodobieństwa albo nazwa
-    formy ochrony), a przy remisie — po najmniejszej różnicy pola. Obiekty bez
-    pary nie wchodzą do błędu pola; są widoczne w confusion matrix.
+    Dopasowanie opisuje ``_group_risk_features``. Grupy niejednoznaczne i
+    obiekty bez pary nie wchodzą do błędu; są widoczne w porównaniu pól.
     """
     expected_values = expected.get("values")
     actual_values = actual.get("values")
     if not isinstance(expected_values, Mapping) or not isinstance(actual_values, Mapping):
         return [], []
-    expected_features = expected_values.get("features")
-    actual_features = actual_values.get("features")
-    if not isinstance(expected_features, list) or not isinstance(actual_features, list):
-        return [], []
-    remaining = [item for item in actual_features if isinstance(item, Mapping)]
     area_errors: list[float] = []
     share_errors: list[float] = []
-    for expected_feature in expected_features:
-        if not isinstance(expected_feature, Mapping):
+    for _label, left, right in _group_risk_features(
+        expected_values.get("features"), actual_values.get("features")
+    ):
+        if not len(left) == len(right) == 1:
             continue
-        expected_area = expected_feature.get("area")
-        candidates = [
-            item for item in remaining if item.get("class") == expected_feature.get("class")
-        ]
-        if not candidates or not isinstance(expected_area, (int, float)):
-            continue
-        best = min(
-            candidates,
-            key=lambda item: abs(float(item.get("area") or 0.0) - float(expected_area)),
-        )
-        remaining.remove(best)
-        actual_area = best.get("area")
-        if isinstance(actual_area, (int, float)):
-            area_errors.append(abs(float(actual_area) - float(expected_area)))
-        expected_share = expected_feature.get("share")
-        actual_share = best.get("share")
-        if isinstance(expected_share, (int, float)) and isinstance(actual_share, (int, float)):
-            share_errors.append(abs(float(actual_share) - float(expected_share)))
+        for name, errors in (("area", area_errors), ("share", share_errors)):
+            wanted, got = left[0].get(name), right[0].get(name)
+            if _is_number(wanted) and _is_number(got):
+                errors.append(abs(float(got) - float(wanted)))
     return area_errors, share_errors
 
 
@@ -1363,50 +1387,44 @@ def _risk_rows(
     scope = f"{section}.features"
     area_tol = _case_tolerance(case, "intersection_area_abs")
     share_tol = _case_tolerance(case, "share_abs")
-    remaining = list(_dict_list(actual.get("features")))
     rows: list[dict[str, Any]] = []
-    for feature in _dict_list(expected.get("features")):
-        key = feature.get("class") or feature.get("name")
-        candidates = [item for item in remaining if item.get("class") == key]
-        label = f"features[{key}]"
-        if not candidates:
-            rows.append(
-                _field_row(
-                    case_id, section, f"{label}.presence", "categorical", "class",
-                    key, None, 0.0, ambiguous, scope,
-                )
-            )
-            continue
-        expected_area = feature.get("area")
-        best = min(
-            candidates,
-            key=lambda item: abs(
-                float(item.get("area") or 0.0)
-                - float(expected_area if _is_number(expected_area) else 0.0)
-            ),
-        )
-        remaining.remove(best)
-        for name, kind, unit, tolerance in (
-            ("area", "numeric", "square_metre", area_tol),
-            ("share", "numeric", "percentage_point", share_tol),
-            ("severity", "categorical", "class", 0.0),
-            ("type", "categorical", "class", 0.0),
-        ):
-            if name not in feature:
-                continue
-            rows.append(
-                _field_row(
-                    case_id, section, f"{label}.{name}", kind, unit,
-                    feature.get(name), best.get(name), tolerance, ambiguous, scope,
-                )
-            )
-    for item in remaining:
+
+    def add(field: str, kind: str, unit: str, wanted: object, got: object, tolerance: float,
+            excluded: set[str] = ambiguous, row_scope: str = scope) -> None:
         rows.append(
-            _field_row(
-                case_id, section, f"features[{item.get('class')}].presence",
-                "categorical", "class", None, item.get("class"), 0.0, ambiguous, scope,
-            )
+            _field_row(case_id, section, field, kind, unit, wanted, got, tolerance, excluded, row_scope)
         )
+
+    for key, left, right in _group_risk_features(expected.get("features"), actual.get("features")):
+        label = f"features[{key}]"
+        if not right:
+            for feature in left:
+                add(f"{label}.presence", "categorical", "class",
+                    feature.get("class") or feature.get("name"), None, 0.0)
+        elif not left:
+            for feature in right:
+                add(f"{label}.presence", "categorical", "class", None, feature.get("class"), 0.0)
+        elif len(left) == len(right) == 1:
+            feature, match = left[0], right[0]
+            for name, kind, unit, tolerance in (
+                ("area", "numeric", "square_metre", area_tol),
+                ("share", "numeric", "percentage_point", share_tol),
+                ("severity", "categorical", "class", 0.0),
+                ("type", "categorical", "class", 0.0),
+            ):
+                if name in feature:
+                    add(f"{label}.{name}", kind, unit, feature.get(name), match.get(name), tolerance)
+        else:
+            # Kilku obiektów o tej samej tożsamości nie da się sparować: pola obu
+            # stron trafiają do wiersza ``ambiguous``, a ocenie podlega liczność
+            # i — przy równej liczności — cały zbiór pól powierzchni.
+            areas = [sorted((item.get("area") for item in side), key=repr) for side in (left, right)]
+            pairing_scope = f"{section}.{label}"
+            add(f"{label}.pairing", "categorical", "square_metre", areas[0], areas[1], 0.0,
+                ambiguous | {pairing_scope}, pairing_scope)
+            add(f"{label}.count", "count", "count", len(left), len(right), 0.0)
+            if len(left) == len(right):
+                add(f"{label}.areas", "categorical", "square_metre", areas[0], areas[1], 0.0)
     return rows
 
 

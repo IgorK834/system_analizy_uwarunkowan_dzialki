@@ -29,6 +29,11 @@ korytarzy ekologicznych i elektrowni wiatrowych. Trzy ostatnie są oznaczane
 ``informational_only``: aplikacja podaje wyłącznie relację geometryczną i nie
 wyznacza z niej strefy prawnej. Warstwy proponowanych i konsultowanych zmian
 Natura 2000 oraz Mezoregiony pozostają poza zakresem.
+
+Kompletność odpowiedzi (#359). Usługa deklaruje ``CountDefault`` 1 000 000 i podaje dokładne ``numberMatched`` oraz
+``numberReturned`` (pomiar 2026-12-24: 5891 z 5891 obiektów w jednej odpowiedzi). Odpowiedź z mniejszą liczbą cech,
+niż sama deklaruje, albo z odnośnikiem ``next`` unieważnia warstwę (``INCOMPLETE_RESPONSE``); stron nie dopytujemy.
+Bez liczników (brak albo ``unknown``) i bez ``next`` ucięcia poprawnego XML nie da się wykryć.
 """
 
 from __future__ import annotations
@@ -36,6 +41,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import logging
+import re
 from dataclasses import dataclass, replace, field
 from datetime import datetime, timezone
 from typing import Final
@@ -46,6 +52,7 @@ from shapely.geometry.base import BaseGeometry
 from app.core.settings import settings
 from app.modules.analysis.domain.environment import CONTACT_TOLERANCE_M, EnvironmentalProximity, contact_geometry
 from app.schemas.analyze import SourceMetadata
+from app.services.bounded_get import get_bounded
 from app.services.dataset_dates import aggregate_dataset_dates, response_dataset_date
 from app.services.gml import GmlFeature, GmlResponseError, parse_feature_collection
 from app.services.kiut import bbox_from_geometry
@@ -123,6 +130,10 @@ _LAYER_LOCAL_NAME_TO_TYPE: Final[dict[str, str]] = {
 }
 
 _INTERSECTION_AREA_EPSILON_SQM: Final[float] = 1e-6
+# Liczniki i odnośnik ``next`` są atrybutami znacznika głównego kolekcji WFS.
+_ROOT_TAG_RE: Final[re.Pattern[str]] = re.compile(r"<(?:[\w.-]+:)?FeatureCollection\b[^>]*>")
+_PAGING_ATTRIBUTE_RE: Final[re.Pattern[str]] = re.compile(r'\s(numberMatched|numberReturned|next)="([^"]*)"')
+_RESPONSE_HEAD_CHARS: Final[int] = 16_384
 _FULL_COVERAGE_RATIO_THRESHOLD: Final[float] = 0.999
 _RATIO_HIGH_THRESHOLD: Final[float] = 0.5
 _RATIO_MEDIUM_THRESHOLD: Final[float] = 0.1
@@ -168,6 +179,7 @@ GDOS_SOURCE_ID: Final[str] = "gdos"
 REASON_TIMEOUT: Final[str] = "SERVICE_TIMEOUT"
 REASON_HTTP_ERROR: Final[str] = "SERVICE_HTTP_ERROR"
 REASON_INVALID_RESPONSE: Final[str] = "INVALID_RESPONSE"
+REASON_INCOMPLETE_RESPONSE: Final[str] = "INCOMPLETE_RESPONSE"
 
 
 class GdosServiceUnavailableError(Exception):
@@ -425,7 +437,33 @@ async def _fetch_layer(
     response_text, source_url, dates = await _fetch_gdos_response_text(client, params)
     digest = hashlib.sha256(response_text.encode("utf-8")).hexdigest()
     failure = _section_source(source_url, datetime.now(timezone.utc), digest, failed=True)
-    return _parse_layer_response(response_text, type_name, failure), source_url, digest, dates
+    features = _parse_layer_response(response_text, type_name, failure)
+    _require_complete(response_text, len(features), type_name, failure)
+    return features, source_url, digest, dates
+
+
+def _require_complete(text: str, parsed: int, type_name: str, failure_source: SourceMetadata) -> None:
+    """Odrzuca odpowiedź, o której wiadomo, że nie zawiera wszystkich pasujących cech.
+
+    Liczniki ``unknown`` i ich brak niczego nie dowodzą, więc nie odrzucają odpowiedzi.
+    """
+    root = _ROOT_TAG_RE.search(text[:_RESPONSE_HEAD_CHARS])
+    if root is None:
+        return
+    attributes = dict(_PAGING_ATTRIBUTE_RE.findall(root.group()))
+    declared = [
+        int(value) for key, value in attributes.items() if key.startswith("number") and value.isdigit()
+    ]
+    expected = max(declared, default=0)
+    if parsed >= expected and "next" not in attributes:
+        return
+    logger.warning("GDOŚ %s: niepełna odpowiedź (%d z %d cech).", type_name, parsed, expected)
+    raise GdosServiceUnavailableError(
+        f"Niepełna odpowiedź GDOŚ (warstwa {type_name}): odczytano {parsed} z zadeklarowanych {expected} cech"
+        f"{', a serwer wskazuje następną stronę' if 'next' in attributes else ''}.",
+        reason_code=REASON_INCOMPLETE_RESPONSE,
+        source_metadata=failure_source,
+    )
 
 
 async def _fetch_gdos_response_text(
@@ -445,22 +483,15 @@ async def _fetch_gdos_response_text(
     last_error: httpx.HTTPError | None = None
     for attempt in range(GDOS_MAX_ATTEMPTS):
         try:
-            response = await client.get(
+            response, too_large = await get_bounded(
+                client,
                 settings.gdos_wfs_base_url,
                 params=params,
                 timeout=GDOS_TIMEOUT_S,
+                max_bytes=GDOS_MAX_RESPONSE_BYTES,
             )
             response.raise_for_status()
-            declared = response.headers.get("content-length")
-            if declared and declared.isdigit() and int(declared) > GDOS_MAX_RESPONSE_BYTES:
-                raise GdosServiceUnavailableError(
-                    f"Odpowiedź GDOŚ przekracza limit {GDOS_MAX_RESPONSE_BYTES} bajtów.",
-                    reason_code=REASON_INVALID_RESPONSE,
-                    source_metadata=_section_source(
-                        str(response.url), attempted_at, None, failed=True, response_status=response.status_code
-                    ),
-                )
-            if len(response.content) > GDOS_MAX_RESPONSE_BYTES:
+            if too_large:
                 raise GdosServiceUnavailableError(
                     f"Odpowiedź GDOŚ przekracza limit {GDOS_MAX_RESPONSE_BYTES} bajtów.",
                     reason_code=REASON_INVALID_RESPONSE,

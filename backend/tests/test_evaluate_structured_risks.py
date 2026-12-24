@@ -90,7 +90,11 @@ def test_area_errors_match_by_class_and_skip_unmatched() -> None:
         {"class": "Q1", "area": 400.0, "share": None},
         "bad",
     ]}}
-    assert _risk_errors(expected, actual) == ([10.0], [1.0])
+    # Dwóch kandydatów klasy Q1 to para niejednoznaczna: nie wybieramy go po najbliższym polu (#359).
+    assert _risk_errors(expected, actual) == ([], [])
+    single = {"values": {"features": [actual["values"]["features"][0]]}}
+    one = {"values": {"features": [expected["values"]["features"][0], expected["values"]["features"][1]]}}
+    assert _risk_errors(one, single) == ([10.0], [1.0])
     assert _risk_errors({"values": None}, actual) == ([], [])
     assert _risk_errors({"values": {"features": None}}, actual) == ([], [])
 

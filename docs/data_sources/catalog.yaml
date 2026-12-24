@@ -453,7 +453,8 @@ sources:
       wyznaczać odległości do przyłączy. Warstwy sieci są kaskadowane z usług
       powiatowych i widoczne dopiero przy skali 1:1000. Przycięty kontrakt:
       tests/fixtures/source_contracts/kiut_getcapabilities.xml. Proxy:
-      app/services/wms_tiles.py.
+      app/services/wms_tiles.py. Sprawdzenie pokrycia (GetFeatureInfo, feature_count=1) nie ma
+      liczników kompletności; limit 1 MiB po dekompresji jest sprawdzany w trakcie pobierania.
     redistribution: derived_only
     redistribution_owner_confirmed: false
     redistribution_evidence:
@@ -661,6 +662,13 @@ sources:
       Sekcja jest atomowa (14 żądań); pojedyncze przejściowe HTTP 500 jednej
       warstwy (zaobserwowane 2026-10-27) jest ponawiane, a trwały błąd daje
       unavailable. Adapter: app/services/gdos.py (GDOS_PROTECTION_LAYERS).
+      Kompletność i limity (pomiar 2026-12-24): GetCapabilities deklaruje CountDefault 1000000,
+      a odpowiedzi podają dokładne numberMatched i numberReturned (3188 z 3188 i 5891 z 5891
+      obiektów, przy count=3: 3 z 3188). Odpowiedź z mniejszą liczbą cech niż zadeklarowana albo
+      z atrybutem next daje INCOMPLETE_RESPONSE; liczniki unknown i ich brak nie są odrzucane,
+      więc ucięcia bez liczników i bez next nie da się wykryć. Limit 16 MiB po dekompresji jest
+      sprawdzany w trakcie pobierania. gml:id (warstwa.fid--...) zmienia się między zapytaniami,
+      więc nie identyfikuje obiektu trwale.
     redistribution: derived_only
     redistribution_owner_confirmed: false
     redistribution_evidence:

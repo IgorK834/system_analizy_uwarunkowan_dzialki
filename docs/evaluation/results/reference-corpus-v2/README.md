@@ -50,3 +50,30 @@ python backend/scripts/evaluate_reference_corpus.py --corpus backend/tests/fixtu
   4,5 mm (10SK: po cofnięciu 1,089 wobec 1,079 m²).
 - `flood`/`nature` `unknown` w live: usługi ISOK/GDOŚ nie dały użytecznej odpowiedzi; to nie jest brak zagrożenia. Dla
   GDOŚ zobacz defekt 2 w [porównaniu](live-2026-12-23/comparison.md); stan po poprawce: [porównanie z 2026-12-24](live-2026-12-24/comparison.md).
+
+## Przeliczenie 2026-12-24: parowanie obiektów ryzyka (issue 359)
+
+Katalogów wyników nie przepisano. Dotychczas `risk_area_mae` i `risk_share_mae` parowały obiekty tylko po `class`,
+a oczekiwane formy ochrony przyrody mają `name` i `type`. Nazwane formy nie trafiały więc do tych metryk, a para
+powstawała jedynie z obiektami bez nazwy (`real-039`: rezerwat z bezimiennym pomnikiem, błąd 26,466 m²). Teraz parę
+wyznacza klasa albo nazwa i rodzaj; kilku kandydatów o tej samej tożsamości to para `ambiguous`, poza MAE (styk granicy
+bez wspólnej powierzchni nie konkuruje z jedynym obiektem przecinającym). Wartości
+oczekiwanych i progów nie zmieniono; przeliczono zapisane odpowiedzi przebiegów, bez nowych zapytań.
+
+| Zbiór | liczba par | `risk_area_mae` [m²] | maksimum [m²] | `risk_share_mae` [pp] |
+|---|---|---|---|---|
+| offline | 68 → 112 | 0 → 0 | 0 → 0 | 6,1e-16 → 8,8e-16 |
+| 2026-12-23, pierwsze przejście | 34 → 38 | 0 → 0 | 0 → 0 | 2,2e-5 → 2,1e-5 |
+| 2026-12-23, po ponowieniu | 36 → 33 | 0 → 0 | 0 → 0 | 2,2e-5 → 1,9e-5 |
+| 2026-12-24, pierwsze przejście | 66 → 101 | 0,401 → 0,00001 | 26,466 → 0,001 | 0,00014 → 0,000019 |
+| 2026-12-24, po ponowieniu | 69 → 101 | 0,384 → 0,00001 | 26,466 → 0,001 | 0,00014 → 0,000019 |
+
+Część `base_1.0`: offline i 2026-12-24 20 → 21 par, w 2026-12-23 liczba par bez zmiany. Rozszerzenie: offline 48 → 91, 2026-12-23 17 → 21 i 19 → 16,
+2026-12-24 46 → 80 i 49 → 80. Pozostałe metryki `report.md`/`metrics.csv` (w tym `zone_class_accuracy`, macierze
+pomyłek i kompletność) bez zmian.
+
+W porównaniu pól pojawiają się wiersze `ambiguous` i `count`: aplikacja podaje osobno obszar ptasi i siedliskowy
+Natura 2000 o tej samej nazwie, a wartość oczekiwana ma jeden obiekt. To różnica liczności (`mismatch`), której nie
+rozstrzygnięto. Badanie offline (`--study`) na korpusie 1.0: `real-007` ma dwie strefy tej samej klasy, więc zgodność
+pól zmienia się z 0,973631 (480/493) na 0,973415 (476/489), a liczba porównań udziałów z 49 na 47; skrót
+`substantive_sha256` jest inny. Wyników w `reproducibility/` nie przepisano.

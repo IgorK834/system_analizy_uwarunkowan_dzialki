@@ -9,6 +9,10 @@ Pusta odpowiedź HTTP 200 (brak treści, szkielet HTML bez obiektów, tabela bez
 dowodzi niczego o powiecie (D-15, #383): wynik to ``unknown`` z kodem przyczyny ``KIUT_EMPTY_RESPONSE``, nigdy
 ``not_covered``. ``unknown`` jest zapamiętywany krótko (ujemny cache); żądanie z ``force_refresh=true`` go pomija
 (D-16), a wpis dodatni (``covered``/``not_covered``) obowiązuje także wtedy.
+
+Limit rozmiaru odpowiedzi działa w trakcie pobierania, po dekompresji (#359). ``GetFeatureInfo`` nie ma liczników
+kompletności, ale pytamy o jeden obiekt w punkcie (``feature_count=1``), więc pominięcie dalszych obiektów nie zmienia
+statusu pokrycia.
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ from shapely.geometry.base import BaseGeometry
 
 from app.schemas.analyze import UtilitiesPreviewResult
 from app.schemas.source import SourceMetadata
+from app.services.bounded_get import get_bounded
 from app.shared.refresh_policy import negative_cache_bypassed
 from app.services.wms_tiles import WmsPreviewSource, wms_tile_registry
 from app.shared.safe_xml import fromstring_safe
@@ -182,10 +187,12 @@ async def _fetch_coverage(
 
     for info_format in ("text/xml", "text/html"):
         try:
-            response = await client.get(
+            response, too_large = await get_bounded(
+                client,
                 source.base_url,
                 params=_get_feature_info_params(x, y, info_format),
                 timeout=source.read_timeout_s,
+                max_bytes=KIUT_COVERAGE_MAX_RESPONSE_BYTES,
             )
             last_status = response.status_code
         except httpx.RequestError:
@@ -194,7 +201,7 @@ async def _fetch_coverage(
         if response.status_code >= 500 or response.status_code >= 300 and response.status_code < 400:
             # Przekierowania nie są śledzone (host spoza allowlisty), a ich pusta treść nie jest dowodem braku pokrycia.
             return _result("unknown", source, fetched_at, response.status_code)
-        if len(response.content) > KIUT_COVERAGE_MAX_RESPONSE_BYTES:
+        if too_large:
             return _result("unknown", source, fetched_at, response.status_code)
         if response.status_code >= 400:
             # KIUT deklaruje text/xml i text/html; część węzłów na HTML
