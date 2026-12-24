@@ -1794,3 +1794,12 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Na żywo (własny stos):** 5 z 5 działek z wcześniejszym `unknown` ma sekcję `available`; sekcja trwała 24–127 s. Nie mierzono ponownie całego korpusu.
 * **Pamięć i czas:** szczyt procesu przy parsowaniu z zapisanych danych: 451 MB (strony, największa cecha 24 MB) wobec 442 MB dla dotychczasowego kodu z odpowiedzią tuż pod limitem; drugi przypadek 215 wobec 385 MB. Najgorszy czas sekcji: 180 s (dotąd ok. 90 s przy trzech timeoutach).
 * **Otwarte dla właściciela:** termin 180 s; czy od razu pytać filtrem `Intersects` zamiast `bbox` (oszczędza 15–25 s przy dużych strefach, zmienia zapytanie dla wszystkich działek); pojedyncza cecha przecinająca okno i większa niż 32 MB nadal da `unknown`.
+
+## 2026-12-24 — Trzeci pomiar live korpusu 2.0 (64 działki, issue 359)
+
+* **Stan faktyczny:** commit `0ae7593`, ten sam manifest, wartości oczekiwane i progi, ten sam import POG dziesięciu gmin, jedna analiza naraz, limit klienta 450 s, jedno ponowienie 15 działek. Wyniki w `docs/evaluation/results/reference-corpus-v2/live-2026-12-24/` ([porównanie](evaluation/results/reference-corpus-v2/live-2026-12-24/comparison.md)). Kodu, wartości oczekiwanych, anotacji i progów nie zmieniano; stare wyniki zachowane.
+* **Powódź i przyroda:** `unknown` 0/63 udanych analiz w obu przejściach (2026-12-23: 15/63 i 48/63 w pierwszym przejściu). Dla 13 działek odpowiedź ISOK przekraczała limit i przeszła stronicowaną ścieżką (ustalone z logu); poprawa przyrody jest tylko prawdopodobnie skutkiem zmian w GDOŚ.
+* **Bez zmian:** klasa strefy 29/33 po ponowieniu (28/32 w pierwszym przejściu), próg 0,95 niespełniony, te same różnice `real-007`, `045`, `048`, `049`; `complete` 0/63 (bez importu BDOT10k nie może być inaczej).
+* **Braki:** jedna analiza na przejście bez odpowiedzi (503, ULDK: `real-055`, potem `real-063`); teren `unknown` 14/63 i 13/63 (NMT).
+* **Zauważone błędy (nienaprawione):** (1) zapytanie NMT z całym WKT w adresie GET dla działki o 4436 punktach (`real-041`) kończy się `httpx.InvalidURL` i `UNEXPECTED_ERROR`; (2) `evaluate_reference_corpus.py` paruje cechy ryzyka po `class`, więc dla `real-039` rezerwat bez `class` trafia na bezimienny pomnik przyrody i MAE pola ryzyka rośnie z 0 do 0,4 m².
+* **Niezweryfikowane:** przyczyny błędów NMT i ULDK oraz różnic MPZP; wartości rozszerzenia bez przeglądu człowieka; wpływ pojedynczego dnia na usługi.

@@ -1,4 +1,4 @@
-# Korpus referencyjny 2.0 (AU-608): przebiegi z 2026-12-22 i 2026-12-23
+# Korpus referencyjny 2.0 (AU-608): przebiegi z 2026-12-22, 2026-12-23 i 2026-12-24
 
 Wartości oczekiwane 34 nowych działek wyznaczył model, nie na ślepo, bez przeglądu człowieka. **Żadna liczba z tego
 katalogu nie dowodzi poprawności aplikacji ani ogólności**; obie części korpusu raportowane są osobno.
@@ -16,6 +16,10 @@ niezatwierdzonymi zmianami AU-608 na bazie `ee5912f`). W przebiegu offline `comm
 - `live-2026-12-23/` — powtórny przebieg na commicie `4b5f82e`, jedna analiza naraz, z osobnymi wynikami pierwszego
   przejścia i po jednym ponowieniu: [porównanie z 2026-12-22](live-2026-12-23/comparison.md). Próg nadal niespełniony
   (29/33 po ponowieniu), 1 × HTTP 500 w pierwszym przejściu, przyroda `unknown` w 52/64. Stare wyniki bez zmian.
+- `live-2026-12-24/` — przebieg na commicie `0ae7593` (po poprawkach ISOK i GDOŚ), ta sama metoda, limit klienta 450 s:
+  [porównanie z 2026-12-23](live-2026-12-24/comparison.md). Próg nadal niespełniony (29/33 po ponowieniu), powódź i
+  przyroda `unknown` w 0/63 udanych analiz, 1 × HTTP 503 (ULDK) na przejście, `complete` 0/63 (bez importu BDOT10k nie
+  może być inaczej). Dwa pojedyncze przebiegi nie dowodzą przyczyny poprawy.
 
 Polecenia (przebieg 2026-12-22):
 
@@ -45,4 +49,4 @@ python backend/scripts/evaluate_reference_corpus.py --corpus backend/tests/fixtu
   `topological_slivers` (zachowane w wyniku, poza tabelą stref), zgodnie z AU-110. Przy `045` przesunięcie wynosi
   4,5 mm (10SK: po cofnięciu 1,089 wobec 1,079 m²).
 - `flood`/`nature` `unknown` w live: usługi ISOK/GDOŚ nie dały użytecznej odpowiedzi; to nie jest brak zagrożenia. Dla
-  GDOŚ zobacz defekt 2 w [porównaniu](live-2026-12-23/comparison.md).
+  GDOŚ zobacz defekt 2 w [porównaniu](live-2026-12-23/comparison.md); stan po poprawce: [porównanie z 2026-12-24](live-2026-12-24/comparison.md).
