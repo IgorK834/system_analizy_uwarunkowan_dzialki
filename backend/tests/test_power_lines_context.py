@@ -74,8 +74,8 @@ class FakeIndex:
         self._lines, self.covered, self.error = lines or [], covered, error
         self.requested_limit: int | None = None
 
-    def release_for(self, parcel_wkt: str) -> BdotReleaseRef | None:
-        return self.release
+    def releases_for(self, parcel_wkt: str, radius_m: float) -> tuple[BdotReleaseRef, ...]:
+        return (self.release,) if self.release else ()
 
     def has_active_releases(self) -> bool:
         return self.active

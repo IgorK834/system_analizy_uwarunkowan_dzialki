@@ -13,6 +13,7 @@
 <body>
 
 {% from "_report_macros.html" import kind, na, source_line, map_figure, chart_figure with context %}
+{% macro bdot_releases(items) %}<p class="note" data-block="bdot-releases">Wydania danych ({{ items|length }} powiatów):{% for item in items %}<br>powiat {{ item.powiat }}, <span class="mono">{{ item.label }}</span>, stan danych na {{ item.data_as_of or "nieustalony" }}<br><span class="mono">SHA-256 paczki: {{ item.sha256 or "nieustalony" }}</span>{% endfor %}</p>{% endmacro %}
 
 {# ---------- Strona tytułowa i streszczenie ---------- #}
 <section class="cover">
@@ -711,7 +712,7 @@
   <p>Odległość od poligonu działki do lasu: {{ land_cover.distance }}; status pomiaru: {{ land_cover.forest_status_label }}.
   Promień wyszukiwania: {{ land_cover.value.forest.search_radius_m|int }} m.</p>
   {% for b in land_cover.buffers %}<p>Orientacyjny bufor {{ b.radius|int }} m — część działki w buforze: {{ b.area }}.</p>{% endfor %}
-  {% if land_cover.release %}<p class="note">Wydanie: {{ land_cover.release.label }}; stan danych: {{ na(land_cover.release.data_as_of) }}.</p>{% endif %}
+  {% if land_cover.releases %}{{ bdot_releases(land_cover.releases) }}{% elif land_cover.release %}<p class="note">Wydanie: {{ land_cover.release.label }}; stan danych: {{ na(land_cover.release.data_as_of) }}.</p>{% endif %}
   {% if land_cover.source %}<p class="note">Źródło: {{ source_line(land_cover.source) }}</p>{% endif %}
   {% for w in land_cover.value.warnings %}<p class="empty">{{ w }}</p>{% endfor %}
 
@@ -827,6 +828,7 @@
   </table>
   {% if special_zones.cemetery_total > special_zones.cemetery_shown %}<p class="note">Pokazano {{ special_zones.cemetery_shown }} z {{ special_zones.cemetery_total }} najbliższych cmentarzy.</p>{% endif %}
   {% endif %}
+  {% if special_zones.cemetery_releases %}{{ bdot_releases(special_zones.cemetery_releases) }}{% endif %}
   {% if special_zones.spa_listed %}
   <h4>Tabela 5.13. Gmina w rejestrze uzdrowisk (wersja rejestru {{ special_zones.spa_register or "—" }}) {{ kind("source_fact") }}</h4>
   <table class="data" data-block="special-zones-spa">
@@ -1071,7 +1073,7 @@
     {% if road.status == "no_match" %}W promieniu {{ road.search_radius }} nie znaleziono osi jezdni; ograniczony zasięg wyszukiwania nie dowodzi braku drogi.
     {% else %}Brak danych nie oznacza braku drogi.{% endif %}</p>
   {% endif %}
-  {% if road.release %}<p class="note">Wydanie danych: powiat {{ road.release.powiat }}, <span class="mono">{{ road.release.label }}</span> (#{{ road.release.id }}), stan danych na {{ na(road.release.data_as_of) }}, zaimportowano {{ na(road.release.imported_at) }}<br><span class="mono">SHA-256 paczki: {{ road.release.sha256 }}</span></p>{% endif %}
+  {% if road.releases %}{{ bdot_releases(road.releases) }}{% elif road.release %}<p class="note">Wydanie danych: powiat {{ road.release.powiat }}, <span class="mono">{{ road.release.label }}</span> (#{{ road.release.id }}), stan danych na {{ na(road.release.data_as_of) }}, zaimportowano {{ na(road.release.imported_at) }}<br><span class="mono">SHA-256 paczki: {{ road.release.sha256 }}</span></p>{% endif %}
   {% if road.source %}<p class="note">Źródło: {{ source_line(road.source) }}</p>{% endif %}
   {% for warning in road.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
 
@@ -1106,7 +1108,7 @@
   {% else %}
   <p class="empty" data-block="buildings-empty">{{ buildings.status_label|capitalize }}{% if buildings.reason %} ({{ buildings.reason }}){% endif %}. Brak danych nie oznacza braku budynków.</p>
   {% endif %}
-  {% if buildings.release %}<p class="note">Wydanie danych: powiat {{ buildings.release.powiat }}, <span class="mono">{{ buildings.release.label }}</span> (#{{ buildings.release.id }}), stan danych na {{ na(buildings.release.data_as_of) }}</p>{% endif %}
+  {% if buildings.releases %}{{ bdot_releases(buildings.releases) }}{% elif buildings.release %}<p class="note">Wydanie danych: powiat {{ buildings.release.powiat }}, <span class="mono">{{ buildings.release.label }}</span> (#{{ buildings.release.id }}), stan danych na {{ na(buildings.release.data_as_of) }}</p>{% endif %}
   {% if buildings.source %}<p class="note">Źródło: {{ source_line(buildings.source) }}</p>{% endif %}
   {% for warning in buildings.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
 
@@ -1150,10 +1152,11 @@
   {% else %}
   <p class="empty" data-block="power-lines-substation">Podstacja: {{ power_lines.substation.status_label }}{% if power_lines.substation.reason %} ({{ power_lines.substation.reason }}){% endif %}. Brak danych nie oznacza braku podstacji.</p>
   {% endif %}
+  {% if power_lines.substation.releases %}{{ bdot_releases(power_lines.substation.releases) }}{% endif %}
   <p class="informational">{{ power_lines.substation.note }}</p>
   {% for warning in power_lines.substation.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}
   {% endif %}
-  {% if power_lines.release %}<p class="note">Wydanie danych: powiat {{ power_lines.release.powiat }}, <span class="mono">{{ power_lines.release.label }}</span> (#{{ power_lines.release.id }}), stan danych na {{ na(power_lines.release.data_as_of) }}</p>{% endif %}
+  {% if power_lines.releases %}{{ bdot_releases(power_lines.releases) }}{% elif power_lines.release %}<p class="note">Wydanie danych: powiat {{ power_lines.release.powiat }}, <span class="mono">{{ power_lines.release.label }}</span> (#{{ power_lines.release.id }}), stan danych na {{ na(power_lines.release.data_as_of) }}</p>{% endif %}
   {% if power_lines.source %}<p class="note">Źródło: {{ source_line(power_lines.source) }}</p>{% endif %}
   {% if power_lines.status != "unknown" %}{% for warning in power_lines.warnings %}<p class="informational">{{ warning }}</p>{% endfor %}{% endif %}
 

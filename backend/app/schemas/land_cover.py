@@ -2,11 +2,11 @@
 
 from typing import Any, Self
 from pydantic import BaseModel, Field, model_validator
-from app.schemas.bdot_context import BdotContextStatus, BdotReleaseInfo
+from app.schemas.bdot_context import RELEASES_DESCRIPTION, BdotContextStatus, BdotReleaseInfo
 from app.schemas.source import SourceMetadata
 from app.modules.analysis.domain.landcover import LAND_COVER_NOTE
 
-LAND_COVER_RESULT_SCHEMA_VERSION = "1.0"
+LAND_COVER_RESULT_SCHEMA_VERSION = "1.1"
 
 
 class LandCoverShare(BaseModel):
@@ -50,6 +50,7 @@ class LandCoverResult(BaseModel):
     forest: ForestContext = Field(default_factory=ForestContext)
     search_area_within_coverage: bool | None = None
     release: BdotReleaseInfo | None = None
+    releases: list[BdotReleaseInfo] = Field(default_factory=list, description=RELEASES_DESCRIPTION)
     source: SourceMetadata | None = None
     interpretation_note: str = LAND_COVER_NOTE
     features_geojson: list[dict[str, Any]] = Field(default_factory=list)

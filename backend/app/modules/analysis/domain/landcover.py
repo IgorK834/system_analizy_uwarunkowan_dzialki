@@ -33,6 +33,8 @@ class CoverMeasurement:
     area_sqm: float
     zone_area_sqm: float
     geometry_wkb: bytes
+    # Pole szczeliny na styku dwóch powiatów w tym obszarze (żadna paczka go nie opisuje); 0 dla jednego wydania.
+    seam_gap_sqm: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -51,7 +53,9 @@ def coverage_is_complete(rows: list[CoverMeasurement]) -> bool:
             return False
         total = sum(r.area_sqm for r in group) / group[0].zone_area_sqm * 100
         union_pct = unary_union([from_wkb(r.geometry_wkb) for r in group]).area / group[0].zone_area_sqm * 100
-        if abs(total - 100) > 0.01 or abs(union_pct - 100) > 0.01:
+        # Brak może przekroczyć 0,01% wyłącznie o zmierzoną szczelinę styku; nadmiar nie ma żadnego dodatkowego zapasu.
+        seam_pct = group[0].seam_gap_sqm / group[0].zone_area_sqm * 100
+        if any(not -0.01 - seam_pct <= value - 100 <= 0.01 for value in (total, union_pct)):
             return False
     return True
 

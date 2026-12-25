@@ -459,6 +459,22 @@ def _terrain(response: AnalyzeResponse) -> _Draft:
     return _Draft(status, terrain.source, False, codes)
 
 
+def _oldest_release_source(section: Any) -> Any:
+    """Przy kilku wydaniach powiatowych (#359) świeżość ocenia się po najstarszym — młodszy sąsiad nie odmładza danych."""
+    source, releases = section.source, section.releases
+    if source is None or len(releases) < 2:
+        return source
+    imported = [item.imported_at for item in releases]
+    dated = [item.data_as_of for item in releases]
+    return source.model_copy(
+        update={
+            "fetched_at": min(imported) if all(imported) else None,
+            "data_as_of": min(dated) if all(dated) else None,
+            "data_as_of_reason": None if all(dated) else "Nie każde użyte wydanie podaje datę stanu danych.",
+        }
+    )
+
+
 def _bdot_draft(section: Any, not_recorded_code: str, empty_code: str) -> _Draft:
     """Wspólna ocena sekcji z BDOT10k: ``available`` tylko dla pełnego pokrycia obszaru wyszukiwania.
 
@@ -468,14 +484,15 @@ def _bdot_draft(section: Any, not_recorded_code: str, empty_code: str) -> _Draft
     codes = [section.reason_code] if section.reason_code else []
     status = section.status
     covered = section.search_area_within_coverage
+    source = _oldest_release_source(section)
     if status in {"available", "no_match"}:
         quality: SectionQualityStatus = "partial" if covered is False else "available"
         if covered is False:
             codes.append("BDOT_AREA_PARTIALLY_COVERED")
-        return _Draft(quality, section.source, quality == "partial", list(dict.fromkeys(codes)))
+        return _Draft(quality, source, quality == "partial", list(dict.fromkeys(codes)))
     if status == "unknown":
-        return _Draft("unknown", section.source, False, [not_recorded_code])
-    return _Draft(status, section.source, status == "unavailable", list(dict.fromkeys(codes or [empty_code])))
+        return _Draft("unknown", source, False, [not_recorded_code])
+    return _Draft(status, source, status == "unavailable", list(dict.fromkeys(codes or [empty_code])))
 
 
 def _transport(response: AnalyzeResponse) -> _Draft:

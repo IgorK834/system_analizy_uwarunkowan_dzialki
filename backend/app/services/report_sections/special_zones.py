@@ -10,7 +10,7 @@ from typing import Any, Final
 
 from app.modules.reporting.domain.sections import NOT_SPECIFIED
 from app.schemas.special_zones import SpecialZonesResult
-from app.services.report_sections.common import _meters, _source_brief
+from app.services.report_sections.common import _format_date, _meters, _source_brief
 from app.services.special_zones import special_zones_from_snapshot
 from app.shared.data_quality import reason_label_pl
 from app.shared.labels import label
@@ -135,6 +135,15 @@ def _special_zones_context(section: SpecialZonesResult | None) -> dict[str, Any]
                 "presence": label("special_zones_threshold_state", item.presence_state),
             }
             for item in (cem.items[:_PDF_ROWS] if cem else [])
+        ],
+        "cemetery_releases": [
+            {
+                "powiat": item.teryt_powiat,
+                "label": item.version_label,
+                "data_as_of": _format_date(item.data_as_of) if item.data_as_of else None,
+                "sha256": item.package_sha256,
+            }
+            for item in (cem.releases if cem and len(cem.releases) > 1 else [])
         ],
         "cemetery_total": len(cem.items) if cem else 0,
         "cemetery_shown": min(len(cem.items), _PDF_ROWS) if cem else 0,

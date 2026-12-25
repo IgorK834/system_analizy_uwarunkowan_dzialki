@@ -139,6 +139,11 @@ def _bdot_release_context(release: Any) -> dict[str, Any] | None:
     }
 
 
+def _bdot_releases_context(releases: Any) -> list[dict[str, Any]]:
+    """Wypisujemy listę tylko przy kilku wydaniach; dla jednego powiatu raport pozostaje bez zmian."""
+    return [_bdot_release_context(item) for item in releases] if len(releases) > 1 else []  # type: ignore[misc]
+
+
 def _road_context(road: RoadContextResult | None) -> dict[str, Any]:
     road = road or road_context_from_snapshot(None)
     nearest = road.nearest
@@ -173,6 +178,7 @@ def _road_context(road: RoadContextResult | None) -> dict[str, Any]:
         "intersecting": road.intersecting_road_count,
         "touching": road.touching_road_count,
         "release": _bdot_release_context(road.release),
+        "releases": _bdot_releases_context(road.releases),
         "source": _source_brief(road.source),
         "warnings": list(road.warnings),
     }
@@ -236,6 +242,7 @@ def _buildings_context(buildings: NeighbourBuildingsResult | None) -> dict[str, 
         "listed_radius": _meters(buildings.listed_radius_m) if buildings.listed_radius_m else None,
         "candidates": buildings.candidates_considered,
         "release": _bdot_release_context(buildings.release),
+        "releases": _bdot_releases_context(buildings.releases),
         "source": _source_brief(buildings.source),
         "warnings": list(buildings.warnings),
     }
@@ -288,6 +295,7 @@ def _power_lines_context(power_lines: PowerLinesResult | None) -> dict[str, Any]
         "items_shown": min(len(power_lines.lines), _PDF_POWER_LINE_ROWS),
         "items_truncated": power_lines.lines_truncated,
         "release": _bdot_release_context(power_lines.release),
+        "releases": _bdot_releases_context(power_lines.releases),
         "source": _source_brief(power_lines.source),
         "warnings": list(power_lines.warnings),
         "substation": _substation_context(power_lines.nearest_substation),
@@ -310,6 +318,7 @@ def _substation_context(substation: NearestSubstationResult | None) -> dict[str,
         "kind": label("substation_geometry", substation.geometry_kind) if substation.geometry_kind else NOT_SPECIFIED,
         "radius": _meters(substation.radius_m) if substation.radius_m else None,
         "partial": substation.search_area_within_coverage is False,
+        "releases": _bdot_releases_context(substation.releases),
         "note": substation.interpretation_note,
         "warnings": list(substation.warnings),
     }
@@ -346,7 +355,11 @@ def _bdot_limitations(
             )
             break
     data_as_of = [
-        item.release.data_as_of for item in (road, buildings, power_lines) if item and item.release and item.release.data_as_of
+        release.data_as_of
+        for item in (road, buildings, power_lines)
+        if item
+        for release in (item.releases or ([item.release] if item.release else []))
+        if release.data_as_of
     ]
     if data_as_of:
         limitations.append(
@@ -369,6 +382,7 @@ def _land_cover_context(value):
         "distance": _meters(value.forest.distance_m, 2) if value.forest.distance_m is not None else NOT_SPECIFIED,
         "source": _source_brief(value.source),
         "release": _bdot_release_context(value.release),
+        "releases": _bdot_releases_context(value.releases),
         "zones": [
             {
                 "label": label,

@@ -5,7 +5,7 @@ from shapely import from_wkb
 from app.modules.analysis.application.landcover import LandCoverOutcome
 from app.modules.analysis.domain.landcover import CLASS_LABELS
 from app.schemas.land_cover import ForestBuffer, ForestContext, LandCoverResult, LandCoverShare, LandCoverZone
-from app.services.bdot_context import bdot_source_metadata, release_info
+from app.services.bdot_context import bdot_source_metadata, release_info, releases_info
 from app.services.geojson import analysis_layer_geometry_to_geojson
 
 
@@ -91,11 +91,13 @@ def build_land_cover(outcome: LandCoverOutcome) -> LandCoverResult:
         warnings.append(
             "Udziały pokrycia policzono, lecz sąsiedztwa lasu nie ustalono w pełnym zasięgu. Brak danych nie oznacza braku lasu."
         )
+    warnings.extend(outcome.warnings)
     return LandCoverResult(
         status=outcome.status,
         reason_code=outcome.reason_code,
         search_area_within_coverage=outcome.search_area_within_coverage,
         release=release_info(outcome.release),
+        releases=releases_info(outcome.releases, outcome.release),
         source=bdot_source_metadata(
             outcome.release,
             available=outcome.status == "available",

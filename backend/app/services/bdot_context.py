@@ -7,6 +7,7 @@ stanu danych (``data_as_of``) jest osobnym polem wydania.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any, Final
 
 from shapely import from_wkt
@@ -40,6 +41,8 @@ LEGACY_BUILDINGS_WARNING: Final[str] = (
 )
 _AVAILABLE_CONFIDENCE: Final[float] = 0.9
 _PARTIAL_CONFIDENCE: Final[float] = 0.6
+_AS_OF_BASIS: Final[str] = "BDOT10k: data wersji obiektów w paczce"
+_AS_OF_UNKNOWN: Final[str] = "Paczka powiatu nie podaje dat wersji obiektów."
 
 
 def release_info(release: BdotReleaseRef | None) -> BdotReleaseInfo | None:
@@ -53,6 +56,41 @@ def release_info(release: BdotReleaseRef | None) -> BdotReleaseInfo | None:
         package_sha256=release.package_sha256,
         imported_at=release.published_at,
     )
+
+
+def releases_info(releases: Sequence[BdotReleaseRef], primary: BdotReleaseRef | None) -> list[BdotReleaseInfo]:
+    """Wszystkie użyte wydania; wynik z wydaniem głównym nigdy nie ma pustej listy."""
+    used = releases or ((primary,) if primary else ())
+    return [info for info in (release_info(item) for item in used) if info is not None]
+
+
+def secondary_release_sources(*sections: Any) -> list[SourceMetadata]:
+    """Źródła wydań sąsiednich powiatów (``releases`` poza ``release``), po jednym na wydanie i sekcję.
+
+    ``source`` sekcji opisuje wydanie główne; pakiet audytowy, rejestr źródeł i zapis analizy potrzebują wszystkich.
+    """
+    found: list[SourceMetadata] = []
+    for section in sections:
+        if section is None or section.source is None:
+            continue
+        for item in section.releases:
+            if item.data_release_id == section.source.data_release_id:
+                continue
+            found.append(
+                section.source.model_copy(
+                    update={
+                        "data_as_of": item.data_as_of,
+                        "data_as_of_basis": _AS_OF_BASIS if item.data_as_of else None,
+                        "data_as_of_reason": None if item.data_as_of else _AS_OF_UNKNOWN,
+                        "source_version": item.version_label,
+                        "artifact_sha256": item.package_sha256,
+                        "data_release_id": item.data_release_id,
+                        "source_url": _source_url(item.teryt_powiat),
+                        "fetched_at": item.imported_at,
+                    }
+                )
+            )
+    return found
 
 
 def _source_url(teryt_powiat: str | None) -> str | None:
@@ -76,7 +114,7 @@ def bdot_source_metadata(
     """Provenance sekcji: wydanie (jeśli ustalono), adres paczki, czas importu i pewność."""
     return SourceMetadata(
         data_as_of=release.data_as_of if release else None,
-        data_as_of_basis="BDOT10k: data wersji obiektów w paczce" if release and release.data_as_of else None,
+        data_as_of_basis=_AS_OF_BASIS if release and release.data_as_of else None,
         source_id=BDOT10K_SOURCE_ID,
         source_name=SOURCE_NAME,
         source_version=release.version_label if release else None,
@@ -141,6 +179,7 @@ def build_road_context(outcome: RoadContextOutcome) -> RoadContextResult:
         intersecting_road_count=outcome.intersecting_road_count,
         touching_road_count=outcome.touching_road_count,
         release=release_info(outcome.release),
+        releases=releases_info(outcome.releases, outcome.release),
         source=bdot_source_metadata(
             outcome.release,
             available=outcome.status in {"available", "no_match"},
@@ -257,6 +296,7 @@ def build_neighbour_buildings(outcome: BuildingContextOutcome) -> NeighbourBuild
         buffers_m=list(plan.buffers_m),
         search_area_within_coverage=covered,
         release=release_info(outcome.release),
+        releases=releases_info(outcome.releases, outcome.release),
         source=bdot_source_metadata(
             outcome.release,
             available=outcome.status in {"available", "no_match"},
@@ -323,4 +363,5 @@ def bdot_warnings(
 def bdot_sources(
     road: RoadContextResult | None, buildings: NeighbourBuildingsResult | None
 ) -> list[SourceMetadata]:
-    return [item.source for item in (road, buildings) if item is not None and item.source is not None]
+    primary = [item.source for item in (road, buildings) if item is not None and item.source is not None]
+    return [*primary, *secondary_release_sources(road, buildings)]

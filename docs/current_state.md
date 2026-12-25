@@ -1851,3 +1851,9 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Zakres „awarii”:** także odpowiedź niepełna (`MPZP_RU_PARTIAL_RESPONSE`, np. uszkodzony rekord) i błąd pobrania dokumentów, bo uchylenia mogły nie zostać odczytane.
 * **Pamięć podręczna:** pola odpowiedzi bez zmian, `RESULT_CONTRACT_VERSION` bez zmian; zapisy sprzed zmiany nie mają zastrzeżenia do końca zwykłego wieku cache. Osobnej krótkiej ścieżki dla awarii źródła nie ma: wynik `partial` żyje 15 minut, `complete` 7 dni (`force_refresh` omija cache), a strefa z dokumentu przy awarii RU może dać `complete`.
 * **Otwarte dla właściciela:** czy przy tym kodzie sekcja MPZP ma nie być „sprawdzona” (wtedy wynik jest `partial` i działa istniejące 15 minut); czy podnieść wersję kontraktu, by unieważnić wcześniejsze zapisy; czy wektor stref bez żadnego aktu przy awarii RU ma mieć to samo zastrzeżenie (obecnie ma).
+
+## 2026-12-25 — BDOT10k przy granicy powiatów (t414, issue 359)
+
+* Droga, zabudowa, linie, podstacje, pokrycie terenu z lasem i cmentarze korzystają ze wszystkich aktywnych wydań w zasięgu zapytania; bez podwójnego liczenia; `releases` w API, UI i PDF (ADR-025, aneks 2026-12-25).
+* Działka z obszarem wyszukiwania w jednym powiecie: wyniki identyczne ze starym kodem (150 działek na paczkach testowych i 600 na danych syntetycznych).
+* Sprawdzone na rzeczywistej paczce 1418 razem z fragmentem 1465 (19 punktów na wspólnej granicy). Nie wykonano importu dwóch pełnych sąsiednich powiatów; do zrobienia przez właściciela: `python -m app.modules.imports bdot10k --powiat <TERYT>` dla obu i analiza działki przy granicy.

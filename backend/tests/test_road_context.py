@@ -55,10 +55,10 @@ class FakeIndex:
         self.release, self.any_release, self.roads, self.covered, self.error = release, any_release, list(roads), covered, error
         self.calls: list[tuple] = []
 
-    def release_for(self, parcel_wkt: str):
+    def releases_for(self, parcel_wkt: str, radius_m: float):
         if self.error == "release":
             raise BdotIndexTimeout("x")
-        return self.release
+        return (self.release,) if self.release else ()
 
     def has_active_releases(self) -> bool:
         return self.any_release
@@ -356,9 +356,9 @@ def _star(radius: float, vertices: int, centre: tuple[float, float] = _CENTRE) -
 
 def _replace_roads(session, roads: list[LineString]) -> BdotReleaseRef:
     """Zastępuje osie wydania syntetycznymi; wywołujący wycofuje transakcję."""
-    release = PostgisBdotIndex(session, statement_timeout_ms=5000).release_for(
-        corpus_parcels()["real-005-126105-9-0001-580-4"].wkt
-    )
+    release = PostgisBdotIndex(session, statement_timeout_ms=5000).releases_for(
+        corpus_parcels()["real-005-126105-9-0001-580-4"].wkt, 0.0
+    )[0]
     session.execute(text("DELETE FROM bdot_roads WHERE data_release_id = :id"), {"id": release.data_release_id})
     session.execute(
         text(
@@ -402,7 +402,7 @@ def test_the_prefilter_returns_exactly_what_the_full_outline_query_returns(all_r
             expected_rows = session.execute(
                 _REFERENCE_NEAREST, {"wkt": parcel.wkt, "release_id": release.data_release_id, "radius": radius}
             ).all()
-            actual = index.nearest(release, parcel.wkt, radius, 25)
+            actual = index.nearest((release,), parcel.wkt, radius, 25)
             found += len(actual)
             assert [(r.road_id, r.distance_m, r.intersects, r.touches) for r in actual] == [tuple(row) for row in expected_rows]
         session.rollback()
@@ -420,7 +420,7 @@ def test_a_parcel_with_thousands_of_vertices_answers_within_the_time_limit(all_r
     near = LineString([(x - 10, y), (x + 10, y)])
     with SessionLocal() as session:
         release = _replace_roads(session, [*corners, near])
-        rows = PostgisBdotIndex(session, statement_timeout_ms=1000).nearest(release, _star(3000.0, 20_000).wkt, 25.0, 25)
+        rows = PostgisBdotIndex(session, statement_timeout_ms=1000).nearest((release,), _star(3000.0, 20_000).wkt, 25.0, 25)
         session.rollback()
 
     assert [(row.road_id, row.distance_m) for row in rows] == [(f"S{len(corners):05d}", 0.0)]

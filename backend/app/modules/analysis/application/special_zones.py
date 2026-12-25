@@ -12,6 +12,7 @@ Cztery podwarstwy są liczone niezależnie (każda z innego źródła), a ich st
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from typing import Protocol
@@ -19,7 +20,7 @@ from typing import Protocol
 from shapely import from_wkt
 
 from app.modules.analysis.application.bdot_ports import BdotIndexError, BdotReleaseLocator
-from app.modules.analysis.domain.bdot import BdotReleaseRef
+from app.modules.analysis.domain.bdot import BdotReleaseRef, class_not_imported_warnings, mixed_dates_warnings
 from app.modules.analysis.domain.special_zones import (
     CPK_LAYER_KINDS,
     REASON_CEMETERIES_CLASS_NOT_IMPORTED,
@@ -152,7 +153,7 @@ class CemeteryIndex(BdotReleaseLocator, Protocol):
         """Czy wydanie zawiera kompletnie zaimportowaną klasę cmentarzy (``class_stats.cemeteries.complete``)."""
         ...
 
-    def cemeteries(self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int) -> list[CemeteryFeature]:
+    def cemeteries(self, releases: Sequence[BdotReleaseRef], parcel_wkt: str, radius_m: float, limit: int) -> list[CemeteryFeature]:
         """Cmentarze w odległości najwyżej ``radius_m`` od działki, od najbliższego; do ``limit``."""
         ...
 
@@ -169,6 +170,7 @@ class CemeteriesOutcome:
     search_area_within_coverage: bool | None = None
     release: BdotReleaseRef | None = None
     warnings: tuple[str, ...] = field(default_factory=tuple)
+    releases: tuple[BdotReleaseRef, ...] = ()
 
 
 def analyze_cemeteries(
@@ -181,9 +183,11 @@ def analyze_cemeteries(
     if not parcel_wkt:
         return CemeteriesOutcome("unknown", REASON_UNEXPECTED_ERROR, radius_m=radius_m)
     release: BdotReleaseRef | None = None
+    used: tuple[BdotReleaseRef, ...] = ()
     try:
         parcel = from_wkt(parcel_wkt)
-        release = index.release_for(parcel_wkt)
+        available = index.releases_for(parcel_wkt, radius_m + 10.0)
+        release = available[0] if available else None
         if release is None:
             if not index.has_active_releases():
                 return _no_coverage(started, radius_m, REASON_CEMETERIES_NO_RELEASE, release,
@@ -196,12 +200,16 @@ def analyze_cemeteries(
                                 "Wydanie BDOT10k tego powiatu nie zawiera klasy cmentarzy (OT_KUSC_A) — cmentarzy nie sprawdzono. "
                                 "Nie oznacza to braku cmentarza (wymagany ponowny import paczki powiatu).")
         # Zapytanie obejmuje tolerancję położenia, bo cmentarz tuż za promieniem może leżeć w paśmie niepewności progu.
-        fetched = index.cemeteries(release, parcel_wkt, radius_m + 10.0, candidate_limit + 1)
-        covered = index.coverage(release, parcel_wkt, radius_m).search_area_covered
+        used = (release, *(item for item in available[1:] if index.cemetery_class_imported(item)))
+        fetched = index.cemeteries(used, parcel_wkt, radius_m + 10.0, candidate_limit + 1)
+        covered = index.coverage(used, parcel_wkt, radius_m).search_area_covered
         items = measure_cemeteries(parcel, fetched, radius_m)
         truncated = len(fetched) > candidate_limit
         kept = items[:candidate_limit]
-        warnings: list[str] = []
+        warnings: list[str] = [
+            *mixed_dates_warnings(used),
+            *class_not_imported_warnings([item for item in available if item not in used], "cmentarze"),
+        ]
         if not covered:
             warnings.append(
                 f"Promień {radius_m:g} m wykracza poza zasięg zaimportowanego powiatu — cmentarze poza zasięgiem nie zostały sprawdzone."
@@ -217,15 +225,15 @@ def analyze_cemeteries(
             )
             return CemeteriesOutcome(
                 "no_match", reason or REASON_NO_FEATURES_IN_RADIUS, provenance, radius_m, summary=summarize_cemeteries([]),
-                search_area_within_coverage=covered, release=release, warnings=tuple(warnings),
+                search_area_within_coverage=covered, release=release, warnings=tuple(warnings), releases=used,
             )
         return CemeteriesOutcome(
-            "available", reason, provenance, radius_m, tuple(kept), summarize_cemeteries(items), truncated, covered, release, tuple(warnings)
+            "available", reason, provenance, radius_m, tuple(kept), summarize_cemeteries(items), truncated, covered, release, tuple(warnings), used
         )
     except BdotIndexError as exc:
         return CemeteriesOutcome(
             "unavailable", exc.reason_code or REASON_CEMETERIES_NO_RELEASE, _provenance(started, release, complete=False, error=exc.reason_code),
-            radius_m, release=release,
+            radius_m, release=release, releases=used,
             warnings=(f"Zapytanie o cmentarze nie powiodło się ({exc.reason_code}) — odległości nie policzono.",),
         )
 

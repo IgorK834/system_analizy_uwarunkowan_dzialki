@@ -144,7 +144,7 @@ def test_road_and_buildings_survive_api_db_reread_cache_pdf_and_zip(
     with SessionLocal() as db:
         saved = db.get(Analysis, analysis_id)
         assert saved.road_context == road and saved.neighbour_buildings == buildings
-        assert saved.result_contract_version and "+road-v1.0" in saved.result_contract_version
+        assert saved.result_contract_version and "+road-v1.1" in saved.result_contract_version
         names = {record.source_name for record in db.scalars(select(SourceRecord).where(SourceRecord.analysis_id == analysis_id))}
     assert "BDOT10k" in names
 

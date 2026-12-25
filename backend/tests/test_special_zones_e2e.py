@@ -67,7 +67,7 @@ def test_cpk_and_missing_bdot_release_survive_api_db_reread_cache_pdf_and_zip(mo
     assert first.status_code == 200
     body = first.json()
     zones = body["special_zones"]
-    assert zones["schema_version"] == "1.0" and zones["status"] == "available"
+    assert zones["schema_version"] == "1.1" and zones["status"] == "available"
     assert zones["positional_tolerance_m"] == 10.0 and zones["distance_rounding_m"] == 10.0
     cpk = zones["cpk"]
     assert cpk["status"] == "available" and cpk["source"]["source_id"] == "cpk_wfs" and len(cpk["source"]["artifact_sha256"]) == 64
@@ -92,7 +92,7 @@ def test_cpk_and_missing_bdot_release_survive_api_db_reread_cache_pdf_and_zip(mo
 
     with SessionLocal() as db:
         saved = db.get(Analysis, analysis_id)
-        assert saved.optional_contexts["special_zones"] == zones and "+zones-v1.0" in saved.result_contract_version
+        assert saved.optional_contexts["special_zones"] == zones and "+zones-v1.1" in saved.result_contract_version
 
     assert _reread(analysis_id)["special_zones"] == zones
     again, _ = _analyze_parcel(identifier, wkt)

@@ -192,8 +192,8 @@ class FakeIndex:
         self.release, self.any_release, self.buildings, self.covered, self.error = release, any_release, list(buildings), covered, error
         self.requested_limit: int | None = None
 
-    def release_for(self, parcel_wkt):
-        return self.release
+    def releases_for(self, parcel_wkt, radius_m):
+        return (self.release,) if self.release else ()
 
     def has_active_releases(self) -> bool:
         return self.any_release

@@ -109,7 +109,7 @@ export function RoadContextCard({ road }: { road: RoadContextResult | null | und
           nie została sprawdzona.
         </p>
       )}
-      <BdotReleaseLine release={value.release} formatDate={formatPlDate} testId="road-release" />
+      <BdotReleaseLine release={value.release} releases={value.releases} formatDate={formatPlDate} testId="road-release" />
       <BdotSourceLine source={value.source} testId="road-source" label="BDOT10k" />
       {value.warnings.map((warning) => (
         <p key={warning} className="field-hint">

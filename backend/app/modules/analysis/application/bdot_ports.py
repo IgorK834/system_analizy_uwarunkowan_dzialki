@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from app.modules.analysis.domain.bdot import (
@@ -32,14 +33,17 @@ class BdotIndexTimeout(BdotIndexError):
 class BdotReleaseLocator(Protocol):
     """Wybór wydania i kontrola pokrycia; wspólne dla wszystkich klas obiektów BDOT10k."""
 
-    def release_for(self, parcel_wkt: str) -> BdotReleaseRef | None:
-        """Aktywne wydanie, którego zasięg (granica powiatu) zawiera punkt reprezentatywny działki."""
+    def releases_for(self, parcel_wkt: str, radius_m: float) -> tuple[BdotReleaseRef, ...]:
+        """Aktywne wydania w promieniu ``radius_m`` od działki; pierwsze zawiera jej punkt reprezentatywny.
+
+        Pusta krotka: punkt reprezentatywny działki nie leży w żadnym wydaniu (ani na styku dwóch).
+        """
         ...
 
     def has_active_releases(self) -> bool:
         """Czy w ogóle istnieje aktywne wydanie (odróżnia „brak importu” od „poza zasięgiem”)."""
         ...
 
-    def coverage(self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float) -> CoverageCheck:
-        """Czy działka i jej otoczenie o promieniu ``radius_m`` leżą w całości w zasięgu wydania."""
+    def coverage(self, releases: Sequence[BdotReleaseRef], parcel_wkt: str, radius_m: float) -> CoverageCheck:
+        """Czy działka i jej otoczenie o promieniu ``radius_m`` leżą w całości w sumie zasięgów wydań."""
         ...

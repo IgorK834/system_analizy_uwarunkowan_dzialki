@@ -124,7 +124,7 @@ export function BuildingsCard({ buildings }: { buildings: NeighbourBuildingsResu
           audytowym.
         </p>
       )}
-      <BdotReleaseLine release={value.release} formatDate={formatPlDate} testId="buildings-release" />
+      <BdotReleaseLine release={value.release} releases={value.releases} formatDate={formatPlDate} testId="buildings-release" />
       <BdotSourceLine source={value.source} testId="buildings-source" label="BDOT10k" />
       {value.warnings.map((warning) => (
         <p key={warning} className="field-hint">

@@ -38,7 +38,7 @@ export function LandCoverCard({ value }: { value: LandCoverResult | null | undef
     <p className="result-preview" role="note">{value?.interpretation_note ??
       "Bufory 8/12/16 m to orientacyjne przybliżenie geometryczne, bez interpretacji przepisów. Obliczenia w EPSG:2180."}</p>
     {value?.warnings.map((w, i) => <p className="manual-review" key={i}>{w}</p>)}
-    <BdotReleaseLine release={value?.release ?? null} formatDate={formatPlDate} testId="land-cover-release" />
+    <BdotReleaseLine release={value?.release ?? null} releases={value?.releases} formatDate={formatPlDate} testId="land-cover-release" />
     <BdotSourceLine source={value?.source ?? null} label="BDOT10k" testId="land-cover-source" />
   </section>;
 }

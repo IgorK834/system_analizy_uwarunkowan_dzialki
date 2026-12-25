@@ -36,7 +36,7 @@ from app.schemas.special_zones import (
     SpaItem,
     SpecialZonesResult,
 )
-from app.services.bdot_context import bdot_source_metadata
+from app.services.bdot_context import bdot_source_metadata, releases_info
 from app.services.geojson import analysis_layer_geometry_to_geojson
 
 CPK_SOURCE_NAME: Final[str] = "Port Polska (CPK) — WFS GUGiK"
@@ -138,6 +138,7 @@ def _cemeteries_block(outcome: CemeteriesOutcome) -> CemeteriesBlock:
     return CemeteriesBlock(
         status=outcome.status,  # type: ignore[arg-type]
         reason_code=outcome.reason_code, radius_m=outcome.radius_m, search_area_within_coverage=covered,
+        releases=releases_info(outcome.releases, outcome.release),
         summary=CemeterySummary(**vars(summary)) if summary is not None else None,
         items=[_cemetery_item(item) for item in outcome.items], items_truncated=outcome.truncated,
         source=bdot_source_metadata(

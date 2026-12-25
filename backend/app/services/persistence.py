@@ -61,7 +61,13 @@ from app.services.additional_constraints import additional_from_snapshot
 from app.services.permits import permits_from_snapshot
 from app.services.market import market_from_snapshot, market_sources
 from app.services.land_cover import land_cover_from_snapshot
-from app.services.bdot_context import neighbour_buildings_from_snapshot, road_context_from_snapshot
+from app.modules.analysis.domain.bdot import BDOT10K_SOURCE_ID
+from app.services.power_lines import power_lines_sources
+from app.services.bdot_context import (
+    neighbour_buildings_from_snapshot,
+    road_context_from_snapshot,
+    secondary_release_sources,
+)
 from app.services.power_lines import power_lines_from_snapshot
 from app.services.landslides import landslides_from_snapshot
 from app.services.heritage import heritage_from_snapshot
@@ -1098,10 +1104,17 @@ def _bdot_source_records(result: AnalyzeResponse) -> list[SourceRecordData]:
             continue
         if section is result.market and not market_sources(result.market):
             continue  # usługa RCN nie była odpytana (sekcja wyłączona/bez kontraktu) — nie zapisujemy jej jako użytego źródła
-        record = _source_record_data(section.source, result)
-        if section.status != "available":
-            record = replace(record, response_status=section.status)
-        records.append(record)
+        if section is result.power_lines:
+            sources = power_lines_sources(result.power_lines)
+        elif hasattr(section, "releases"):
+            sources = [section.source, *secondary_release_sources(section)]
+        else:
+            sources = [section.source]
+        for source in sources:
+            record = _source_record_data(source, result)
+            if section.status != "available":
+                record = replace(record, response_status=section.status)
+            records.append(record)
     return records
 
 
@@ -1114,10 +1127,13 @@ def _special_zones_source_records(result: AnalyzeResponse) -> list[SourceRecordD
     for block in (section.cpk, section.cemeteries, section.spa):
         if block is None or block.source is None:
             continue
-        record = _source_record_data(block.source, result)
-        if block.status != "available":
-            record = replace(record, response_status=block.status)
-        records.append(record)
+        # Tylko cmentarze mają wydania BDOT10k (CPK i rejestr uzdrowisk to inne źródła).
+        extra = secondary_release_sources(block) if block is section.cemeteries else []
+        for source in (block.source, *extra):
+            record = _source_record_data(source, result)
+            if block.status != "available":
+                record = replace(record, response_status=block.status)
+            records.append(record)
     return records
 
 
@@ -1153,13 +1169,21 @@ def _deduplicate_source_records(
     records: list[SourceRecordData],
 ) -> list[SourceRecordData]:
     unique: list[SourceRecordData] = []
-    indexes: dict[tuple[str, str | None, datetime | None] | tuple[str, str], int] = {}
+    indexes: dict[tuple[str, str | None, datetime | None] | tuple[str, str] | tuple[str, str, int], int] = {}
+    # #359: BDOT10k przy granicy powiatów ma kilka wydań — każde zostaje osobnym rekordem; rekord bez wydania łączy się
+    # z głównym (pierwszym), jak przy jednym powiecie.
+    primary_bdot = next(
+        (item.data_release_id for item in records if item.source_id == BDOT10K_SOURCE_ID and item.data_release_id), None
+    )
     for record in records:
-        key = (
+        key: tuple[str, str | None, datetime | None] | tuple[str, str] | tuple[str, str, int] = (
             ("source_id", record.source_id)
             if record.source_id
             else (record.source_name, record.source_url, record.fetched_at)
         )
+        if record.source_id == BDOT10K_SOURCE_ID and record.data_release_id not in (None, primary_bdot):
+            assert record.data_release_id is not None
+            key = ("source_id", BDOT10K_SOURCE_ID, record.data_release_id)
         existing_index = indexes.get(key)
         if existing_index is None:
             indexes[key] = len(unique)

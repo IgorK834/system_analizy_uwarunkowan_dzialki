@@ -21,10 +21,10 @@ from app.modules.analysis.domain.special_zones import (
     POSITIONAL_TOLERANCE_M,
     SPECIAL_ZONES_DISCLAIMER,
 )
-from app.schemas.bdot_context import BdotContextStatus
+from app.schemas.bdot_context import RELEASES_DESCRIPTION, BdotContextStatus, BdotReleaseInfo
 from app.schemas.source import SourceMetadata
 
-SPECIAL_ZONES_SCHEMA_VERSION = "1.0"
+SPECIAL_ZONES_SCHEMA_VERSION = "1.1"
 
 _STATUS_DESCRIPTION = (
     "Zbiorczy status sekcji: available — co najmniej jedna podwarstwa ma fakt (obszar CPK, cmentarz albo gmina w rejestrze uzdrowisk); "
@@ -92,6 +92,7 @@ class CemeteriesBlock(_BlockBase):
     summary: CemeterySummary | None = None
     items: list[CemeteryItem] = Field(default_factory=list)
     items_truncated: bool = False
+    releases: list[BdotReleaseInfo] = Field(default_factory=list, description=RELEASES_DESCRIPTION)
 
 
 class SpaItem(BaseModel):

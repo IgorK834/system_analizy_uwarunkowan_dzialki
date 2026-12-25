@@ -12,6 +12,7 @@ zawsze niesie provenance i metadane wyszukiwania, także gdy linii nie znalezion
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from typing import Protocol
@@ -23,6 +24,8 @@ from app.modules.analysis.domain.bdot import (
     REASON_OUTSIDE_COVERAGE,
     REASON_SEARCH_AREA_PARTIALLY_OUTSIDE_COVERAGE,
     BdotReleaseRef,
+    class_not_imported_warnings,
+    mixed_dates_warnings,
 )
 from app.modules.analysis.domain.powerlines import (
     REASON_CLASS_NOT_IMPORTED,
@@ -51,7 +54,7 @@ class PowerLineIndex(BdotReleaseLocator, Protocol):
         ...
 
     def lines(
-        self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int
+        self, releases: Sequence[BdotReleaseRef], parcel_wkt: str, radius_m: float, limit: int
     ) -> list[PowerLineCandidate]:
         """Istniejące linie w odległości najwyżej ``radius_m`` od działki, od najbliższej; do ``limit``."""
         ...
@@ -61,7 +64,7 @@ class PowerLineIndex(BdotReleaseLocator, Protocol):
         ...
 
     def substations(
-        self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int
+        self, releases: Sequence[BdotReleaseRef], parcel_wkt: str, radius_m: float, limit: int
     ) -> list[SubstationCandidate]:
         """Podstacje w odległości najwyżej ``radius_m`` od działki, od najbliższej; do ``limit``."""
         ...
@@ -77,6 +80,7 @@ class SubstationOutcome:
     nearest: SubstationCandidate | None = None
     search_area_within_coverage: bool | None = None
     warnings: tuple[str, ...] = field(default_factory=tuple)
+    releases: tuple[BdotReleaseRef, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -95,6 +99,7 @@ class PowerLinesOutcome:
     warnings: tuple[str, ...] = field(default_factory=tuple)
     # #313: najbliższa podstacja (osobny status); None = nie sprawdzano (np. wynik zbudowany bez tego kroku).
     substation: SubstationOutcome | None = None
+    releases: tuple[BdotReleaseRef, ...] = ()
 
 
 def find_power_lines(parcel_wkt: str, index: PowerLineIndex, plan: PowerLineSearchPlan) -> PowerLinesOutcome:
@@ -105,8 +110,10 @@ def find_power_lines(parcel_wkt: str, index: PowerLineIndex, plan: PowerLineSear
 
 def find_nearest_substation(parcel_wkt: str, index: PowerLineIndex, radius_m: float) -> SubstationOutcome:
     """Najbliższa podstacja w promieniu; ``no_match`` nie dowodzi braku podstacji, brak klasy to ``no_coverage``."""
+    used: tuple[BdotReleaseRef, ...] = ()
     try:
-        release = index.release_for(parcel_wkt)
+        available = index.releases_for(parcel_wkt, radius_m)
+        release = available[0] if available else None
         if release is None:
             reason = REASON_OUTSIDE_COVERAGE if index.has_active_releases() else REASON_NO_ACTIVE_RELEASE
             return SubstationOutcome(
@@ -122,9 +129,13 @@ def find_nearest_substation(parcel_wkt: str, index: PowerLineIndex, radius_m: fl
                     "Nie oznacza to braku podstacji.",
                 ),
             )
-        found = index.substations(release, parcel_wkt, radius_m, 50)
-        covered = index.coverage(release, parcel_wkt, radius_m).search_area_covered
-        warnings: list[str] = []
+        used = (release, *(item for item in available[1:] if index.substation_class_imported(item)))
+        found = index.substations(used, parcel_wkt, radius_m, 50)
+        covered = index.coverage(used, parcel_wkt, radius_m).search_area_covered
+        warnings: list[str] = [
+            *mixed_dates_warnings(used),
+            *class_not_imported_warnings([item for item in available if item not in used], "podstacje"),
+        ]
         if not covered:
             warnings.append(
                 f"Promień {radius_m:g} m wykracza poza zasięg zaimportowanego powiatu — podstacja poza zasięgiem mogłaby być bliższa."
@@ -138,13 +149,17 @@ def find_nearest_substation(parcel_wkt: str, index: PowerLineIndex, radius_m: fl
                 REASON_SEARCH_RADIUS_EXHAUSTED if covered else REASON_SEARCH_AREA_PARTIALLY_OUTSIDE_COVERAGE,
                 search_area_within_coverage=covered,
                 warnings=tuple(warnings),
+                releases=used,
             )
-        return SubstationOutcome("available", radius_m, nearest=best, search_area_within_coverage=covered, warnings=tuple(warnings))
+        return SubstationOutcome(
+            "available", radius_m, nearest=best, search_area_within_coverage=covered, warnings=tuple(warnings), releases=used
+        )
     except BdotIndexError as exc:
         return SubstationOutcome(
             "unavailable",
             radius_m,
             exc.reason_code,
+            releases=used,
             warnings=(f"Zapytanie o podstację nie powiodło się ({exc.reason_code}) — odległości nie policzono.",),
         )
 
@@ -152,8 +167,10 @@ def find_nearest_substation(parcel_wkt: str, index: PowerLineIndex, radius_m: fl
 def _find_lines(parcel_wkt: str, index: PowerLineIndex, plan: PowerLineSearchPlan) -> PowerLinesOutcome:
     started = datetime.now(timezone.utc)
     release: BdotReleaseRef | None = None
+    used: tuple[BdotReleaseRef, ...] = ()
     try:
-        release = index.release_for(parcel_wkt)
+        available = index.releases_for(parcel_wkt, plan.radius_m)
+        release = available[0] if available else None
         if release is None:
             if not index.has_active_releases():
                 return _outcome(
@@ -191,11 +208,15 @@ def _find_lines(parcel_wkt: str, index: PowerLineIndex, plan: PowerLineSearchPla
                 ),
             )
 
-        fetched = index.lines(release, parcel_wkt, plan.radius_m, plan.candidate_limit + 1)
+        used = (release, *(item for item in available[1:] if index.class_imported(item)))
+        fetched = index.lines(used, parcel_wkt, plan.radius_m, plan.candidate_limit + 1)
         truncated = len(fetched) > plan.candidate_limit
         listed = sort_candidates(fetched)[: plan.candidate_limit]
-        covered = index.coverage(release, parcel_wkt, plan.radius_m).search_area_covered
-        warnings: list[str] = []
+        covered = index.coverage(used, parcel_wkt, plan.radius_m).search_area_covered
+        warnings: list[str] = [
+            *mixed_dates_warnings(used),
+            *class_not_imported_warnings([item for item in available if item not in used], "linie energetyczne"),
+        ]
         if not covered:
             warnings.append(
                 f"Promień {plan.radius_m:g} m wykracza poza zasięg zaimportowanego powiatu — linie poza zasięgiem "
@@ -215,6 +236,7 @@ def _find_lines(parcel_wkt: str, index: PowerLineIndex, plan: PowerLineSearchPla
                 summary=summarize([]),
                 search_area_within_coverage=covered,
                 warnings=tuple(warnings),
+                releases=used,
             )
         if truncated:
             warnings.append(
@@ -231,6 +253,7 @@ def _find_lines(parcel_wkt: str, index: PowerLineIndex, plan: PowerLineSearchPla
             truncated=truncated,
             search_area_within_coverage=covered,
             warnings=tuple(warnings),
+            releases=used,
         )
     except BdotIndexError as exc:
         return _outcome(
@@ -239,6 +262,7 @@ def _find_lines(parcel_wkt: str, index: PowerLineIndex, plan: PowerLineSearchPla
             started,
             release,
             reason_code=exc.reason_code,
+            releases=used,
             error_code=exc.reason_code,
             warnings=(
                 f"Zapytanie o linie energetyczne nie powiodło się ({exc.reason_code}) — odległości nie policzono.",
@@ -259,6 +283,7 @@ def _outcome(
     search_area_within_coverage: bool | None = None,
     error_code: str | None = None,
     warnings: tuple[str, ...] = (),
+    releases: tuple[BdotReleaseRef, ...] = (),
 ) -> PowerLinesOutcome:
     return PowerLinesOutcome(
         status=status,
@@ -278,4 +303,5 @@ def _outcome(
         search_area_within_coverage=search_area_within_coverage,
         release=release,
         warnings=warnings,
+        releases=releases or ((release,) if release else ()),
     )

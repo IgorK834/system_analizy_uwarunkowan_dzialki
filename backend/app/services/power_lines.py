@@ -22,6 +22,8 @@ from app.services.bdot_context import (
     REASON_NOT_RECORDED,
     bdot_source_metadata,
     release_info,
+    releases_info,
+    secondary_release_sources,
 )
 from app.services.geojson import analysis_layer_geometry_to_geojson
 
@@ -83,6 +85,7 @@ def _substation(outcome: SubstationOutcome | None) -> NearestSubstationResult | 
         geometry_kind=nearest.geometry_kind if nearest is not None else None,
         feature_id=nearest.feature_id if nearest is not None else None,
         search_area_within_coverage=outcome.search_area_within_coverage,
+        releases=releases_info(outcome.releases, None),
         warnings=list(outcome.warnings),
     )
 
@@ -101,6 +104,7 @@ def build_power_lines(outcome: PowerLinesOutcome) -> PowerLinesResult:
         lines_truncated=outcome.truncated,
         search_area_within_coverage=covered,
         release=release_info(outcome.release),
+        releases=releases_info(outcome.releases, outcome.release),
         nearest_substation=_substation(outcome.substation),
         source=bdot_source_metadata(
             outcome.release,
@@ -164,4 +168,10 @@ def power_lines_warnings(section: PowerLinesResult | None) -> list[WarningMessag
 
 
 def power_lines_sources(section: PowerLinesResult | None) -> list[SourceMetadata]:
-    return [section.source] if section is not None and section.source is not None else []
+    if section is None or section.source is None:
+        return []
+    substation = section.nearest_substation
+    known = {item.data_release_id for item in section.releases}
+    extra = [item for item in substation.releases if item.data_release_id not in known] if substation else []
+    every = section.model_copy(update={"releases": [*section.releases, *extra]})
+    return [section.source, *secondary_release_sources(every)]

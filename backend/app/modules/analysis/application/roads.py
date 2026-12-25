@@ -13,11 +13,13 @@ gdy drogi nie znaleziono albo zapytanie się nie powiodło:
   żadnego wydania nie zaimportowano — dane nie zostały zaimportowane dla obszaru;
 * ``unavailable`` — timeout, błąd bazy albo niepotwierdzone źródło.
 
-Wydanie wybiera port po położeniu działki: zasięgiem wydania jest granica powiatu paczki.
+Wydania wybiera port po położeniu działki i promieniu wyszukiwania: zasięgiem wydania jest granica powiatu paczki, a przy
+granicy łączone są wszystkie powiaty w promieniu (#359).
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Protocol
@@ -34,6 +36,8 @@ from app.modules.analysis.domain.bdot import (
     REASON_SEARCH_AREA_PARTIALLY_OUTSIDE_COVERAGE,
     BdotReleaseRef,
     CoverageCheck,
+    mixed_dates_warnings,
+    releases_within,
 )
 from app.modules.analysis.domain.roads import (
     REASON_SEARCH_RADIUS_EXHAUSTED,
@@ -58,10 +62,10 @@ class RoadNetworkIndex(BdotReleaseLocator, Protocol):
     """Port indeksu przestrzennego osi jezdni (EPSG:2180)."""
 
     def nearest(
-        self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int
+        self, releases: Sequence[BdotReleaseRef], parcel_wkt: str, radius_m: float, limit: int
     ) -> list[RoadCandidate]: ...
 
-    def adjacency_counts(self, release: BdotReleaseRef, parcel_wkt: str) -> tuple[int, int]: ...
+    def adjacency_counts(self, releases: Sequence[BdotReleaseRef], parcel_wkt: str) -> tuple[int, int]: ...
 
 
 @dataclass(frozen=True)
@@ -81,6 +85,7 @@ class RoadContextOutcome:
     touching_road_count: int | None = None
     release: BdotReleaseRef | None = None
     warnings: tuple[str, ...] = field(default_factory=tuple)
+    releases: tuple[BdotReleaseRef, ...] = ()
 
 
 def find_road_context(
@@ -92,8 +97,10 @@ def find_road_context(
     started = datetime.now(timezone.utc)
     searched: list[float] = []
     release: BdotReleaseRef | None = None
+    used: tuple[BdotReleaseRef, ...] = ()
     try:
-        release = index.release_for(parcel_wkt)
+        available = index.releases_for(parcel_wkt, plan.max_radius_m)
+        release = available[0] if available else None
         if release is None:
             if not index.has_active_releases():
                 return _outcome(
@@ -121,15 +128,16 @@ def find_road_context(
 
         for radius in plan.radii_m:
             searched.append(radius)
-            candidates = index.nearest(release, parcel_wkt, radius, plan.candidate_limit)
+            used = releases_within(available, radius)
+            candidates = index.nearest(used, parcel_wkt, radius, plan.candidate_limit)
             best = select_nearest(candidates)
             if best is None:
                 continue
             # Bliższa droga poza zasięgiem wydania mogłaby leżeć w promieniu znalezionej odległości — flaga mówi,
             # czy ten obszar był pokryty (a także, czy sama działka leży w całości w powiecie wydania).
-            covered = index.coverage(release, parcel_wkt, best.distance_m).search_area_covered
+            covered = index.coverage(used, parcel_wkt, best.distance_m).search_area_covered
             intersecting, touching = (
-                index.adjacency_counts(release, parcel_wkt) if best.distance_m <= 0.0 else (0, 0)
+                index.adjacency_counts(used, parcel_wkt) if best.distance_m <= 0.0 else (0, 0)
             )
             warnings = () if covered else (
                 "Obszar do znalezionej drogi wykracza poza zasięg zaimportowanego powiatu — bliższa droga "
@@ -146,10 +154,11 @@ def find_road_context(
                 search_area_within_coverage=covered,
                 intersecting=intersecting,
                 touching=touching,
-                warnings=warnings,
+                warnings=(*warnings, *mixed_dates_warnings(used)),
+                releases=used,
             )
 
-        covered = index.coverage(release, parcel_wkt, plan.max_radius_m).search_area_covered
+        covered = index.coverage(used, parcel_wkt, plan.max_radius_m).search_area_covered
         return _outcome(
             "no_match",
             plan,
@@ -164,7 +173,9 @@ def find_road_context(
             warnings=(
                 f"Nie znaleziono osi jezdni BDOT10k w promieniu {plan.max_radius_m:g} m. "
                 "Brak kandydata w ograniczonym zasięgu nie dowodzi braku drogi.",
+                *mixed_dates_warnings(used),
             ),
+            releases=used,
         )
     except BdotIndexError as exc:
         return _outcome(
@@ -174,6 +185,7 @@ def find_road_context(
             release,
             reason_code=exc.reason_code,
             searched=tuple(searched),
+            releases=used,
             error_code=exc.reason_code,
             warnings=(
                 f"Zapytanie o kontekst drogowy nie powiodło się ({exc.reason_code}) — odległości nie policzono.",
@@ -196,6 +208,7 @@ def _outcome(
     touching: int | None = None,
     error_code: str | None = None,
     warnings: tuple[str, ...] = (),
+    releases: tuple[BdotReleaseRef, ...] = (),
 ) -> RoadContextOutcome:
     return RoadContextOutcome(
         status=status,
@@ -218,4 +231,5 @@ def _outcome(
         touching_road_count=touching,
         release=release,
         warnings=warnings,
+        releases=releases or ((release,) if release else ()),
     )

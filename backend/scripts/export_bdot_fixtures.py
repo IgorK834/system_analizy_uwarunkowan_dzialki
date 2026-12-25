@@ -135,8 +135,8 @@ class _PowerLinesIndex:
         self._lines, self._class_ok, self._covered, self._timeout = lines, class_ok, covered, timeout
         self._release = base._bdot_release() if release == "use" else release
 
-    def release_for(self, parcel_wkt: str):  # type: ignore[no-untyped-def]
-        return self._release
+    def releases_for(self, parcel_wkt: str, radius_m: float):  # type: ignore[no-untyped-def]
+        return (self._release,) if self._release else ()
 
     def has_active_releases(self) -> bool:
         return True

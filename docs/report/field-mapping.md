@@ -230,6 +230,7 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `road_context.nearest.relation` | 7 | Tabela 7.3 — relacja geometryczna (przecina, styka się, poza działką) | wynik obliczenia |
 | `road_context.nearest.*` | 7 | Tabela 7.3 — kategoria, klasa, numer, ulica, nawierzchnia, położenie ze źródła | fakt źródłowy |
 | `road_context.source.*` | 9 | Tabela 7.3 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `road_context.releases[].*` | 7 | Sekcja 7 — wszystkie wydania powiatowe przy granicy (powiat, etykieta, stan danych, SHA-256 paczki) | metadane |
 | `road_context.release.*` | 7 | Tabela 7.3 — wydanie danych: powiat, stan danych, import, SHA-256 paczki | metadane |
 | `road_context.interpretation_note` | 7 | Uwaga interpretacyjna pod nagłówkiem „Transport i dostęp do drogi” i w sekcji 10 | metadane |
 | `road_context.*` | 7 | Tabela 7.3 — status, promień i metadane wyszukiwania, liczba osi w kontakcie z działką | wynik obliczenia |
@@ -237,6 +238,7 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `land_cover.features_geojson[]` | 5 | Geometrie w mapie 5 i layers/land_cover.geojson w ZIP. | wynik obliczenia |
 | `land_cover.forest.geometry_geojson` | 5 | Las w mapie 5 i layers/forest_context.geojson w ZIP. | wynik obliczenia |
 | `land_cover.forest.buffers[].geometry_geojson` | 5 | Orientacyjne bufory w mapie 5 i layers/forest_context.geojson. | przybliżenie |
+| `land_cover.releases[].*` | 5 | Sekcja 5 — wszystkie wydania powiatowe przy granicy (powiat, etykieta, stan danych, SHA-256 paczki) | metadane |
 | `land_cover.source.*` | 9 | Sekcja 5 — źródło BDOT10k i stan danych | fakt źródłowy |
 | `land_cover.*` | 5 | Sekcja 5 — udziały na działce i w 200 m, las i bufory orientacyjne | wynik obliczenia |
 | `neighbour_buildings.schema_version` | 9 | Tabela 9.3 — wersje kontraktów | metadane |
@@ -248,6 +250,7 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `neighbour_buildings.on_parcel.*` | 7 | Tabela 7.4 — budynki na działce i pokrycie działki | wynik obliczenia |
 | `neighbour_buildings.buffers[].*` | 7 | Tabela 7.4 — liczba, pola, udział pierścienia, odległość i wielkość obrysów w buforach | wynik obliczenia |
 | `neighbour_buildings.source.*` | 9 | Tabela 7.4 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `neighbour_buildings.releases[].*` | 7 | Sekcja 7 — wszystkie wydania powiatowe przy granicy (powiat, etykieta, stan danych, SHA-256 paczki) | metadane |
 | `neighbour_buildings.release.*` | 7 | Tabela 7.4 — wydanie danych: powiat, stan danych, SHA-256 paczki | metadane |
 | `neighbour_buildings.interpretation_note` | 7 | Uwaga pod nagłówkiem „Zabudowa sąsiednia” i w sekcji 10 | metadane |
 | `neighbour_buildings.*` | 7 | Tabele 7.4–7.5 — status, definicja pierścienia, bufory, pole działki i liczba kandydatów | wynik obliczenia |
@@ -260,9 +263,11 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `power_lines.lines[].*` | 7 | Tabela 7.7 — klasa napięcia, rodzaj, kategoria istnienia, długość w promieniu i wersja ze źródła | fakt źródłowy |
 | `power_lines.summary.*` | 7 | Tabela 7.6 — liczba linii wg klasy, linie w kontakcie z działką, najbliższa odległość | wynik obliczenia |
 | `power_lines.source.*` | 9 | Tabela 7.6 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `power_lines.releases[].*` | 7 | Sekcja 7 — wszystkie wydania powiatowe przy granicy (powiat, etykieta, stan danych, SHA-256 paczki) | metadane |
 | `power_lines.release.*` | 7 | Sekcja 7 — wydanie danych: powiat, stan danych, SHA-256 paczki | metadane |
 | `power_lines.interpretation_note` | 7 | Uwaga pod nagłówkiem „Linie energetyczne” i w sekcji 10 | metadane |
 | `power_lines.nearest_substation.distance_m` | 7 | Sekcja 7 — najbliższa podstacja BDOT10k: odległość zaokrąglona do 10 m, tolerancja ±10 m (dane topograficzne) | przybliżenie |
+| `power_lines.nearest_substation.releases[].*` | 7 | Sekcja 7 — wszystkie wydania powiatowe przy granicy (powiat, etykieta, stan danych, SHA-256 paczki) | metadane |
 | `power_lines.nearest_substation.*` | 7 | Sekcja 7 — najbliższa podstacja: status, powód, promień szukania, rodzaj obiektu, zasięg i zastrzeżenie | fakt źródłowy |
 | `power_lines.strip_disclaimer` | 7 | Tabela 7.6 — zastrzeżenie do orientacyjnych pasów | metadane |
 | `power_lines.*` | 7 | Tabele 7.6–7.7 — status, promień i metadane wyszukiwania, pokrycie zasięgu | wynik obliczenia |
@@ -309,6 +314,7 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `special_zones.cemeteries.items[].geometry_geojson` | 5 | Mapa 5 (cmentarze) i layers/special_zones_cemeteries.geojson w ZIP (dane pochodne: przycięte do promienia) | fakt źródłowy |
 | `special_zones.cemeteries.items[].*` | 5 | Tabela 5.12 — rodzaj cmentarza (BDOT10k), położenie, odległość zaokrąglona do 10 m i stany względem progów 50 m i 300 m | wynik obliczenia |
 | `special_zones.cemeteries.summary.*` | 5 | Tabela 5.10 i wiersz ustalenia — liczba cmentarzy i najgorszy stan progu | wynik obliczenia |
+| `special_zones.cemeteries.releases[].*` | 5 | Sekcja 5 — wszystkie wydania powiatowe przy granicy (powiat, etykieta, stan danych, SHA-256 paczki) | metadane |
 | `special_zones.cemeteries.source.*` | 9 | Tabela 5.10 — przypis źródła; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `special_zones.cemeteries.*` | 5 | Tabele 5.10 i 5.12 — status podwarstwy cmentarzy, promień, pokrycie wydaniem BDOT10k i ostrzeżenia | wynik obliczenia |
 | `special_zones.spa.items[].*` | 5 | Tabela 5.13 — wpis rejestru uzdrowisk (gmina, podstawa prawna, powierzchnie stref A, B, C w ha) | fakt źródłowy |
@@ -367,4 +373,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 2104.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 2140.

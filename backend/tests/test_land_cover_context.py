@@ -131,8 +131,8 @@ def test_failure_injection_never_means_no_restriction(land_release):
                 completeness = build_completeness(response, matrix=quality)
                 assert next(item for item in completeness.sections if item.section == "land_cover").state == "missing"
         with pytest.raises(BdotIndexError, match="limit"):
-            release = index.release_for(parcel.wkt)
-            index.cover(release, parcel.wkt, 200, 0)
+            releases = index.releases_for(parcel.wkt, 200)
+            index.cover(releases, parcel.wkt, 200, 0)
 
 
 def test_missing_and_old_release_and_catalog_failure(tmp_path):
@@ -193,7 +193,7 @@ def test_geometry_gap_and_overlap_are_not_normalized_to_a_hundred_percent(land_r
     p = shape(next(iter(expected["cases"].values()))["parcel"])
     with SessionLocal() as db:
         index = PostgisLandCoverIndex(db, statement_timeout_ms=10000)
-        rows = index.cover(index.release_for(p.wkt), p.wkt, 200, 20000)
+        rows = index.cover(index.releases_for(p.wkt, 200), p.wkt, 200, 20000)
         assert coverage_is_complete(rows)
         # Jeden rzeczywisty obiekt jest zgłoszony dwa razy pod inną klasą.
         assert not coverage_is_complete([*rows, replace(rows[0], class_code="OT_PTNZ_A")])

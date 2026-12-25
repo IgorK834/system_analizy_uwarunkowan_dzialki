@@ -20,11 +20,11 @@ from app.modules.analysis.domain.powerlines import (
     SUBSTATION_DISTANCE_REFERENCE,
     SUBSTATION_TOLERANCE_M,
 )
-from app.schemas.bdot_context import BdotContextStatus, BdotReleaseInfo
+from app.schemas.bdot_context import RELEASES_DESCRIPTION, BdotContextStatus, BdotReleaseInfo
 from app.schemas.source import SourceMetadata
 
 # 1.1 (#313): ``nearest_substation`` (najbliższa podstacja BDOT10k, odległość zaokrąglona do 10 m, tolerancja ±10 m).
-POWER_LINES_RESULT_SCHEMA_VERSION = "1.1"
+POWER_LINES_RESULT_SCHEMA_VERSION = "1.2"
 
 _STATUS_DESCRIPTION = (
     "available — w promieniu wyszukiwania jest istniejąca linia z lokalnego wydania BDOT10k; no_match — nic nie "
@@ -95,6 +95,7 @@ class NearestSubstationResult(BaseModel):
         default=None, description="Czy promień leży w całości w zasięgu wydania; false — bliższa podstacja mogła zostać nieuwzględniona."
     )
     interpretation_note: str = Field(default=SUBSTATION_DISCLAIMER)
+    releases: list[BdotReleaseInfo] = Field(default_factory=list, description=RELEASES_DESCRIPTION)
     warnings: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -128,6 +129,7 @@ class PowerLinesResult(BaseModel):
         default=None, description="Czy promień leży w całości w zasięgu wydania; false — wynik częściowy."
     )
     release: BdotReleaseInfo | None = None
+    releases: list[BdotReleaseInfo] = Field(default_factory=list, description=RELEASES_DESCRIPTION)
     nearest_substation: NearestSubstationResult | None = Field(
         default=None, description="Najbliższa podstacja BDOT10k z własnym statusem; null — zapis sprzed #313 albo sekcja wyłączona."
     )

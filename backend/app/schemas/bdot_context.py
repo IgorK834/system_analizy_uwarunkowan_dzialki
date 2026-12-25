@@ -21,8 +21,12 @@ from app.modules.analysis.domain.roads import DISTANCE_REFERENCE as ROAD_DISTANC
 from app.modules.analysis.domain.roads import ROAD_ACCESS_DISCLAIMER
 from app.schemas.source import SourceMetadata
 
-ROAD_RESULT_SCHEMA_VERSION = "1.0"
-BUILDINGS_RESULT_SCHEMA_VERSION = "1.1"
+ROAD_RESULT_SCHEMA_VERSION = "1.1"
+BUILDINGS_RESULT_SCHEMA_VERSION = "1.2"
+RELEASES_DESCRIPTION = (
+    "Wszystkie wydania powiatowe użyte w wyniku (#359); pierwsze to ``release`` (powiat działki). Przy granicy powiatów "
+    "jest ich więcej niż jedno. Pusta lista: brak wydania albo zapis sprzed tego pola (wtedy obowiązuje ``release``)."
+)
 
 BdotContextStatus = Literal["available", "no_match", "no_coverage", "unavailable", "unknown"]
 _STATUS_DESCRIPTION = (
@@ -93,6 +97,7 @@ class RoadContextResult(BaseModel):
     intersecting_road_count: int | None = Field(default=None, ge=0)
     touching_road_count: int | None = Field(default=None, ge=0)
     release: BdotReleaseInfo | None = None
+    releases: list[BdotReleaseInfo] = Field(default_factory=list, description=RELEASES_DESCRIPTION)
     interpretation_note: str = Field(
         default=ROAD_ACCESS_DISCLAIMER,
         description="Obowiązkowa uwaga interpretacyjna — ta sama w API, UI, PDF i pakiecie audytowym.",
@@ -180,6 +185,7 @@ class NeighbourBuildingsResult(BaseModel):
     candidates_considered: int | None = Field(default=None, ge=0)
     search_area_within_coverage: bool | None = None
     release: BdotReleaseInfo | None = None
+    releases: list[BdotReleaseInfo] = Field(default_factory=list, description=RELEASES_DESCRIPTION)
     interpretation_note: str = Field(default=BUILDING_CONTEXT_NOTE)
     source: SourceMetadata | None = None
     warnings: list[str] = Field(default_factory=list)

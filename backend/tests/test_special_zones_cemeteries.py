@@ -209,9 +209,9 @@ def test_the_query_respects_the_candidate_limit_and_orders_by_distance(tmp_path:
     parcel = from_wkt(PARCELS["krakow_200"]["parcel_wkt"])
     with SessionLocal() as db:
         index = PostgisBdotIndex(db, statement_timeout_ms=3000)
-        release = index.release_for(parcel.wkt)
-        assert release is not None and index.cemetery_class_imported(release)
-        found = index.cemeteries(release, parcel.wkt, 5000.0, 3)
+        releases = index.releases_for(parcel.wkt, 5000.0)
+        assert len(releases) == 1 and index.cemetery_class_imported(releases[0])
+        found = index.cemeteries(releases, parcel.wkt, 5000.0, 3)
         outcome = analyze_cemeteries(parcel.wkt, index, radius_m=5000.0, candidate_limit=3)
     distances = [float(parcel.distance(f.geometry)) for f in found]
     assert len(found) == 3 and distances == sorted(distances)

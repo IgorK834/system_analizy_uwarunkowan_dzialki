@@ -14,6 +14,7 @@ Indeks zwraca kandydatów (obrysy w promieniu największego bufora), a licznośc
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Protocol
@@ -31,6 +32,7 @@ from app.modules.analysis.domain.bdot import (
     REASON_SEARCH_AREA_PARTIALLY_OUTSIDE_COVERAGE,
     REASON_TOO_MANY_CANDIDATES,
     BdotReleaseRef,
+    mixed_dates_warnings,
 )
 from app.modules.analysis.domain.buildings import (
     BuildingContextStatus,
@@ -49,7 +51,7 @@ class BuildingIndex(BdotReleaseLocator, Protocol):
     """Port indeksu przestrzennego obrysów budynków (EPSG:2180)."""
 
     def candidates(
-        self, release: BdotReleaseRef, parcel_wkt: str, radius_m: float, limit: int
+        self, releases: Sequence[BdotReleaseRef], parcel_wkt: str, radius_m: float, limit: int
     ) -> list[BuildingFootprint]:
         """Obrysy istniejących budynków w odległości najwyżej ``radius_m`` od działki, od najbliższego; do ``limit``."""
         ...
@@ -67,6 +69,7 @@ class BuildingContextOutcome:
     search_area_within_coverage: bool | None = None
     release: BdotReleaseRef | None = None
     warnings: tuple[str, ...] = field(default_factory=tuple)
+    releases: tuple[BdotReleaseRef, ...] = ()
 
 
 def find_building_context(
@@ -77,8 +80,10 @@ def find_building_context(
     """Zabudowa na działce i w pierścieniach sąsiedztwa; błąd źródła nigdy nie staje się „brakiem budynków”."""
     started = datetime.now(timezone.utc)
     release: BdotReleaseRef | None = None
+    used: tuple[BdotReleaseRef, ...] = ()
     try:
-        release = index.release_for(parcel_wkt)
+        used = index.releases_for(parcel_wkt, plan.max_radius_m)
+        release = used[0] if used else None
         if release is None:
             if not index.has_active_releases():
                 return _outcome(
@@ -104,7 +109,7 @@ def find_building_context(
                 ),
             )
 
-        candidates = index.candidates(release, parcel_wkt, plan.max_radius_m, plan.candidate_limit + 1)
+        candidates = index.candidates(used, parcel_wkt, plan.max_radius_m, plan.candidate_limit + 1)
         if len(candidates) > plan.candidate_limit:
             return _outcome(
                 "unavailable",
@@ -112,15 +117,16 @@ def find_building_context(
                 started,
                 release,
                 reason_code=REASON_TOO_MANY_CANDIDATES,
+                releases=used,
                 error_code=REASON_TOO_MANY_CANDIDATES,
                 warnings=(
                     f"W promieniu {plan.max_radius_m:g} m jest więcej niż {plan.candidate_limit} budynków — "
                     "statystyk nie policzono (wynik byłby zaniżony).",
                 ),
             )
-        covered = index.coverage(release, parcel_wkt, plan.max_radius_m).search_area_covered
+        covered = index.coverage(used, parcel_wkt, plan.max_radius_m).search_area_covered
         metrics = compute_building_metrics(from_wkt(parcel_wkt), candidates, plan)
-        warnings: list[str] = []
+        warnings: list[str] = mixed_dates_warnings(used)
         if not covered:
             warnings.append(
                 f"Bufor {plan.max_radius_m:g} m wykracza poza zasięg zaimportowanego powiatu — liczby dotyczą "
@@ -136,6 +142,7 @@ def find_building_context(
                     metrics=metrics,
                     search_area_within_coverage=False,
                     warnings=tuple(warnings),
+                    releases=used,
                 )
         if metrics.listed_truncated:
             warnings.append(
@@ -149,6 +156,7 @@ def find_building_context(
             metrics=metrics,
             search_area_within_coverage=covered,
             warnings=tuple(warnings),
+            releases=used,
         )
     except BdotIndexError as exc:
         return _outcome(
@@ -157,6 +165,7 @@ def find_building_context(
             started,
             release,
             reason_code=exc.reason_code,
+            releases=used,
             error_code=exc.reason_code,
             warnings=(
                 f"Zapytanie o zabudowę sąsiednią nie powiodło się ({exc.reason_code}) — statystyk nie policzono.",
@@ -175,6 +184,7 @@ def _outcome(
     search_area_within_coverage: bool | None = None,
     error_code: str | None = None,
     warnings: tuple[str, ...] = (),
+    releases: tuple[BdotReleaseRef, ...] = (),
 ) -> BuildingContextOutcome:
     return BuildingContextOutcome(
         status=status,
@@ -192,4 +202,5 @@ def _outcome(
         search_area_within_coverage=search_area_within_coverage,
         release=release,
         warnings=warnings,
+        releases=releases or ((release,) if release else ()),
     )

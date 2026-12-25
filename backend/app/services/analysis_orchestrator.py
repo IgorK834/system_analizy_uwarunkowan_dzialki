@@ -57,6 +57,7 @@ from app.services.land_cover import build_land_cover, missing_land_cover
 from app.modules.analysis.composition import analyze_land_cover
 from app.services.bdot_context import (
     bdot_sources,
+    secondary_release_sources,
     bdot_warnings,
     build_neighbour_buildings,
     build_road_context,
@@ -602,6 +603,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                     *power_lines_sources(power_lines),
                     *heritage_sources(heritage),
                     *([land_cover.source] if land_cover.source else []),
+                    *secondary_release_sources(land_cover),
                     *egib_sources(egib),
                     *optional_contexts.sources(),
                 ]
@@ -737,6 +739,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                 *power_lines_sources(power_lines),
                 *heritage_sources(heritage),
                 *([land_cover.source] if land_cover.source else []),
+                *secondary_release_sources(land_cover),
                 *optional_contexts.sources(),
             ]
         ),

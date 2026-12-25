@@ -84,3 +84,16 @@ Backlog zakładał dwa osobne źródła: najbliższą drogę (BK-305, początkow
 * Odświeżanie danych to ponowny import powiatu (nowa paczka → nowe wydanie); BDOT10k jest aktualizowany nieregularnie, a pole `Data_aktualizacji` katalogu bywa starsze od obiektów w paczce — dlatego świeżość liczymy z `wersja` obiektów.
 * Niezależny pomiar GDAL jest częścią zestawu testów (pomijany, gdy brak `ogr2ogr`); frontendowe fixtures sekcji są generowane z backendu (`backend/scripts/export_bdot_fixtures.py`), a test pilnuje ich zgodności.
 * Nierozwiązane: mapa PDF nie pokazuje osi drogi ani budynków (tabele i opis wystarczają do kryteriów; dodanie warstw do mapy statycznej zmieni hashe semantyczne fixtures map); brak automatycznego harmonogramu importu.
+
+## Aneks 2026-12-25 — wydania z kilku powiatów przy granicy (issue 359)
+
+* **Problem:** analiza używała jednego wydania (powiatu z punktem działki). Przy granicy pokrycie było zawsze częściowe, także po imporcie sąsiada, a bliższa droga, budynek, linia, podstacja czy cmentarz po drugiej stronie mogły zostać pominięte (w korpusie 10 działek).
+* **Wybór wydań:** wydanie główne jak dotąd; dołączane są aktywne wydania, których zasięg leży w promieniu zapytania. Działka, której punkt leży w powiecie niezaimportowanym, nadal ma `no_coverage` (bez zmian).
+* **Zapytania:** to samo SQL i te same indeksy osobno dla każdego wydania, łączenie w `domain/bdot_merge.py`. Dla jednego wydania łączenia nie ma, a zapytania są dotychczasowe. Pusta partycja sąsiada to `unavailable`, nigdy „nic nie znaleziono”. Sąsiad bez wymaganej klasy nie liczy się do pokrycia (z ostrzeżeniem).
+* **Pokrycie:** suma zasięgów; powody częściowego pokrycia bez zmian.
+* **Tolerancja styku 1,0 m:** granice sąsiednich paczek nie są identyczne (pomiar 1418/1465: szczeliny do 0,83 m, mediana 1,4 cm; nakładki do ok. 3 m). Za pokryte uznaje się punkty w odległości do 1 m od obu zasięgów naraz; na zewnętrznej granicy tolerancji nie ma.
+* **Duplikaty:** ten sam `lokalnyId` to jeden obiekt (suma geometrii, atrybuty najnowszej wersji). Różne identyfikatory są duplikatem tylko przy linii w całości w pasie 0,5 m albo poligonach nakładających się w ponad połowie mniejszego. Vademecum BDOT10k: obiekt w dwóch powiatach ma więcej niż jeden rekord; w paczce 1418 obiekty są przycięte do granicy. Budynek lub cmentarz rozcięty na granicy z różnymi identyfikatorami liczy się jako dwa.
+* **Pokrycie terenu:** każde kolejne wydanie wnosi geometrię tylko poza zasięgiem poprzednich, więc nakładki nie dają udziałów ponad 100%; powierzchnia szczeliny styku nie obniża kompletności.
+* **Provenance:** pole `releases` (pierwsze = `release`) w drodze, zabudowie, liniach, podstacji, pokryciu terenu i cmentarzach; `sources` ma wpis na każde wydanie; różne daty stanu danych dają ostrzeżenie; świeżość liczy się po najstarszym wydaniu. Wersje: `road` 1.1, `buildings` 1.2, `powerlines` 1.2, `landcover` 1.1, `zones` 1.1.
+* **Otwarte dla właściciela:** wartości tolerancji 1,0 m i 0,5 m; czy przy punkcie działki w powiecie niezaimportowanym korzystać z danych sąsiada jako częściowych.
+* **Poza zakresem (niezmienione):** graf dojścia (`accessibility_bdot`) — sieć po dwóch stronach granicy może się nie łączyć przez różnice rzędu 1 m.

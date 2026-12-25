@@ -1360,6 +1360,8 @@ export type RoadContextResult = {
   intersecting_road_count: number | null;
   touching_road_count: number | null;
   release: BdotReleaseInfo | null;
+  /** Wszystkie użyte wydania (więcej niż jedno przy granicy powiatów); brak w starszych zapisach. */
+  releases?: BdotReleaseInfo[];
   /** Obowiązkowa uwaga interpretacyjna — ta sama w API, UI, PDF i pakiecie audytowym. */
   interpretation_note: string;
   source: SourceMetadata | null;
@@ -1423,6 +1425,8 @@ export type NeighbourBuildingsResult = {
   candidates_considered: number | null;
   search_area_within_coverage: boolean | null;
   release: BdotReleaseInfo | null;
+  /** Wszystkie użyte wydania (więcej niż jedno przy granicy powiatów); brak w starszych zapisach. */
+  releases?: BdotReleaseInfo[];
   interpretation_note: string;
   source: SourceMetadata | null;
   warnings: string[];
@@ -1464,6 +1468,7 @@ export type PowerLinesSummary = {
  * bez powierzchni i udziałów. null ≠ 0: brak ustalonej podstacji to `distance_m: null`.
  */
 export type NearestSubstation = {
+  releases?: BdotReleaseInfo[];
   status: BdotContextStatus;
   reason_code: string | null;
   distance_reference: string;
@@ -1490,6 +1495,8 @@ export type PowerLinesResult = {
   lines_truncated: boolean;
   search_area_within_coverage: boolean | null;
   release: BdotReleaseInfo | null;
+  /** Wszystkie użyte wydania (więcej niż jedno przy granicy powiatów); brak w starszych zapisach. */
+  releases?: BdotReleaseInfo[];
   /** Najbliższa podstacja (#313); brak pola — zapis sprzed #313. */
   nearest_substation?: NearestSubstation | null;
   interpretation_note: string;
@@ -1776,6 +1783,7 @@ export type CemeteryItem = {
 };
 
 export type CemeteriesBlock = SpecialZonesBlockBase & {
+  releases?: BdotReleaseInfo[];
   radius_m: number | null;
   search_area_within_coverage: boolean | null;
   summary: {
@@ -2524,6 +2532,8 @@ export interface LandCoverResult {
     geometry_geojson: Record<string, unknown> | null };
   search_area_within_coverage: boolean | null;
   release: BdotReleaseInfo | null;
+  /** Wszystkie użyte wydania (więcej niż jedno przy granicy powiatów); brak w starszych zapisach. */
+  releases?: BdotReleaseInfo[];
   source: SourceMetadata | null;
   interpretation_note: string;
   features_geojson: Record<string, unknown>[];

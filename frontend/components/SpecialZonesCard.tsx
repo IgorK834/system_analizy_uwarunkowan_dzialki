@@ -1,4 +1,4 @@
-import { BdotSourceLine } from "@/components/BdotSourceLine";
+import { BdotReleaseLine, BdotSourceLine } from "@/components/BdotSourceLine";
 import { bdotReasonLabel, formatMeters } from "@/lib/bdot";
 import { label } from "@/lib/labels";
 import {
@@ -10,6 +10,7 @@ import {
   specialZonesOrUnknown,
   specialZonesStatusNote,
 } from "@/lib/specialZones";
+import { formatPlDate } from "@/lib/pogStatus";
 import type { SpecialZonesResult } from "@/lib/types";
 
 const TABLE_ROWS = 25;
@@ -235,6 +236,12 @@ export function SpecialZonesCard({ value }: { value: SpecialZonesResult | null |
       {cemeteries?.source && (
         <BdotSourceLine source={cemeteries.source} testId="special-zones-cemeteries-source" label="BDOT10k" />
       )}
+      <BdotReleaseLine
+        release={null}
+        releases={cemeteries?.releases}
+        formatDate={formatPlDate}
+        testId="special-zones-cemeteries-releases"
+      />
       {spa?.source && <BdotSourceLine source={spa.source} testId="special-zones-spa-source" label="Rejestr uzdrowisk" />}
       {[...section.warnings, ...blocks.flatMap(({ block }) => block?.warnings ?? [])].map((warning) => (
         <p key={warning} className="field-hint">

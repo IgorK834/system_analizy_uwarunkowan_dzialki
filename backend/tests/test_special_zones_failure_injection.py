@@ -113,10 +113,10 @@ class FakeIndex:
     def __init__(self, *, release=RELEASE, active=True, imported=True, error: Exception | None = None, features=(), covered=True) -> None:  # type: ignore[no-untyped-def]
         self.release, self.active, self.imported, self.error, self.features, self.covered = release, active, imported, error, features, covered
 
-    def release_for(self, wkt):  # type: ignore[no-untyped-def]
+    def releases_for(self, wkt, radius):  # type: ignore[no-untyped-def]
         if self.error and isinstance(self.error, BdotIndexError) and not self.imported:
             raise self.error
-        return self.release
+        return (self.release,) if self.release else ()
 
     def has_active_releases(self) -> bool:
         return self.active

@@ -53,6 +53,12 @@ function SubstationBlock({ value }: { value: NearestSubstation | null | undefine
           {warning}
         </p>
       ))}
+      <BdotReleaseLine
+        release={null}
+        releases={value.releases}
+        formatDate={formatPlDate}
+        testId="power-lines-substation-releases"
+      />
     </div>
   );
 }
@@ -186,7 +192,7 @@ export function PowerLinesCard({ value }: { value: PowerLinesResult | null | und
           Pokazano {shown.length} z {section.lines.length} najbliższych linii; pełna lista jest w pakiecie audytowym.
         </p>
       )}
-      <BdotReleaseLine release={section.release} formatDate={formatPlDate} testId="power-lines-release" />
+      <BdotReleaseLine release={section.release} releases={section.releases} formatDate={formatPlDate} testId="power-lines-release" />
       <BdotSourceLine source={section.source} testId="power-lines-source" label="BDOT10k" />
       {section.warnings.map((warning) => (
         <p key={warning} className="field-hint">
