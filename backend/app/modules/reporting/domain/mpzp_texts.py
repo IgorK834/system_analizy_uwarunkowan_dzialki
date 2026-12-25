@@ -55,9 +55,21 @@ _CHAIN_NOTE_CODES: Final[tuple[str, ...]] = (
     "MPZP_ACT_SUPERSEDED_BY_REPEAL",
     "MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED",
     "MPZP_ACT_DOCUMENT_KIND_OTHER",
+    "MPZP_RU_IN_FORCE_UNCONFIRMED",
 )
 _REASON_LABELS: Final[Mapping[str, str]] = labels_category("reason")
 REASON_CODE_NOTES: Final[dict[str, str]] = {code: _REASON_LABELS[code] for code in _CHAIN_NOTE_CODES}
+
+# Brzmienie przy ``MPZP_RU_IN_FORCE_UNCONFIRMED`` (RU nie odpowiedział w całości); takie samo jak w ``lib/mpzpUnconfirmed.ts``.
+UNCONFIRMED_NOTE: Final[str] = _REASON_LABELS["MPZP_RU_IN_FORCE_UNCONFIRMED"]
+UNCONFIRMED_PRECEDENCE_LABEL: Final[str] = "wskazany przez źródła — obowiązywanie niepotwierdzone"
+UNCONFIRMED_BINDING_LABEL: Final[str] = "obowiązujący według źródła — niepotwierdzone w Rejestrze Urbanistycznym"
+UNCONFIRMED_STEP_STATE_LABEL: Final[str] = "data wejścia w życie minęła — obowiązywanie niepotwierdzone"
+UNCONFIRMED_READY_LABEL: Final[str] = "Dokument i symbol strefy wskazane — obowiązywanie niepotwierdzone"
+UNCONFIRMED_READY_MESSAGE: Final[str] = (
+    "Wybrano tekst aktu wskazanego przez źródła, ale nie potwierdzono, że obowiązuje na dzień analizy: Rejestr "
+    "Urbanistyczny nie odpowiedział w pełni."
+)
 
 AMENDED_TEXT_NOTE: Final[str] = (
     "Obowiązują zmiany planu, a tekst jednolity nie jest dostępny: odczytano uchwałę bazową, więc wartości mogą być "

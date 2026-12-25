@@ -2,13 +2,13 @@ import {
   actHeading,
   actLinks,
   legalStatusLabel,
-  precedenceLabel,
   rejectionLabel,
   shareLabel,
   showsEffectiveDates,
   sourceLabel,
 } from "@/lib/mpzpActs";
 import { documentChannelText, reasonCodeNote } from "@/lib/mpzpChain";
+import { isInForceUnconfirmed, legalStatusText, precedenceText } from "@/lib/mpzpUnconfirmed";
 import { formatPlDate } from "@/lib/pogStatus";
 import { verifiedHttpsHref } from "@/lib/safeLink";
 import type { MpzpActAmendment, MpzpActResult, MpzpRejectedAct } from "@/lib/types";
@@ -63,6 +63,7 @@ function ActItem({ act }: { act: MpzpActResult }) {
   const adopted = formatPlDate(act.resolution_date);
   const validFrom = showsEffectiveDates(act) ? formatPlDate(act.effective_from) : null;
   const validTo = formatPlDate(act.effective_to);
+  const unconfirmed = isInForceUnconfirmed(act.reason_codes);
 
   return (
     <li
@@ -81,7 +82,7 @@ function ActItem({ act }: { act: MpzpActResult }) {
       )}
       {act.title && <p>{act.title}</p>}
       <p className="result-preview">
-        {legalStatusLabel(act.legal_status)}
+        {legalStatusText(act.legal_status, unconfirmed)}
         {act.raw_status && ` (${act.raw_status})`}
         {adopted && `; uchwalono ${adopted}`}
         {validFrom && `; obowiązuje od ${validFrom}`}
@@ -91,7 +92,7 @@ function ActItem({ act }: { act: MpzpActResult }) {
         Działka objęta aktem: <strong>{shareLabel(act)}</strong>
       </p>
       <p className="result-preview" data-testid="mpzp-act-sources">
-        Źródła: {act.sources.map(sourceLabel).join(", ")}; {precedenceLabel(act.precedence)}.
+        Źródła: {act.sources.map(sourceLabel).join(", ")}; {precedenceText(act.precedence, unconfirmed)}.
       </p>
       {documentChannelText(act) && (
         <p className="result-preview" data-testid="mpzp-act-document-channel">

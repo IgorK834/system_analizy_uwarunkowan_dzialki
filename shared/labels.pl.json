@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-24.1",
+ "version": "2026-12-25.1",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -230,6 +230,7 @@
    "MPZP_MANUAL_ZONE_SELECTED": "symbol strefy wskazany ręcznie po wstrzymaniu analizy",
    "MPZP_CHANNEL_MISMATCH": "KIMPZP i Rejestr Urbanistyczny wskazują różne akty",
    "MPZP_RU_UNAVAILABLE": "Rejestr Urbanistyczny nie odpowiedział poprawnie",
+   "MPZP_RU_IN_FORCE_UNCONFIRMED": "obowiązywanie planu niepotwierdzone: Rejestr Urbanistyczny nie odpowiedział w pełni",
    "MPZP_RU_TRANSPORT_ERROR": "błąd połączenia z Rejestrem Urbanistycznym",
    "MPZP_RU_SERVICE_EXCEPTION": "Rejestr Urbanistyczny zgłosił wyjątek usługi",
    "MPZP_RU_CONTRACT_ERROR": "odpowiedź Rejestru Urbanistycznego niezgodna z kontraktem",

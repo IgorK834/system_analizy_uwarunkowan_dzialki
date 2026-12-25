@@ -23,11 +23,13 @@ from dataclasses import dataclass, field
 from typing import Final
 
 from app.modules.analysis.domain.environment import BELOW_PRINTED_DISTANCE_TEXT, is_below_printed_distance
+from app.modules.reporting.domain import mpzp_texts as mt
 from app.modules.reporting.domain.sections import QUALITY_SECTIONS
 from app.schemas.analyze import AnalyzeResponse, MpzpZoneResult, PogResult, RiskSectionResult
 from app.schemas.warning_consolidation import consolidate_warnings
 from app.services.report_sections.common import _format_trimmed
 from app.shared.labels import capitalize_first, label as code_label, plain_warning
+from app.shared.mpzp_status_text import MPZP_RU_IN_FORCE_UNCONFIRMED
 from app.shared.planning_status import COVERAGE_STATUS_LABELS_PL
 from app.shared.provenance import is_verified_https_url
 
@@ -141,6 +143,14 @@ def _zone_share(zone: MpzpZoneResult) -> str:
     return "udział nieustalony" if zone.intersection_pct is None else f"{_num(zone.intersection_pct)}% działki"
 
 
+def _unconfirmed(response: AnalyzeResponse) -> str | None:
+    """Zastrzeżenie, gdy Rejestr Urbanistyczny nie odpowiedział w całości (plan mógł zostać uchylony)."""
+    state = response.mpzp_status
+    if state is None or MPZP_RU_IN_FORCE_UNCONFIRMED not in state.reason_codes:
+        return None
+    return mt.UNCONFIRMED_NOTE
+
+
 def _mpzp_outcome(response: AnalyzeResponse) -> _Outcome:
     zones = [zone for zone in response.mpzp_zones if not zone.touches_boundary]
     if zones:
@@ -152,7 +162,7 @@ def _mpzp_outcome(response: AnalyzeResponse) -> _Outcome:
             if any(zone.assignment_method == "manual_user_input" for zone in zones)
             else ""
         )
-        return _Outcome(known=f"{noun} {shown}{more}{manual}")
+        return _Outcome(known=f"{noun} {shown}{more}{manual}", unknown=_unconfirmed(response))
     if response.manual_zone_required:
         return _Outcome(unknown="wymagany ręcznie podany symbol strefy — analiza wstrzymana")
 
@@ -167,7 +177,14 @@ def _mpzp_outcome(response: AnalyzeResponse) -> _Outcome:
         more = f" (+{len(acts) - 1} kolejne)" if len(acts) > 1 else ""
         return _Outcome(
             known=f"ustalono akt: {heading}{more}",
-            unknown="symbol strefy i parametry nie zostały ustalone z danych przestrzennych — odczytaj je z dokumentu planu",
+            unknown="; ".join(
+                part
+                for part in (
+                    _unconfirmed(response),
+                    "symbol strefy i parametry nie zostały ustalone z danych przestrzennych — odczytaj je z dokumentu planu",
+                )
+                if part
+            ),
         )
     if status and status.status == "no_match":
         return _Outcome(

@@ -266,6 +266,7 @@
   {% if mpzp.zones %}
   {{ map_figure("mpzp") }}
   <h3>Tabela 3.1. Strefy MPZP przecinające działkę (każda strefa osobno)</h3>
+  {% if mpzp.unconfirmed_note %}<p class="note" data-note="mpzp-unconfirmed"><span class="tag tag-review">{{ mpzp.unconfirmed_note }}</span></p>{% endif %}
   <table class="data">
     <colgroup><col style="width: 5%"><col style="width: 14%"><col style="width: 17%"><col style="width: 13%"><col style="width: 10%"><col style="width: 21%"><col style="width: 20%"></colgroup>
     <thead><tr><th>Lp.</th><th>Symbol</th><th>ID wydzielenia / sposób przypisania</th><th class="num">Pole [m²]</th><th class="num">Udział [%]</th><th>Plan (akt), wersja, wydanie</th><th>Źródło</th></tr></thead>
@@ -410,7 +411,7 @@
     <strong>{{ sel.label }}.</strong> {{ sel.message }}{% if sel.backend_message %}<br><small>{{ sel.backend_message }}</small>{% endif %}
   </div>
   <table class="kv" data-table="mpzp-document-selection">
-    <tr><th>Akt z tekstem właściwym</th><td data-field="text-act">{{ sel.text_act }}</td></tr>
+    <tr><th>{% if sel.unconfirmed %}Akt, którego tekst odczytano{% else %}Akt z tekstem właściwym{% endif %}</th><td data-field="text-act">{{ sel.text_act }}</td></tr>
     <tr><th>Źródło adresu tekstu</th><td data-field="channel">{{ sel.source }}{% if sel.document_url %}<br><small class="mono">{{ sel.document_url }}</small>{% endif %}</td></tr>
     {% if sel.symbols %}<tr><th>Symbole stref</th><td data-field="symbols">{{ sel.symbols }}</td></tr>{% endif %}
     <tr><th>Stan na</th><td>{{ sel.as_of }}</td></tr>
@@ -429,7 +430,7 @@
     <tbody>
     {% for act in sel.chain %}
       <tr data-row="mpzp-chain-act" data-precedence="{{ act.precedence_code }}"{% if act.is_text_act %} data-text-act="true"{% endif %}>
-        <td><strong>{{ act.label }}</strong>{% if act.identifier and act.identifier != act.label %}<br><small class="mono">{{ act.identifier }}</small>{% endif %}{% if act.is_text_act %}<br><span class="tag tag-info" data-tag="text-act">tekst właściwy</span>{% endif %}<br><small>{{ act.legal_status }}; pierwszeństwo: {{ act.precedence }}</small></td>
+        <td><strong>{{ act.label }}</strong>{% if act.identifier and act.identifier != act.label %}<br><small class="mono">{{ act.identifier }}</small>{% endif %}{% if act.is_text_act %}<br><span class="tag tag-info" data-tag="text-act">{% if act.unconfirmed %}odczytany tekst{% else %}tekst właściwy{% endif %}</span>{% endif %}<br><small>{{ act.legal_status }}; pierwszeństwo: {{ act.precedence }}</small></td>
         <td><small>{{ act.details }}</small>{% if act.text_document_url %}<br><small class="mono">{{ act.text_document_url }}</small>{% endif %}{% if act.amendments %}<br><span class="tag tag-review" data-tag="chain-amended">Obowiązujące zmiany planu: {{ act.amendments }} — tekst bazowy może być nieaktualny.</span>{% endif %}{% for item in act.notes %}<br><small data-reason-code="{{ item.code }}">{{ item.text }}</small>{% endfor %}</td>
         <td>{% for step in act.steps %}<small data-row="mpzp-chain-step" data-role="{{ step.role }}" data-state="{{ step.state }}">{{ step.label }} — {{ step.state_label }}{% if step.from %} (od {{ step.from }}){% endif %}{% if step.channel %}; {{ step.channel }}{% endif %}{% if step.name %} · {{ step.name }}{% endif %}{% if step.url %}<br><span class="mono">{{ step.url }}</span>{% endif %}</small>{% if not loop.last %}<br>{% endif %}{% else %}<small>brak kroków</small>{% endfor %}</td>
       </tr>
@@ -440,6 +441,7 @@
   {% endif %}
   {% if mpzp.discovery %}
   <h3>Tabela 3.5. Akty MPZP wskazane przez KIMPZP w punktach działki (discovery)</h3>
+  {% if mpzp.unconfirmed_note %}<p class="note" data-note="mpzp-discovery-unconfirmed"><span class="tag tag-review">{{ mpzp.unconfirmed_note }}</span></p>{% endif %}
   <table class="kv" data-table="mpzp-discovery">
     <tr><th>Status źródła</th><td data-discovery-status="{{ mpzp.discovery.status }}">{{ mpzp.discovery.status_label }}{% if mpzp.discovery.reason_codes %}<br><small>{{ mpzp.discovery.reason_codes }}</small>{% endif %}</td></tr>
     <tr><th>Akt użyty w analizie</th><td>{% if mpzp.discovery.selected_act %}{{ mpzp.discovery.selected_act }}{% elif mpzp.discovery.multiple_acts %}<span class="tag tag-review">kilka aktów{% if mpzp.discovery.multiple_at_point %} w jednym punkcie{% endif %}</span> nie wybrano automatycznie — wymaga rozstrzygnięcia w uchwałach{% else %}{{ not_specified }}{% endif %}</td></tr>

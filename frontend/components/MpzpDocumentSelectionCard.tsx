@@ -6,9 +6,16 @@ import {
   outcomeTone,
   reasonCodeNote,
   stepRoleLabel,
-  stepStateLabel,
   textMayBeAmended,
 } from "@/lib/mpzpChain";
+import {
+  UNCONFIRMED_READY_LABEL,
+  UNCONFIRMED_READY_MESSAGE,
+  isInForceUnconfirmed,
+  legalStatusText,
+  precedenceText,
+  stepStateText,
+} from "@/lib/mpzpUnconfirmed";
 import { formatPlDate } from "@/lib/pogStatus";
 import { verifiedHttpsHref } from "@/lib/safeLink";
 import type { MpzpActResult, MpzpChainAct, MpzpChainStep, MpzpDocumentSelection } from "@/lib/types";
@@ -31,7 +38,10 @@ export function MpzpDocumentSelectionCard({
   if (!selection) return null;
   const verified = verifiedUrls(acts);
   const safeHref = (url: string) => (verified.has(url) ? verifiedHttpsHref(url, true) : null);
-  const tone = outcomeTone(selection.outcome);
+  const unconfirmedReady = selection.outcome === "ready" && isInForceUnconfirmed(selection.reason_codes);
+  const tone = unconfirmedReady ? "warn" : outcomeTone(selection.outcome);
+  const outcomeLabel = unconfirmedReady ? UNCONFIRMED_READY_LABEL : OUTCOME_LABELS[selection.outcome];
+  const outcomeMessage = unconfirmedReady ? UNCONFIRMED_READY_MESSAGE : OUTCOME_MESSAGES[selection.outcome];
   const channel = channelName(selection.document_channel);
   const symbolsChannel = channelName(selection.zone_symbols_channel);
   const amended = textMayBeAmended(selection);
@@ -51,16 +61,16 @@ export function MpzpDocumentSelectionCard({
     >
       <h4 id={headingId}>Wybór dokumentu uchwały</h4>
       <p className={tone === "ok" ? "result-preview" : "manual-review"} role="note" data-testid="document-selection-message">
-        <strong>{OUTCOME_LABELS[selection.outcome]}.</strong> {OUTCOME_MESSAGES[selection.outcome]}
+        <strong>{outcomeLabel}.</strong> {outcomeMessage}
       </p>
-      {selection.message && selection.message !== OUTCOME_MESSAGES[selection.outcome] && (
+      {selection.message && selection.message !== outcomeMessage && (
         <p className="field-hint" data-testid="document-selection-backend-message">
           {selection.message}
         </p>
       )}
       <dl className="result-summary document-selection-facts" aria-label="Źródło dokumentu uchwały">
         <div>
-          <dt>Akt z tekstem właściwym</dt>
+          <dt>{unconfirmedReady ? "Akt, którego tekst odczytano" : "Akt z tekstem właściwym"}</dt>
           <dd data-testid="document-selection-text-act">{selection.text_act ?? "nie wybrano"}</dd>
         </div>
         <div>
@@ -148,6 +158,7 @@ function ChainActItem({ act, safeHref }: { act: MpzpChainAct; safeHref: (url: st
   const from = formatPlDate(act.effective_from);
   const to = formatPlDate(act.effective_to);
   const amendments = activeAmendments(act.steps);
+  const unconfirmed = isInForceUnconfirmed(act.reason_codes);
   return (
     <li
       className="result-item"
@@ -159,13 +170,15 @@ function ChainActItem({ act, safeHref }: { act: MpzpChainAct; safeHref: (url: st
       {act.is_text_act && (
         <span className="status-badge" data-testid="chain-text-act">
           {" "}
-          tekst właściwy
+          {unconfirmed ? "odczytany tekst" : "tekst właściwy"}
         </span>
       )}
       <p className="result-preview">
         {act.sources.map((source) => channelName(source)).join(", ") || "źródło nieznane"}
         {from && `; obowiązuje od ${from}`}
         {to && `; do ${to}`}
+        {unconfirmed &&
+          `; ${legalStatusText(act.legal_status, true)}; ${precedenceText(act.precedence, true)}`}
         {act.text_channel && act.text_document_url ? `; adres tekstu: ${channelName(act.text_channel)}` : ""}
       </p>
       {amendments.length > 0 && (
@@ -176,7 +189,12 @@ function ChainActItem({ act, safeHref }: { act: MpzpChainAct; safeHref: (url: st
       {act.steps.length > 0 && (
         <ol className="chain-steps" aria-label={`Kroki łańcucha aktu ${act.label}`}>
           {act.steps.map((step, index) => (
-            <StepItem key={`${step.role}-${step.resolution_number ?? index}-${index}`} step={step} safeHref={safeHref} />
+            <StepItem
+              key={`${step.role}-${step.resolution_number ?? index}-${index}`}
+              step={step}
+              safeHref={safeHref}
+              unconfirmed={unconfirmed}
+            />
           ))}
         </ol>
       )}
@@ -192,7 +210,15 @@ function ChainActItem({ act, safeHref }: { act: MpzpChainAct; safeHref: (url: st
   );
 }
 
-function StepItem({ step, safeHref }: { step: MpzpChainStep; safeHref: (url: string) => string | null }) {
+function StepItem({
+  step,
+  safeHref,
+  unconfirmed,
+}: {
+  step: MpzpChainStep;
+  safeHref: (url: string) => string | null;
+  unconfirmed: boolean;
+}) {
   const href = step.document_url ? safeHref(step.document_url) : null;
   const from = formatPlDate(step.effective_from);
   const label = `${stepRoleLabel(step.role)}${step.resolution_number ? ` ${step.resolution_number}` : ""}`;
@@ -206,7 +232,7 @@ function StepItem({ step, safeHref }: { step: MpzpChainStep; safeHref: (url: str
         label
       )}
       {" — "}
-      {stepStateLabel(step)}
+      {stepStateText(step, unconfirmed)}
       {from && ` (od ${from})`}
       {step.name && <span className="field-hint"> · {step.name}</span>}
     </li>

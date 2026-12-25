@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 from app.core.planning_compatibility import COMPATIBILITY_STATUS_LABELS_PL
+from app.modules.reporting.domain import mpzp_texts as mt
 from app.modules.reporting.domain.sections import (
     FINDING_KIND_LABELS,
     QUALITY_SECTIONS,
@@ -18,6 +19,7 @@ from app.services.terrain import terrain_from_snapshot
 from app.services.land_cover import land_cover_from_snapshot
 from app.shared.labels import label as labels_label
 from app.shared.model_reading import MODEL_READING_SHORT
+from app.shared.mpzp_status_text import MPZP_RU_IN_FORCE_UNCONFIRMED
 from app.shared.data_quality import (
     FRESHNESS_LABELS_PL,
     FRESHNESS_NO_POLICY,
@@ -255,8 +257,14 @@ def _mpzp_finding(response: AnalyzeResponse) -> tuple[str, str | None]:
         for zone in zones
     ]
     manual = any(zone.assignment_method == "manual_user_input" for zone in zones)
+    state = response.mpzp_status
+    caveat = (
+        f" Uwaga: {mt.UNCONFIRMED_NOTE}."
+        if state is not None and MPZP_RU_IN_FORCE_UNCONFIRMED in state.reason_codes
+        else ""
+    )
     return (
-        f"{len(zones)} {_plural(len(zones), 'strefa', 'strefy', 'stref')}: {', '.join(parts)}.",
+        f"{len(zones)} {_plural(len(zones), 'strefa', 'strefy', 'stref')}: {', '.join(parts)}.{caveat}",
         "manual" if manual else "source_fact",
     )
 

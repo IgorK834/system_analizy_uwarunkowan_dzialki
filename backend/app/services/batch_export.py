@@ -21,6 +21,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from app.modules.analysis.application.batch import BatchItemView, BatchView, csv_cell
 from app.schemas.analyze import AnalyzeResponse
+from app.shared.mpzp_status_text import MPZP_RU_IN_FORCE_UNCONFIRMED
 
 SUMMARY_COLUMNS: Final[tuple[str, ...]] = (
     "index",
@@ -70,6 +71,9 @@ def _summary_row(item: BatchItemView, response: AnalyzeResponse | None, report_f
         if response.parcel is not None:
             row["area_sqm"] = response.parcel.metrics.area_sqm
         row["mpzp_zones"] = ";".join(zone.zone_symbol for zone in response.mpzp_zones) or None
+        state = response.mpzp_status
+        if row["mpzp_zones"] and state is not None and MPZP_RU_IN_FORCE_UNCONFIRMED in state.reason_codes:
+            row["mpzp_zones"] += " (obowiązywanie niepotwierdzone)"
         if response.pog is not None:
             row["pog_legal_status"] = response.pog.legal_status
             row["pog_coverage_status"] = response.pog.coverage_status

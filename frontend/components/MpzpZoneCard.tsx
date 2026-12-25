@@ -33,6 +33,7 @@ import {
   summarizeStatuses,
 } from "@/lib/mpzpContract";
 import { IndexRefMark, ViaReferenceMark } from "@/components/MpzpValueOrigin";
+import { UNCONFIRMED_NOTE } from "@/lib/mpzpUnconfirmed";
 import { valueSourceLabels } from "@/lib/mpzpValueSource";
 import { needsIndexReview } from "@/lib/mpzpIndexRef";
 import { reasonHint } from "@/lib/mpzpReference";
@@ -310,7 +311,14 @@ function ParameterStatuses({
  * weryfikacji” zawęża tabelę. Brak danych (`null`) jest różny od 0 i od braku ograniczenia. Odczyt nie
  * jest przedstawiany jako interpretacja prawna.
  */
-export function MpzpZoneCard({ zone }: { zone: MpzpZoneResult }) {
+export function MpzpZoneCard({
+  zone,
+  unconfirmed = false,
+}: {
+  zone: MpzpZoneResult;
+  /** Rejestr Urbanistyczny nie odpowiedział w całości: strefa i parametry nie są potwierdzone jako obowiązujące. */
+  unconfirmed?: boolean;
+}) {
   const method = zone.assignment_method ?? "legacy";
   const parameters = zone.parameters ?? [];
   const kinds = summarizeValueKinds(parameters);
@@ -327,6 +335,11 @@ export function MpzpZoneCard({ zone }: { zone: MpzpZoneResult }) {
         {zone.is_dominant && <span className="tag-dominant">największy udział</span>}
         {zone.touches_boundary && <span className="manual-review">tylko styczność granicy</span>}
       </div>
+      {unconfirmed && (
+        <p className="manual-review" role="note" data-testid="zone-unconfirmed">
+          {UNCONFIRMED_NOTE}
+        </p>
+      )}
       {method === "manual_user_input" && (
         <p className="manual-review" role="note" data-testid="manual-zone-banner">
           Symbol strefy podano ręcznie — bez wektorowej granicy strefy. Każdy

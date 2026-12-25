@@ -6,6 +6,7 @@ import {
   discoveryStatusNote,
   multipleActsNote,
 } from "@/lib/mpzpDiscovery";
+import { UNCONFIRMED_BINDING_LABEL, UNCONFIRMED_NOTE } from "@/lib/mpzpUnconfirmed";
 import { formatPlDate } from "@/lib/pogStatus";
 import { verifiedHttpsHref } from "@/lib/safeLink";
 import type { MpzpDiscoveryAct, MpzpDiscoveryAmendment, MpzpDiscoverySection } from "@/lib/types";
@@ -17,7 +18,14 @@ import type { MpzpDiscoveryAct, MpzpDiscoveryAmendment, MpzpDiscoverySection } f
  * planu są pokazywane wyłącznie przy akcie zmienianym; przy kilku aktach karta
  * nie wskazuje „właściwego” — wymaga to rozstrzygnięcia w uchwałach.
  */
-export function MpzpDiscoveryCard({ discovery }: { discovery: MpzpDiscoverySection }) {
+export function MpzpDiscoveryCard({
+  discovery,
+  unconfirmed = false,
+}: {
+  discovery: MpzpDiscoverySection;
+  /** Rejestr Urbanistyczny nie odpowiedział w całości: akt z KIMPZP nie jest potwierdzony jako obowiązujący. */
+  unconfirmed?: boolean;
+}) {
   const note = discoveryStatusNote(discovery.status);
   const multiple = multipleActsNote(discovery);
 
@@ -33,6 +41,11 @@ export function MpzpDiscoveryCard({ discovery }: { discovery: MpzpDiscoverySecti
           {note}
         </p>
       )}
+      {unconfirmed && discovery.acts.length > 0 && (
+        <p className="manual-review" role="note" data-testid="mpzp-discovery-unconfirmed">
+          {UNCONFIRMED_NOTE}
+        </p>
+      )}
       {multiple && (
         <p className="manual-review" role="note" data-testid="mpzp-discovery-multiple">
           {multiple}
@@ -45,6 +58,7 @@ export function MpzpDiscoveryCard({ discovery }: { discovery: MpzpDiscoverySecti
               key={`${act.resolution_number ?? "akt"}-${index}`}
               act={act}
               selected={discovery.selected_act !== null && act.resolution_number === discovery.selected_act}
+              unconfirmed={unconfirmed}
             />
           ))}
         </ul>
@@ -59,7 +73,15 @@ export function MpzpDiscoveryCard({ discovery }: { discovery: MpzpDiscoverySecti
   );
 }
 
-function ActItem({ act, selected }: { act: MpzpDiscoveryAct; selected: boolean }) {
+function ActItem({
+  act,
+  selected,
+  unconfirmed,
+}: {
+  act: MpzpDiscoveryAct;
+  selected: boolean;
+  unconfirmed: boolean;
+}) {
   const links = actLinks(act);
   const validFrom = formatPlDate(act.valid_from);
   const adopted = formatPlDate(act.resolution_date);
@@ -71,7 +93,9 @@ function ActItem({ act, selected }: { act: MpzpDiscoveryAct; selected: boolean }
       {selected && <span className="status-badge"> użyta w analizie</span>}
       {act.name && <p>{act.name}</p>}
       <p className="result-preview">
-        {actLegalStatusLabel(act.legal_status)}
+        {unconfirmed && act.legal_status === "binding"
+          ? UNCONFIRMED_BINDING_LABEL
+          : actLegalStatusLabel(act.legal_status)}
         {adopted && `; uchwalono ${adopted}`}
         {validFrom && `; obowiązuje od ${validFrom}`}
         {repealed && `; utracił moc ${repealed}`}

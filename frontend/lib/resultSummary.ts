@@ -14,6 +14,7 @@ import { capitalizeFirst, label as codeLabel, plainWarning } from "@/lib/labels"
 import { consolidateWarnings } from "@/lib/warnings";
 import { gapText } from "@/lib/riskLayers";
 import { actLinks, statusPresentation } from "@/lib/mpzpActs";
+import { UNCONFIRMED_NOTE, isInForceUnconfirmed } from "@/lib/mpzpUnconfirmed";
 import { legalStatusShort, coverageStatusLabel } from "@/lib/pogStatus";
 import { QUALITY_SECTION_LABELS } from "@/lib/quality";
 import { verifiedHttpsHref } from "@/lib/safeLink";
@@ -93,6 +94,7 @@ function zoneShare(zone: MpzpZoneResult): string {
 }
 
 function mpzpOutcome(result: AnalyzeResponse): TopicOutcome {
+  const unconfirmed = isInForceUnconfirmed(result.mpzp_status?.reason_codes) ? UNCONFIRMED_NOTE : undefined;
   const zones = result.mpzp_zones.filter((zone) => !zone.touches_boundary);
   if (zones.length > 0) {
     const shown = zones.slice(0, 3).map((zone) => `${zone.zone_symbol} (${zoneShare(zone)})`);
@@ -101,7 +103,7 @@ function mpzpOutcome(result: AnalyzeResponse): TopicOutcome {
     const manual = zones.some((zone) => zone.assignment_method === "manual_user_input")
       ? " — symbol podany ręcznie, udział w działce nieustalony"
       : "";
-    return { known: `${noun} ${shown.join(", ")}${more}${manual}` };
+    return { known: `${noun} ${shown.join(", ")}${more}${manual}`, unknown: unconfirmed };
   }
 
   if (result.manual_zone_required) {
@@ -118,7 +120,12 @@ function mpzpOutcome(result: AnalyzeResponse): TopicOutcome {
     const more = acts.length > 1 ? ` (+${acts.length - 1} kolejne)` : "";
     return {
       known: `ustalono akt: ${heading}${more}`,
-      unknown: "symbol strefy i parametry nie zostały ustalone z danych przestrzennych — odczytaj je z dokumentu planu",
+      unknown: [
+        unconfirmed,
+        "symbol strefy i parametry nie zostały ustalone z danych przestrzennych — odczytaj je z dokumentu planu",
+      ]
+        .filter(Boolean)
+        .join("; "),
     };
   }
   if (result.mpzp_status?.status === "no_match") {

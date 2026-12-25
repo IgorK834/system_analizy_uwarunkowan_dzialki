@@ -3,6 +3,7 @@ import { MpzpDiscoveryCard } from "@/components/MpzpDiscoveryCard";
 import { MpzpDocumentSelectionCard } from "@/components/MpzpDocumentSelectionCard";
 import { MpzpStatusBanner } from "@/components/MpzpStatusBanner";
 import { MpzpZoneCard } from "@/components/MpzpZoneCard";
+import { isInForceUnconfirmed } from "@/lib/mpzpUnconfirmed";
 import type { MpzpActResult, MpzpDiscoverySection, MpzpStatus, MpzpZoneResult } from "@/lib/types";
 
 export function MpzpSection({
@@ -17,6 +18,7 @@ export function MpzpSection({
   status: MpzpStatus | null;
 }) {
   const hasActs = acts.length > 0 || (discovery?.acts.length ?? 0) > 0;
+  const unconfirmed = isInForceUnconfirmed(status?.reason_codes);
   return (
     <section className="result-section" aria-label="Strefy MPZP">
       <h3>MPZP</h3>
@@ -31,12 +33,16 @@ export function MpzpSection({
       {zones.length > 0 && (
         <ul className="result-list" aria-label="Wszystkie strefy MPZP działki">
           {zones.map((zone, index) => (
-            <MpzpZoneCard key={zone.zone_id ?? `${zone.zone_symbol}-${index}`} zone={zone} />
+            <MpzpZoneCard
+              key={zone.zone_id ?? `${zone.zone_symbol}-${index}`}
+              zone={zone}
+              unconfirmed={unconfirmed}
+            />
           ))}
         </ul>
       )}
       <MpzpActsList acts={acts} rejected={status?.rejected_acts ?? []} />
-      {discovery && <MpzpDiscoveryCard discovery={discovery} />}
+      {discovery && <MpzpDiscoveryCard discovery={discovery} unconfirmed={unconfirmed} />}
     </section>
   );
 }

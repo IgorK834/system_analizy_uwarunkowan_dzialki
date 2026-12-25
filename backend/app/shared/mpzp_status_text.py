@@ -68,6 +68,19 @@ MPZP_STATUS_MESSAGES: Final[dict[str, str]] = {
     ),
 }
 
+# Rejestr Urbanistyczny nie odpowiedział (albo odpowiedział niepełnie), więc uchylenia i zastąpienia planu nie dało się
+# sprawdzić: ten sam kod trafia do stanu MPZP, aktów i ostrzeżenia (krótki tekst: ``reason`` w ``labels.pl.json``).
+MPZP_RU_IN_FORCE_UNCONFIRMED: Final[str] = "MPZP_RU_IN_FORCE_UNCONFIRMED"
+MPZP_RU_UNCONFIRMED_WARNING: Final[str] = (
+    "Rejestr Urbanistyczny nie odpowiedział albo odpowiedział niepełnie, więc nie sprawdzono, czy plan miejscowy "
+    "dla działki nie został uchylony lub zastąpiony. Akty, strefy i parametry MPZP w tym wyniku nie są potwierdzone "
+    "jako obowiązujące — sprawdź to w gminie albo ponów analizę później."
+)
+MPZP_RU_UNCONFIRMED_LABELS: Final[dict[str, str]] = {
+    "available": "Wskazano akt MPZP — obowiązywanie niepotwierdzone",
+    "ambiguous": "Wiele planów — obowiązywanie niepotwierdzone",
+}
+
 # Zapis sprzed wprowadzenia stanów (snapshot bez ``mpzp_status``) — nie jest żadnym z sześciu stanów.
 MPZP_STATUS_MISSING_MESSAGE: Final[str] = (
     "Ten zapis analizy powstał przed wprowadzeniem stanów MPZP — nie ustalono, czy plan obowiązuje. "

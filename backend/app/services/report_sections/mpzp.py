@@ -10,7 +10,7 @@ from app.schemas.analyze import AnalyzeResponse, MpzpZoneResult
 from app.services.mpzp_contract import PROVISION_LABELS, STATUS_LABELS
 from app.services.mpzp_zones import PARSER_TO_API_PARAMETER_MAP
 from app.shared.labels import label as labels_label
-from app.shared.mpzp_status_text import MPZP_STATUS_MISSING_MESSAGE
+from app.shared.mpzp_status_text import MPZP_RU_IN_FORCE_UNCONFIRMED, MPZP_STATUS_MISSING_MESSAGE
 from app.shared.model_reading import (
     EXTRACTION_METHOD_LLM_VERIFIED,
     MODEL_READING_DISCLAIMER,
@@ -298,6 +298,8 @@ def _mpzp_section_context(response: AnalyzeResponse) -> dict[str, Any]:
             if response.manual_zone_required
             else _mpzp_empty_reason(response)
         ),
+        # RU nie odpowiedział w całości: ostrzeżenie przy strefach i przy odczycie KIMPZP.
+        "unconfirmed_note": mt.UNCONFIRMED_NOTE if _in_force_unconfirmed(response) else None,
         "status": _mpzp_status_context(response),
         "acts": _mpzp_acts_context(response),
         "document_selection": _mpzp_document_selection_context(response),
@@ -334,6 +336,23 @@ _CHANNEL_AGREEMENT_LABELS: Final[dict[str, str]] = {
     "single_channel": "akt wskazał tylko jeden kanał",
     "none": "żaden kanał nie wskazał aktu",
 }
+
+
+def _in_force_unconfirmed(response: AnalyzeResponse) -> bool:
+    state = response.mpzp_status
+    return state is not None and MPZP_RU_IN_FORCE_UNCONFIRMED in state.reason_codes
+
+
+def _act_status_label(legal_status: str, *, unconfirmed: bool) -> str:
+    if unconfirmed and legal_status == "binding":
+        return mt.UNCONFIRMED_BINDING_LABEL
+    return _ACT_STATUS_LABELS.get(legal_status, legal_status)
+
+
+def _act_precedence_label(precedence: str, *, unconfirmed: bool) -> str:
+    if unconfirmed and precedence == "applies":
+        return mt.UNCONFIRMED_PRECEDENCE_LABEL
+    return _PRECEDENCE_LABELS.get(precedence, precedence)
 
 
 def _mpzp_empty_reason(response: AnalyzeResponse) -> str:
@@ -406,8 +425,13 @@ def _mpzp_document_selection_context(response: AnalyzeResponse) -> dict[str, Any
     symbols_channel = mt.channel_name(selection.zone_symbols_channel)
     show_symbols = bool(selection.zone_symbols) or selection.outcome == "document_without_symbol"
     message = mt.OUTCOME_MESSAGES[selection.outcome]
+    label = mt.OUTCOME_LABELS[selection.outcome]
+    tone = mt.outcome_tone(selection.outcome)
+    if selection.outcome == "ready" and MPZP_RU_IN_FORCE_UNCONFIRMED in selection.reason_codes:
+        label, message, tone = mt.UNCONFIRMED_READY_LABEL, mt.UNCONFIRMED_READY_MESSAGE, "warn"
     chain = []
     for act in selection.chain:
+        unconfirmed = MPZP_RU_IN_FORCE_UNCONFIRMED in act.reason_codes
         amendments = mt.active_amendments(act.steps)
         details = ", ".join(mt.channel_name(source) or source for source in act.sources) or "źródło nieznane"
         if act.effective_from:
@@ -421,9 +445,10 @@ def _mpzp_document_selection_context(response: AnalyzeResponse) -> dict[str, Any
                 "label": act.label,
                 "identifier": act.act_identifier,
                 "is_text_act": act.is_text_act,
+                "unconfirmed": unconfirmed,
                 "details": details,
-                "legal_status": _ACT_STATUS_LABELS.get(act.legal_status, act.legal_status),
-                "precedence": _PRECEDENCE_LABELS.get(act.precedence, act.precedence),
+                "legal_status": _act_status_label(act.legal_status, unconfirmed=unconfirmed),
+                "precedence": _act_precedence_label(act.precedence, unconfirmed=unconfirmed),
                 "precedence_code": act.precedence,
                 "text_document_url": act.text_document_url,
                 "amendments": len(amendments),
@@ -433,7 +458,11 @@ def _mpzp_document_selection_context(response: AnalyzeResponse) -> dict[str, Any
                         "state": step.state,
                         "label": mt.step_role_label(step.role)
                         + (f" {step.resolution_number}" if step.resolution_number else ""),
-                        "state_label": mt.step_state_label(step.role, step.state),
+                        "state_label": (
+                            mt.UNCONFIRMED_STEP_STATE_LABEL
+                            if unconfirmed and step.state == "in_force"
+                            else mt.step_state_label(step.role, step.state)
+                        ),
                         "from": _format_date(step.effective_from),
                         "name": step.name,
                         "channel": mt.channel_name(step.channel),
@@ -451,8 +480,9 @@ def _mpzp_document_selection_context(response: AnalyzeResponse) -> dict[str, Any
     return {
         "outcome": selection.outcome,
         "chain_outcome": selection.chain_outcome,
-        "tone": mt.outcome_tone(selection.outcome),
-        "label": mt.OUTCOME_LABELS[selection.outcome],
+        "tone": tone,
+        "unconfirmed": MPZP_RU_IN_FORCE_UNCONFIRMED in selection.reason_codes,
+        "label": label,
         "message": message,
         "backend_message": selection.message if selection.message and selection.message != message else None,
         "reason_code": selection.reason_code,
@@ -485,6 +515,7 @@ def _mpzp_acts_context(response: AnalyzeResponse) -> list[dict[str, Any]]:
     """Tabela 3.6 — akty MPZP z RU i KIMPZP: udział działki policzony z granicy aktu albo „nie ustalono”."""
     rows: list[dict[str, Any]] = []
     for act in response.mpzp_acts:
+        unconfirmed = MPZP_RU_IN_FORCE_UNCONFIRMED in act.reason_codes
         shown_dates = act.legal_status in {"binding", "not_binding"}
         rows.append(
             {
@@ -492,7 +523,7 @@ def _mpzp_acts_context(response: AnalyzeResponse) -> list[dict[str, Any]]:
                 "number_basis": act.resolution_number_basis,
                 "identifier": act.act_identifier,
                 "title": act.title,
-                "status": _ACT_STATUS_LABELS.get(act.legal_status, act.legal_status),
+                "status": _act_status_label(act.legal_status, unconfirmed=unconfirmed),
                 "raw_status": act.raw_status,
                 "resolution_date": _format_date(act.resolution_date),
                 "valid_from": _format_date(act.effective_from) if shown_dates else None,
@@ -518,7 +549,7 @@ def _mpzp_acts_context(response: AnalyzeResponse) -> list[dict[str, Any]]:
                 "sources": ", ".join(
                     "KIMPZP" if source == "kimpzp" else "Rejestr Urbanistyczny" for source in act.sources
                 ),
-                "precedence": _PRECEDENCE_LABELS.get(act.precedence, act.precedence),
+                "precedence": _act_precedence_label(act.precedence, unconfirmed=unconfirmed),
                 "precedence_code": act.precedence,
                 "manual_review": act.manual_review_required,
                 "reason_codes": _reason_labels(act.reason_codes),
@@ -573,7 +604,11 @@ def _mpzp_discovery_context(response: AnalyzeResponse) -> dict[str, Any] | None:
                 "resolution_date": _format_date(act.resolution_date),
                 "valid_from": _format_date(act.valid_from),
                 "repealed_on": _format_date(act.repealed_on),
-                "legal_status": _ACT_LEGAL_STATUS_LABELS.get(act.legal_status, act.legal_status),
+                "legal_status": (
+                    mt.UNCONFIRMED_BINDING_LABEL
+                    if act.legal_status == "binding" and _in_force_unconfirmed(response)
+                    else _ACT_LEGAL_STATUS_LABELS.get(act.legal_status, act.legal_status)
+                ),
                 "text_url": act.text_url,
                 "legend_url": act.legend_url,
                 "drawing_url": act.drawing_url,

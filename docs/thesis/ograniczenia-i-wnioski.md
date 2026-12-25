@@ -233,7 +233,7 @@ Pytania pochodzą z [planu pracy](../../backlog.md) (sekcja 4).
 W kolejności wynikającej z ograniczeń:
 
 1. Domknięcie dowodów: #358, #359, #355.
-2. Wyjaśnienie różnicy w `real-007`, obsługa działek o bardzo wielu wierzchołkach w zapytaniu o wysokości i poprawka parowania cech w narzędziu ewaluacji; potem kolejny przebieg live.
+2. Wyjaśnienie różnicy w `real-007`.
 3. Zbiór ślepy i ewaluacja „od działki” (#370, #371), potem przełączenie domyślnego parsera tylko po spełnieniu bramki (#373).
 4. Indeks offline aktów MPZP i przegląd wartości przed włączeniem (#376).
 5. Zgody i licencje danych gmin i dostawców (#374); pilotaż strukturalnego tekstu z dzienników urzędowych (#375).

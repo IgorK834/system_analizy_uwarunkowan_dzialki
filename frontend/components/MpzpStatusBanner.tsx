@@ -1,6 +1,7 @@
 import { agreementNote, channelStatusLabel, statusPresentation } from "@/lib/mpzpActs";
 import type { MpzpStatus } from "@/lib/types";
 import { label as codeLabel } from "@/lib/labels";
+import { isInForceUnconfirmed } from "@/lib/mpzpUnconfirmed";
 
 /**
  * Rozłączny stan ustalenia MPZP (AU-103): „brak pokrycia”, „nie znaleziono”, „nie sprawdzono”, „wiele planów”
@@ -8,7 +9,11 @@ import { label as codeLabel } from "@/lib/labels";
  * Zapis sprzed wprowadzenia stanów dostaje osobny komunikat, a nie „nie znaleziono planu”.
  */
 export function MpzpStatusBanner({ status }: { status: MpzpStatus | null | undefined }) {
-  const view = statusPresentation(status);
+  const presented = statusPresentation(status);
+  // RU nie odpowiedział w całości: stan nie może wyglądać jak potwierdzony (zielony znacznik).
+  const view = isInForceUnconfirmed(status?.reason_codes)
+    ? { ...presented, tone: "warn" as const, mark: "⚠" }
+    : presented;
   const noteClass = view.tone === "ok" ? "result-preview" : "manual-review";
 
   return (

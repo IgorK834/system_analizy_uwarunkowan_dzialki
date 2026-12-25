@@ -125,6 +125,14 @@ pominięta z kodem `MPZP_ACT_BOUNDARY_OMITTED`).
 - Dodatkowe 2–3 żądania HTTP do RU na analizę (równolegle z KIMPZP); błąd lub wyłączenie kanału nie zatrzymuje analizy.
 - Cache analiz jest unieważniony przez zmianę wersji kontraktu (jednorazowo).
 
+## Aneks 2026-12-24: awaria RU a obowiązywanie (issue 359)
+
+Uchylenie planu widać tylko w dokumentach RU. Gdy kanał `mpzp_ru` został zapytany i nie odpowiedział w całości (błąd
+odpowiedzi o akty, niepełna odpowiedź albo błąd pobrania dokumentów), stan, akty, które mogłyby obowiązywać, i wynik
+dostają kod `MPZP_RU_IN_FORCE_UNCONFIRMED`, a API, UI i PDF mówią, że obowiązywania nie potwierdzono. Akt, strefy i
+parametry zostają w wyniku, a wartości `legal_status`, `precedence` i `status` się nie zmieniają. Poprawna odpowiedź RU
+bez aktu dla działki (pokrycie częściowe) oraz wyłączony kanał nie są awarią.
+
 ## Do potwierdzenia przez właściciela
 
 1. Próg `MIN_INTERSECTION_AREA_SQM` = 0,5 m² (szum granic) — decyzja inżynierska, nie prawna.

@@ -249,6 +249,13 @@ async def test_ru_failure_does_not_fail_the_analysis_and_is_visible() -> None:
     assert {c.channel: c.status for c in state.channels}["mpzp_ru"] == "unavailable"
     assert "MPZP_RU_UNAVAILABLE" in state.channels[1].reason_codes
     assert [act.resolution_number for act in response.mpzp_acts] == ["IV/30/2024", "576/XLVII/2010"]
+    assert "MPZP_RU_IN_FORCE_UNCONFIRMED" in state.reason_codes and "niepotwierdzone" in state.label
+    assert "MPZP_RU_IN_FORCE_UNCONFIRMED" in [warning.code for warning in response.warnings]
+    assert all("MPZP_RU_IN_FORCE_UNCONFIRMED" in act.reason_codes for act in response.mpzp_acts)
+    with SessionLocal() as db:  # zastrzeżenie jest częścią zapisu, więc przeżywa odczyt z cache i z linku
+        restored = build_analyze_response_from_analysis(db.get(Analysis, response.analysis_id), db)
+    assert restored.mpzp_status == state and restored.mpzp_acts == response.mpzp_acts
+    assert "MPZP_RU_IN_FORCE_UNCONFIRMED" in [warning.code for warning in restored.warnings]
 
 
 @pytest.mark.asyncio

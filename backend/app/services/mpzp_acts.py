@@ -55,8 +55,12 @@ from app.modules.planning.domain.mpzp_status import StatusDecision, derive_mpzp_
 from app.modules.planning.domain.resolution_lookup import ResolutionLookupResult
 from app.modules.planning.domain.ru_mpzp_coverage import RuMpzpCoverage, load_coverage, municipality_state
 from app.modules.planning.infrastructure.ru_mpzp_acts import (
+    RU_CONTRACT_ERROR,
     RU_GEOMETRY_UNUSABLE,
+    RU_LIMIT_EXCEEDED,
     RU_PARTIAL_RESPONSE,
+    RU_SERVICE_EXCEPTION,
+    RU_TRANSPORT_ERROR,
 )
 from app.schemas.analyze import (
     MpzpActAmendment,
@@ -77,6 +81,9 @@ from app.services.mpzp_document_candidate import DocumentCandidate, select_docum
 from app.shared.mpzp_status_text import (
     MPZP_CHANNEL_LABELS,
     MPZP_CHANNEL_STATUS_LABELS,
+    MPZP_RU_IN_FORCE_UNCONFIRMED,
+    MPZP_RU_UNCONFIRMED_LABELS,
+    MPZP_RU_UNCONFIRMED_WARNING,
     MPZP_STATUS_LABELS,
     MPZP_STATUS_MESSAGES,
 )
@@ -92,6 +99,12 @@ MPZP_RU_FEED_PRESENT: Final[str] = "MPZP_RU_FEED_PRESENT"
 MPZP_RU_FEED_UNCONFIRMED: Final[str] = "MPZP_RU_FEED_UNCONFIRMED"
 # Wykaz gmin zasilających RU (pkt 3.6): kompletny i świeży wykaz nie ma żadnego aktu MPZP gminy.
 MPZP_RU_FEED_ABSENT: Final[str] = "MPZP_RU_FEED_ABSENT"
+
+# Kody, przy których akty RU (i dokumenty uchylające) nie zostały odczytane w całości. Pusta poprawna odpowiedź,
+# nieużyteczna geometria i dokument nieobecny w RU nie są awarią.
+_RU_READ_FAILURE_CODES: Final[frozenset[str]] = frozenset(
+    {RU_TRANSPORT_ERROR, RU_SERVICE_EXCEPTION, RU_LIMIT_EXCEEDED, RU_CONTRACT_ERROR, RU_PARTIAL_RESPONSE}
+)
 
 # Kontekst mapy: granica aktu przycięta do okna wokół działki (zasięg całej gminy nie trafia do odpowiedzi).
 _BOUNDARY_MIN_MARGIN_M: Final[float] = 100.0
@@ -112,6 +125,13 @@ class RuChannelResult:
     source: SourceMetadata | None = None
     parcel: BaseGeometry | None = None
 
+    @property
+    def read_failed(self) -> bool:
+        """RU zapytano, ale nie odpowiedział w całości — uchylenia i zastąpienia planu nie dało się sprawdzić."""
+        return self.queried and (
+            self.status == "unavailable" or not _RU_READ_FAILURE_CODES.isdisjoint(self.reason_codes)
+        )
+
 
 @dataclass(frozen=True)
 class MpzpActsResolution:
@@ -128,6 +148,8 @@ class MpzpActsResolution:
     # Dzień, na który oceniono status prawny aktów (dzień analizy), i wszystkie symbole stref z odkrycia KIMPZP.
     as_of: date | None = None
     kimpzp_zone_symbols: tuple[str, ...] = ()
+    # RU nie odpowiedział w całości: żaden akt ani strefa nie może być przedstawiony jako potwierdzony.
+    in_force_unconfirmed: bool = False
 
     @property
     def selected(self) -> MpzpActRecord | None:
@@ -351,12 +373,23 @@ def resolve_mpzp_acts(
     merged = merge_channels(list(ru.records), kimpzp_records)
     merged = _mark_acts_missing_in_ru(merged, ru)
     records = apply_precedence(merged)
+    if ru.read_failed:
+        records = _mark_in_force_unconfirmed(records)
     agreement, ru_labels, kimpzp_labels = channel_agreement(
         list(ru.records), kimpzp_records, ru.status, kimpzp_outcome.status
     )
     warnings: list[WarningMessage] = []
     if agreement == "mismatch":
         warnings.append(_mismatch_warning(ru_labels, kimpzp_labels))
+    if ru.read_failed:
+        warnings.append(
+            WarningMessage(
+                code=MPZP_RU_IN_FORCE_UNCONFIRMED,
+                message=MPZP_RU_UNCONFIRMED_WARNING,
+                severity="warning",
+                source_name="mpzp",
+            )
+        )
     channels = [kimpzp_outcome]
     sources: dict[str, SourceMetadata] = {}
     if kimpzp_source is not None:
@@ -375,6 +408,7 @@ def resolve_mpzp_acts(
         parcel=parcel if parcel is not None else ru.parcel,
         as_of=day,
         kimpzp_zone_symbols=tuple(discovery.candidate_zone_symbols) if discovery is not None else (),
+        in_force_unconfirmed=ru.read_failed,
     )
 
 
@@ -389,6 +423,20 @@ def _mark_acts_missing_in_ru(records: list[MpzpActRecord], ru: RuChannelResult) 
     return [
         replace(item, reason_codes=tuple(dict.fromkeys([*item.reason_codes, MPZP_ACT_NOT_IN_RU])))
         if item.sources == ("kimpzp",) and item.in_force_candidate
+        else item
+        for item in records
+    ]
+
+
+def _mark_in_force_unconfirmed(records: list[MpzpActRecord]) -> list[MpzpActRecord]:
+    """Akty, które mogłyby obowiązywać, dostają kod i ręczną weryfikację; status i pierwszeństwo bez zmian."""
+    return [
+        replace(
+            item,
+            manual_review_required=True,
+            reason_codes=tuple(dict.fromkeys([*item.reason_codes, MPZP_RU_IN_FORCE_UNCONFIRMED])),
+        )
+        if item.in_force_candidate and item.precedence != "superseded"
         else item
         for item in records
     ]
@@ -655,12 +703,24 @@ def build_mpzp_status(
         has_zones=has_zones,
         manual_zone_required=manual_zone_required,
     )
+    reason_codes = list(decision.reason_codes)
+    label = MPZP_STATUS_LABELS[decision.status]
+    message = MPZP_STATUS_MESSAGES[decision.status]
+    if resolution.in_force_unconfirmed and decision.status in MPZP_RU_UNCONFIRMED_LABELS:
+        reason_codes = list(dict.fromkeys([*reason_codes, MPZP_RU_IN_FORCE_UNCONFIRMED]))
+        label = MPZP_RU_UNCONFIRMED_LABELS[decision.status]
+        # „Wiele planów” nadal wymaga rozstrzygnięcia w uchwałach; „ustalono akt” nie może zostać obok zastrzeżenia.
+        message = (
+            f"{message} {MPZP_RU_UNCONFIRMED_WARNING}"
+            if decision.status == "ambiguous"
+            else MPZP_RU_UNCONFIRMED_WARNING
+        )
     return MpzpStatus(
         status=decision.status,
         reason_code=decision.reason_code,
-        reason_codes=list(decision.reason_codes),
-        label=MPZP_STATUS_LABELS[decision.status],
-        message=MPZP_STATUS_MESSAGES[decision.status],
+        reason_codes=reason_codes,
+        label=label,
+        message=message,
         channels=[
             MpzpChannelStatus(
                 channel=item.channel,
