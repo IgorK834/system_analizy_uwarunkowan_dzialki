@@ -508,7 +508,10 @@ MpzpAssignmentMethod = Literal["vector_intersection", "document_candidate", "man
 # stronie, punkty PDF) i flagi jakości strony (``ocr_page_weak``/``ocr_page_unreadable``); tryb ``v3`` czyta tabele macierzowe
 # parametrów (``extraction_strategy = table_matrix``, flaga ``table_cell``); leksykon 1.1 (wysokość elewacji/attyki/kalenicy
 # budynku). Kanał RU dostaje kod ``MPZP_RU_FEED_ABSENT`` (gmina nieobecna w wykazie RU). Zapis 3.4 nie jest trafieniem cache.
-MPZP_RESULT_SCHEMA_VERSION = "3.6"
+# 3.7 (reguła pierwszeństwa 1.2, ADR-036): uchylenie działa tylko w granicach aktu uchylającego; udział i geometria
+# przecięcia aktu częściowo uchylonego nie obejmują części przejętej przez następcę (``MPZP_ACT_REPEAL_PARTIAL``,
+# ``MPZP_ACT_REPEAL_SCOPE_UNKNOWN``). Zapis 3.6 nie jest trafieniem cache.
+MPZP_RESULT_SCHEMA_VERSION = "3.7"
 MPZP_DISCOVERY_SCHEMA_VERSION = "1.0"
 MPZP_ACTS_SCHEMA_VERSION = "1.0"
 MPZP_STATUS_SCHEMA_VERSION = "1.0"
@@ -702,7 +705,7 @@ class MpzpActResult(BaseModel):
         default=None,
         ge=0.0,
         le=100.0,
-        description="Udział powierzchni działki objętej aktem [%]; null = brak granicy aktu.",
+        description="Udział działki objęty aktem [%], po uchyleniu częściowym bez obszaru następcy; null = brak granicy aktu.",
     )
     intersection_geojson: dict[str, Any] | None = Field(
         default=None, description="Część aktu leżąca na działce (GeoJSON Feature, EPSG:4326)."

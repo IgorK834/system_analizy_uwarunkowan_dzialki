@@ -212,7 +212,7 @@ FIELD_MAPPINGS: Final[tuple[FieldMapping, ...]] = (
        "Mapa 3a — granica aktu w oknie wokół działki (linia przerywana)", "source_fact"),
     _m("mpzp_acts[].intersection_area_sqm", "mpzp",
        "Tabela 3.6 — pole części działki objętej aktem [m²]", "computed"),
-    _m("mpzp_acts[].intersection_pct", "mpzp", "Tabela 3.6 — udział działki objęty aktem [%]", "computed"),
+    _m("mpzp_acts[].intersection_pct", "mpzp", "Tabela 3.6 — udział działki objęty aktem [%]; po uchyleniu częściowym bez obszaru następcy", "computed"),
     _m("mpzp_acts[].precedence", "mpzp",
        "Tabela 3.6 — pierwszeństwo informacyjne (reguła mpzp-act-precedence)", "computed"),
     _m("mpzp_acts[].manual_review_required", "quality",

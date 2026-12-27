@@ -13,7 +13,8 @@ bez geometrii. Zasady:
   o przystąpieniu nie jest numerem planu;
 * pierwszeństwo przy aktach nakładających się jest informacyjne, jawne i wersjonowane
   (``PRECEDENCE_RULE_VERSION``). Rozstrzygają wyłącznie sygnały jawne w danych (status, data utraty mocy,
-  dokument uchylający wskazujący inny obowiązujący akt, rozłączność geometrii). Późniejsza data „obowiązuje od”
+  dokument uchylający wskazujący inny obowiązujący akt — tylko w granicach tego aktu, rozłączność geometrii).
+  Późniejsza data „obowiązuje od”
   sama nie rozstrzyga — uchwała może obejmować tylko część obszaru wcześniejszego planu, a zakres zmiany zna
   dopiero jej tekst. Przy braku rozstrzygnięcia obie uchwały zostają na liście z ``manual_review_required``;
 * adres tekstu aktu pochodzi z RU (dokument uchwalający → ``lacze``), a dopiero gdy RU go nie ma — z KIMPZP;
@@ -46,7 +47,7 @@ RU_SOURCE_ID: Final = "mpzp_ru"
 
 # Wersja reguły pierwszeństwa informacyjnego (analogicznie do ``planning_compatibility``): zmiana treści
 # reguły zmienia numer wersji, a wynik zapisany w snapshocie niesie wersję, według której powstał.
-PRECEDENCE_RULE_VERSION: Final[str] = "mpzp-act-precedence/1.1"
+PRECEDENCE_RULE_VERSION: Final[str] = "mpzp-act-precedence/1.2"
 MPZP_ACTS_SCHEMA_VERSION: Final[str] = "1.0"
 
 # Przecięcie mniejsze niż ta powierzchnia to szum digitalizacji granicy (styk planów), a nie pokrycie działki.
@@ -69,6 +70,9 @@ MPZP_ACT_HAS_AMENDMENTS: Final[str] = "MPZP_ACT_HAS_AMENDMENTS"
 MPZP_ACT_OLDER_VERSION_DROPPED: Final[str] = "MPZP_ACT_OLDER_VERSION_DROPPED"
 MPZP_ACT_SUPERSEDED_BY_REPEAL: Final[str] = "MPZP_ACT_SUPERSEDED_BY_REPEAL"
 MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED: Final[str] = "MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED"
+# Dokument uchylający wskazuje akt na działce, który nie obejmuje całej części aktu uchylanego (albo jej zasięg jest nieznany).
+MPZP_ACT_REPEAL_PARTIAL: Final[str] = "MPZP_ACT_REPEAL_PARTIAL"
+MPZP_ACT_REPEAL_SCOPE_UNKNOWN: Final[str] = "MPZP_ACT_REPEAL_SCOPE_UNKNOWN"
 MPZP_ACT_DOCUMENT_KIND_OTHER: Final[str] = "MPZP_ACT_DOCUMENT_KIND_OTHER"
 MPZP_ACT_NOT_IN_RU: Final[str] = "MPZP_ACT_NOT_IN_RU"
 
@@ -719,45 +723,102 @@ def _overlap(left: MpzpActRecord, right: MpzpActRecord) -> bool | None:
     return float(shared.area) >= MIN_INTERSECTION_AREA_SQM
 
 
-def _explicit_repeals(participants: Sequence[MpzpActRecord]) -> dict[int, MpzpActRecord]:
-    """Akty uczestniczące, które jawnie uchyla dokument innego uczestniczącego aktu (klucz: ``id`` rekordu).
+@dataclass(frozen=True)
+class RepealAssessment:
+    """Skutek dokumentów uchylających jednego aktu na działce (reguła R1a)."""
 
-    Sygnał jest jawny w danych RU: dokument uchylający (``dokumentUchylajacy``/``dokumentUniewazniajacy``) ma numer
-    uchwały równy numerowi innego aktu, który obowiązuje na dzień analizy. Samo istnienie dokumentu uchylającego
-    bez dopasowania nie rozstrzyga. Wzajemne uchylenia (błąd danych) są pomijane.
+    superseded: bool = False
+    partial: bool = False
+    scope_unknown: bool = False
+    unmatched: bool = False
+    # Część aktu na działce po odjęciu obszaru aktów uchylających (tylko gdy się zmniejszyła).
+    remaining: ActIntersection | None = None
+
+
+def _repeal_successors(participants: Sequence[MpzpActRecord]) -> list[list[tuple[int, ActAmendment]]]:
+    """Dla każdego aktu: (indeks następcy albo ``-1``, dokument uchylający).
+
+    Następcą jest uczestniczący akt o numerze uchwały równym numerowi dokumentu uchylającego. Uchylenia zamknięte
+    w cykl (wzajemne, A→B→C→A) to błąd danych: taki dokument nie wskazuje następcy.
     """
-    by_key = {record.key(): record for record in participants if record.resolution_number}
-    found: dict[int, MpzpActRecord] = {}
-    for record in participants:
+    by_key = {record.key(): index for index, record in enumerate(participants) if record.resolution_number}
+    links: list[list[tuple[int, ActAmendment]]] = []
+    for index, record in enumerate(participants):
+        found: list[tuple[int, ActAmendment]] = []
         for repeal in record.repeals:
-            if not repeal.resolution_number:
+            successor = -1
+            if repeal.resolution_number:
+                successor = by_key.get("nr:" + resolution_key(repeal.resolution_number), -1)
+            found.append((-1 if successor == index else successor, repeal))
+        links.append(found)
+
+    def reaches(start: int, target: int) -> bool:
+        seen: set[int] = set()
+        stack = [start]
+        while stack:
+            node = stack.pop()
+            if node == target:
+                return True
+            if node in seen:
                 continue
-            successor = by_key.get("nr:" + resolution_key(repeal.resolution_number))
-            if successor is not None and successor is not record:
-                found[id(record)] = successor
-                break
-    for record in participants:
-        successor = found.get(id(record))
-        if successor is not None and found.get(id(successor)) is record:
-            found.pop(id(record), None)
-            found.pop(id(successor), None)
-    return found
+            seen.add(node)
+            stack.extend(successor for successor, _ in links[node] if successor >= 0)
+        return False
+
+    return [
+        [(-1 if successor >= 0 and reaches(successor, index) else successor, repeal) for successor, repeal in found]
+        for index, found in enumerate(links)
+    ]
+
+
+def _assess_repeal(
+    record: MpzpActRecord, links: Sequence[tuple[int, ActAmendment]], participants: Sequence[MpzpActRecord]
+) -> RepealAssessment:
+    """Uchylenie działa tylko tam, gdzie obowiązuje następca (art. 34 ust. 1 u.p.z.p.; RU nie podaje zakresu)."""
+    unmatched = any(successor < 0 for successor, _ in links)
+    successors = [participants[index] for index in dict.fromkeys(index for index, _ in links if index >= 0)]
+    if not successors:
+        return RepealAssessment(unmatched=unmatched)
+    own = record.intersection
+    areas = [item.intersection.geometry for item in successors if item.intersection is not None]
+    unknown = own is None or len(areas) < len(successors)
+    if own is None or not areas:
+        return RepealAssessment(scope_unknown=True, unmatched=unmatched)
+    rest = polygonal_part(shapely.difference(own.geometry, shapely.union_all(areas)))
+    area = float(rest.area)
+    if area < MIN_INTERSECTION_AREA_SQM:
+        return RepealAssessment(superseded=True, unmatched=unmatched)
+    remaining = None
+    if float(own.geometry.area) - area >= MIN_INTERSECTION_AREA_SQM:
+        share = area / float(own.geometry.area)
+        remaining = ActIntersection(round(area, 2), round(own.pct * share, 2), rest, own.geometry_repaired)
+    return RepealAssessment(partial=not unknown, scope_unknown=unknown, unmatched=unmatched, remaining=remaining)
 
 
 def apply_precedence(records: Sequence[MpzpActRecord]) -> list[MpzpActRecord]:
-    """Reguła ``mpzp-act-precedence/1.1`` — patrz opis modułu.
+    """Reguła ``mpzp-act-precedence/1.2`` — patrz opis modułu.
 
     R1  akt bez mocy albo jeszcze nieobowiązujący (utracił moc, projekt) nie uczestniczy → ``not_in_force``;
-    R1a akt uchylony jawnie dokumentem innego obowiązującego aktu (numer dokumentu uchylającego = numer aktu)
-        → ``superseded`` i nie uczestniczy w dalszych krokach (dodane w 1.1, ADR-036);
+    R1a dokument uchylający o numerze innego uczestniczącego aktu (następcy) działa tylko w granicach następcy:
+        następca obejmuje całą część aktu na działce → ``superseded`` i akt nie uczestniczy dalej; części rozłączne
+        → oba akty uczestniczą; części nakładają się częściowo → akt zostaje poza obszarem następcy (jego udział i
+        geometria przecięcia są o ten obszar pomniejszone); zasięg nieznany → nic nie jest rozstrzygane (1.2, ADR-036);
     R2  akty uczestniczące, których części działki są rozłączne (obie geometrie znane) → ``complementary``;
     R3  akty uczestniczące, które mogą się nakładać (geometria wspólna albo nieznana) → ``unresolved``
         i ``manual_review_required`` — późniejsza data „obowiązuje od” sama nie rozstrzyga;
     R4  jedyny akt uczestniczący → ``applies``.
     """
     candidates = [r for r in records if r.in_force_candidate]
-    superseded = _explicit_repeals(candidates)
-    participants = [r for r in candidates if id(r) not in superseded]
+    assessments = {
+        id(record): _assess_repeal(record, links, candidates)
+        for record, links in zip(candidates, _repeal_successors(candidates))
+    }
+    participants = [r for r in candidates if not assessments[id(r)].superseded]
+    # Części aktów po uchyleniach: to one są porównywane w R2/R3 i to one trafiają do wyniku.
+    effective = [
+        replace(r, intersection=assessments[id(r)].remaining) if assessments[id(r)].remaining else r
+        for r in participants
+    ]
     parent = {index: index for index in range(len(participants))}
 
     def find(index: int) -> int:
@@ -768,7 +829,7 @@ def apply_precedence(records: Sequence[MpzpActRecord]) -> list[MpzpActRecord]:
 
     for left in range(len(participants)):
         for right in range(left + 1, len(participants)):
-            if _overlap(participants[left], participants[right]) is not False:
+            if _overlap(effective[left], effective[right]) is not False:
                 parent[find(left)] = find(right)
     members: dict[int, list[int]] = {}
     for index in range(len(participants)):
@@ -776,7 +837,8 @@ def apply_precedence(records: Sequence[MpzpActRecord]) -> list[MpzpActRecord]:
     group_size = {index: len(members[find(index)]) for index in range(len(participants))}
 
     outcome: dict[int, MpzpActRecord] = {}
-    for index, record in enumerate(participants):
+    for index, record in enumerate(effective):
+        assessment = assessments[id(participants[index])]
         codes = list(record.reason_codes)
         review = record.manual_review_required
         if group_size[index] > 1:
@@ -792,10 +854,15 @@ def apply_precedence(records: Sequence[MpzpActRecord]) -> list[MpzpActRecord]:
         if record.legal_status == "unknown":
             review = True
         if record.repeals:
-            # Dokument uchylający jest przy akcie, który źródło uznaje za obowiązujący, i nie wskazuje innego aktu.
-            codes.append(MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED)
+            # Dokument uchylający przy akcie, który źródło uznaje za obowiązujący, zawsze wymaga weryfikacji.
             review = True
-        outcome[id(record)] = replace(
+            if assessment.partial:
+                codes.append(MPZP_ACT_REPEAL_PARTIAL)
+            if assessment.scope_unknown:
+                codes.append(MPZP_ACT_REPEAL_SCOPE_UNKNOWN)
+            if assessment.unmatched:
+                codes.append(MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED)
+        outcome[id(participants[index])] = replace(
             record,
             precedence=precedence,
             manual_review_required=review,
@@ -803,7 +870,9 @@ def apply_precedence(records: Sequence[MpzpActRecord]) -> list[MpzpActRecord]:
         )
     result: list[MpzpActRecord] = []
     for record in records:
-        if id(record) in superseded:
+        if not record.in_force_candidate:
+            result.append(replace(record, precedence="not_in_force"))
+        elif assessments[id(record)].superseded:
             result.append(
                 replace(
                     record,
@@ -811,10 +880,8 @@ def apply_precedence(records: Sequence[MpzpActRecord]) -> list[MpzpActRecord]:
                     reason_codes=tuple(dict.fromkeys([*record.reason_codes, MPZP_ACT_SUPERSEDED_BY_REPEAL])),
                 )
             )
-        elif record.in_force_candidate:
-            result.append(outcome[id(record)])
         else:
-            result.append(replace(record, precedence="not_in_force"))
+            result.append(outcome[id(record)])
     return sort_records(result)
 
 

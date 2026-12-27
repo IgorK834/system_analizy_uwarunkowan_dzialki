@@ -114,7 +114,7 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `mpzp_acts[].intersection_geojson` | 3 | Mapa 3a — część działki objęta aktem (zamrożona w EPSG:2180) | wynik obliczenia |
 | `mpzp_acts[].boundary_geojson` | 3 | Mapa 3a — granica aktu w oknie wokół działki (linia przerywana) | fakt źródłowy |
 | `mpzp_acts[].intersection_area_sqm` | 3 | Tabela 3.6 — pole części działki objętej aktem [m²] | wynik obliczenia |
-| `mpzp_acts[].intersection_pct` | 3 | Tabela 3.6 — udział działki objęty aktem [%] | wynik obliczenia |
+| `mpzp_acts[].intersection_pct` | 3 | Tabela 3.6 — udział działki objęty aktem [%]; po uchyleniu częściowym bez obszaru następcy | wynik obliczenia |
 | `mpzp_acts[].precedence` | 3 | Tabela 3.6 — pierwszeństwo informacyjne (reguła mpzp-act-precedence) | wynik obliczenia |
 | `mpzp_acts[].manual_review_required` | 8 | Tabela 3.6 — plakietka „wymaga weryfikacji”; macierz 8.1 | metadane |
 | `mpzp_acts[].amendments[].*` | 3 | Tabela 3.6 — zmiany aktu (numer, data, nazwa, link do tekstu zmiany) | fakt źródłowy |

@@ -362,8 +362,8 @@ Decyzje: `docs/adr/ADR-011-section-quality-matrix-and-audit-package.md`; odbiór
   (`app-mpzp`, `source_id: mpzp_ru`) o akty z granicą, przecina je z działką **w EPSG:2180** (`intersection_area_sqm`, `intersection_pct`)
   i scala po numerze uchwały w `AnalyzeResponse.mpzp_acts[]` (numer, tytuł, daty, status prawny, link, udział działki, `sources: kimpzp|mpzp_ru`,
   zgodność kanałów, `manual_review_required`). Akt, który tylko dotyka obwiedni działki, jest odrzucany z diagnostyką; akty nie są strefami
-  i RU nigdy nie zasila `vector_zones`. Przy kilku aktach bez rozstrzygnięcia zwracane są oba (reguła informacyjna `mpzp-act-precedence/1.0`,
-  data wejścia w życie sama nie rozstrzyga) i `manual_review_required`; rozbieżność kanałów to ostrzeżenie `MPZP_CHANNEL_MISMATCH`.
+  i RU nigdy nie zasila `vector_zones`. Przy kilku aktach bez rozstrzygnięcia zwracane są oba (reguła informacyjna `mpzp-act-precedence/1.2`,
+  data wejścia w życie sama nie rozstrzyga, a uchylenie działa tylko w granicach aktu uchylającego) i `manual_review_required`; rozbieżność kanałów to ostrzeżenie `MPZP_CHANNEL_MISMATCH`.
   UI pokazuje listę aktów z linkiem do uchwały i mapę granic aktów, raport PDF — tabele 3.6/3.7 i „Mapę 3a”, pakiet audytowy — warstwę
   `layers/mpzp_acts.geojson` (RU: `redistribution: allowed`).
 - **Stan MPZP** (`AnalyzeResponse.mpzp_status`): rozłączne `available | ambiguous | no_match | no_coverage | unavailable | unknown` z `reason_code`,

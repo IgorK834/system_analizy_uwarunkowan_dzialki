@@ -30,7 +30,7 @@ from app.modules.planning.domain.mpzp_act_chain import (
     build_act_chain,
     usable_text_url,
 )
-from app.modules.planning.domain.mpzp_acts import ActChannel, MpzpActRecord
+from app.modules.planning.domain.mpzp_acts import MPZP_ACT_REPEAL_PARTIAL, ActChannel, MpzpActRecord
 from app.modules.planning.domain.mpzp_status import derive_mpzp_status
 
 if TYPE_CHECKING:  # pragma: no cover - tylko typy; moduł nie importuje usług w czasie działania
@@ -134,6 +134,17 @@ def _list_acts(chain: ActChain) -> str:
     return "; ".join(_act_line(item) for item in chain.acts if item.legal_status in {"binding", "unknown"})
 
 
+def _partial_repeal_note(chain: ActChain) -> str:
+    """Akt z dokumentem uchylającym, który działa tylko na części obszaru — inaczej czytelnik uznałby go za uchylony."""
+    names = [item.label for item in chain.acts if MPZP_ACT_REPEAL_PARTIAL in item.reason_codes]
+    if not names:
+        return ""
+    return (
+        f" Uchwała wskazana jako uchylająca {', '.join(names)} obejmuje tylko część obszaru, więc poza tą częścią "
+        "ten akt nie jest uznany za uchylony."
+    )
+
+
 def _symbols_for(resolution: MpzpActsResolution, act: MpzpActRecord) -> tuple[tuple[str, ...], ActChannel | None]:
     """Symbole stref z KIMPZP dla wybranego aktu (RU ich nie podaje); bez dopasowanego aktu KIMPZP — brak."""
     if act.kimpzp is None:
@@ -164,6 +175,7 @@ def select_document_candidate(
                 f"W punkcie działki wskazano akty MPZP bez rozstrzygnięcia: {_list_acts(chain)}. Dane nie rozstrzygają, "
                 "który z nich obowiązuje na działce (późniejsza data nie rozstrzyga), więc system nie wybiera tekstu "
                 "automatycznie — ustal w uchwałach, który akt rozstrzyga o przeznaczeniu."
+                + _partial_repeal_note(chain)
             ),
         )
     if chain.outcome == "complementary_parts":
@@ -176,6 +188,7 @@ def select_document_candidate(
             message=(
                 f"Działkę obejmuje kilka aktów MPZP, każdy w innej jej części: {_list_acts(chain)}. Odczyt parametrów "
                 "wymaga wskazania części działki i aktu — wynik zawiera listę aktów bez automatycznego wyboru tekstu."
+                + _partial_repeal_note(chain)
             ),
         )
     if chain.outcome == "none":

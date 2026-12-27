@@ -232,10 +232,14 @@ Adres tekstu uchwały wyznacza czysta funkcja `select_document_candidate` (`app/
 Kanał, który dał adres, jest w `mpzp_acts[].document_channel` i `mpzp_status.document_selection.document_channel`. Symbol strefy RU nie podaje
 (`zone_symbols_channel`: `kimpzp` albo brak); dokument bez symbolu jest zwracany z kodem `MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL`, bez strefy i bez odczytu.
 Przy kilku aktach `document_selection.chain[]` zawiera plan, zmiany i uchylenia ze stanem na dzień analizy, a tekst właściwy wskazany jest tylko wtedy,
-gdy rozstrzygają jawne sygnały (jeden akt, status, „obowiązuje do”, dokument uchylający wskazujący inny obowiązujący akt); inaczej wynik to lista aktów z
+gdy rozstrzygają jawne sygnały (jeden akt, status, „obowiązuje do”, dokument uchylający wskazujący inny obowiązujący akt — tylko w granicach tego aktu, ADR-036, aneks 2026-12-27); inaczej wynik to lista aktów z
 kodem `MPZP_ACT_CHAIN_UNRESOLVED` albo `MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS`. Kody wyjaśniające brak aktu w RU: `MPZP_ACT_NOT_IN_RU` (plan wskazuje KIMPZP),
 `MPZP_RU_FEED_PRESENT` (RU zwróciło akty gminy w obwiedni, żaden nie przecina działki), `MPZP_RU_FEED_UNCONFIRMED` (RU puste — nie rozstrzyga, czy gmina nie zasiliła RU,
 czy planu brak). Pomiar lejka przed/po: `backend/tests/fixtures/mpzp_parcel_funnel/README.md`.
+
+RU wpisuje `dokumentUchylajacy` także przy uchyleniu częściowym (akt zostaje `legalForce`) i nie podaje zakresu. Sam dokument uchylający nie
+usuwa więc aktu: rozstrzyga porównanie części obu aktów na działce, a akt częściowo uchylony ma udział pomniejszony o obszar następcy
+(`MPZP_ACT_REPEAL_PARTIAL`); bez geometrii — `MPZP_ACT_REPEAL_SCOPE_UNKNOWN` i ręczna weryfikacja.
 
 ## Stan RU i KIMPZP dla gmin korpusu: nagrania 2026-11-25 (MP-02)
 

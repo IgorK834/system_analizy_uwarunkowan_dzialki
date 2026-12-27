@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-25.1",
+ "version": "2026-12-27.1",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -415,8 +415,10 @@
    "MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL": "Uchwała jest znana, ale symbolu strefy działki nie ustalono.",
    "MPZP_DOCUMENT_OR_SYMBOL_MISSING": "Brak adresu dokumentu w żadnym kanale.",
    "MPZP_ACT_NOT_IN_RU": "Plan wskazuje KIMPZP, a Rejestr Urbanistyczny go nie zawiera (gmina mogła go nie zasilić) — to nie jest brak planu.",
-   "MPZP_ACT_SUPERSEDED_BY_REPEAL": "Akt został uchylony uchwałą wskazaną w Rejestrze Urbanistycznym.",
+   "MPZP_ACT_SUPERSEDED_BY_REPEAL": "Na działce akt został zastąpiony: akt wskazany w Rejestrze Urbanistycznym jako uchylający obejmuje całą część działki, którą obejmował ten akt.",
    "MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED": "Dokument uchylający nie pasuje do żadnego aktu na działce — nie rozstrzyga, wymaga weryfikacji.",
+   "MPZP_ACT_REPEAL_PARTIAL": "Uchwała uchylająca obejmuje tylko część obszaru tego aktu — poza nią akt nie jest uznany za uchylony, a udział na działce nie zawiera części przejętej przez nowszy akt. Zakres uchylenia sprawdź w uchwałach.",
+   "MPZP_ACT_REPEAL_SCOPE_UNKNOWN": "Rejestr Urbanistyczny wskazuje uchwałę uchylającą, ale nie znamy zasięgu jej aktu na działce — nie rozstrzygamy, czy zastępuje ten akt w całości, w części, czy wcale.",
    "MPZP_ACT_DOCUMENT_KIND_OTHER": "Adres dokumentu to dokument ogólny, nie wprost uchwała uchwalająca.",
    "ON_DRAWING_REFERENCE": "Uchwała odsyła do rysunku planu — wartości nie odczytano z tekstu. Sprawdź ją na rysunku planu.",
    "NOT_IN_SECTION_OR_REFERENCED_TEXT": "Parametru nie ma ani w sekcji strefy, ani w przepisach, do których sekcja odsyła. To nie znaczy, że uchwała niczego nie ogranicza.",

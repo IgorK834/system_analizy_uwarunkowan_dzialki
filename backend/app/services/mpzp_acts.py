@@ -3,7 +3,7 @@
 Kanał ``mpzp_ru`` pobiera akty z granicą (WFS ``app-mpzp``) dla ``bbox`` działki, przecina je z działką w EPSG:2180
 i odrzuca akty, które tylko dotykają ``bbox``. Kanał ``kimpzp`` (discovery) dostarcza akty bez geometrii. Obie
 listy są scalane po numerze uchwały, a ich pierwszeństwo oceniane jest jawną regułą
-``mpzp-act-precedence/1.0`` (``modules/planning/domain/mpzp_acts``). Wynik niesie też rozłączny stan ustalenia
+``PRECEDENCE_RULE_VERSION`` (``modules/planning/domain/mpzp_acts``). Wynik niesie też rozłączny stan ustalenia
 MPZP (``mpzp_status``, AU-103).
 
 Żaden wyjątek źródła nie wychodzi z tego modułu: błąd kanału RU to stan ``unavailable`` tego kanału, a nie pusta

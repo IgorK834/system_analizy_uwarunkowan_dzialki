@@ -1875,3 +1875,12 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * Sprawdzone na oficjalnych paczkach w izolowanym projekcie: 2461, 2402, 2410, 2404, 1423 i 3203 importują się; zasięgi mają odpowiednio 1, 3, 2, 4, 4 i 1 część.
 * Siedem działek korpusu w Bielsku-Białej przed i po imporcie 2402: droga, zabudowa i linie bez zmian; dla trzech (`246101_1.0004.737/26`, `.0004.741/132`, `.0056.110/1`) las w promieniu 5 km zmienił się z `no_coverage` na `available` (ok. 2414, 2444 i 2975 m). Import 2410 niczego tam nie zmienił.
 * Według PRG wieloczęściową granicę ma 17 z 380 powiatów (oszacowanie, lista w aneksie). Nie importowano pozostałych.
+
+## 2026-12-27 — Uchylenie częściowe nie usuwa planu z działki (t419, issue 359)
+
+* **Przed zmianą:** `026201_1.0010.410_1` — `XLI/366/09` (98,26% działki) `superseded` przez `XV/151/11` (1,74%), więc wskazywany był tekst planu skrawka.
+* **Po zmianie (`mpzp-act-precedence/1.2`, ADR-036 aneks):** uchylenie działa tylko w granicach aktu uchylającego. Oba akty są `complementary`, tekst nie jest wybierany automatycznie, kod `MPZP_ACT_REPEAL_PARTIAL`. Całe pokrycie nadal daje `superseded`; brak geometrii — `unresolved` z `MPZP_ACT_REPEAL_SCOPE_UNKNOWN`.
+* **Kontrakt:** pola bez zmian, `MPZP_RESULT_SCHEMA_VERSION` 3.7 (zapisy 3.6 nie są trafieniem cache); udział aktu częściowo uchylonego nie zawiera obszaru następcy. `completeness.py` bez zmian.
+* **Dowód:** tekst `XV/151/11` (Dz. Urz. Woj. Dolnośląskiego 2012 poz. 1690) nie zawiera klauzuli uchylającej. Zakresu skutku z art. 34 ust. 1 u.p.z.p. w odniesieniu do tej działki nie potwierdzono rysunkiem planu.
+* **Korpus:** z zapisanych odpowiedzi (64 działki, 36 z aktami) zmienia się tylko ta jedna; na żywych usługach nie mierzono ponownie.
+* **Sprawdzone:** testy celowane backendu (akty, pierwszeństwo, raport, kontrakt, cache, etykiety), `ruff`, baza mypy, frontend (lint, typy, testy, build). Pełny zestaw backendu i E2E do wykonania po scaleniu.

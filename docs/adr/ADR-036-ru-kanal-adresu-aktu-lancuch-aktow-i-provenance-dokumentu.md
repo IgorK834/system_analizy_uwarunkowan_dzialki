@@ -64,6 +64,8 @@ tekstu bazowego (nie ma tekstu jednolitego): tekst właściwy to uchwała uchwal
 
 ### 5. Reguła pierwszeństwa 1.0 → 1.1 (rola bez zmian: informacyjna, jawne sygnały)
 
+> R1a w poniższym brzmieniu (bez geometrii) została poprawiona w wersji 1.2 — zob. „Aneks 2026-12-27”.
+
 `PRECEDENCE_RULE_VERSION` = `mpzp-act-precedence/1.1`. Dodano jedną regułę **R1a**: akt obowiązujący, którego dokument uchylający ma numer uchwały równy numerowi
 innego aktu obowiązującego na dzień analizy, dostaje `superseded` (typ był w schemacie od AU-101, nieużywany) z kodem `MPZP_ACT_SUPERSEDED_BY_REPEAL` i nie uczestniczy
 w dalszej ocenie. Dokument uchylający bez dopasowania (albo wzajemne uchylenia) **nie rozstrzyga**: akt zostaje z kodem `MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED` i
@@ -113,3 +115,36 @@ sprzed zmiany nie ma pola i ładuje się bez błędu. Frontend: typy w `frontend
 4. **Zachowanie przy `document_without_symbol`**: dziś dokument jest zwracany z kodem, bez wstrzymania analizy; alternatywa — przejście w `waiting_for_user_input` (jak przy braku wektora),
    by użytkownik wskazał symbol z rysunku. Zmienia to przepływ użytkownika, więc nie wprowadzono bez decyzji.
 5. **Brak tekstu jednolitego**: gdy plan ma obowiązujące zmiany, parser czyta tekst bazowy (ostrzeżenie `MPZP_ACT_TEXT_MAY_BE_AMENDED`); czy czytać też teksty zmian — osobne zadanie (MP-06).
+
+## Aneks 2026-12-27: uchylenie działa tylko w granicach aktu uchylającego (`mpzp-act-precedence/1.2`, issue 359)
+
+**Błąd reguły 1.1.** R1a oznaczała akt jako `superseded`, gdy dokument uchylający miał numer innego aktu na działce, bez względu na geometrię.
+Na działce `026201_1.0010.410_1` (Legnica) akt `XLI/366/09` obejmuje 98,26% działki i ma w RU jako `dokumentUchylajacy` m.in. `XV/151/11`,
+który obejmuje 1,74%. Wynik odrzucał `XLI/366/09` i wskazywał tekst `XV/151/11`, czyli plan niewłaściwy dla prawie całej działki.
+
+**Dowody.** Tekst uchwały `XV/151/11` (Dz. Urz. Woj. Dolnośląskiego 2012 poz. 1690) nie ma klauzuli uchylającej — przepisy końcowe (§ 80–82)
+ustalają stawkę opłaty, wykonanie i wejście w życie. Skutek uchylający może więc wynikać tylko z ustawy (art. 34 ust. 1 u.p.z.p.), a ta ogranicza
+go do terenu objętego nowym planem. W zamrożonym wykazie RU dla Legnicy 57 ze 163 aktów o statusie `legalForce` ma `dokumentUchylajacy`:
+RU wpisuje tam także uchylenia częściowe i nie podaje ich zakresu.
+
+**Decyzja (R1a w wersji 1.2).** Następcą jest uczestniczący akt o numerze równym numerowi dokumentu uchylającego. Porównywane są części obu aktów
+na działce (EPSG:2180, próg `MIN_INTERSECTION_AREA_SQM` = 0,5 m²), a przy kilku następcach — ich suma:
+
+| Układ części na działce | Skutek dla aktu uchylanego | Kod |
+|---|---|---|
+| następcy obejmują całą jego część | `superseded` (jak w 1.1) | `MPZP_ACT_SUPERSEDED_BY_REPEAL` |
+| części rozłączne | uczestniczy; oba akty `complementary` | `MPZP_ACT_REPEAL_PARTIAL` |
+| nakładają się częściowo | uczestniczy poza obszarem następcy; `intersection_area_sqm`, `intersection_pct` i geometria przecięcia nie zawierają tego obszaru | `MPZP_ACT_REPEAL_PARTIAL` |
+| brak geometrii którejkolwiek strony | nic nie jest rozstrzygane: `unresolved` i ręczna weryfikacja | `MPZP_ACT_REPEAL_SCOPE_UNKNOWN` |
+
+Dokument uchylający bez następcy (w tym wyrok bez numeru oraz uchylenia wzajemne albo w cyklu) zostaje z `MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED`.
+Każdy akt z dokumentem uchylającym, który dalej uczestniczy, wymaga ręcznej weryfikacji (jak w 1.1). Część uchylona przez akt pośredni nie wraca
+do najstarszego aktu. Przy aktach w rozłącznych częściach obowiązuje dotychczasowa zasada: brak jednego tekstu, więc nic nie jest odczytywane
+automatycznie; komunikat mówi, że uchylenie obejmuje tylko część obszaru. `MPZP_RESULT_SCHEMA_VERSION` 3.6 → 3.7 unieważnia zapisane wyniki.
+
+**Korpus (odtworzenie z zapisanych odpowiedzi z 2026-12-24, 64 działki, 36 z aktami):** zmienia się jedna działka — `026201_1.0010.410_1`:
+`XV/151/11 applies` + `XLI/366/09 superseded`, tekst `XV/151/11` → oba `complementary`, bez wskazanego tekstu.
+
+**Otwarte.** (1) Czy akt obejmujący prawie całą działkę ma być czytany mimo skrawka drugiego aktu (dziś nie — brak uzgodnionego progu).
+(2) Strefy z lokalnego importu wektorowego nie są filtrowane przez regułę pierwszeństwa (tak jak w 1.1). (3) Zakres uchylenia z tekstu uchwały
+nie jest odczytywany; porównywana jest tylko geometria z RU.
