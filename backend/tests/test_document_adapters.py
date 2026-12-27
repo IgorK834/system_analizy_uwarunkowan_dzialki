@@ -224,9 +224,10 @@ def test_timeout_termination_stops_live_executor_processes() -> None:
 
 @pytest.mark.asyncio
 async def test_process_worker_success_error_and_timeout() -> None:
+    # Start procesu z importami trwa na obciążonej maszynie ponad 2 s; limit nie jest tu przedmiotem testu.
     try:
         result = await ProcessDocumentWorker(
-            WorkerLimits(timeout_seconds=2)
+            WorkerLimits(timeout_seconds=30)
         ).run(_double, 4)
     except PermissionError:
         pytest.skip("Sandbox hosta blokuje semafory multiprocessing.")
@@ -234,7 +235,7 @@ async def test_process_worker_success_error_and_timeout() -> None:
 
     with pytest.raises(DocumentWorkerError):
         await ProcessDocumentWorker(
-            WorkerLimits(timeout_seconds=2)
+            WorkerLimits(timeout_seconds=30)
         ).run(_raise_value_error)
     with pytest.raises(DocumentWorkerTimeoutError):
         await ProcessDocumentWorker(
