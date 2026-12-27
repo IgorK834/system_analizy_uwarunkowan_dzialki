@@ -500,7 +500,7 @@ describe("Widok 3D — scenariusz końcowy BK-801 na prawdziwej stronie", () => 
     expect(screen.getByRole("heading", { name: PARCEL })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Tylko akty obowiązujące" })).toBeChecked();
     expect(analyzeParcel).toHaveBeenCalledOnce();
-  });
+  }, 20_000); // pełna strona i kilkanaście interakcji: domyślne 5 s nie wystarcza na obciążonej maszynie
 
   it("brak NMT (metadane 503): 3D niedostępne, mapa 2D, tryby i analiza działają", async () => {
     stubTerrainApi(503);

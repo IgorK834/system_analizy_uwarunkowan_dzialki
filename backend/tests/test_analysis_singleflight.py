@@ -41,7 +41,7 @@ from app.models.risk import Risk
 from app.models.source_record import SourceRecord
 from app.services import analysis_orchestrator
 from app.services.cache import get_analysis_completed_since, get_cached_analysis
-from app.services.singleflight import analysis_single_flight
+from app.services.singleflight import analysis_single_flight, lookup_single_flight
 from app.services.uldk import ULDK_BASE_URL
 from tests.test_analysis_orchestrator import _binding_pog_discovery
 from tests.test_terrain_e2e import _kiut, _kiut_section, _pog_vectors
@@ -119,6 +119,18 @@ class Upstreams:
 def _slow_http(body: str, delay: float) -> Callable[[httpx.Request], object]:
     async def handler(request: httpx.Request) -> httpx.Response:
         await asyncio.sleep(delay)
+        return httpx.Response(200, text=body)
+
+    return handler
+
+
+def _http_after_waiters(body: str, waiters: int, limit_s: float = 30.0) -> Callable[[httpx.Request], object]:
+    """Odpowiada dopiero, gdy ``waiters`` żądań czeka na tę samą identyfikację, więc wynik nie zależy od obciążenia."""
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        deadline = time.monotonic() + limit_s
+        while lookup_single_flight.waiters() < waiters and time.monotonic() < deadline:
+            await asyncio.sleep(0.01)
         return httpx.Response(200, text=body)
 
     return handler
@@ -209,6 +221,9 @@ def test_six_parallel_requests_for_a_new_parcel_run_one_analysis(
 ) -> None:
     one_analysis = _baseline_calls(upstreams, monkeypatch)
     assert all(count >= 1 for count in one_analysis.values()), one_analysis
+    upstreams.routes["uldk"].mock(
+        side_effect=_http_after_waiters(_fixture("uldk", "poprawna_146510_8.0502.1_3.txt"), PARALLEL - 1)
+    )
 
     with TestClient(app) as client:
         responses = _post_parallel(client, PARALLEL)
