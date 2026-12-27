@@ -142,3 +142,79 @@ NaN oraz **niezadeklarowane 0.0**, którym WCS wypełnia obszar bez danych.
   spójności.
 - Maskowanie 0.0 może ukryć realny piksel o wysokości dokładnie 0,00 m (wybrzeże);
   takie piksele są liczone jako NoData i zgłaszane w ostrzeżeniu.
+
+## Uzupełnienie 2026-12-25 — rzeźba z rastra dla okien ponad limit jednego zapytania (issue 359)
+
+**Problem.** Okno większe niż `terrain_raster_max_pixels` (1 mln pikseli) dawało `RASTER_TOO_LARGE` i działka
+nie miała spadku, ekspozycji, profilu, nasłonecznienia ani objętości robót ziemnych. W korpusie 2.0 dotyczyło to
+10 działek (1,0–7,9 mln pikseli) i 2 działek po 119 i 191 mln.
+
+**Decyzja.**
+
+* Okno mieszczące się w limicie: bez zmian (jedno zapytanie, ten sam kod obliczeń).
+* Większe okno: części o boku do 700 px na krawędziach natywnych pikseli, każda w **niezmienionych** limitach
+  pikseli, bajtów i czasu jednego zapytania (`WcsElevationRasterSource.fetch`, ten sam ograniczony strumień).
+  Części **nie zachodzą na siebie**: wszystkie pochodne liczone są na złożonym rastrze, więc okno 3×3, profil
+  i horyzont przy szwie widzą te same piksele co w jednym rastrze.
+* Pomijane są tylko części dalej niż 303 m od obrysu (zasięg horyzontu nasłonecznienia i piksele interpolacji),
+  przez które nie przechodzi linia profilu. Żaden pomiar ich nie czyta.
+* Złożony raster i wartości pośrednie leżą w plikach tymczasowych; obliczenia idą pasami po ok. 250 tys. pikseli
+  w wątku poza pętlą zdarzeń. Funkcje transcendentalne pochodzą z `math`, sumy z `math.fsum` po wszystkich
+  wartościach. **Mediana i P90 mają tę samą definicję co wcześniej** (R-7, interpolacja liniowa między dwiema
+  statystykami pozycyjnymi); statystyki pozycyjne są wyznaczane dokładnie przez zawężanie po kolejnych 16 bitach
+  liczby (bez histogramu przybliżającego i bez sortowania całego zbioru w pamięci). Nasłonecznienie próbkuje te
+  same maks. 400 pikseli (w kolejności wierszy całego okna).
+
+| Ustawienie | Domyślnie | Uzasadnienie |
+|---|---:|---|
+| `terrain_raster_max_total_pixels` | 10 000 000 | obejmuje 10 przypadków korpusu; plik okna 80 MB, pliki pośrednie łącznie do ok. 320 MB |
+| `terrain_raster_max_tiles` | 24 | okna korpusu przy boku 700 px wymagają najwyżej 20 części; kwadrat o 10 mln pikseli wymagałby 25 i kończy się `RASTER_TOO_LARGE` |
+| `terrain_raster_concurrency` | 2 | publiczna usługa; w pamięci najwyżej dwie zdekodowane części |
+| `terrain_raster_total_deadline_seconds` | 90 | jak `PARTS_DEADLINE_S` przy wysokościach w częściach; obejmuje pobieranie i obliczenia |
+
+Limit łączny dotyczy okna (obwiedni działki z buforem), nie pola działki. Termin jest sprawdzany między częściami
+i pasami; zapytanie w locie kończy się najpóźniej w swoim limicie 20 s.
+
+**Wynik niepełny.** Niepowodzenie którejkolwiek potrzebnej części, przekroczenie terminu albo limitu to brak
+wszystkich statystyk (`unavailable` z kodem przyczyny części: `SERVICE_TIMEOUT`, `SERVICE_ERROR`,
+`RASTER_DECODE_ERROR`, `RASTER_GRID_INVALID` itd.; termin — `SERVICE_TIMEOUT`; limity — `RASTER_TOO_LARGE`).
+`no_coverage` (`OUTSIDE_COVERAGE`) tylko, gdy nie odebrano żadnej części. Nowych kodów nie ma. NoData wewnątrz
+odebranych części działa jak dotąd (`valid_area_share_pct`, `NO_DATA_IN_PARCEL`). Kontrola `0.0 = NoData` bez zmian.
+
+**Odrzucone.** Liczenie statystyk osobno w każdej części i ich łączenie (mediana i P90 byłyby przybliżone, horyzont
+ucięty na szwie); jeden raster w pamięci (pamięć rośnie z działką); przepróbkowanie do grubszej siatki (inny produkt
+niż dla małych działek); przybliżony histogram percentyli.
+
+### Ponowienia części i bok części (2026-12-27)
+
+**Ponowienia.** `GetCoverage` to idempotentny GET, więc część, która zawiodła przejściowo (timeout, zerwane
+połączenie, HTTP 5xx), jest pobierana ponownie: najwyżej 2 ponowienia na część i 4 na działkę, po przerwie 1 s i 2 s
+w wątku części, z niezmienionymi limitami zapytania i współbieżnością 2. Ponowienie nie startuje, gdy przerwa
+przekroczyłaby łączny termin 90 s. Bez ponowień: HTTP 429 i inne 4xx, błąd kontraktu, pokrycia, rozmiaru, limitu,
+dekodowania, siatki oraz zablokowany adres. Klient OGC sam ponawia raz (w ramach 20 s), więc części korzystają
+z osobnego klienta bez ponowień — próby się nie mnożą. Okno mieszczące się w jednym zapytaniu i
+`DescribeCoverage` działają jak wcześniej. Wyczerpane ponowienia: brak statystyk, jak przy każdej nieudanej części.
+
+**Pomiary pojedynczych części** (2026-12-27 ok. 16:11–16:18, po dwie naraz, neutralne okno w Warszawie):
+
+| Bok | Usługa niestabilna | Usługa sprawna (4 próby) |
+|---:|---|---|
+| 500 px (1,0 MB) | 4/4 udane, 4,0–5,1 s | 2,5–2,7 s |
+| 700 px (2,0 MB) | 1/4 udane (7,8 s), reszta: pusta odpowiedź po ok. 10 s | 2,8–4,4 s |
+| 1000 px (4,0 MB) | 0/4: pusta odpowiedź po ok. 10 s (3) i timeout 45 s (1) | 3,8–5,6 s |
+
+Próbki są małe, a boki mierzono kolejno, więc różnice w fazie niestabilnej mogą wynikać z czasu, nie z rozmiaru.
+Wybrano **700 px**: 500 px daje 37 i 38 części dla dwóch działek korpusu (ponad limit 24), 700 px — najwyżej 20,
+1000 px — najwyżej 12, ale z mniejszym zapasem przed odcięciem po ok. 10 s.
+
+**Cała sekcja na żywej usłudze** (bok 700 px, 2026-12-27):
+
+| Okno | Części | Czas | Części: min / mediana / maks. | Uwagi |
+|---:|---:|---:|---|---|
+| 1,11 mln px | 4 | 11,7 s | 2,4 / 3,1 / 3,4 s | jedno zerwane połączenie, odzyskane ponowieniem |
+| 3,43 mln px | 9 | 30,6 s | 2,2 / 3,5 / 14,4 s | — |
+| 7,94 mln px | 20 (1 pominięta) | 44,6 s | 1,9 / 2,9 / 7,1 s | szczyt pamięci procesu 259 MB |
+
+Wszystkie trzy: `available`, 100% pikseli działki. Przy części trwającej ok. 8 s okno 20 części nie zmieściłoby się
+w 90 s i skończy się `SERVICE_TIMEOUT` (bez statystyk).
+

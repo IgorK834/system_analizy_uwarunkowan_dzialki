@@ -32,7 +32,7 @@ from app.modules.analysis.domain.sunlight import (
     sun_altitude_azimuth,
     sunrise_hour_angle_rad,
 )
-from app.modules.analysis.domain.terrain import ElevationGrid, horn_gradient
+from app.modules.analysis.domain.terrain import ElevationGrid, HeightGrid, horn_gradient
 
 MODEL_VERSION: Final[str] = "terrain-sunlight-direct-horizon/1.0"
 TIME_STEP_MINUTES: Final[float] = 6.0
@@ -86,16 +86,21 @@ def _sample_pixels(grid: ElevationGrid, inside_mask: Sequence[bool]) -> tuple[li
             if gradient is not None:
                 eligible.append((col, row, gradient[0], gradient[1]))
     total = len(eligible)
+    return [eligible[index] for index in sample_indices(total)], total
+
+
+def sample_indices(total: int) -> list[int]:
+    """Numery próbkowanych pikseli wśród ``total`` kwalifikujących się w kolejności wierszy (równomierne rzedzenie)."""
     if total <= MAX_SAMPLES:
-        return eligible, total
-    return [eligible[int(i * total / MAX_SAMPLES)] for i in range(MAX_SAMPLES)], total
+        return list(range(total))
+    return [int(i * total / MAX_SAMPLES) for i in range(MAX_SAMPLES)]
 
 
 def _sector_count() -> int:
     return int(round(360.0 / HORIZON_SECTOR_DEG))
 
 
-def horizon_angle_tan(grid: ElevationGrid, col: int, row: int, azimuth_deg: float) -> float:
+def horizon_angle_tan(grid: HeightGrid, col: int, row: int, azimuth_deg: float) -> float:
     """Tangens kąta horyzontu terenu w kierunku azymutu (≥ 0 gdy teren wznosi się, ujemny gdy opada; −∞ dla braku punktów).
 
     Promień idzie co piksel w stronę azymutu (0° = N, zgodnie z ruchem wskazówek) do końca okna albo ``MAX_SEARCH_DISTANCE_M``;
@@ -161,6 +166,13 @@ def compute_seasonal_sunlight(
     if len(inside_mask) != grid.width * grid.height:
         raise ValueError("Maska działki nie odpowiada wymiarom rastra.")
     samples, eligible = _sample_pixels(grid, inside_mask)
+    return sunlight_for_samples(grid, samples, eligible, latitude_deg)
+
+
+def sunlight_for_samples(
+    grid: HeightGrid, samples: Sequence[tuple[int, int, float, float]], eligible: int, latitude_deg: float
+) -> SeasonalSunlight | None:
+    """Godziny Słońca dla wybranych pikseli (col, row, dz_east, dz_north); ``None`` bez próbek."""
     if not samples:
         return None
     sectors = _sector_count()

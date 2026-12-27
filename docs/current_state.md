@@ -1857,3 +1857,13 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * Droga, zabudowa, linie, podstacje, pokrycie terenu z lasem i cmentarze korzystają ze wszystkich aktywnych wydań w zasięgu zapytania; bez podwójnego liczenia; `releases` w API, UI i PDF (ADR-025, aneks 2026-12-25).
 * Działka z obszarem wyszukiwania w jednym powiecie: wyniki identyczne ze starym kodem (150 działek na paczkach testowych i 600 na danych syntetycznych).
 * Sprawdzone na rzeczywistej paczce 1418 razem z fragmentem 1465 (19 punktów na wspólnej granicy). Nie wykonano importu dwóch pełnych sąsiednich powiatów; do zrobienia przez właściciela: `python -m app.modules.imports bdot10k --powiat <TERYT>` dla obu i analiza działki przy granicy.
+
+## 2026-12-25 — Rzeźba terenu z rastra dla okien ponad 1 mln pikseli (t415, issue 359)
+
+* **Zmiana:** okno ponad limit jednego zapytania WCS jest pobierane w częściach (limity pojedynczego zapytania bez zmian, najwyżej 2 naraz), składane na dysku i liczone pasami; wynik jest identyczny z liczonym z jednego rastra (testy na rastrach syntetycznych). Limity łączne: 10 mln pikseli okna, 24 części, 90 s. Brak którejkolwiek części = brak statystyk. Działki mieszczące się w jednym zapytaniu: bez zmian. Szczegóły: ADR-006, uzupełnienie 2026-12-25.
+* **Raster w całości bez danych** (dwie działki powiatu hajnowskiego): luka pokrycia `DTM_PL-KRON86-NH_TIFF` po stronie źródła (EVRF2007 i REST mają tam wysokości); nie zmieniano zachowania. `docs/data_sources/nmt_contracts.md`, punkt 5.
+* **Pamięć podręczna:** `RESULT_CONTRACT_VERSION` bez zmian (pola odpowiedzi te same), więc zapisane wyniki `RASTER_TOO_LARGE` wygasają dopiero po zwykłym wieku cache albo przy `force_refresh`.
+* **Ponowienia i bok części (2026-12-27):** część po błędzie przejściowym (timeout, zerwanie, 5xx) jest ponawiana do 2 razy, najwyżej 4 razy na działkę, w ramach 90 s; 429 i pozostałe błędy bez ponowień. Bok części 700 px (z pomiarów; 500 px przekraczałby limit 24 części dla dwóch działek korpusu).
+* **Na żywej usłudze:** okna 1,11 / 3,43 / 7,94 mln pikseli — `available` w 11,7 / 30,6 / 44,6 s (4 / 9 / 20 części, jedno ponowienie). Usługa bywa niestabilna; przy części ok. 8 s okno 20 części nie zmieści się w 90 s.
+* **Sprawdzone:** testy terenu, NMT, architektury, długich geometrii, raportu i ustawień, `ruff`, baza mypy, `evidence_pack.py verify --strict`, skan sekretów. Syntetyczny raster: okno 8,0 mln pikseli — 14 s czasu procesora, szczyt pamięci 294 MB (bez pobierania).
+* **Niezweryfikowane w tym zadaniu:** pełny zestaw backendu i E2E (do wykonania po scaleniu); pozostałe 7 działek korpusu z oknem ponad limit na żywej usłudze.

@@ -132,10 +132,19 @@ class Settings(BaseSettings):
     # identyfikator pokrycia są kontraktem katalogu (source_id ``nmt_wcs``);
     # tutaj są wyłącznie limity bezpieczeństwa jednego zapytania. 1 mln pikseli
     # przy natywnym pikselu 1 m to ok. 100 ha okna (działka + bufor kernela).
+    # Większe okno jest pobierane w częściach (każda w limitach jednego zapytania) i składane na dysku. Limit
+    # łączny 10 mln pikseli (ok. 1000 ha) obejmuje 10 przypadków korpusu 2.0 (1,0–7,9 mln); plik okna ma wtedy
+    # 80 MB, a pliki pośrednie łącznie do ok. 320 MB. Części mają bok 700 px: 24 części wystarczają dla okien korpusu
+    # (najwięcej 20), ale nie dla każdego kształtu o 10 mln pikseli (kwadrat wymaga 25). 2 równoległe
+    # zapytania oszczędzają publiczną usługę, a 90 s to ten sam łączny termin co przy wysokościach w częściach.
     terrain_relief_enabled: bool = True
     terrain_raster_max_pixels: int = 1_000_000
     terrain_raster_max_bytes: int = 8 * 1024 * 1024
     terrain_raster_timeout_seconds: float = 20.0
+    terrain_raster_max_total_pixels: int = 10_000_000
+    terrain_raster_max_tiles: int = 24
+    terrain_raster_total_deadline_seconds: float = 90.0
+    terrain_raster_concurrency: int = 2
     # Widok 3D (BK-801): kafle wysokościowe Terrarium budowane z REST NMT GUGiK (``GetHByPointList``) wyłącznie dla gmin
     # korpusu (``app/data/terrain_demo_region.json``) i powiększeń 9–13. ``terrain_tiles_release`` przypina magazyn kafli do
     # wydania danych: zmiana wartości zakłada nowy, pusty magazyn (stare kafle nie są serwowane jako nowe wydanie).

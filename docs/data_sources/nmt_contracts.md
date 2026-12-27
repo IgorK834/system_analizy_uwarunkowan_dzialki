@@ -89,3 +89,18 @@ kafel z12 w Krakowie, 441 punktów, 199,2–299,2 m). Źródło katalogu: `nmt` 
 - **WCS GRID1** nie odpowiadał 2026-11-04 (puste odpowiedzi na każde zapytanie, GetCapabilities przekroczył 40 s), więc kafle widoku 3D
   nie zależą od WCS; zmierzone powyżej parametry WCS (sekcja 2) pozostają bez zmian.
 - Kafel Terrarium: siatka 21×21 punktów na kafel, dwuliniowo przepróbowana do 256×256 px; odstęp punktów ≈ 160 m przy z13 (50°N).
+
+## 5. Uzupełnienie 2026-12-25 — okno w częściach i luki pokrycia KRON86
+
+* Okno większe niż 1 mln pikseli jest pobierane w częściach (do 700 × 700 px, najwyżej 2 zapytania naraz,
+  ponowienia i limity łączne w ADR-006). Kontrakt pojedynczego zapytania bez zmian.
+* **Niestabilność usługi (obserwacje 2026-12-25 i 2026-12-27):** okresami puste odpowiedzi (zerwane połączenie)
+  po ok. 10 s, także dla `DescribeCoverage`, oraz timeouty; w sprawnej fazie część 700 × 700 px (2,0 MB) przychodzi
+  w 2–4 s, rzadko kilkanaście sekund. HTTP 429 nie wystąpił.
+* **Raster w całości zerowy przy istniejących wysokościach REST** (dwie działki korpusu 2.0, powiat hajnowski):
+  sprawdzone 2026-12-25 na żywo oknem w tym samym miejscu. `DTM_PL-KRON86-NH_TIFF` zwraca HTTP 200
+  `image/tiff` z samymi zerami, `DTM_PL-EVRF2007-NH` (usługa `…/DigitalTerrainModel`) zwraca 169,6–169,9 m,
+  a `GetHByXY` 169,8 m. To luka pokrycia KRON86 po stronie źródła, nie błąd osi, wyrównania ani formatu;
+  system nadal zwraca `no_coverage` (`NO_DATA_IN_PARCEL`). Ewentualne przejście na pokrycie EVRF2007 to
+  zmiana układu wysokości (i formatu: z tej usługi potwierdzono tylko `image/x-aaigrid` w odpowiedzi
+  `multipart/related`) — decyzja właściciela.

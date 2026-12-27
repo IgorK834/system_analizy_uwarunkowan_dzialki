@@ -75,6 +75,7 @@ from app.modules.analysis.infrastructure.terrain_tiles import (
     encode_png,
     load_demo_region,
 )
+from app.modules.analysis.infrastructure.terrain_mosaic import DiskReliefMosaic
 from app.modules.analysis.infrastructure.terrain_raster import (
     WCS_SOURCE_ID,
     ShapelyParcelFootprint,
@@ -100,7 +101,12 @@ _COMPUTE_MARGIN_SECONDS = 15.0
 
 async def analyze_terrain_relief(parcel_geometry: BaseGeometry) -> ReliefOutcome:
     """Asynchroniczna fasada: blokujące IO i GDAL biegną w wątku z limitem czasu."""
-    timeout = settings.terrain_raster_timeout_seconds * 2 + _COMPUTE_MARGIN_SECONDS
+    # Termin łączny obejmuje pobieranie i obliczenia w częściach; limit fasady jest tylko zabezpieczeniem ponad nim.
+    timeout = (
+        settings.terrain_raster_timeout_seconds * 2
+        + settings.terrain_raster_total_deadline_seconds
+        + _COMPUTE_MARGIN_SECONDS
+    )
     try:
         return await asyncio.wait_for(
             asyncio.to_thread(run_terrain_relief, parcel_geometry), timeout=timeout
@@ -123,6 +129,7 @@ def run_terrain_relief(
     *,
     catalog: DataSourceCatalog | None = None,
     client: OgcClient | None = None,
+    part_client: OgcClient | None = None,
     decoder: GdalRasterProcessor | None = None,
 ) -> ReliefOutcome:
     """Synchroniczne uruchomienie BK-302; zależności wstrzykiwalne w testach."""
@@ -160,17 +167,35 @@ def run_terrain_relief(
         total_timeout_seconds=settings.terrain_raster_timeout_seconds,
         max_response_bytes=settings.terrain_raster_max_bytes,
     )
+    # Części dużego okna ponawia przypadek użycia (ADR-006), więc ich klient sam nie ponawia.
+    owned_part_client = client is None and part_client is None
+    if owned_part_client:
+        part_client = build_ogc_client(
+            source_id=WCS_SOURCE_ID,
+            urls=[resource.url],
+            total_timeout_seconds=settings.terrain_raster_timeout_seconds,
+            max_response_bytes=settings.terrain_raster_max_bytes,
+            retries=0,
+        )
     try:
         source = WcsElevationRasterSource(
             contract,
             active_client,
             decoder or build_raster_decoder(settings.terrain_raster_timeout_seconds),
             max_bytes=settings.terrain_raster_max_bytes,
+            part_client=part_client,
         )
         return analyze_parcel_relief(
             ShapelyParcelFootprint(parcel_geometry),
             source,
-            ReliefLimits(max_pixels=settings.terrain_raster_max_pixels),
+            ReliefLimits(
+                max_pixels=settings.terrain_raster_max_pixels,
+                max_total_pixels=settings.terrain_raster_max_total_pixels,
+                max_tiles=settings.terrain_raster_max_tiles,
+                total_deadline_s=settings.terrain_raster_total_deadline_seconds,
+                concurrency=settings.terrain_raster_concurrency,
+            ),
+            mosaic_factory=DiskReliefMosaic,
             latitude_deg=_parcel_latitude(parcel_geometry),
         )
     except Exception as exc:  # noqa: BLE001 - granica sekcji informacyjnej
@@ -187,6 +212,8 @@ def run_terrain_relief(
     finally:
         if owned_client:
             active_client.close()
+        if owned_part_client and part_client is not None:
+            part_client.close()
 
 
 _EPSG2180_TO_WGS84 = Transformer.from_crs("EPSG:2180", "EPSG:4326", always_xy=True)

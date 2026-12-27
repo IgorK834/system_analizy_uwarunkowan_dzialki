@@ -23,15 +23,17 @@ Kontrakt usługi potwierdzono realnymi zapytaniami 2026-09-28 (fixtures
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, replace
 from functools import lru_cache
+from typing import Any
 from xml.etree import ElementTree
 
 from email.utils import parsedate_to_datetime
 
 import httpx
 import shapely
-from shapely.geometry import LineString
+from shapely.geometry import LineString, box
 from shapely.geometry.base import BaseGeometry
 
 from app.core.ru_contracts import RuContractError, parse_xml_root
@@ -98,9 +100,11 @@ class WcsElevationRasterSource:
         decoder: GdalRasterProcessor,
         *,
         max_bytes: int,
+        part_client: OgcClient | None = None,
     ) -> None:
         self._contract = contract
         self._client = client
+        self._part_client = part_client or client
         self._decoder = decoder
         self._max_bytes = max_bytes
         self.service_url = contract.service_url
@@ -127,8 +131,19 @@ class WcsElevationRasterSource:
     def fetch(
         self, window: BoundingBox, spec: NativeGridSpec, buffer_m: float
     ) -> FetchedElevationRaster:
+        return self._fetch(self._client, window, spec, buffer_m)
+
+    def fetch_part(
+        self, window: BoundingBox, spec: NativeGridSpec, buffer_m: float
+    ) -> FetchedElevationRaster:
+        """Jak ``fetch``, ale klientem bez ponowień, żeby próby części nie mnożyły się z ponowieniami klienta."""
+        return self._fetch(self._part_client, window, spec, buffer_m)
+
+    def _fetch(
+        self, client: OgcClient, window: BoundingBox, spec: NativeGridSpec, buffer_m: float
+    ) -> FetchedElevationRaster:
         try:
-            result = self._client.fetch_wcs_coverage(
+            result = client.fetch_wcs_coverage(
                 self._contract.service_url,
                 coverage_id=spec.coverage_id,
                 subsets=(
@@ -359,6 +374,12 @@ class ShapelyParcelFootprint:
     def contains(self, x: float, y: float) -> bool:
         return bool(shapely.intersects_xy(self._geometry, x, y))
 
+    def intersects_xy(self, xs: Any, ys: Any) -> Any:
+        return shapely.intersects_xy(self._geometry, xs, ys)
+
+    def within(self, window: BoundingBox, distance_m: float) -> bool:
+        return bool(shapely.dwithin(self._geometry, box(window.min_x, window.min_y, window.max_x, window.max_y), distance_m))
+
     def profile_line(self) -> tuple[tuple[float, float], tuple[float, float]] | None:
         """Linia wzdłuż dłuższej osi minimalnego prostokąta przez jego środek.
 
@@ -446,6 +467,7 @@ def _raster_error_from_ogc(exc: OgcError, *, operation: str) -> ElevationRasterE
             ),
             reason_code=REASON_SERVICE_TIMEOUT if timeout else REASON_SERVICE_ERROR,
             provenance=provenance,
+            transient=timeout or _is_transient_transport(exc),
         )
     if isinstance(exc, OgcContractError):
         return ElevationRasterError(
@@ -456,6 +478,15 @@ def _raster_error_from_ogc(exc: OgcError, *, operation: str) -> ElevationRasterE
     return ElevationRasterError(
         f"Błąd WCS NMT: {exc}", reason_code=REASON_SERVICE_ERROR, provenance=provenance
     )
+
+
+def _is_transient_transport(exc: OgcTransportError) -> bool:
+    """Zerwane połączenie albo 5xx. Inne statusy HTTP (w tym 429), przekierowania i blokady adresu — nie."""
+    cause = exc.__cause__
+    if isinstance(cause, httpx.TransportError):
+        # ``ConnectError`` z przyczyną w postaci blokady niepublicznego adresu to odmowa, nie awaria.
+        return type(cause.__cause__).__name__ != "BlockedAddressError"
+    return re.search(r"HTTP 5\d\d", str(exc)) is not None
 
 
 def _failed(provenance: Provenance, code: str) -> Provenance:

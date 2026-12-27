@@ -272,6 +272,7 @@ async def test_async_facade_returns_result_and_times_out(monkeypatch: pytest.Mon
 
     monkeypatch.setattr(composition, "run_terrain_relief", slow)
     monkeypatch.setattr(settings, "terrain_raster_timeout_seconds", 0.01)
+    monkeypatch.setattr(settings, "terrain_raster_total_deadline_seconds", 0.01)
     monkeypatch.setattr(composition, "_COMPUTE_MARGIN_SECONDS", 0.01)
     outcome = await composition.analyze_terrain_relief(box(0, 0, 1, 1))
     assert (outcome.status, outcome.reason_code) == ("unavailable", "SERVICE_TIMEOUT")

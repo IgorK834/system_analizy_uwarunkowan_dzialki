@@ -102,6 +102,14 @@ def _scenario(
     residuals: Sequence[float], pixel_area: float,
 ) -> EarthworksScenarioResult:
     cut, fill, max_cut, max_fill = _volumes(residuals, pixel_area)
+    return scenario_from_volumes(scenario_id, label, reference, slope_pct, azimuth, cut, fill, max_cut, max_fill)
+
+
+def scenario_from_volumes(
+    scenario_id: str, label: str, reference: float | None, slope_pct: float | None, azimuth: float | None,
+    cut: float, fill: float, max_cut: float, max_fill: float,
+) -> EarthworksScenarioResult:
+    """Zaokrąglenia scenariusza — wspólne dla rastra z jednego zapytania i złożonego z części."""
     return EarthworksScenarioResult(
         scenario_id=scenario_id,
         label=label,
@@ -133,12 +141,25 @@ def fit_plane(points: Sequence[tuple[float, float, float]]) -> tuple[float, floa
     sxy = math.fsum((p[0] - xc) * (p[1] - yc) for p in points)
     sxz = math.fsum((p[0] - xc) * (p[2] - zc) for p in points)
     syz = math.fsum((p[1] - yc) * (p[2] - zc) for p in points)
+    return solve_plane(xc, yc, zc, sxx, syy, sxy, sxz, syz)
+
+
+def solve_plane(
+    xc: float, yc: float, zc: float, sxx: float, syy: float, sxy: float, sxz: float, syz: float
+) -> tuple[float, float, float, float, float] | None:
+    """Rozwiązanie układu normalnego z sum wycentrowanych; ``None`` dla punktów współliniowych."""
     det = sxx * syy - sxy * sxy
     if det <= 1e-9 * max(sxx * syy, 1.0):
         return None
     a = (sxz * syy - syz * sxy) / det
     b = (syz * sxx - sxz * sxy) / det
     return xc, yc, zc, a, b
+
+
+def plane_slope_and_azimuth(a: float, b: float) -> tuple[float, float | None]:
+    """Spadek płaszczyzny [%] i azymut kierunku spadku (0° = N, zgodnie z ruchem wskazówek zegara), ku dołowi płaszczyzny."""
+    slope_pct = 100.0 * math.hypot(a, b)
+    return slope_pct, math.degrees(math.atan2(-a, -b)) % 360.0 if slope_pct > 0 else None
 
 
 def compute_earthworks(grid: ElevationGrid, inside_mask: Sequence[bool]) -> EarthworksSummary | None:
@@ -159,9 +180,7 @@ def compute_earthworks(grid: ElevationGrid, inside_mask: Sequence[bool]) -> Eart
     if plane is not None:
         xc, yc, zc, a, b = plane
         residuals = [p[2] - (zc + a * (p[0] - xc) + b * (p[1] - yc)) for p in points]
-        slope_pct = 100.0 * math.hypot(a, b)
-        # Azymut kierunku spadku (0° = N, zgodnie z ruchem wskazówek zegara) — kierunek ku dołowi płaszczyzny.
-        azimuth = math.degrees(math.atan2(-a, -b)) % 360.0 if slope_pct > 0 else None
+        slope_pct, azimuth = plane_slope_and_azimuth(a, b)
         scenarios.append(
             _scenario(
                 BEST_FIT_PLANE, "Wyrównanie do płaszczyzny najmniejszych kwadratów", zc, slope_pct, azimuth, residuals, area

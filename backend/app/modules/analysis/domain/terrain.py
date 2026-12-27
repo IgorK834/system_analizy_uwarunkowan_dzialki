@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Callable, Final, Sequence
+from typing import Callable, Final, Protocol, Sequence
 
 from app.shared.geometry import BoundingBox
 
@@ -191,6 +191,30 @@ class TerrainProfile:
     samples: tuple[ProfileSample, ...]
 
 
+class HeightGrid(Protocol):
+    """Widok wysokości wystarczający dla gradientu, profilu i horyzontu (``ElevationGrid`` albo raster złożony z części)."""
+
+    @property
+    def width(self) -> int: ...
+
+    @property
+    def height(self) -> int: ...
+
+    @property
+    def origin_x(self) -> float: ...
+
+    @property
+    def origin_y(self) -> float: ...
+
+    @property
+    def resolution(self) -> float: ...
+
+    @property
+    def values(self) -> Sequence[float | None]: ...
+
+    def value(self, col: int, row: int) -> float | None: ...
+
+
 # --- Wyrównanie okna do natywnej siatki -------------------------------------
 
 
@@ -232,7 +256,7 @@ def window_pixel_count(window: BoundingBox, resolution: float) -> int:
 # --- Gradient i pochodne -----------------------------------------------------
 
 
-def horn_gradient(grid: ElevationGrid, col: int, row: int) -> tuple[float, float] | None:
+def horn_gradient(grid: HeightGrid, col: int, row: int) -> tuple[float, float] | None:
     """Zwraca (dz/d_wschód, dz/d_północ) metodą Horna albo ``None``.
 
     ``None`` dla piksela brzegowego albo gdy którykolwiek z 9 pikseli okna nie
@@ -325,10 +349,10 @@ def compute_derivatives(
         parcel_pixel_count=parcel_pixels,
         valid_pixel_count=valid,
         nodata_pixel_count=nodata_pixels,
-        valid_area_share_pct=_round(share, 2),
-        min_height_m=_round(min(heights), 3) if heights else None,
-        max_height_m=_round(max(heights), 3) if heights else None,
-        mean_height_m=_round(math.fsum(heights) / len(heights), 3) if heights else None,
+        valid_area_share_pct=round_value(share, 2),
+        min_height_m=round_value(min(heights), 3) if heights else None,
+        max_height_m=round_value(max(heights), 3) if heights else None,
+        mean_height_m=round_value(math.fsum(heights) / len(heights), 3) if heights else None,
         slope=_slope_statistics(slopes_deg, slopes_pct) if valid else None,
         slope_classes=_slope_classes(slopes_pct, grid.pixel_area) if valid else (),
         aspect=_aspect_summary(azimuths, valid) if valid else None,
@@ -339,14 +363,14 @@ def _slope_statistics(slopes_deg: list[float], slopes_pct: list[float]) -> Slope
     ordered_deg = sorted(slopes_deg)
     ordered_pct = sorted(slopes_pct)
     return SlopeStatistics(
-        mean_deg=_round(math.fsum(ordered_deg) / len(ordered_deg)),
-        median_deg=_round(percentile_linear(ordered_deg, 0.5)),
-        p90_deg=_round(percentile_linear(ordered_deg, 0.9)),
-        max_deg=_round(ordered_deg[-1]),
-        mean_pct=_round(math.fsum(ordered_pct) / len(ordered_pct)),
-        median_pct=_round(percentile_linear(ordered_pct, 0.5)),
-        p90_pct=_round(percentile_linear(ordered_pct, 0.9)),
-        max_pct=_round(ordered_pct[-1]),
+        mean_deg=round_value(math.fsum(ordered_deg) / len(ordered_deg)),
+        median_deg=round_value(percentile_linear(ordered_deg, 0.5)),
+        p90_deg=round_value(percentile_linear(ordered_deg, 0.9)),
+        max_deg=round_value(ordered_deg[-1]),
+        mean_pct=round_value(math.fsum(ordered_pct) / len(ordered_pct)),
+        median_pct=round_value(percentile_linear(ordered_pct, 0.5)),
+        p90_pct=round_value(percentile_linear(ordered_pct, 0.9)),
+        max_pct=round_value(ordered_pct[-1]),
     )
 
 
@@ -359,7 +383,11 @@ def _slope_classes(
             if definition.contains(slope):
                 counts[index] += 1
                 break
-    total = len(slopes_pct)
+    return slope_classes_from_counts(counts, len(slopes_pct), pixel_area)
+
+
+def slope_classes_from_counts(counts: Sequence[int], total: int, pixel_area: float) -> tuple[SlopeClassShare, ...]:
+    """Udziały klas z liczby pikseli w każdej klasie (kolejność ``SLOPE_CLASSES``)."""
     return tuple(
         SlopeClassShare(
             class_id=definition.class_id,
@@ -367,28 +395,41 @@ def _slope_classes(
             min_pct=definition.min_pct,
             max_pct=definition.max_pct,
             pixel_count=count,
-            area_sqm=_round(count * pixel_area, 2),
-            share_pct=_round(100.0 * count / total, 2),
+            area_sqm=round_value(count * pixel_area, 2),
+            share_pct=round_value(100.0 * count / total, 2),
         )
         for definition, count in zip(SLOPE_CLASSES, counts, strict=True)
     )
 
 
 def _aspect_summary(azimuths: list[float], valid_pixels: int) -> AspectSummary:
-    non_flat_share = len(azimuths) / valid_pixels
     sector_counts = [0] * len(_SECTORS)
     for azimuth in azimuths:
         sector_counts[_sector_index(azimuth)] += 1
+    return aspect_summary_from_sums(
+        sector_counts,
+        math.fsum(math.sin(math.radians(value)) for value in azimuths),
+        math.fsum(math.cos(math.radians(value)) for value in azimuths),
+        valid_pixels,
+    )
+
+
+def aspect_summary_from_sums(
+    sector_counts: Sequence[int], sum_sin: float, sum_cos: float, valid_pixels: int
+) -> AspectSummary:
+    """Ekspozycja z liczby nachylonych pikseli w sektorach i dokładnych sum sinusów i cosinusów ich azymutów."""
+    sloped = sum(sector_counts)
+    non_flat_share = sloped / valid_pixels
     sector_shares = (
         {
-            name: _round(100.0 * count / len(azimuths), 2)
+            name: round_value(100.0 * count / sloped, 2)
             for name, count in zip(_SECTORS, sector_counts, strict=True)
         }
-        if azimuths
+        if sloped
         else {}
     )
-    non_flat_pct = _round(100.0 * non_flat_share, 2)
-    if not azimuths or non_flat_share < ASPECT_MIN_NON_FLAT_SHARE:
+    non_flat_pct = round_value(100.0 * non_flat_share, 2)
+    if not sloped or non_flat_share < ASPECT_MIN_NON_FLAT_SHARE:
         return AspectSummary(
             status="flat",
             mean_azimuth_deg=None,
@@ -398,16 +439,14 @@ def _aspect_summary(azimuths: list[float], valid_pixels: int) -> AspectSummary:
             non_flat_share_pct=non_flat_pct,
             flat_threshold_pct=FLAT_THRESHOLD_PCT,
         )
-    sum_sin = math.fsum(math.sin(math.radians(value)) for value in azimuths)
-    sum_cos = math.fsum(math.cos(math.radians(value)) for value in azimuths)
-    resultant = math.hypot(sum_sin, sum_cos) / len(azimuths)
+    resultant = math.hypot(sum_sin, sum_cos) / sloped
     mean_azimuth = math.degrees(math.atan2(sum_sin, sum_cos)) % 360.0
-    mean_azimuth = _round(mean_azimuth) % 360.0
+    mean_azimuth = round_value(mean_azimuth) % 360.0
     defined = resultant >= ASPECT_MIN_RESULTANT_LENGTH
     return AspectSummary(
         status="defined" if defined else "dispersed",
         mean_azimuth_deg=mean_azimuth,
-        resultant_length=min(1.0, _round(resultant)),
+        resultant_length=min(1.0, round_value(resultant)),
         dominant_direction=_SECTORS[_sector_index(mean_azimuth)] if defined else None,
         sector_shares_pct=sector_shares,
         non_flat_share_pct=non_flat_pct,
@@ -422,7 +461,7 @@ def _sector_index(azimuth: float) -> int:
 # --- Profil ------------------------------------------------------------------
 
 
-def bilinear_height(grid: ElevationGrid, x: float, y: float) -> float | None:
+def bilinear_height(grid: HeightGrid, x: float, y: float) -> float | None:
     """Wysokość w punkcie z interpolacji dwuliniowej 4 środków pikseli.
 
     ``None``, gdy punkt wychodzi poza środki skrajnych pikseli albo którykolwiek
@@ -461,7 +500,7 @@ def profile_step(length_m: float, resolution: float) -> float:
 
 
 def sample_profile(
-    grid: ElevationGrid,
+    grid: HeightGrid,
     start: tuple[float, float],
     end: tuple[float, float],
     inside: Callable[[float, float], bool],
@@ -484,19 +523,19 @@ def sample_profile(
         height = bilinear_height(grid, x, y)
         samples.append(
             ProfileSample(
-                distance_m=_round(distance, 3),
-                x=_round(x, 3),
-                y=_round(y, 3),
-                height_m=_round(height, 3) if height is not None else None,
+                distance_m=round_value(distance, 3),
+                x=round_value(x, 3),
+                y=round_value(y, 3),
+                height_m=round_value(height, 3) if height is not None else None,
                 inside_parcel=inside(x, y),
             )
         )
     return TerrainProfile(
         method=PROFILE_METHOD,
-        start=(_round(start[0], 3), _round(start[1], 3)),
-        end=(_round(end[0], 3), _round(end[1], 3)),
-        length_m=_round(length, 3),
-        step_m=_round(step, 4),
+        start=(round_value(start[0], 3), round_value(start[1], 3)),
+        end=(round_value(end[0], 3), round_value(end[1], 3)),
+        length_m=round_value(length, 3),
+        step_m=round_value(step, 4),
         samples=tuple(samples),
     )
 
@@ -508,6 +547,7 @@ def order_profile_endpoints(
     return (first, second) if (first[0], first[1]) <= (second[0], second[1]) else (second, first)
 
 
-def _round(value: float, digits: int = _ROUND_DIGITS) -> float:
+def round_value(value: float, digits: int = _ROUND_DIGITS) -> float:
+    """Zaokrąglenie pochodnych (bez ``-0.0``)."""
     rounded = round(value, digits)
     return 0.0 if rounded == 0 else rounded
