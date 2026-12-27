@@ -286,6 +286,7 @@ def test_every_production_gate_code_is_registered() -> None:
         "MPZP_STATUS_SCHEMA_VERSION", "1.0", "MPZP_ZONES_INTERSECTED", "MPZP_MANUAL_ZONE_REQUIRED",
         "MPZP_MANUAL_ZONE_SELECTED", "MPZP_ACT_FOUND", "MPZP_ACTS_UNRESOLVED", "MPZP_ACT_CHAIN_RESOLVED",
         "MPZP_ACT_CHAIN_NO_ACT", "MPZP_ACT_TEXT_MAY_BE_AMENDED", "MPZP_NOT_FOUND",
+        "MPZP_ACT_REPEAL_PARTIAL",  # opis aktu w komunikacie, nie zatrzymanie
     }
     assert declared - not_gates == registered
 
