@@ -25,6 +25,7 @@ warstwy ``domain`` wszystkich modułów (ADR-001).
 from __future__ import annotations
 
 import unicodedata
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Final, Literal
@@ -326,6 +327,24 @@ def resolve_pog_status(observation: PogStatusObservation) -> PogStatusDecision:
         coverage_evidence=coverage_evidence,
         reasons=tuple(reasons),
     )
+
+
+# Suma udziałów stref poniżej 1 - tolerancji oznacza, że strefy nie obejmują całej działki.
+POG_ZONE_COVERAGE_TOLERANCE: Final[float] = 0.001
+
+
+def pog_zone_share_note_pl(zone_shares_pct: Iterable[float]) -> str | None:
+    """Jaką część działki obejmują strefy POG, gdy nie całą; ``None`` — brak stref albo pokrycie pełne.
+
+    Strefy POG pokrywają obszar objęty planem, więc reszta działki ma strefę **nieustaloną** — nie „brak strefy”.
+    Suma udziałów obejmuje też okruchy styku (jak :func:`app.services.pog_analyzer.zones_cover_parcel`).
+    """
+    shares = list(zone_shares_pct)
+    covered = sum(shares)
+    if not shares or covered >= 100.0 * (1.0 - POG_ZONE_COVERAGE_TOLERANCE):
+        return None
+    value = "mniej niż 0,01%" if covered < 0.01 else f"{covered:.2f}%".replace(".", ",")
+    return f"strefy POG obejmują {value} powierzchni działki, dla reszty strefa jest nieustalona"
 
 
 def pog_status_notes_pl(

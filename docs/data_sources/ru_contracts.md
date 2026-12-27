@@ -242,6 +242,11 @@ pełnej listy ani „braku aktów”. Gdy nie da się odczytać żadnego rekordu
 2026-11-25: dla tej działki odczytano 3 akty (plac Grzybowski, Ściana Wschodnia – część C w opracowaniu, zmiana planu w rejonie
 Pałacu Kultury). Test: `tests/test_ru_mpzp_acts.py::test_unreadable_record_is_skipped_by_reading_records_one_by_one`.
 
+Ponownie 2026-12-27, działka `026401_1.0046.1124` (Wrocław): `numberMatched=13`, rekord `startIndex=11` zwraca HTTP 400
+`Invalid request` także jako GML 3.1.1, w EPSG:4326 i bez `srsName`; pozostałe 12 czyta się poprawnie. Odrzuca serwer, nie
+nasz kontrakt. Wykaz publiczny MPZP z `parcelIdentifier` tej działki nie zwraca żadnego aktu (to nie dowodzi, czym jest
+nieczytelny rekord).
+
 ## Wykaz opublikowanych aktów MPZP (zweryfikowane 2026-12-06)
 
 Ten sam endpoint co wykaz POG (`POST /api/public/published/query`) przyjmuje `"planTypeList": ["LOCAL_SPATIAL_DEVELOPMENT_PLAN"], "plansGroup":

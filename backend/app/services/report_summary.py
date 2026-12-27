@@ -30,7 +30,7 @@ from app.schemas.warning_consolidation import consolidate_warnings
 from app.services.report_sections.common import _format_trimmed
 from app.shared.labels import capitalize_first, label as code_label, plain_warning
 from app.shared.mpzp_status_text import MPZP_RU_IN_FORCE_UNCONFIRMED
-from app.shared.planning_status import COVERAGE_STATUS_LABELS_PL
+from app.shared.planning_status import COVERAGE_STATUS_LABELS_PL, pog_zone_share_note_pl
 from app.shared.provenance import is_verified_https_url
 
 MAX_MANUAL_ITEMS: Final[int] = 8
@@ -227,7 +227,8 @@ def _pog_outcome(response: AnalyzeResponse) -> _Outcome:
         f"status prawny: {POG_LEGAL_STATUS_SHORT.get(pog.legal_status, POG_LEGAL_STATUS_SHORT['unknown'])}",
     ]
     if pog.coverage_status == "partial":
-        parts.append("dane przestrzenne niepełne")
+        share_note = pog_zone_share_note_pl(zone.area_pct for zone in (*pog.zones, *pog.topological_slivers))
+        parts.append(f"dane przestrzenne niepełne: {share_note}" if share_note else "dane przestrzenne niepełne")
     if pog.data_availability == "stale":
         parts.append("ostatnia potwierdzona wartość — źródło było niedostępne")
     return _Outcome(known="; ".join(parts))

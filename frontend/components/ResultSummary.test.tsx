@@ -142,6 +142,16 @@ describe("ResultSummary — wynik częściowy", () => {
     expect(flat?.text).toContain("różnica wysokości 0 m");
   });
 
+  it("POG z częściowym pokryciem podaje, jaką część działki obejmują strefy, a resztę nazywa nieustaloną", () => {
+    const base = fullResult();
+    const zone = { ...base.pog!.zones[0], area_pct: 2 };
+    const pog = { ...base.pog!, coverage_status: "partial" as const, zones: [zone], dominant_zone_id: zone.id, topological_slivers: [] };
+    const line = buildResultSummary({ ...base, pog }).known.find((item) => item.topic === "pog");
+    expect(line?.text).toContain("strefy POG obejmują 2,00% powierzchni działki, dla reszty strefa jest nieustalona");
+    const tiny = buildResultSummary({ ...base, pog: { ...pog, zones: [{ ...zone, area_pct: 0.000001 }] } });
+    expect(tiny.known.find((item) => item.topic === "pog")?.text).toContain("obejmują mniej niż 0,01% powierzchni");
+  });
+
   it("droga: brak obiektów w BDOT10k to wynik, brak pokrycia i brak sekcji to niewiadoma", () => {
     const base = fullResult();
     const noMatch = { ...ROAD_CASES.available, status: "no_match" as const, nearest: null, max_search_radius_m: 500 };

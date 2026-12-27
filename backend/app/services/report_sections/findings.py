@@ -33,6 +33,7 @@ from app.shared.planning_status import (
     COVERAGE_STATUS_LABELS_PL,
     DATA_AVAILABILITY_LABELS_PL,
     LEGAL_STATUS_LABELS_PL,
+    pog_zone_share_note_pl,
 )
 from app.services.report_sections.common import (
     _ANALYSIS_STATUS_LABELS,
@@ -282,6 +283,9 @@ def _pog_finding(pog: PogResult | None) -> tuple[str, str | None]:
         reason_parts.append(LEGAL_STATUS_LABELS_PL[pog.legal_status])
     if pog.coverage_status != "available":
         reason_parts.append(COVERAGE_STATUS_LABELS_PL[pog.coverage_status])
+        share_note = pog_zone_share_note_pl(zone.area_pct for zone in (*pog.zones, *pog.topological_slivers))
+        if share_note:
+            reason_parts.append(share_note)
     if pog.data_availability != "current":
         reason_parts.append(DATA_AVAILABILITY_LABELS_PL[pog.data_availability])
     if reason_parts:

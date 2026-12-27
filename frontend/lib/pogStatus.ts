@@ -133,3 +133,11 @@ export function pogStatusNotes(
   }
   return notes;
 }
+
+/** Jaką część działki obejmują strefy POG, gdy nie całą (lustro `pog_zone_share_note_pl` z backendu). */
+export function pogZoneShareNote(zoneSharesPct: number[]): string | null {
+  const covered = zoneSharesPct.reduce((sum, share) => sum + share, 0);
+  if (zoneSharesPct.length === 0 || covered >= 99.9) return null;
+  const value = covered < 0.01 ? "mniej niż 0,01%" : `${covered.toFixed(2).replace(".", ",")}%`;
+  return `strefy POG obejmują ${value} powierzchni działki, dla reszty strefa jest nieustalona`;
+}

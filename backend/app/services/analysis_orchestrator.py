@@ -17,7 +17,7 @@ import json
 import time
 from dataclasses import replace
 from datetime import date, datetime, timezone
-from collections.abc import Awaitable
+from collections.abc import Awaitable, Iterable
 from typing import Any, Literal, Sequence, TypeVar
 
 from shapely import from_wkt, make_valid
@@ -222,6 +222,7 @@ from app.shared.planning_status import (
     StatusEvidence,
     canonical_legal_status,
     is_official_status_code,
+    pog_zone_share_note_pl,
     resolve_pog_status,
 )
 
@@ -1698,10 +1699,15 @@ _LOCAL_ACT_PRIORITY: dict[str, int] = {
 }
 
 
-def _status_warnings(decision: PogStatusDecision) -> list[WarningMessage]:
+def _status_warnings(
+    decision: PogStatusDecision, zone_shares_pct: Iterable[float] = ()
+) -> list[WarningMessage]:
     warnings: list[WarningMessage] = []
+    share_note = pog_zone_share_note_pl(zone_shares_pct)
     for code in decision.reasons:
         severity, message = _POG_STATUS_REASON_WARNINGS[code]
+        if code == "POG_COVERAGE_PARTIAL" and share_note:
+            message = f"{message} W tym wyniku {share_note}."
         warnings.append(
             WarningMessage(
                 code=code,
@@ -2084,7 +2090,9 @@ def _analyze_pog_local_release(
         if act_result is not None:
             pog = pog.model_copy(update={"act": act_result})
         warnings.extend(analysis.warnings)
-        warnings.extend(_status_warnings(decision))
+        warnings.extend(
+            _status_warnings(decision, (zone.area_pct for zone in (*pog.zones, *pog.topological_slivers)))
+        )
         warnings.extend(_provenance_warnings(act_result))
         return pog, analysis.ouz_status, warnings, [analysis.source_metadata]
 

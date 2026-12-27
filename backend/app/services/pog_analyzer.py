@@ -45,7 +45,11 @@ from app.services.geojson import analysis_layer_geometry_to_geojson
 from app.services.ouz import OuzStatusResult, calculate_ouz_status
 from app.services.pog_fetch import PogVectorData, PogVectorFeature
 from app.shared.area_share import area_share
-from app.shared.planning_status import PogStatusDecision, StatusEvidence
+from app.shared.planning_status import (
+    POG_ZONE_COVERAGE_TOLERANCE,
+    PogStatusDecision,
+    StatusEvidence,
+)
 
 # Przecięcia poniżej tolerancji numerycznej nie są interpretowane domenowo jako
 # powierzchniowe wejście w strefę. Wartość chroni przed artefaktami obliczeń,
@@ -54,7 +58,7 @@ INTERSECTION_AREA_TOLERANCE_SQM: Final[float] = 1e-6
 ZONE_RATIO_SUM_TOLERANCE: Final[float] = 0.001
 # Strefy planistyczne POG pokrywają cały obszar gminy. Suma udziałów stref
 # poniżej 1 - tolerancji oznacza niepełne dane, a nie „brak strefy”.
-ZONE_COVERAGE_TOLERANCE: Final[float] = 0.001
+ZONE_COVERAGE_TOLERANCE: Final[float] = POG_ZONE_COVERAGE_TOLERANCE
 
 
 @dataclass(frozen=True)

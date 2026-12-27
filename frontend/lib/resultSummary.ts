@@ -15,7 +15,7 @@ import { consolidateWarnings } from "@/lib/warnings";
 import { gapText } from "@/lib/riskLayers";
 import { actLinks, statusPresentation } from "@/lib/mpzpActs";
 import { UNCONFIRMED_NOTE, isInForceUnconfirmed } from "@/lib/mpzpUnconfirmed";
-import { legalStatusShort, coverageStatusLabel } from "@/lib/pogStatus";
+import { legalStatusShort, coverageStatusLabel, pogZoneShareNote } from "@/lib/pogStatus";
 import { QUALITY_SECTION_LABELS } from "@/lib/quality";
 import { verifiedHttpsHref } from "@/lib/safeLink";
 import type {
@@ -163,7 +163,10 @@ function pogOutcome(result: AnalyzeResponse): TopicOutcome {
     `strefa ${pogZoneName(dominant)}${others}`,
     `status prawny: ${legalStatusShort(pog.legal_status)}`,
   ];
-  if (pog.coverage_status === "partial") parts.push("dane przestrzenne niepełne");
+  if (pog.coverage_status === "partial") {
+    const shareNote = pogZoneShareNote([...pog.zones, ...(pog.topological_slivers ?? [])].map((zone) => zone.area_pct));
+    parts.push(shareNote ? `dane przestrzenne niepełne: ${shareNote}` : "dane przestrzenne niepełne");
+  }
   if (pog.data_availability === "stale") parts.push("ostatnia potwierdzona wartość — źródło było niedostępne");
   return { known: parts.join("; ") };
 }

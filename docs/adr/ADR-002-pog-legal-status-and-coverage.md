@@ -118,3 +118,11 @@ semantyki.
   `binding`/`adopted` wpisane ręcznie są odrzucane albo dają `unknown`.
 - Frontend i backend utrzymują lustrzane etykiety; zgodność zbioru wartości
   sprawdzają testy obu stron.
+
+## Uzupełnienie 2026-12-27: częściowe pokrycie podaje udział
+
+Strefy POG obejmują obszar objęty planem, który nie musi obejmować całej działki. Trzy działki korpusu (0,0%, 0,006% i 2,1%
+w granicy aktu) potwierdzono niezależnym odczytem tych samych plików GML: braki są w źródle, strefy nie są gubione.
+Ostrzeżenie `POG_COVERAGE_PARTIAL`, podsumowanie (UI i PDF) i wniosek w raporcie podają sumę udziałów stref (z okruchami
+styku) i mówią, że dla reszty działki strefa jest nieustalona; poniżej 0,01% — „mniej niż 0,01%”. Status pokrycia, progi
+i wybór stref bez zmian. Suma udziałów może zawyżać pokrycie, gdy strefy nakładają się i jednocześnie zostawiają lukę.

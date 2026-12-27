@@ -1884,3 +1884,10 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Dowód:** tekst `XV/151/11` (Dz. Urz. Woj. Dolnośląskiego 2012 poz. 1690) nie zawiera klauzuli uchylającej. Zakresu skutku z art. 34 ust. 1 u.p.z.p. w odniesieniu do tej działki nie potwierdzono rysunkiem planu.
 * **Korpus:** z zapisanych odpowiedzi (64 działki, 36 z aktami) zmienia się tylko ta jedna; na żywych usługach nie mierzono ponownie.
 * **Sprawdzone:** testy celowane backendu (akty, pierwszeństwo, raport, kontrakt, cache, etykiety), `ruff`, baza mypy, frontend (lint, typy, testy, build). Pełny zestaw backendu i E2E do wykonania po scaleniu.
+
+## 2026-12-27 — POG: częściowe pokrycie 0–2% działki (t418, issue 359)
+
+* **Przyczyna:** luka w źródle. Dla `026401_1.0046.1124`, `221101_1.0002.1/6` i `326201_1.3005.24/1` granica samego aktu obejmuje 0,0%, 0,006% i 2,1% działki. Niezależny odczyt tych samych plików GML (SHA-256 równe artefaktom aplikacji) daje te same strefy i udziały co aplikacja; wewnątrz granicy aktu żadna część działki nie jest bez strefy.
+* **Zmiana (tylko treść):** ostrzeżenie `POG_COVERAGE_PARTIAL`, „Co wiemy” (UI i PDF) i wniosek POG w raporcie podają udział stref i nazywają resztę nieustaloną. Logika, pola odpowiedzi i `RESULT_CONTRACT_VERSION` bez zmian; zapisy w cache mają stary tekst ostrzeżenia do wygaśnięcia.
+* **Rejestr Urbanistyczny (`MPZP_RU_RECORD_UNREADABLE`):** serwer RU odrzuca jeden z 13 rekordów; to nie nasz kontrakt, zachowanie bez zmian (`docs/data_sources/ru_contracts.md`).
+* **Otwarte dla właściciela:** gdy jedyne przecięcia działki to styki (Wrocław: 0,0002 m²), strefa nadal jest pokazywana jako dominująca (reguła AU-110 „nie odrzucaj jedynych danych”).
