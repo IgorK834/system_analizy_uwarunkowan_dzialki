@@ -27,7 +27,6 @@ from app.modules.planning.domain.resolution_lookup import (
     LOOKUP_AMBIGUOUS,
     LOOKUP_COMMUNE_NOT_IN_RU,
     LOOKUP_DOCUMENT_UNAVAILABLE,
-    LOOKUP_LINK_NOT_A_DOCUMENT,
     LOOKUP_LISTING_CONTRACT,
     LOOKUP_LISTING_INCOMPLETE,
     LOOKUP_LISTING_UNAVAILABLE,
@@ -108,10 +107,10 @@ def _catalog(server: RuServer, *, max_bytes: int = 8 * 1024 * 1024, retries: int
     return RuPublishedActCatalog(client, base_url=BASE, clock=server.clock.monotonic)
 
 
-def _service(server: RuServer, *, max_downloads: int = 12) -> ResolutionLookupService:
+def _service(server: RuServer, *, max_downloads: int = 12, repository_downloads: bool = False) -> ResolutionLookupService:
     return ResolutionLookupService(
         _catalog(server), limits=LookupLimits(max_downloads=max_downloads, budget_seconds=600.0),
-        clock=server.clock.monotonic,
+        clock=server.clock.monotonic, repository_downloads=repository_downloads,
     )
 
 
@@ -368,17 +367,27 @@ def test_legnica_document_has_two_links_and_the_ru_repository_page_is_skipped_in
     assert result.selected is not None and result.selected.published_act_id == 22611
 
 
-def test_a_document_whose_only_link_is_the_ru_repository_page_has_no_fetchable_address() -> None:
-    """Wariant pochodny z zamrożonego aktu 22611: usunięte pliki gminy, zostaje wyłącznie strona repozytorium RU."""
+@pytest.mark.parametrize("downloads", [False, True])
+def test_a_document_whose_only_link_is_the_ru_repository_page_is_an_address_only_when_downloads_are_on(
+    downloads: bool,
+) -> None:
+    """Wariant pochodny z zamrożonego aktu 22611: usunięte pliki gminy; pobieranie z repozytorium RU jest opcją (ADR-077)."""
     raw = _gml("legnica", 22611).decode("utf-8-sig")
     mutated = re.sub(r"<app:lacze>(?!https://rejestr-urbanistyczny\.gov\.pl/repository/)[^<]*</app:lacze>", "", raw).encode()
     assert mutated != raw.encode()
     server = RuServer()
     server.download_override[22611] = httpx.Response(200, content=mutated)
-    result = _service(server).lookup(LookupQuery("XLI/365/09", "0262011", parcel_identifier="026201_1.0010.410/1"))
-    assert result.status == "found" and result.document_url is None
-    assert result.selected is not None and result.selected.link_issue == LOOKUP_LINK_NOT_A_DOCUMENT
-    assert LOOKUP_LINK_NOT_A_DOCUMENT in result.reason_codes
+    service = _service(server, repository_downloads=downloads)
+
+    result = service.lookup(LookupQuery("XLI/365/09", "0262011", parcel_identifier="026201_1.0010.410/1"))
+
+    page = "https://rejestr-urbanistyczny.gov.pl/repository/"
+    assert result.status == "found"
+    if downloads:
+        assert result.document_url is not None and result.document_url.startswith(page)
+    else:
+        assert result.document_url is None and "MPZP_LOOKUP_LINK_NOT_A_DOCUMENT" in result.reason_codes
+        assert f"otworzyć ręcznie: {page}" in result.message
 
 
 def test_legnica_without_the_parcel_hint_scans_only_the_limit_and_says_so() -> None:

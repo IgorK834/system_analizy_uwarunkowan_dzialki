@@ -22,6 +22,7 @@ from typing import Any
 from shapely.geometry import Polygon
 from sqlalchemy.orm import Session
 
+from app.core.settings import settings
 from app.modules.planning.application.ports import RuMunicipalityActsSource
 from app.modules.planning.domain.mpzp_acts import ActIntersection, latest_versions, ru_candidates, ru_legal_status
 from app.modules.planning.domain.mpzp_index import ActIndexSpec, amendments_fingerprint
@@ -98,7 +99,10 @@ def build_listing(teryt: str, source: RuMunicipalityActsSource, as_of: date) -> 
         for act in in_force
     }
     stats["without_geometry"] = sum(1 for act in in_force if act.geometry is None)
-    records = ru_candidates(in_force, related.documents, related.drawings, intersections, as_of)
+    records = ru_candidates(
+        in_force, related.documents, related.drawings, intersections, as_of,
+        repository_downloads=settings.ru_repository_download_enabled,
+    )
     specs: dict[str, ActIndexSpec] = {}
     for record in records:
         resolution = resolve_mpzp_acts(

@@ -25,6 +25,7 @@ KIMPZP często podaje numer uchwały i datę, ale nie link do tekstu (korpus: Le
    Trafia do `MpzpDocumentSelection.document_lookup`, ostrzeżeń, `sources[]` (`mpzp_ru`, `manual_review_required`, o ile nie high z adresem) i pakietu audytowego.
 5. **Bramki pobrania bez zmian.** Znaleziony adres wchodzi do rekordu aktu jako adres kanału `mpzp_ru` i przechodzi te same bramki co adres z KIMPZP (host,
    SSRF, limity rozmiaru). Adres strony repozytorium RU (powłoka aplikacji, nie plik) nie jest adresem dokumentu (`MPZP_LOOKUP_LINK_NOT_A_DOCUMENT`).
+   Zmiana 2026-12-27 ([ADR-077](ADR-077-dokument-z-repozytorium-ru.md)): po włączeniu `RU_REPOSITORY_DOWNLOAD_ENABLED` (domyślnie `false`) `/repository/<uuid>` jest pobieralny i kod dotyczy tylko innych stron aplikacji RU.
 6. **Koszt.** RU nie ma wyszukiwania po numerze (zmierzone), więc szukanie to skan dokumentów gminy: limit pobrań (12) i czasu (45 s) na analizę, kolejność
    według podpowiedzi RU dla działki (`parcelIdentifier`, tylko ranking), podobieństwa tytułu i okna dat, pamięć podręczna wykazu i dokumentów, więc kolejne analizy
    zbliżają się do pełnego przeglądu. Maksymalnie dwa szukania na analizę. Wyłączenie: `RU_RESOLUTION_LOOKUP_ENABLED=false`.

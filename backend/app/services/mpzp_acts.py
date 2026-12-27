@@ -270,7 +270,10 @@ def _fetch_ru_channel_sync(
         if related.error_codes or related.unresolved_documents:
             reasons.append(MPZP_ACT_DOCUMENT_UNRESOLVED)
             reasons.extend(related.error_codes)
-        records = ru_candidates(accepted_acts, related.documents, related.drawings, accepted, as_of)
+        records = ru_candidates(
+            accepted_acts, related.documents, related.drawings, accepted, as_of,
+            repository_downloads=settings.ru_repository_download_enabled,
+        )
         # Odrzucony akt dostaje numer uchwały z dokumentu tylko wtedy, gdy dokument był pobrany — tu nie był.
     if records:
         status_value: ChannelStatus = "available"

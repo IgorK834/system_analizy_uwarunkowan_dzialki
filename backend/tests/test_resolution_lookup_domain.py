@@ -120,7 +120,7 @@ def test_title_similarity_ignores_generic_planning_words() -> None:
     [
         ("https://mapa.inspire-hub.pl/upload/u.pdf", "https://mapa.inspire-hub.pl/upload/u.pdf", None),
         ("http://bip.gmina.pl/u.pdf", "http://bip.gmina.pl/u.pdf", None),
-        ("https://rejestr-urbanistyczny.gov.pl/repository/7a8f4ff0-9552-428f-a2e6-2b022c584993", None, LOOKUP_LINK_NOT_A_DOCUMENT),
+        ("https://rejestr-urbanistyczny.gov.pl/published/22611", None, LOOKUP_LINK_NOT_A_DOCUMENT),
         ("ftp://gmina.pl/u.pdf", None, LOOKUP_LINK_UNSUPPORTED),
         ("javascript:alert(1)", None, LOOKUP_LINK_UNSUPPORTED),
         ("", None, LOOKUP_LINK_MISSING),
@@ -172,7 +172,7 @@ def test_match_by_number_found_only_in_the_title_when_number_field_is_a_journal_
 
 
 def test_match_without_usable_link_keeps_the_issue_code() -> None:
-    link = "https://rejestr-urbanistyczny.gov.pl/repository/7a8f4ff0-9552-428f-a2e6-2b022c584993"
+    link = "https://rejestr-urbanistyczny.gov.pl/published/22611"
     match, _ = match_documents(QUERY, _act(), _docs(_doc(link=link)))
     assert match is not None and match.link is None and match.link_issue == LOOKUP_LINK_NOT_A_DOCUMENT
 

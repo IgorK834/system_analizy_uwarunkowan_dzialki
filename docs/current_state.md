@@ -1903,6 +1903,31 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 ## 2026-12-27 — Symbol strefy MPZP z usług planów Wrocławia i Poznania (t422)
 
 * **Zmiana (ADR-076):** dla gmin 026401 i 306401 symbol strefy jest czytany z WFS miasta (udział z przecięcia wielokąta działki); gdy numer uchwały planu z usługi jest numerem aktu z RU/KIMPZP, parametry czyta istniejący tor dokumentu. W innym przypadku symbol jest tylko informacją z zastrzeżeniem. Wynik: `mpzp_status.municipal_symbols`, UI, PDF (tabela 3.9), CSV (`mpzp_municipal_symbols`). `MPZP_RESULT_SCHEMA_VERSION` 3.9, bez migracji. Wyłącznik `MUNICIPAL_ZONE_SYMBOLS_ENABLED`.
-* **Na żywo (działki korpusu):** Poznań 3/3 — plan zgodny, parametry odczytane (nie porównano ręcznie z uchwałami). Wrocław: `026401_1.0051.46` plan zgodny (`WS`), ale link z RU zwraca HTML, więc parametrów brak; dwie pozostałe działki bez wydzieleń i aktu.
+* **Na żywo (działki korpusu):** Poznań 3/3 — plan zgodny, parametry odczytane (wybrane wartości porównano z uchwałami; błędy parsera poprawiono w wersji 3.4). Wrocław: `026401_1.0051.46` plan zgodny (`WS`), ale link z RU zwraca HTML, więc parametrów brak; dwie pozostałe działki bez wydzieleń i aktu.
 * **Do decyzji właściciela:** punkty „Do potwierdzenia” w ADR-076.
 * **Sprawdzone:** testy celowane backendu, `ruff`, baza mypy, frontend (lint, typy, testy, build). Pełny zestaw backendu i E2E niewykonane.
+
+## 2026-12-27 — Tekst uchwały, gdy `lacze` wskazuje repozytorium RU (t423, ADR-077)
+
+* Z kilku `lacze` wybierany jest plik PDF przed stroną `/repository/<uuid>`; sama strona repozytorium jest pobierana z publicznego API repozytorium RU
+  (bez logowania) z kontrolą numeru uchwały. Strona aplikacji RU nie jest czytana jako tekst.
+* Sprawdzone na żywo (działka `026201_1.0010.410/1`): kandydat `ready`, XLI/366/09, parametry MU9.9 odczytane. Jakość odczytu do poprawy:
+  `setback_m` 1,5 m pochodzi z ustalenia o stacjach transformatorowych, nie z linii zabudowy; jedna wartość przeznaczenia jest urwana
+  (`ZONE_SECTION_AMBIGUOUS`). To zachowanie parsera, niezmieniane w tym zadaniu.
+* **Nie zweryfikowano:** pełnej analizy przez API/UI z bazą; dokumentu dostępnego wyłącznie w repozytorium i uchwalającego (w korpusie takiego nie ma);
+  zgody na automatyczne korzystanie z API repozytorium.
+
+## 2026-12-28 — Repozytorium RU domyślnie wyłączone i parser MPZP 3.4 (t423)
+
+* Pobieranie z nieudokumentowanego API repozytorium RU ma wyłącznik `RU_REPOSITORY_DOWNLOAD_ENABLED` (domyślnie `false`, ADR-077); zastępuje
+  opis domyślnego zachowania z sekcji 2026-12-27.
+* Parser `mpzp-parser/3.4-det` (`MPZP_RESULT_SCHEMA_VERSION` 3.9, `quantity-engine/1.1`, `descriptive/3`): odległość urządzeń i sieci nie jest
+  odsunięciem zabudowy; definicja ze słowniczka nie jest przeznaczeniem; przeznaczenie czytane przez przełamania wierszy; załącznik
+  z rozstrzygnięciem o uwagach nie jest czytany; jednostka parkingowa wynika z podstawy wskaźnika; z listy `- X% na terenach: …` obowiązuje
+  tylko pozycja wymieniająca strefę; przy niepewnym wyborze sekcji każda wartość wymaga weryfikacji.
+* Bramki parsera: ewaluacja, korpus żywy, lejek działek, fixtures LLM bez zmiany metryk; zapis trybów zamrożony na nowo (wersja, oznaczenia
+  weryfikacji, jednostka parkingowa w `torun_bielawy`); artefakt kalibracji różni się tylko wersjami.
+* Sprawdzone na żywo (`026201_1.0010.410/1`): `MU9.9` — biologicznie czynna 15%, przeznaczenie podstawowe i uzupełniające w całości, bez
+  odsunięcia 1,5 m; wszystkie wartości z oznaczeniem weryfikacji.
+* **Nie zrobione:** wskaźniki z rozdziału o ładzie przestrzennym tej uchwały (np. intensywność 1,0) nadal nie są czytane (tryb `legacy` bierze
+  tylko strony z symbolem strefy). Pełny zestaw backendu i E2E do wykonania po scaleniu.

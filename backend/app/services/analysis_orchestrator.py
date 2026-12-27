@@ -112,6 +112,7 @@ from app.services.kiut_coverage import (
     unknown_kiut_coverage_result,
 )
 from app.services.mpzp import MpzpDiscoveryResult, discover_mpzp, discovery_section
+from app.modules.planning.domain.mpzp_acts import ru_repository_document_id
 from app.modules.planning.domain.mpzp_acts import MpzpActRecord
 from app.services.mpzp_document_candidate import MPZP_NO_ACT_AT_PARCEL, DocumentCandidate, select_document_candidate
 from app.services.municipal_zone_symbols import apply_municipal_zone_symbols, fetch_municipal_zone_symbols
@@ -127,7 +128,7 @@ from app.services.mpzp_acts import (
 )
 from app.services.singleflight import analysis_single_flight, lookup_single_flight
 from app.services.uldk import ParcelLookupResult
-from app.services.mpzp_fetch import DocumentBlob, fetch_mpzp_document
+from app.services.mpzp_fetch import DocumentBlob, MpzpRuRepositoryError, fetch_mpzp_document
 from app.schemas.mpzp import MpzpParseResult
 from app.services.mpzp_parser import parse_mpzp_document
 from app.shared.zone_symbol import same_zone_symbol
@@ -587,7 +588,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         pog = with_presentation_style(pog)
         warnings.extend(scenario_warnings)
         pending_document, pending_warnings = await _timed(
-            "mpzp_document_pin", _pin_pending_document(discovery.uchwala_url, parcel_identifier)
+            "mpzp_document_pin", _pin_pending_document(discovery.uchwala_url, parcel_identifier, discovery.plan_id)
         )
         warnings.extend(pending_warnings)
         # Symbol ze wskazania ręcznego zostanie odczytany z tekstu aktu dominującego — zastrzeżenie zostaje w zapisie.
@@ -1058,9 +1059,17 @@ async def _check_kiut_coverage_safely(
         return unknown_kiut_coverage_result()
 
 
+def _expected_number(document_url: str, resolution_number: str | None) -> dict[str, str]:
+    """Adres repozytorium RU wskazuje dokument przez identyfikator, więc fetcher sprawdza numer uchwały (ADR-077)."""
+    if resolution_number and ru_repository_document_id(document_url):
+        return {"expected_number": resolution_number}
+    return {}
+
+
 async def _pin_pending_document(
     document_url: str | None,
     parcel_identifier: str,
+    resolution_number: str | None = None,
 ) -> tuple[DocumentBlob | None, list[WarningMessage]]:
     """Pobiera uchwałę w chwili wstrzymania, aby resume nie sięgało do sieci.
 
@@ -1072,7 +1081,7 @@ async def _pin_pending_document(
     if not document_url:
         return None, []
     try:
-        return await fetch_mpzp_document(document_url), []
+        return await fetch_mpzp_document(document_url, **_expected_number(document_url, resolution_number)), []
     except Exception as exc:
         log_analysis_event(
             "section_error",
@@ -1185,7 +1194,8 @@ async def _parse_document_with_audit(
         if served is not None:
             return served
     try:
-        document = await _timed("mpzp_document_fetch", fetch_mpzp_document(document_url))
+        expected = _expected_number(document_url, index_act.resolution_number if index_act else None)
+        document = await _timed("mpzp_document_fetch", fetch_mpzp_document(document_url, **expected))
         # ``mpzp_parse`` obejmuje OCR (``mpzp_ocr``), warstwę tekstową, segmentację i ewentualny model; parsowanie bez OCR = różnica.
         parsed = await _timed(
             "mpzp_parse",
@@ -1207,7 +1217,10 @@ async def _parse_document_with_audit(
             [
                 WarningMessage(
                     code="MPZP_DOCUMENT_UNAVAILABLE",
-                    message=("Nie udało się bezpiecznie pobrać dokumentu MPZP. Pozostałe sekcje analizy są dostępne."),
+                    message=(
+                        "Nie udało się bezpiecznie pobrać dokumentu MPZP. Pozostałe sekcje analizy są dostępne."
+                        + (f" {exc}" if isinstance(exc, MpzpRuRepositoryError) else "")
+                    ),
                     severity="warning",
                     source_name="mpzp",
                 )

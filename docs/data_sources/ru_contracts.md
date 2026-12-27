@@ -281,9 +281,9 @@ Ustalenia, na których opiera się reguła:
 * **Rola relacji ma znaczenie.** Ten sam numer występuje jako dokument `uchyla` w innym akcie (Legnica XLI/366/09: akt 22612 uchwala, akt 22651 uchyla) —
   dopasowaniem jest tylko `uchwala` (rola `adopting`) i `zmienia` (`amending`); `przystapienie`, `uchyla`, `uniewaznia` nie są dopasowaniem.
 * **`lacze` nie zawsze jest plikiem.** Adres `https://rejestr-urbanistyczny.gov.pl/repository/<uuid>` zwraca powłokę aplikacji Angular (HTML, 22 530 B,
-  `text/html`), a nie dokument; klasyfikowany jest jako `MPZP_LOOKUP_LINK_NOT_A_DOCUMENT` i nie trafia do pobrania. Próba odgadnięcia `/api/public/repository/…`
-  dała HTTP 500 — sondowania zaniechano (nie obchodzimy zabezpieczeń ani nie zgadujemy niedokumentowanych adresów). W korpusie zamrożonych 173 dokumentów
-  uchwalających każdy miał też adres pliku gminy; wariant „tylko repozytorium RU” jest w testach konstrukcją pochodną z aktu 22611.
+  `text/html`), a nie dokument. Sam dokument pobiera się z publicznego API repozytorium (niżej, „Dokument z repozytorium RU”). Próba z 2026-12-22 zgadywała
+  `/api/public/repository/…` (HTTP 500) — właściwa ścieżka to `repo/document`. Jeden `DokumentFormalny` ma zwykle kilka `lacze`: w korpusie trzech gmin
+  wszystkie 117 dokumentów uchwalających miało obok strony repozytorium plik gminy; tylko repozytorium miało 6 dokumentów (wszystkie `przystapienie`).
 * **`parcelIdentifier` jest tylko podpowiedzią kolejności.** RU odpytuje ULDK po stronie serwera i bywa, że zwraca `{"code":1024,…}` — błąd traktowany jako brak
   podpowiedzi, nie jako brak aktu.
 * **Gdy RU nie ma aktu gminy**, wykaz jest pusty (`totalElements = 0`, `totalUnfilteredElements` może być > 0): `no_coverage`, nie „brak planu”. Pisz (281603)
@@ -299,3 +299,23 @@ zamrożona ma status 500 (`parcel_listing.json` Czarnego Boru — błąd ULDK po
 Kanał `gazette_by_number` (dziennik urzędowy) jest zarejestrowany, ale nie wykonuje żądań: [dzienniki_urzedowe_xml.md](dzienniki_urzedowe_xml.md) dopuszcza
 pobieranie wyłącznie publicznie podlinkowanych dokumentów, bez przeglądania list, do czasu zgody wydawców (Task 28.6). Wynik: `unavailable` z kodem
 `MPZP_GAZETTE_LOOKUP_NOT_PERMITTED`.
+
+## Dokument z repozytorium RU (zmierzone 2026-12-27, ADR-077)
+
+Pobieranie jest domyślnie wyłączone (`RU_REPOSITORY_DOWNLOAD_ENABLED=false`) do czasu akceptacji właściciela.
+
+Ustalone z publicznie serwowanych plików JS strony `/repository/<uuid>` (moduł `repo-fe`; dla odbiorcy niezalogowanego baza to `/api/public`), potem
+sprawdzone na dokumencie uchwały Legnicy XLI/366/09. Bez logowania, tokenu, ciasteczek i nagłówków przeglądarki.
+
+| Żądanie | Odpowiedź |
+|---|---|
+| `GET /api/public/repo/document/{uuid}` | JSON: `identificationNumber` (numer uchwały), `name`, `documentType`, `attachments[]` (`id`, `name`, `fileType` = `PUBLIC`/`PRIVATE`/`GML`), `legalActDetails` (data uchwalenia, publikacja w dzienniku) |
+| `GET /api/public/repo/document/{uuid}/attachment/{id}/download` | plik (`application/octet-stream`, `content-disposition` z nazwą); Legnica: `XLI_366_09.pdf`, 746 316 B, SHA-256 identyczny z plikiem gminy na `mapy.legnica.eu` |
+
+* `GET …/repo/document/{uuid}/download?fileType=PUBLIC` to wariant dla plików GML i dla tej uchwały daje HTTP 500 (`code 5000`) — nie jest używany.
+* **To nie jest udokumentowany kontrakt** (jak `published/query`, ADR-026): może się zmienić bez zapowiedzi; wtedy wynik to komunikat z powodem i adresem strony.
+* **Warunki:** `robots.txt` nie istnieje (serwer zwraca powłokę). Strona gov.pl i „instrukcja dla obywatela” mówią, że Rejestr jest bezpłatny, dokumenty
+  z repozytorium można pobrać, a dane usług sieciowych ponownie używać; **regulaminu API ani zapisu o pobieraniu automatycznym nie znaleziono** (ani zgody,
+  ani zakazu). Odpowiedzi pozostają `derived_only` — do repozytorium kodu nie trafiają.
+* **Dziennik urzędowy:** opis dokumentu podaje dla tej uchwały pozycję Dz. Urz. Woj. Dolnośląskiego 2009 nr 137 poz. 2783 i odnośnik do BIP gminy (RTF),
+  nie bezpośredni adres w dzienniku. Kanał dziennika pozostaje niewykonywany.

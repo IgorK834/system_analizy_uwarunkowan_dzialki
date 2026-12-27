@@ -11,6 +11,10 @@ strona dokumentu (``?dok_id=…``) wylicza załączniki jako karty, a dopiero ka
 „Tekst planu / uchwały” przez najwyżej ``MPZP_MAX_HTML_HOPS`` stron HTML, tylko
 w obrębie tej samej witryny i z pełną walidacją SSRF każdego skoku (AU-102).
 
+Adres ``…/repository/<uuid>`` Rejestru Urbanistycznego to strona aplikacji, nie plik: dokument pobiera się z publicznego
+API repozytorium — opis dokumentu, a potem jego jedyny publiczny załącznik PDF/ZIP (ADR-077). Numer uchwały z opisu musi
+zgadzać się z numerem rozstrzygniętego aktu. Żadna strona aplikacji RU nie jest czytana jako tekst.
+
 Ochrona SSRF sprawdza schemat i wszystkie adresy IP hosta przed każdym żądaniem,
 także na każdym hopie ręcznie obsługiwanego przekierowania. Nie eliminuje jednak
 w 100% ryzyka DNS rebinding (TOCTOU): między walidacją DNS a połączeniem httpx
@@ -23,6 +27,7 @@ from __future__ import annotations
 import asyncio
 import io
 import ipaddress
+import json
 import logging
 import re
 import socket
@@ -39,6 +44,9 @@ from bs4 import BeautifulSoup
 from app.core.archive_limits import archive_limits
 from app.schemas.analyze import SourceMetadata
 from app.core.pinned_dns import BlockedAddressError, PinnedAsyncBackend, pinned_async_transport
+from app.core.settings import settings
+from app.modules.planning.domain.mpzp_acts import is_ru_app_page, ru_repository_document_id
+from app.modules.planning.domain.resolution_lookup import number_key
 from app.shared.safe_archive import UnsafeArchiveError, ZipBudget, read_member_bounded
 
 logger = logging.getLogger(__name__)
@@ -48,6 +56,9 @@ MPZP_MAX_REDIRECTS: Final[int] = 5
 # Ile kolejnych stron HTML (strona dokumentu → karta załącznika) wolno prześledzić do pliku.
 MPZP_MAX_HTML_HOPS: Final[int] = 2
 MPZP_MAX_DOCUMENT_SIZE_BYTES: Final[int] = 50 * 1024 * 1024
+# Publiczne API repozytorium, z którego korzysta strona dokumentu RU dla anonimowego odbiorcy (zmierzone 2026-12-27).
+_RU_REPOSITORY_API: Final[str] = "https://rejestr-urbanistyczny.gov.pl/api/public/repo/document"
+_RU_UUID: Final = re.compile(r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$", re.IGNORECASE)
 
 _ALLOWED_SCHEMES: Final[frozenset[str]] = frozenset({"http", "https"})
 _ALLOWED_CONTENT_TYPES: Final[frozenset[str]] = frozenset(
@@ -140,6 +151,10 @@ class MpzpDocumentNotFoundError(MpzpDocumentError):
     """Pobranie się udało, ale nie znaleziono oczekiwanego dokumentu PDF."""
 
 
+class MpzpRuRepositoryError(MpzpDocumentError):
+    """Dokumentu z repozytorium RU nie można użyć; komunikat (po polsku, dla użytkownika) podaje powód i adres."""
+
+
 @dataclass(frozen=True)
 class DocumentBlob:
     content: bytes
@@ -148,7 +163,7 @@ class DocumentBlob:
     source_metadata: SourceMetadata
 
 
-async def fetch_mpzp_document(uchwala_url: str) -> DocumentBlob:
+async def fetch_mpzp_document(uchwala_url: str, *, expected_number: str | None = None) -> DocumentBlob:
     """Pobiera dokument MPZP z niezaufanego URL pochodzącego z discovery.
 
     Funkcja nie ufa wejściowemu URL. Wynikiem jest docelowy PDF — bezpośredni,
@@ -158,6 +173,9 @@ async def fetch_mpzp_document(uchwala_url: str) -> DocumentBlob:
     ``MpzpDocumentSecurityError`` oznacza świadome zablokowanie żądania,
     natomiast ``MpzpDocumentFetchError`` niedostępność albo uszkodzenie danych.
     Wyższe warstwy nie powinny łączyć tych dwóch kategorii błędów.
+
+    ``expected_number`` to numer uchwały rozstrzygniętego aktu; dla adresu repozytorium RU opis dokumentu musi go
+    potwierdzić (``MpzpRuRepositoryError`` w przeciwnym razie).
     """
     # Transport z przypiętym adresem: nazwa rozwiązywana raz przy połączeniu, wszystkie adresy sprawdzone
     # (is_global), połączenie z konkretnym IP, SNI/Host/certyfikat po nazwie (DNS rebinding, D-12, #382).
@@ -166,9 +184,77 @@ async def fetch_mpzp_document(uchwala_url: str) -> DocumentBlob:
         follow_redirects=False,
         transport=pinned_async_transport(PinnedAsyncBackend()),
     ) as client:
+        document_id = ru_repository_document_id(uchwala_url)
+        if document_id is not None:
+            if not settings.ru_repository_download_enabled:
+                raise MpzpRuRepositoryError(
+                    "Pobieranie dokumentów z repozytorium Rejestru Urbanistycznego jest wyłączone. "
+                    f"Dokument można otworzyć ręcznie: {uchwala_url}"
+                )
+            return await _fetch_ru_repository_document(client, uchwala_url, document_id, expected_number)
         return await _fetch_document_via_client(
             client, uchwala_url, html_hops_left=MPZP_MAX_HTML_HOPS
         )
+
+
+async def _fetch_ru_repository_document(
+    client: httpx.AsyncClient,
+    page_url: str,
+    document_id: str,
+    expected_number: str | None,
+) -> DocumentBlob:
+    """Opis dokumentu z API repozytorium RU i jego publiczny załącznik (dwa żądania z odstępem grzecznościowym)."""
+
+    def failure(reason: str) -> MpzpRuRepositoryError:
+        return MpzpRuRepositoryError(f"{reason} Dokument można otworzyć ręcznie: {page_url}")
+
+    async def get(url: str) -> bytes:
+        try:
+            content, content_type, final_url = await _fetch_with_redirect_validation(client, url)
+        except MpzpDocumentError as exc:
+            raise failure("Repozytorium Rejestru Urbanistycznego nie udostępniło dokumentu.") from exc
+        if final_url != url or _looks_like_html(content, content_type):
+            raise failure("Repozytorium Rejestru Urbanistycznego zwróciło stronę zamiast dokumentu.")
+        return content
+
+    metadata_url = f"{_RU_REPOSITORY_API}/{document_id}"
+    raw = await get(metadata_url)
+    try:
+        metadata = json.loads(raw)
+        number = metadata.get("identificationNumber")
+        public = [
+            (str(item["id"]), str(item["name"]))
+            for item in metadata["attachments"]
+            if item.get("fileType") == "PUBLIC"
+        ]
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise failure("Repozytorium Rejestru Urbanistycznego zwróciło nieczytelny opis dokumentu.") from exc
+
+    expected = number_key(expected_number)
+    if expected is not None and number_key(number if isinstance(number, str) else None) != expected:
+        raise failure(
+            f"Dokument w repozytorium RU ma numer {number or 'nieustalony'}, a nie {expected_number} — nie użyto go."
+        )
+    files = [item for item in public if item[1].lower().endswith((".pdf", ".zip")) and _RU_UUID.match(item[0])]
+    if len(files) > 1:
+        files = [item for item in files if not any(word in item[1].lower() for word in _ATTACHMENT_LINK_KEYWORDS)]
+    if len(files) != 1:
+        raise failure("Repozytorium RU nie wskazuje jednego publicznego pliku PDF z tekstem uchwały.")
+    attachment_id, name = files[0]
+
+    await asyncio.sleep(settings.ru_published_min_interval_seconds)
+    url = f"{metadata_url}/attachment/{attachment_id}/download"
+    content = await get(url)
+    if content.startswith(b"PK\x03\x04"):
+        content, name = _extract_best_pdf_from_zip(content)
+    elif not content.startswith(b"%PDF"):
+        raise failure("Plik z repozytorium RU nie jest dokumentem PDF.")
+    return DocumentBlob(
+        content=content,
+        media_type="application/pdf",
+        filename=name,
+        source_metadata=_build_source_metadata(url, datetime.now(timezone.utc), "application/pdf", manual_review=False),
+    )
 
 
 async def _fetch_document_via_client(
@@ -205,6 +291,8 @@ async def _fetch_document_via_client(
         )
 
     if _looks_like_html(content, content_type):
+        if is_ru_app_page(final_url):
+            raise MpzpDocumentNotFoundError("Adres prowadzi do strony aplikacji Rejestru Urbanistycznego, a nie do dokumentu.")
         if html_hops_left > 0:
             next_link = _find_document_link_in_html(content, final_url)
             if next_link is not None:

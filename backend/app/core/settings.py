@@ -216,6 +216,9 @@ class Settings(BaseSettings):
     municipal_zone_symbols_enabled: bool = True
     municipal_zone_symbols_timeout_seconds: float = 20.0
     municipal_zone_symbols_max_response_bytes: int = 5 * 1024 * 1024
+    # Pobieranie dokumentu przez nieudokumentowane API repozytorium RU (adresy ``/repository/<uuid>``, ADR-077).
+    # Wyłączone, dopóki właściciel go nie zaakceptuje; wtedy wynik podaje tylko adres strony do otwarcia ręcznie.
+    ru_repository_download_enabled: bool = False
     # Szukanie uchwały po numerze w wykazie RU, gdy KIMPZP nie podaje linku (Task 28.10, ADR-070). Wykaz gminy i pliki GML
     # aktów są czytane z publicznego API RU (zasób ``ru_published`` źródła ``mpzp_ru``) z tym samym odstępem żądań co
     # import krajowy (``ru_published_min_interval_seconds``). Jedno szukanie pobiera najwyżej ``..._max_downloads`` plików

@@ -103,12 +103,14 @@ class ResolutionLookupService:
         coverage: Callable[[], RuMpzpCoverage | None] | None = None,
         clock: Callable[[], float] = time.monotonic,
         today: Callable[[], date] = date.today,
+        repository_downloads: bool = False,
     ) -> None:
         self._catalog = catalog
         self._limits = limits or LookupLimits()
         self._coverage = coverage
         self._clock = clock
         self._today = today
+        self._repository_downloads = repository_downloads
 
     def lookup(self, query: LookupQuery) -> ResolutionLookupResult:
         try:
@@ -197,7 +199,9 @@ class ResolutionLookupService:
                     logger.warning("resolution_lookup_document_failed", extra={"act": act.published_act_id, "code": exc.code})
                     continue
             examined += 1
-            match, only_commencement = match_documents(query, act, documents)
+            match, only_commencement = match_documents(
+                query, act, documents, repository_downloads=self._repository_downloads
+            )
             if match is not None:
                 matches.append(match)
             commencement_only = commencement_only or only_commencement

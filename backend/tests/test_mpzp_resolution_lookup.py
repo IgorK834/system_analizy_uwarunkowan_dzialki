@@ -246,7 +246,7 @@ def test_found_document_feeds_the_candidate_with_channel_provenance_and_the_same
 
 
 def test_found_without_a_usable_link_keeps_no_document_and_states_why() -> None:
-    link = "https://rejestr-urbanistyczny.gov.pl/repository/7a8f4ff0-9552-428f-a2e6-2b022c584993"
+    link = "https://rejestr-urbanistyczny.gov.pl/published/22611"
     enriched, _sources, warnings = _enrich(
         _resolution(), FakeCatalog({1: (_document("XLI/366/09", link=link),)}), parcel_identifier=None
     )

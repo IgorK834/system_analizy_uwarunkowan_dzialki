@@ -447,6 +447,59 @@ def _first_https(urls: Sequence[str | None]) -> str | None:
     return cleaned[0] if cleaned else None
 
 
+_RU_REGISTER_HOSTS: Final[frozenset[str]] = frozenset(
+    {"rejestr-urbanistyczny.gov.pl", "www.rejestr-urbanistyczny.gov.pl"}
+)
+_RU_REPOSITORY_PATH: Final = re.compile(
+    r"^/repository/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/?$", re.IGNORECASE
+)
+_RU_APP_PATH: Final = re.compile(r"^/(?:repository|published|published-details|eservices)(?:/|$)", re.IGNORECASE)
+
+
+def is_ru_app_page(url: str) -> bool:
+    """Strona aplikacji Rejestru Urbanistycznego (serwer zwraca powłokę HTML, nie dokument)."""
+    parts = urlsplit(url.strip())
+    return (parts.hostname or "").lower() in _RU_REGISTER_HOSTS and bool(_RU_APP_PATH.match(parts.path or "/"))
+
+
+def ru_repository_document_id(url: str | None) -> str | None:
+    """Identyfikator dokumentu z adresu ``…/repository/<uuid>``; taki dokument pobiera się z repozytorium RU (ADR-077)."""
+    if not url:
+        return None
+    parts = urlsplit(url.strip())
+    if parts.scheme.lower() not in {"http", "https"} or (parts.hostname or "").lower() not in _RU_REGISTER_HOSTS:
+        return None
+    match = _RU_REPOSITORY_PATH.match(parts.path or "")
+    return match.group(1).lower() if match else None
+
+
+def is_unreadable_ru_link(url: str, repository_downloads: bool) -> bool:
+    """Strona aplikacji RU, której nie czytamy; dokument ``/repository/`` tylko przy włączonym pobieraniu (ADR-077)."""
+    return is_ru_app_page(url) and not (repository_downloads and ru_repository_document_id(url))
+
+
+def _text_link_rank(url: str, repository_downloads: bool) -> tuple[int, int]:
+    """Kolejność adresów tekstu: plik PDF/ZIP, repozytorium RU, inna strona, format bez czytnika, strona aplikacji RU."""
+    path = urlsplit(url).path.lower()
+    if is_unreadable_ru_link(url, repository_downloads):
+        rank = 4
+    elif ru_repository_document_id(url):
+        rank = 1
+    elif path.endswith((".pdf", ".zip")):
+        rank = 0
+    elif path.endswith((".doc", ".docx", ".rtf", ".odt")):
+        rank = 3
+    else:
+        rank = 2
+    return rank, 0 if urlsplit(url).scheme == "https" else 1
+
+
+def pick_text_link(urls: Sequence[str | None], repository_downloads: bool = False) -> str | None:
+    """Adres tekstu z kilku ``lacze`` jednego dokumentu; przy równej klasie wygrywa kolejność publikacji."""
+    cleaned = [url for url in urls if url]
+    return min(cleaned, key=lambda url: _text_link_rank(url, repository_downloads)) if cleaned else None
+
+
 def normalize_link(url: str | None) -> str | None:
     """Klucz porównania linków: bez schematu, ``www.``, końcowego ukośnika, wielkość liter bez znaczenia."""
     if not url:
@@ -466,6 +519,8 @@ def ru_candidates(
     drawings: dict[str, RuDrawingRecord],
     intersections: dict[str, ActIntersection],
     as_of: date,
+    *,
+    repository_downloads: bool = False,
 ) -> list[MpzpActRecord]:
     """Akty RU przecinające działkę jako rekordy domenowe (przed scaleniem z KIMPZP)."""
     records: list[MpzpActRecord] = []
@@ -505,7 +560,10 @@ def ru_candidates(
             for identifier in act.drawing_refs
             if identifier in drawings
         ]
-        document_url = _first_https(document.links) if document else None
+        document_url = pick_text_link(document.links, repository_downloads) if document else None
+        # Strona aplikacji RU nie jest adresem tekstu; zostaje w ``match_links`` do ręcznego otwarcia.
+        if document_url and is_unreadable_ru_link(document_url, repository_downloads):
+            document_url = None
         records.append(
             MpzpActRecord(
                 act_identifier=act.identifier,
@@ -550,7 +608,7 @@ def _ru_documents(
             ActAmendment(
                 resolution_number=document.number,
                 effective_from=document.effective_from,
-                document_url=_first_https(document.links),
+                document_url=pick_text_link(document.links),
                 name=document.title and " ".join(document.title.split()),
                 source="mpzp_ru",
             )

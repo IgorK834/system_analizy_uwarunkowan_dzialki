@@ -7,7 +7,9 @@ aktów i wynik z dowodem. Kontrakt źródła (``docs/data_sources/ru_contracts.m
 * wykaz RU (``POST /api/public/published/query``) **nie zawiera numeru uchwały** — tylko tytuł planu, status i daty;
 * numer jest w ``DokumentFormalny`` wewnątrz pliku GML aktu (``GET /api/public/published/{id}/download``), a adres
   tekstu w ``lacze``; ``publishedActId`` nie prowadzi do strony z dokumentem (strona RU to powłoka aplikacji);
-* link ``https://rejestr-urbanistyczny.gov.pl/repository/<uuid>`` zwraca powłokę HTML aplikacji, a nie dokument.
+* link ``https://rejestr-urbanistyczny.gov.pl/repository/<uuid>`` wskazuje dokument w repozytorium RU: sam adres to
+  powłoka aplikacji, a plik pobiera ``mpzp_fetch`` z publicznego API repozytorium (ADR-077). Pozostałe strony aplikacji RU
+  nie są dokumentem.
 
 Reguły (AU-101, ADR-070):
 
@@ -28,7 +30,11 @@ from typing import Any, Final, Literal
 from urllib.parse import urlsplit
 
 from app.modules.planning.domain.kimpzp_discovery import fold_text, normalize_resolution_number
-from app.modules.planning.domain.mpzp_acts import RuDocumentRecord
+from app.modules.planning.domain.mpzp_acts import (
+    RuDocumentRecord,
+    is_unreadable_ru_link,
+    pick_text_link,
+)
 
 LOOKUP_RULE_VERSION: Final[str] = "mpzp-resolution-lookup/1.0"
 
@@ -59,9 +65,6 @@ LOOKUP_NO_TERYT: Final[str] = "MPZP_LOOKUP_NO_TERYT"
 LOOKUP_INTERNAL_ERROR: Final[str] = "MPZP_LOOKUP_INTERNAL_ERROR"
 GAZETTE_LOOKUP_NOT_PERMITTED: Final[str] = "MPZP_GAZETTE_LOOKUP_NOT_PERMITTED"
 
-# Hosty RU, których ``lacze`` jest powłoką aplikacji (SPA), a nie dokumentem (zmierzone 2026-12-22, 22 530 B ``text/html``).
-_RU_SPA_HOSTS: Final[frozenset[str]] = frozenset({"rejestr-urbanistyczny.gov.pl", "www.rejestr-urbanistyczny.gov.pl"})
-_RU_SPA_PATH = re.compile(r"^/(?:repository|published|published-details|eservices)(?:/|$)", re.IGNORECASE)
 
 _ROMAN = re.compile(r"^(?=[IVXLCDM])M{0,4}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$")
 _ROMAN_VALUES: Final[dict[str, int]] = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
@@ -181,7 +184,7 @@ def title_similarity(left: str | None, right: str | None) -> float:
 # --- adres tekstu -----------------------------------------------------------------------------------------------
 
 
-def classify_link(url: str | None) -> tuple[str | None, str | None]:
+def classify_link(url: str | None, *, repository_downloads: bool = False) -> tuple[str | None, str | None]:
     """(adres użyteczny jako tekst, kod problemu). Adres RU-powłoki albo nie-HTTP(S) nie jest dokumentem."""
     if not url or not url.strip():
         return None, LOOKUP_LINK_MISSING
@@ -189,8 +192,7 @@ def classify_link(url: str | None) -> tuple[str | None, str | None]:
     parts = urlsplit(candidate)
     if parts.scheme.lower() not in {"http", "https"} or not parts.netloc:
         return None, LOOKUP_LINK_UNSUPPORTED
-    host = (parts.hostname or "").lower()
-    if host in _RU_SPA_HOSTS and _RU_SPA_PATH.match(parts.path or "/"):
+    if is_unreadable_ru_link(candidate, repository_downloads):
         return None, LOOKUP_LINK_NOT_A_DOCUMENT
     return candidate, None
 
@@ -266,6 +268,8 @@ class LookupMatch:
     gml_url: str
     gml_sha256: str | None
     fetched_at: datetime | None
+    # Strona aplikacji RU do ręcznego otwarcia, gdy dokument nie ma pliku do pobrania.
+    page_url: str | None = None
 
 
 @dataclass(frozen=True)
@@ -396,7 +400,9 @@ def _role_of(document: RuDocumentRecord, act_identifier: str | None) -> Document
 
 
 def match_documents(
-    query: LookupQuery, act: RuListedAct, documents: ActDocuments
+    query: LookupQuery, act: RuListedAct, documents: ActDocuments,
+    *,
+    repository_downloads: bool = False,
 ) -> tuple[LookupMatch | None, bool]:
     """Najlepsze dopasowanie numeru w dokumentach aktu oraz znacznik „numer tylko w uchwale o przystąpieniu”."""
     key = query.key
@@ -415,13 +421,12 @@ def match_documents(
             continue
         if role not in _TEXT_ROLES:
             continue
-        link, issue = classify_link(document.links[0] if document.links else None)
-        link_issue = issue
-        if link is None and len(document.links) > 1:
-            for extra in document.links[1:]:
-                link, link_issue = classify_link(extra)
-                if link:
-                    break
+        link = pick_text_link(
+            [item for item in document.links if classify_link(item, repository_downloads=repository_downloads)[0]],
+            repository_downloads,
+        )
+        first = document.links[0] if document.links else None
+        link_issue = None if link else classify_link(first, repository_downloads=repository_downloads)[1]
         match = LookupMatch(
             published_act_id=act.published_act_id,
             act_identifier=documents.act_identifier,
@@ -439,6 +444,7 @@ def match_documents(
             journal=document.journal,
             link=link,
             link_issue=None if link else link_issue,
+            page_url=first if link_issue == LOOKUP_LINK_NOT_A_DOCUMENT else None,
             gml_url=documents.url,
             gml_sha256=documents.sha256,
             fetched_at=documents.fetched_at,
@@ -518,7 +524,9 @@ def resolve_matches(
         if match.link:
             text += " Adres tekstu pochodzi z dokumentu formalnego RU."
         elif match.link_issue == LOOKUP_LINK_NOT_A_DOCUMENT:
-            text += " RU podaje tylko własną stronę repozytorium (powłoka aplikacji, nie plik) — tekstu nie można pobrać."
+            text += " RU podaje tylko stronę swojej aplikacji (powłoka, nie plik) — tekstu nie można pobrać."
+            if match.page_url:
+                text += f" Dokument można otworzyć ręcznie: {match.page_url}"
         else:
             text += " Dokument formalny w RU nie ma adresu tekstu uchwały."
         if not complete_scan:

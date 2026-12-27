@@ -32,7 +32,12 @@ from app.modules.planning.domain.mpzp_act_chain import (
     build_act_chain,
     usable_text_url,
 )
-from app.modules.planning.domain.mpzp_acts import MPZP_ACT_REPEAL_PARTIAL, ActChannel, MpzpActRecord
+from app.modules.planning.domain.mpzp_acts import (
+    MPZP_ACT_REPEAL_PARTIAL,
+    ActChannel,
+    MpzpActRecord,
+    ru_repository_document_id,
+)
 from app.modules.planning.domain.mpzp_status import derive_mpzp_status
 
 if TYPE_CHECKING:  # pragma: no cover - tylko typy; moduł nie importuje usług w czasie działania
@@ -247,6 +252,9 @@ def select_document_candidate(
         lookup = act.document_lookup
         # Szukanie po numerze (Task 28.10): wynik z kodem przyczyny zastępuje milczące „brak linku”.
         lookup_note = f" Szukanie uchwały po numerze: {lookup.message}" if lookup is not None else ""
+        page = next((link for link in act.match_links if ru_repository_document_id(link)), None)
+        if page is not None:
+            lookup_note += f" Tekst aktu w repozytorium RU można otworzyć ręcznie: {page}"
         return DocumentCandidate(
             outcome="no_document",
             gate_code=MPZP_DOCUMENT_OR_SYMBOL_MISSING,

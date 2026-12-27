@@ -207,6 +207,7 @@ def ru_resolution_lookup_service(app_settings: Settings | None = None) -> Resolu
             budget_seconds=active.ru_resolution_lookup_budget_seconds,
         ),
         coverage=_coverage_snapshot,
+        repository_downloads=active.ru_repository_download_enabled,
     )
 
 
