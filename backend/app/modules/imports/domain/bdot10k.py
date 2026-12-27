@@ -4,7 +4,8 @@ Paczka ma jeden plik GML na klasę obiektów. Importujemy trzy:
 
 * ``OT_SKJZ_L`` — osie jezdni (linie),
 * ``OT_BUBD_A`` — obrysy budynków (poligony),
-* ``OT_ADJA_A`` — granice jednostek administracyjnych; obiekt ``powiat`` o danym TERYT jest zasięgiem wydania.
+* ``OT_ADJA_A`` — granice jednostek administracyjnych; obiekty ``powiat`` o danym TERYT są zasięgiem wydania (powiat
+  z enklawami ma po jednym obiekcie na każdą rozłączną część).
 
 Moduł nie zna GDAL, SQL ani systemu plików. Geometria jest przekazywana jako WKB w EPSG:2180 (kolejność osi
 ``easting northing``, jak w paczce) i naprawiana przez infrastrukturę. Reguły są jawne: brak identyfikatora, zła klasa
@@ -41,7 +42,9 @@ BUILDING_FIELD_KEYS: Final[tuple[str, ...]] = (
     "local_id", "existence_category", "feature_version", "building_general_function", "building_detailed_function",
     "building_predominant_function", "building_floors", "geometry_source",
 )
-BOUNDARY_FIELD_KEYS: Final[tuple[str, ...]] = ("local_id", "unit_name", "unit_kind", "unit_teryt")
+BOUNDARY_FIELD_KEYS: Final[tuple[str, ...]] = ("local_id", "unit_name", "unit_kind", "unit_teryt", "feature_version")
+# Koniec życia wersji obiektu (schemat BDOT10k): wypełniony oznacza obiekt historyczny, nie bieżącą granicę.
+VERSION_END_COLUMN: Final[str] = "koniecWersjiObiektu"
 ALL_FIELD_KEYS: Final[frozenset[str]] = frozenset(
     (*ROAD_FIELD_KEYS, *BUILDING_FIELD_KEYS, *BOUNDARY_FIELD_KEYS)
 )
@@ -53,6 +56,9 @@ REJECT_NO_GEOMETRY: Final[str] = "no_geometry"
 REJECT_WRONG_GEOMETRY: Final[str] = "wrong_geometry_type"
 REJECT_EMPTY_AFTER_REPAIR: Final[str] = "empty_after_repair"
 REJECT_DUPLICATE_ID: Final[str] = "duplicate_local_id"
+REJECT_OVERLAPPING_EXTENT: Final[str] = "overlapping_extent_parts"
+# Części granicy powiatu mogą się stykać; wspólna powierzchnia większa niż zaokrąglenie współrzędnych to konflikt.
+EXTENT_OVERLAP_TOLERANCE_SQM: Final[float] = 1.0
 
 _TERYT_POWIAT = re.compile(r"^\d{4}$")
 _MAX_LOCAL_ID = 64
@@ -145,6 +151,17 @@ class ExtentRow:
     teryt_powiat: str
     name: str | None
     geometry_wkb: bytes
+
+
+@dataclass(frozen=True)
+class ExtentSelection:
+    """Obiekty granicy powiatu, które razem tworzą zasięg wydania (po odrzuceniu powtórzeń i starszych wersji)."""
+
+    teryt_powiat: str
+    name: str | None
+    geometries: tuple[bytes, ...]
+    duplicates: int = 0
+    superseded: int = 0
 
 
 @dataclass
@@ -294,10 +311,53 @@ def normalize_building(
     )
 
 
+def _extent_rejected(teryt_powiat: str, count: int, reason: str) -> Bdot10kValidationError:
+    return Bdot10kValidationError(
+        f"Paczka nie zawiera jednoznacznego obiektu powiatu {teryt_powiat} w {BOUNDARY_LAYER} "
+        f"(znaleziono {count}{reason}); zasięg wydania jest nieustalony."
+    )
+
+
+def _current_boundary_versions(
+    matching: list[RawFeature], mapping: Mapping[str, str], teryt_powiat: str
+) -> tuple[list[RawFeature], int, int]:
+    """Po jednym obiekcie na ``lokalnyId``: wersja najnowsza; zwraca też liczbę powtórzeń i starszych wersji."""
+    count = len(matching)
+    by_id: dict[str, list[RawFeature]] = {}
+    for feature in matching:
+        local_id = clean_text(feature.attributes.get(mapping["local_id"]))
+        if local_id is None:
+            raise _extent_rejected(teryt_powiat, count, ", w tym obiekt bez identyfikatora")
+        by_id.setdefault(local_id, []).append(feature)
+    current: list[RawFeature] = []
+    duplicates = superseded = 0
+    for local_id, group in by_id.items():
+        versions = [parse_version(item.attributes.get(mapping["feature_version"])) for item in group]
+        known = [version for version in versions if version is not None]
+        if len(known) == len(group):
+            newest = [item for item, version in zip(group, versions) if version == max(known)]
+        else:
+            # Bez czytelnej wersji nie da się wskazać starszego zapisu — dopuszczalne są tylko wierne powtórzenia.
+            newest = group
+        if len({item.geometry_wkb for item in newest}) != 1:
+            raise _extent_rejected(
+                teryt_powiat, count, f", w tym różne geometrie obiektu {local_id} tej samej lub nieczytelnej wersji"
+            )
+        current.append(newest[0])
+        duplicates += len(newest) - 1
+        superseded += len(group) - len(newest)
+    return current, duplicates, superseded
+
+
 def select_extent(
     features: list[RawFeature], mapping: Mapping[str, str], teryt_powiat: str
-) -> ExtentRow:
-    """Zasięg wydania: dokładnie jeden obiekt ``powiat`` o podanym TERYT; inaczej paczka jest odrzucana."""
+) -> ExtentSelection:
+    """Zasięg wydania z obiektów ``powiat`` o podanym TERYT; niejednoznaczny zestaw odrzuca paczkę.
+
+    Jeden obiekt jest przyjmowany bez dodatkowych warunków. Kilka obiektów to części jednego powiatu tylko wtedy, gdy
+    (po odrzuceniu powtórzeń i starszych wersji tego samego ``lokalnyId``) mają tę samą nazwę i tę samą wersję i żaden
+    nie ma zakończonego życia wersji. Rozłączność geometryczną sprawdza port geometrii przy łączeniu.
+    """
     kind_key, teryt_key = mapping["unit_kind"], mapping["unit_teryt"]
     matching = [
         feature
@@ -306,17 +366,28 @@ def select_extent(
         and clean_text(feature.attributes.get(teryt_key)) == teryt_powiat
         and feature.geometry_wkb is not None
     ]
-    if len(matching) != 1:
-        raise Bdot10kValidationError(
-            f"Paczka nie zawiera jednoznacznego obiektu powiatu {teryt_powiat} w {BOUNDARY_LAYER} "
-            f"(znaleziono {len(matching)}); zasięg wydania jest nieustalony."
-        )
-    chosen = matching[0]
-    assert chosen.geometry_wkb is not None
-    return ExtentRow(
+    if not matching:
+        raise _extent_rejected(teryt_powiat, 0, "")
+    count, duplicates, superseded = len(matching), 0, 0
+    if count > 1:
+        matching, duplicates, superseded = _current_boundary_versions(matching, mapping, teryt_powiat)
+        if any(clean_text(item.attributes.get(VERSION_END_COLUMN)) for item in matching):
+            raise _extent_rejected(teryt_powiat, count, ", w tym obiekt z zakończoną wersją")
+    names = {clean_text(item.attributes.get(mapping["unit_name"])) for item in matching}
+    if len(names) != 1:
+        listed = ", ".join(sorted(name or "(brak)" for name in names))
+        raise _extent_rejected(teryt_powiat, count, f" o różnych nazwach: {listed}")
+    if len(matching) > 1:
+        versions = {parse_version(item.attributes.get(mapping["feature_version"])) for item in matching}
+        if len(versions) != 1 or None in versions:
+            listed = ", ".join(sorted(v.date().isoformat() if v else "(brak)" for v in versions))
+            raise _extent_rejected(teryt_powiat, count, f" w różnych lub nieczytelnych wersjach: {listed}")
+    return ExtentSelection(
         teryt_powiat=teryt_powiat,
-        name=clean_text(chosen.attributes.get(mapping["unit_name"])),
-        geometry_wkb=chosen.geometry_wkb,
+        name=names.pop(),
+        geometries=tuple(item.geometry_wkb for item in matching if item.geometry_wkb is not None),
+        duplicates=duplicates,
+        superseded=superseded,
     )
 
 

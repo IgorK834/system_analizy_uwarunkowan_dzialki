@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
-from typing import Mapping, Protocol
+from typing import Mapping, Protocol, Sequence
 
 from app.modules.imports.application.common import (
     ImportOutcome,
@@ -31,7 +31,9 @@ from app.modules.imports.domain.bdot_network import (
 )
 from app.modules.imports.domain.powerlines import PowerlineRow
 from app.modules.imports.domain.bdot10k import (
+    BOUNDARY_LAYER,
     REJECT_EMPTY_AFTER_REPAIR,
+    REJECT_OVERLAPPING_EXTENT,
     BuildingRow,
     Bdot10kValidationError,
     ExtentRow,
@@ -101,6 +103,10 @@ class Bdot10kGeometryTools(Protocol):
 
     def repair_extent(self, wkb: bytes) -> RepairOutcome: ...
 
+    def merge_extent(self, wkbs: Sequence[bytes]) -> RepairOutcome:
+        """Suma rozłącznych części granicy; nakładanie się części to odrzucenie ``REJECT_OVERLAPPING_EXTENT``."""
+        ...
+
 
 @dataclass(frozen=True)
 class Bdot10kPublication:
@@ -162,13 +168,23 @@ def run_bdot10k_import(
             f"Paczka dotyczy powiatu {batch.teryt_powiat}, a polecenie wskazuje {teryt}."
         )
 
-    extent_raw = select_extent(list(batch.boundaries), mapping, teryt)
-    extent_geometry = geometry.repair_extent(extent_raw.geometry_wkb)
+    selected = select_extent(list(batch.boundaries), mapping, teryt)
+    extent_geometry = (
+        geometry.repair_extent(selected.geometries[0])
+        if len(selected.geometries) == 1
+        else geometry.merge_extent(selected.geometries)
+    )
+    if extent_geometry.reject_reason == REJECT_OVERLAPPING_EXTENT:
+        raise Bdot10kValidationError(
+            f"Obiekty granicy powiatu {teryt} w {BOUNDARY_LAYER} nakładają się na siebie, więc nie są rozłącznymi "
+            "częściami jednego powiatu; zasięg wydania jest nieustalony."
+        )
     if extent_geometry.wkb is None:
         raise Bdot10kValidationError(
-            f"Granica powiatu {teryt} jest pusta po naprawie geometrii; zasięg wydania jest nieustalony."
+            f"Granica powiatu {teryt} (albo jedna z jej części) jest pusta lub niepoprawna po naprawie geometrii; "
+            "zasięg wydania jest nieustalony."
         )
-    extent = ExtentRow(teryt_powiat=teryt, name=extent_raw.name, geometry_wkb=extent_geometry.wkb)
+    extent = ExtentRow(teryt_powiat=teryt, name=selected.name, geometry_wkb=extent_geometry.wkb)
 
     road_stats, building_stats = LayerStats(), LayerStats()
     cover_stats = LayerStats()
@@ -215,7 +231,12 @@ def run_bdot10k_import(
                        and not cover_stats.rejected, "layers": sorted(batch.land_cover)},
         "roads": road_stats.as_dict(),
         "buildings": building_stats.as_dict(),
-        "boundaries": {"read": len(batch.boundaries), "used": 1},
+        "boundaries": {
+            "read": len(batch.boundaries),
+            "used": len(selected.geometries),
+            **({"duplicates": selected.duplicates} if selected.duplicates else {}),
+            **({"superseded": selected.superseded} if selected.superseded else {}),
+        },
     }
     as_of = data_as_of(road_stats, building_stats, cover_stats, powerline_stats)
     stats: dict[str, int | float | str] = {
@@ -244,6 +265,8 @@ def run_bdot10k_import(
         "buildings_repaired": building_stats.repaired,
         "data_as_of": as_of.isoformat() if as_of else "unknown",
     }
+    if len(selected.geometries) > 1:
+        stats["extent_objects"] = len(selected.geometries)
     warnings: list[str] = []
     for label, layer in (("roads", road_stats), ("buildings", building_stats), ("land_cover", cover_stats)):
         for reason, count in sorted(layer.rejected.items()):

@@ -168,7 +168,7 @@ def test_extent_is_exactly_one_powiat_object_with_the_requested_teryt() -> None:
 
     extent = select_extent(features, MAPPING, "1261")
 
-    assert extent.teryt_powiat == "1261" and extent.name == "powiat Kraków" and extent.geometry_wkb == SQUARE
+    assert extent.teryt_powiat == "1261" and extent.name == "powiat Kraków" and extent.geometries == (SQUARE,)
 
 
 @pytest.mark.parametrize(

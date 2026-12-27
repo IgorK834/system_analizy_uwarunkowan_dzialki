@@ -1868,3 +1868,10 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Na żywej usłudze:** okna 1,11 / 3,43 / 7,94 mln pikseli — `available` w 11,7 / 30,6 / 44,6 s (4 / 9 / 20 części, jedno ponowienie). Usługa bywa niestabilna; przy części ok. 8 s okno 20 części nie zmieści się w 90 s.
 * **Sprawdzone:** testy terenu, NMT, architektury, długich geometrii, raportu i ustawień, `ruff`, baza mypy, `evidence_pack.py verify --strict`, skan sekretów. Syntetyczny raster: okno 8,0 mln pikseli — 14 s czasu procesora, szczyt pamięci 294 MB (bez pobierania).
 * **Niezweryfikowane w tym zadaniu:** pełny zestaw backendu i E2E (do wykonania po scaleniu); pozostałe 7 działek korpusu z oknem ponad limit na żywej usłudze.
+
+## 2026-12-27 — Powiaty z kilkuczęściową granicą w BDOT10k (t416, issue 359)
+
+* Błąd z 2026-12-25 (paczka 2402 odrzucana z powodu trzech obiektów w `OT_ADJA_A`) jest naprawiony: rozłączne obiekty tej samej nazwy i wersji tworzą jeden zasięg `MultiPolygon`; zestaw niejednoznaczny nadal odrzuca paczkę (ADR-025, aneks 2026-12-27). Powiat z jednym obiektem działa bez zmian.
+* Sprawdzone na oficjalnych paczkach w izolowanym projekcie: 2461, 2402, 2410, 2404, 1423 i 3203 importują się; zasięgi mają odpowiednio 1, 3, 2, 4, 4 i 1 część.
+* Siedem działek korpusu w Bielsku-Białej przed i po imporcie 2402: droga, zabudowa i linie bez zmian; dla trzech (`246101_1.0004.737/26`, `.0004.741/132`, `.0056.110/1`) las w promieniu 5 km zmienił się z `no_coverage` na `available` (ok. 2414, 2444 i 2975 m). Import 2410 niczego tam nie zmienił.
+* Według PRG wieloczęściową granicę ma 17 z 380 powiatów (oszacowanie, lista w aneksie). Nie importowano pozostałych.

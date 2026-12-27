@@ -97,3 +97,19 @@ Backlog zakładał dwa osobne źródła: najbliższą drogę (BK-305, początkow
 * **Provenance:** pole `releases` (pierwsze = `release`) w drodze, zabudowie, liniach, podstacji, pokryciu terenu i cmentarzach; `sources` ma wpis na każde wydanie; różne daty stanu danych dają ostrzeżenie; świeżość liczy się po najstarszym wydaniu. Wersje: `road` 1.1, `buildings` 1.2, `powerlines` 1.2, `landcover` 1.1, `zones` 1.1.
 * **Otwarte dla właściciela:** wartości tolerancji 1,0 m i 0,5 m; czy przy punkcie działki w powiecie niezaimportowanym korzystać z danych sąsiada jako częściowych.
 * **Poza zakresem (niezmienione):** graf dojścia (`accessibility_bdot`) — sieć po dwóch stronach granicy może się nie łączyć przez różnice rzędu 1 m.
+
+## Aneks 2026-12-27 — zasięg powiatu z kilku obiektów `OT_ADJA_A` (issue 359)
+
+**Stan faktyczny źródła.** Paczka 2402 (bielski) zapisuje granicę jako trzy osobne obiekty `rodzaj = powiat`: część główną (457,365 km²) i dwie enklawy (0,050 i 0,022 km², 9–39 m od części głównej). Mają różne `lokalnyId`, tę samą nazwę, `wersja`, `oznaczenieZmiany` i identyfikator PRG, są rozłączne. Tak samo zapisane są sprawdzone paczki 2410 (2 obiekty), 2404 (4) i 1423 (4). Paczka 3203 (drawski) ma jeden obiekt, choć PRG pokazuje tam cztery części (razem ok. 3,6 ha poza częścią główną): w tym powiecie zasięg z BDOT10k jest mniejszy niż w PRG i importer go nie uzupełnia.
+
+**Skala.** Według warstwy powiatów PRG (usługa wyszukiwarki GUGiK, uproszczenie 2 m, odczyt 2026-12-27) 17 z 380 powiatów ma granicę wieloczęściową: 0418, 0620, 1016, 1019, 1206, 1406, 1423, 2262, 2401, 2402, 2404, 2410, 2412, 2479, 2612, 3020, 3203. To oszacowanie, nie lista pewna: o imporcie decyduje zapis w paczce (przykład 3203).
+
+**Decyzja.** Jeden obiekt: zachowanie bez zmian. Kilka obiektów to części jednego powiatu tylko wtedy, gdy:
+
+* każdy ma `lokalnyId`; powtórzony `lokalnyId` to jeden obiekt: zostaje wersja najnowsza, a zapisy tej samej (albo nieczytelnej) wersji muszą mieć identyczną geometrię,
+* po tym kroku żaden nie ma wypełnionego `koniecWersjiObiektu`, wszystkie mają tę samą nazwę i tę samą, czytelną `wersja`,
+* po naprawie geometrii żadna część nie jest pusta, a wspólna powierzchnia dwóch części nie przekracza 1 m² (identyczny obrys pod innym identyfikatorem liczy się raz; styk jest dopuszczalny).
+
+Zasięg to suma części (`MultiPolygon`). W każdym innym przypadku paczka jest odrzucana w całości z komunikatem wskazującym przyczynę; importer nigdy nie wybiera jednej części. `class_stats.boundaries` zapisuje `used` (liczbę obiektów zasięgu) oraz, gdy niezerowe, `duplicates` i `superseded`.
+
+**Ryzyko.** Warunek wspólnej wersji jest ostrożny: gdyby GUGiK zaktualizował tylko jedną część, import zostanie odrzucony i regułę trzeba będzie przejrzeć. Próg 1 m² i ten warunek wymagają potwierdzenia właściciela. W sprawdzonych paczkach nie było powtórzeń ani starszych wersji; te reguły sprawdzono wyłącznie na danych syntetycznych.

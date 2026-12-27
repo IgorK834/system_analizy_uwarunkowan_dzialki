@@ -52,6 +52,7 @@ oznacza „dostępu do drogi publicznej”.
 
 * Wydanie to jedna paczka powiatu: `data_releases.scope_key = powiat:<TERYT>`, etykieta `bdot10k-<TERYT>-<sha256:12>`;
   aktywne wydania różnych powiatów współistnieją (migracja `036_bdot10k_context`).
+* Od 2026-12-27: powiat z enklawami ma w `OT_ADJA_A` po jednym obiekcie `powiat` na każdą rozłączną część; zasięgiem jest ich suma, a niejednoznaczny zestaw odrzuca paczkę (ADR-025, aneks 2026-12-27).
 * Zasięgiem jest granica powiatu z `OT_ADJA_A`. Działka bez wydania, którego granica zawiera jej punkt reprezentatywny, ma
   status `no_coverage` (`OUTSIDE_COVERAGE` albo `NO_ACTIVE_RELEASE`) — **nigdy „brak drogi”**.
 * Import jest odtwarzalny: ta sama paczka (SHA-256) daje to samo wydanie i te same liczności obiektów per klasa.

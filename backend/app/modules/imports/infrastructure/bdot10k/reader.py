@@ -28,6 +28,7 @@ from app.modules.imports.domain.bdot10k import (
     LAND_COVER_LAYERS,
     ROAD_FIELD_KEYS,
     ROAD_LAYER,
+    VERSION_END_COLUMN,
     Bdot10kValidationError,
     RawFeature,
     validate_mapping,
@@ -124,7 +125,9 @@ class ZipBdot10kReader:
                             for layer, path in by_layer.items() if layer in LAND_COVER_LAYERS},
                 roads=_read_layer(by_layer[ROAD_LAYER], self._columns(ROAD_FIELD_KEYS), ROAD_LAYER),
                 buildings=_read_layer(by_layer[BUILDING_LAYER], self._columns(BUILDING_FIELD_KEYS), BUILDING_LAYER),
-                boundaries=_read_layer(by_layer[BOUNDARY_LAYER], self._columns(BOUNDARY_FIELD_KEYS), BOUNDARY_LAYER),
+                boundaries=_read_layer(
+                    by_layer[BOUNDARY_LAYER], (*self._columns(BOUNDARY_FIELD_KEYS), VERSION_END_COLUMN), BOUNDARY_LAYER
+                ),
             )
 
     def _members_by_layer(self, extracted: list[Path]) -> dict[str, Path]:
