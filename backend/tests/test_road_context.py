@@ -411,7 +411,10 @@ def test_the_prefilter_returns_exactly_what_the_full_outline_query_returns(all_r
 
 @pytest.mark.integration
 def test_a_parcel_with_thousands_of_vertices_answers_within_the_time_limit(all_releases) -> None:
-    """Osie w narożnikach prostokąta otaczającego (poza promieniem) kosztowały pełne liczenie odległości od obrysu."""
+    """Osie w narożnikach prostokąta otaczającego (poza promieniem) kosztowały pełne liczenie odległości od obrysu.
+
+    Limit 10 s rozróżnia zapytania niezależnie od obciążenia maszyny (pomiar 2026-12-27: ok. 0,8 s, bez odsiewu ponad 4 min).
+    """
     x, y = _CENTRE
     corners = [  # łamane o 300 wierzchołkach, jak gęste osie BDOT10k
         LineString([(x + sx * (2550 + i * 16 + k * 0.05), y + sy * (2550 + j * 16 + (k % 3) * 0.2)) for k in range(300)])
@@ -420,7 +423,7 @@ def test_a_parcel_with_thousands_of_vertices_answers_within_the_time_limit(all_r
     near = LineString([(x - 10, y), (x + 10, y)])
     with SessionLocal() as session:
         release = _replace_roads(session, [*corners, near])
-        rows = PostgisBdotIndex(session, statement_timeout_ms=1000).nearest((release,), _star(3000.0, 20_000).wkt, 25.0, 25)
+        rows = PostgisBdotIndex(session, statement_timeout_ms=10_000).nearest((release,), _star(3000.0, 20_000).wkt, 25.0, 25)
         session.rollback()
 
     assert [(row.road_id, row.distance_m) for row in rows] == [(f"S{len(corners):05d}", 0.0)]
