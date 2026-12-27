@@ -25,6 +25,7 @@ from typing import Final
 
 from app.modules.planning.domain.quantity_engine import (
     ENGINE_VERSION,
+    PARKING_BASE_FLAG,
     Qualifier,
     QuantityMatch,
     extract_quantities,
@@ -87,6 +88,8 @@ class _RawMatch:
     scope_symbols: tuple[str, ...] = ()
     conditions: tuple[ValueCondition, ...] = ()
     source: QuantityMatch | None = field(default=None, repr=False, compare=False)
+    # Jednostka z zapisu (podstawa wskaźnika parkingowego); ``None`` = jednostka rodziny.
+    unit: str | None = None
 
 
 def _context_excerpt(
@@ -136,6 +139,7 @@ def _raw_match(text: str, match: QuantityMatch, segment_spans: tuple[tuple[int, 
         scope_symbols=match.scope_symbols,
         conditions=conditions,
         source=match,
+        unit=match.unit if match.parameter == "parking_minimum" else None,
     )
 
 
@@ -160,10 +164,10 @@ def _make_parameters(
         return []
 
     deduped: list[_RawMatch] = []
-    seen: set[tuple[float, frozenset]] = set()
-    values_by_condition: dict[frozenset, set[float]] = {}
+    seen: set[tuple[float, tuple[frozenset, str | None]]] = set()
+    values_by_condition: dict[tuple[frozenset, str | None], set[float]] = {}
     for match in matches:
-        key = condition_key(match.conditions)
+        key = (condition_key(match.conditions), match.unit)
         identity = (match.normalized_value, key)
         if identity in seen:
             continue
@@ -173,10 +177,10 @@ def _make_parameters(
 
     parameters: list[MpzpParameter] = []
     for match in deduped:
-        key = condition_key(match.conditions)
+        key = (condition_key(match.conditions), match.unit)
         conflict = len(values_by_condition[key]) > 1
         confidence = match.engine_confidence
-        manual_review_required = False
+        manual_review_required = PARKING_BASE_FLAG in match.flags
         if conflict:
             confidence *= _CONFLICTING_VALUE_CONFIDENCE_PENALTY
             manual_review_required = True
@@ -187,7 +191,7 @@ def _make_parameters(
             MpzpParameter(
                 name=name,
                 normalized_value=match.normalized_value,
-                unit=unit,
+                unit=match.unit or unit,
                 raw_value=match.raw_value,
                 source_text=match.source_text,
                 page_number=page_number,

@@ -516,6 +516,8 @@ MpzpAssignmentMethod = Literal["vector_intersection", "document_candidate", "man
 # trafieniem cache.
 # 3.9 (ADR-076): ``mpzp_status.municipal_symbols`` — symbole stref z otwartej usługi planów (Wrocław, Poznań) i kanał
 # symboli ``municipal_wfs``; status 1.1. Zapis 3.8 nie jest trafieniem cache.
+# 3.9 (parser 3.4-det): jednostka parkingowa z podstawy wskaźnika, odsunięcie i przeznaczenie bez znanych fałszywych
+# odczytów, listy stref za wartością, weryfikacja przy niepewnej sekcji strefy. Zapis 3.8 nie jest trafieniem cache.
 MPZP_RESULT_SCHEMA_VERSION = "3.9"
 MPZP_DISCOVERY_SCHEMA_VERSION = "1.0"
 MPZP_ACTS_SCHEMA_VERSION = "1.0"

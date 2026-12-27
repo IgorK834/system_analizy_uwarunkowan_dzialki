@@ -95,7 +95,7 @@ from app.shared.numbers import (
 )
 from app.shared.zone_symbol import split_symbol_range_token
 
-ENGINE_VERSION: Final[str] = f"quantity-engine/1.0+{LEXICON_VERSION}"
+ENGINE_VERSION: Final[str] = f"quantity-engine/1.1+{LEXICON_VERSION}"
 
 STRATEGY_ADJECTIVE: Final[str] = "adjective"
 STRATEGY_MAX_MIN_NOUN: Final[str] = "max_min_noun"
@@ -166,6 +166,63 @@ _SETBACK_FRAME: Final[re.Pattern[str]] = re.compile(
     rf"(?:granic\w+|lini\w+\s+rozgraniczając\w+|lini\w+\s+zabudowy|krawędzi|osi\b|pasa)",
     re.IGNORECASE,
 )
+# Odległość dotyczy tego, co stoi w zdaniu najbliżej przed nią: stacje, sieci, ogrodzenia itp. to nie zabudowa.
+_BUILDING_LINE: Final[re.Pattern[str]] = re.compile(r"\blini\w+\s+zabudowy", re.IGNORECASE)
+_SETBACK_SUBJECT: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:(?P<building>budyn\w*|zabudow\w*)|(?P<other>stacj\w*|transformator\w*|śmietnik\w*|odpad\w*|ogrodze\w*"
+    r"|drzew\w*|zadrzewie\w*|tablic\w*|reklam\w*|słup\w*|maszt\w*|sieci\b|przewod\w*|rurociąg\w*|kontener\w*"
+    r"|urządze\w*|zbiornik\w*|studni\w*|szamb\w*|miejsc\w*\s+(?:postojow|parkingow)\w*))",
+    re.IGNORECASE,
+)
+# Podstawa wskaźnika parkingowego. Bez oznaczenia „do weryfikacji”: lokal (mieszkalny), budynek mieszkalny, sama powierzchnia.
+_PARKING_EACH: Final[re.Pattern[str]] = re.compile(r"^(?:(?:każd\w+|rozpoczęt\w+|1|jeden|jedno)\s+)+", re.IGNORECASE)
+_PARKING_FLAT: Final[re.Pattern[str]] = re.compile(
+    r"(?:lokal\w*|mieszkani\w+)(?:\s+mieszkaln\w+)?(?:\s+(?:lub|albo)\s+mieszkani\w+)?(?:\s+w\s+budynku(?:\s+\w+)?)?", re.IGNORECASE
+)
+_PARKING_HOUSE: Final[re.Pattern[str]] = re.compile(
+    r"(?:dom\w*|budynek(?=\s+(?:mieszkaln|jednorodzinn)))(?:\s+(?:mieszkaln\w+|jednorodzinn\w+))*", re.IGNORECASE
+)
+_PARKING_AREA: Final[re.Pattern[str]] = re.compile(r"(?P<area>\d[\d\s]*?)\s*m\s?[2²]", re.IGNORECASE)
+_PARKING_PLAIN_AREA: Final[re.Pattern[str]] = re.compile(
+    r"(?:\s+powierzchni(?:\s+(?:użytkowej|całkowitej|sprzedaży))?)?\s*", re.IGNORECASE
+)
+_PARKING_COUNT: Final[re.Pattern[str]] = re.compile(
+    rf"(?P<count>\d+|(?:{NUMBER_WORD_PATTERN})\b)\s+(?P<what>\w+)", re.IGNORECASE
+)
+PARKING_BASE_FLAG: Final[str] = "parking_base_unverified"
+
+
+def _parking_unit(per: str) -> tuple[str, bool]:
+    """Jednostka wskaźnika z podstawy zapisanej w zdaniu: ``(jednostka, czy wymaga weryfikacji)``."""
+    base = _PARKING_EACH.sub("", " ".join(per.split()))
+    if _PARKING_FLAT.fullmatch(base):
+        return "miejsca/lokal", False
+    if _PARKING_HOUSE.fullmatch(base):
+        return "miejsca/budynek", False
+    area = _PARKING_AREA.match(base)
+    if area is not None:
+        # Sama powierzchnia to obsługiwana podstawa; nazwany rodzaj obiektów zawęża wskaźnik.
+        named_use = _PARKING_PLAIN_AREA.fullmatch(base[area.end() :]) is None
+        return f"miejsca/{''.join(area['area'].split())} m2"[:30], named_use
+    count = _PARKING_COUNT.match(base)
+    if count is not None:
+        return f"miejsca/{count['count']} {count['what']}"[:30], True
+    return f"miejsca/{(base.split() or ['?'])[0]}"[:30], True
+
+
+def _non_building_distance(masked: str, floor: int, match: re.Match[str]) -> bool:
+    if _BUILDING_LINE.match(match.group(0)):
+        return False
+    sentence_start = floor
+    for barrier in re.finditer(r";|[.!?]\s+(?=[A-ZĄĆĘŁŃÓŚŹŻ§])", masked[floor : match.start()]):
+        sentence_start = floor + barrier.end()
+    before = masked[sentence_start : match.start()]
+    if _BUILDING_LINE.search(before):
+        return False
+    subjects = list(_SETBACK_SUBJECT.finditer(before))
+    return bool(subjects) and subjects[-1].group("other") is not None
+
+
 _BIO_VALUE_FIRST: Final[re.Pattern[str]] = re.compile(
     rf"(?P<num>{NUMBER_PATTERN})[ \t]*%\s+(?:powierzchni\w*|teren\w*|działk\w*)(?:\s+\w+){{0,3}}?\s+"
     rf"biologicznie\s+czynn\w*",
@@ -192,6 +249,8 @@ class ClauseScope:
     end: int
     # Przedziały symboli (``MN.2 – MN.11``, ``1MN-U – 5MN-U``): pary końców, rozwijane przy porównaniu.
     ranges: tuple[tuple[str, str], ...] = ()
+    # Lista stref ZA wartością dotyczy tylko swojej pozycji, nie pozycji podrzędnych.
+    inherited_by_children: bool = True
 
 
 @dataclass(frozen=True)
@@ -470,6 +529,39 @@ def _detect_scope(text: str, start: int, end: int, prefix_end: int | None = None
     if not symbols and not ranges:
         return None
     return ClauseScope("restrict", tuple(symbols), start + match.start(), rest_offset + cursor, tuple(ranges))
+
+
+_SCOPE_AFTER_VALUE: Final[re.Pattern[str]] = re.compile(r"\b(?:dla|w|na)\s+teren\w*", re.IGNORECASE)
+_SCOPE_EXCEPTION: Final[re.Pattern[str]] = re.compile(r"wyj[ąa]t|wyłącz|z\s+zastrzeż|poza\s+teren", re.IGNORECASE)
+
+
+def _detect_postfix_scope(text: str, clause: Clause, atoms: list[Atom]) -> ClauseScope | None:
+    """Pozycja listy ``- 55% na terenach: 1MN, 2MN…``: lista stref stoi ZA wartością.
+
+    Zakres powstaje tylko w pozycji punktu, litery albo tiretu z jedną wartością danego rodzaju, gdy lista
+    następuje bezpośrednio po wartości albo zamyka pozycję. Objaśnienie typu ``60% powierzchni działki na
+    terenie X`` w zwykłym zdaniu nie ogranicza wartości.
+    """
+    if clause.rank < RANK_POINT or not atoms:
+        return None
+    value = atoms[0]
+    if sum(atom.unit_kind == value.unit_kind for atom in atoms) != 1:
+        return None
+    for match in _SCOPE_AFTER_VALUE.finditer(text, value.end, clause.end):
+        if _SCOPE_EXCEPTION.search(text, max(clause.start, value.start - 60), match.start()):
+            return None
+        rest = text[match.end() : clause.end]
+        filler = _SCOPE_FILLER.match(rest)
+        list_start = filler.end() if filler else 0
+        from_word = _SCOPE_FROM_WORD.match(rest, list_start)
+        symbols, ranges, cursor = _parse_symbol_list(rest, from_word.end() if from_word else list_start)
+        if not symbols and not ranges:
+            continue
+        adjacent = not text[value.end : match.start()].strip(" \t\n,")
+        closes = not rest[cursor:].strip(" \t\n,;.")
+        if adjacent or closes:
+            return ClauseScope("restrict", tuple(symbols), match.start(), match.end() + cursor, tuple(ranges), False)
+    return None
 
 
 _SYMBOL_HEADER: Final[re.Pattern[str]] = re.compile(r"\bsymbol\w*", re.IGNORECASE)
@@ -759,7 +851,7 @@ def _find_frames(masked: str, start: int, end: int) -> list[Frame]:
             continue
         op_word = (match.group("op") or "").lower()
         # ``w odległości do 4,0 m od tej granicy`` to strefa obowiązywania innego limitu, nie odsunięcie.
-        location_only = op_word == "do"
+        location_only = op_word == "do" or _non_building_distance(masked, start, match)
         normalized = normalize_quantity(FAMILY_SETBACK, number, unit_kind=UNIT_METER, raw_number=match.group("num"))
         if normalized is None:
             continue
@@ -790,19 +882,25 @@ def _find_frames(masked: str, start: int, end: int) -> list[Frame]:
         normalized = normalize_quantity(FAMILY_PARKING, float(number), unit_kind=UNIT_PLACE, raw_number=raw)
         if normalized is None:
             continue
-        flags = (*normalized.flags, *(("number_word",) if not raw[:1].isdigit() else ()))
+        per_text = " ".join(match.group("per").split())
+        unit, unverified = _parking_unit(per_text)
+        flags = (
+            *normalized.flags,
+            *(("number_word",) if not raw[:1].isdigit() else ()),
+            *((PARKING_BASE_FLAG,) if unverified else ()),
+        )
         frames.append(
             Frame(
                 parameter="parking_minimum",
                 family=FAMILY_PARKING,
                 value=normalized.value,
-                unit="miejsca/lokal",
+                unit=unit,
                 start=match.start(),
                 end=match.end(),
                 strategy=STRATEGY_FRAME_PARKING,
                 operator=OP_MIN,
                 flags=flags,
-                per_text=" ".join(match.group("per").split()),
+                per_text=per_text,
             )
         )
     for match in _BIO_VALUE_FIRST.finditer(masked, start, end):
@@ -1046,7 +1144,7 @@ def _ancestors(clauses: list[Clause], clause: Clause) -> list[Clause]:
 
 def _effective_scope(clauses: list[Clause], clause: Clause) -> tuple[ClauseScope | None, Clause | None]:
     for candidate in (clause, *_ancestors(clauses, clause)):
-        if candidate.scope is not None:
+        if candidate.scope is not None and (candidate is clause or candidate.scope.inherited_by_children):
             return candidate.scope, candidate
     return None, None
 
@@ -1089,6 +1187,8 @@ def extract_quantities(
         scope = _detect_scope(text, clause.start, clause.end, first_atom)
         if scope is None:
             scope = _detect_symbol_prefix(text, clause, scoped + [clause])
+        if scope is None:
+            scope = _detect_postfix_scope(text, clause, per_clause_atoms[clause.index])
         scoped.append(replace(clause, scope=scope))
     clauses = scoped
 

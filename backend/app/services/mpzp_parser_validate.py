@@ -338,7 +338,8 @@ def _validate_single_parameter(
             confidence_calibration=None,
         )
 
-    if has_conflict:
+    # Niepewny wybór sekcji strefy (kilka kandydatów) dotyczy każdej wartości z tej strefy.
+    if has_conflict or zone_ambiguous:
         manual_review_required = True
 
     domain_warning = _check_domain_range(zone_symbol, parameter)

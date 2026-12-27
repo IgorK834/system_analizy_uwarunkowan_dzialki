@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from typing import Literal
 
 from app.modules.planning.application.llm_pipeline import MpzpLlmPipeline
@@ -32,6 +34,7 @@ from app.schemas.mpzp import (
 from app.services.mpzp_fetch import DocumentBlob
 from app.services.mpzp_parser_descriptive import extract_descriptive_parameters
 from app.services.mpzp_parser_extract import (
+    TextExtractionResult,
     OcrProvider,
     extract_document_text,
 )
@@ -75,7 +78,10 @@ logger = logging.getLogger(__name__)
 # (``ZONE_NOT_IN_DOCUMENT``, ``SCANNED_NO_OCR``); strona dowodu opisowego w trybie blokowym pochodzi z bloku.
 # ``3.3-det`` (MP-16, 2026-12-06): leksykon ``quantity-lexicon/1.1`` — „wysokość elewacji lub attyki budynku”,
 # „wysokość kalenicy budynku” i wtrącenie „liczona do wysokości kalenicy …” przy wysokości zabudowy.
-MPZP_PARSER_VERSION = "mpzp-parser/3.3-det"
+# ``3.4-det``: odległość urządzeń i sieci nie jest odsunięciem zabudowy, słowniczek nie daje przeznaczenia, przeznaczenie
+# czytane przez przełamania wierszy, rozstrzygnięcie o uwagach poza tekstem ustaleń, jednostka parkingowa z podstawy
+# wskaźnika, listy stref za wartością, niepewna sekcja strefy = weryfikacja wszystkich wartości.
+MPZP_PARSER_VERSION = "mpzp-parser/3.4-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.
@@ -164,6 +170,32 @@ async def parse_mpzp_document(
     )
 
 
+# Załącznik z rozstrzygnięciem o uwagach albo o finansowaniu infrastruktury nie zawiera ustaleń planu, a cytuje je
+# (także wnioski odrzucone).
+_DECISION_ANNEX: re.Pattern[str] = re.compile(
+    r"^[ \t]*Rozstrzygnięcie\s+(?:w\s+sprawie\s+|o\s+)?sposobi?e?\s+(?:rozpatrzenia|realizacji)(?![^.]{0,200}\bstanowi)",
+    re.IGNORECASE | re.MULTILINE,
+)
+_ANNEX_HEADER: re.Pattern[str] = re.compile(r"Załącznik\w*\s+(?:nr|Nr)\s*\d+[a-z]?\s+do\s+uchwały", re.IGNORECASE)
+_ANNEX_HEADER_WINDOW = 600
+
+
+def _without_decision_annexes(extraction: TextExtractionResult) -> TextExtractionResult:
+    """Ucina tekst od załącznika „Rozstrzygnięcie o sposobie…”; liczba stron zostaje bez zmian."""
+    pages = extraction.pages
+    for index, page in enumerate(pages):
+        for match in _DECISION_ANNEX.finditer(page):
+            previous = pages[index - 1][-_ANNEX_HEADER_WINDOW:] if index else ""
+            before = f"{previous}\n{page[: match.start()]}"[-_ANNEX_HEADER_WINDOW:]
+            after = "\n".join([page[match.start() :], *pages[index + 1 :]])
+            if _ANNEX_HEADER.search(before) is None or re.search(r"^[ \t]*§\s*\d", after, re.MULTILINE):
+                continue
+            trimmed = [*pages[:index], page[: match.start()], *("" for _ in pages[index + 1 :])]
+            tables = [table for table in extraction.tables if table.page_number <= index + 1]
+            return replace(extraction, pages=trimmed, tables=tables, blocks=extraction.blocks[: index + 1])
+    return extraction
+
+
 async def _run_parse_pipeline(
     document: DocumentBlob,
     zone_symbols: list[str],
@@ -180,6 +212,7 @@ async def _run_parse_pipeline(
         _extraction_warning_to_parser_warning(message)
         for message in extraction.warnings
     ]
+    extraction = _without_decision_annexes(extraction)
     segments = segment_document(extraction)
     zone_segments: dict[str, list[str]] = {}
     inferred_symbols = False

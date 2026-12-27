@@ -21,7 +21,7 @@ from typing import Final, Literal
 from app.modules.planning.domain.quantity_lexicon import find_roof_geometry
 from app.shared.zone_symbol import find_zone_symbol_mentions, find_zone_symbol_range_mentions
 
-DESCRIPTIVE_ENGINE_VERSION: Final[str] = "descriptive/2"
+DESCRIPTIVE_ENGINE_VERSION: Final[str] = "descriptive/3"
 
 FindingCode = Literal[
     "primary_use",
@@ -78,7 +78,17 @@ _LONE_LIST_MARK: Final[re.Pattern[str]] = re.compile(r"[a-z]\)")
 _LIST_END: Final[re.Pattern[str]] = re.compile(r"\n(?:\d+[).]\s|§)")
 # Słowniczek uchwały definiuje pojęcie przez nie samo (``przeznaczenie podstawowe - przeznaczenie, które
 # przeważa…``) — to nie jest ustalenie dla terenu.
-_DEFINITION_VALUE: Final[re.Pattern[str]] = re.compile(r"przeznaczeni\w*\b|należy\s+(?:przez\s+to\s+)?rozumieć", re.IGNORECASE)
+_DEFINITION_VALUE: Final[re.Pattern[str]] = re.compile(
+    r"przeznaczeni\w*\b|należy\s+(?:przez\s+to\s+)?rozumieć|przeważaj\w*|(?:które|jakie)\s+przeważa|.*\bna\s+danym\s+terenie\b",
+    re.IGNORECASE | re.DOTALL,
+)
+# Wiersz przełamany przez ekstrakcję PDF ciągnie wartość etykiety: po łączniku, przecinku, spójniku albo gdy
+# następny wiersz zaczyna się małą literą i nie jest nową pozycją listy ani nową etykietą.
+_OPEN_LINE_END: Final[re.Pattern[str]] = re.compile(r"(?:[-‐,]|\b(?:i|oraz|lub))$")
+_NEW_ITEM_LINE: Final[re.Pattern[str]] = re.compile(r"(?:[a-ząćęłńóśźż]\)|\d+[).]|[-–—−•§]|przeznaczeni)", re.IGNORECASE)
+_HYPHENATED_BREAK: Final[re.Pattern[str]] = re.compile(r"(\w+)[-‐][ \t]*\n\s*(?=[a-ząćęłńóśźż])")
+# Przymiotniki złożone (``mieszkaniowo-usługowa``, ``handlowo-…``) zachowują łącznik przy przełamaniu.
+_COMPOUND_LEFT: Final[re.Pattern[str]] = re.compile(r"(?:no|sko|cko|wo|ło)$", re.IGNORECASE)
 # Zapis sekcji: ``przeznaczenie i zasady zagospodarowania terenu: a) zabudowa…, b) dopuszczenie funkcji…``.
 _PURPOSE_SECTION_ANCHOR: Final[re.Pattern[str]] = re.compile(
     r"przeznaczeni\w*\s+i\s+zasad\w*\s+zagospodarowania\s+terenu\b", re.IGNORECASE
@@ -159,6 +169,29 @@ def _literal(code: FindingCode, match: re.Match[str]) -> DescriptiveFinding:
     return DescriptiveFinding(code, value, value, match.start(), match.end())
 
 
+def _use_value(raw: str) -> str:
+    """Treść przeznaczenia bez przełamań wyrazów."""
+    joined = _HYPHENATED_BREAK.sub(
+        lambda m: f"{m[1]}-" if _COMPOUND_LEFT.search(m[1]) else m[1], raw
+    )
+    return _squash(joined.strip(_TRIM))
+
+
+def _continued_end(text: str, end: int) -> int:
+    """Koniec wartości wierszowej po doklejeniu wierszy, które są jej dalszym ciągiem."""
+    while end < len(text) and text[end] == "\n":
+        line = _INLINE_VALUE.match(text, end + 1)
+        if line is None:
+            break
+        head = line.group(0).lstrip()
+        if not head or _NEW_ITEM_LINE.match(head):
+            break
+        if not (_OPEN_LINE_END.search(text[:end].rstrip()) or head[0].islower()):
+            break
+        end = line.end()
+    return end
+
+
 def _purpose_section(text: str) -> tuple[int, str] | None:
     """Początek i treść sekcji „przeznaczenie i zasady zagospodarowania terenu” (do następnego punktu)."""
     anchor = _PURPOSE_SECTION_ANCHOR.search(text)
@@ -224,7 +257,7 @@ def _labelled(
         window = text[label.end() : end]
         found: list[DescriptiveFinding] = []
         for item in _LETTERED_ITEM.finditer(window):
-            value = _squash(item.group(2).strip(_TRIM))
+            value = _use_value(item.group(2))
             if value and not _DEFINITION_VALUE.match(value):
                 start = label.end() + item.start(2)
                 found.append(DescriptiveFinding(code, value, value, start, label.end() + item.end(2)))
@@ -232,10 +265,12 @@ def _labelled(
     inline = _INLINE_VALUE.match(text, label.end())
     if inline is None:
         return []
-    value = _squash(inline.group(0))
-    if not value or _DEFINITION_VALUE.match(value) or _LONE_LIST_MARK.fullmatch(value):
+    end = _continued_end(text, inline.end())
+    value = _use_value(text[inline.start() : end])
+    # Urwany wyraz (łącznik na końcu) to odczyt niepewny: lepiej brak wartości.
+    if not value or value.endswith(("-", "‐")) or _DEFINITION_VALUE.match(value) or _LONE_LIST_MARK.fullmatch(value):
         return []
-    return [DescriptiveFinding(code, value, _squash(text[label.start() : inline.end()]), label.start(), inline.end())]
+    return [DescriptiveFinding(code, value, _squash(text[label.start() : end]), label.start(), end)]
 
 
 def find_use_designations(text: str, zone_symbol: str | None = None) -> list[DescriptiveFinding]:

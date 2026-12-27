@@ -41,7 +41,7 @@ from app.services.mpzp_parser_descriptive import describe_text
 from app.services.mpzp_parser_numeric import _condition_models, extract_numeric_matches
 from app.services.mpzp_parser_references import Annotation, ZoneReferences, has_zone_section
 
-MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.3-det+scope.6"
+MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.4-det+scope.6"
 _BASE_CONFIDENCE: Final[float] = 0.85
 _DEDICATED_SCOPE_CONFIDENCE: Final[float] = 0.9
 _CONFLICT_PENALTY: Final[float] = 0.6
