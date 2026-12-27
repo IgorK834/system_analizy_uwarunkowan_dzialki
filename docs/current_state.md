@@ -1856,7 +1856,8 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 
 * Droga, zabudowa, linie, podstacje, pokrycie terenu z lasem i cmentarze korzystają ze wszystkich aktywnych wydań w zasięgu zapytania; bez podwójnego liczenia; `releases` w API, UI i PDF (ADR-025, aneks 2026-12-25).
 * Działka z obszarem wyszukiwania w jednym powiecie: wyniki identyczne ze starym kodem (150 działek na paczkach testowych i 600 na danych syntetycznych).
-* Sprawdzone na rzeczywistej paczce 1418 razem z fragmentem 1465 (19 punktów na wspólnej granicy). Nie wykonano importu dwóch pełnych sąsiednich powiatów; do zrobienia przez właściciela: `python -m app.modules.imports bdot10k --powiat <TERYT>` dla obu i analiza działki przy granicy.
+* Sprawdzone na rzeczywistej paczce 1418 razem z fragmentem 1465 (19 punktów na wspólnej granicy), a 2026-12-27 na dwóch pełnych powiatach z oficjalnego źródła (1418 i 1417, działka `141801_5.0035.292/6`): przed importem sąsiada droga, zabudowa i linie miały pokrycie częściowe, a pokrycie terenu `no_coverage`; po imporcie wszystkie cztery sekcje mają pełne pokrycie, a udziały pokrycia terenu sumują się do 1,0 (działka i otoczenie).
+* Znaleziony przy tej próbie błąd importera (nienaprawiony): paczka powiatu 2402 jest odrzucana, bo granica powiatu ma w `OT_ADJA_A` trzy obiekty, a `select_extent` wymaga dokładnie jednego.
 
 ## 2026-12-25 — Rzeźba terenu z rastra dla okien ponad 1 mln pikseli (t415, issue 359)
 
