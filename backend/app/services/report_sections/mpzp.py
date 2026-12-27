@@ -300,6 +300,7 @@ def _mpzp_section_context(response: AnalyzeResponse) -> dict[str, Any]:
         ),
         # RU nie odpowiedział w całości: ostrzeżenie przy strefach i przy odczycie KIMPZP.
         "unconfirmed_note": mt.UNCONFIRMED_NOTE if _in_force_unconfirmed(response) else None,
+        "dominant_note": mt.dominant_note(response),
         "status": _mpzp_status_context(response),
         "acts": _mpzp_acts_context(response),
         "document_selection": _mpzp_document_selection_context(response),
@@ -429,6 +430,13 @@ def _mpzp_document_selection_context(response: AnalyzeResponse) -> dict[str, Any
     tone = mt.outcome_tone(selection.outcome)
     if selection.outcome == "ready" and MPZP_RU_IN_FORCE_UNCONFIRMED in selection.reason_codes:
         label, message, tone = mt.UNCONFIRMED_READY_LABEL, mt.UNCONFIRMED_READY_MESSAGE, "warn"
+    dominant = selection.dominant_act
+    text_act_label = "Akt z tekstem właściwym"
+    if dominant is not None:
+        text_act_label = mt.DOMINANT_TEXT_ACT_LABEL
+        if selection.outcome == "ready" and message == mt.OUTCOME_MESSAGES["ready"]:
+            message = mt.DOMINANT_READY_MESSAGE
+        tone = "warn"
     chain = []
     for act in selection.chain:
         unconfirmed = MPZP_RU_IN_FORCE_UNCONFIRMED in act.reason_codes
@@ -488,6 +496,8 @@ def _mpzp_document_selection_context(response: AnalyzeResponse) -> dict[str, Any
         "reason_code": selection.reason_code,
         "rule_version": selection.chain_rule_version,
         "text_act": selection.text_act or mt.NO_TEXT_ACT,
+        "text_act_label": text_act_label,
+        "dominant_note": dominant.message if dominant is not None else None,
         "source": (channel or mt.DOCUMENT_URL_WITHOUT_CHANNEL) if selection.document_url else mt.NO_DOCUMENT_URL,
         "document_url": selection.document_url,
         "symbols": (

@@ -241,6 +241,15 @@ RU wpisuje `dokumentUchylajacy` także przy uchyleniu częściowym (akt zostaje 
 usuwa więc aktu: rozstrzyga porównanie części obu aktów na działce, a akt częściowo uchylony ma udział pomniejszony o obszar następcy
 (`MPZP_ACT_REPEAL_PARTIAL`); bez geometrii — `MPZP_ACT_REPEAL_SCOPE_UNKNOWN` i ręczna weryfikacja.
 
+### Tekst aktu dominującego (`mpzp-dominant-act/1.0`, `mpzp-act-chain/1.1`)
+
+Gdy obowiązujące akty obejmują rozłączne części działki, a jeden obejmuje co najmniej 95% działki (próg roboczy, niepotwierdzony przez
+właściciela), czytany jest jego tekst. Warunki: wszystkie akty mają geometrię, status `binding` i `precedence = complementary`; brak
+`MPZP_ACT_REPEAL_SCOPE_UNKNOWN`; RU odczytane w całości; żaden odrzucony akt RU o nieznanym zasięgu (`geometry_unusable`) nie może obowiązywać;
+brak stref z lokalnego wektora. `chain_outcome` pozostaje `complementary_parts`, a `document_selection.dominant_act` niesie udział aktu, resztę
+działki, pozostałe akty i zastrzeżenie (`message`), pokazywane w interfejsie, PDF, CSV analizy wsadowej i ostrzeżeniu
+`MPZP_DOMINANT_ACT_PARTIAL_COVERAGE`. Udział strefy pozostaje `null`. Pełne uzasadnienie: ADR-036, aneks „Akt dominujący”.
+
 ## Stan RU i KIMPZP dla gmin korpusu: nagrania 2026-11-25 (MP-02)
 
 Nagrano odpowiedzi usług dla działek korpusu referencyjnego, którym brakowało zamrożonych odpowiedzi (skrypt `backend/scripts/capture_mpzp_funnel_fixtures.py`,

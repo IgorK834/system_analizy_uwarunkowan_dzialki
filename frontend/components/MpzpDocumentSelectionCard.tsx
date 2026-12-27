@@ -1,4 +1,6 @@
 import {
+  DOMINANT_READY_MESSAGE,
+  DOMINANT_TEXT_ACT_LABEL,
   OUTCOME_LABELS,
   OUTCOME_MESSAGES,
   activeAmendments,
@@ -39,9 +41,19 @@ export function MpzpDocumentSelectionCard({
   const verified = verifiedUrls(acts);
   const safeHref = (url: string) => (verified.has(url) ? verifiedHttpsHref(url, true) : null);
   const unconfirmedReady = selection.outcome === "ready" && isInForceUnconfirmed(selection.reason_codes);
-  const tone = unconfirmedReady ? "warn" : outcomeTone(selection.outcome);
+  const dominant = selection.dominant_act ?? null;
+  const tone = unconfirmedReady || dominant ? "warn" : outcomeTone(selection.outcome);
   const outcomeLabel = unconfirmedReady ? UNCONFIRMED_READY_LABEL : OUTCOME_LABELS[selection.outcome];
-  const outcomeMessage = unconfirmedReady ? UNCONFIRMED_READY_MESSAGE : OUTCOME_MESSAGES[selection.outcome];
+  const outcomeMessage = unconfirmedReady
+    ? UNCONFIRMED_READY_MESSAGE
+    : dominant && selection.outcome === "ready"
+      ? DOMINANT_READY_MESSAGE
+      : OUTCOME_MESSAGES[selection.outcome];
+  const textActLabel = dominant
+    ? DOMINANT_TEXT_ACT_LABEL
+    : unconfirmedReady
+      ? "Akt, którego tekst odczytano"
+      : "Akt z tekstem właściwym";
   const channel = channelName(selection.document_channel);
   const symbolsChannel = channelName(selection.zone_symbols_channel);
   const amended = textMayBeAmended(selection);
@@ -68,9 +80,14 @@ export function MpzpDocumentSelectionCard({
           {selection.message}
         </p>
       )}
+      {dominant && (
+        <p className="manual-review" role="note" data-testid="document-selection-dominant">
+          {dominant.message}
+        </p>
+      )}
       <dl className="result-summary document-selection-facts" aria-label="Źródło dokumentu uchwały">
         <div>
-          <dt>{unconfirmedReady ? "Akt, którego tekst odczytano" : "Akt z tekstem właściwym"}</dt>
+          <dt>{textActLabel}</dt>
           <dd data-testid="document-selection-text-act">{selection.text_act ?? "nie wybrano"}</dd>
         </div>
         <div>
@@ -126,12 +143,12 @@ export function MpzpDocumentSelectionCard({
         <details
           className="mpzp-chain"
           data-testid="mpzp-chain"
-          open={selection.outcome === "chain_unresolved" || selection.outcome === "complementary_parts"}
+          open={dominant !== null || selection.outcome === "chain_unresolved" || selection.outcome === "complementary_parts"}
         >
           <summary>Akty w łańcuchu ({selection.chain.length})</summary>
           <ul className="result-list" aria-label="Akty w łańcuchu dokumentu">
             {selection.chain.map((act, index) => (
-              <ChainActItem key={`${act.label}-${index}`} act={act} safeHref={safeHref} />
+              <ChainActItem key={`${act.label}-${index}`} act={act} safeHref={safeHref} partial={dominant !== null} />
             ))}
           </ul>
         </details>
@@ -154,7 +171,16 @@ function verifiedUrls(acts: MpzpActResult[]): Set<string> {
   return urls;
 }
 
-function ChainActItem({ act, safeHref }: { act: MpzpChainAct; safeHref: (url: string) => string | null }) {
+function ChainActItem({
+  act,
+  safeHref,
+  partial,
+}: {
+  act: MpzpChainAct;
+  safeHref: (url: string) => string | null;
+  /** Tekst aktu dotyczy tylko części działki — nie jest „tekstem właściwym” dla całości. */
+  partial: boolean;
+}) {
   const from = formatPlDate(act.effective_from);
   const to = formatPlDate(act.effective_to);
   const amendments = activeAmendments(act.steps);
@@ -170,7 +196,7 @@ function ChainActItem({ act, safeHref }: { act: MpzpChainAct; safeHref: (url: st
       {act.is_text_act && (
         <span className="status-badge" data-testid="chain-text-act">
           {" "}
-          {unconfirmed ? "odczytany tekst" : "tekst właściwy"}
+          {unconfirmed || partial ? "odczytany tekst" : "tekst właściwy"}
         </span>
       )}
       <p className="result-preview">

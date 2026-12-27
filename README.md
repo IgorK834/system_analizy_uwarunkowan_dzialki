@@ -364,6 +364,8 @@ Decyzje: `docs/adr/ADR-011-section-quality-matrix-and-audit-package.md`; odbiór
   zgodność kanałów, `manual_review_required`). Akt, który tylko dotyka obwiedni działki, jest odrzucany z diagnostyką; akty nie są strefami
   i RU nigdy nie zasila `vector_zones`. Przy kilku aktach bez rozstrzygnięcia zwracane są oba (reguła informacyjna `mpzp-act-precedence/1.2`,
   data wejścia w życie sama nie rozstrzyga, a uchylenie działa tylko w granicach aktu uchylającego) i `manual_review_required`; rozbieżność kanałów to ostrzeżenie `MPZP_CHANNEL_MISMATCH`.
+  Gdy akty obejmują różne części działki, a jeden ma co najmniej 95% (próg roboczy), czytany jest jego tekst z widocznym zastrzeżeniem, że
+  parametry nie dotyczą reszty działki (`mpzp-dominant-act/1.0`, ADR-036).
   UI pokazuje listę aktów z linkiem do uchwały i mapę granic aktów, raport PDF — tabele 3.6/3.7 i „Mapę 3a”, pakiet audytowy — warstwę
   `layers/mpzp_acts.geojson` (RU: `redistribution: allowed`).
 - **Stan MPZP** (`AnalyzeResponse.mpzp_status`): rozłączne `available | ambiguous | no_match | no_coverage | unavailable | unknown` z `reason_code`,

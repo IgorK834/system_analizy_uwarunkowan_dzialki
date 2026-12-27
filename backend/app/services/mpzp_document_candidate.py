@@ -8,7 +8,8 @@ Z wyniku scalenia kanałów (``MpzpActsResolution``: RU + KIMPZP) wyznacza jedno
   (te dwa ostatnie poza tym modułem). Gdy symbolu brak, a dokument jest, wynik to ``document_without_symbol`` z
   jawnym kodem — strefa bez symbolu nie udaje odczytu (ADR-035);
 * **akt**: łańcuch (``mpzp_act_chain``) wskazuje akt z tekstem właściwym na dzień analizy tylko wtedy, gdy rozstrzygają
-  jawne sygnały danych; inaczej ``chain_unresolved``/``complementary_parts`` z listą aktów i kodem.
+  jawne sygnały danych; inaczej ``chain_unresolved``/``complementary_parts`` z listą aktów i kodem. Wyjątek: akt
+  dominujący (``mpzp-dominant-act/1.0``) — jego tekst jest czytany z zastrzeżeniem o pozostałej części działki.
 
 Tę funkcję wywołuje orkiestrator (``_analyze_mpzp_best_effort``) i ewaluator lejka (``scripts/mpzp_parcel_funnel``),
 więc ewaluator mierzy ten sam kod, a nie jego kopię.
@@ -24,6 +25,7 @@ from app.modules.planning.domain.mpzp_act_chain import (
     MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS,
     MPZP_ACT_CHAIN_UNRESOLVED,
     MPZP_ACT_TEXT_MAY_BE_AMENDED,
+    MPZP_DOMINANT_ACT_PARTIAL_COVERAGE,
     ActChain,
     ChainAct,
     act_label,
@@ -90,6 +92,8 @@ class DocumentCandidate:
     def warnings(self) -> list[CandidateWarning]:
         """Ostrzeżenia, które tor dokumentu zwraca zamiast pustego wyniku (kod + wyjaśnienie)."""
         found: list[CandidateWarning] = []
+        if self.chain.dominant is not None:
+            found.append(CandidateWarning(MPZP_DOMINANT_ACT_PARTIAL_COVERAGE, self.chain.dominant.message))
         if self.outcome in {"chain_unresolved", "complementary_parts", "no_document", "document_without_symbol"}:
             found.append(CandidateWarning(self.gate_code or "", self.message or ""))
         elif self.outcome == "no_act" and self.gate_code == MPZP_ONLY_NON_BINDING_ACTS:
@@ -163,7 +167,16 @@ def select_document_candidate(
 ) -> DocumentCandidate:
     """Wyznacza adres dokumentu, jego kanał, symbole stref i powód zatrzymania toru (czysta funkcja)."""
     day = as_of or resolution.as_of or datetime.now(timezone.utc).date()
-    chain = build_act_chain(resolution.records, day)
+    chain = build_act_chain(
+        resolution.records,
+        day,
+        allow_dominant=not (resolution.has_local_zones or resolution.in_force_unconfirmed),
+        # Akt z RU, który mógłby obowiązywać, ale nie ma użytecznej granicy: nie wiadomo, jaką część działki obejmuje.
+        extent_unknown=any(
+            item.reason == "geometry_unusable" and item.legal_status in {"binding", "unknown"}
+            for item in resolution.rejected
+        ),
+    )
     if chain.outcome == "unresolved":
         return DocumentCandidate(
             outcome="chain_unresolved",
@@ -178,7 +191,7 @@ def select_document_candidate(
                 + _partial_repeal_note(chain)
             ),
         )
-    if chain.outcome == "complementary_parts":
+    if chain.outcome == "complementary_parts" and chain.selected is None:
         return DocumentCandidate(
             outcome="complementary_parts",
             gate_code=MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS,

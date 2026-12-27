@@ -264,6 +264,9 @@ def _mpzp_finding(response: AnalyzeResponse) -> tuple[str, str | None]:
         if state is not None and MPZP_RU_IN_FORCE_UNCONFIRMED in state.reason_codes
         else ""
     )
+    dominant = mt.dominant_note(response)
+    if dominant:
+        caveat += f" {dominant}"
     return (
         f"{len(zones)} {_plural(len(zones), 'strefa', 'strefy', 'stref')}: {', '.join(parts)}.{caveat}",
         "manual" if manual else "source_fact",

@@ -42,6 +42,15 @@ export const OUTCOME_MESSAGES: Record<MpzpDocumentSelection["outcome"], string> 
   no_act: "Żaden kanał nie wskazał aktu MPZP, który mógłby obowiązywać na działce.",
 };
 
+export const DOMINANT_TEXT_ACT_LABEL = "Akt, którego tekst odczytano (tylko część działki)";
+export const DOMINANT_READY_MESSAGE =
+  "Wybrano tekst aktu obejmującego przeważającą część działki — nie całą działkę.";
+
+/** Zastrzeżenie aktu dominującego dla każdego miejsca, które pokazuje parametry MPZP; `null` = nie dotyczy. */
+export function dominantNote(status: { document_selection?: MpzpDocumentSelection | null } | null | undefined): string | null {
+  return status?.document_selection?.dominant_act?.message ?? null;
+}
+
 /** Ton komunikatu: `ok` — informacja, `warn` — wymaga uwagi użytkownika. */
 export function outcomeTone(outcome: MpzpDocumentSelection["outcome"]): "ok" | "warn" {
   return outcome === "ready" ? "ok" : "warn";

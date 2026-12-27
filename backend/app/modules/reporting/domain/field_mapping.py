@@ -240,6 +240,9 @@ FIELD_MAPPINGS: Final[tuple[FieldMapping, ...]] = (
        "Tabela 3.8 — „Symbole stref” (albo „nie ustalono”, gdy uchwała jest znana, a symbolu brak)", "source_fact"),
     _m("mpzp_status.document_selection.zone_symbols_channel", "mpzp",
        "Tabela 3.8 — kanał symboli stref w nawiasie przy symbolach", "source_fact"),
+    _m("mpzp_status.document_selection.dominant_act.*", "mpzp",
+       "Tabela 3.8 i tabela stref — zastrzeżenie aktu dominującego (reguła mpzp-dominant-act): wybrany akt, jego udział, "
+       "reszta działki, której parametry nie dotyczą, i pozostałe akty", "computed"),
     _m("mpzp_status.document_selection.*", "mpzp",
        "Tabela 3.8 — wybór dokumentu uchwały: wynik i komunikat (ten sam tekst co w interfejsie), akt z tekstem "
        "właściwym, stan na dzień, reguła i kody powodu, łańcuch aktów (plan, zmiany, uchylenia) ze stanem na dzień "

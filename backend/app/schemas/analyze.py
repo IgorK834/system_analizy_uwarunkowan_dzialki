@@ -511,7 +511,10 @@ MpzpAssignmentMethod = Literal["vector_intersection", "document_candidate", "man
 # 3.7 (reguła pierwszeństwa 1.2, ADR-036): uchylenie działa tylko w granicach aktu uchylającego; udział i geometria
 # przecięcia aktu częściowo uchylonego nie obejmują części przejętej przez następcę (``MPZP_ACT_REPEAL_PARTIAL``,
 # ``MPZP_ACT_REPEAL_SCOPE_UNKNOWN``). Zapis 3.6 nie jest trafieniem cache.
-MPZP_RESULT_SCHEMA_VERSION = "3.7"
+# 3.8 (reguła ``mpzp-dominant-act/1.0``, ADR-036): przy aktach w rozłącznych częściach działki tekst aktu obejmującego
+# co najmniej 95% działki jest czytany z zastrzeżeniem ``document_selection.dominant_act``. Zapis 3.7 nie jest
+# trafieniem cache.
+MPZP_RESULT_SCHEMA_VERSION = "3.8"
 MPZP_DISCOVERY_SCHEMA_VERSION = "1.0"
 MPZP_ACTS_SCHEMA_VERSION = "1.0"
 MPZP_STATUS_SCHEMA_VERSION = "1.0"
@@ -867,6 +870,27 @@ class MpzpDocumentLookup(BaseModel):
     attempts: list[MpzpLookupAttempt] = Field(default_factory=list)
 
 
+class MpzpActShare(BaseModel):
+    act: str
+    share_pct: float = Field(ge=0.0, le=100.0, description="Udział działki objęty aktem [%].")
+
+
+class MpzpDominantAct(BaseModel):
+    """Tekst aktu dominującego wybrany mimo aktów w innych częściach działki (reguła ``mpzp-dominant-act``, ADR-036).
+
+    Parametry odczytane z tego aktu NIE dotyczą całej działki: ``remaining_pct`` i ``message`` muszą być pokazane
+    razem z nimi. Udział strefy w działce pozostaje nieustalony (``intersection_pct = null``).
+    """
+
+    rule_version: str
+    threshold_pct: float = Field(description="Próg udziału aktu dominującego [%] — wartość robocza.")
+    act: str = Field(description="Etykieta aktu, którego tekst wybrano.")
+    share_pct: float = Field(ge=0.0, le=100.0, description="Udział działki objęty wybranym aktem [%].")
+    remaining_pct: float = Field(ge=0.0, le=100.0, description="Reszta działki, której parametry nie dotyczą [%].")
+    other_acts: list[MpzpActShare] = Field(default_factory=list)
+    message: str = Field(description="Zastrzeżenie do pokazania przy parametrach.")
+
+
 class MpzpDocumentSelection(BaseModel):
     """Wybór dokumentu dla działki: łańcuch aktów, tekst właściwy na dzień analizy i kanały adresu oraz symbolu (MP-05).
 
@@ -890,6 +914,13 @@ class MpzpDocumentSelection(BaseModel):
         default=None, description="Kanał symboli stref (RU ich nie podaje — kimpzp albo brak)."
     )
     chain: list[MpzpChainAct] = Field(default_factory=list)
+    dominant_act: MpzpDominantAct | None = Field(
+        default=None,
+        description=(
+            "Niepuste, gdy tekst wybrano z aktu dominującego przy chain_outcome = complementary_parts; "
+            "null = reguła nie miała zastosowania."
+        ),
+    )
     document_lookup: MpzpDocumentLookup | None = Field(
         default=None,
         description="Szukanie uchwały po numerze (RU, dziennik urzędowy), gdy KIMPZP nie podał linku; null = nie szukano.",

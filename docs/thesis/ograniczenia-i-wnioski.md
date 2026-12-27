@@ -81,7 +81,7 @@ Także nieosobowe atrybuty EGiB (pole ewidencyjne, klasoużytki) są niedostępn
 W przebiegach 2026-12-23 i obu z 2026-12-24 (po ponowieniu) klasy stref różnią się od wartości oczekiwanych w czterech przypadkach ([porównanie](../evaluation/results/reference-corpus-v2/live-2026-12-23/comparison.md)):
 
 - `real-045`, `real-048`, `real-049`: w tabeli stref brak pasków poniżej 1–3 m², obecnych w wartościach oczekiwanych. Przyczyną jest przesunięcie o około 4 mm między przeliczeniem układu w aplikacji i na serwerze źródła; aplikacja zachowuje te paski osobno jako resztki topologiczne ([opis](../evaluation/results/reference-corpus-v2/README.md)).
-- `real-007`: inny zestaw symboli MPZP w Krakowie (oczekiwano `KD/L+T`, `U.11`, `ZP.4`; otrzymano `U.9`, `ZP.4`). Przyczyna nie jest tu zbadana.
+- `real-007`: inny zestaw symboli MPZP w Krakowie (oczekiwano `KD/L+T`, `U.11`, `ZP.4`; otrzymano `U.9`, `ZP.4`). Aplikacja pobrała symbole z KIMPZP w 6 punktach działki, a wartość oczekiwana pochodzi z pełnego przecięcia geometrii: `U.11` i `KD/L+T` leżą ponad 12 m od tych punktów, a `U.9` (0,063 m² na działce) wynika z tolerancji zapytania.
 
 Piąta różnica z 2026-12-22, `real-051` (odrzucone całe wydanie POG przez zaokrąglenie udziału ponad 100%), po poprawce `94e883a` nie występuje.
 
@@ -233,12 +233,11 @@ Pytania pochodzą z [planu pracy](../../backlog.md) (sekcja 4).
 W kolejności wynikającej z ograniczeń:
 
 1. Domknięcie dowodów: #358, #359, #355.
-2. Wyjaśnienie różnicy w `real-007`.
-3. Zbiór ślepy i ewaluacja „od działki” (#370, #371), potem przełączenie domyślnego parsera tylko po spełnieniu bramki (#373).
-4. Indeks offline aktów MPZP i przegląd wartości przed włączeniem (#376).
-5. Zgody i licencje danych gmin i dostawców (#374); pilotaż strukturalnego tekstu z dzienników urzędowych (#375).
-6. Model językowy offline jako rozjemca (#372), jeżeli #358 uzasadni dalsze prace nad modelem.
-7. Zakres dodatkowy: rynek i podatki (#324), punkty usług (#325), pozwolenia (#326), własne kafle podkładu (#392).
+2. Zbiór ślepy i ewaluacja „od działki” (#370, #371), potem przełączenie domyślnego parsera tylko po spełnieniu bramki (#373).
+3. Indeks offline aktów MPZP i przegląd wartości przed włączeniem (#376).
+4. Zgody i licencje danych gmin i dostawców (#374); pilotaż strukturalnego tekstu z dzienników urzędowych (#375).
+5. Model językowy offline jako rozjemca (#372), jeżeli #358 uzasadni dalsze prace nad modelem.
+6. Zakres dodatkowy: rynek i podatki (#324), punkty usług (#325), pozwolenia (#326), własne kafle podkładu (#392).
 
 ## 9. Wniosek końcowy
 

@@ -1,6 +1,6 @@
 {
  "schema": "labels/1",
- "version": "2026-12-27.1",
+ "version": "2026-12-27.2",
  "description": "Jeden słownik etykiet prezentacyjnych (backend, frontend, raport PDF, eksporty). Wartości kontraktu API pozostają kodami — etykiety służą wyłącznie prezentacji.",
  "terms": {
   "gdos": "GDOŚ",
@@ -411,6 +411,7 @@
    "ACCESSIBILITY_STOPS_NOT_IMPORTED": "przystanki nie są importowane (klasa BDOT10k) — kategoria niepoliczona, to nie jest brak przystanków",
    "MPZP_ACT_CHAIN_UNRESOLVED": "Łańcuch aktów nierozstrzygnięty: akty mogą się nakładać, dane nie wskazują obowiązującego.",
    "MPZP_ACT_CHAIN_COMPLEMENTARY_PARTS": "Akty obejmują rozłączne części działki — brak jednego tekstu dla całej działki.",
+   "MPZP_DOMINANT_ACT_PARTIAL_COVERAGE": "Odczytano tekst aktu obejmującego przeważającą część działki — parametry nie dotyczą całej działki.",
    "MPZP_ACT_TEXT_MAY_BE_AMENDED": "Obowiązują zmiany planu, a tekst jednolity nie jest dostępny: odczytano uchwałę bazową, więc wartości mogą być nieaktualne.",
    "MPZP_DOCUMENT_WITHOUT_ZONE_SYMBOL": "Uchwała jest znana, ale symbolu strefy działki nie ustalono.",
    "MPZP_DOCUMENT_OR_SYMBOL_MISSING": "Brak adresu dokumentu w żadnym kanale.",

@@ -14,6 +14,7 @@ import { capitalizeFirst, label as codeLabel, plainWarning } from "@/lib/labels"
 import { consolidateWarnings } from "@/lib/warnings";
 import { gapText } from "@/lib/riskLayers";
 import { actLinks, statusPresentation } from "@/lib/mpzpActs";
+import { dominantNote } from "@/lib/mpzpChain";
 import { UNCONFIRMED_NOTE, isInForceUnconfirmed } from "@/lib/mpzpUnconfirmed";
 import { legalStatusShort, coverageStatusLabel, pogZoneShareNote } from "@/lib/pogStatus";
 import { QUALITY_SECTION_LABELS } from "@/lib/quality";
@@ -103,7 +104,8 @@ function mpzpOutcome(result: AnalyzeResponse): TopicOutcome {
     const manual = zones.some((zone) => zone.assignment_method === "manual_user_input")
       ? " — symbol podany ręcznie, udział w działce nieustalony"
       : "";
-    return { known: `${noun} ${shown.join(", ")}${more}${manual}`, unknown: unconfirmed };
+    const unknown = [unconfirmed, dominantNote(result.mpzp_status)].filter(Boolean).join("; ") || undefined;
+    return { known: `${noun} ${shown.join(", ")}${more}${manual}`, unknown };
   }
 
   if (result.manual_zone_required) {

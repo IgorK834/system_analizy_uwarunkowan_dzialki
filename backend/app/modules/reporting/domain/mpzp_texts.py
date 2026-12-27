@@ -78,6 +78,19 @@ AMENDED_TEXT_NOTE: Final[str] = (
     "nieaktualne. Sprawdź zmiany z listy poniżej."
 )
 
+DOMINANT_TEXT_ACT_LABEL: Final[str] = "Akt, którego tekst odczytano (tylko część działki)"
+DOMINANT_READY_MESSAGE: Final[str] = "Wybrano tekst aktu obejmującego przeważającą część działki — nie całą działkę."
+
+
+def dominant_note(response: Any) -> str | None:
+    """Zastrzeżenie aktu dominującego (``mpzp-dominant-act``) dla każdego miejsca, które pokazuje parametry MPZP."""
+    state = response.mpzp_status
+    selection = state.document_selection if state is not None else None
+    if selection is None or selection.dominant_act is None:
+        return None
+    return str(selection.dominant_act.message)
+
+
 STEP_ROLE_LABELS: Final[dict[str, str]] = {"plan": "Plan", "amendment": "Zmiana planu", "repeal": "Uchylenie"}
 STEP_STATE_LABELS: Final[dict[str, str]] = {
     "in_force": "obowiązuje na dzień analizy",

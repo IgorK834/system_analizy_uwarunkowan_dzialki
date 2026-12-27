@@ -200,6 +200,10 @@ def _mpzp(response: Mapping[str, Any]) -> dict[str, Any]:
         "acts": response.get("mpzp_acts") or [],
         "selected_act": discovery.get("selected_act"),
     }
+    # Tylko gdy reguła zadziałała: brak klucza nie tworzy różnicy względem zapisów sprzed reguły.
+    dominant = (_as_dict(status.get("document_selection")) or {}).get("dominant_act")
+    if dominant:
+        data["dominant_act"] = dominant
     return _entry(status.get("status"), data)
 
 

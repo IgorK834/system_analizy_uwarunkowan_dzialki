@@ -2189,6 +2189,19 @@ export type MpzpDocumentSelection = {
   zone_symbols: string[];
   zone_symbols_channel: MpzpActChannel | null;
   chain: MpzpChainAct[];
+  /** Tekst wybrano z aktu dominującego (ADR-036): parametry nie dotyczą całej działki. Brak w starszych zapisach. */
+  dominant_act?: MpzpDominantAct | null;
+};
+
+export type MpzpDominantAct = {
+  rule_version: string;
+  threshold_pct: number;
+  act: string;
+  share_pct: number;
+  remaining_pct: number;
+  other_acts: { act: string; share_pct: number }[];
+  /** Zastrzeżenie z backendu — to samo w UI, PDF i CSV. */
+  message: string;
 };
 
 /** Rozłączny stan ustalenia MPZP z kodem powodu i stanem kanałów (AU-103). */

@@ -179,7 +179,14 @@ function zoneParameterCell(
   const gap = mpzpGap(result);
   if (gap) return missing(gap);
   const zone = dominantZone(result).zone as MpzpZoneResult;
-  return numberCell(pick(zone), unit, "parametr nieustalony w planie (null, nie 0)");
+  return partialParcel(result, numberCell(pick(zone), unit, "parametr nieustalony w planie (null, nie 0)"));
+}
+
+/** Wartość z tekstu aktu dominującego dotyczy tylko części działki — komórka porównania musi to mówić. */
+function partialParcel(result: AnalyzeResponse, cell: CompareCell): CompareCell {
+  const dominant = result.mpzp_status?.document_selection?.dominant_act;
+  if (!dominant || cell.state !== "value") return cell;
+  return { ...cell, text: `${cell.text} (tylko dla części działki objętej aktem ${dominant.act}: ${NUMBER.format(dominant.share_pct)}%)` };
 }
 
 function mpzpRows(): RowSpec[] {
@@ -192,7 +199,7 @@ function mpzpRows(): RowSpec[] {
       kind: "text",
       cell: (r) => {
         const gap = mpzpGap(r);
-        return gap ? missing(gap) : textCell((dominantZone(r).zone as MpzpZoneResult).zone_symbol);
+        return gap ? missing(gap) : partialParcel(r, textCell((dominantZone(r).zone as MpzpZoneResult).zone_symbol));
       },
     },
     {

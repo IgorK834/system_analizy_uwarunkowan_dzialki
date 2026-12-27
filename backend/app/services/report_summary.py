@@ -162,7 +162,8 @@ def _mpzp_outcome(response: AnalyzeResponse) -> _Outcome:
             if any(zone.assignment_method == "manual_user_input" for zone in zones)
             else ""
         )
-        return _Outcome(known=f"{noun} {shown}{more}{manual}", unknown=_unconfirmed(response))
+        notes = [note for note in (_unconfirmed(response), mt.dominant_note(response)) if note]
+        return _Outcome(known=f"{noun} {shown}{more}{manual}", unknown="; ".join(notes) or None)
     if response.manual_zone_required:
         return _Outcome(unknown="wymagany ręcznie podany symbol strefy — analiza wstrzymana")
 

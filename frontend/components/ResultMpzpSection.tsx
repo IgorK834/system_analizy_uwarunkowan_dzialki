@@ -3,6 +3,7 @@ import { MpzpDiscoveryCard } from "@/components/MpzpDiscoveryCard";
 import { MpzpDocumentSelectionCard } from "@/components/MpzpDocumentSelectionCard";
 import { MpzpStatusBanner } from "@/components/MpzpStatusBanner";
 import { MpzpZoneCard } from "@/components/MpzpZoneCard";
+import { dominantNote } from "@/lib/mpzpChain";
 import { isInForceUnconfirmed } from "@/lib/mpzpUnconfirmed";
 import type { MpzpActResult, MpzpDiscoverySection, MpzpStatus, MpzpZoneResult } from "@/lib/types";
 
@@ -19,6 +20,7 @@ export function MpzpSection({
 }) {
   const hasActs = acts.length > 0 || (discovery?.acts.length ?? 0) > 0;
   const unconfirmed = isInForceUnconfirmed(status?.reason_codes);
+  const partial = dominantNote(status);
   return (
     <section className="result-section" aria-label="Strefy MPZP">
       <h3>MPZP</h3>
@@ -28,6 +30,11 @@ export function MpzpSection({
         <p className="section-empty" data-testid="mpzp-zones-empty">
           Nie ustalono stref MPZP przecinających działkę.
           {hasActs ? " Poniżej akty planów wskazane przez źródła (akt nie jest strefą)." : ""}
+        </p>
+      )}
+      {zones.length > 0 && partial && (
+        <p className="manual-review" role="note" data-testid="mpzp-zones-dominant">
+          {partial}
         </p>
       )}
       {zones.length > 0 && (

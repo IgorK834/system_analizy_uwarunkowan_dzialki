@@ -65,7 +65,9 @@ from app.modules.planning.infrastructure.ru_mpzp_acts import (
 from app.schemas.analyze import (
     MpzpActAmendment,
     MpzpActResult,
+    MpzpActShare,
     MpzpChainAct,
+    MpzpDominantAct,
     MpzpChainStep,
     MpzpChannelStatus,
     MpzpDocumentLookup,
@@ -150,6 +152,8 @@ class MpzpActsResolution:
     kimpzp_zone_symbols: tuple[str, ...] = ()
     # RU nie odpowiedział w całości: żaden akt ani strefa nie może być przedstawiony jako potwierdzony.
     in_force_unconfirmed: bool = False
+    # Strefy z lokalnego wektora gminy mają własne akty i geometrię: tekst aktu dominującego nie jest wtedy wybierany.
+    has_local_zones: bool = False
 
     @property
     def selected(self) -> MpzpActRecord | None:
@@ -642,6 +646,21 @@ def document_lookup_model(result: ResolutionLookupResult | None) -> MpzpDocument
     )
 
 
+def _dominant_act_model(candidate: DocumentCandidate) -> MpzpDominantAct | None:
+    dominant = candidate.chain.dominant
+    if dominant is None:
+        return None
+    return MpzpDominantAct(
+        rule_version=dominant.rule_version,
+        threshold_pct=dominant.threshold_pct,
+        act=dominant.label,
+        share_pct=dominant.share_pct,
+        remaining_pct=dominant.remaining_pct,
+        other_acts=[MpzpActShare(act=item.label, share_pct=item.share_pct) for item in dominant.other_acts],
+        message=dominant.message,
+    )
+
+
 def document_selection_model(candidate: DocumentCandidate) -> MpzpDocumentSelection:
     """Wybór dokumentu (łańcuch aktów, kanały adresu i symbolu) w kształcie odpowiedzi API (MP-05)."""
     chain = candidate.chain
@@ -661,6 +680,7 @@ def document_selection_model(candidate: DocumentCandidate) -> MpzpDocumentSelect
         zone_symbols=list(candidate.symbols),
         zone_symbols_channel=candidate.symbols_channel,
         document_lookup=document_lookup_model(candidate.act.document_lookup if candidate.act else None),
+        dominant_act=_dominant_act_model(candidate),
         chain=[
             MpzpChainAct(
                 label=item.label,

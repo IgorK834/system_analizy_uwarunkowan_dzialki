@@ -91,11 +91,18 @@ def test_successor_on_the_edge_does_not_remove_the_act_covering_the_rest() -> No
     assert "MPZP_ACT_REPEAL_DOCUMENT_UNMATCHED" not in acts["A/1/2009"].reason_codes
     assert acts["A/1/2009"].manual_review_required is True
     assert acts["A/1/2009"].intersection is not None and acts["A/1/2009"].intersection.pct == 98.0
-    assert resolution.selected is None
+    assert resolution.selected is None  # pierwszeństwo bez zmian: żaden akt nie jest sam dla działki
+    # 98% działki: tekst A czytany z zastrzeżeniem o pozostałych 2% (reguła aktu dominującego, ADR-036).
     candidate = select_document_candidate(resolution)
-    assert candidate.outcome == "complementary_parts" and candidate.url is None and candidate.act is None
-    assert candidate.chain.outcome == "complementary_parts"
-    assert candidate.message is not None and "uchylająca A/1/2009 obejmuje tylko część" in candidate.message
+    assert candidate.act is not None and candidate.act.resolution_number == "A/1/2009"
+    assert candidate.chain.outcome == "complementary_parts" and candidate.chain.dominant is not None
+    assert "Nie dotyczą pozostałych 2,00% działki" in candidate.chain.dominant.message
+    # Poniżej progu dalej brak wyboru tekstu i informacja o częściowym uchyleniu.
+    below = select_document_candidate(
+        _resolution([_act("A/1/2009", _strip(0, 90), "B/2/2011"), _act("B/2/2011", _strip(90, 100))])
+    )
+    assert below.outcome == "complementary_parts" and below.url is None and below.act is None
+    assert below.message is not None and "uchylająca A/1/2009 obejmuje tylko część" in below.message
     status = service.build_mpzp_status(resolution, has_zones=False, manual_zone_required=False)
     assert isinstance(status, MpzpStatus) and status.precedence_rule_version == "mpzp-act-precedence/1.2"
     assert status.status == "available"

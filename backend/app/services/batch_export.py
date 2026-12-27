@@ -74,6 +74,10 @@ def _summary_row(item: BatchItemView, response: AnalyzeResponse | None, report_f
         state = response.mpzp_status
         if row["mpzp_zones"] and state is not None and MPZP_RU_IN_FORCE_UNCONFIRMED in state.reason_codes:
             row["mpzp_zones"] += " (obowiązywanie niepotwierdzone)"
+        dominant = state.document_selection.dominant_act if state is not None and state.document_selection else None
+        if dominant is not None:
+            # Także bez stref: wiersz musi mówić, że tekst i parametry nie dotyczą całej działki.
+            row["mpzp_zones"] = f"{row['mpzp_zones'] or 'brak stref'} ({dominant.message})"
         if response.pog is not None:
             row["pog_legal_status"] = response.pog.legal_status
             row["pog_coverage_status"] = response.pog.coverage_status

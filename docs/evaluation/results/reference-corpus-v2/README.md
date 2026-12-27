@@ -82,3 +82,11 @@ Natura 2000 o tej samej nazwie, a wartość oczekiwana ma jeden obiekt. To róż
 rozstrzygnięto. Badanie offline (`--study`) na korpusie 1.0: `real-007` ma dwie strefy tej samej klasy, więc zgodność
 pól zmienia się z 0,973631 (480/493) na 0,973415 (476/489), a liczba porównań udziałów z 49 na 47; skrót
 `substantive_sha256` jest inny. Wyników w `reproducibility/` nie przepisano.
+
+## Przyczyna różnicy w `real-007`
+
+`real-007` (Kraków): oczekiwane strefy `KD/L+T`, `U.11`, `ZP.4`; aplikacja zwróciła `U.9` i `ZP.4`. To nie jest błąd korpusu ani zmiana planu:
+ponowny odczyt WFS z 2026-12-23 odtwarza powierzchnie. Bez lokalnego wektora stref aplikacja pobiera symbole z KIMPZP GetFeatureInfo w 6 punktach
+działki, a korpus powstał z pełnego przecięcia geometrii. `U.11` i `KD/L+T` leżą ponad 12 m od każdego z tych punktów, więc nie zostały odpytane.
+`U.9` (0,063 m² na działce) pochodzi z tolerancji zapytania: leży 1,63 m od jednego z punktów. Lista stref z punktów może być więc niepełna.
+Wartości oczekiwanych nie zmieniono.

@@ -129,7 +129,10 @@ from app.services.mpzp_fetch import DocumentBlob, fetch_mpzp_document
 from app.schemas.mpzp import MpzpParseResult
 from app.services.mpzp_parser import parse_mpzp_document
 from app.shared.zone_symbol import same_zone_symbol
-from app.modules.planning.domain.mpzp_act_chain import MPZP_ACT_TEXT_MAY_BE_AMENDED
+from app.modules.planning.domain.mpzp_act_chain import (
+    MPZP_ACT_TEXT_MAY_BE_AMENDED,
+    MPZP_DOMINANT_ACT_PARTIAL_COVERAGE,
+)
 from app.services.mpzp_index import INDEX_AMENDMENTS_APPLIED, annotate_zone_with_index, serve_or_enqueue, spec_from_analysis
 from app.services.mpzp_parser_options import build_mpzp_parser_options
 from app.modules.planning.application.llm_pipeline import BudgetTracker
@@ -523,6 +526,9 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     if mpzp_acts is None:
         # Pusta tabela przy stanie „ustalono akt” udawałaby brak aktów: cały MPZP przechodzi w „nie ustalono”.
         resolution, mpzp_acts = unresolved_resolution(parcel_geometry), []
+    has_vector_zones = vector is not None and bool(vector.positive_zones)
+    # Strefy z wektora niosą własne akty i udziały, więc reguła aktu dominującego ich nie dotyczy (ADR-036).
+    resolution = replace(resolution, has_local_zones=has_vector_zones)
     # Akt rozstrzygnięty regułą pierwszeństwa (np. KIMPZP: dwa obowiązujące, RU: jeden utracił moc) zastępuje
     # brak wyboru z AU-004; przy braku rozstrzygnięcia dokument nadal nie jest wybierany po cichu.
     candidate = select_document_candidate(resolution)
@@ -549,7 +555,6 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         sources.append(resolution.sources["mpzp_ru"])
     sources.extend(lookup_sources)
 
-    has_vector_zones = vector is not None and bool(vector.positive_zones)
     if not has_vector_zones and discovery is not None and discovery.brak_wektorow:
         pog, scenario_warnings = _apply_pog_scenario(
             pog, ouz_status, [], as_of=mpzp_as_of, parcel_area_sqm=metrics.area_sqm
@@ -560,6 +565,10 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             "mpzp_document_pin", _pin_pending_document(discovery.uchwala_url, parcel_identifier)
         )
         warnings.extend(pending_warnings)
+        # Symbol ze wskazania ręcznego zostanie odczytany z tekstu aktu dominującego — zastrzeżenie zostaje w zapisie.
+        warnings.extend(
+            item for item in _candidate_warnings(candidate) if item.code == MPZP_DOMINANT_ACT_PARTIAL_COVERAGE
+        )
         warnings.append(
             WarningMessage(
                 code="MPZP_MANUAL_ZONE_REQUIRED",

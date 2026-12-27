@@ -148,3 +148,21 @@ automatycznie; komunikat mówi, że uchylenie obejmuje tylko część obszaru. `
 **Otwarte.** (1) Czy akt obejmujący prawie całą działkę ma być czytany mimo skrawka drugiego aktu (dziś nie — brak uzgodnionego progu).
 (2) Strefy z lokalnego importu wektorowego nie są filtrowane przez regułę pierwszeństwa (tak jak w 1.1). (3) Zakres uchylenia z tekstu uchwały
 nie jest odczytywany; porównywana jest tylko geometria z RU.
+
+## Aneks 2026-12-27 (2): tekst aktu dominującego (`mpzp-dominant-act/1.0`)
+
+**Decyzja właściciela (2026-12-27):** gdy jeden akt obejmuje prawie całą działkę, a drugi tylko skrawek, parametry są czytane z aktu dominującego.
+Rozstrzyga to punkt (1) z listy „Otwarte” poprzedniego aneksu.
+
+**Reguła.** Tekst aktu jest wybierany, gdy obejmuje on co najmniej 95% działki (`DOMINANT_ACT_MIN_SHARE_PCT`, włącznie), a każdy akt uczestniczący ma
+geometrię, status `binding` i pierwszeństwo `complementary`. Regułę blokują: nieznany zakres uchylenia, nieudany albo niepełny odczyt RU, akt z RU
+o nieużytecznej geometrii, który może obowiązywać, oraz strefy z lokalnego importu wektorowego. Wynik łańcucha pozostaje `complementary_parts`.
+
+**Zastrzeżenie.** `document_selection.dominant_act` podaje wybrany akt, jego udział, resztę działki, której parametry nie dotyczą, i pozostałe akty.
+Ten sam tekst jest w API (`MPZP_DOMINANT_ACT_PARTIAL_COVERAGE`), interfejsie, PDF i CSV. Udział strefy w działce pozostaje nieustalony (`null`).
+Dokument uchylający bez następcy nie blokuje reguły, ale jest wymieniony w zastrzeżeniu.
+
+**Do potwierdzenia.** Próg 95% jest wartością roboczą, nie ustaloną przez właściciela. Przy obszarze z wielu działek pozostałe 5% może być całą małą działką.
+
+**Kompletność.** Reguła `completeness/1.8` pozostaje bez zmian (decyzja właściciela z 2026-12-27). Strefa z symbolu punktowego liczy się jako sprawdzona
+sekcja MPZP także bez odczytanych parametrów, więc `complete` nie oznacza, że parametry są znane.

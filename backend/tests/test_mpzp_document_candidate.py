@@ -381,7 +381,7 @@ def test_status_carries_the_document_selection_and_acts_carry_the_channel() -> N
     assert selection.document_url == BIELSKO_RU_TEXT and selection.document_channel == "mpzp_ru"
     assert selection.zone_symbols == [] and selection.zone_symbols_channel is None
     assert selection.text_act == "LIII/749/1998" and selection.chain_outcome == "single"
-    assert selection.as_of == AS_OF and selection.chain_rule_version == "mpzp-act-chain/1.0"
+    assert selection.as_of == AS_OF and selection.chain_rule_version == "mpzp-act-chain/1.1"
     assert [step.role for step in selection.chain[0].steps] == ["plan", "amendment"]
     (act,) = service.acts_to_contract(resolution)
     assert act.document_channel == "mpzp_ru" and act.document_url == BIELSKO_RU_TEXT
