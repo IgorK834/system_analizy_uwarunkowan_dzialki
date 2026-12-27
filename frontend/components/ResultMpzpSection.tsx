@@ -1,6 +1,7 @@
 import { MpzpActsList } from "@/components/MpzpActsList";
 import { MpzpDiscoveryCard } from "@/components/MpzpDiscoveryCard";
 import { MpzpDocumentSelectionCard } from "@/components/MpzpDocumentSelectionCard";
+import { MpzpMunicipalSymbolsCard } from "@/components/MpzpMunicipalSymbolsCard";
 import { MpzpStatusBanner } from "@/components/MpzpStatusBanner";
 import { MpzpZoneCard } from "@/components/MpzpZoneCard";
 import { dominantNote } from "@/lib/mpzpChain";
@@ -25,6 +26,7 @@ export function MpzpSection({
     <section className="result-section" aria-label="Strefy MPZP">
       <h3>MPZP</h3>
       <MpzpStatusBanner status={status} />
+      <MpzpMunicipalSymbolsCard section={status?.municipal_symbols} />
       <MpzpDocumentSelectionCard selection={status?.document_selection} acts={acts} />
       {zones.length === 0 && (
         <p className="section-empty" data-testid="mpzp-zones-empty">

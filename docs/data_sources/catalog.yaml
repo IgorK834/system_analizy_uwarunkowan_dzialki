@@ -273,6 +273,119 @@ sources:
     redistribution_note: >-
       Usluga przegladania, tresc planow pochodzi od gmin (prawa podmiotow publikujacych). Tylko warstwy pochodne; zasady buforowania kafli: docs/data_sources/wms-tile-caching.md. Zapytanie: docs/data_sources/redistribution-queries/01-gugik.md.
 
+  # --- Symbole stref MPZP z otwartych usług miejskich (ADR-076): tylko Wrocław i Poznań ---
+  - source_id: mpzp_symbols_wroclaw
+    name: "Wydzielenia planów miejscowych Wrocławia (WFS)"
+    owner: "Urząd Miejski Wrocławia, Biuro Rozwoju Wrocławia"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wfs
+    capabilities_url: >-
+      https://gis1.um.wroc.pl/arcgis/services/ogc/OGC_mpzp/MapServer/WFSServer?service=WFS&request=GetCapabilities
+    type_names:
+      - "OGC_mpzp:tereny"
+      - "OGC_mpzp:obowiazujace_plany_miejscowe"
+    source_crs: "EPSG:2177"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["026401"]
+    license: >-
+      Strona zasobów geoportalu Wrocławia, warunki wykorzystania i przetwarzania usług OGC_mpzp: „brak ograniczeń”
+      (odczyt 2026-12-27).
+    attribution: "Źródło: Urząd Miejski Wrocławia, Biuro Rozwoju Wrocławia (usługa WFS ustaleń planów miejscowych)."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    last_manual_verification: 2026-12-27
+    resources:
+      - role: zones
+        access_type: wfs
+        url: "https://gis1.um.wroc.pl/arcgis/services/ogc/OGC_mpzp/MapServer/WFSServer"
+        type_name: "OGC_mpzp:tereny"
+        protocol_version: "1.1.0"
+        source_crs: "EPSG:2177"
+        field_mapping:
+          symbol: "symbol_terenu"
+          plan_key: "nr_planu"
+          legend: "opis_w_legendzie"
+      - role: boundaries
+        access_type: wfs
+        url: "https://gis1.um.wroc.pl/arcgis/services/ogc/OGC_mpzp/MapServer/WFSServer"
+        type_name: "OGC_mpzp:obowiazujace_plany_miejscowe"
+        protocol_version: "1.1.0"
+        source_crs: "EPSG:2177"
+        field_mapping:
+          plan_key: "nr_planu"
+          resolution: "uchwalenie_uchwala"
+    notes: >-
+      Tylko symbol strefy i numer uchwały planu; parametry czyta się z tekstu uchwały (ADR-076). Opis usługi
+      zastrzega, że część ustaleń pochodzi z wektoryzacji starszych rysunków (nierówna dokładność), a formalnym
+      źródłem prawa pozostaje oryginalny rysunek planu. Zarządzenie Prezydenta Wrocławia nr 4746/08 o SIP (link na
+      stronie zasobów) nie dało się odczytać maszynowo.
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://geoportal.wroclaw.pl/zasoby/"
+        retrieved_on: 2026-12-27
+        basis: official_terms
+        statement: "Wpisy uslug WMS i WFS ustalen miejscowych planow (OGC_mpzp) maja warunki wykorzystania i przetwarzania: brak ograniczen."
+
+  - source_id: mpzp_symbols_poznan
+    name: "Wydzielenia planów miejscowych Poznania (WFS)"
+    owner: "Miejska Pracownia Urbanistyczna w Poznaniu"
+    status: production
+    production_ready: true
+    contract_confirmed: true
+    access_type: wfs
+    capabilities_url: >-
+      https://gis.mpu.pl/server/services/Hosted/ZbiorDanychPrzestrzennychMPZP/MapServer/WFSServer?service=WFS&request=GetCapabilities
+    type_names:
+      - "ZbiorDanychPrzestrzennychMPZP:app.WydzieleniePlanistyczne.MPZP"
+      - "ZbiorDanychPrzestrzennychMPZP:app.AktPlanowaniaPrzestrzennego.MPZP"
+    source_crs: "EPSG:2177"
+    target_crs: "EPSG:2180"
+    teryt_scope: ["306401"]
+    license: >-
+      Warunki ponownego wykorzystywania informacji Miejskiej Pracowni Urbanistycznej w Poznaniu (ustawa o otwartych
+      danych): bezpłatnie, z podaniem pełnej nazwy MPU, dat wytworzenia i pozyskania, adnotacji o przetworzeniu oraz
+      wyłączenia odpowiedzialności MPU.
+    attribution: "Źródło: Miejska Pracownia Urbanistyczna w Poznaniu."
+    expected_update_interval: "not_published"
+    sla: "not_published"
+    last_manual_verification: 2026-12-27
+    resources:
+      - role: zones
+        access_type: wfs
+        url: "https://gis.mpu.pl/server/services/Hosted/ZbiorDanychPrzestrzennychMPZP/MapServer/WFSServer"
+        type_name: "ZbiorDanychPrzestrzennychMPZP:app.WydzieleniePlanistyczne.MPZP"
+        protocol_version: "2.0.0"
+        source_crs: "EPSG:2177"
+        field_mapping:
+          symbol: "symb_t_o"
+          plan_key: "MPZP_SYM"
+      - role: boundaries
+        access_type: wfs
+        url: "https://gis.mpu.pl/server/services/Hosted/ZbiorDanychPrzestrzennychMPZP/MapServer/WFSServer"
+        type_name: "ZbiorDanychPrzestrzennychMPZP:app.AktPlanowaniaPrzestrzennego.MPZP"
+        protocol_version: "2.0.0"
+        source_crs: "EPSG:2177"
+        field_mapping:
+          plan_key: "lokalnyId"
+          plan_key_prefix: "P_"
+          resolution: "tytul"
+          version: "wersjaId"
+    notes: >-
+      Usługi publikuje strona MPU „Dane przestrzenne” (https://www.mpu.pl/mim/wortals/mpu/-,p,57013,66975.html);
+      GetCapabilities ma puste Fees i AccessConstraints. Wydzielenie łączy się z planem: MPZP_SYM = lokalnyId bez
+      przedrostka „P_”; numer uchwały pochodzi z tytułu aktu. Cztery warunki MPU są wypełniane w zastrzeżeniu wyniku
+      (ADR-076).
+    redistribution: derived_only
+    redistribution_owner_confirmed: false
+    redistribution_evidence:
+      - url: "https://www.mpu.pl/mim/wortals/mpu/-,p,56995,58171,64222.html"
+        retrieved_on: 2026-12-27
+        basis: official_terms
+        statement: "MPU zezwala na bezplatne ponowne wykorzystywanie informacji pod warunkami: pelna nazwa MPU jako zrodlo, daty wytworzenia i pozyskania, adnotacja o przetworzeniu i o wylaczeniu odpowiedzialnosci MPU."
+
   - source_id: mpzp_ru
     name: "Miejscowe plany zagospodarowania przestrzennego — Rejestr Urbanistyczny"
     owner: "Ministerstwo Rozwoju i Technologii / właściwe jednostki samorządu terytorialnego"

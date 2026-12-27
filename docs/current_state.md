@@ -1899,3 +1899,10 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 * **Na żywych usługach (Legnica):** wybór i zastrzeżenie działają, ale **parametrów `MU9.9` nie odczytano** — adres tekstu z RU (`/repository/<uuid>`) zwraca powłokę HTML aplikacji, a nie uchwałę (`ZONE_NOT_IN_DOCUMENT`), a KIMPZP nie podaje linku do tekstu. Istniejące ograniczenie toru dokumentu, niezmienione w tym zadaniu.
 * **Skutek dla kompletności (właściciel zdecydował 2026-12-27: reguła bez zmian):** według niezmienionych reguł strefa z dokumentu — także bez odczytanych parametrów — daje sekcji MPZP stan `checked` zamiast `missing`, więc analiza, której brakowało tylko MPZP, staje się `complete`.
 * **Sprawdzone:** testy celowane backendu, `ruff`, baza mypy, frontend (lint, typy, 1316 testów, build). Pełny zestaw backendu i E2E do wykonania po scaleniu.
+
+## 2026-12-27 — Symbol strefy MPZP z usług planów Wrocławia i Poznania (t422)
+
+* **Zmiana (ADR-076):** dla gmin 026401 i 306401 symbol strefy jest czytany z WFS miasta (udział z przecięcia wielokąta działki); gdy numer uchwały planu z usługi jest numerem aktu z RU/KIMPZP, parametry czyta istniejący tor dokumentu. W innym przypadku symbol jest tylko informacją z zastrzeżeniem. Wynik: `mpzp_status.municipal_symbols`, UI, PDF (tabela 3.9), CSV (`mpzp_municipal_symbols`). `MPZP_RESULT_SCHEMA_VERSION` 3.9, bez migracji. Wyłącznik `MUNICIPAL_ZONE_SYMBOLS_ENABLED`.
+* **Na żywo (działki korpusu):** Poznań 3/3 — plan zgodny, parametry odczytane (nie porównano ręcznie z uchwałami). Wrocław: `026401_1.0051.46` plan zgodny (`WS`), ale link z RU zwraca HTML, więc parametrów brak; dwie pozostałe działki bez wydzieleń i aktu.
+* **Do decyzji właściciela:** punkty „Do potwierdzenia” w ADR-076.
+* **Sprawdzone:** testy celowane backendu, `ruff`, baza mypy, frontend (lint, typy, testy, build). Pełny zestaw backendu i E2E niewykonane.

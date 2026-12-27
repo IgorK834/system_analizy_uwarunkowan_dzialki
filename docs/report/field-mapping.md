@@ -130,6 +130,8 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `mpzp_status.document_selection.zone_symbols[]` | 3 | Tabela 3.8 — „Symbole stref” (albo „nie ustalono”, gdy uchwała jest znana, a symbolu brak) | fakt źródłowy |
 | `mpzp_status.document_selection.zone_symbols_channel` | 3 | Tabela 3.8 — kanał symboli stref w nawiasie przy symbolach | fakt źródłowy |
 | `mpzp_status.document_selection.dominant_act.*` | 3 | Tabela 3.8 i tabela stref — zastrzeżenie aktu dominującego (reguła mpzp-dominant-act): wybrany akt, jego udział, reszta działki, której parametry nie dotyczą, i pozostałe akty | wynik obliczenia |
+| `mpzp_status.municipal_symbols.source.*` | 9 | Tabela 3.9 — usługa planów miasta; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
+| `mpzp_status.municipal_symbols.*` | 3 | Tabela 3.9 — symbole stref z usługi planów miasta (ADR-076): wynik i zastrzeżenie (ten sam tekst co w interfejsie), źródło z datami, numery uchwał i udziały symboli | fakt źródłowy |
 | `mpzp_status.document_selection.*` | 3 | Tabela 3.8 — wybór dokumentu uchwały: wynik i komunikat (ten sam tekst co w interfejsie), akt z tekstem właściwym, stan na dzień, reguła i kody powodu, łańcuch aktów (plan, zmiany, uchylenia) ze stanem na dzień analizy i uwagą „MPZP_ACT_TEXT_MAY_BE_AMENDED” | wynik obliczenia |
 | `mpzp_status.*` | 3 | Ramka „Stan ustalenia MPZP” na początku sekcji 3 (stan, etykieta, komunikat, kod powodu) i Tabela 3.7 (zgodność kanałów, wersja reguły pierwszeństwa) | metadane |
 | `mpzp_discovery.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
@@ -374,4 +376,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 2148.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 2175.

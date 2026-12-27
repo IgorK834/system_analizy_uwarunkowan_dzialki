@@ -77,7 +77,7 @@ class DocumentCandidate:
     url: str | None = None
     url_channel: ActChannel | None = None
     symbols: tuple[str, ...] = ()
-    symbols_channel: ActChannel | None = None
+    symbols_channel: ActChannel | Literal["municipal_wfs"] | None = None
     reason_codes: tuple[str, ...] = ()
     message: str | None = None
 
@@ -227,6 +227,8 @@ def select_document_candidate(
     assert act is not None
     url = usable_text_url(act)
     symbols, symbols_channel = _symbols_for(resolution, act)
+    if not symbols and resolution.municipal_zone_symbols:
+        symbols, symbols_channel = resolution.municipal_zone_symbols, "municipal_wfs"
     plan = f"plan {act.resolution_number}" if act.resolution_number else "plan bez numeru uchwały"
     codes = tuple(dict.fromkeys([*chain.reason_codes, *act.reason_codes]))
     common = {

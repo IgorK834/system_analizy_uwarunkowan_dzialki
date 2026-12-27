@@ -243,6 +243,11 @@ FIELD_MAPPINGS: Final[tuple[FieldMapping, ...]] = (
     _m("mpzp_status.document_selection.dominant_act.*", "mpzp",
        "Tabela 3.8 i tabela stref — zastrzeżenie aktu dominującego (reguła mpzp-dominant-act): wybrany akt, jego udział, "
        "reszta działki, której parametry nie dotyczą, i pozostałe akty", "computed"),
+    _m("mpzp_status.municipal_symbols.source.*", "sources", f"Tabela 3.9 — usługa planów miasta; {_SOURCES_TABLE}",
+       "source_fact"),
+    _m("mpzp_status.municipal_symbols.*", "mpzp",
+       "Tabela 3.9 — symbole stref z usługi planów miasta (ADR-076): wynik i zastrzeżenie (ten sam tekst co w "
+       "interfejsie), źródło z datami, numery uchwał i udziały symboli", "source_fact"),
     _m("mpzp_status.document_selection.*", "mpzp",
        "Tabela 3.8 — wybór dokumentu uchwały: wynik i komunikat (ten sam tekst co w interfejsie), akt z tekstem "
        "właściwym, stan na dzień, reguła i kody powodu, łańcuch aktów (plan, zmiany, uchylenia) ze stanem na dzień "

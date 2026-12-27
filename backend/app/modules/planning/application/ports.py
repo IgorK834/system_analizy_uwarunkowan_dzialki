@@ -11,7 +11,10 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any, Protocol, runtime_checkable
 
+from shapely.geometry.base import BaseGeometry
+
 from app.modules.planning.domain.kimpzp_discovery import KimpzpPointResult
+from app.modules.planning.domain.municipal_zone_symbols import ZoneSymbolsResponse
 from app.modules.planning.domain.mpzp_acts import (
     RuActRecord,
     RuDocumentRecord,
@@ -305,6 +308,16 @@ class RuRelatedResponse:
     unresolved_drawings: tuple[str, ...] = ()
     sources: tuple[Provenance, ...] = ()
     error_codes: tuple[str, ...] = ()
+
+
+@runtime_checkable
+class MunicipalZoneSymbolsSource(Protocol):
+    """Port symboli stref z otwartej usługi planów miasta (ADR-076); wywołanie blokujące."""
+
+    source_url: str
+
+    def fetch(self, parcel: BaseGeometry) -> ZoneSymbolsResponse:
+        """Wydzielenia i plany przy działce (EPSG:2180); błąd to ``error_code``, nie wyjątek."""
 
 
 @runtime_checkable

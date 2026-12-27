@@ -1,6 +1,6 @@
 import { hasLabel, label } from "@/lib/labels";
 import type {
-  MpzpActChannel,
+  MpzpActChannel, MpzpSymbolChannel,
   MpzpActResult,
   MpzpChainStep,
   MpzpDocumentSelection,
@@ -11,12 +11,13 @@ import type {
  * adres tekstu, łańcuch aktów (plan, zmiany, uchylenia) ze stanem na dzień analizy oraz komunikaty zatrzymania
  * toru. Komunikaty są stałe po stronie UI i mówią wprost, czego nie ustalono — brak wyboru nie jest „brakiem planu”.
  */
-export const CHANNEL_LABELS: Record<MpzpActChannel, string> = {
+export const CHANNEL_LABELS: Record<MpzpActChannel | MpzpSymbolChannel, string> = {
   mpzp_ru: "Rejestr Urbanistyczny",
   kimpzp: "KIMPZP",
+  municipal_wfs: "usługa planów miasta",
 };
 
-export function channelName(channel: MpzpActChannel | null | undefined): string | null {
+export function channelName(channel: MpzpActChannel | MpzpSymbolChannel | null | undefined): string | null {
   return channel ? (CHANNEL_LABELS[channel] ?? channel) : null;
 }
 

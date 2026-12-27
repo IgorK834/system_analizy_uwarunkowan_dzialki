@@ -274,3 +274,14 @@ czy planu brak. **Aktualizacja 2026-12-16:** dla Warszawy usługa nie zwraca ju�
 (45/45 punktów siatki, także w planie w mocy z RU; odpowiedź nie zależy od warstwy ani wersji WMS 1.1.1/1.3.0) — parser daje `unknown` (`KIMPZP_NO_RESULT_UNVERIFIED`), nigdy `no_match`;
 wpis jest w `KIMPZP_UNVERIFIED_NO_RESULT_SERVICES` i do usunięcia po potwierdzeniu, że usługa Warszawy znów zwraca akty. Stary `<oms_error>` jest przypadkiem regresyjnym (`kimpzp/regression/`). Pojedynczy błąd RU (Warszawa 8.0309.1/4, HTTP 400 „Invalid request”) zapisano jako porażkę i nie powtarzano; odsetek ~3 % błędów RU na 27 działkach
 jest zgodny z wcześniejszą obserwacją (~10 %, niewielka próba). Jedno `GetFeatureInfo` w `representative_point` nie zastępuje wielopunktowego odkrywania produkcyjnego.
+
+## Symbole stref z usług planów Wrocławia i Poznania (ADR-076, odczyt 2026-12-27)
+
+| Miasto | Usługa | Wydzielenia | Plany |
+|---|---|---|---|
+| Wrocław | WFS 1.1.0 `https://gis1.um.wroc.pl/arcgis/services/ogc/OGC_mpzp/MapServer/WFSServer` | `OGC_mpzp:tereny` (`symbol_terenu`, `nr_planu`, `opis_w_legendzie`) | `OGC_mpzp:obowiazujace_plany_miejscowe` (`nr_planu`, `uchwalenie_uchwala`) |
+| Poznań | WFS 2.0.0 `https://gis.mpu.pl/server/services/Hosted/ZbiorDanychPrzestrzennychMPZP/MapServer/WFSServer` | `…app.WydzieleniePlanistyczne.MPZP` (`symb_t_o`, `MPZP_SYM`) | `…app.AktPlanowaniaPrzestrzennego.MPZP` (`lokalnyId` = `P_` + `MPZP_SYM`, `tytul`, `wersjaId`) |
+
+Układ usług: EPSG:2177 z osiami (północ, wschód), także w `bbox`. Adres Poznania bez `Hosted/` odpowiada dla WFS HTTP 400.
+Warunki wykorzystania i reguły odczytu: [ADR-076](../adr/ADR-076-symbole-stref-z-uslug-planow-miast.md). Surowych
+odpowiedzi usług nie przechowuje się w repozytorium; testy używają wymyślonych geometrii z prawdziwymi nazwami pól.

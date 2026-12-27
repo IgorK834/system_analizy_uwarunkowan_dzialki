@@ -11,7 +11,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from app.core.data_sources import CatalogError, ensure_source_runnable
+from app.core.data_sources import CatalogError, ensure_source_runnable, get_catalog
 from app.core.metrics import upstream_metrics
 from app.core.settings import Settings, settings
 from app.modules.imports.composition import build_ogc_client, build_ru_published_client
@@ -28,6 +28,7 @@ from app.modules.planning.application.llm_monitoring import (
 from app.modules.planning.application.llm_pipeline import BudgetTracker, LlmBudget, LlmPricing, MpzpLlmPipeline
 from app.modules.planning.application.ports import (
     KimpzpFeatureInfoParser,
+    MunicipalZoneSymbolsSource,
     RuMpzpActsSource,
     RuPogFeaturesResponse,
     RuPogFeaturesSource,
@@ -67,6 +68,7 @@ from app.modules.planning.infrastructure.kimpzp_feature_info import parse_kimpzp
 from app.modules.planning.infrastructure.ru_act_catalog import RuPublishedActCatalog
 from app.modules.planning.infrastructure.ru_mpzp_acts import RuMpzpActsAdapter
 from app.modules.planning.infrastructure.ru_pog_features import BeforeRequest, RuPogFeaturesAdapter
+from app.modules.planning.infrastructure.municipal_zone_symbols import MunicipalWfsZoneSymbols
 from app.modules.planning.infrastructure.mvt import (
     InMemoryPogTileCache,
     SqlAlchemyPogTileRepository,
@@ -120,6 +122,49 @@ def ru_mpzp_acts_source(app_settings: Settings | None = None) -> RuMpzpActsSourc
         )
 
     return RuMpzpActsAdapter(wfs_url=url, client_factory=client_factory)
+
+
+_MUNICIPAL_SYMBOLS_PREFIX = "mpzp_symbols_"
+
+
+def municipal_zone_symbols_source(
+    unit_code: str | None, app_settings: Settings | None = None
+) -> MunicipalZoneSymbolsSource | None:
+    """Usługa symboli stref gminy (ADR-076); ``None`` dla każdej gminy bez uruchamialnego wpisu w katalogu.
+
+    ``unit_code`` to TERYT albo identyfikator działki — porównywane są cyfry powiatu i gminy (6 znaków).
+    """
+    active = app_settings or settings
+    digits = (unit_code or "").replace("_", "")[:6]
+    if not active.municipal_zone_symbols_enabled or len(digits) < 6:
+        return None
+    try:
+        entry = next(
+            (
+                item
+                for item in get_catalog().sources
+                if item.source_id.startswith(_MUNICIPAL_SYMBOLS_PREFIX) and digits in item.teryt_scope
+            ),
+            None,
+        )
+        if entry is None:
+            return None
+        ensure_source_runnable(entry.source_id)
+        urls = [item.url for item in entry.resources]
+
+        def client_factory():  # noqa: ANN202 - OgcClient jest typem publicznym modułu imports
+            return build_ogc_client(
+                source_id=entry.source_id,
+                urls=urls,
+                total_timeout_seconds=active.municipal_zone_symbols_timeout_seconds,
+                max_response_bytes=active.municipal_zone_symbols_max_response_bytes,
+                retries=1,
+            )
+
+        return MunicipalWfsZoneSymbols(entry, client_factory)
+    except (CatalogError, ValueError):
+        logger.warning("municipal_zone_symbols_source_not_runnable")
+        return None
 
 
 @lru_cache(maxsize=1)

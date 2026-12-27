@@ -442,6 +442,22 @@
   </table>
   {% endif %}
   {% endif %}
+  {% if mpzp.municipal_symbols %}
+  {% set city = mpzp.municipal_symbols %}
+  <h3>Tabela 3.9. Symbole stref z usługi planów miasta</h3>
+  <div class="callout" data-mpzp-municipal="{{ city.status }}"{% if city.status != "matched" %} data-tone="warn"{% endif %}>{{ city.message }}</div>
+  {% if city.symbols %}
+  <table data-table="mpzp-municipal-symbols">
+    <thead><tr><th>Symbol</th><th>Udział działki</th><th>Uchwała wg usługi</th><th>Użyty do odczytu</th></tr></thead>
+    <tbody>
+    {% for row in city.symbols %}
+      <tr data-row="mpzp-municipal-symbol"><td><strong>{{ row.symbol }}</strong>{% if row.legend %}<br><small>{{ row.legend }}</small>{% endif %}</td><td>{{ row.share }}</td><td>{{ row.plan }}</td><td>{{ row.used }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  <p class="note" data-note="mpzp-municipal">Plan ustalony dla działki: {{ city.act }}. {{ city.notice }}<br><small class="mono">{{ city.source_url }}</small></p>
+  {% endif %}
   {% if mpzp.discovery %}
   <h3>Tabela 3.5. Akty MPZP wskazane przez KIMPZP w punktach działki (discovery)</h3>
   {% if mpzp.unconfirmed_note %}<p class="note" data-note="mpzp-discovery-unconfirmed"><span class="tag tag-review">{{ mpzp.unconfirmed_note }}</span></p>{% endif %}

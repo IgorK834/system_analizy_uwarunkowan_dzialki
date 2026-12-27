@@ -2069,6 +2069,8 @@ export type MpzpStatusValue =
 export type MpzpChannelStatusValue = "available" | "no_match" | "no_coverage" | "unavailable" | "unknown";
 
 export type MpzpActChannel = "kimpzp" | "mpzp_ru";
+/** Kanał symboli stref: KIMPZP albo otwarta usługa planów miasta (ADR-076). */
+export type MpzpSymbolChannel = "kimpzp" | "municipal_wfs";
 
 export type MpzpActLegalStatus = "binding" | "not_binding" | "not_yet_binding" | "unknown";
 
@@ -2187,7 +2189,7 @@ export type MpzpDocumentSelection = {
   document_url: string | null;
   document_channel: MpzpActChannel | null;
   zone_symbols: string[];
-  zone_symbols_channel: MpzpActChannel | null;
+  zone_symbols_channel: MpzpSymbolChannel | null;
   chain: MpzpChainAct[];
   /** Tekst wybrano z aktu dominującego (ADR-036): parametry nie dotyczą całej działki. Brak w starszych zapisach. */
   dominant_act?: MpzpDominantAct | null;
@@ -2205,6 +2207,34 @@ export type MpzpDominantAct = {
 };
 
 /** Rozłączny stan ustalenia MPZP z kodem powodu i stanem kanałów (AU-103). */
+export type MpzpMunicipalSymbol = {
+  symbol: string;
+  share_pct: number;
+  resolution_number: string | null;
+  matches_act: boolean;
+  boundary_contact: boolean;
+  used_for_reading: boolean;
+  legend: string | null;
+};
+
+/** Symbole stref z usługi planów miasta (ADR-076); teksty wyniku i źródła buduje backend. */
+export type MpzpMunicipalSymbols = {
+  status:
+    | "matched"
+    | "plan_mismatch"
+    | "plan_id_missing"
+    | "act_not_determined"
+    | "several_plans"
+    | "no_data"
+    | "unavailable";
+  reason_code: string;
+  message: string;
+  notice: string;
+  act_resolution_number: string | null;
+  symbols: MpzpMunicipalSymbol[];
+  source: SourceMetadata;
+};
+
 export type MpzpStatus = {
   schema_version: string;
   status: MpzpStatusValue;
@@ -2220,6 +2250,7 @@ export type MpzpStatus = {
   source: SourceMetadata | null;
   /** Brak w zapisach sprzed MP-05 (schemat wyniku < 3.2). */
   document_selection?: MpzpDocumentSelection | null;
+  municipal_symbols?: MpzpMunicipalSymbols | null;
 };
 
 /** Stan sekcji na pasku kompletności (AU-104): sprawdzona, brak wiarygodnego wyniku albo poza zakresem analizy. */

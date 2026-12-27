@@ -36,6 +36,7 @@ SUMMARY_COLUMNS: Final[tuple[str, ...]] = (
     "completeness_headline",
     "area_sqm",
     "mpzp_zones",
+    "mpzp_municipal_symbols",
     "pog_legal_status",
     "pog_coverage_status",
     "risks_count",
@@ -78,6 +79,11 @@ def _summary_row(item: BatchItemView, response: AnalyzeResponse | None, report_f
         if dominant is not None:
             # Także bez stref: wiersz musi mówić, że tekst i parametry nie dotyczą całej działki.
             row["mpzp_zones"] = f"{row['mpzp_zones'] or 'brak stref'} ({dominant.message})"
+        municipal = state.municipal_symbols if state is not None else None
+        if municipal is not None:
+            # Symbole z usługi miasta zawsze ze źródłem, datą i zastrzeżeniem (ADR-076).
+            listed = ", ".join(f"{item.symbol} {item.share_pct:.2f}%" for item in municipal.symbols) or "brak symbolu"
+            row["mpzp_municipal_symbols"] = f"{listed}. {municipal.message} {municipal.notice}"
         if response.pog is not None:
             row["pog_legal_status"] = response.pog.legal_status
             row["pog_coverage_status"] = response.pog.coverage_status

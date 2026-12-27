@@ -154,6 +154,8 @@ class MpzpActsResolution:
     in_force_unconfirmed: bool = False
     # Strefy z lokalnego wektora gminy mają własne akty i geometrię: tekst aktu dominującego nie jest wtedy wybierany.
     has_local_zones: bool = False
+    # Symbole z usługi planów miasta, których plan jest aktem działki (ADR-076); używane tylko, gdy KIMPZP nie dał symbolu.
+    municipal_zone_symbols: tuple[str, ...] = ()
 
     @property
     def selected(self) -> MpzpActRecord | None:

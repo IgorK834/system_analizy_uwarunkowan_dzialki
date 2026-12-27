@@ -14,6 +14,7 @@ from app.shared.labels import category as labels_category
 CHANNEL_LABELS: Final[dict[str, str]] = {
     "mpzp_ru": "Rejestr Urbanistyczny",
     "kimpzp": "KIMPZP",
+    "municipal_wfs": "usługa planów miasta",
 }
 
 OUTCOME_LABELS: Final[dict[str, str]] = {

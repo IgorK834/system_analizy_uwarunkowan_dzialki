@@ -36,6 +36,7 @@ from app.schemas.analyze import (
     AnalyzeResponse,
     InfrastructureResult,
     MpzpActResult,
+    MpzpMunicipalSymbols,
     MpzpStatus,
     MpzpZoneResult,
     ParcelIdAnalyzeRequest,
@@ -113,6 +114,7 @@ from app.services.kiut_coverage import (
 from app.services.mpzp import MpzpDiscoveryResult, discover_mpzp, discovery_section
 from app.modules.planning.domain.mpzp_acts import MpzpActRecord
 from app.services.mpzp_document_candidate import MPZP_NO_ACT_AT_PARCEL, DocumentCandidate, select_document_candidate
+from app.services.municipal_zone_symbols import apply_municipal_zone_symbols, fetch_municipal_zone_symbols
 from app.services.mpzp_resolution_lookup import enrich_resolution_with_lookup
 from app.services.mpzp_acts import (
     MpzpActsResolution,
@@ -509,9 +511,15 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     )
     warnings.extend(vector_warnings)
     # Kanały MPZP pytane równolegle (AU-101): KIMPZP (punkty, bez geometrii) i Rejestr Urbanistyczny (granice aktów).
-    (discovery, discovery_warnings), ru_channel = await asyncio.gather(
+    has_vector_zones = vector is not None and bool(vector.positive_zones)
+    (discovery, discovery_warnings), ru_channel, municipal_fetch = await asyncio.gather(
         _timed("mpzp_discovery_kimpzp", _discover_mpzp_safely(parcel_geometry)),
         _timed("mpzp_ru_channel", fetch_ru_channel(parcel_geometry, teryt=lookup.teryt)),
+        # Symbole z usługi planów miasta (ADR-076): tylko gminy z wpisem w katalogu i bez lokalnego wektora.
+        _timed(
+            "mpzp_municipal_symbols",
+            fetch_municipal_zone_symbols(parcel_geometry, None if has_vector_zones else lookup.teryt or parcel_identifier),
+        ),
     )
     warnings.extend(discovery_warnings)
     mpzp_discovery = discovery_section(discovery)
@@ -526,11 +534,19 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     if mpzp_acts is None:
         # Pusta tabela przy stanie „ustalono akt” udawałaby brak aktów: cały MPZP przechodzi w „nie ustalono”.
         resolution, mpzp_acts = unresolved_resolution(parcel_geometry), []
-    has_vector_zones = vector is not None and bool(vector.positive_zones)
     # Strefy z wektora niosą własne akty i udziały, więc reguła aktu dominującego ich nie dotyczy (ADR-036).
     resolution = replace(resolution, has_local_zones=has_vector_zones)
     # Akt rozstrzygnięty regułą pierwszeństwa (np. KIMPZP: dwa obowiązujące, RU: jeden utracił moc) zastępuje
     # brak wyboru z AU-004; przy braku rozstrzygnięcia dokument nadal nie jest wybierany po cichu.
+    municipal = None
+    if municipal_fetch is not None:
+        try:
+            municipal = apply_municipal_zone_symbols(parcel_geometry, municipal_fetch, resolution)
+        except Exception as exc:  # noqa: BLE001 - dodatkowe źródło nie zmienia reszty wyniku
+            log_analysis_event("section_error", section="mpzp_municipal_symbols", status=type(exc).__name__)
+        else:
+            resolution = municipal.resolution
+            warnings.append(municipal.warning)
     candidate = select_document_candidate(resolution)
     discovery = _discovery_with_candidate(discovery, candidate)
     pog, ouz_status, pog_warnings, pog_sources = await _timed(
@@ -554,8 +570,17 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
     if "mpzp_ru" in resolution.sources:
         sources.append(resolution.sources["mpzp_ru"])
     sources.extend(lookup_sources)
+    municipal_section = municipal.section if municipal is not None else None
+    if municipal_section is not None:
+        sources.append(municipal_section.source)
 
-    if not has_vector_zones and discovery is not None and discovery.brak_wektorow:
+    # Symbol z usługi miasta zastępuje ręczne wskazanie tylko, gdy jego plan jest aktem działki.
+    if (
+        not has_vector_zones
+        and discovery is not None
+        and discovery.brak_wektorow
+        and candidate.symbols_channel != "municipal_wfs"
+    ):
         pog, scenario_warnings = _apply_pog_scenario(
             pog, ouz_status, [], as_of=mpzp_as_of, parcel_area_sqm=metrics.area_sqm
         )
@@ -588,7 +613,9 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             area_composition=_area_composition(lookup, [], pog),
             mpzp_discovery=mpzp_discovery,
             mpzp_acts=mpzp_acts,
-            mpzp_status=_mpzp_status_safely(resolution, has_zones=False, manual_zone_required=True),
+            mpzp_status=_mpzp_status_safely(
+                resolution, has_zones=False, manual_zone_required=True, municipal=municipal_section
+            ),
             pog=pog,
             infrastructure=infrastructure,
             utilities_preview=utilities_preview,
@@ -689,8 +716,12 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                     code="MPZP_VECTOR_UNAVAILABLE",
                     message=(
                         "Brak wiarygodnego wektora wydzieleń MPZP dla działki. "
-                        "Strefę przypisano z punktowego discovery i dokumentu, "
-                        "z obniżoną pewnością — wymaga weryfikacji."
+                        + (
+                            "Symbol strefy pochodzi z usługi planów miasta, a parametry z dokumentu, "
+                            if candidate.symbols_channel == "municipal_wfs"
+                            else "Strefę przypisano z punktowego discovery i dokumentu, "
+                        )
+                        + "z obniżoną pewnością — wymaga weryfikacji."
                     ),
                     severity="warning",
                     source_name="mpzp",
@@ -724,6 +755,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
             resolution,
             has_zones=any(zone.assignment_method == "vector_intersection" for zone in mpzp_zones),
             manual_zone_required=False,
+            municipal=municipal_section,
         ),
         pog=pog,
         infrastructure=infrastructure,
@@ -842,13 +874,20 @@ def _acts_contract_safely(resolution: MpzpActsResolution) -> list[MpzpActResult]
         return None
 
 
-def _mpzp_status_safely(resolution: MpzpActsResolution, *, has_zones: bool, manual_zone_required: bool) -> MpzpStatus:
+def _mpzp_status_safely(
+    resolution: MpzpActsResolution,
+    *,
+    has_zones: bool,
+    manual_zone_required: bool,
+    municipal: MpzpMunicipalSymbols | None = None,
+) -> MpzpStatus:
     """Stan MPZP; przy błędzie obliczenia jawne ``unknown`` — nigdy „nie znaleziono planu”."""
     try:
-        return build_mpzp_status(resolution, has_zones=has_zones, manual_zone_required=manual_zone_required)
+        status = build_mpzp_status(resolution, has_zones=has_zones, manual_zone_required=manual_zone_required)
     except Exception as exc:  # noqa: BLE001
         log_analysis_event("section_error", section="mpzp_status", status=type(exc).__name__)
-        return build_mpzp_status(unresolved_resolution(resolution.parcel), has_zones=False, manual_zone_required=False)
+        status = build_mpzp_status(unresolved_resolution(resolution.parcel), has_zones=False, manual_zone_required=False)
+    return status if municipal is None else status.model_copy(update={"municipal_symbols": municipal})
 
 
 def _discovery_with_candidate(

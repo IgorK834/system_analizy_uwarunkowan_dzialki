@@ -304,6 +304,7 @@ def _mpzp_section_context(response: AnalyzeResponse) -> dict[str, Any]:
         "status": _mpzp_status_context(response),
         "acts": _mpzp_acts_context(response),
         "document_selection": _mpzp_document_selection_context(response),
+        "municipal_symbols": _mpzp_municipal_context(response),
     }
 
 
@@ -409,6 +410,31 @@ def _mpzp_status_context(response: AnalyzeResponse) -> dict[str, Any]:
                 "distance": _meters(item.distance_m, 2) if item.distance_m is not None else NOT_SPECIFIED,
             }
             for item in state.rejected_acts
+        ],
+    }
+
+
+def _mpzp_municipal_context(response: AnalyzeResponse) -> dict[str, Any] | None:
+    """Tabela 3.9 — symbole z usługi planów miasta (ADR-076); teksty jak w interfejsie (buduje je backend)."""
+    state = response.mpzp_status
+    section = state.municipal_symbols if state is not None else None
+    if section is None:
+        return None
+    return {
+        "status": section.status,
+        "message": section.message,
+        "notice": section.notice,
+        "act": section.act_resolution_number or NOT_SPECIFIED,
+        "source_url": section.source.source_url,
+        "symbols": [
+            {
+                "symbol": item.symbol,
+                "share": f"{item.share_pct:.2f}".replace(".", ",") + "%",
+                "plan": item.resolution_number or NOT_SPECIFIED,
+                "used": "tak" if item.used_for_reading else "nie",
+                "legend": item.legend,
+            }
+            for item in section.symbols
         ],
     }
 

@@ -85,6 +85,7 @@ def ru_mpzp_acts_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """Testy nie odpytują Rejestru Urbanistycznego (AU-101) — kanał ``mpzp_ru`` jest wyłączony, dopóki test
     nie wstrzyknie źródła (``fetch_ru_channel(source=...)``) albo nie włączy go jawnie."""
     monkeypatch.setattr(settings, "ru_mpzp_acts_enabled", False)
+    monkeypatch.setattr(settings, "municipal_zone_symbols_enabled", False)
 
 
 @pytest.fixture(autouse=True)

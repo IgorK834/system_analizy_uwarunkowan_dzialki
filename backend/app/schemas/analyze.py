@@ -514,10 +514,12 @@ MpzpAssignmentMethod = Literal["vector_intersection", "document_candidate", "man
 # 3.8 (reguła ``mpzp-dominant-act/1.0``, ADR-036): przy aktach w rozłącznych częściach działki tekst aktu obejmującego
 # co najmniej 95% działki jest czytany z zastrzeżeniem ``document_selection.dominant_act``. Zapis 3.7 nie jest
 # trafieniem cache.
-MPZP_RESULT_SCHEMA_VERSION = "3.8"
+# 3.9 (ADR-076): ``mpzp_status.municipal_symbols`` — symbole stref z otwartej usługi planów (Wrocław, Poznań) i kanał
+# symboli ``municipal_wfs``; status 1.1. Zapis 3.8 nie jest trafieniem cache.
+MPZP_RESULT_SCHEMA_VERSION = "3.9"
 MPZP_DISCOVERY_SCHEMA_VERSION = "1.0"
 MPZP_ACTS_SCHEMA_VERSION = "1.0"
-MPZP_STATUS_SCHEMA_VERSION = "1.0"
+MPZP_STATUS_SCHEMA_VERSION = "1.1"
 
 MpzpDiscoveryStatus = Literal["available", "no_match", "no_coverage", "unavailable", "unknown"]
 
@@ -629,6 +631,7 @@ class MpzpDiscoverySection(BaseModel):
 
 MpzpActLegalStatus = Literal["binding", "not_binding", "not_yet_binding", "unknown"]
 MpzpActChannel = Literal["kimpzp", "mpzp_ru"]
+MpzpSymbolChannel = Literal["kimpzp", "municipal_wfs"]
 MpzpActPrecedence = Literal["applies", "complementary", "superseded", "unresolved", "not_in_force"]
 MpzpActRejection = Literal["no_overlap", "boundary_touch_only", "below_min_area", "geometry_unusable"]
 MpzpChannelStatusValue = Literal["available", "no_match", "no_coverage", "unavailable", "unknown"]
@@ -910,8 +913,8 @@ class MpzpDocumentSelection(BaseModel):
     document_url: str | None = None
     document_channel: MpzpActChannel | None = Field(default=None, description="Kanał, który dał adres tekstu.")
     zone_symbols: list[str] = Field(default_factory=list)
-    zone_symbols_channel: MpzpActChannel | None = Field(
-        default=None, description="Kanał symboli stref (RU ich nie podaje — kimpzp albo brak)."
+    zone_symbols_channel: MpzpSymbolChannel | None = Field(
+        default=None, description="Kanał symboli stref: kimpzp albo usługa planów miasta (RU ich nie podaje)."
     )
     chain: list[MpzpChainAct] = Field(default_factory=list)
     dominant_act: MpzpDominantAct | None = Field(
@@ -925,6 +928,33 @@ class MpzpDocumentSelection(BaseModel):
         default=None,
         description="Szukanie uchwały po numerze (RU, dziennik urzędowy), gdy KIMPZP nie podał linku; null = nie szukano.",
     )
+
+
+MunicipalSymbolStatusValue = Literal[
+    "matched", "plan_mismatch", "plan_id_missing", "act_not_determined", "several_plans", "no_data", "unavailable"
+]
+
+
+class MpzpMunicipalSymbol(BaseModel):
+    symbol: str
+    share_pct: float = Field(ge=0.0, le=100.0, description="Udział działki w wydzieleniach usługi z tym symbolem [%].")
+    resolution_number: str | None = Field(default=None, description="Numer uchwały planu według usługi miasta.")
+    matches_act: bool = Field(description="Czy to numer uchwały aktu ustalonego z RU/KIMPZP.")
+    boundary_contact: bool = Field(description="Udział poniżej progu — styk z granicą, symbol nie jest czytany.")
+    used_for_reading: bool = Field(description="Czy symbol przekazano do odczytu parametrów z tekstu uchwały.")
+    legend: str | None = None
+
+
+class MpzpMunicipalSymbols(BaseModel):
+    """Symbole stref z otwartej usługi planów miasta (ADR-076); tylko gminy z wpisem ``mpzp_symbols_*`` w katalogu."""
+
+    status: MunicipalSymbolStatusValue
+    reason_code: str
+    message: str = Field(description="Wynik i zastrzeżenie (ten sam tekst w interfejsie, PDF i CSV).")
+    notice: str = Field(description="Źródło, daty i zastrzeżenie właściciela usługi (ten sam tekst wszędzie).")
+    act_resolution_number: str | None = None
+    symbols: list[MpzpMunicipalSymbol] = Field(default_factory=list)
+    source: SourceMetadata
 
 
 class MpzpStatus(BaseModel):
@@ -954,6 +984,10 @@ class MpzpStatus(BaseModel):
     document_selection: MpzpDocumentSelection | None = Field(
         default=None,
         description="Łańcuch aktów, tekst właściwy na dzień analizy i kanały adresu/symbolu (MP-05); brak w zapisach 3.1.",
+    )
+    municipal_symbols: MpzpMunicipalSymbols | None = Field(
+        default=None,
+        description="Symbole z usługi planów miasta (ADR-076); null = gmina bez takiej usługi albo zapis sprzed 3.9.",
     )
 
 

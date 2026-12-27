@@ -212,6 +212,10 @@ class Settings(BaseSettings):
     ru_mpzp_acts_enabled: bool = True
     ru_mpzp_timeout_seconds: float = 30.0
     ru_mpzp_max_response_bytes: int = 8 * 1024 * 1024
+    # Symbole stref z otwartych usług planów miasta (ADR-076); które gminy — decyduje katalog (``mpzp_symbols_*``).
+    municipal_zone_symbols_enabled: bool = True
+    municipal_zone_symbols_timeout_seconds: float = 20.0
+    municipal_zone_symbols_max_response_bytes: int = 5 * 1024 * 1024
     # Szukanie uchwały po numerze w wykazie RU, gdy KIMPZP nie podaje linku (Task 28.10, ADR-070). Wykaz gminy i pliki GML
     # aktów są czytane z publicznego API RU (zasób ``ru_published`` źródła ``mpzp_ru``) z tym samym odstępem żądań co
     # import krajowy (``ru_published_min_interval_seconds``). Jedno szukanie pobiera najwyżej ``..._max_downloads`` plików
