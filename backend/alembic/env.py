@@ -19,7 +19,8 @@ database_url = os.environ.get("ALEMBIC_DATABASE_URL_OVERRIDE") or settings.datab
 config.set_main_option("sqlalchemy.url", database_url)
 
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Domyślnie ``fileConfig`` wyłącza wszystkie istniejące loggery procesu (``app.*``, ``uvicorn.access`` z maskowaniem tokenu).
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 

@@ -107,10 +107,9 @@ def ru_pog_discovery_offline(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture(autouse=True)
 def enable_app_loggers() -> None:
-    """``alembic/env.py`` woła ``fileConfig``, które domyślnie wyłącza istniejące loggery.
+    """Loggery ``app.*`` są włączone na początku każdego testu, żeby ``caplog`` widział ich wpisy niezależnie od kolejności.
 
-    Testy migracji wykonują ``alembic upgrade`` w procesie pytest, więc bez tego loggery ``app.*``
-    byłyby wyłączone dla testów uruchamianych po nich i ``caplog`` nie widziałby ich wpisów.
+    ``alembic/env.py`` (testy migracji działają w procesie pytest) już ich nie wyłącza; to zabezpieczenie przed innym kodem.
     """
     for name, logger in list(logging.root.manager.loggerDict.items()):
         if name.startswith("app.") and isinstance(logger, logging.Logger):

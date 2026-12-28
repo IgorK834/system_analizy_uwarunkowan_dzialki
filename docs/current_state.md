@@ -1966,4 +1966,5 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   kolejności i obciążenia: odniesienie macierzy awarii korzystało z wyniku KIUT zapamiętanego przez poprzedni test (teraz pamięci są
   czyszczone przed jego obliczeniem), a test pobierania POG mierzył czas przy obciążonym procesorze (teraz odniesieniem jest czas samej
   sieci, próg 60% bez zmian). Komunikat macierzy podaje, które sekcje różnią się od odniesienia.
-- **Nie zrobione:** pomiar czasu w CI. Decyzja bez ADR (narzędzie testowe, bez wpływu na architekturę).
+- **Pierwszy przebieg w CI (`3239171`):** 838 s samych testów i 1 błąd na 8853: `alembic/env.py` wyłączał istniejące loggery procesu, więc po teście
+  migracji dziennik `uvicorn.access` był pusty (token nie wyciekł). Migracje już ich nie wyłączają, a testy maskowania wymagają niepustego wpisu. Decyzja bez ADR (narzędzie testowe, bez wpływu na architekturę).

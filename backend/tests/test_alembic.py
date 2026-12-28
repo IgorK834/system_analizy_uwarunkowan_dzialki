@@ -11,6 +11,13 @@ def test_alembic_files_exist() -> None:
     assert (backend_dir / "alembic" / "versions" / "001_initial_schema.py").is_file()
 
 
+def test_migrations_do_not_silence_existing_loggers() -> None:
+    """Migracja w procesie aplikacji lub testów nie może wyłączyć jej dzienników (w tym maskowanego ``uvicorn.access``)."""
+    env = (Path(__file__).resolve().parents[1] / "alembic" / "env.py").read_text(encoding="utf-8")
+
+    assert "fileConfig(config.config_file_name, disable_existing_loggers=False)" in env
+
+
 def test_initial_migration_contains_core_tables_in_upgrade() -> None:
     migration = (
         Path(__file__).resolve().parents[1]

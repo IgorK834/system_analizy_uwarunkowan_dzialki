@@ -414,7 +414,7 @@ def test_other_endpoints_are_not_forced_to_no_store() -> None:
 
 
 @pytest.fixture
-def access_log(monkeypatch: pytest.MonkeyPatch) -> Iterator[io.StringIO]:
+def access_log() -> Iterator[io.StringIO]:
     install_access_log_mask()
     stream = io.StringIO()
     handler = logging.StreamHandler(stream)
@@ -423,10 +423,13 @@ def access_log(monkeypatch: pytest.MonkeyPatch) -> Iterator[io.StringIO]:
         AccessFormatter('%(client_addr)s - "%(request_line)s" %(status_code)s', use_colors=False)
     )
     logger = logging.getLogger(UVICORN_ACCESS_LOGGER_NAME)
-    monkeypatch.setattr(logger, "level", logging.INFO)
+    previous_level = logger.level
+    # ``setLevel`` (nie podmiana atrybutu) czyści pamięć ``isEnabledFor``; bez tego wpisy mogłyby znikać.
+    logger.setLevel(logging.INFO)
     logger.addHandler(handler)
     yield stream
     logger.removeHandler(handler)
+    logger.setLevel(previous_level)
 
 
 def test_uvicorn_access_log_masks_the_access_token(access_log: io.StringIO) -> None:
@@ -454,7 +457,9 @@ def test_access_log_mask_also_handles_encoded_names_and_is_idempotent(access_log
 
     logger.info('%s - "%s %s HTTP/%s" %d', "c", "GET", "/report/1?Access%5Ftoken=TAJNE", "1.1", 200)
 
-    assert "TAJNE" not in access_log.getvalue()
+    line = access_log.getvalue()
+    assert "TAJNE" not in line
+    assert ACCESS_TOKEN_MASK in line  # pusty dziennik nie jest dowodem maskowania
 
 
 def test_app_startup_installs_the_access_log_mask() -> None:
