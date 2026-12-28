@@ -70,11 +70,18 @@ def test_allowed_requires_official_statement_and_no_source_is_owner_confirmed_ye
             assert any(e.basis in ("official_terms", "service_metadata") for e in source.redistribution_evidence)
 
 
+# Dane miejskie: właściciel publikuje warunki we własnej domenie, nie w .gov.pl. Host jest przypisany do jednego źródła.
+MUNICIPAL_EVIDENCE_HOSTS = {"mpzp_symbols_wroclaw": "geoportal.wroclaw.pl", "mpzp_symbols_poznan": "www.mpu.pl"}
+
+
 def test_evidence_urls_are_official_https_and_dated(catalog: DataSourceCatalog) -> None:
     for source in catalog.sources:
         for item in source.redistribution_evidence:
+            assert item.url.startswith("https://"), f"{source.source_id}: {item.url}"
             host = item.url.split("/")[2]
-            assert host.endswith(".gov.pl"), f"{source.source_id}: {host} nie jest oficjalną domeną .gov.pl"
+            assert host.endswith(".gov.pl") or host == MUNICIPAL_EVIDENCE_HOSTS.get(source.source_id), (
+                f"{source.source_id}: {host} nie jest oficjalną domeną właściciela danych"
+            )
             assert item.retrieved_on.year >= 2026
 
 

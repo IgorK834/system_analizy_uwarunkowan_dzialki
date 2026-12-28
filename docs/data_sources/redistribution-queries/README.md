@@ -16,6 +16,8 @@ danych; tam, gdzie nie ma adresu zweryfikowanego 2026-12-20, jest wskazówka, gd
 | [08-nid-zabytki.md](08-nid-zabytki.md) | Narodowy Instytut Dziedzictwa | `nid_heritage_wfs`, `nid_heritage_wms` | `allowed` (decyzja właściciela projektu 2026-12-21, użycie niekomercyjne) |
 | [09-ministerstwo-zdrowia.md](09-ministerstwo-zdrowia.md) | Ministerstwo Zdrowia | `mz_spa_register` | `unconfirmed` |
 | [10-mrit-baza-azbestowa.md](10-mrit-baza-azbestowa.md) | Ministerstwo Rozwoju i Technologii | `bazaazbestowa_wfs` | `derived_only` |
+| [11-wroclaw-plany-miejscowe.md](11-wroclaw-plany-miejscowe.md) | Urząd Miejski Wrocławia | `mpzp_symbols_wroclaw` | `derived_only` |
+| [12-poznan-plany-miejscowe.md](12-poznan-plany-miejscowe.md) | Miejska Pracownia Urbanistyczna w Poznaniu | `mpzp_symbols_poznan` | `derived_only` |
 
 Po otrzymaniu odpowiedzi: dołącz ją do repozytorium (albo zapisz sygnaturę i datę), zmień
 `redistribution_owner_confirmed: true` i dopisz dowód (`basis: official_terms`) w `docs/data_sources/catalog.yaml`.

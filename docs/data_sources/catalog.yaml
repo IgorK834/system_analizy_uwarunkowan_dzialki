@@ -328,6 +328,10 @@ sources:
         retrieved_on: 2026-12-27
         basis: official_terms
         statement: "Wpisy uslug WMS i WFS ustalen miejscowych planow (OGC_mpzp) maja warunki wykorzystania i przetwarzania: brak ograniczen."
+    redistribution_note: >-
+      Zapisujemy symbol strefy, opis z legendy, numer planu i udział w działce; geometrii wydzieleń nie dołączamy do pakietu.
+      Zarządzenia nr 4746/08 nie odczytano, a zgody na redystrybucję nikt nie potwierdził.
+      Zapytanie: redistribution-queries/11-wroclaw-plany-miejscowe.md
 
   - source_id: mpzp_symbols_poznan
     name: "Wydzielenia planów miejscowych Poznania (WFS)"
@@ -385,6 +389,10 @@ sources:
         retrieved_on: 2026-12-27
         basis: official_terms
         statement: "MPU zezwala na bezplatne ponowne wykorzystywanie informacji pod warunkami: pelna nazwa MPU jako zrodlo, daty wytworzenia i pozyskania, adnotacja o przetworzeniu i o wylaczeniu odpowiedzialnosci MPU."
+    redistribution_note: >-
+      Zapisujemy symbol strefy, opis z legendy, numer planu i udział w działce; geometrii wydzieleń nie dołączamy do pakietu.
+      Warunki MPU mówią ogólnie o jej informacjach i nie wymieniają usług WFS, a zgody nikt nie potwierdził.
+      Zapytanie: redistribution-queries/12-poznan-plany-miejscowe.md
 
   - source_id: mpzp_ru
     name: "Miejscowe plany zagospodarowania przestrzennego — Rejestr Urbanistyczny"

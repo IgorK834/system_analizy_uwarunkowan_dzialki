@@ -28,7 +28,7 @@ from typing import Final, Sequence
 from app.modules.planning.domain.mpzp_acts import ChannelOutcome, MpzpActRecord
 from app.shared.mpzp_status_text import MpzpStatusValue
 
-MPZP_STATUS_SCHEMA_VERSION: Final[str] = "1.0"
+MPZP_STATUS_SCHEMA_VERSION: Final[str] = "1.1"
 
 MPZP_ZONES_INTERSECTED: Final[str] = "MPZP_ZONES_INTERSECTED"
 MPZP_MANUAL_ZONE_REQUIRED: Final[str] = "MPZP_MANUAL_ZONE_REQUIRED"
