@@ -32,10 +32,10 @@
     "lexicon": "quantity-lexicon/1.1",
     "note": "Silnik deterministyczny (legacy i bloki). Brak ścieżki modelu językowego: wartość z modelu nie ma tu kalibracji, więc dostaje pewność ograniczoną od góry i zawsze ręczną weryfikację.",
     "prompt": null,
-    "quantity_engine": "quantity-engine/1.1+quantity-lexicon/1.1",
+    "quantity_engine": "quantity-engine/1.2+quantity-lexicon/1.1",
     "versions": [
-      "mpzp-parser/3.5-det",
-      "mpzp-parser/3.5-det+scope.6"
+      "mpzp-parser/3.6-det",
+      "mpzp-parser/3.6-det+scope.6"
     ]
   },
   "manual_review": {

@@ -95,7 +95,7 @@ from app.shared.numbers import (
 )
 from app.shared.zone_symbol import split_symbol_range_token
 
-ENGINE_VERSION: Final[str] = f"quantity-engine/1.1+{LEXICON_VERSION}"
+ENGINE_VERSION: Final[str] = f"quantity-engine/1.2+{LEXICON_VERSION}"
 
 STRATEGY_ADJECTIVE: Final[str] = "adjective"
 STRATEGY_MAX_MIN_NOUN: Final[str] = "max_min_noun"
@@ -498,7 +498,55 @@ def _parse_symbol_list(rest: str, cursor: int) -> tuple[list[str], list[tuple[st
 _DESCRIPTION_THEN_DASH: Final[re.Pattern[str]] = re.compile(r"\s[–—-]\s+")
 
 
-def _detect_scope(text: str, start: int, end: int, prefix_end: int | None = None, window: int = 320) -> ClauseScope | None:
+# Lista stref bywa zapisana w kilku członach: ``dla terenu 1MN i terenu 2MN``, ``…, terenów 3MN``,
+# ``… oraz na terenie 4MN``.
+_ZONE_LIST_LEAD: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:dla|w|na)\s+(?:pozostał\w+\s+(?:teren\w*|obszar\w*|zakresie)|teren\w*)", re.IGNORECASE
+)
+_LIST_CONJUNCTION: Final[re.Pattern[str]] = re.compile(r"\s*(?:i|oraz|a\s+także)\s*", re.IGNORECASE)
+_LIST_CONTINUATION: Final[re.Pattern[str]] = re.compile(
+    r"\s*(?:,(?:\s*(?:i|oraz|a\s+także)\b)?|\bi\b|\boraz\b|\ba\s+także\b)\s*teren\w*\s+(?:(?:oznaczon\w*\s+)?(?:(?:o\s+)?symbol\w*\s*:?\s*))?",
+    re.IGNORECASE,
+)
+# ``… odpowiednio 9 m i 12 m``: liczby należą do kolejnych stref, a nie wszystkie do każdej.
+_RESPECTIVELY: Final[re.Pattern[str]] = re.compile(r"\bodpowiednio\b", re.IGNORECASE)
+
+
+def _join_list(text: str, scope: ClauseScope, limit: int) -> ClauseScope:
+    """Dopina do listy stref jej dalsze człony łączone spójnikiem albo przecinkiem, najdalej do ``limit``."""
+    while scope.kind == "restrict":
+        if (more := _LIST_CONTINUATION.match(text, scope.end, limit)) is not None:
+            symbols, ranges, cursor = _parse_symbol_list(text[:limit], more.end())
+        elif (
+            (joint := _LIST_CONJUNCTION.match(text, scope.end, limit)) is not None
+            and _ZONE_LIST_LEAD.match(text, joint.end(), limit) is not None
+            and (other := _detect_list(text, joint.end(), limit)) is not None
+            and other.start == joint.end()
+            and other.kind == "restrict"
+        ):
+            symbols, ranges, cursor = list(other.symbols), list(other.ranges), other.end
+        else:
+            break
+        if not symbols and not ranges:
+            break
+        scope = replace(scope, symbols=scope.symbols + tuple(symbols), ranges=scope.ranges + tuple(ranges), end=cursor)
+    return scope
+
+
+def _detect_scope(
+    text: str, start: int, end: int, prefix_end: int | None = None, window: int = 320, *, join: bool = True
+) -> ClauseScope | None:
+    """Zakres symboli klauzuli (``_detect_list``) razem z dopisanymi członami listy."""
+    scope = _detect_list(text, start, end, prefix_end, window)
+    if scope is None or not join:
+        return scope
+    limit = min(end, start + window)
+    if prefix_end is not None:
+        limit = min(limit, max(prefix_end, start))
+    return _join_list(text, scope, limit)
+
+
+def _detect_list(text: str, start: int, end: int, prefix_end: int | None = None, window: int = 320) -> ClauseScope | None:
     """Zakres symboli w prefiksie klauzuli: ``w terenie 6.6.MW/U -``, ``dla terenu MN.2:``.
 
     ``prefix_end`` to początek pierwszej wartości klauzuli — zakres szukany jest przed nią, bo
@@ -558,9 +606,12 @@ def _detect_postfix_scope(text: str, clause: Clause, atoms: list[Atom]) -> Claus
         if not symbols and not ranges:
             continue
         adjacent = not text[value.end : match.start()].strip(" \t\n,")
-        closes = not rest[cursor:].strip(" \t\n,;.")
+        scope = ClauseScope("restrict", tuple(symbols), match.start(), match.end() + cursor, tuple(ranges), False)
+        if not _RESPECTIVELY.search(text, clause.start, clause.end):
+            scope = _join_list(text, scope, clause.end)
+        closes = not text[scope.end : clause.end].strip(" \t\n,;.")
         if adjacent or closes:
-            return ClauseScope("restrict", tuple(symbols), match.start(), match.end() + cursor, tuple(ranges), False)
+            return scope
     return None
 
 
@@ -1184,7 +1235,9 @@ def extract_quantities(
     scoped: list[Clause] = []
     for clause in clauses:
         first_atom = per_clause_atoms[clause.index][0].start if per_clause_atoms[clause.index] else None
-        scope = _detect_scope(text, clause.start, clause.end, first_atom)
+        scope = _detect_scope(
+            text, clause.start, clause.end, first_atom, join=_RESPECTIVELY.search(text, clause.start, clause.end) is None
+        )
         if scope is None:
             scope = _detect_symbol_prefix(text, clause, scoped + [clause])
         if scope is None:
@@ -1616,13 +1669,6 @@ def _apply_zone_scope(
 
 ZoneAttribution = Literal["keep", "review", "other_zone"]
 
-_ZONE_LIST_LEAD: Final[re.Pattern[str]] = re.compile(
-    r"\b(?:dla|w|na)\s+(?:pozostał\w+\s+(?:teren\w*|obszar\w*|zakresie)|teren\w*)", re.IGNORECASE
-)
-_LIST_CONJUNCTION: Final[re.Pattern[str]] = re.compile(r"\s*(?:i|oraz|a\s+także)\s*", re.IGNORECASE)
-_LIST_CONTINUATION: Final[re.Pattern[str]] = re.compile(
-    r"\s*(?:,|\bi\b|\boraz\b|\ba\s+także\b)\s*teren\w*\s+(?:(?:o\s+)?symbol\w*\s*:?\s*)?", re.IGNORECASE
-)
 # Granica pozycji wewnątrz klauzuli: średnik, koniec zdania albo litera listy zapisana w tym samym wierszu.
 _ITEM_BREAK: Final[re.Pattern[str]] = re.compile(r";|(?<=[,:])\s+(?=[a-z]\)\s)")
 _MEMBER_PUNCTUATION: Final[re.Pattern[str]] = re.compile(r"[,:]|\s[–—-]\s")
@@ -1658,28 +1704,8 @@ def _zone_lists(text: str, start: int, end: int) -> list[ClauseScope]:
         if lists and lead.start() < lists[-1].end:
             continue
         scope = _detect_scope(text, lead.start(), end, window=end - lead.start())
-        if scope is None or scope.start != lead.start():
-            continue
-        previous = lists[-1] if lists else None
-        if (
-            previous is not None
-            and previous.kind == scope.kind == "restrict"
-            and _LIST_CONJUNCTION.fullmatch(text, previous.end, scope.start)
-        ):
-            lists[-1] = replace(
-                previous, symbols=previous.symbols + scope.symbols, ranges=previous.ranges + scope.ranges, end=scope.end
-            )
-        else:
+        if scope is not None and scope.start == lead.start():
             lists.append(scope)
-    for index, scope in enumerate(lists):
-        while scope.kind == "restrict" and (more := _LIST_CONTINUATION.match(text, scope.end, end)) is not None:
-            symbols, ranges, cursor = _parse_symbol_list(text[:end], more.end())
-            if not symbols and not ranges:
-                break
-            scope = replace(
-                scope, symbols=scope.symbols + tuple(symbols), ranges=scope.ranges + tuple(ranges), end=cursor
-            )
-        lists[index] = scope
     return lists
 
 

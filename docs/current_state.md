@@ -2049,3 +2049,26 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   `unavailable` albo z kodem częściowego błędu; czasów nie zmieniono.
 - Rejestr awarii (`kimpzp_outage_register.py`) nie przypisuje już gminie awarii samej usługi krajowej: taka działka nie zmienia
   licznika gminy (nie jest awarią ani udanym odczytem). Sprawdzone wyłącznie na syntetycznych i zamrożonych odpowiedziach, bez zapytań na żywo.
+
+## 2026-12-28 — wartości liczbowe dla list stref łączonych spójnikiem (parser MPZP 3.6, t429)
+
+- Parser `mpzp-parser/3.6-det` (bloki `3.6-det+scope.6`), `quantity-engine/1.2`, `descriptive/5`. `MPZP_RESULT_SCHEMA_VERSION` bez zmian (3.9).
+- W „dla terenu 22MN i terenu 35MN … 9 m” wartość liczbową dostaje też 35MN (również „oraz terenów”, „a także terenu”, przecinek
+  i „terenu”, „i dla terenu”, lista za wartością). Listę czyta ten sam kod co przy zapisach opisowych (`_join_list`). Przy
+  „odpowiednio” lista nie jest dopinana: nie wiadomo, która liczba należy do dopisanej strefy.
+- Na zbiorze adnotowanym, zbiorze realnych uchwał i próbkach regresji nie zmieniła się żadna wartość (w zamrożonym zapisie trybów
+  tylko wersja parsera). Żaden z tych dokumentów nie pokazuje więc skutku poprawki; sprawdzają go zdania testowe.
+- Zbiory: legacy precision 1,000, recall 0,832, realne uchwały 0,8091; v3 1,000 / 1,000, realne uchwały 0,9727 (przed i po).
+
+### Tryb `legacy` gubi dalsze części sekcji strefy — nie naprawiono
+
+- Pomiar: tekst sekcji strefy (według bloków `v3`) częściowo poza wybranymi fragmentami ma 16 z 45 stref zbioru adnotowanego
+  i 15 z 34 stref realnych uchwał, które mają taką sekcję. Wartości obecne w `v3`, a nieobecne w `legacy`: 96 (15 stref) i 58 (12 stref).
+- Próba: dołączenie dalszych segmentów tego samego paragrafu w granicach bloku `v3`. Recall legacy 0,832 → 0,952 i 0,809 → 0,900, ale:
+  Kraków Bieńczyce MW.2, MW.7 i U.9 dostały wartości z wierszy innych stref („dla MW.14:” bez słowa „teren” nie jest listą stref,
+  a blok obejmuje cały paragraf); cztery istniejące wartości strefy 7U (Pisz) dostały błędną stronę (strona dowodu w `legacy` jest
+  szukana po tekście, a zdania się powtarzają). Zmiany nie wprowadzono.
+- Wariant z odmową przy wierszu innej strefy („SYMBOL:”) daje ten sam recall bez wartości Krakowa, ale nie obejmuje strefy 7U i 3MW
+  (Pisz) i pogarsza zgodność źródła (0,838 → 0,793); też go nie wprowadzono.
+- **Błąd istniejący wcześniej (w obu trybach):** w tej uchwale Krakowa strefy MW.* i U.* dostają wartości wszystkich wierszy
+  „dla SYMBOL:” jako sprzeczne (np. MW.2: 38 m z wiersza MW.1).
