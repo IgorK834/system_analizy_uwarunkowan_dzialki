@@ -8,7 +8,7 @@ import re
 from datetime import datetime, timezone
 from logging.config import dictConfig
 from typing import Final
-from urllib.parse import unquote_plus
+from urllib.parse import quote, unquote_plus
 
 from app.core.request_id import RequestIdLogFilter, get_request_id
 from app.core.settings import settings
@@ -85,6 +85,41 @@ class SecretRedactionFilter(logging.Filter):
         elif record.exc_text:
             record.exc_text = redact_secrets(record.exc_text)
         return True
+
+
+HTTP_CLIENT_LOGGER_NAME: Final[str] = "httpx"
+
+
+class SecretValueFilter(logging.Filter):
+    """Zastępuje konkretną wartość sekretu (także zakodowaną w adresie) niezależnie od nazwy parametru i miejsca w URL."""
+
+    def __init__(self, secret: str) -> None:
+        super().__init__()
+        self._values = tuple(sorted({secret, quote(secret), quote(secret, safe="")}, key=len, reverse=True))
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        try:
+            message = record.getMessage()
+        except Exception:  # noqa: BLE001 - błędne argumenty nie mogą zatrzymać logowania
+            return True
+        redacted = message
+        for value in self._values:
+            redacted = redacted.replace(value, REDACTED)
+        if redacted != message:
+            record.msg, record.args = redacted, None
+        return True
+
+    def covers(self, secret: str) -> bool:
+        return secret in self._values
+
+
+def hide_secret_in_http_client_logs(secret: str) -> None:
+    """Klient ``httpx`` loguje pełny adres żądania (INFO); sekret z adresu znika już w jego loggerze (idempotentnie)."""
+    if not secret:
+        return
+    logger = logging.getLogger(HTTP_CLIENT_LOGGER_NAME)
+    if not any(isinstance(item, SecretValueFilter) and item.covers(secret) for item in logger.filters):
+        logger.addFilter(SecretValueFilter(secret))
 
 
 # AU-012: dziennik dostępu uvicorna (``uvicorn.access``) zapisuje pełną ścieżkę żądania wraz z query-stringiem,

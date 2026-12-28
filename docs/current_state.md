@@ -1967,4 +1967,7 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   czyszczone przed jego obliczeniem), a test pobierania POG mierzył czas przy obciążonym procesorze (teraz odniesieniem jest czas samej
   sieci, próg 60% bez zmian). Komunikat macierzy podaje, które sekcje różnią się od odniesienia.
 - **Pierwszy przebieg w CI (`3239171`):** 838 s samych testów i 1 błąd na 8853: `alembic/env.py` wyłączał istniejące loggery procesu, więc po teście
-  migracji dziennik `uvicorn.access` był pusty (token nie wyciekł). Migracje już ich nie wyłączają, a testy maskowania wymagają niepustego wpisu. Decyzja bez ADR (narzędzie testowe, bez wpływu na architekturę).
+  migracji dziennik `uvicorn.access` był pusty (token nie wyciekł). Migracje już ich nie wyłączają, a testy maskowania wymagają niepustego wpisu.
+- **Klucz dostawcy podkładu w logach:** `httpx` loguje pełny adres żądania. Handler aplikacji redaguje typowe nazwy parametrów, ale nie klucz w ścieżce
+  adresu; loggery klienta dostają teraz filtr konkretnej wartości klucza (`hide_secret_in_http_client_logs`). Domyślny podkład OSM nie ma klucza.
+- Decyzja bez ADR (narzędzie testowe, bez wpływu na architekturę).

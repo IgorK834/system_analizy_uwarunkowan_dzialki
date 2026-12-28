@@ -304,6 +304,42 @@ async def test_commercial_provider_key_comes_from_a_file_and_never_reaches_logs(
     await proxy.aclose()
 
 
+@pytest.mark.asyncio
+@pytest.mark.parametrize("template", [
+    "https://tiles.provider.example/{z}/{x}/{y}.png?key={key}",
+    "https://tiles.provider.example/{z}/{x}/{y}.png?nietypowa-nazwa={key}",
+    "https://tiles.provider.example/{key}/{z}/{x}/{y}.png",
+])
+async def test_provider_key_is_masked_by_the_http_client_logger_itself(tmp_path: Path, template: str) -> None:
+    """Bez filtra handlera aplikacji i niezależnie od miejsca klucza w adresie: klient HTTP loguje adres już bez klucza."""
+    secret = "TAJNY/KLUCZ+456"
+    proxy = _proxy(tmp_path / "cache", basemap_upstream_url_template=template, basemap_upstream_api_key=secret)
+    lines: list[str] = []
+
+    class Collector(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            lines.append(record.getMessage())
+
+    client_logger = logging.getLogger("httpx")
+    collector, level, propagate = Collector(), client_logger.level, client_logger.propagate
+    client_logger.addHandler(collector)
+    client_logger.setLevel(logging.INFO)
+    client_logger.propagate = False
+    try:
+        with respx.mock() as router:
+            router.get(url__startswith="https://tiles.provider.example/").mock(return_value=_ok())
+            await proxy.get_tile(Z, X, Y)
+    finally:
+        client_logger.removeHandler(collector)
+        client_logger.setLevel(level)
+        client_logger.propagate = propagate
+        await proxy.aclose()
+
+    text = "\n".join(lines)
+    assert "tiles.provider.example" in text and "<redacted>" in text  # wpis powstał, więc test nie jest pusty
+    assert "TAJNY" not in text and "KLUCZ" not in text
+
+
 def test_empty_template_falls_back_to_osm_and_missing_key_file_is_a_configuration_error(tmp_path: Path) -> None:
     proxy = _proxy(tmp_path, basemap_upstream_url_template="")
     assert proxy._upstream_url(1, 0, 1) == "https://tile.openstreetmap.org/1/0/1.png"

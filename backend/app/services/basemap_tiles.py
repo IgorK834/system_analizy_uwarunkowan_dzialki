@@ -32,6 +32,7 @@ from typing import Final
 
 import httpx
 
+from app.core.logging import hide_secret_in_http_client_logs
 from app.core.settings import Settings, settings
 from app.services.wms_tiles import (
     JPEG_SIGNATURE,
@@ -110,6 +111,7 @@ class BasemapTileProxy:
         self.min_zoom = config.basemap_min_zoom
         self.max_zoom = config.basemap_max_zoom
         self._api_key = self._read_api_key()
+        hide_secret_in_http_client_logs(self._api_key)
         self._template = config.basemap_upstream_url_template.strip() or DEFAULT_UPSTREAM_TEMPLATE
         validate_upstream_template(self._template, has_key=bool(self._api_key))
         self._client: httpx.AsyncClient | None = None
