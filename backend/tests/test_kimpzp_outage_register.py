@@ -98,6 +98,27 @@ def test_unobserved_parcels_change_nothing() -> None:
     assert after["gminas"]["2461011"] == register["gminas"]["2461011"]  # ani reset, ani przyrost
 
 
+NATIONAL = ["kimpzp:KIMPZP_SERVICE_ERROR", "kimpzp:KIMPZP_NATIONAL_SERVICE_ERROR", "kimpzp:MPZP_DISCOVERY_UNAVAILABLE"]
+
+
+def test_national_outage_is_neither_a_failure_nor_a_success_of_the_gmina() -> None:
+    cases = [_case(BIELSKO, "unavailable", NATIONAL), _case(KRAKOW, "available")]
+    assert "2461011" not in _apply(reg.empty_register(), "2026-12-01", cases)["gminas"]
+    register = _apply(reg.empty_register(), "2026-12-01", [*FAIL, _case(KRAKOW, "available")], "1")
+    after = _apply(register, "2026-12-08", cases, "2")
+    assert after["gminas"]["2461011"] == register["gminas"]["2461011"]  # wcześniejsza awaria gminy zostaje
+
+
+@pytest.mark.parametrize("code", ["KIMPZP_MUNICIPAL_SERVICE_ERROR", "KIMPZP_UNRECOGNIZED_RESPONSE", "KIMPZP_NO_RESULT_UNVERIFIED"])
+def test_gmina_failure_next_to_a_national_outage_still_counts(code: str) -> None:
+    assert reg.classify_case(_case(BIELSKO, "unavailable", [*NATIONAL, f"kimpzp:{code}"]))[0] == "failed"
+
+
+def test_only_national_outages_do_not_give_a_clean_register() -> None:
+    with pytest.raises(reg.RegisterError):
+        _apply(reg.empty_register(), "2026-12-01", [_case(BIELSKO, "unavailable", NATIONAL)])
+
+
 def test_the_same_run_id_is_applied_only_once_and_older_runs_are_rejected() -> None:
     register = _apply(reg.empty_register(), "2026-12-01", FAIL, "1")
     day, observations, _ = reg.extract_observations(_smoke("2026-12-01", FAIL))

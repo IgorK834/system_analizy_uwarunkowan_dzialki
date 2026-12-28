@@ -11,6 +11,8 @@ Zasady:
   status rozpoznania ``unavailable``/``unknown``; ``KIMPZP_NO_RESULT_UNVERIFIED`` (Warszawa: „brak wyniku” usługi
   zbiorczej) jest awarią, nie „brakiem planu”;
 * udany odczyt = status ``available``/``no_match`` bez kodu awarii u żadnej działki gminy — zeruje licznik;
+* awaria samej usługi krajowej (``KIMPZP_NATIONAL_SERVICE_ERROR`` bez kodu wskazującego usługę gminną) nic nie zmienia: nie jest
+  awarią gminy ani udanym odczytem;
 * działka bez odpowiedzi (5xx, transport, 4xx) i status ``no_coverage`` nic nie zmieniają (awaria zbioru smoke
   to nie „brak awarii” ani „brak planu”);
 * rejestr przechowuje wyłącznie fakty nieosobowe: TERC, kody, daty, liczniki — bez treści odpowiedzi usług;
@@ -49,6 +51,11 @@ FAILURE_CODES: Final[tuple[str, ...]] = (
     "KIMPZP_UNRECOGNIZED_RESPONSE",
     "KIMPZP_EMPTY_RESPONSE",
     "MPZP_DISCOVERY_UNAVAILABLE",
+)
+NATIONAL_FAILURE_CODE: Final[str] = "KIMPZP_NATIONAL_SERVICE_ERROR"
+# Kody, które mówią coś o odpowiedzi usługi gminnej — obok awarii krajowej nadal świadczą o awarii gminy.
+_MUNICIPAL_EVIDENCE_CODES: Final[frozenset[str]] = frozenset(
+    {"KIMPZP_MUNICIPAL_SERVICE_ERROR", "KIMPZP_NO_RESULT_UNVERIFIED", "KIMPZP_UNRECOGNIZED_RESPONSE", "KIMPZP_EMPTY_RESPONSE"}
 )
 FALLBACK_UNAVAILABLE_CODE: Final[str] = "KIMPZP_STATUS_UNAVAILABLE"
 FALLBACK_UNKNOWN_CODE: Final[str] = "KIMPZP_STATUS_UNKNOWN"
@@ -167,11 +174,21 @@ def _kimpzp_codes(case: Mapping[str, Any]) -> set[str]:
     return codes & set(FAILURE_CODES)
 
 
+def _only_national_failure(case: Mapping[str, Any]) -> bool:
+    channels = case.get("mpzp_channel_codes")
+    if not isinstance(channels, list):
+        return False
+    codes = {item.split(":", 1)[1] for item in channels if isinstance(item, str) and item.startswith("kimpzp:")}
+    return NATIONAL_FAILURE_CODE in codes and not codes & _MUNICIPAL_EVIDENCE_CODES
+
+
 def classify_case(case: Mapping[str, Any]) -> tuple[str, set[str]]:
     """``failed`` | ``ok`` | ``unobserved`` (+ kody awarii) dla jednej działki."""
     status = case.get("http_status")
     if not isinstance(status, int) or status >= 400 or case.get("body_valid") is False:
         return "unobserved", set()  # brak odpowiedzi/błąd analizy to awaria zbioru smoke, nie stan KIMPZP
+    if _only_national_failure(case):
+        return "unobserved", set()
     discovery = case.get("mpzp_discovery_status")
     codes = _kimpzp_codes(case)
     if codes:

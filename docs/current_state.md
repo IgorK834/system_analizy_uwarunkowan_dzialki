@@ -2047,5 +2047,5 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - **Do decyzji:** analiza z awarią KIMPZP zwykle ma status `partial` (pamięć 15 min), ale gdy MPZP ustalono z aktu z Rejestru
   Urbanistycznego, może wyjść `complete` i zostać w pamięci 7 dni. Propozycja: krótki czas dla wyników z kanałem KIMPZP
   `unavailable` albo z kodem częściowego błędu; czasów nie zmieniono.
-- **Ograniczenie:** rejestr awarii (`kimpzp_outage_register.py`) nadal przypisuje gminie także awarię usługi krajowej; nowe kody
-  pozwalają ją odfiltrować. Sprawdzone wyłącznie na syntetycznych i zamrożonych odpowiedziach, bez zapytań na żywo.
+- Rejestr awarii (`kimpzp_outage_register.py`) nie przypisuje już gminie awarii samej usługi krajowej: taka działka nie zmienia
+  licznika gminy (nie jest awarią ani udanym odczytem). Sprawdzone wyłącznie na syntetycznych i zamrożonych odpowiedziach, bez zapytań na żywo.

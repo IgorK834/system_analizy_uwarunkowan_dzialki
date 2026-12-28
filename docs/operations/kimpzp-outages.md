@@ -15,6 +15,7 @@ rozpoznania `unavailable`/`unknown` bez kodu (kody zastępcze `KIMPZP_STATUS_UNA
   miasta) **liczy się jako awaria**. Gdy wpis zniknie z listy (usługa znów zwraca akty), odczyt `available`/`no_match` zeruje licznik.
 * **Udany odczyt** = `available`/`no_match` u wszystkich zbadanych działek gminy bez kodu awarii: zeruje licznik (`consecutive_runs=0`,
   `first_seen=null`, `last_success` = data przebiegu); nowa awaria zaczyna serię od 1.
+* Awaria samej usługi krajowej (`KIMPZP_NATIONAL_SERVICE_ERROR` bez kodu wskazującego usługę gminną) **nic nie zmienia** w liczniku gminy.
 * Działka bez odpowiedzi (5xx, błąd transportu, 4xx) albo `no_coverage` **nic nie zmienia** — awaria zbioru smoke to nie „brak awarii”.
 
 ## Rejestr
