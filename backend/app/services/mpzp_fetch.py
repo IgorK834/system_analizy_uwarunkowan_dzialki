@@ -15,6 +15,9 @@ Adres ``…/repository/<uuid>`` Rejestru Urbanistycznego to strona aplikacji, ni
 API repozytorium — opis dokumentu, a potem jego jedyny publiczny załącznik PDF/ZIP (ADR-077). Numer uchwały z opisu musi
 zgadzać się z numerem rozstrzygniętego aktu. Żadna strona aplikacji RU nie jest czytana jako tekst.
 
+Strona HTML bez treści dokumentu (powłoka aplikacji wyświetlanej dopiero w przeglądarce albo pusta strona), także z innej
+witryny, również nie jest tekstem uchwały — ``MpzpDocumentShellError`` (``is_page_without_document_text``).
+
 Ochrona SSRF sprawdza schemat i wszystkie adresy IP hosta przed każdym żądaniem,
 także na każdym hopie ręcznie obsługiwanego przekierowania. Nie eliminuje jednak
 w 100% ryzyka DNS rebinding (TOCTOU): między walidacją DNS a połączeniem httpx
@@ -60,6 +63,9 @@ MPZP_MAX_DOCUMENT_SIZE_BYTES: Final[int] = 50 * 1024 * 1024
 _RU_REPOSITORY_API: Final[str] = "https://rejestr-urbanistyczny.gov.pl/api/public/repo/document"
 _RU_UUID: Final = re.compile(r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$", re.IGNORECASE)
 
+# Poniżej tylu znaków widocznego tekstu strona ładująca skrypty jest uznana za powłokę aplikacji. Sam tytuł uchwały
+# planu ma zwykle około 200 znaków, a zmierzona powłoka (Baza Aktów Własnych Wrocławia, 2026-12-28) — 19 w ``body``.
+MPZP_SHELL_MAX_TEXT_CHARS: Final[int] = 200
 _ALLOWED_SCHEMES: Final[frozenset[str]] = frozenset({"http", "https"})
 _ALLOWED_CONTENT_TYPES: Final[frozenset[str]] = frozenset(
     {
@@ -149,6 +155,10 @@ class MpzpDocumentFetchError(MpzpDocumentError):
 
 class MpzpDocumentNotFoundError(MpzpDocumentError):
     """Pobranie się udało, ale nie znaleziono oczekiwanego dokumentu PDF."""
+
+
+class MpzpDocumentShellError(MpzpDocumentNotFoundError):
+    """Pod adresem tekstu jest strona bez treści dokumentu; komunikat (po polsku, dla użytkownika) podaje adres."""
 
 
 class MpzpRuRepositoryError(MpzpDocumentError):
@@ -302,6 +312,12 @@ async def _fetch_document_via_client(
                 return await _fetch_document_via_client(
                     client, next_link, html_hops_left=html_hops_left - 1
                 )
+        if is_page_without_document_text(content):
+            # ``url``, nie ``final_url``: użytkownik dostaje adres z rejestru, bez parametrów dodanych przy przekierowaniu.
+            raise MpzpDocumentShellError(
+                "Strona pod adresem tekstu nie zawiera treści dokumentu (np. treść ładuje się dopiero "
+                f"w przeglądarce), więc jej nie odczytano. Dokument można otworzyć ręcznie: {url}"
+            )
         return DocumentBlob(
             content=content,
             media_type="text/html",
@@ -509,6 +525,21 @@ def _looks_like_html(content: bytes, content_type: str) -> bool:
         return True
     stripped = content.lstrip()[:20].lower()
     return stripped.startswith(b"<!doctype html") or stripped.startswith(b"<html")
+
+
+def is_page_without_document_text(content: bytes) -> bool:
+    """Czy strona HTML na pewno nie jest tekstem dokumentu.
+
+    Liczy się widoczny tekst bez skryptów, stylów, ``<noscript>``, ``<template>`` i ``<title>``. Tak jest, gdy tekstu nie
+    ma wcale albo strona ładuje zewnętrzne skrypty, ma mniej niż ``MPZP_SHELL_MAX_TEXT_CHARS`` znaków i ani jednego
+    „§”. Reguła jest ostrożna: powłoka z dłuższym napisem (np. banerem o ciasteczkach) przechodzi dalej jak dotąd.
+    """
+    soup = BeautifulSoup(content, "html.parser")
+    loads_scripts = soup.find("script", src=True) is not None
+    for tag in soup(["script", "style", "noscript", "template", "title"]):
+        tag.decompose()
+    text = " ".join(soup.get_text(" ").split())
+    return not text or (loads_scripts and len(text) < MPZP_SHELL_MAX_TEXT_CHARS and "§" not in text)
 
 
 def _find_pdf_link_in_html(html_bytes: bytes, base_url: str) -> str | None:

@@ -1378,3 +1378,22 @@ def test_resume_openapi_documents_token_and_403() -> None:
     assert "403" in operation["responses"]
     assert "access_token" in schema["components"]["schemas"]["AnalyzeResumeRequest"]["properties"]
     assert any(p["name"] == "X-Analysis-Token" for p in operation["parameters"])
+
+
+def test_resume_does_not_parse_a_pinned_application_shell_and_says_why() -> None:
+    """Powłoka przypięta przed regułą o stronach bez treści: bez parsera, z powodem i adresem."""
+    analysis_id = _create_waiting_analysis("122101_1.0001.9031")
+    shell = b"<html><head><script src='main.js'></script></head><body><app-root></app-root></body></html>"
+    with SessionLocal() as db:
+        pinned = db.scalar(select(AnalysisPendingDocument).where(AnalysisPendingDocument.analysis_id == analysis_id))
+        pinned.content, pinned.media_type = shell, "text/html"
+        pinned.content_sha256, pinned.size_bytes = sha256(shell).hexdigest(), len(shell)
+        requested_url = pinned.requested_url
+        db.commit()
+
+    response, parse = _resume(analysis_id)
+
+    assert response.status_code == 200
+    parse.assert_not_awaited()
+    message = next(item["message"] for item in response.json()["warnings"] if item["code"] == "MPZP_DOCUMENT_UNAVAILABLE")
+    assert "nie zawiera treści dokumentu" in message and requested_url in message

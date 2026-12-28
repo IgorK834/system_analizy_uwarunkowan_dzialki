@@ -47,5 +47,6 @@ Poznań publikują w WFS wydzielenia z symbolami i numery uchwał planów.
 Poznań: trzy działki, numer uchwały zgodny, parametry odczytane z tekstu (część stref bez parametrów liczbowych). Dla
 `306401_1.0023.AR_01.56_36` wydzielenia obejmują około 40% działki — komunikat podaje ten udział. Wrocław: dla
 `026401_1.0051.46` symbol `WS` i zgodny plan `XIX/398/11`, ale adres tekstu z RU (`baw.um.wroc.pl`) zwraca stronę HTML,
-nie tekst uchwały — parametrów nie odczytano. Dla dwóch pozostałych działek Wrocławia nie ma wydzieleń ani aktu.
+nie tekst uchwały — parametrów nie odczytano. Uzupełnienie 2026-12-28: to powłoka aplikacji bez treści i bez linku do
+pliku; od tego dnia wynik to „dokument niedostępny” z adresem strony (wcześniej powłoka trafiała do parsera). Dla dwóch pozostałych działek Wrocławia nie ma wydzieleń ani aktu.
 Wartości odczytanych parametrów nie porównano ręcznie z uchwałami.

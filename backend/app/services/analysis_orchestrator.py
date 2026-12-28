@@ -128,7 +128,12 @@ from app.services.mpzp_acts import (
 )
 from app.services.singleflight import analysis_single_flight, lookup_single_flight
 from app.services.uldk import ParcelLookupResult
-from app.services.mpzp_fetch import DocumentBlob, MpzpRuRepositoryError, fetch_mpzp_document
+from app.services.mpzp_fetch import (
+    DocumentBlob,
+    MpzpDocumentShellError,
+    MpzpRuRepositoryError,
+    fetch_mpzp_document,
+)
 from app.schemas.mpzp import MpzpParseResult
 from app.services.mpzp_parser import parse_mpzp_document
 from app.shared.zone_symbol import same_zone_symbol
@@ -1066,6 +1071,11 @@ def _expected_number(document_url: str, resolution_number: str | None) -> dict[s
     return {}
 
 
+def _document_error_detail(exc: Exception) -> str:
+    """Powód i adres do ręcznego otwarcia — tylko z wyjątków, których komunikat jest napisany dla użytkownika."""
+    return f" {exc}" if isinstance(exc, (MpzpRuRepositoryError, MpzpDocumentShellError)) else ""
+
+
 async def _pin_pending_document(
     document_url: str | None,
     parcel_identifier: str,
@@ -1096,6 +1106,7 @@ async def _pin_pending_document(
                     "Nie udało się pobrać i przypiąć dokumentu uchwały przy "
                     "wstrzymaniu analizy. Po podaniu symbolu parametry strefy "
                     "pozostaną nieustalone; system nie pobierze dokumentu ponownie."
+                    + _document_error_detail(exc)
                 ),
                 severity="warning",
                 source_name="mpzp",
@@ -1219,7 +1230,7 @@ async def _parse_document_with_audit(
                     code="MPZP_DOCUMENT_UNAVAILABLE",
                     message=(
                         "Nie udało się bezpiecznie pobrać dokumentu MPZP. Pozostałe sekcje analizy są dostępne."
-                        + (f" {exc}" if isinstance(exc, MpzpRuRepositoryError) else "")
+                        + _document_error_detail(exc)
                     ),
                     severity="warning",
                     source_name="mpzp",

@@ -39,6 +39,7 @@ from app.schemas.analyze import (
 )
 from app.schemas.mpzp import MpzpParserWarning
 from app.schemas.source import SourceMetadata
+from app.services.mpzp_fetch import DocumentBlob, is_page_without_document_text
 from app.services.mpzp_parser import parse_mpzp_document
 from app.services.mpzp_parser_options import build_mpzp_parser_options
 from app.modules.planning.composition import new_analysis_llm_budget
@@ -155,6 +156,13 @@ class _ResumeInputs:
     document: Any
 
 
+def _readable_pinned_document(document: DocumentBlob) -> DocumentBlob | None:
+    """Przypięta przed wprowadzeniem reguły strona bez treści dokumentu nie jest parsowana (jak brak dokumentu)."""
+    if document.media_type == "text/html" and is_page_without_document_text(document.content):
+        return None
+    return document
+
+
 def _prepare_resume(db: Session, analysis_id: int, raw_zone_symbol: str) -> _ResumeInputs:
     """Walidacja 404/409/422 i weryfikacja SHA przypiętego dokumentu (sync)."""
     analysis = db.get(Analysis, analysis_id)
@@ -180,7 +188,7 @@ def _prepare_resume(db: Session, analysis_id: int, raw_zone_symbol: str) -> _Res
             raise AnalysisResumeDocumentError(
                 "Przypięty dokument nie zgadza się z zapisanym SHA-256."
             )
-        document = pending_document_blob(pinned)
+        document = _readable_pinned_document(pending_document_blob(pinned))
 
     return _ResumeInputs(
         zone_symbol=zone_symbol,
@@ -281,6 +289,18 @@ def _apply_resume(
             ),
             *new_warnings,
         ]
+        if pinned is not None and document is None:
+            new_warnings.append(
+                WarningMessage(
+                    code="MPZP_DOCUMENT_UNAVAILABLE",
+                    message=(
+                        "Przypięta strona nie zawiera treści dokumentu, więc jej nie odczytano. Dokument można "
+                        f"otworzyć ręcznie: {pinned.requested_url}"
+                    ),
+                    severity="warning",
+                    source_name="mpzp",
+                )
+            )
 
         pog_record = db.scalar(select(PogData).where(PogData.analysis_id == analysis.id))
         parcel_area_sqm = analysis.parcel.area_sqm or 0.0

@@ -1971,3 +1971,29 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - **Klucz dostawcy podkładu w logach:** `httpx` loguje pełny adres żądania. Handler aplikacji redaguje typowe nazwy parametrów, ale nie klucz w ścieżce
   adresu; loggery klienta dostają teraz filtr konkretnej wartości klucza (`hide_secret_in_http_client_logs`). Domyślny podkład OSM nie ma klucza.
 - Decyzja bez ADR (narzędzie testowe, bez wpływu na architekturę).
+
+## 2026-12-28 — adres `baw.um.wroc.pl` (uchwały Wrocławia): bez odczytu; strona bez treści to dokument niedostępny
+
+- Sprawdzenie dla `026401_1.0051.46` (plan `XIX/398/11`): dokument formalny w RU ma jedno `lacze`,
+  `https://baw.um.wroc.pl/UrzadMiastaWroclawia/document/11524/`.
+- `baw.um.wroc.pl` to aplikacja działająca w przeglądarce: adresy dwóch dokumentów i `/robots.txt` zwracają tę samą powłokę
+  HTML (78 683 bajty, `text/html`) bez treści uchwały i bez linku do pliku (po oczyszczeniu 39 znaków tekstu, 0 odnośników).
+  Plik można wskazać tylko przez wykonanie skryptów albo nieudokumentowane API, więc odczytu nie zaimplementowano.
+  Regulaminu pobierania automatycznego nie znaleziono.
+- Inne kanały: WFS planów Wrocławia (`obowiazujace_plany_miejscowe`) nie ma pola z linkiem; szukanie po numerze (ADR-070) nie
+  daje innego adresu niż `lacze`; dziennik urzędowy pozostaje niewykonywany (brak zgody wydawców).
+- `bip.um.wroc.pl/robots.txt` zabrania automatom ścieżek `/*download*` i `/*pdf*`, więc załączniki BIP nie są kanałem do
+  automatycznego pobierania. Przy sprawdzeniu wysłano jedno żądanie nagłówków pod taką ścieżkę (przekierowania nie śledzono,
+  pliku nie pobrano).
+- **Poprawka (ten sam dzień):** strona HTML bez treści dokumentu nie jest już tekstem uchwały. Reguła
+  (`is_page_without_document_text`): brak widocznego tekstu albo zewnętrzne skrypty, mniej niż 200 znaków i żadnego „§”
+  (bez `script`, `style`, `noscript`, `template`, `title`); link do pliku ma pierwszeństwo. Wynik: `MPZP_DOCUMENT_UNAVAILABLE`
+  z powodem i adresem (UI, PDF), parser nie jest wołany. Kontrakt, kody i `completeness/1.8` bez zmian.
+- Skutek dla takiej działki (sprawdzone w teście): wcześniej parser zwracał pustą strefę z podanym symbolem i kompletność
+  liczyła MPZP jako sprawdzone (`document_candidate`); teraz stref nie ma, MPZP to brak (`missing`). Przy sprawdzonym POG
+  relacja MPZP–POG przestaje wtedy być „poza zakresem” i też jest brakiem (wynika z istniejących reguł).
+- Zapisane analizy nie są przeliczane (z pamięci wyników mogą wracać do wygaśnięcia; `force_refresh` daje nowy wynik).
+  Strona przypięta przy wstrzymaniu nie jest parsowana przy wznowieniu. Wersja w indeksie aktów (domyślnie wyłączonym)
+  utworzona z powłoki nie jest wykrywana; kolejne sprawdzenie zapisze nieudane pobranie i zostawi wersję.
+- **Ograniczenie:** powłoka z co najmniej 200 znakami napisów albo bez zewnętrznego skryptu (i z jakimkolwiek tekstem)
+  przechodzi jak dotąd.

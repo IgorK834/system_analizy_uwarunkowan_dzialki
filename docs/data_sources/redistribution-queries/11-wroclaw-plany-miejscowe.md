@@ -10,7 +10,8 @@ Szanowni Państwo,
 
 1. potwierdzenie, że „brak ograniczeń” obejmuje ponowne wykorzystanie, i wskazanie, czy zarządzenie nr 4746/08 zawiera dodatkowe warunki;
 2. zgodę (lub jej brak) na lokalne przechowywanie tych danych oraz podawanie ich w raporcie i pakiecie audytowym użytkownika;
-3. oczekiwaną treść atrybucji i limity zapytań.
+3. oczekiwaną treść atrybucji i limity zapytań;
+4. wskazanie udokumentowanego sposobu (np. API) albo zgodę na automatyczne pobieranie tekstów uchwał z Bazy Aktów Własnych (`baw.um.wroc.pl`) — Rejestr Urbanistyczny podaje dla planów adres strony tej bazy, z której bez wykonywania skryptów nie da się uzyskać pliku.
 
 Z poważaniem,
 [imię i nazwisko, funkcja, dane kontaktowe]
