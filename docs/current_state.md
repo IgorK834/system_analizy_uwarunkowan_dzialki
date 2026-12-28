@@ -2072,3 +2072,19 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   (Pisz) i pogarsza zgodność źródła (0,838 → 0,793); też go nie wprowadzono.
 - **Błąd istniejący wcześniej (w obu trybach):** w tej uchwale Krakowa strefy MW.* i U.* dostają wartości wszystkich wierszy
   „dla SYMBOL:” jako sprzeczne (np. MW.2: 38 m z wiersza MW.1).
+
+## 2026-12-28 — wiersze zaadresowane samym symbolem (parser MPZP 3.7, t431)
+
+- Parser `mpzp-parser/3.7-det` (bloki `3.7-det+scope.6`), `quantity-engine/1.3`, `descriptive/6`. W artefakcie kalibracji zmieniły
+  się tylko napisy wersji; progi, wagi, liczności i skrót danych są takie jak dla 3.6. `MPZP_RESULT_SCHEMA_VERSION` bez zmian (3.9).
+- Wiersz zaadresowany samym symbolem („dla MW.14: 18 m”, „MW.2, MW.3: …”) jest listą stref, także w podpunktach pod nim. Symbolem
+  jest tylko zapis o tej samej budowie co symbol szukany. Przy wątpliwym adresie wartość zostaje z `manual_review_required`,
+  ale taka wątpliwość nie przywraca wartości, którą bez tego wiersza przypisano innym strefom.
+- Kraków Bieńczyce, 57 stref MW i U względem wierszy uchwały: `v3` 0 → 57 stref z dokładnie swoimi wartościami (cudzych 570 → 0);
+  `legacy` 0 → 53 (cudzych 425 → 0).
+- Przegląd wszystkich symboli wszystkich dokumentów zbiorów: wartości zmieniły się tylko w tej uchwale Krakowa (same usunięcia).
+- Zbiory: `legacy` precision 1,000, recall 0,832, realne uchwały 0,8091; `v3` 1,000 / 1,000, 0,9727 (przed i po).
+- **Koszt w `legacy`:** MW.8 traci swoje 21 m. Wiersz „b) … 21 m” stoi na następnej stronie, której `legacy` nie czyta; wartość
+  pojawiała się wcześniej tylko z wiersza innej strefy. `v3` ją zwraca.
+- **Czeka na decyzję:** czytanie dalszych części sekcji strefy w `legacy` (osobna łata, 3.8) wymaga przeliczenia kalibracji,
+  które zmienia próg pewności; progi są decyzją właściciela (ADR-053, ADR-013).

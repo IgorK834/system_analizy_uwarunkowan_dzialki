@@ -38,10 +38,11 @@ from app.modules.planning.domain.value_conditions import (
 )
 from app.schemas.mpzp import ExtractedEvidence, MpzpParameter, MpzpParserWarning, MpzpZoneResult
 from app.services.mpzp_parser_descriptive import describe_text
+from app.modules.planning.domain.quantity_engine import ZONE_ROW_UNVERIFIED_FLAG
 from app.services.mpzp_parser_numeric import _condition_models, extract_numeric_matches
 from app.services.mpzp_parser_references import Annotation, ZoneReferences, has_zone_section
 
-MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.6-det+scope.6"
+MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.7-det+scope.6"
 _BASE_CONFIDENCE: Final[float] = 0.85
 _DEDICATED_SCOPE_CONFIDENCE: Final[float] = 0.9
 _CONFLICT_PENALTY: Final[float] = 0.6
@@ -172,7 +173,7 @@ def extract_block_parameters(
                     source_text=_evidence_text(view, block, match, doc_start, doc_end),
                     page_number=page,
                     confidence=round(_BASE_CONFIDENCE * factor, 4),
-                    manual_review_required=manual,
+                    manual_review_required=manual or ZONE_ROW_UNVERIFIED_FLAG in match.flags,
                     segment_id=block.block_id,
                     char_start=raw_start,
                     char_end=raw_end,

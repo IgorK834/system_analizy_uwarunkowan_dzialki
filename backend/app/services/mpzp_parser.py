@@ -86,7 +86,9 @@ logger = logging.getLogger(__name__)
 # z ``manual_review_required``.
 # ``3.6-det`` (``quantity-engine/1.2``, ``descriptive/5``): wartość liczbowa dostaje całą listę stref łączoną spójnikiem
 # (``dla terenu 1MN i terenu 2MN``), tym samym kodem co zapis opisowy; przy ``odpowiednio`` lista nie jest dopinana.
-MPZP_PARSER_VERSION = "mpzp-parser/3.6-det"
+# ``3.7-det`` (``quantity-engine/1.3``, ``descriptive/6``): wiersz zaadresowany samym symbolem (``dla MW.14: 18 m``) jest
+# listą stref, także w podpunktach pod nim; przy wątpliwym adresie wartość zostaje z ``manual_review_required``.
+MPZP_PARSER_VERSION = "mpzp-parser/3.7-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.

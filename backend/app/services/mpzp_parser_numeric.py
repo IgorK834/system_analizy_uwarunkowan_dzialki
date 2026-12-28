@@ -26,6 +26,7 @@ from typing import Final
 from app.modules.planning.domain.quantity_engine import (
     ENGINE_VERSION,
     PARKING_BASE_FLAG,
+    ZONE_ROW_UNVERIFIED_FLAG,
     Qualifier,
     QuantityMatch,
     extract_quantities,
@@ -180,7 +181,7 @@ def _make_parameters(
         key = (condition_key(match.conditions), match.unit)
         conflict = len(values_by_condition[key]) > 1
         confidence = match.engine_confidence
-        manual_review_required = PARKING_BASE_FLAG in match.flags
+        manual_review_required = PARKING_BASE_FLAG in match.flags or ZONE_ROW_UNVERIFIED_FLAG in match.flags
         if conflict:
             confidence *= _CONFLICTING_VALUE_CONFIDENCE_PENALTY
             manual_review_required = True

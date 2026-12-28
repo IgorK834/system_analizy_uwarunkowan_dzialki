@@ -25,7 +25,7 @@ wartość nie powstaje.
 from __future__ import annotations
 
 import re
-from collections.abc import Collection, Sequence
+from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Final, Literal
 
@@ -95,7 +95,7 @@ from app.shared.numbers import (
 )
 from app.shared.zone_symbol import split_symbol_range_token
 
-ENGINE_VERSION: Final[str] = f"quantity-engine/1.2+{LEXICON_VERSION}"
+ENGINE_VERSION: Final[str] = f"quantity-engine/1.3+{LEXICON_VERSION}"
 
 STRATEGY_ADJECTIVE: Final[str] = "adjective"
 STRATEGY_MAX_MIN_NOUN: Final[str] = "max_min_noun"
@@ -190,6 +190,8 @@ _PARKING_COUNT: Final[re.Pattern[str]] = re.compile(
     rf"(?P<count>\d+|(?:{NUMBER_WORD_PATTERN})\b)\s+(?P<what>\w+)", re.IGNORECASE
 )
 PARKING_BASE_FLAG: Final[str] = "parking_base_unverified"
+# Adres wiersza gołym symbolem jest wątpliwy: wartość zostaje, ale wymaga weryfikacji.
+ZONE_ROW_UNVERIFIED_FLAG: Final[str] = "zone_row_unverified"
 
 
 def _parking_unit(per: str) -> tuple[str, bool]:
@@ -452,8 +454,10 @@ _SYMBOL_SEPARATOR: Final[re.Pattern[str]] = re.compile(
 _SYMBOL_TOKEN: Final[re.Pattern[str]] = re.compile(r"\s*(?P<tok>[^\s,;:()]+)")
 
 
-def _parse_symbol_list(rest: str, cursor: int) -> tuple[list[str], list[tuple[str, str]], int]:
-    """Lista symboli stref od ``cursor``: ``(symbole, przedziały, koniec)``."""
+def _parse_symbol_list(
+    rest: str, cursor: int, accepts: Callable[[str], bool] = _is_symbol_token
+) -> tuple[list[str], list[tuple[str, str]], int]:
+    """Lista symboli stref od ``cursor``: ``(symbole, przedziały, koniec)``; ``accepts`` — co jest symbolem."""
     symbols: list[str] = []
     ranges: list[tuple[str, str]] = []
     while cursor < len(rest):
@@ -461,7 +465,7 @@ def _parse_symbol_list(rest: str, cursor: int) -> tuple[list[str], list[tuple[st
         if token_match is None:
             break
         token = token_match.group("tok").rstrip(".")
-        if not _is_symbol_token(token):
+        if not accepts(token):
             break
         cursor = token_match.end()
         separator = _SYMBOL_SEPARATOR.match(rest, cursor)
@@ -470,26 +474,26 @@ def _parse_symbol_list(rest: str, cursor: int) -> tuple[list[str], list[tuple[st
         hyphen_range = split_symbol_range_token(token)
         if hyphen_range is not None:  # ``1MNU-20MNU`` bez odstępów: jeden token, ale przedział stref
             ranges.append(hyphen_range)
-            if separator is None or following is None or not _is_symbol_token(follower):
+            if separator is None or following is None or not accepts(follower):
                 break
             cursor = separator.end()
             continue
         if (
             separator is not None
             and following is not None
-            and _is_symbol_token(follower)
+            and accepts(follower)
             and separator.group("sep").lower() in {"–", "—", "−", "-", "do"}
         ):
             ranges.append((token, follower))  # ``MN.2 – MN.11``: przedział, rozwijany przy porównaniu
             cursor = following.end()
             separator = _SYMBOL_SEPARATOR.match(rest, cursor)
             following = _SYMBOL_TOKEN.match(rest, separator.end()) if separator is not None else None
-            if separator is None or following is None or not _is_symbol_token(following.group("tok").rstrip(".")):
+            if separator is None or following is None or not accepts(following.group("tok").rstrip(".")):
                 break
             cursor = separator.end()
             continue
         symbols.append(token)
-        if separator is None or following is None or not _is_symbol_token(follower):
+        if separator is None or following is None or not accepts(follower):
             break
         cursor = separator.end()
     return symbols, ranges, cursor
@@ -531,6 +535,139 @@ def _join_list(text: str, scope: ClauseScope, limit: int) -> ClauseScope:
             break
         scope = replace(scope, symbols=scope.symbols + tuple(symbols), ranges=scope.ranges + tuple(ranges), end=cursor)
     return scope
+
+
+# --- wiersze adresowane gołym symbolem ----------------------------------------------------
+# ``dla MW.14: 18 m``, ``w MW.1 – 38 m``, ``MW.2, MW.3: …``. Goły symbol jest ryzykowniejszy niż „teren X”, więc
+# token jest symbolem tylko, gdy ma litery i cyfry w tej samej postaci co symbol żądanej strefy. Listy czyta ten
+# sam kod (``_parse_symbol_list``); strefy z symbolem bez cyfr (``MN``) nie korzystają z tej ścieżki.
+
+_UPPER: Final[str] = "A-ZĄĆĘŁŃÓŚŹŻ"
+_LETTERS: Final[str] = "A-Za-zĄĆĘŁŃÓŚŹŻąćęłńóśźż"
+_BARE_SYMBOL_FORMS: Final[tuple[re.Pattern[str], ...]] = (
+    # numer przed literami: ``1MN``, ``7U``, ``6.6.MW/U``, ``22KD-D``
+    re.compile(
+        rf"\d{{1,3}}(?:\.\d{{1,3}})*\.?[{_UPPER}][{_LETTERS}]{{0,5}}(?:[./_-][{_LETTERS}]{{1,5}})*(?:\.?\d{{1,3}})?"
+    ),
+    # litery, kropka, numer: ``MW.2``, ``Uk.1``, ``MW/U.69`` (bez numeracji rzymskiej ``II.2``)
+    re.compile(
+        rf"(?![IVXL]{{2,}}\.)[{_UPPER}][{_LETTERS}]{{0,5}}(?:[./_-][{_UPPER}][{_LETTERS}]{{0,5}})*"
+        rf"\.\d{{1,3}}[A-Za-z]?(?:\.\d{{1,3}})*"
+    ),
+    # litery i numer bez kropki: ``MN1``, ``A1MN``
+    re.compile(rf"[{_UPPER}]{{1,6}}\d{{1,3}}[{_UPPER}]{{0,4}}"),
+)
+_ZONE_WORD_HEAD: Final[re.Pattern[str]] = re.compile(r"(?:dla|w|na)\s+(?:teren|pozosta)", re.IGNORECASE)
+# Zapisy o kształcie symbolu, które nim nie są (arkusze, sieci i technologie).
+_NOT_SYMBOLS: Final[frozenset[str]] = frozenset("A0 A1 A2 A3 A4 M2 M3 2D 3D 4G 5G".split())
+_BARE_LEAD: Final[re.Pattern[str]] = re.compile(r"\b(?:dla|w|na)(?:\s+|\s*:\s*)(?=\S)", re.IGNORECASE)
+_ROW_START: Final[re.Pattern[str]] = re.compile(r"[;,:]\s*|\n[ \t]*")
+# Koniec wartości przed przecinkiem (``38 m,``, ``30%,``), nie koniec symbolu (``1Up,``).
+_VALUE_END: Final[re.Pattern[str]] = re.compile(r"(?:%|°|º|(?<![\w.])\d+(?:,\d+)?(?:\s*(?:m2|m²|m|ha))?)\s*$")
+_ROW_TERMINATOR: Final[re.Pattern[str]] = re.compile(r"\s*[:–—-]")
+_ADDRESS_JOINT: Final[re.Pattern[str]] = re.compile(
+    r"\s*(?:,(?:\s*(?:i|oraz|a\s+także)\b)?|\bi\b|\boraz\b|\ba\s+także\b)\s*", re.IGNORECASE
+)
+# Lista urwana na tokenie, który może być symbolem w innej postaci (``MW.1 i ZP``).
+_ADDRESS_GOES_ON: Final[re.Pattern[str]] = re.compile(
+    r"\s*(?:,|\bi\b|\boraz\b|\blub\b|\ba\s+także\b)\s*(?:(?:dla|w|na)\s+)?(?P<tok>[^\s,;:()]+)"
+)
+# Między adresem a wartością zaczyna się zapis o czymś innym.
+_OTHER_ADDRESSEE: Final[re.Pattern[str]] = re.compile(r";|pozostał|\breszt|\binn(?:e|y|a|ych|ym)\b", re.IGNORECASE)
+# Teren jako sąsiad, punkt odniesienia albo wzór, a nie adresat (w tej samej pozycji przed symbolem).
+_ROW_RELATION: Final[re.Pattern[str]] = re.compile(r"\bod\b(?!\s+\d)|\bjak\b|analogiczn|wzdłuż", re.IGNORECASE)
+# To samo w nagłówku nadrzędnym: ``linie zabudowy od dróg:`` i pod nim ``a) KDD.1 – 6 m``.
+_HEADER_RELATION: Final[re.Pattern[str]] = re.compile(
+    r"\bod\s+(?:strony|lini|granic|dr[óo]g|ulic|teren|krawędzi|osi)|odległoś", re.IGNORECASE
+)
+_ADDRESS_END: Final[re.Pattern[str]] = re.compile(r"\s*(?:[,;.)]|\n|$)")
+
+
+def _symbol_form(symbol: str) -> re.Pattern[str] | None:
+    compact = symbol.strip().rstrip(".")
+    return next((form for form in _BARE_SYMBOL_FORMS if form.fullmatch(compact)), None)
+
+
+def _bare_token(form: re.Pattern[str]) -> Callable[[str], bool]:
+    def accepts(token: str) -> bool:
+        ends = split_symbol_range_token(token) or (token,)
+        return all(form.fullmatch(end) is not None and end not in _NOT_SYMBOLS for end in ends)
+
+    return accepts
+
+
+def _bare_addresses(text: str, start: int, end: int, form: re.Pattern[str]) -> list[ClauseScope]:
+    """Adresy gołym symbolem w ``[start, end)``: po „dla/w/na” albo na początku wiersza przed „:”/myślnikiem."""
+    accepts = _bare_token(form)
+    positions = {(match.start(), match.end(), True) for match in _BARE_LEAD.finditer(text, start, end)}
+    positions.add((start, start, False))
+    for match in _ROW_START.finditer(text, start, end):
+        if match.group(0)[0] == "\n" and not _previous_line_closes_item(text, match.start() + 1):
+            continue
+        # Po przecinku wiersz zaczyna się dopiero za wartością; inaczej to dalszy ciąg wyliczenia symboli.
+        before = text[start : match.start() + 1].rstrip().rstrip()
+        if before.endswith(",") and _VALUE_END.search(before[:-1]) is None:
+            continue
+        positions.add((match.end(), match.end(), False))
+    found: list[ClauseScope] = []
+    for lead, cursor, has_preposition in sorted(positions):
+        if found and lead < found[-1].end:
+            continue
+        symbols, ranges, stop = _parse_symbol_list(text[:end], cursor, accepts)
+        if not symbols and not ranges:
+            continue
+        if not has_preposition:
+            if _ROW_TERMINATOR.match(text, stop, end) is None:
+                continue
+            while cursor < stop and text[cursor].isspace():
+                cursor += 1
+            lead = cursor
+        found.append(ClauseScope("restrict", tuple(symbols), lead, stop, tuple(ranges)))
+    if not found:
+        return found
+    words = _word_lists(text, start, end)
+    return [a for a in found if not any(a.start < w.end and w.start < a.end for w in words)]
+
+
+def _addresses(text: str, start: int, end: int, form: re.Pattern[str]) -> list[ClauseScope]:
+    """Wszystkie adresy w ``[start, end)``, gdy jest wśród nich goły symbol (inaczej pusta lista)."""
+    bare = _bare_addresses(text, start, end, form)
+    if not bare:
+        return []
+    merged: list[ClauseScope] = []
+    for scope in sorted([*bare, *_word_lists(text, start, end)], key=lambda item: (item.start, -item.end)):
+        if merged and scope.start < merged[-1].end:
+            continue
+        previous = merged[-1] if merged else None
+        if previous is not None and previous.kind == scope.kind == "restrict" and _ADDRESS_JOINT.fullmatch(
+            text, previous.end, scope.start
+        ):
+            merged[-1] = replace(
+                previous,
+                symbols=previous.symbols + scope.symbols,
+                ranges=previous.ranges + scope.ranges,
+                end=scope.end,
+            )
+        else:
+            merged.append(scope)
+    return merged
+
+
+def _clean_address(text: str, clauses: list[Clause], clause: Clause, address: ClauseScope, value_start: int) -> bool:
+    """Czy adres jednoznacznie obejmuje wartość od ``value_start`` — tylko wtedy wolno ją odrzucić."""
+    low, _high = _item_bounds(text, clause, address.start)
+    prefix = text[low : address.start]
+    if _ROW_RELATION.search(prefix) or _RELATION_WORDS.search(prefix) or _SCOPE_EXCEPTION.search(prefix):
+        return False
+    for ancestor in _header_clauses(text, clauses, clause):
+        header = text[ancestor.start : ancestor.end]
+        if _HEADER_RELATION.search(header) or _SCOPE_EXCEPTION.search(header):
+            return False
+    goes_on = _ADDRESS_GOES_ON.match(text, address.end, clause.end)
+    if goes_on is not None and _is_symbol_token(goes_on["tok"].rstrip(".")):
+        return False
+    between = text[address.end : max(address.end, value_start)]
+    return _OTHER_ADDRESSEE.search(between) is None and not _has_sentence_barrier(between)
 
 
 def _detect_scope(
@@ -1250,7 +1387,7 @@ def extract_quantities(
         for match in _extract_clause(text, masked, clauses, clause, per_clause_nouns, per_clause_atoms, result):
             all_matches.append((match, clause))
 
-    kept = _apply_zone_scope(clauses, all_matches, target_symbol, result)
+    kept = _apply_zone_scope(text, clauses, all_matches, target_symbol, result, per_clause_atoms)
     for match in kept:
         if wanted is None or match.family in wanted:
             result.matches.append(match)
@@ -1633,34 +1770,139 @@ def _zone_verdict(
 
 
 def _apply_zone_scope(
+    text: str,
     clauses: list[Clause],
     matches: list[tuple[QuantityMatch, Clause]],
     target_symbol: str | None,
     result: QuantityExtraction,
+    atoms: dict[int, list[Atom]],
 ) -> list[QuantityMatch]:
     """Odrzuca wartości przypisane do innych stref; „pozostałe tereny” rozstrzyga po rodzeństwie."""
     if target_symbol is None:
         return [match for match, _clause in matches]
+    form = _symbol_form(target_symbol)
+    rows: dict[int, list[ClauseScope]] = (
+        {clause.index: _addresses(text, clause.start, clause.end, form) for clause in clauses} if form is not None else {}
+    )
     # Rodzeństwo = klauzule o tym samym rodzicu; „pozostałych terenach” obowiązuje, gdy żadne
     # z rodzeństwa nie wymienia strefy docelowej (a żadne nie jest nierozstrzygalne).
     sibling_mentions: dict[int | None, list[bool | None]] = {}
     for clause in clauses:
-        scope = clause.scope
-        if scope is not None and scope.kind == "restrict":
-            sibling_mentions.setdefault(clause.parent, []).append(_scope_mentions(scope, target_symbol))
+        for listed in rows.get(clause.index) or ([clause.scope] if clause.scope is not None else []):
+            if listed.kind == "restrict":
+                sibling_mentions.setdefault(clause.parent, []).append(_scope_mentions(listed, target_symbol))
+    symbol = target_symbol
+    listed_mentions: dict[int | None, list[bool | None]] = {}
+    for clause in clauses:
+        if clause.scope is not None and clause.scope.kind == "restrict":
+            listed_mentions.setdefault(clause.parent, []).append(_scope_mentions(clause.scope, target_symbol))
+
+    def keep_unverified(match: QuantityMatch, clause: Clause) -> None:
+        """Wartość przy wątpliwym wierszu zostaje do weryfikacji, chyba że i bez wierszy należy do innych stref."""
+        scope, scope_clause = _effective_scope(clauses, clause)
+        if scope is not None:
+            siblings = listed_mentions.get((scope_clause or clause).parent, [])
+            verdict = _zone_verdict(scope, siblings, symbol)
+            if verdict in ("other_zone", "residual_unresolved"):
+                result.dropped.append(DroppedQuantity(match.start, match.end, verdict, match.raw_value))
+                return
+        kept.append(replace(match, flags=(*match.flags, ZONE_ROW_UNVERIFIED_FLAG)))
+
     kept: list[QuantityMatch] = []
     for match, clause in matches:
-        scope, scope_clause = _effective_scope(clauses, clause)
-        if scope is None:
-            kept.append(match)
+        address: ClauseScope | None
+        owner: Clause | None
+        address, owner, clean = _row_address(text, clauses, clause, match, rows, atoms)
+        if address is None and owner is None:
+            scope, scope_clause = _effective_scope(clauses, clause)
+            if scope is None:
+                kept.append(match)
+                continue
+            address, owner, clean = scope, scope_clause or clause, True
+        owner = owner or clause
+        if address is None:  # są adresy wierszy, ale żaden nie stoi przy tej wartości
+            named = any(_scope_mentions(s, target_symbol) for s in rows[clause.index] if s.kind == "restrict")
+            if named:
+                kept.append(match)
+            else:
+                keep_unverified(match, clause)
             continue
-        parent = scope_clause.parent if scope_clause is not None else None
-        verdict = _zone_verdict(scope, sibling_mentions.get(parent, []), target_symbol)
-        if verdict in ("other_zone", "residual_unresolved"):
+        verdict = _zone_verdict(address, sibling_mentions.get(owner.parent, []), target_symbol)
+        if verdict not in ("other_zone", "residual_unresolved"):
+            kept.append(match)  # True albo nierozstrzygalny przedział: nie odrzucamy
+        elif clean:
             result.dropped.append(DroppedQuantity(match.start, match.end, verdict, match.raw_value))
         else:
-            kept.append(match)  # True albo nierozstrzygalny przedział: nie odrzucamy
+            keep_unverified(match, clause)
     return kept
+
+
+def _row_address(
+    text: str,
+    clauses: list[Clause],
+    clause: Clause,
+    match: QuantityMatch,
+    rows: dict[int, list[ClauseScope]],
+    atoms: dict[int, list[Atom]],
+) -> tuple[ClauseScope | None, Clause | None, bool]:
+    """Adres wiersza rządzący wartością: ``(adres, klauzula adresu, czy jednoznaczny)``.
+
+    ``(None, None, …)`` — nie ma adresów gołym symbolem (zostaje dotychczasowe przypisanie);
+    ``(None, klauzula, …)`` — są, ale żaden nie obejmuje tej wartości.
+    """
+    own = rows.get(clause.index)
+    if own:
+        ends = [atom.end for atom in atoms[clause.index]]
+        after_value = [
+            any(end <= address.start and not text[end : address.start].strip() for end in ends) for address in own
+        ]
+        respectively = _RESPECTIVELY.search(text, clause.start, clause.end) is not None
+        if after_value[0]:  # zapis „9 m dla MW.1, 12 m dla MW.2”: adres stoi za wartością
+            address = next(
+                (a for a in own if a.start >= match.end and not text[match.end : a.start].strip()), None
+            )
+            if address is None:
+                return None, clause, False
+            item_low, _high = _item_bounds(text, clause, match.start)
+            clean = (
+                clause.rank >= RANK_POINT
+                and not respectively
+                and not _ROW_RELATION.search(text, item_low, match.start)
+                and _clean_address(text, clauses, clause, replace(address, start=item_low), address.end)
+            )
+            return address, clause, clean
+        governing = [address for address in own if address.start <= match.start]
+        if not governing:
+            return None, clause, False
+        address = governing[-1]
+        mixed = any(
+            follows and _ADDRESS_END.match(text, a.end, clause.end) is not None
+            for a, follows in zip(own, after_value)
+        )
+        clean = not respectively and not mixed and _clean_address(text, clauses, clause, address, match.start)
+        return address, clause, clean
+    if clause.scope is not None:
+        return None, None, False
+    for ancestor in _header_clauses(text, clauses, clause):
+        found = rows.get(ancestor.index)
+        if not found:
+            if ancestor.scope is not None and ancestor.scope.inherited_by_children:
+                break
+            continue
+        address = found[-1]
+        # Wiersz innej strefy bez znacznika listy między nagłówkiem a pozycją przejmuje dalsze pozycje.
+        interrupted = any(
+            rows.get(between.index) and not any(a.start > rows[between.index][-1].end for a in atoms[between.index])
+            for between in clauses[ancestor.index + 1 : clause.index]
+        )
+        clean = (
+            len(found) == 1
+            and not interrupted
+            and not any(a.start > address.start for a in atoms[ancestor.index])
+            and _clean_address(text, clauses, ancestor, address, ancestor.end)
+        )
+        return address, ancestor, clean
+    return None, None, False
 
 
 # --- przypisanie zapisów opisowych do stref -----------------------------------------------
@@ -1697,8 +1939,8 @@ def _item_bounds(text: str, clause: Clause, position: int) -> tuple[int, int]:
     return low, high
 
 
-def _zone_lists(text: str, start: int, end: int) -> list[ClauseScope]:
-    """Listy stref w ``[start, end)``; człony dopisane spójnikiem (``… 1MN i terenu 2MN``) należą do tej samej listy."""
+def _word_lists(text: str, start: int, end: int) -> list[ClauseScope]:
+    """Listy ze słowem „teren” w ``[start, end)``; człony dopisane spójnikiem należą do tej samej listy."""
     lists: list[ClauseScope] = []
     for lead in _ZONE_LIST_LEAD.finditer(text, start, end):
         if lists and lead.start() < lists[-1].end:
@@ -1709,6 +1951,13 @@ def _zone_lists(text: str, start: int, end: int) -> list[ClauseScope]:
     return lists
 
 
+def _zone_lists(text: str, start: int, end: int, target: str, bare_rows: bool = True) -> list[ClauseScope]:
+    """Listy stref w ``[start, end)``, razem z adresami gołym symbolem (``w MW.1``)."""
+    form = _symbol_form(target) if bare_rows else None
+    addresses = _addresses(text, start, end, form) if form is not None else []
+    return addresses or _word_lists(text, start, end)
+
+
 def _header_clauses(text: str, clauses: list[Clause], clause: Clause) -> list[Clause]:
     chain = _ancestors(clauses, clause)
     preamble = clauses[0]
@@ -1717,13 +1966,15 @@ def _header_clauses(text: str, clauses: list[Clause], clause: Clause) -> list[Cl
     return chain
 
 
-def _sibling_mentions(text: str, clauses: list[Clause], parent: int | None, target: str) -> list[bool | None]:
+def _sibling_mentions(
+    text: str, clauses: list[Clause], parent: int | None, target: str, bare_rows: bool = True
+) -> list[bool | None]:
     """Porównania list stref z klauzul o wspólnym rodzicu — rozstrzygają „pozostałe tereny”."""
     return [
         _scope_mentions(scope, target)
         for clause in clauses
         if clause.parent == parent
-        for scope in _zone_lists(text, clause.start, clause.end)
+        for scope in _zone_lists(text, clause.start, clause.end, target, bare_rows)
         if scope.kind == "restrict"
     ]
 
@@ -1764,12 +2015,34 @@ def attribute_to_zone(
     w przeciwnym razie zapis jest samą wartością (rodzaj dachu). ``other_zone`` wynika tylko z jednoznacznego
     przypisania do innych stref; każda wątpliwość daje ``review`` (wartość zostaje do weryfikacji).
     """
+    attributed = _attribute_spans(text, spans, target_symbol, statements=statements, bare_rows=True)
+    if "review" not in attributed:
+        return attributed
+    # Wiersz z gołym symbolem może tylko zawęzić przypisanie: wątpliwość co do takiego wiersza nie przywraca wartości,
+    # którą bez niego jednoznacznie przypisano innym strefom.
+    without_rows = _attribute_spans(text, spans, target_symbol, statements=statements, bare_rows=False)
+    return [
+        "other_zone" if new == "review" and old == "other_zone" else new
+        for new, old in zip(attributed, without_rows)
+    ]
+
+
+def _attribute_spans(
+    text: str,
+    spans: Sequence[tuple[int, int]],
+    target_symbol: str,
+    *,
+    statements: bool,
+    bare_rows: bool,
+) -> list[ZoneAttribution]:
     clauses = split_clauses(text)
+    form = _symbol_form(target_symbol) if bare_rows else None
     results: list[ZoneAttribution] = []
     for start, end in spans:
         clause = next((c for c in reversed(clauses) if c.marker_start <= start), clauses[0])
         low, high = _item_bounds(text, clause, max(start, clause.start))
-        lists = _zone_lists(text, low, high)
+        lists = _zone_lists(text, low, high, target_symbol, bare_rows)
+        bare = bool(form is not None and _bare_addresses(text, low, high, form))
         scope_parent = clause.parent
 
         def gap_is_clean(left: int, right: int) -> bool:
@@ -1800,6 +2073,12 @@ def attribute_to_zone(
             header = _detect_symbol_prefix(text, clause, clauses)
             if header is None:
                 for ancestor in _header_clauses(text, clauses, clause):
+                    rows = _addresses(text, ancestor.start, ancestor.end, form) if form is not None else []
+                    if rows:
+                        header, scope_parent, bare = rows[-1], ancestor.parent, True
+                        ends_header = not text[header.end : ancestor.end].strip(" \t\n:")
+                        certain = len(rows) == 1 and (ends_header or text[ancestor.start : ancestor.end].rstrip().endswith(":"))
+                        break
                     header = _detect_scope(text, ancestor.start, ancestor.end, window=ancestor.end - ancestor.start)
                     if header is not None:
                         scope_parent = ancestor.parent
@@ -1811,7 +2090,7 @@ def attribute_to_zone(
         if not chosen:
             results.append("review" if _names_foreign_symbol(text[low:high], target_symbol) else "keep")
             continue
-        siblings = _sibling_mentions(text, clauses, scope_parent, target_symbol)
+        siblings = _sibling_mentions(text, clauses, scope_parent, target_symbol, bare_rows)
         verdicts = {_zone_verdict(scope, siblings, target_symbol) for scope in chosen}
         if "keep" in verdicts:
             results.append("keep")
@@ -1825,6 +2104,14 @@ def attribute_to_zone(
                 or _SCOPE_EXCEPTION.search(context) is not None
                 or _RELATION_WORDS.search(context) is not None
             )
+            if bare and not unsure:
+                owner = next(c for c in reversed(clauses) if c.marker_start <= chosen[0].start)
+                unsure = not _clean_address(text, clauses, owner, chosen[0], chosen[0].end) or (
+                    # ``22MN – dach płaski`` bez „dla/w/na” i bez dwukropka może być też objaśnieniem z legendy.
+                    _BARE_LEAD.match(text, chosen[0].start) is None
+                    and _ZONE_WORD_HEAD.match(text, chosen[0].start) is None
+                    and text[chosen[0].end :].lstrip()[:1] != ":"
+                )
             results.append("review" if unsure else "other_zone")
     return results
 
@@ -1842,6 +2129,7 @@ def find_quantities(
 __all__ = [
     "BASE_CONFIDENCE",
     "ENGINE_VERSION",
+    "ZONE_ROW_UNVERIFIED_FLAG",
     "Atom",
     "Clause",
     "ClauseScope",

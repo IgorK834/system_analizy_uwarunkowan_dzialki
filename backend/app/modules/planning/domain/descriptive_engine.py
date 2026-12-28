@@ -22,7 +22,7 @@ from app.modules.planning.domain.quantity_engine import attribute_to_zone
 from app.modules.planning.domain.quantity_lexicon import find_roof_geometry
 from app.shared.zone_symbol import find_zone_symbol_mentions, find_zone_symbol_range_mentions
 
-DESCRIPTIVE_ENGINE_VERSION: Final[str] = "descriptive/5"
+DESCRIPTIVE_ENGINE_VERSION: Final[str] = "descriptive/6"
 
 FindingCode = Literal[
     "primary_use",
