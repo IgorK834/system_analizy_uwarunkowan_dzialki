@@ -61,6 +61,7 @@ from app.shared.zone_symbol import (
     is_zone_symbol_token,
     zone_symbol_loose_key,
     zone_symbol_ocr_key,
+    same_case_if_required,
     zone_symbol_text_pattern,
 )
 
@@ -367,7 +368,9 @@ class _Resolver:
 
     def names(self, key: _Key, symbol: str) -> bool:
         pattern = re.compile(zone_symbol_text_pattern(symbol, with_boundaries=False), re.IGNORECASE)
-        return any(pattern.fullmatch(" ".join(form.split())) for form in self.key_forms(key))
+        return any(
+            pattern.fullmatch(" ".join(form.split())) and same_case_if_required(form, symbol) for form in self.key_forms(key)
+        )
 
     def names_loosely(self, key: _Key, symbol: str) -> bool:
         """Symbol w pozycji listy różni się od żądanego tylko kropkami/odstępami (literówka w planie).

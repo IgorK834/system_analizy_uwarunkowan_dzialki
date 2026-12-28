@@ -9,9 +9,9 @@ segmenty, gdy spełnione są jednocześnie:
 * dołączany jest wyłącznie tekst leżący w tym bloku;
 * dołączany tekst leży za własnym adresem strefy i przed adresem czegokolwiek innego (``domain/continuation_scope``).
 
-Przy niepewnym zakresie (ostrzeżenie dopasowania symbolu, niska pewność, symbole różniące się tylko wielkością
-liter) nic nie jest dołączane: wartość innej strefy
-jest gorsza niż brak wartości.
+Przy niepewnym zakresie (ostrzeżenie dopasowania symbolu, niska pewność) nic nie jest dołączane: wartość innej strefy
+jest gorsza niż brak wartości. Symbole różniące się tylko wielkością liter rozróżnia samo dopasowanie
+(``case_sensitive_families``).
 """
 
 from __future__ import annotations
@@ -118,18 +118,6 @@ def _continuation(
     return segment.segment_id, chain
 
 
-def _case_ambiguous(symbol: str, known: frozenset[str]) -> bool:
-    """Czy plan ma osobne strefy różniące się tylko wielkością liter (``1MNu`` i ``1MNU``).
-
-    Wybór segmentów nie rozróżnia wielkości liter, więc dalsza część mogłaby należeć do tej drugiej strefy.
-    """
-    letters = re.sub(r"[\d.]", "", symbol)
-    return any(
-        other != letters and other.casefold() == letters.casefold()
-        for other in (re.sub(r"[\d.]", "", item) for item in known)
-    )
-
-
 def add_continuations(
     extraction: TextExtractionResult,
     segments: list[DocumentSegment],
@@ -150,7 +138,7 @@ def add_continuations(
     known = frozenset(ZoneSymbolDictionary.from_text("\n".join(segment.text for segment in segments)).zone_symbols)
     extended: list[tuple[ZoneSectionResult, list[DocumentSegment]]] = []
     for result in results:
-        block = None if _case_ambiguous(result.zone_symbol, known) else _anchor_block(resolution, result.zone_symbol)
+        block = _anchor_block(resolution, result.zone_symbol)
         selected = {candidate.segment_id for candidate in result.candidates}
         anchor_id, chain = (
             _continuation(result.zone_symbol, known, block, tree, extraction.pages, paragraphs, spans, selected)

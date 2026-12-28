@@ -24,7 +24,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Final, Literal
 
-from app.shared.zone_symbol import same_zone_symbol
+from app.shared.zone_symbol import same_case_if_required, same_zone_symbol
 
 TABLES_VERSION: Final[str] = "parameter-tables/1"
 Layout = Literal["zone_rows", "zone_columns"]
@@ -167,14 +167,15 @@ def cells_for_zone(
     header = table.rows[0]
     if layout == "zone_rows":
         for row_index, row in enumerate(table.rows[1:], start=1):
-            if not row[0] or not same_zone_symbol(row[0], symbol):
+            if not row[0] or not (same_zone_symbol(row[0], symbol) and same_case_if_required(row[0], symbol)):
                 continue
             for column in range(1, len(header)):
                 if row[column] and is_parameter_header(header[column]):
                     cells.append(TableCell(row[0], header[column], row[column], unit_hint(header[column]),
                                            table.pages[row_index], table.number, row_index, column, layout))
     else:
-        columns = [column for column in range(1, len(header)) if header[column] and same_zone_symbol(header[column], symbol)]
+        columns = [column for column in range(1, len(header)) if header[column] and same_zone_symbol(header[column], symbol)
+                   and same_case_if_required(header[column], symbol)]
         for column in columns:
             for row_index, row in enumerate(table.rows[1:], start=1):
                 if row[column] and is_parameter_header(row[0]):

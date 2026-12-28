@@ -36,6 +36,9 @@ nowych sformułowań; nowe wartości widać na ``mpzp_live`` (Legnica 1MW/1MN/1E
 wartości z komórek zamiast spłaszczonego tekstu tabeli. Przegląd różnic: tylko wersja trybu ``blocks`` — dokumenty
 migawki nie mają tabel macierzowych.
 
+2026-12-28, ``mpzp-parser/3.9-det`` — symbole różniące się tylko wielkością liter to różne strefy. Przegląd różnic:
+tylko wersja parsera — dokumenty migawki nie mają takich symboli.
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """

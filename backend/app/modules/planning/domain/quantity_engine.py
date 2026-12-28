@@ -93,7 +93,7 @@ from app.shared.numbers import (
     parse_number_word,
     parse_polish_number,
 )
-from app.shared.zone_symbol import split_symbol_range_token
+from app.shared.zone_symbol import case_matters, split_symbol_range_token
 
 ENGINE_VERSION: Final[str] = f"quantity-engine/1.3+{LEXICON_VERSION}"
 
@@ -1717,7 +1717,9 @@ def _symbol_key(symbol: str) -> str:
     Porównanie służy do ODRZUCANIA wartości innych stref, więc ma być wyrozumiałe: pomyłka OCR
     (``AIMN`` zamiast ``A1MN``) nie może usunąć wartości z własnej sekcji strefy.
     """
-    key = re.sub(r"[\s.]", "", symbol).upper()
+    key = re.sub(r"[\s.]", "", symbol)
+    if not case_matters(key):
+        key = key.upper()
     return key.translate(str.maketrans({"I": "1", "L": "1", "O": "0"}))
 
 
@@ -1731,7 +1733,8 @@ def _range_contains(first: str, last: str, target: str) -> bool | None:
     przedrostkiem i przyrostkiem. Cel o innym przedrostku albo przyrostku jest poza przedziałem (``6.6.MW/U`` nie
     leży w ``1.4.MW/U – 1.9.MW/U``); ``None`` = końce przedziału nie tworzą rodziny, więc nie wiadomo.
     """
-    a, b, t = (re.sub(r"\s", "", item).upper() for item in (first, last, target))
+    fold = str if case_matters(target) else str.upper
+    a, b, t = (fold(re.sub(r"\s", "", item)) for item in (first, last, target))
     ma, mb, mt = (_ORDINAL.match(item) for item in (a, b, t))
     if ma and mb and (ma["pre"] or ma["suf"]) and (ma["pre"], ma["suf"]) == (mb["pre"], mb["suf"]):
         if mt and (mt["pre"], mt["suf"]) == (ma["pre"], ma["suf"]):

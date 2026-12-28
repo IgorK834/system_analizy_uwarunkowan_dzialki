@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Final, Literal
 
@@ -102,6 +104,69 @@ def zone_symbol_key(symbol: str) -> str:
 def same_zone_symbol(left: str, right: str) -> bool:
     """Czy dwa zapisy oznaczają ten sam symbol (odstępy i wielkość liter pomijane)."""
     return zone_symbol_key(left) == zone_symbol_key(right)
+
+
+# --- wielkość liter jako część symbolu ------------------------------------------------
+#
+# Zwykle wielkość liter nie rozstrzyga (mapa ``mn``, uchwała ``MN``; OCR). Gdy jednak jeden akt ma rodziny różniące
+# się tylko nią (``MNu`` i ``MNU``), są to różne strefy i dla TYCH rodzin każde porównanie jest dokładne: brak
+# wartości jest lepszy niż wartość cudzej strefy. Rodzina to litery symbolu (``12MNu`` i ``5MNu`` → ``MNu``).
+# Ustalenie należy do jednego dokumentu, więc obowiązuje w bloku ``case_sensitive_families``.
+
+_CASE_SENSITIVE: ContextVar[frozenset[str]] = ContextVar("zone_symbol_case_sensitive", default=frozenset())
+
+
+def _letters(symbol: str) -> str:
+    return "".join(char for char in unicodedata.normalize("NFKC", symbol) if char.isalpha())
+
+
+def case_matters(symbol: str) -> bool:
+    """Czy w bieżącym dokumencie wielkość liter tego symbolu odróżnia strefy."""
+    families = _CASE_SENSITIVE.get()
+    return bool(families) and _letters(symbol).casefold() in families
+
+
+def fold_symbol_case(symbol: str) -> str:
+    """``symbol`` złożony do porównań bez wielkości liter — z wyjątkiem rodzin, w których ona rozstrzyga."""
+    return symbol if case_matters(symbol) else symbol.casefold()
+
+
+def same_case_if_required(found: str, wanted: str) -> bool:
+    """Czy dopasowany w tekście zapis ``found`` może oznaczać ``wanted`` pod względem wielkości liter."""
+    return not case_matters(wanted) or _letters(found) == _letters(wanted)
+
+
+@contextmanager
+def case_sensitive_families(families: frozenset[str]) -> Iterator[None]:
+    """W tym bloku rodziny ``families`` (litery po ``casefold``) są porównywane z uwzględnieniem wielkości liter."""
+    token = _CASE_SENSITIVE.set(families)
+    try:
+        yield
+    finally:
+        _CASE_SENSITIVE.reset(token)
+
+
+def colliding_case_families(text: str, requested: Iterable[str]) -> frozenset[str]:
+    """Rodziny, w których dokument albo lista żądanych stref mają zapisy różniące się samą wielkością liter.
+
+    Z dokumentu liczą się symbole ze słownika aktu oraz każdy zapis o kształcie symbolu z numerem (wiersze tabel
+    i adresy samym symbolem nie trafiają do słownika). Sam symbol z mapy (``mn`` wobec ``MN`` w uchwale) nie
+    tworzy takiej rodziny.
+    """
+    forms: dict[str, set[str]] = {}
+    numbered = (
+        token for token in _SYMBOL_TOKEN_RE.findall(text)
+        if is_zone_symbol_token(token) and any(char.isdigit() for char in token)
+    )
+    for symbol in (*ZoneSymbolDictionary.from_text(text).symbols, *numbered):
+        forms.setdefault(_letters(symbol).casefold(), set()).add(_letters(symbol))
+    wanted: dict[str, set[str]] = {}
+    for symbol in requested:
+        wanted.setdefault(_letters(symbol).casefold(), set()).add(_letters(symbol))
+    return frozenset(
+        family for family, seen in wanted.items()
+        if family and (len(seen) > 1 or len(forms.get(family, ())) > 1)
+    )
 
 
 # --- dopasowanie w tekście ------------------------------------------------------------
@@ -203,7 +268,7 @@ def find_zone_symbol_mentions(
     return [
         (match.start(), match.end())
         for match in pattern.finditer(text)
-        if not is_tail_of_spaced_symbol(text, match.start())
+        if not is_tail_of_spaced_symbol(text, match.start()) and same_case_if_required(match.group(0), symbol)
     ]
 
 
@@ -265,7 +330,7 @@ def find_zone_symbol_range_mentions(text: str, symbol: str) -> list[tuple[int, i
                     continue
                 if first[1] <= wanted[1] <= last[1] and last[1] - first[1] <= MAX_SYMBOL_RANGE:
                     bucket.add(span)
-    return sorted(exact or folded)
+    return sorted(exact) if case_matters(symbol) else sorted(exact or folded)
 
 
 def split_symbol_range_token(token: str) -> tuple[str, str] | None:
@@ -356,7 +421,7 @@ def zone_symbol_exact_key(symbol: str) -> str:
 
 def zone_symbol_loose_key(symbol: str) -> str:
     """Klucz luźny: bez odstępów i kropek, bez wielkości liter (``6.6.MW/U`` = ``6.6 MW/U`` = ``66mw/u``)."""
-    return _without_dots(symbol).casefold()
+    return fold_symbol_case(_without_dots(symbol))
 
 
 def _without_dots(symbol: str) -> str:
@@ -366,7 +431,7 @@ def _without_dots(symbol: str) -> str:
 def zone_symbol_ocr_key(symbol: str) -> str:
     """Klucz klas pomyłek OCR: znaki jednej klasy (``1``/``I``/``l`` itd.) są tym samym znakiem."""
     mapped = "".join(_OCR_CLASS_REPRESENTATIVE.get(char, char) for char in _without_dots(symbol))
-    return mapped.casefold()
+    return mapped if case_matters(symbol) else mapped.casefold()
 
 
 def is_zone_symbol_token(token: str) -> bool:
@@ -579,7 +644,7 @@ class ZoneSymbolDictionary:
         if key in self._order:
             return SymbolLookup("exact", self._order[key])
         steps: list[tuple[str, Callable[[str], str]]] = [
-            ("exact", lambda s: zone_symbol_exact_key(s).casefold()),
+            ("exact", lambda s: fold_symbol_case(zone_symbol_exact_key(s))),
             ("near", zone_symbol_loose_key),
         ]
         if ocr:
@@ -591,6 +656,12 @@ class ZoneSymbolDictionary:
                 return SymbolLookup(status, matching[0])  # type: ignore[arg-type]
             if len(matching) > 1:
                 return SymbolLookup("ambiguous", None, matching)
+        if case_matters(symbol):
+            # Dokument ma tę rodzinę w dwóch wielkościach liter, a żądanej nie ma: nie wybieramy po cichu.
+            wanted = key.casefold()
+            others = tuple(form for form in self._order.values() if zone_symbol_exact_key(form).casefold() == wanted)
+            if others:
+                return SymbolLookup("ambiguous", None, others)
         return SymbolLookup("absent")
 
 

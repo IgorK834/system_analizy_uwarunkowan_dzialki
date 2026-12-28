@@ -21,6 +21,7 @@ from typing import Literal
 
 from app.modules.planning.application.llm_pipeline import MpzpLlmPipeline
 from app.modules.planning.domain.zone_scope import resolve_zone_scope
+from app.shared.zone_symbol import case_sensitive_families, colliding_case_families
 from app.schemas.mpzp import (
     ExtractedEvidence,
     MpzpParseResult,
@@ -90,7 +91,9 @@ logger = logging.getLogger(__name__)
 # listą stref, także w podpunktach pod nim; przy wątpliwym adresie wartość zostaje z ``manual_review_required``.
 # ``3.8-det``: tryb ``legacy`` czyta też dalsze części własnej sekcji strefy (``mpzp_parser_continuation``), a stronę
 # dowodu bierze z położenia dopasowania, nie z wyszukiwania cytatu w tekście.
-MPZP_PARSER_VERSION = "mpzp-parser/3.8-det"
+# ``3.9-det``: gdy akt ma symbole różniące się tylko wielkością liter (``MNu`` i ``MNU``), każde dopasowanie tych
+# rodzin uwzględnia wielkość liter, więc strefa nie dostaje wartości z przepisów drugiej grupy.
+MPZP_PARSER_VERSION = "mpzp-parser/3.9-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.
@@ -253,55 +256,58 @@ async def _run_parse_pipeline(
             )
         )
     else:
-        if scope_mode == "blocks":
-            tree = build_tree_from_extraction(extraction)
-            view = structure_view(tree)
-            resolution = resolve_zone_scope(
-                view, active_zone_symbols, ocr_confusions=extraction.extraction_method == "ocr" or extraction.ocr_used
-            )
-            warnings.extend(scope_warnings(resolution, active_zone_symbols))
-            zones = [
-                extract_zone_from_blocks(symbol, resolution, tree, view) for symbol in active_zone_symbols
-            ]
-            # MP-12: tabele macierzowe (strefa × parametr) uzupełniają parametry, których tekst nie dał.
-            zones, replaced = merge_table_values(
-                zones,
-                [(table.page_number, table.rows) for table in extraction.tables],
-                extraction_method=extraction.extraction_method,
-                page_texts=extraction.pages,
-            )
-            if replaced:
-                warnings.append(
-                    MpzpParserWarning(
-                        stage="extract_parameters",
-                        code="MPZP_TABLE_TEXT_VALUES_REPLACED",
-                        message=(
-                            f"Pominięto {replaced} wartości odczytanych ze spłaszczonego tekstu tabeli parametrów; "
-                            "wartości stref wzięto z komórek tabeli (wymagają weryfikacji)."
-                        ),
-                        zone_symbol=None,
-                        parameter_name=None,
-                        page_number=None,
-                        severity="info",
-                    )
+        # Symbole różniące się tylko wielkością liter (``MNu``/``MNU``) to różne strefy w każdym porównaniu poniżej.
+        families = colliding_case_families("\n".join(segment.text for segment in segments), active_zone_symbols)
+        with case_sensitive_families(families):
+            if scope_mode == "blocks":
+                tree = build_tree_from_extraction(extraction)
+                view = structure_view(tree)
+                resolution = resolve_zone_scope(
+                    view, active_zone_symbols, ocr_confusions=extraction.extraction_method == "ocr" or extraction.ocr_used
                 )
-            if capture is not None:
-                capture["context"] = BlocksContext(
-                    tree=tree,
-                    view=view,
-                    resolution=resolution,
-                    symbols=tuple(active_zone_symbols),
+                warnings.extend(scope_warnings(resolution, active_zone_symbols))
+                zones = [
+                    extract_zone_from_blocks(symbol, resolution, tree, view) for symbol in active_zone_symbols
+                ]
+                # MP-12: tabele macierzowe (strefa × parametr) uzupełniają parametry, których tekst nie dał.
+                zones, replaced = merge_table_values(
+                    zones,
+                    [(table.page_number, table.rows) for table in extraction.tables],
                     extraction_method=extraction.extraction_method,
-                    quality_score=extraction.quality_score,
-                    document_sha256=hashlib.sha256(document.content).hexdigest(),
-                    parser_version=MPZP_PARSER_VERSION_BLOCKS,
+                    page_texts=extraction.pages,
                 )
-        else:
-            zone_section_results = find_zone_sections(segments, active_zone_symbols)
-            warnings.extend(_zone_section_warnings_to_parser_warnings(zone_section_results))
-            zones = []
-            for section, section_segments in add_continuations(extraction, segments, zone_section_results):
-                zones.extend(extract_parameters([section], section_segments))
+                if replaced:
+                    warnings.append(
+                        MpzpParserWarning(
+                            stage="extract_parameters",
+                            code="MPZP_TABLE_TEXT_VALUES_REPLACED",
+                            message=(
+                                f"Pominięto {replaced} wartości odczytanych ze spłaszczonego tekstu tabeli parametrów; "
+                                "wartości stref wzięto z komórek tabeli (wymagają weryfikacji)."
+                            ),
+                            zone_symbol=None,
+                            parameter_name=None,
+                            page_number=None,
+                            severity="info",
+                        )
+                    )
+                if capture is not None:
+                    capture["context"] = BlocksContext(
+                        tree=tree,
+                        view=view,
+                        resolution=resolution,
+                        symbols=tuple(active_zone_symbols),
+                        extraction_method=extraction.extraction_method,
+                        quality_score=extraction.quality_score,
+                        document_sha256=hashlib.sha256(document.content).hexdigest(),
+                        parser_version=MPZP_PARSER_VERSION_BLOCKS,
+                    )
+            else:
+                zone_section_results = find_zone_sections(segments, active_zone_symbols)
+                warnings.extend(_zone_section_warnings_to_parser_warnings(zone_section_results))
+                zones = []
+                for section, section_segments in add_continuations(extraction, segments, zone_section_results):
+                    zones.extend(extract_parameters([section], section_segments))
         if inferred_symbols:
             warnings.append(
                 MpzpParserWarning(

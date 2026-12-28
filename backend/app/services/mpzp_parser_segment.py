@@ -20,7 +20,9 @@ from app.services.mpzp_parser_extract import TextExtractionResult
 from app.shared.zone_symbol import (
     ZoneSymbolDictionary,
     find_zone_symbol_range_mentions,
+    case_matters,
     is_tail_of_spaced_symbol,
+    same_case_if_required,
     zone_symbol_text_pattern,
 )
 
@@ -236,6 +238,11 @@ def find_zone_sections(
                 "ZONE_SECTION_NOT_FOUND: nie znaleziono sekcji dokumentu dla "
                 f"strefy {zone_symbol}."
             )
+            if case_matters(zone_symbol):
+                warnings.append(
+                    f"ZONE_SYMBOL_AMBIGUOUS: dokument ma symbole różniące się tylko wielkością liter, a strefy "
+                    f"{zone_symbol} w tej postaci nie zawiera; nie wybrano żadnej z podobnych."
+                )
         elif len(candidates) > 1:
             # Kara dotyczy całego rankingu, bo sama wieloznaczność osłabia każdy
             # wybór i jednocześnie nie może zepsuć kolejności kandydatów.
@@ -289,7 +296,7 @@ def _find_candidates_for_symbol(
     for segment in segments:
         for pattern_template, confidence in _ZONE_REFERENCE_PATTERNS:
             pattern = pattern_template.replace("{symbol}", symbol_pattern)
-            match = _search_reference(pattern, segment.text)
+            match = _search_reference(pattern, segment.text, zone_symbol)
             if match is None:
                 continue
             candidates.append(
@@ -327,10 +334,12 @@ def _find_candidates_for_symbol(
     return candidates
 
 
-def _search_reference(pattern: str, text: str) -> re.Match[str] | None:
+def _search_reference(pattern: str, text: str, zone_symbol: str) -> re.Match[str] | None:
     """Pierwsze dopasowanie, w którym symbol nie jest ogonem symbolu ze spacją."""
     for match in re.finditer(pattern, text, flags=re.IGNORECASE):
-        if not is_tail_of_spaced_symbol(text, match.start("zone_symbol")):
+        if not is_tail_of_spaced_symbol(text, match.start("zone_symbol")) and same_case_if_required(
+            match.group("zone_symbol"), zone_symbol
+        ):
             return match
     return None
 

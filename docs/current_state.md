@@ -2103,7 +2103,7 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - Skutek progu: jedna wartość liczbowa zmienia pasmo. Czarny Bór 1MN, `roof_angle_min_deg` 35° w torze indeksu spada do `low`
   i trafia do kolejki przeglądu, w analizie bez indeksu zostaje `high`. Testy indeksu i przeglądu wymieniają ją wprost.
 - **Błąd istniejący wcześniej:** wybór segmentów nie rozróżnia wielkości liter, więc w Piszu 5MNu i 12MNU dostają w `legacy`
-  także wartości drugiej grupy stref (MNu / MNU). Nie naprawiono.
+  także wartości drugiej grupy stref (MNu / MNU). Nie naprawiono w 3.8; naprawione w 3.9 (sekcja niżej).
 
 ## 2026-12-28 — data wykazu RU przy stanie „brak aktu POG”
 
@@ -2125,3 +2125,23 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - Nadal 7 dni przy `complete`: awaria Rejestru Urbanistycznego, usługi planów miasta (ADR-076), szukania uchwały albo
   pobrania dokumentu (gdy strefy są z innego źródła) oraz sekcji poza macierzą kompletności (zabytki, linie
   energetyczne, KIUT, konteksty opcjonalne). Do decyzji właściciela.
+
+## 2026-12-28 — symbole różniące się tylko wielkością liter (parser MPZP 3.9)
+
+- Parser `mpzp-parser/3.9-det` (bloki `3.9-det+scope.6`). Przyczyna: wybór segmentów, zakresy symboli i porównania list
+  stref nie rozróżniały wielkości liter.
+- Reguła: gdy dokument (albo lista żądanych stref) ma dla tych samych liter różne wielkości (`MNu` i `MNU`, `MWu` i `MWU`),
+  dla tej rodziny każde dopasowanie jest dokładne (`shared/zone_symbol.case_sensitive_families`). Żądana postać, której
+  dokument nie ma, nie dostaje wartości (`ZONE_SYMBOL_AMBIGUOUS`). W pozostałych dokumentach tolerancja bez zmian
+  (mapa `mn`, uchwała `MN`). Obejmuje tryby `legacy` i `v3`; nie obejmuje weryfikacji kandydatów modelu (`hybrid`).
+- Zniesiona blokada dołączania dalszych części sekcji przy takich symbolach (3.8): przy dokładnym dopasowaniu dołącza
+  w Piszu wartości z własnych punktów (np. 13MNu–29MNu), a w Krakowie całą sekcję Uk.8.
+- Zbiory: `legacy` precision 1,000, recall 0,932 (bez zmian), realne uchwały 0,9091 → 0,9182; `v3` 1,000 / 1,000,
+  0,9727 (bez zmian). Kalibracja: te same dane, progi i wagi; w artefakcie i zamrożonym zapisie trybów zmieniły się tylko
+  wersje parsera.
+- **Koszt:** literówka w wielkości liter w uchwale też rozdziela symbole. Kraków: „UK.8” obok „Uk.8” i „Zpz.21” obok
+  „ZPz.21” — zapis z literówką przestaje dostawać ustalenia właściwej strefy, a symbol z mapy pisany inaczej niż w uchwale
+  (np. `ZPZ.21`) nie dostaje w takim dokumencie żadnych wartości z tej rodziny.
+- **Nie naprawione (błędy wcześniejsze, niezależne od wielkości liter, tryb `legacy`, Pisz):** 30MNu dostaje także 70 %,
+  0,75 i 20 % z punktu 13MNu–29MNu, 3MWU 50 % z sąsiedniego punktu, a strefy z list ogólnych (§ o działkach) wszystkie
+  trzy minimalne powierzchnie (400, 1000 i 15 m²). `v3` ich nie zwraca.
