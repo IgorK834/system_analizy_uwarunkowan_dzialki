@@ -553,6 +553,8 @@
    "GEOLOGY_CONDITIONS_UNAVAILABLE": "nie udało się sprawdzić warunków budowlanych (mapa 1:300 000)",
    "GEOLOGY_OBJECTS_UNAVAILABLE": "nie udało się sprawdzić obiektów hydrogeologicznych i otworów w promieniu",
    "GEOLOGY_RESPONSE_TRUNCATED": "usługa PIG-PIB obcięła odpowiedź (limit rekordów) — wynik byłby niepełny",
+   "GEOLOGY_PAGING_LIMIT_EXCEEDED": "pobieranie wszystkich obiektów PIG-PIB przekroczyło limit (stron, rekordów, rozmiaru albo czasu) — wynik byłby niepełny",
+   "GEOLOGY_PAGING_INCONSISTENT": "strony odpowiedzi PIG-PIB nie złożyły się w komplet (powtórzenie albo luka) — wyniku nie użyto",
    "GEOLOGY_CONTRACT_MISMATCH": "odpowiedź usługi PIG-PIB niezgodna z kontraktem (zmiana schematu)",
    "GEOLOGY_SERVICE_ERROR": "usługa PIG-PIB zwróciła błąd",
    "GEOLOGY_SERVICE_TIMEOUT": "usługa PIG-PIB nie odpowiedziała w limicie czasu",

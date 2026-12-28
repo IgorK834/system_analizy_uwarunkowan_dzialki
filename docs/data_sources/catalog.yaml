@@ -2109,7 +2109,9 @@ sources:
       poza obrazem; `query`, `find` i `queryRelatedRecords` odpowiadają HTTP 400 „Requested operation is not supported by this service”, mimo że metadane
       warstw podają capabilities „Map,Query”; WFS i FeatureServer nie istnieją). `identify` z obwiednią w EPSG:2180, `layers=all:<id>`, `tolerance=0`,
       `returnGeometry=true` zwraca pierścienie ESRI w EPSG:2180 oraz atrybuty (jako sformatowane teksty). Odpowiedź jest obcinana do 1000 obiektów na warstwę
-      i niesie wtedy `exceededTransferLimit` — adapter traktuje to jako wynik niepełny (`unavailable`), nigdy jako brak osuwisk. Warstwy: 13 „strefy
+      i niesie wtedy `exceededTransferLimit` — adapter traktuje to jako wynik niepełny (`unavailable`), nigdy jako brak osuwisk. Stronicowania nie
+      ma: `identify` nie przyjmuje przesunięcia, a `query` (także `returnIdsOnly`) tej usługi nadal odpowiada HTTP 400 (2026-12-28), mimo
+      deklaracji `supportsPagination` w metadanych warstw. Warstwa `sopo_stan` (491 gmin) mieści się w limicie 1000. Warstwy: 13 „strefy
       aktywności osuwisk” (klasy: ciagle, okresowe, nieaktywne — podstawa klasyfikacji i odległości), 12 „tereny zagrożone” (osobna klasa), 14 „osuwiska”
       (nie jest pobierana: strefy 13 niosą numer osuwiska). Zasięg: warstwa `sopo_stan` (491 gmin z rokiem zakończenia prac i aktualnością terenową, `query`
       działa) — gmina spoza tej listy nie ma potwierdzonego opracowania (`no_coverage`); w obwiedniach próbnych kilka osuwisk leży także poza tą listą,
@@ -2193,7 +2195,12 @@ sources:
     notes: >-
       #320 (AU-214), spike SW1 2026-12-21. Wszystkie trzy usługi MapServer mają capabilities „Map,Query,Data”, maxRecordCount 1000 i
       obsługują `query` z obwiednią w EPSG:2180 (inSR/outSR=2180; punkty jako x/y, poligony jako pierścienie ESRI); nadmiar rekordów niesie
-      `exceededTransferLimit` — adapter traktuje to jako wynik niepełny (`unavailable`). Warstwy: `geoinz/pmgip300k` warstwa 4 „wydzielenia i
+      `exceededTransferLimit`. Wtedy adapter pobiera `returnIdsOnly` i strony `orderByFields=OBJECTID` + `resultOffset` +
+      `resultRecordCount` (limity GEOLOGY_MAX_PAGES, GEOLOGY_MAX_RECORDS, GEOLOGY_PAGING_TIMEOUT_SECONDS); wynik przyjmuje tylko, gdy
+      strony dają dokładnie listę identyfikatorów, inaczej część jest `unavailable`. Sprawdzone 2026-12-28: warstwy CBDH, CBDG i
+      PmgiP300K 4 deklarują `supportsPagination` i `supportsOrderBy` (pole OBJECTID); w obwiedni 10×10 km (Katowice) CBDG dało 2409
+      rekordów w 3 stronach bez powtórzeń i luk (zgodnie z `returnCountOnly` i `returnIdsOnly`, powtórzona strona identyczna),
+      CBDH i PmgiP300K sprawdzone pojedynczą stroną z przesunięciem. Warstwy: `geoinz/pmgip300k` warstwa 4 „wydzielenia i
       warunki budowlane” (poligony, 79 609 wydzieleń; pokrycie z lukami — np. punkt w Tatrach nie ma wydzielenia, a brak poligonu nie jest „dobrymi warunkami”; atrybuty SERIA, OBSZAR, WARUNKI, OPRACOWANIE, SKALA, NR_ARKUSZA, ROK),
       `hydrogeologia/cbdh_otwory` warstwa 0 (obiekty hydrogeologiczne: studnie i otwory; GLEBOKOSC, TYP_OTWORU, PRZEZNACZENIE_OTWORU,
       ZLIKWIDOWANY), `cbdg_otwory` warstwa 0 (otwory wiertnicze; GLEBOKOSC, STRAT, CEL_WIERC, ROK). Usługa `cbdg_otwory` bez ścieżki

@@ -680,6 +680,7 @@ def analyze_geology_context_section(
     """Warunki budowlane (PmgiP300K) oraz obiekty CBDH i CBDG w promieniu; bez potwierdzonego kontraktu nie wykonuje żądania."""
     from app.modules.analysis.application.geology import GeologyOutcome, analyze_geology
     from app.modules.analysis.domain.geology import GEOLOGY_SOURCE_ID, REASON_UNEXPECTED_ERROR
+    from app.modules.analysis.infrastructure.arcgis_paging import PagingLimits
     from app.modules.analysis.infrastructure.geology import GeologyRestSource
 
     radius = float(settings.geology_radius_m)
@@ -689,6 +690,13 @@ def analyze_geology_context_section(
     except CatalogError:
         return analyze_geology(None, parcel_wkt, radius_m=radius, candidate_limit=limit)
     try:
+        paging = PagingLimits(
+            max_pages=settings.geology_max_pages,
+            max_records=settings.geology_max_records,
+            max_total_bytes=settings.geology_max_response_bytes * 4,
+            total_timeout_seconds=settings.geology_paging_timeout_seconds,
+            request_timeout_seconds=settings.geology_timeout_seconds,
+        )
         return _with_ogc(
             GEOLOGY_SOURCE_ID, GeologyRestSource.urls(entry),
             {
@@ -698,7 +706,7 @@ def analyze_geology_context_section(
                 "max_total_bytes": settings.geology_max_response_bytes * 4,
                 "retries": 1,
             },
-            client, lambda ogc: analyze_geology(GeologyRestSource(entry, ogc), parcel_wkt, radius_m=radius, candidate_limit=limit),
+            client, lambda ogc: analyze_geology(GeologyRestSource(entry, ogc, paging), parcel_wkt, radius_m=radius, candidate_limit=limit),
         )
     except Exception:  # noqa: BLE001 - sekcja opcjonalna nie przerywa analizy
         logger.exception("Nieoczekiwany błąd geologii (PIG-PIB)")

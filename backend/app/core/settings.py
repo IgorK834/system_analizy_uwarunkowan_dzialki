@@ -67,6 +67,11 @@ class Settings(BaseSettings):
     geology_candidate_limit: int = Field(default=100, ge=1, le=1000)
     geology_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
     geology_max_response_bytes: int = Field(default=8 * 1024 * 1024, ge=1024)
+    # Stronicowanie obciętej odpowiedzi PIG-PIB (osobno dla każdej warstwy): strony, rekordy i łączny czas. Po przekroczeniu
+    # część kończy się jako niepełna. Łączny limit bajtów warstwy to czterokrotność ``geology_max_response_bytes``.
+    geology_max_pages: int = Field(default=5, ge=1, le=50)
+    geology_max_records: int = Field(default=5_000, ge=1, le=50_000)
+    geology_paging_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
     # #322 (AU-216): strefy ochronne i ograniczenia specjalne. Promień CPK (500 m) i cmentarzy (300 m: próg obecności z OnGeo) są
     # jawną konfiguracją (wartości do potwierdzenia przez właściciela); brak obiektu nie dowodzi braku ograniczenia (ADR-069).
     special_zones_enabled: bool = True

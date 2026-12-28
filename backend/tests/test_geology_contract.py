@@ -201,7 +201,8 @@ def test_truncated_objects_response_is_unavailable_part() -> None:
     raw = _raw(case, "cbdh.json")
     raw["exceededTransferLimit"] = True
     outcome = _run(case, FakeGeology(case, overrides={"geology_cbdh": json.dumps(raw).encode()}))
-    assert outcome.objects_status == "unavailable" and outcome.objects_reason == "GEOLOGY_RESPONSE_TRUNCATED"
+    # Zamrożona odpowiedź na żądanie listy identyfikatorów nie ma ``objectIds``, więc stronicowanie nie rusza (test_geology_paging).
+    assert outcome.objects_status == "unavailable" and outcome.objects_reason == "GEOLOGY_CONTRACT_MISMATCH"
     assert outcome.objects == ()  # nie pokazujemy połowy wyniku jako kompletnego
 
 

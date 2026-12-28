@@ -3,7 +3,8 @@
 Kontrakt potwierdzony realnymi zapytaniami 2026-12-20 (``docs/data_sources/catalog.yaml``, ``sopo_rest``; fixtures w
 ``tests/fixtures/source_contracts/sopo/``). Operacja ``query`` usługi ``sopo_obszary`` jest wyłączona (HTTP 400), więc jedynym
 kanałem wektorowym jest ``identify`` z obwiednią w EPSG:2180 (``tolerance=0``, ``returnGeometry=true``). Odpowiedź jest obcinana do
-1000 obiektów na warstwę i niesie wtedy ``exceededTransferLimit`` — to wynik niepełny, nigdy „brak osuwisk”. Zasięg opracowania
+1000 obiektów na warstwę i niesie wtedy ``exceededTransferLimit`` — to wynik niepełny, nigdy „brak osuwisk”. Stronicowania
+(``arcgis_paging``) tu nie ma: ``identify`` nie przyjmuje przesunięcia, a ``query`` tej usługi jest wyłączone. Zasięg opracowania
 wyznacza warstwa ``sopo_stan`` (``query`` działa). Atrybuty ``identify`` są sformatowanymi tekstami (aliasy pól).
 """
 

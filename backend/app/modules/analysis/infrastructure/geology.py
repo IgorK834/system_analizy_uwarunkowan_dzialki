@@ -3,8 +3,10 @@
 Kontrakt potwierdzony realnymi zapytaniami 2026-12-21 (``docs/data_sources/catalog.yaml``, ``pig_geology_rest``; fixtures w
 ``tests/fixtures/source_contracts/pig_geology/``). Wszystkie trzy usługi MapServer obsługują ``query`` z obwiednią w EPSG:2180
 (JSON; punkty jako ``x``/``y``, poligony jako pierścienie ESRI). Filtr serwera to obwiednia działki powiększona o promień, a
-przecięcie i odległość liczone są lokalnie. Odpowiedź z ``exceededTransferLimit`` to wynik niepełny — część kończy się błędem,
-nigdy „brakiem obiektów”. Części (warunki, obiekty hydro, otwory) są pobierane niezależnie; awaria jednej nie zeruje pozostałych.
+przecięcie i odległość liczone są lokalnie. Odpowiedź z ``exceededTransferLimit`` uruchamia stronicowanie po ``OBJECTID``
+(``arcgis_paging``; potwierdzone realnymi zapytaniami 2026-12-28). Gdy kompletu nie da się pobrać albo potwierdzić (limit stron,
+rekordów, bajtów lub czasu, powtórzenie, luka, błąd na dalszej stronie), część kończy się błędem z przyczyną, nigdy „brakiem
+obiektów” ani częściową listą. Części (warunki, obiekty hydro, otwory) są pobierane niezależnie; awaria jednej nie zeruje pozostałych.
 """
 
 from __future__ import annotations
@@ -24,6 +26,8 @@ from app.modules.analysis.domain.geology import (
     LAYER_CONDITIONS,
     LAYER_HYDRO_OBJECTS,
     REASON_CONTRACT_MISMATCH,
+    REASON_PAGING_INCONSISTENT,
+    REASON_PAGING_LIMIT,
     REASON_SERVICE_ERROR,
     REASON_SERVICE_TIMEOUT,
     REASON_TRUNCATED,
@@ -34,10 +38,17 @@ from app.modules.analysis.domain.geology import (
     GeologyObject,
 )
 from app.modules.analysis.infrastructure.additional.geology import rings_to_geometry
+from app.modules.analysis.infrastructure.arcgis_paging import PagedResponse, PagingError, PagingLimits, query_all
 from app.modules.imports.composition import OgcClient, OgcContractError, OgcError, OgcTransportError
 
 _TIMEOUT_MARKERS = ("timeout", "timed out", "limit czasu")
 _ROLES = (ROLE_CONDITIONS, ROLE_HYDRO_OBJECTS, ROLE_BOREHOLES)
+# Pole identyfikatora, po którym wolno stronicować daną warstwę (``supportsPagination``/``supportsOrderBy`` w metadanych).
+_ORDER_BY: dict[str, str | None] = dict.fromkeys(_ROLES, "OBJECTID")
+_PAGING_REASONS = {
+    "unsupported": REASON_TRUNCATED, "limit": REASON_PAGING_LIMIT,
+    "inconsistent": REASON_PAGING_INCONSISTENT, "contract": REASON_CONTRACT_MISMATCH,
+}
 
 CONDITION_FIELDS = "SERIA,OBSZAR,WARUNKI,OPRACOWANIE,SKALA,NR_ARKUSZA,NAZWA_ARKUSZA,ROK,OBJECTID"
 HYDRO_FIELDS = (
@@ -50,12 +61,14 @@ BOREHOLE_FIELDS = "ID_CBDG,NAZWA,GLEBOKOSC,RZEDNA,STRAT,CEL_WIERC,ROK,PODS_LOKA,
 class GeologyRestSource:
     """Implementacja ``GeologyPort`` dla zasobów ``geology_conditions``, ``geology_cbdh`` i ``geology_cbdg`` katalogu źródeł."""
 
-    def __init__(self, entry: DataSourceEntry, client: OgcClient) -> None:
+    def __init__(self, entry: DataSourceEntry, client: OgcClient, limits: PagingLimits | None = None) -> None:
         by_role = {item.role: item.url.rstrip("/") for item in entry.resources}
         missing = [role for role in _ROLES if role not in by_role]
         if missing:
             raise ValueError(f"Katalog źródeł musi mieć zasoby {', '.join(_ROLES)}.")
         self._client = client
+        self._limits = limits or PagingLimits()
+        self._requests = 0
         self._urls = {role: by_role[role] for role in _ROLES}
         self.source_url: str = self._urls[ROLE_CONDITIONS]
 
@@ -68,8 +81,20 @@ class GeologyRestSource:
             "geometry": envelope, "geometryType": "esriGeometryEnvelope", "inSR": "2180", "outSR": "2180",
             "spatialRel": "esriSpatialRelIntersects", "outFields": fields, "returnGeometry": "true", "geometryPrecision": "2", "f": "json",
         }
+        url = f"{self._urls[role]}/{layer}/query"
+
+        def fetch(page_params: dict[str, str], timeout: float | None) -> PagedResponse:
+            return self._request(role, url, page_params, timeout)
+
         try:
-            result = self._client.fetch_resource(f"{self._urls[role]}/{layer}/query", params=params, operation=f"REST:query:{role}")
+            return query_all(fetch, params, order_by=_ORDER_BY[role], limits=self._limits)
+        except PagingError as exc:
+            raise GeologyServiceError(_PAGING_REASONS[exc.kind], str(exc)) from exc
+
+    def _request(self, role: str, url: str, params: dict[str, str], timeout: float | None) -> PagedResponse:
+        self._requests += 1
+        try:
+            result = self._client.fetch_resource(url, params=params, operation=f"REST:query:{role}", total_timeout_seconds=timeout)
         except OgcContractError as exc:
             raise GeologyServiceError(REASON_CONTRACT_MISMATCH, str(exc)) from exc
         except OgcTransportError as exc:
@@ -83,11 +108,10 @@ class GeologyRestSource:
             payload = json.loads(result.content)
         except (ValueError, RecursionError) as exc:
             raise GeologyServiceError(REASON_CONTRACT_MISMATCH, "Odpowiedź REST nie jest JSON-em.") from exc
-        if not isinstance(payload, dict) or "error" in payload or not isinstance(payload.get("features"), list):
+        listing = "returnIdsOnly" in params
+        if not isinstance(payload, dict) or "error" in payload or not (listing or isinstance(payload.get("features"), list)):
             raise GeologyServiceError(REASON_CONTRACT_MISMATCH, "Odpowiedź REST nie ma listy cech albo zawiera błąd usługi.")
-        if payload.get("exceededTransferLimit"):
-            raise GeologyServiceError(REASON_TRUNCATED, "Odpowiedź REST przekroczyła limit rekordów — wynik byłby niepełny.")
-        return payload["features"], result.source.content_hash
+        return PagedResponse(payload, result.source.content_hash, len(result.content))
 
     # --- warunki budowlane (poligony) --------------------------------------------------------------------------------
 
@@ -154,11 +178,9 @@ class GeologyRestSource:
         # Obwiednia działki powiększona o promień (nie bounds bufora: koło przybliżone odcinkami mogłoby zgubić obiekt przy skraju).
         window_envelope = ",".join(f"{v:.2f}" for v in (min_e - radius_m, min_n - radius_m, max_e + radius_m, max_n + radius_m))
         hashes: list[str] = []
-        requests = 0
+        self._requests = 0
 
         def part(role: str, layer: int, envelope: str, fields: str, build: Any) -> tuple[tuple[Any, ...] | None, str | None]:
-            nonlocal requests
-            requests += 1
             try:
                 features, digest = self._query(role, layer, envelope, fields)
                 built = tuple(build(feature) for feature in features)
@@ -180,7 +202,7 @@ class GeologyRestSource:
             conditions=conditions, conditions_error=conditions_error, objects=objects, objects_error=objects_error,
             fetched_at=datetime.now(timezone.utc), source_url=self._urls[ROLE_CONDITIONS],
             artifact_sha256=hashlib.sha256("|".join(sorted(hashes)).encode()).hexdigest() if hashes else None,
-            request_count=requests,
+            request_count=self._requests,
         )
 
 

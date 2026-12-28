@@ -1997,3 +1997,20 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   utworzona z powłoki nie jest wykrywana; kolejne sprawdzenie zapisze nieudane pobranie i zostawi wersję.
 - **Ograniczenie:** powłoka z co najmniej 200 znakami napisów albo bez zewnętrznego skryptu (i z jakimkolwiek tekstem)
   przechodzi jak dotąd.
+
+## Stronicowanie obciętych odpowiedzi usług geologicznych (2026-12-28)
+
+- **Geologia (`pig_geology_rest`):** odpowiedź z `exceededTransferLimit` nie kończy już części błędem, tylko uruchamia pobranie
+  `returnIdsOnly` i stron po `OBJECTID` (`resultOffset`, `resultRecordCount`). Wynik jest przyjmowany, gdy strony dają dokładnie listę
+  identyfikatorów bez powtórzeń. Limity na warstwę: `GEOLOGY_MAX_PAGES=5`, `GEOLOGY_MAX_RECORDS=5000`,
+  `GEOLOGY_PAGING_TIMEOUT_SECONDS=30`, łącznie bajtów czterokrotność `GEOLOGY_MAX_RESPONSE_BYTES`. Nowe przyczyny:
+  `GEOLOGY_PAGING_LIMIT_EXCEEDED`, `GEOLOGY_PAGING_INCONSISTENT`; błąd na dalszej stronie daje dotychczasowe kody usługi.
+  Odpowiedź jednostronicowa ma te same żądania, skrót i wynik co wcześniej; kształt wyniku się nie zmienił (bez nowej wersji).
+- **Sprawdzone na żywo (17 żądań):** CBDH, CBDG, PmgiP300K 4 i `sopo_stan` deklarują `supportsPagination` i `supportsOrderBy`,
+  `maxRecordCount` 1000. CBDG, obwiednia 10×10 km w Katowicach: 2409 rekordów w 3 stronach, bez powtórzeń i luk, powtórzona strona
+  identyczna. CBDH: jedna strona z przesunięciem zgodna z listą identyfikatorów; PmgiP300K: jedna strona z przesunięciem.
+- **SOPO bez zmian:** `identify` nie ma przesunięcia, a `query` usługi `sopo_obszary` nadal odpowiada HTTP 400, więc obcięta
+  odpowiedź kończy się `SOPO_RESPONSE_TRUNCATED`. `sopo_stan` (491 gmin) mieści się w limicie 1000.
+- **Nie sprawdzone:** stronicowanie na żywo przez adapter aplikacji (testy używają usługi syntetycznej).
+- Zapisane w pamięci analiz wyniki z `GEOLOGY_RESPONSE_TRUNCATED` są używane do upływu `ANALYSIS_CACHE_MAX_AGE_DAYS` (albo do
+  wymuszonego odświeżenia).
