@@ -1365,7 +1365,10 @@ def test_resume_response_carries_the_token_for_the_follow_up_resources() -> None
     response, _ = _resume(analysis_id)
 
     assert response.status_code == 200, response.text
-    assert response.json()["access_token"] == make_analysis_token(analysis_id)
+    # Token zawiera czas ważności w sekundach, więc porównanie z tokenem wydanym chwilę później zależałoby od zegara.
+    token = response.json()["access_token"]
+    assert check_analysis_token(analysis_id, token).valid
+    assert not check_analysis_token(analysis_id + 1, token).valid
 
 
 def test_resume_openapi_documents_token_and_403() -> None:
