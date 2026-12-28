@@ -128,8 +128,10 @@ def test_contested_values_land_in_the_review_queue_with_their_reasons(db: Sessio
     run_index(db, source, spec)
     repo = PostgresMpzpIndexRepository(db)
     queue = [item for item in repo.review_queue(limit=200) if item.act_key == spec.act_key]
-    assert queue and {item.parameter_name for item in queue} == {"roof_angle_max_deg"}
-    assert all("conflict" in item.review_flags and item.quote and item.page_number == 8 for item in queue)
+    # Dwie sprzeczne wartości maksimum i jedno minimum tuż pod progiem pewności 0,93376 (kara za symbole odkryte w dokumencie).
+    assert sorted(item.parameter_name for item in queue) == ["roof_angle_max_deg", "roof_angle_max_deg", "roof_angle_min_deg"]
+    assert all(("conflict" in item.review_flags) == (item.parameter_name == "roof_angle_max_deg") for item in queue)
+    assert all(item.quote and item.page_number == 8 for item in queue)
 
 
 def test_same_document_twice_creates_no_new_version_and_does_not_parse_again(db: Session) -> None:
@@ -246,14 +248,14 @@ def comparable(zone: Any) -> dict[str, Any]:
     """Wartości strefy bez pochodzenia (``index_ref``) i bez liczbowej pewności — to, co musi być identyczne w obu torach.
 
     Liczbowa ``confidence`` może się różnić: indeks odkrywa symbole stref w dokumencie, a kalibracja nakłada na symbole odkryte
-    (niepodane) niewielką karę; pasmo (``confidence_band``) jest porównywane."""
+    (niepodane) niewielką karę. Pasmo (``confidence_band``) porównuje osobno ``band_differences``."""
     return {
         "flat": zone.model_dump(
             include={"zone_symbol", "max_building_height_m", "max_floors", "min_biologically_active_pct", "max_floor_area_ratio",
                      "min_floor_area_ratio", "max_building_coverage_pct", "primary_use", "supplementary_use"}
         ),
         "parameters": [
-            (p.name, p.normalized_value, p.unit, p.raw_value, p.evidence_text, p.page_number, p.value_kind, p.confidence_band)
+            (p.name, p.normalized_value, p.unit, p.raw_value, p.evidence_text, p.page_number, p.value_kind)
             for p in zone.parameters
         ],
         "statuses": [
@@ -262,6 +264,23 @@ def comparable(zone: Any) -> dict[str, Any]:
         ],
         "provisions": [(p.kind, p.text, p.quote, p.page_number) for p in zone.descriptive_provisions or []],
     }
+
+
+def band_differences(request_zones: list[Any], index_zones: list[Any]) -> list[tuple[Any, ...]]:
+    """Wartości, których pasmo pewności różni się między torami: (strefa, parametr, wartość, pasmo w żądaniu, pasmo z indeksu)."""
+    return [
+        (want.zone_symbol, a.name, a.normalized_value, a.confidence_band, b.confidence_band)
+        for want, got in zip(request_zones, index_zones, strict=True)
+        for a, b in zip(want.parameters, got.parameters, strict=True)
+        if a.confidence_band != b.confidence_band
+    ]
+
+
+# Jedyna wartość, którą kara za symbol odkryty w dokumencie przenosi pod próg 0,93376: indeks jest tu ostrożniejszy niż żądanie.
+KNOWN_BAND_DIFFERENCES: dict[str, list[tuple[Any, ...]]] = {
+    LEGNICA: [],
+    CZARNY_BOR: [("1MN", "roof_angle_min_deg", 35.0, "high", "low")],
+}
 
 
 @pytest.mark.parametrize("slug", [LEGNICA, CZARNY_BOR])
@@ -292,6 +311,7 @@ def test_section_from_the_index_has_the_same_values_as_the_request_path(
         for part in want_zone:
             assert got_zone[part] == want_zone[part], (want_zone["flat"]["zone_symbol"], part)
     assert got == from_request
+    assert band_differences(api_zones(request_parsed, request_evidence), from_index) == KNOWN_BAND_DIFFERENCES[slug]
     assert any(zone["parameters"] for zone in from_request)
 
     # każda wartość z indeksu ma wersję aktu, datę odczytu i status przeglądu (kryterium MP-06)
@@ -380,7 +400,7 @@ def test_review_decisions_change_what_the_analysis_serves_and_are_logged(db: Ses
     run_index(db, source, spec)
     repo = PostgresMpzpIndexRepository(db)
     queue = [item for item in repo.review_queue(limit=200) if item.act_key == spec.act_key]
-    first, second = sorted(queue, key=lambda item: item.value_id)[:2]
+    first, second = sorted((item for item in queue if "conflict" in item.review_flags), key=lambda item: item.value_id)
     before = mpzp_index.read_indexed_act(db, spec.act_key)
     assert before is not None and zone_values(before.parsed.zones, "1MN", "roof_angle_max_deg") == [35.0, 45.0]
 
@@ -412,11 +432,12 @@ def test_publication_policy_can_hide_values_that_still_need_review(db: Session, 
     source.register(spec.document_url, CZARNY_BOR)
     run_index(db, source, spec)
     shown = mpzp_index.read_indexed_act(db, spec.act_key)
-    assert shown is not None and shown.info.needs_review_served == 2 and shown.source.manual_review_required
+    assert shown is not None and shown.info.needs_review_served == 3 and shown.source.manual_review_required
     monkeypatch.setattr(settings, "mpzp_index_show_needs_review", False)
     hidden = mpzp_index.read_indexed_act(db, spec.act_key)
-    assert hidden is not None and hidden.info.hidden_values == 2 and hidden.info.needs_review_served == 0
+    assert hidden is not None and hidden.info.hidden_values == 3 and hidden.info.needs_review_served == 0
     assert zone_values(hidden.parsed.zones, "1MN", "roof_angle_max_deg") == []
+    assert zone_values(hidden.parsed.zones, "1MN", "roof_angle_min_deg") == []
     assert zone_values(hidden.parsed.zones, "1MN", "min_plot_area_m2") == [1200.0]
 
 
@@ -448,7 +469,7 @@ def test_cli_indexes_lists_and_reviews(db: Session, capsys: pytest.CaptureFixtur
     assert code == 0 and payload["results"][0]["action"] == "new_act" and payload["failed"] == 0
     code, listing = mpzp_index_cli.run(["review-list", "--teryt-prefix", "1261059", "--limit", "200"], session_factory=SessionLocal)
     entries = [item for item in listing["entries"] if item["act_key"] == spec.act_key]
-    assert code == 0 and len(entries) == 2
+    assert code == 0 and len(entries) == 3
     code, decision = mpzp_index_cli.run(
         ["review", "approve", str(entries[0]["value_id"]), "--actor", "anna", "--reason", "zgodne z cytatem"], session_factory=SessionLocal
     )

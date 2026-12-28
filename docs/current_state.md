@@ -2086,5 +2086,21 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - Zbiory: `legacy` precision 1,000, recall 0,832, realne uchwały 0,8091; `v3` 1,000 / 1,000, 0,9727 (przed i po).
 - **Koszt w `legacy`:** MW.8 traci swoje 21 m. Wiersz „b) … 21 m” stoi na następnej stronie, której `legacy` nie czyta; wartość
   pojawiała się wcześniej tylko z wiersza innej strefy. `v3` ją zwraca.
-- **Czeka na decyzję:** czytanie dalszych części sekcji strefy w `legacy` (osobna łata, 3.8) wymaga przeliczenia kalibracji,
-  które zmienia próg pewności; progi są decyzją właściciela (ADR-053, ADR-013).
+- Czytanie dalszych części sekcji strefy w `legacy` wymagało przeliczenia kalibracji i decyzji właściciela o progu
+  (ADR-053, ADR-013); włączone w 3.8, sekcja niżej.
+
+## 2026-12-28 — dalsze części sekcji strefy w trybie `legacy` (parser MPZP 3.8, t431, włączone decyzją właściciela)
+
+- Parser `mpzp-parser/3.8-det` (bloki `3.8-det+scope.6`). Tryb `legacy` dołącza dalsze segmenty własnej sekcji strefy
+  (`mpzp_parser_continuation`, `domain/continuation_scope`): tylko w bloku strefy, bez nowego „§”, za własnym adresem i przed
+  cudzym; bez dołączania, gdy plan ma symbole różniące się samą wielkością liter. Stronę dowodu daje położenie dopasowania,
+  nie wyszukiwanie cytatu. Tryb domyślny bez zmian (`legacy`).
+- Zbiór adnotowany, `legacy`: precision 1,000 (bez zmian), recall 0,832 → 0,932; `source_consistent` 0,838 → 0,791, bo nowe
+  powtórzenia tych samych wartości stoją na innych stronach własnej sekcji niż zapisana w adnotacji (Krzemieniewo, Szczytno).
+  Realne uchwały, `legacy`: recall 0,8091 → 0,9091. `v3` bez zmian. Kraków Bieńczyce w `legacy`: 57 z 57 stref.
+- Kalibracja przeliczona: próg `high` 0,93255 → 0,93376; zbiór `final` ECE 0,0358 → 0,0406, Brier 0,0089 → 0,0087.
+  Nowy próg zatwierdził właściciel 2026-12-28.
+- Skutek progu: jedna wartość liczbowa zmienia pasmo. Czarny Bór 1MN, `roof_angle_min_deg` 35° w torze indeksu spada do `low`
+  i trafia do kolejki przeglądu, w analizie bez indeksu zostaje `high`. Testy indeksu i przeglądu wymieniają ją wprost.
+- **Błąd istniejący wcześniej:** wybór segmentów nie rozróżnia wielkości liter, więc w Piszu 5MNu i 12MNU dostają w `legacy`
+  także wartości drugiej grupy stref (MNu / MNU). Nie naprawiono.

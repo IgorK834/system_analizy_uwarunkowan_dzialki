@@ -583,6 +583,11 @@ _HEADER_RELATION: Final[re.Pattern[str]] = re.compile(
 _ADDRESS_END: Final[re.Pattern[str]] = re.compile(r"\s*(?:[,;.)]|\n|$)")
 
 
+def is_bare_symbol(token: str) -> bool:
+    """Czy token ma postać symbolu strefy z literami i cyfrą (którakolwiek z trzech postaci)."""
+    return token not in _NOT_SYMBOLS and any(form.fullmatch(token) for form in _BARE_SYMBOL_FORMS)
+
+
 def _symbol_form(symbol: str) -> re.Pattern[str] | None:
     compact = symbol.strip().rstrip(".")
     return next((form for form in _BARE_SYMBOL_FORMS if form.fullmatch(compact)), None)
@@ -1735,6 +1740,16 @@ def _range_contains(first: str, last: str, target: str) -> bool | None:
     return None
 
 
+def symbol_key(symbol: str) -> str:
+    """Publiczny klucz porównania symboli (``_symbol_key``)."""
+    return _symbol_key(symbol)
+
+
+def range_contains(first: str, last: str, target: str) -> bool | None:
+    """Publiczne porównanie przedziału symboli (``_range_contains``)."""
+    return _range_contains(first, last, target)
+
+
 def _scope_mentions(scope: ClauseScope, target: str) -> bool | None:
     """Czy zakres klauzuli obejmuje strefę docelową: ``True``/``False``; ``None`` = nie da się rozstrzygnąć."""
     key = _symbol_key(target)
@@ -2130,6 +2145,9 @@ __all__ = [
     "BASE_CONFIDENCE",
     "ENGINE_VERSION",
     "ZONE_ROW_UNVERIFIED_FLAG",
+    "is_bare_symbol",
+    "range_contains",
+    "symbol_key",
     "Atom",
     "Clause",
     "ClauseScope",

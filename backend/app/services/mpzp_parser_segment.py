@@ -101,6 +101,18 @@ class ZoneSectionResult:
     warnings: list[str] = field(default_factory=list)
 
 
+def segment_at(segments: list[DocumentSegment], position: int | None) -> DocumentSegment | None:
+    """Segment zawierający ``position`` w tekście sklejonym z ``segments`` (rozdzielonych znakiem nowej linii)."""
+    if position is None:
+        return None
+    start = 0
+    for segment in segments:
+        if start <= position <= start + len(segment.text):
+            return segment
+        start += len(segment.text) + 1
+    return None
+
+
 def segment_document(text_result: TextExtractionResult) -> list[DocumentSegment]:
     """Dzieli strony na paragrafy i wiersze tabel, zachowując nagłówki i strony.
 

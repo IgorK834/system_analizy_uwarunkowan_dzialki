@@ -16,7 +16,6 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
-from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from typing import Literal
 
@@ -32,6 +31,7 @@ from app.schemas.mpzp import (
     ParserDocumentSegment,
 )
 from app.services.mpzp_fetch import DocumentBlob
+from app.services.mpzp_parser_continuation import add_continuations
 from app.services.mpzp_parser_descriptive import extract_descriptive_parameters
 from app.services.mpzp_parser_extract import (
     TextExtractionResult,
@@ -88,7 +88,9 @@ logger = logging.getLogger(__name__)
 # (``dla terenu 1MN i terenu 2MN``), tym samym kodem co zapis opisowy; przy ``odpowiednio`` lista nie jest dopinana.
 # ``3.7-det`` (``quantity-engine/1.3``, ``descriptive/6``): wiersz zaadresowany samym symbolem (``dla MW.14: 18 m``) jest
 # listą stref, także w podpunktach pod nim; przy wątpliwym adresie wartość zostaje z ``manual_review_required``.
-MPZP_PARSER_VERSION = "mpzp-parser/3.7-det"
+# ``3.8-det``: tryb ``legacy`` czyta też dalsze części własnej sekcji strefy (``mpzp_parser_continuation``), a stronę
+# dowodu bierze z położenia dopasowania, nie z wyszukiwania cytatu w tekście.
+MPZP_PARSER_VERSION = "mpzp-parser/3.8-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.
@@ -221,7 +223,6 @@ async def _run_parse_pipeline(
     ]
     extraction = _without_decision_annexes(extraction)
     segments = segment_document(extraction)
-    zone_segments: dict[str, list[str]] = {}
     inferred_symbols = False
     active_zone_symbols = zone_symbols
     if not active_zone_symbols:
@@ -298,11 +299,9 @@ async def _run_parse_pipeline(
         else:
             zone_section_results = find_zone_sections(segments, active_zone_symbols)
             warnings.extend(_zone_section_warnings_to_parser_warnings(zone_section_results))
-            zones = extract_parameters(zone_section_results, segments)
-            zone_segments = {
-                result.zone_symbol: [candidate.segment_id for candidate in result.candidates]
-                for result in zone_section_results
-            }
+            zones = []
+            for section, section_segments in add_continuations(extraction, segments, zone_section_results):
+                zones.extend(extract_parameters([section], section_segments))
         if inferred_symbols:
             warnings.append(
                 MpzpParserWarning(
@@ -371,85 +370,34 @@ async def _run_parse_pipeline(
     validated = validate_mpzp_result(result)
     return _attach_evidence_metadata(
         validated,
-        segments,
         document_sha256=hashlib.sha256(document.content).hexdigest(),
         extraction_method=extraction.extraction_method,
         parser_version=MPZP_PARSER_VERSION_BLOCKS if scope_mode == "blocks" else MPZP_PARSER_VERSION,
-        zone_segments=zone_segments,
     )
 
 
 def _attach_evidence_metadata(
     result: MpzpParseResult,
-    segments: list[DocumentSegment],
     *,
     document_sha256: str,
     extraction_method: str,
     parser_version: str = MPZP_PARSER_VERSION,
-    zone_segments: Mapping[str, Sequence[str]] | None = None,
 ) -> MpzpParseResult:
-    """Dopina do parametru segment/stronę dowodu, hash dokumentu i wersję parsera.
+    """Dopina do parametru hash dokumentu i wersję parsera.
 
-    Segment i strona pochodzą z segmentu, który faktycznie zawiera fragment
-    dowodowy — a nie z pierwszego segmentu strefy — więc wskazują miejsce
-    wartości w uchwale także wtedy, gdy strefa ma kilka kandydatów sekcji.
-    Fragment jest szukany najpierw wśród segmentów-kandydatów TEJ strefy (``zone_segments``, w kolejności
-    rankingu), dopiero potem w całym dokumencie: to samo zdanie (``zakaz zabudowy``) powtarza się w sekcjach
-    wielu stref i wyszukiwanie od początku dokumentu wskazywało stronę cudzej sekcji (AU-102).
-    Parametr z trybu blokowego niesie już stronę, zakres znaków i blok z własnego
-    dopasowania, więc jego miejsce nie jest ponownie wyszukiwane.
+    Segment i stronę dowodu parametr niesie już z miejsca swojego dopasowania: w trybie blokowym z bloku,
+    w trybie ``legacy`` z segmentu, w którego tekście wartość dopasowano. Miejsce nie jest wyszukiwane po
+    cytacie w dokumencie, bo to samo zdanie (``zakaz zabudowy``) powtarza się w sekcjach wielu stref.
     """
-    normalized_segments = [
-        (segment, " ".join(segment.text.split())) for segment in segments
+    metadata = {
+        "document_sha256": document_sha256,
+        "extraction_method": extraction_method,
+        "parser_version": parser_version,
+    }
+    zones = [
+        zone.model_copy(update={"parameters": [p.model_copy(update=metadata) for p in zone.parameters]})
+        for zone in result.zones
     ]
-
-    normalized_by_id = {segment.segment_id: (segment, text) for segment, text in normalized_segments}
-
-    def locate(evidence: str | None, zone_symbol: str | None = None) -> DocumentSegment | None:
-        if not evidence:
-            return None
-        needle = " ".join(evidence.split())
-        for segment_id in (zone_segments or {}).get(zone_symbol or "", ()):
-            segment, text = normalized_by_id[segment_id]
-            if needle in text:
-                return segment
-        return next(
-            (segment for segment, text in normalized_segments if needle in text),
-            None,
-        )
-
-    zones = []
-    for zone in result.zones:
-        parameters = []
-        for parameter in zone.parameters:
-            if parameter.block_id is not None:
-                parameters.append(
-                    parameter.model_copy(
-                        update={
-                            "document_sha256": document_sha256,
-                            "extraction_method": extraction_method,
-                            "parser_version": parser_version,
-                        }
-                    )
-                )
-                continue
-            segment = locate(parameter.source_text, zone.zone_symbol)
-            parameters.append(
-                parameter.model_copy(
-                    update={
-                        "segment_id": segment.segment_id if segment else None,
-                        "page_number": (
-                            segment.page_number
-                            if segment is not None and segment.page_number is not None
-                            else parameter.page_number
-                        ),
-                        "document_sha256": document_sha256,
-                        "extraction_method": extraction_method,
-                        "parser_version": parser_version,
-                    }
-                )
-            )
-        zones.append(zone.model_copy(update={"parameters": parameters}))
     return result.model_copy(update={"zones": zones})
 
 

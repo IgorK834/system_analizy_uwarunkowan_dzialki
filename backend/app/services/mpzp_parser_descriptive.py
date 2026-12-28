@@ -36,7 +36,7 @@ from app.modules.planning.domain.descriptive_engine import (
 from app.modules.planning.domain.quantity_engine import find_quantities
 from app.modules.planning.domain.quantity_lexicon import FAMILY_RETAIL
 from app.schemas.mpzp import MpzpParameter
-from app.services.mpzp_parser_segment import DocumentSegment, ZoneSectionResult
+from app.services.mpzp_parser_segment import DocumentSegment, ZoneSectionResult, segment_at
 
 logger = logging.getLogger(__name__)
 
@@ -153,8 +153,8 @@ def extract_descriptive_parameters(
 
     Analogicznie do ``extract_numeric_parameters``: łączy tekst wszystkich
     segmentów wskazanych przez kandydatów ``zone_section`` i uruchamia na nim
-    wspólny silnik opisowy (``describe_text``). Strony parametrów ustala potem
-    ``_attach_evidence_metadata`` względem segmentu zawierającego cytat.
+    wspólny silnik opisowy (``describe_text``). Stronę i segment parametru wyznacza
+    położenie dopasowania w sklejonym tekście (``segment_at``).
     """
     segment_by_id = {segment.segment_id: segment for segment in segments}
     relevant_segments = [
@@ -166,4 +166,12 @@ def extract_descriptive_parameters(
         return []
     combined_text = "\n".join(segment.text for segment in relevant_segments)
     page_number = relevant_segments[0].page_number
-    return [_parameter(described, page_number) for described in describe_text(combined_text, zone_symbol)]
+    parameters: list[MpzpParameter] = []
+    for described in describe_text(combined_text, zone_symbol):
+        # Segment i strona z miejsca ustalenia, nie z wyszukiwania cytatu w tekście dokumentu.
+        segment = segment_at(relevant_segments, described.start)
+        parameter = _parameter(described, (segment.page_number if segment is not None else None) or page_number)
+        parameters.append(
+            parameter.model_copy(update={"segment_id": segment.segment_id}) if segment is not None else parameter
+        )
+    return parameters

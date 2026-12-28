@@ -54,8 +54,8 @@ def test_queue_lists_contested_values_with_evidence_and_decision_is_logged_under
     client = TestClient(app)
     body = client.get(f"{BASE}/queue", params={"teryt_prefix": "1261059", "limit": 200}, headers=HEADERS).json()
     entries = [item for item in body["entries"] if item["act_key"] == indexed]
-    assert len(entries) == 2 and body["counts"]["needs_review"] >= 2
-    entry = entries[0]
+    assert len(entries) == 3 and body["counts"]["needs_review"] >= 3
+    entry = next(item for item in entries if "conflict" in item["review_flags"])
     assert entry["parameter_name"] == "roof_angle_max_deg" and "conflict" in entry["review_flags"]
     assert entry["quote"] and entry["page_number"] == 8 and entry["char_start"] is not None and entry["document_url"].startswith("https://")
 
@@ -99,7 +99,10 @@ def test_queue_sorts_by_page_quality_and_act_traffic_and_exposes_evidence_fields
     """#377: sortowanie po stronie serwera (stronicowanie nie psuje kolejności) i pola do wyświetlenia w UI."""
     client = TestClient(app)
     params = {"teryt_prefix": "1261059", "limit": 200}
-    base = [item for item in client.get(f"{BASE}/queue", params=params, headers=HEADERS).json()["entries"] if item["act_key"] == indexed]
+    # Dwie sprzeczne wartości; trzecia pozycja aktu (minimum pod progiem pewności) nie bierze udziału w sprawdzaniu kolejności.
+    listed = [item for item in client.get(f"{BASE}/queue", params=params, headers=HEADERS).json()["entries"] if item["act_key"] == indexed]
+    assert len(listed) == 3
+    base = [item for item in listed if "conflict" in item["review_flags"]]
     assert len(base) == 2 and base[0]["act_request_count"] == 0 and base[0]["page_quality"] is None and base[0]["has_evidence"] is False
     first, second = base[0]["value_id"], base[1]["value_id"]
     with SessionLocal() as db:
@@ -119,7 +122,7 @@ def test_queue_sorts_by_page_quality_and_act_traffic_and_exposes_evidence_fields
         db.commit()
     try:
         by_quality = client.get(f"{BASE}/queue", params={**params, "sort": "page_quality"}, headers=HEADERS).json()["entries"]
-        mine = [item for item in by_quality if item["act_key"] == indexed]
+        mine = [item for item in by_quality if item["act_key"] == indexed and item["value_id"] in {first, second}]
         assert [item["value_id"] for item in mine] == [second, first]
         assert [item["page_quality"] for item in mine] == ["unreadable", "weak"]
         assert [item["has_evidence"] for item in mine] == [True, False]

@@ -20,6 +20,7 @@ sama przesłanka — ten sam zestaw warunków albo ich brak — ma kilka wartoś
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Final
 
@@ -43,7 +44,7 @@ from app.modules.planning.domain.value_conditions import (
 )
 from app.schemas.mpzp import MpzpParameter
 from app.schemas.mpzp import ValueCondition as ValueConditionModel
-from app.services.mpzp_parser_segment import DocumentSegment, ZoneSectionResult
+from app.services.mpzp_parser_segment import DocumentSegment, ZoneSectionResult, segment_at
 
 logger = logging.getLogger(__name__)
 
@@ -153,6 +154,7 @@ def _make_parameters(
     unit: str | None,
     matches: list[_RawMatch],
     page_number: int | None,
+    place: Callable[[_RawMatch], tuple[str | None, int | None]] | None = None,
 ) -> list[MpzpParameter]:
     """Buduje listę MpzpParameter z ewentualną karą za sprzeczne wartości.
 
@@ -188,14 +190,16 @@ def _make_parameters(
         value_kind = (
             VALUE_KIND_CONFLICT if conflict else (VALUE_KIND_CONDITIONAL if match.conditions else VALUE_KIND_UNCONDITIONAL)
         )
+        segment_id, page = place(match) if place is not None else (None, page_number)
         parameters.append(
             MpzpParameter(
                 name=name,
+                segment_id=segment_id,
                 normalized_value=match.normalized_value,
                 unit=match.unit or unit,
                 raw_value=match.raw_value,
                 source_text=match.source_text,
-                page_number=page_number,
+                page_number=page,
                 confidence=confidence,
                 manual_review_required=manual_review_required,
                 extraction_strategy=match.strategy,
@@ -259,7 +263,14 @@ def extract_numeric_parameters(
         spans.append((cursor, cursor + len(segment.text)))
         cursor += len(segment.text) + 1  # separator „\n” między segmentami
 
+    def place(match: _RawMatch) -> tuple[str | None, int | None]:
+        # Segment i strona z miejsca dopasowania, nie z wyszukiwania cytatu w tekście dokumentu.
+        segment = segment_at(relevant_segments, match.start)
+        if segment is None:
+            return None, page_number
+        return segment.segment_id, segment.page_number or page_number
+
     parameters: list[MpzpParameter] = []
     for name, unit, matches in extract_numeric_matches(combined_text, zone_symbol, tuple(spans)):
-        parameters.extend(_make_parameters(name, unit, matches, page_number))
+        parameters.extend(_make_parameters(name, unit, matches, page_number, place))
     return parameters
