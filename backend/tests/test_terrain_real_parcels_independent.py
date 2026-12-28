@@ -56,7 +56,7 @@ def _run(slug: str):  # type: ignore[no-untyped-def]
     source = WcsElevationRasterSource(
         WcsCoverageContract(service_url=SERVICE_URL, coverage_id=COVERAGE_ID),
         client,  # type: ignore[arg-type]
-        GdalRasterProcessor(command_timeout_s=60),
+        GdalRasterProcessor(command_timeout_s=300),  # test sprawdza wartości, nie czas; zapas na obciążoną maszynę
         max_bytes=16 * 1024 * 1024,
     )
     outcome = analyze_parcel_relief(
