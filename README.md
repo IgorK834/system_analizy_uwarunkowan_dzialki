@@ -516,7 +516,7 @@ UUG, który nie zapewnia pełnych sugestii dla krótkich prefiksów.
 
 **Backend.** `docker compose up` buduje obraz produkcyjny (`runtime`): zależności z `backend/requirements.lock`
 (dokładne wersje i skróty SHA-256, instalacja z `--require-hashes`), bez `pytest`, `tests/` i `scripts/`.
-Narzędzia testowe (`pytest`, `respx`, `pytest-cov`, `ruff`, `mypy`, `pip-audit`) są w `backend/requirements-dev.txt`
+Narzędzia testowe (`pytest`, `respx`, `pytest-cov`, `pytest-xdist`, `ruff`, `mypy`, `pip-audit`) są w `backend/requirements-dev.txt`
 i trafiają wyłącznie do obrazu `test` (usługa `backend-test`, profil `test`):
 
 ```bash
@@ -526,6 +526,17 @@ docker compose --profile test run --rm --no-deps --entrypoint sh backend-test -c
 docker compose --profile test run --rm --no-deps --entrypoint sh backend-test -c \
   'pip-audit --require-hashes --disable-pip --ignore-vuln CVE-2026-137940 -r requirements.lock && pip-audit --require-hashes --disable-pip -r requirements-dev.txt'
 ```
+
+Testy równolegle (`pytest-xdist`, jak w CI, gdzie działają 4 procesy) — każdy proces dostaje własną bazę sklonowaną ze
+zmigrowanego szablonu i usuwaną po przebiegu (`backend/tests/xdist_support.py`). Lokalnie zalecane są 2 procesy (mniej pamięci;
+obraz PostGIS jest emulowany na arm64):
+
+```bash
+docker compose --profile test run --rm backend-test pytest -n 2 --dist loadfile -m 'not docker_cli' --cov=app --cov-fail-under=80
+```
+
+Bez `-n` (także pojedyncze pliki) testy korzystają z bazy z `DATABASE_URL` jak dotąd. `FAILURE_INJECTION_OUT` działa tylko bez `-n`.
+Po przerwaniu procesu przez `kill -9` mogą zostać bazy `xdist_*` — usuwa się je ręcznie albo razem z wolumenem.
 
 Zależności zmienia się w `requirements.in` / `requirements-dev.in`, a lock generuje (kontener `python:3.13-slim`, `pip-tools >= 7`):
 `pip-compile --generate-hashes --allow-unsafe --strip-extras --no-header --annotation-style=line requirements.in -o requirements.lock`
@@ -542,7 +553,7 @@ docker run --rm -e NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 dzialki-fronte
 ```
 
 CI (`.github/workflows/ci.yml`) uruchamia te same bramki w trzech zadaniach: backend (build `runtime` i `test`, kontrola, że obraz
-produkcyjny nie zawiera narzędzi testowych, `ruff`, `mypy`, `pip-audit`, testy z `--cov-fail-under=80`), powtarzalność buildu (dwa
+produkcyjny nie zawiera narzędzi testowych, `ruff`, `mypy`, `pip-audit`, testy równoległe z `--cov-fail-under=80`), powtarzalność buildu (dwa
 buildy bez cache dają identyczną listę pakietów) i frontend (`npm audit --omit=dev --audit-level=high`, ESLint, `tsc`, testy, build).
 
 ### Punkt odniesienia BK-001

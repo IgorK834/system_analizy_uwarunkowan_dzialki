@@ -306,17 +306,21 @@ def test_parallel_download_is_much_faster_than_sequential_under_the_same_latency
     # 150 ms izoluje mierzoną korzyść z równoległego pobierania; próg 60% pozostaje ten sam.
     latency = 0.15
     sequential_server = RuWfs(delay=latency, zones=300)  # 30 stron stref + po jednej stronie pozostałych typów
-    started = time.monotonic()
     _run(sequential_server, PogImportOptions(concurrency=1), monkeypatch=monkeypatch)
-    sequential = time.monotonic() - started
+    # Odniesienie: sam czas oczekiwania na sieć przy pobieraniu po kolei. Nie zależy od obciążenia komputera i jest
+    # krótszy niż zmierzony czas przebiegu, więc próg jest nie łagodniejszy niż przy pomiarze.
+    sequential = len(sequential_server.requests) * latency
 
-    parallel_server = RuWfs(delay=latency, zones=300)
-    started = time.monotonic()
-    _run(parallel_server, PogImportOptions(concurrency=4), monkeypatch=monkeypatch)
-    parallel = time.monotonic() - started
+    # Obciążenie innymi procesami może czas tylko wydłużyć, więc miarą jest najkrótszy z trzech przebiegów.
+    durations = []
+    for _ in range(3):
+        parallel_server = RuWfs(delay=latency, zones=300)
+        started = time.monotonic()
+        _run(parallel_server, PogImportOptions(concurrency=4), monkeypatch=monkeypatch)
+        durations.append(time.monotonic() - started)
+        assert sorted(sequential_server.requests) == sorted(parallel_server.requests)
 
-    assert sorted(sequential_server.requests) == sorted(parallel_server.requests)
-    assert parallel <= 0.6 * sequential, (sequential, parallel)
+    assert min(durations) <= 0.6 * sequential, (sequential, durations)
 
 
 def test_checkpoint_payload_is_json_serialisable_and_identifies_the_import(monkeypatch: pytest.MonkeyPatch) -> None:

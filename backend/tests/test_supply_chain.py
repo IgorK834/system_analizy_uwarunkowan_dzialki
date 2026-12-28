@@ -16,7 +16,7 @@ import yaml
 from tests.docker_compose_config import find_repo_root, parse_requirement_names
 
 DIGEST = re.compile(r"@sha256:[0-9a-f]{64}")
-TEST_ONLY = {"pytest", "pytest-asyncio", "pytest-cov", "respx", "coverage", "ruff", "mypy", "pip-audit"}
+TEST_ONLY = {"pytest", "pytest-asyncio", "pytest-cov", "pytest-xdist", "execnet", "respx", "coverage", "ruff", "mypy", "pip-audit"}
 
 
 @pytest.fixture(scope="module")
@@ -76,7 +76,7 @@ def test_dev_lock_has_the_tooling_and_agrees_with_the_production_versions(repo: 
     production = _locked(repo / "backend" / "requirements.lock")
     dev = _locked(repo / "backend" / "requirements-dev.txt")
 
-    assert {"pytest", "pytest-asyncio", "pytest-cov", "respx", "ruff", "mypy", "pip-audit"} <= set(dev)
+    assert {"pytest", "pytest-asyncio", "pytest-cov", "pytest-xdist", "respx", "ruff", "mypy", "pip-audit"} <= set(dev)
     disagreements = {
         package: (production[package][0], dev[package][0])
         for package in set(production) & set(dev)

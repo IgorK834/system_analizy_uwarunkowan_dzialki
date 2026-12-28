@@ -292,6 +292,10 @@ def baseline(harness: Harness, profile: str | None = None) -> dict[str, Any]:
     if profile not in _BASELINES:
         saved = dict(harness.upstream.faults)
         harness.upstream.faults.clear()
+        # Pamięci procesu mogą trzymać poprawny wynik poprzedniego testu (np. KIUT „brak pokrycia” z kontroli pustej
+        # odpowiedzi), którego ``force_refresh`` nie omija; odniesienie nie może zależeć od kolejności testów.
+        asyncio.run(clear_kiut_coverage_cache())
+        clear_ru_pog_query_cache()
         exchange = harness.post(force_refresh=True)
         assert exchange.status_code == 200, exchange.body
         body = exchange.body
@@ -361,6 +365,11 @@ def seeded_database(profile: str | None, tmp_path: Path) -> Iterator[None]:
         if profile == "bdot":
             with SessionLocal() as db:
                 purge_bdot(db)
+
+
+def _fingerprint_diff(base: dict[str, Any], current: dict[str, Any], skip: frozenset[str] = frozenset()) -> list[str]:
+    """Sekcje odcisku inne niż w odniesieniu, z obiema wartościami — bez tego błąd nie mówi, co się zmieniło."""
+    return [f"{key}: {value!r} -> {current[key]!r}" for key, value in base.items() if key not in skip and current[key] != value]
 
 
 # --- wykonanie komórki ------------------------------------------------------------------------------------------
@@ -433,9 +442,8 @@ def _observe(
     result.foreign_host_requests = len(harness.upstream.foreign)
     current = fm.fingerprint(body)
     allowed = sd.affects
-    result.other_sources_intact = all(
-        current[key] == value for key, value in base["fingerprint"].items() if key not in allowed and key != "quality"
-    )
+    changed = _fingerprint_diff({**base["fingerprint"], "quality": None}, {**current, "quality": None}, skip=allowed)
+    result.other_sources_intact = not changed
     snapshot = harness.snapshot(analysis_id)
     result.snapshot_matches_response = fm.fingerprint(snapshot) == current
     calls_before = _sections_calls(harness)
@@ -461,6 +469,7 @@ def _observe(
         # a ``force_refresh`` omija tylko wpisy ujemne). To osobna luka walidacji CRS (opisana w README wyników),
         # nie zapamiętana awaria, więc dla tej komórki czyścimy cache ręcznie.
         clear_ru_pog_query_cache()
+    recovery_diff: list[str] = []
     recovered = harness.post(force_refresh=True)
     if recovered.status_code == 200:
         rec_view = fm.section_view(source, recovered.body)
@@ -469,9 +478,16 @@ def _observe(
             and fm.warning_codes(recovered.body) == base["warnings"]
         )
         result.recovery_after_refresh = f"{rec_view.get('status')}:{'baseline' if healed else 'differs'}"
+        recovery_diff = [] if healed else [
+            *_fingerprint_diff(base["fingerprint"], fm.fingerprint(recovered.body)),
+            f"ostrzeżenia: {sorted(set(base['warnings']) ^ set(fm.warning_codes(recovered.body)))}",
+        ]
     else:
         result.recovery_after_refresh = f"http:{recovered.status_code}"
     result.failures += _evaluate(source, scenario, result, body, base, stale_id, text)
+    if result.failures:
+        # Tylko w komunikacie błędu: które sekcje różnią się od analizy zdrowej (odniesienie -> wynik).
+        result.failures += [f"różnica: {item}" for item in [*changed, *recovery_diff]]
     result.passed = not result.failures
     return result
 
@@ -872,8 +888,11 @@ def test_both_terrain_sources_failing_leaves_terrain_unavailable(make_env, tmp_p
 
 @pytest.fixture(scope="module", autouse=True)
 def write_results():
-    yield
     out = os.environ.get("FAILURE_INJECTION_OUT")
+    if out and os.environ.get("PYTEST_XDIST_WORKER"):
+        # ``RESULTS`` żyje w jednym procesie; przy ``-n`` pliki wyników obejmowałyby tylko część komórek.
+        pytest.fail("FAILURE_INJECTION_OUT wymaga przebiegu bez -n (pełna macierz w jednym procesie)", pytrace=False)
+    yield
     if not out or not RESULTS:
         return
     fm.write_results(Path(out), RESULTS)

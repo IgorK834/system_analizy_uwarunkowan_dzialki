@@ -296,7 +296,11 @@ def _advisory_locks_held() -> int:
         with engine.connect() as connection:
             return int(
                 connection.execute(
-                    text("SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND granted")
+                    # ``pg_locks`` obejmuje cały serwer; blokady innych baz (np. procesów xdist) nie należą do testu.
+                    text(
+                        "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND granted "
+                        "AND database = (SELECT oid FROM pg_database WHERE datname = current_database())"
+                    )
                 ).scalar_one()
             )
     finally:

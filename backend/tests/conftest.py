@@ -14,12 +14,20 @@ from alembic.config import Config as AlembicConfig
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
+# Musi stać przed importami ``app``: w procesie roboczym xdist ustawia jego bazę i katalogi.
+from tests import xdist_support
+
 from app.core.rate_limit import reset_all_rate_limiters
 from app.core.settings import settings
 from app.modules.analysis.infrastructure.terrain_raster import clear_native_grid_cache
 from app.modules.planning.composition import clear_ru_pog_query_cache
 
 _ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """Przy ``-n``: baza na proces, podział pracy i kontrola liczby testów (``tests/xdist_support.py``)."""
+    xdist_support.register_controller(config)
 
 
 @pytest.fixture(autouse=True)

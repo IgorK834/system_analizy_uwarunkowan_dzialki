@@ -50,6 +50,7 @@ REQUIRED_DEV_PACKAGES: tuple[str, ...] = (
     "pytest-asyncio",
     "respx",
     "pytest-cov",
+    "pytest-xdist",
     "ruff",
     "mypy",
 )

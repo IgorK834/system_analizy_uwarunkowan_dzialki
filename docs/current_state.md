@@ -1942,3 +1942,28 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   podmieniony tylko `_html_to_pdf`). Pomiar lokalny całego pliku: 4037 s / 3233 s CPU -> 1211 s / 1074 s CPU
   (maszyna mocno obciążona). Zamrożonych `results.json`/`results.csv` nie regenerowano.
 - CI: krok eksperymentu odtwarzalności ma `set -o pipefail` — wcześniej kod wyjścia potoku pochodził z `tee`.
+
+## 2026-12-28 — równoległe testy backendu (pytest-xdist)
+
+- Nowa zależność deweloperska `pytest-xdist` (z `execnet`), zaakceptowana przez właściciela; obraz `runtime` jej nie zawiera.
+- CI uruchamia te same testy w 4 procesach (`PYTEST_WORKERS`, `--dist loadfile`); próg pokrycia 80% i `-m 'not docker_cli'` bez zmian.
+  Bez `-n` zachowanie jak dotąd.
+- `backend/tests/xdist_support.py`: baza-szablon (klon `template_postgis` + migracje) i jej klon na proces, usuwane po przebiegu;
+  własne katalogi kafli, artefaktów importu i stanu LLM. Jednostką podziału jest plik, macierz awarii dzieli się po źródle,
+  testy czasowe tworzą jedną grupę, długie pliki są zlecane na początku. Przebieg zawodzi, gdy zebrany test nie dostał raportu.
+- `test_singleflight` liczy blokady tylko bieżącej bazy; `FAILURE_INJECTION_OUT` z `-n` jest odrzucane (wyniki byłyby częściowe).
+- **Sprawdzone:** zbiory identyfikatorów zebranych szeregowo i rozdanych 4 procesom są identyczne (bez wykonywania testów);
+  na próbie 816 testów `-n 4`: 816 passed, braki pokrycia tych samych plików (różnica 4 linii pokrytych tylko równolegle).
+  Czasy lokalne (maszyna mocno obciążona, baza emulowana): szeregowo 2419 s, `-n 2` 1084 s, `-n 4` 977 s.
+- **Nie wyjaśnione:** w jednym przebiegu `-n 2` proces serwera PostgreSQL (emulowany amd64) zakończył się kodem 2 bez komunikatu;
+  odzyskiwanie bazy dało 31 błędów przygotowania testów. Przy `-n 4` się nie powtórzyło. Przejście bazy w odzyskiwanie
+  zdarzyło się też tej samej nocy lokalnie bez `-n` (`cbafe5f`), a w CI (natywny amd64) nie wystąpiło. W przebiegu szeregowym raz przekroczony
+  `lock_timeout` 10 s w `test_document_concurrency` pod obciążeniem maszyny.
+- Drugi przebieg `-n 2` nie został dokończony: lokalny demon Dockera przestał odpowiadać (load average ponad 100).
+  `ruff`, baza mypy i testy CI/łańcucha dostaw/dowodów/struktury repozytorium (204) uruchomiono na hoście w środowisku z lockfile,
+  nie w obrazie `test`.
+- **Pełny zestaw w 4 procesach (lokalnie):** 1105 s, 8853 testy z raportem, pokrycie 95%. Pierwszy przebieg wykrył 6 błędów zależnych od
+  kolejności i obciążenia: odniesienie macierzy awarii korzystało z wyniku KIUT zapamiętanego przez poprzedni test (teraz pamięci są
+  czyszczone przed jego obliczeniem), a test pobierania POG mierzył czas przy obciążonym procesorze (teraz odniesieniem jest czas samej
+  sieci, próg 60% bez zmian). Komunikat macierzy podaje, które sekcje różnią się od odniesienia.
+- **Nie zrobione:** pomiar czasu w CI. Decyzja bez ADR (narzędzie testowe, bez wpływu na architekturę).

@@ -56,14 +56,19 @@ jobs:
           docker compose --profile test run --rm --no-deps --entrypoint sh backend-test -c \
             'pip-audit --require-hashes --disable-pip --ignore-vuln CVE-2026-137940 -r requirements.lock && pip-audit --require-hashes --disable-pip -r requirements-dev.txt'
 
+      # Testy równoległe (pytest-xdist): PYTEST_WORKERS procesów, każdy z własną bazą (tests/xdist_support.py); runner ma
+      # 4 vCPU. Domyślne max_connections PostgreSQL (100) wystarcza: pomiar 4 procesów — szczyt 23 połączeń.
       - name: Testy backendu wewnątrz kontenera
+        env:
+          PYTEST_WORKERS: '4'
         run: |
           rm -f .env
           docker compose --profile test run --rm \
             -v "${{ github.workspace }}:/repo:ro" \
             -e REPO_ROOT=/repo \
             backend-test \
-            pytest -m 'not docker_cli' --cov=app --cov-report=term-missing --cov-fail-under=80 -v
+            pytest -n "$PYTEST_WORKERS" --dist loadfile -m 'not docker_cli' \
+            --cov=app --cov-report=term-missing --cov-fail-under=80 -v
 
       # #354 (BK-606, RQ5): odtwarzalność raportu, Załącznika technicznego i pakietu audytowego. Skrypt działa offline
       # na zamrożonych fixtures (jednorazowa baza z migracjami), drukuje SHA-256 do logu i podsumowania zadania, a pliki
