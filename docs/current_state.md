@@ -2014,3 +2014,20 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - **Nie sprawdzone:** stronicowanie na żywo przez adapter aplikacji (testy używają usługi syntetycznej).
 - Zapisane w pamięci analiz wyniki z `GEOLOGY_RESPONSE_TRUNCATED` są używane do upływu `ANALYSIS_CACHE_MAX_AGE_DAYS` (albo do
   wymuszonego odświeżenia).
+
+## 2026-12-28 — zapisy opisowe podane dla innych stref (parser MPZP 3.5, t427)
+
+- Parser `mpzp-parser/3.5-det` (bloki `3.5-det+scope.6`), silnik opisowy `descriptive/4`. Silnik ilości (`quantity-engine/1.1`) daje te same
+  wartości liczbowe (przebudowana tylko wspólna reguła dopasowania strefy). `MPZP_RESULT_SCHEMA_VERSION` bez zmian (3.9): wersja parsera
+  jest częścią sygnatury pamięci podręcznej.
+- Dach, zakaz, dopuszczenie, parkowanie, ochrona środowiska, przeznaczenie i limit handlu podane jednoznacznie dla innych stref nie trafiają
+  do wyniku strefy (lista przed albo za wartością, w nagłówku, przedziały, „pozostałe tereny”), w obu trybach (`legacy` i `v3`).
+- Przy wątpliwym zapisie (przecinek między wartością a listą, teren jako sąsiad, dojazd albo wyjątek, symbol bez czytelnej listy, symbol
+  jednoliterowy albo złożony) wartość zostaje z `manual_review_required`.
+- Zbiór adnotowany (21 próbek): wartości, precision i recall bez zmian (legacy 1,000 / 0,832; v3 1,000 / 1,000). Zbiór realnych uchwał
+  (41 stref): recall oczekiwanych parametrów bez zmian (legacy 0,8091; v3 0,9727), zwrócone parametry legacy 506 → 492, v3 342 → 340.
+  Usunięte ustalenia sprawdzono z tekstem: pochodziły z punktów dla innych stref.
+- **Ograniczenie:** w trybie `legacy` strefa 7U (Pisz) nie ma już rodzaju dachu, a 3MW dachu dwuspadowego. Jej własny punkt je wymienia, ale
+  nie wchodzi w fragmenty wybrane przez ten tryb; wcześniej wartości pochodziły z punktów innych stref. Tryb `v3` je zachowuje.
+- **Nie sprawdzone:** uchwała z Poznania z 35MN (nie ma jej w repozytorium); testy używają własnych zdań. Zapis „dach: a) płaski” (bez słowa
+  „dach” przy rodzaju) nadal nie jest rozpoznawany.

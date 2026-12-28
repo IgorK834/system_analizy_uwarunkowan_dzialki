@@ -81,7 +81,10 @@ logger = logging.getLogger(__name__)
 # ``3.4-det``: odległość urządzeń i sieci nie jest odsunięciem zabudowy, słowniczek nie daje przeznaczenia, przeznaczenie
 # czytane przez przełamania wierszy, rozstrzygnięcie o uwagach poza tekstem ustaleń, jednostka parkingowa z podstawy
 # wskaźnika, listy stref za wartością, niepewna sekcja strefy = weryfikacja wszystkich wartości.
-MPZP_PARSER_VERSION = "mpzp-parser/3.4-det"
+# ``3.5-det`` (``descriptive/4``): zapis opisowy (dach, zakaz, dopuszczenie, parkowanie, środowisko, przeznaczenie, limit
+# handlu) podany jednoznacznie dla innych stref nie trafia do wyniku strefy; przy wątpliwym zapisie wartość zostaje
+# z ``manual_review_required``.
+MPZP_PARSER_VERSION = "mpzp-parser/3.5-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.

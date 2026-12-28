@@ -67,12 +67,15 @@ class DescribedParameter:
 
 
 def _from_findings(name: str, findings: list[DescriptiveFinding]) -> list[DescribedParameter]:
-    return [DescribedParameter(name, f.value, f.quote, f.start, f.end) for f in findings]
+    return [
+        DescribedParameter(name, f.value, f.quote, f.start, f.end, manual_review_required=f.zone_review)
+        for f in findings
+    ]
 
 
-def _large_retail_restrictions(text: str) -> list[DescribedParameter]:
+def _large_retail_restrictions(text: str, zone_symbol: str) -> list[DescribedParameter]:
     parameters: list[DescribedParameter] = []
-    for quantity in find_quantities(text, families=[FAMILY_RETAIL]):
+    for quantity in find_quantities(text, target_symbol=zone_symbol, families=[FAMILY_RETAIL]):
         # Kontekst liczony od rzeczownika (``obiektów handlowych``) do wartości, jak w zapisie źródłowym.
         left = quantity.noun_start if quantity.noun_start is not None else quantity.start
         excerpt = _context_excerpt(text, left, quantity.end, pad=10)
@@ -91,12 +94,8 @@ def describe_text(text: str, zone_symbol: str) -> list[DescribedParameter]:
     """
     uses = find_use_designations(text, zone_symbol)
     parameters: list[DescribedParameter] = []
-    parameters.extend(
-        DescribedParameter(f.code, f.value, f.quote, f.start, f.end)
-        for f in uses
-        if f.code == "primary_use" and f.structured
-    )
-    parameters.extend(DescribedParameter(f.code, f.value, f.quote, f.start, f.end) for f in uses if f.code == "supplementary_use")
+    for code in ("primary_use", "supplementary_use"):
+        parameters.extend(_from_findings(code, [f for f in uses if f.code == code and f.structured]))
     for fallback in (f for f in uses if not f.structured):
         parameters.append(
             DescribedParameter(
@@ -110,21 +109,24 @@ def describe_text(text: str, zone_symbol: str) -> list[DescribedParameter]:
             "confidence.",
             zone_symbol,
         )
-    parameters.extend(_from_findings("prohibition", find_prohibitions(text)))
-    parameters.extend(_from_findings("permission", find_permissions(text)))
+    parameters.extend(_from_findings("prohibition", find_prohibitions(text, zone_symbol)))
+    parameters.extend(_from_findings("permission", find_permissions(text, zone_symbol)))
     parameters.extend(
         _from_findings(
             "environmental_restriction",
             # Ograniczenia środowiskowe są rozpoznawane w kontekście nagłówka "ochrony środowiska"
             # (§5 realnego dokumentu) — bez niego "nakaz"/"dopuszczalny poziom" mogą dotyczyć innych paragrafów.
-            find_environmental_restrictions(text, heading_required=True),
+            find_environmental_restrictions(text, heading_required=True, zone_symbol=zone_symbol),
         )
     )
-    parameters.extend(_large_retail_restrictions(text))
-    parameters.extend(_from_findings("parking_requirement_descriptive", find_parking_requirements(text)))
+    parameters.extend(_large_retail_restrictions(text, zone_symbol))
+    parameters.extend(_from_findings("parking_requirement_descriptive", find_parking_requirements(text, zone_symbol)))
     parameters.extend(
-        DescribedParameter("roof_geometry", roof.value, _context_excerpt(text, roof.start, roof.end), roof.start, roof.end)
-        for roof in find_roof_geometries(text)
+        DescribedParameter(
+            "roof_geometry", roof.value, _context_excerpt(text, roof.start, roof.end), roof.start, roof.end,
+            manual_review_required=roof.zone_review,
+        )
+        for roof in find_roof_geometries(text, zone_symbol)
     )
     return parameters
 

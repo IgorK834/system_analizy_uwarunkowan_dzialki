@@ -15,13 +15,14 @@ słownika dachów). Brak ustalenia to pusta lista, nigdy wartość domyślna.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final, Literal
 
+from app.modules.planning.domain.quantity_engine import attribute_to_zone
 from app.modules.planning.domain.quantity_lexicon import find_roof_geometry
 from app.shared.zone_symbol import find_zone_symbol_mentions, find_zone_symbol_range_mentions
 
-DESCRIPTIVE_ENGINE_VERSION: Final[str] = "descriptive/3"
+DESCRIPTIVE_ENGINE_VERSION: Final[str] = "descriptive/4"
 
 FindingCode = Literal[
     "primary_use",
@@ -149,6 +150,7 @@ class DescriptiveFinding:
 
     ``structured=False`` oznacza przeznaczenie, którego nie dało się rozdzielić na podstawowe i
     uzupełniające (cały opis sekcji) — wejścia obniżają wtedy pewność i wymagają ręcznej weryfikacji.
+    ``zone_review`` — w zapisie jest teren innej strefy, ale przypisanie nie jest jednoznaczne.
     """
 
     code: FindingCode
@@ -157,6 +159,22 @@ class DescriptiveFinding:
     start: int
     end: int
     structured: bool = True
+    zone_review: bool = False
+
+
+def _for_zone(
+    text: str, findings: list[DescriptiveFinding], zone_symbol: str | None, *, statements: bool = True
+) -> list[DescriptiveFinding]:
+    """Bez ustaleń podanych jednoznacznie dla innych stref; wątpliwe zostają z ``zone_review``."""
+    if zone_symbol is None or not findings:
+        return findings
+    spans = [(finding.start, finding.end) for finding in findings]
+    verdicts = attribute_to_zone(text, spans, zone_symbol, statements=statements)
+    return [
+        replace(finding, zone_review=verdict == "review")
+        for finding, verdict in zip(findings, verdicts)
+        if verdict != "other_zone"
+    ]
 
 
 def _squash(text: str) -> str:
@@ -276,7 +294,7 @@ def _labelled(
 def find_use_designations(text: str, zone_symbol: str | None = None) -> list[DescriptiveFinding]:
     """Przeznaczenie podstawowe i uzupełniające — z etykiet i z podpunktów sekcji przeznaczenia.
 
-    ``zone_symbol`` (gdy znany) pozwala odrzucić zwroty opisowe nazywające inną strefę niż żądana.
+    ``zone_symbol`` (gdy znany) pozwala odrzucić przeznaczenie podane dla innej strefy niż żądana.
 
     Gdy sekcja przeznaczenia istnieje, ale nie ma ani etykiet, ani podpunktów a)/b)/c), zwracany jest
     cały opis jako ``primary_use`` z ``structured=False`` (uczciwa degradacja, bez zgadywania granicy).
@@ -287,7 +305,7 @@ def find_use_designations(text: str, zone_symbol: str | None = None) -> list[Des
             findings.extend(_labelled(code, text, match, zone_symbol))  # type: ignore[arg-type]
     section = _purpose_section(text)
     if section is None:
-        return findings
+        return _for_zone(text, findings, zone_symbol)
     offset, window = section
     items = list(_LETTERED_ITEM.finditer(window))
     for item in items:
@@ -312,25 +330,28 @@ def find_use_designations(text: str, zone_symbol: str | None = None) -> list[Des
     # To samo przeznaczenie zapisane w obu formach (podpunkt sekcji i etykieta) to jedno ustalenie;
     # zostaje pierwsze wystąpienie w tekście.
     unique: dict[tuple[str, str], DescriptiveFinding] = {}
-    for finding in sorted(findings, key=lambda f: f.start):
+    for finding in _for_zone(text, sorted(findings, key=lambda f: f.start), zone_symbol):
         unique.setdefault((finding.code, finding.value.lower()), finding)
     return list(unique.values())
 
 
-def find_prohibitions(text: str) -> list[DescriptiveFinding]:
-    return [_literal("prohibition", match) for match in _PROHIBITION.finditer(text)]
+def find_prohibitions(text: str, zone_symbol: str | None = None) -> list[DescriptiveFinding]:
+    return _for_zone(text, [_literal("prohibition", match) for match in _PROHIBITION.finditer(text)], zone_symbol)
 
 
-def find_permissions(text: str) -> list[DescriptiveFinding]:
+def find_permissions(text: str, zone_symbol: str | None = None) -> list[DescriptiveFinding]:
     """Dopuszczenia; wprowadzenie listy (``dopuszcza się zwiększenie wskaźników:``) nie jest ustaleniem."""
-    return [
+    findings = [
         _literal("permission", match)
         for match in _PERMISSION.finditer(text)
         if not match.group(0).rstrip(" ;.\n").endswith(":")
     ]
+    return _for_zone(text, findings, zone_symbol)
 
 
-def find_environmental_restrictions(text: str, *, heading_required: bool) -> list[DescriptiveFinding]:
+def find_environmental_restrictions(
+    text: str, *, heading_required: bool, zone_symbol: str | None = None
+) -> list[DescriptiveFinding]:
     """Nakazy ochrony, dopuszczalny poziom hałasu i ograniczenia środowiskowe.
 
     ``heading_required`` — w tekście całego segmentu dokumentu słowa „nakaz” czy „dopuszczalny poziom”
@@ -339,24 +360,28 @@ def find_environmental_restrictions(text: str, *, heading_required: bool) -> lis
     """
     if heading_required and _ENVIRONMENT_HEADING.search(text) is None:
         return []
-    return [
+    findings = [
         _literal("environmental_restriction", match)
         for pattern in _ENVIRONMENT_RESTRICTIONS
         for match in pattern.finditer(text)
     ]
+    return _for_zone(text, findings, zone_symbol)
 
 
-def find_parking_requirements(text: str) -> list[DescriptiveFinding]:
-    return [_literal("parking_requirement_descriptive", match) for match in _PARKING_DESCRIPTIVE.finditer(text)]
+def find_parking_requirements(text: str, zone_symbol: str | None = None) -> list[DescriptiveFinding]:
+    findings = [_literal("parking_requirement_descriptive", match) for match in _PARKING_DESCRIPTIVE.finditer(text)]
+    return _for_zone(text, findings, zone_symbol)
 
 
-def find_roof_geometries(text: str) -> list[DescriptiveFinding]:
+def find_roof_geometries(text: str, zone_symbol: str | None = None) -> list[DescriptiveFinding]:
     """Rodzaje dachu w formie kanonicznej słownika leksykonu; ta sama kategoria — raz."""
-    findings: list[DescriptiveFinding] = []
-    seen: set[str] = set()
-    for roof in find_roof_geometry(text):
-        if roof.canonical in seen:
-            continue
-        seen.add(roof.canonical)
-        findings.append(DescriptiveFinding("roof_geometry", roof.canonical, _squash(roof.raw), roof.start, roof.end))
-    return findings
+    found = [
+        DescriptiveFinding("roof_geometry", roof.canonical, _squash(roof.raw), roof.start, roof.end)
+        for roof in find_roof_geometry(text)
+    ]
+    # Strefy przed usuwaniem powtórzeń: pierwsze wystąpienie rodzaju dachu może dotyczyć innego terenu niż drugie.
+    unique: dict[str, DescriptiveFinding] = {}
+    for finding in _for_zone(text, found, zone_symbol, statements=False):
+        if finding.value not in unique or (unique[finding.value].zone_review and not finding.zone_review):
+            unique[finding.value] = finding
+    return sorted(unique.values(), key=lambda f: f.start)

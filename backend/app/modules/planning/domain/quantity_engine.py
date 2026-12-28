@@ -25,9 +25,9 @@ wartość nie powstaje.
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Final
+from typing import Final, Literal
 
 from app.modules.planning.domain.quantity_lexicon import (
     BASE_CONFIDENCE,
@@ -498,13 +498,13 @@ def _parse_symbol_list(rest: str, cursor: int) -> tuple[list[str], list[tuple[st
 _DESCRIPTION_THEN_DASH: Final[re.Pattern[str]] = re.compile(r"\s[–—-]\s+")
 
 
-def _detect_scope(text: str, start: int, end: int, prefix_end: int | None = None) -> ClauseScope | None:
+def _detect_scope(text: str, start: int, end: int, prefix_end: int | None = None, window: int = 320) -> ClauseScope | None:
     """Zakres symboli w prefiksie klauzuli: ``w terenie 6.6.MW/U -``, ``dla terenu MN.2:``.
 
     ``prefix_end`` to początek pierwszej wartości klauzuli — zakres szukany jest przed nią, bo
     po wartości symbole są objaśnieniem (``60% powierzchni działki … w terenie 230_U``).
     """
-    region_end = min(end, start + 320)
+    region_end = min(end, start + window)
     if prefix_end is not None:
         region_end = min(region_end, max(prefix_end, start))
     region = text[start:region_end]
@@ -1558,6 +1558,27 @@ def _scope_mentions(scope: ClauseScope, target: str) -> bool | None:
     return False
 
 
+def _zone_verdict(
+    scope: ClauseScope, sibling_mentions: Sequence[bool | None], target: str
+) -> Literal["keep", "unverified", "other_zone", "residual_unresolved"]:
+    """Czy zapis objęty zakresem ``scope`` dotyczy strefy ``target``.
+
+    ``sibling_mentions`` rozstrzyga „pozostałe tereny”: to wyniki porównania list stref z rodzeństwa.
+    ``unverified`` — przedziału symboli nie da się porównać ze strefą.
+    """
+    if scope.kind == "restrict":
+        verdict = _scope_mentions(scope, target)
+        if verdict is None:
+            return "unverified"
+        return "keep" if verdict else "other_zone"
+    if any(verdict is True for verdict in sibling_mentions):
+        return "other_zone"
+    # MP-09: zbioru resztowego nie znamy (jedno z rodzeństwa nie daje się porównać ze strefą) — nie zgadujemy.
+    if any(verdict is None for verdict in sibling_mentions):
+        return "residual_unresolved"
+    return "keep"
+
+
 def _apply_zone_scope(
     clauses: list[Clause],
     matches: list[tuple[QuantityMatch, Clause]],
@@ -1580,23 +1601,206 @@ def _apply_zone_scope(
         if scope is None:
             kept.append(match)
             continue
-        if scope.kind == "restrict":
-            verdict = _scope_mentions(scope, target_symbol)
-            if verdict is False:
-                result.dropped.append(DroppedQuantity(match.start, match.end, "other_zone", match.raw_value))
-            else:
-                kept.append(match)  # True albo nierozstrzygalny przedział: nie odrzucamy
-            continue
         parent = scope_clause.parent if scope_clause is not None else None
-        mentions = sibling_mentions.get(parent, [])
-        if any(verdict is True for verdict in mentions):
-            result.dropped.append(DroppedQuantity(match.start, match.end, "other_zone", match.raw_value))
-        elif any(verdict is None for verdict in mentions):
-            # MP-09: zbioru resztowego nie znamy (jedno z rodzeństwa nie daje się porównać ze strefą) — nie zgadujemy.
-            result.dropped.append(DroppedQuantity(match.start, match.end, "residual_unresolved", match.raw_value))
+        verdict = _zone_verdict(scope, sibling_mentions.get(parent, []), target_symbol)
+        if verdict in ("other_zone", "residual_unresolved"):
+            result.dropped.append(DroppedQuantity(match.start, match.end, verdict, match.raw_value))
         else:
-            kept.append(match)
+            kept.append(match)  # True albo nierozstrzygalny przedział: nie odrzucamy
     return kept
+
+
+# --- przypisanie zapisów opisowych do stref -----------------------------------------------
+# Zapis opisowy (dach, zakaz, dopuszczenie…) nie ma liczby, więc listę stref wiąże się z nim po położeniu w pozycji
+# tekstu. Listy czyta ten sam kod co przy wartościach liczbowych (``_detect_scope``, ``_zone_verdict``).
+
+ZoneAttribution = Literal["keep", "review", "other_zone"]
+
+_ZONE_LIST_LEAD: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:dla|w|na)\s+(?:pozostał\w+\s+(?:teren\w*|obszar\w*|zakresie)|teren\w*)", re.IGNORECASE
+)
+_LIST_CONJUNCTION: Final[re.Pattern[str]] = re.compile(r"\s*(?:i|oraz|a\s+także)\s*", re.IGNORECASE)
+_LIST_CONTINUATION: Final[re.Pattern[str]] = re.compile(
+    r"\s*(?:,|\bi\b|\boraz\b|\ba\s+także\b)\s*teren\w*\s+(?:(?:o\s+)?symbol\w*\s*:?\s*)?", re.IGNORECASE
+)
+# Granica pozycji wewnątrz klauzuli: średnik, koniec zdania albo litera listy zapisana w tym samym wierszu.
+_ITEM_BREAK: Final[re.Pattern[str]] = re.compile(r";|(?<=[,:])\s+(?=[a-z]\)\s)")
+_MEMBER_PUNCTUATION: Final[re.Pattern[str]] = re.compile(r"[,:]|\s[–—-]\s")
+_STATEMENT_TRIGGER: Final[re.Pattern[str]] = re.compile(r"\b(?:zakaz\w*|nakaz\w*|dopuszcz\w+|możliwość)", re.IGNORECASE)
+# Teren wymieniony jako sąsiad, dojazd albo wyjątek nie musi być adresatem zapisu.
+_RELATION_WORDS: Final[re.Pattern[str]] = re.compile(
+    r"dojazd|dojści|dostęp|zjazd|wjazd|obsług|włącz|sąsied|przyleg|od\s+strony|granic|przez\s+teren|\bpoza\b|\bna\s+teren(?:y)?\b",
+    re.IGNORECASE,
+)
+_DIGIT_SYMBOL: Final[re.Pattern[str]] = re.compile(
+    r"(?<![\w.])(?=[\w./]*\d)(?:\d+(?:\.\d+)*[A-ZĄĆĘŁŃÓŚŹŻ][\w./-]*|[A-ZĄĆĘŁŃÓŚŹŻ]{1,6}\.?\d+[\w./-]*)"
+)
+_ZONE_WORD: Final[re.Pattern[str]] = re.compile(r"teren|symbol|obszar", re.IGNORECASE)
+_LEADING_SYMBOL: Final[re.Pattern[str]] = re.compile(r"\s*(?:[a-z]\)\s*)?(?P<symbol>\S+)\s*[–—:-]\s")
+
+
+def _item_bounds(text: str, clause: Clause, position: int) -> tuple[int, int]:
+    """Pozycja tekstu zawierająca ``position``: klauzula przycięta średnikami, zdaniami i literami list."""
+    cuts = [match.end() for match in _ITEM_BREAK.finditer(text, clause.start, clause.end)]
+    for match in _SENTENCE_END.finditer(text, clause.start, clause.end):
+        word = re.search(r"([^\W\d_]+)$", text[clause.start : match.start()])
+        if word is None or word.group(1).lower() not in _ABBREVIATIONS:
+            cuts.append(match.end())
+    low = max([clause.start, *(cut for cut in cuts if cut <= position)])
+    high = min([clause.end, *(cut for cut in cuts if cut > position)])
+    return low, high
+
+
+def _zone_lists(text: str, start: int, end: int) -> list[ClauseScope]:
+    """Listy stref w ``[start, end)``; człony dopisane spójnikiem (``… 1MN i terenu 2MN``) należą do tej samej listy."""
+    lists: list[ClauseScope] = []
+    for lead in _ZONE_LIST_LEAD.finditer(text, start, end):
+        if lists and lead.start() < lists[-1].end:
+            continue
+        scope = _detect_scope(text, lead.start(), end, window=end - lead.start())
+        if scope is None or scope.start != lead.start():
+            continue
+        previous = lists[-1] if lists else None
+        if (
+            previous is not None
+            and previous.kind == scope.kind == "restrict"
+            and _LIST_CONJUNCTION.fullmatch(text, previous.end, scope.start)
+        ):
+            lists[-1] = replace(
+                previous, symbols=previous.symbols + scope.symbols, ranges=previous.ranges + scope.ranges, end=scope.end
+            )
+        else:
+            lists.append(scope)
+    for index, scope in enumerate(lists):
+        while scope.kind == "restrict" and (more := _LIST_CONTINUATION.match(text, scope.end, end)) is not None:
+            symbols, ranges, cursor = _parse_symbol_list(text[:end], more.end())
+            if not symbols and not ranges:
+                break
+            scope = replace(
+                scope, symbols=scope.symbols + tuple(symbols), ranges=scope.ranges + tuple(ranges), end=cursor
+            )
+        lists[index] = scope
+    return lists
+
+
+def _header_clauses(text: str, clauses: list[Clause], clause: Clause) -> list[Clause]:
+    chain = _ancestors(clauses, clause)
+    preamble = clauses[0]
+    if not chain and preamble.rank == -1 and clause.rank >= 0 and text[preamble.start : preamble.end].rstrip().endswith(":"):
+        chain = [preamble]
+    return chain
+
+
+def _sibling_mentions(text: str, clauses: list[Clause], parent: int | None, target: str) -> list[bool | None]:
+    """Porównania list stref z klauzul o wspólnym rodzicu — rozstrzygają „pozostałe tereny”."""
+    return [
+        _scope_mentions(scope, target)
+        for clause in clauses
+        if clause.parent == parent
+        for scope in _zone_lists(text, clause.start, clause.end)
+        if scope.kind == "restrict"
+    ]
+
+
+def _names_foreign_symbol(item: str, target: str) -> bool:
+    """Czy pozycja wymienia symbol innej strefy, którego nie dało się związać z zapisem."""
+    leading = _LEADING_SYMBOL.match(item)
+    candidates = [match.group(0).rstrip(".-/") for match in _DIGIT_SYMBOL.finditer(item)]
+    if _ZONE_WORD.search(item) is None:
+        candidates = [leading["symbol"]] if leading is not None and leading["symbol"] in candidates else []
+    target_key = _symbol_key(target)
+    # Zapis skrócony (``L1/2`` dla strefy ``1KDL1/2``) to nadal ta strefa.
+    return bool(candidates) and not any(
+        _symbol_key(candidate) == target_key
+        or (candidate[0].isalpha() and target_key.endswith(_symbol_key(candidate)))
+        for candidate in candidates
+    )
+
+
+def _comparable_symbol(target: str, listed: str) -> bool:
+    """Czy brak symbolu na liście coś znaczy: parser listy nie czyta symboli jednoliterowych ani złożonych."""
+    if not _is_symbol_token(target) or re.search(r"[\s,()]", target):
+        return False
+    key = _symbol_key(target)
+    return all(_symbol_key(token) != key for token in re.split(r"[\s,;:]+", listed))
+
+
+def attribute_to_zone(
+    text: str,
+    spans: Sequence[tuple[int, int]],
+    target_symbol: str,
+    *,
+    statements: bool,
+) -> list[ZoneAttribution]:
+    """Czy zapisy opisowe w ``spans`` (wszystkie tego samego rodzaju) dotyczą strefy ``target_symbol``.
+
+    ``statements`` — zapis jest całym zdaniem (zakaz, dopuszczenie…), więc lista stref może stać w jego środku;
+    w przeciwnym razie zapis jest samą wartością (rodzaj dachu). ``other_zone`` wynika tylko z jednoznacznego
+    przypisania do innych stref; każda wątpliwość daje ``review`` (wartość zostaje do weryfikacji).
+    """
+    clauses = split_clauses(text)
+    results: list[ZoneAttribution] = []
+    for start, end in spans:
+        clause = next((c for c in reversed(clauses) if c.marker_start <= start), clauses[0])
+        low, high = _item_bounds(text, clause, max(start, clause.start))
+        lists = _zone_lists(text, low, high)
+        scope_parent = clause.parent
+
+        def gap_is_clean(left: int, right: int) -> bool:
+            gap = text[left:right]
+            if _MEMBER_PUNCTUATION.search(gap) or (statements and _STATEMENT_TRIGGER.search(gap)):
+                return False
+            return not any(left <= other_start < right for other_start, _ in spans)
+
+        inside = [scope for scope in lists if statements and start <= scope.start < end]
+        after = next((scope for scope in lists if scope.start >= (start if statements else end)), None)
+        before = next((scope for scope in reversed(lists) if scope.end <= start), None)
+        chosen: list[ClauseScope] = inside
+        certain = True
+        if not chosen and after is not None and gap_is_clean(end, after.start):
+            chosen = [after]
+        # Lista przed zapisem jest jego, o ile nie zamyka wcześniejszego zapisu (``płaski dla terenu 1MN, …``).
+        if not chosen and before is not None and not any(
+            other_end <= before.start and gap_is_clean(other_end, before.start)
+            for other_start, other_end in spans
+            if other_start >= low
+        ):
+            chosen = [before]
+            certain = "," not in text[before.end : start]
+        if not chosen and after is not None and before is None and not (statements and _STATEMENT_TRIGGER.search(text, end, after.start)):
+            chosen, certain = [after], False
+
+        if not chosen:
+            header = _detect_symbol_prefix(text, clause, clauses)
+            if header is None:
+                for ancestor in _header_clauses(text, clauses, clause):
+                    header = _detect_scope(text, ancestor.start, ancestor.end, window=ancestor.end - ancestor.start)
+                    if header is not None:
+                        scope_parent = ancestor.parent
+                        # Nagłówek przypisuje swoje pozycje, gdy je zapowiada dwukropkiem.
+                        certain = text[ancestor.start : ancestor.end].rstrip().endswith(":")
+                        break
+            chosen = [header] if header is not None else []
+
+        if not chosen:
+            results.append("review" if _names_foreign_symbol(text[low:high], target_symbol) else "keep")
+            continue
+        siblings = _sibling_mentions(text, clauses, scope_parent, target_symbol)
+        verdicts = {_zone_verdict(scope, siblings, target_symbol) for scope in chosen}
+        if "keep" in verdicts:
+            results.append("keep")
+        elif verdicts != {"other_zone"}:
+            results.append("review")
+        else:
+            context = text[min(low, chosen[0].start) : max(end, chosen[0].start)]
+            unsure = (
+                not certain
+                or not _comparable_symbol(target_symbol, text[chosen[0].start : chosen[0].end])
+                or _SCOPE_EXCEPTION.search(context) is not None
+                or _RELATION_WORDS.search(context) is not None
+            )
+            results.append("review" if unsure else "other_zone")
+    return results
 
 
 def find_quantities(
