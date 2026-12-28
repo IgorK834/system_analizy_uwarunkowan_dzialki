@@ -5,13 +5,14 @@ Trzy rozłączne stany gminy (nigdy „brak planu”, jeśli nie sprawdzono):
 * ``imported`` — w stanie krajowym jest aktywny akt tej gminy (data importu, wersja, ``content_hash``);
 * ``in_ru_not_imported`` — wykaz RU zawiera bieżący akt, ale gmina nie jest jeszcze zaimportowana (bywa zlecenie w kolejce);
 * ``no_act_in_ru`` — kompletny, świeży wykaz RU nie zawiera aktu tej gminy (to nie dowód braku planu w gminie);
-* ``unknown`` — wykaz RU nie został zsynchronizowany albo jest przeterminowany (źródło niedostępne).
+* ``unknown`` — wykaz RU nie został zsynchronizowany, jest przeterminowany albo niepełny.
 """
 
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
 from typing import Annotated, Any, Literal
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
@@ -174,12 +175,34 @@ class PogPointCoverage(BaseModel):
     note: str
 
 
+_CATALOG_STATE = text(
+    "SELECT c.last_seen_at, "
+    "coalesce(r.checkpoint -> 'catalog' ->> 'complete', r.stats -> 'catalog' ->> 'complete') AS complete "
+    "FROM pog_ru_catalog c LEFT JOIN import_runs r ON r.id = c.last_sync_run_id "
+    "ORDER BY c.last_seen_at DESC LIMIT 1"
+)
+
+
 def _catalog_state(db: Session) -> tuple[datetime | None, bool]:
-    synced = db.execute(text("SELECT max(last_seen_at) FROM pog_ru_catalog")).scalar_one()
-    if synced is None:
+    """Czas ostatniej synchronizacji wykazu i czy wolno z niego wnioskować o braku aktu (świeży i kompletny).
+
+    Niekompletna lista też przesuwa ``last_seen_at``, więc sam wiek nie wystarcza; nieznana kompletność to „nie”.
+    """
+    row = db.execute(_CATALOG_STATE).first()
+    if row is None:
         return None, False
+    synced, complete = row
     age = datetime.now(timezone.utc) - synced
-    return synced, age <= timedelta(seconds=max(3 * settings.pog_sync_interval_seconds, 3 * 24 * 3600))
+    return synced, complete == "true" and age <= timedelta(seconds=max(3 * settings.pog_sync_interval_seconds, 3 * 24 * 3600))
+
+
+def _no_act_detail(synced: datetime) -> str:
+    """Brak aktu zawsze z datą wykazu (dzień w strefie Europe/Warsaw)."""
+    listed_on = synced.astimezone(ZoneInfo("Europe/Warsaw")).strftime("%d.%m.%Y")
+    return (
+        f"W wykazie Rejestru Urbanistycznego z dnia {listed_on} nie ma planu ogólnego tej gminy. "
+        "Nie dowodzi to, że gmina go nie uchwaliła."
+    )
 
 
 @router.get(
@@ -319,14 +342,14 @@ def get_pog_commune_state(terc: str, db: Annotated[Session, Depends(get_db)]) ->
             terc=code, status="in_ru_not_imported", catalog_synced_at=synced,
             detail="Rejestr Urbanistyczny publikuje plan ogólny tej gminy; import lokalny jeszcze nie został wykonany.",
         )
-    if not fresh:
+    if synced is None or not fresh:
         return PogCommuneLookup(
             terc=code, status="unknown", catalog_synced_at=synced,
-            detail="Wykaz Rejestru Urbanistycznego nie jest zsynchronizowany albo jest przeterminowany — stanu nie ustalono.",
+            detail="Wykaz Rejestru Urbanistycznego nie jest zsynchronizowany, jest przeterminowany albo niepełny — stanu nie ustalono.",
         )
     return PogCommuneLookup(
         terc=code, status="no_act_in_ru", catalog_synced_at=synced,
-        detail="W zsynchronizowanym wykazie RU nie ma aktu POG tej gminy (to nie dowodzi braku planu).",
+        detail=_no_act_detail(synced),
     )
 
 

@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   COMMUNE_STATUS_EXPLANATIONS,
   COMMUNE_STATUS_LABELS,
+  catalogDate,
   catalogFreshnessText,
+  communeExplanation,
   communeDetail,
   coverageSummaryText,
   filterCommunes,
@@ -26,7 +28,7 @@ describe("pogCoverage", () => {
       expect(COMMUNE_STATUS_LABELS[status]).not.toMatch(FORBIDDEN);
       expect(COMMUNE_STATUS_EXPLANATIONS[status]).not.toMatch(FORBIDDEN);
     }
-    expect(COMMUNE_STATUS_EXPLANATIONS.no_act_in_ru).toMatch(/nie dowodzi braku planu/);
+    expect(COMMUNE_STATUS_EXPLANATIONS.no_act_in_ru).toMatch(/Nie dowodzi to, że gmina go nie uchwaliła/);
     expect(COMMUNE_STATUS_EXPLANATIONS.in_ru_not_imported).toMatch(/nie oznacza braku planu/);
     expect(COMMUNE_STATUS_LABELS.unknown).toMatch(/nieustalony/);
   });
@@ -127,5 +129,23 @@ describe("pogCoverage", () => {
     );
     expect(importFailureText({ ...waiting, last_import_failure: null })).toBeNull();
     expect(importFailureText(buildCommuneCoverage())).toBeNull();
+  });
+});
+
+describe("data wykazu RU przy braku aktu", () => {
+  it("jest dniem w strefie Europe/Warsaw, także tuż przed północą UTC", () => {
+    expect(communeExplanation("no_act_in_ru", "2026-12-27T23:30:00Z")).toBe(
+      "W wykazie Rejestru Urbanistycznego z dnia 28.12.2026 nie ma planu ogólnego tej gminy. Nie dowodzi to, że gmina go nie uchwaliła.",
+    );
+    expect(catalogDate("2026-07-27T22:30:00Z")).toBe("28.07.2026");
+    expect(catalogDate("2026-12-27T22:30:00Z")).toBe("27.12.2026");
+  });
+
+  it("bez daty (albo z nieczytelną) zdanie nie dostaje zmyślonej daty", () => {
+    for (const value of [null, undefined, "brak"]) {
+      expect(communeExplanation("no_act_in_ru", value)).toBe(COMMUNE_STATUS_EXPLANATIONS.no_act_in_ru);
+      expect(catalogDate(value)).toBeNull();
+    }
+    expect(communeExplanation("unknown", "2026-12-27T12:00:00Z")).not.toMatch(/z dnia/);
   });
 });

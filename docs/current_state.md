@@ -2104,3 +2104,14 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   i trafia do kolejki przeglądu, w analizie bez indeksu zostaje `high`. Testy indeksu i przeglądu wymieniają ją wprost.
 - **Błąd istniejący wcześniej:** wybór segmentów nie rozróżnia wielkości liter, więc w Piszu 5MNu i 12MNU dostają w `legacy`
   także wartości drugiej grupy stref (MNu / MNU). Nie naprawiono.
+
+## 2026-12-28 — data wykazu RU przy stanie „brak aktu POG”
+
+- Sprawdzenie gminy (`GET /api/v1/coverage/pog/commune/{terc}`), panel pokrycia i legenda mapy pokrycia podają dzień wykazu
+  Rejestru Urbanistycznego (strefa Europe/Warsaw): „W wykazie … z dnia DD.MM.RRRR nie ma planu ogólnego tej gminy. Nie dowodzi
+  to, że gmina go nie uchwaliła.” Bez znanej daty zdanie jest bez daty.
+- Poprawiony błąd: niekompletna synchronizacja przesuwała `last_seen_at`, więc wykaz uchodził za świeży. Teraz `no_act_in_ru`
+  i `catalog_fresh` wymagają, żeby ostatnia synchronizacja była kompletna (`import_runs.checkpoint.catalog.complete`, zapisywane
+  od razu po synchronizacji; dla starszych przebiegów `stats.catalog.complete`). Kompletność nieznana to `unknown`.
+- Bez zmian: kontrakt API, wersje schematów, migracje, `completeness/1.8`. Wynik analizy działki nie zawiera stanu „brak aktu w
+  wykazie RU”, więc PDF i zapisane analizy się nie zmieniają.

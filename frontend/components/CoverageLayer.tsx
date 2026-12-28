@@ -5,6 +5,7 @@ import type { Map } from "maplibre-gl";
 import { getCoverage, requestPogImport } from "@/lib/api";
 import type { CoverageResponse } from "@/lib/types";
 import { BdotImportRequest } from "@/components/BdotImportRequest";
+import { catalogDate } from "@/lib/pogCoverage";
 
 const SOURCE = "data-coverage";
 const FILL = "data-coverage-fill";
@@ -47,12 +48,16 @@ export function CoverageLayer({ map }: { map: Map | null }) {
     };
   }, [enabled, map, coverage]);
 
+  // Data tylko dla świeżego i kompletnego wykazu — tylko wtedy mapa pokazuje stan „brak aktu”.
+  const listedOn = coverage?.pog.catalog_fresh ? catalogDate(coverage.pog.catalog_synced_at) : null;
+  const labels = listedOn ? { ...LABELS, no_act_in_ru: `Brak aktu w wykazie RU z dnia ${listedOn} (≠ brak planu)` } : LABELS;
+
   return <section aria-label="Pokrycie danych" className="pog-coverage-panel">
     <label><input type="checkbox" checked={enabled} onChange={(event) => setEnabled(event.target.checked)} /> Pokrycie</label>
     {enabled && <>
       {!coverage && !error && <p role="status">Wczytywanie pokrycia…</p>}
       {error && <p role="alert">Pokrycie niedostępne — stan nieustalony. <button type="button" onClick={() => setAttempt((n) => n + 1)}>Ponów</button></p>}
-      <ul aria-label="Legenda pokrycia">{Object.entries(LABELS).map(([key, label]) => <li key={key}><span style={{ color: COLORS[key as keyof typeof COLORS] }}>■</span> {label}</li>)}</ul>
+      <ul aria-label="Legenda pokrycia">{Object.entries(labels).map(([key, label]) => <li key={key}><span style={{ color: COLORS[key as keyof typeof COLORS] }}>■</span> {label}</li>)}</ul>
       {coverage && <>
         <p className="field-hint">{coverage.boundaries_note}</p>
         <p className="field-hint">Status prawny dotyczy lokalnego wydania. Data importu i „stan na” mają różne znaczenie.</p>

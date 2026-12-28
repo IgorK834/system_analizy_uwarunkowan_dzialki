@@ -92,7 +92,7 @@ describe("PogCoveragePanel", () => {
   it.each([
     ["imported", /Zaimportowana\./],
     ["in_ru_not_imported", /Brak lokalnych danych \(≠ brak planu\)\./],
-    ["no_act_in_ru", /Brak aktu POG w wykazie RU\..*nie dowodzi braku planu w gminie/],
+    ["no_act_in_ru", /Brak aktu POG w wykazie RU\..*nie ma planu ogólnego tej gminy\. Nie dowodzi to/],
     ["unknown", /Źródło niedostępne — stan nieustalony\./],
   ] as const)("sprawdzenie gminy po kodzie TERC: stan %s ma własny komunikat", async (status, message) => {
     communeMock.mockResolvedValue({ terc: "246101", status, catalog_synced_at: null, detail: "x" });
@@ -102,6 +102,15 @@ describe("PogCoveragePanel", () => {
     await user.click(screen.getByRole("button", { name: "Sprawdź" }));
     await waitFor(() => expect(screen.getByTestId("pog-coverage-lookup")).toHaveTextContent(message));
     expect(communeMock).toHaveBeenCalledWith("246101");
+  });
+
+  it("brak aktu w wykazie RU pokazuje datę wykazu", async () => {
+    communeMock.mockResolvedValue({ terc: "246101", status: "no_act_in_ru", catalog_synced_at: "2026-12-27T23:30:00Z", detail: "x" });
+    const user = await openPanel();
+    await screen.findByTestId("pog-coverage-list");
+    await user.type(screen.getByLabelText("Sprawdź gminę po kodzie TERC (6 cyfr)"), "246101");
+    await user.click(screen.getByRole("button", { name: "Sprawdź" }));
+    await waitFor(() => expect(screen.getByTestId("pog-coverage-lookup")).toHaveTextContent("z dnia 28.12.2026 nie ma planu"));
   });
 
   it("niepoprawny kod TERC nie wysyła żądania, a błąd żądania nie udaje żadnego stanu gminy", async () => {

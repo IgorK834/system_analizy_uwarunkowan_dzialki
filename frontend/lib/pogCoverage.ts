@@ -22,10 +22,31 @@ export const COMMUNE_STATUS_EXPLANATIONS: Record<PogCommuneStatus, string> = {
     "Rejestr Urbanistyczny publikuje plan ogólny tej gminy, ale lokalnych danych jeszcze nie ma. " +
     "Brak obiektów na mapie nie oznacza braku planu.",
   no_act_in_ru:
-    "Zsynchronizowany wykaz Rejestru Urbanistycznego nie zawiera aktu POG tej gminy — to nie dowodzi braku planu w gminie.",
+    "W wykazie Rejestru Urbanistycznego nie ma planu ogólnego tej gminy. Nie dowodzi to, że gmina go nie uchwaliła.",
   unknown:
-    "Wykaz Rejestru Urbanistycznego nie jest zsynchronizowany albo jest przeterminowany — nie można stwierdzić, czy gmina ma plan.",
+    "Wykaz Rejestru Urbanistycznego nie jest zsynchronizowany, jest przeterminowany albo niepełny — nie można stwierdzić, czy gmina ma plan.",
 };
+
+/** Dzień wykazu RU w strefie Europe/Warsaw; ``null``, gdy data jest nieznana albo nieczytelna. */
+export function catalogDate(syncedAt: string | null | undefined): string | null {
+  const parsed = syncedAt ? new Date(syncedAt) : null;
+  if (!parsed || Number.isNaN(parsed.getTime())) return null;
+  return parsed.toLocaleDateString("pl-PL", {
+    timeZone: "Europe/Warsaw",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
+/** Opis stanu gminy; brak aktu w wykazie RU dostaje datę tego wykazu, o ile jest znana. */
+export function communeExplanation(status: PogCommuneStatus, syncedAt: string | null | undefined): string {
+  const date = catalogDate(syncedAt);
+  const text = COMMUNE_STATUS_EXPLANATIONS[status];
+  return status === "no_act_in_ru" && date
+    ? text.replace("Urbanistycznego nie ma", `Urbanistycznego z dnia ${date} nie ma`)
+    : text;
+}
 
 export type CoverageFilter = "all" | "imported" | "in_ru_not_imported" | "outdated";
 
@@ -130,5 +151,5 @@ export function catalogFreshnessText(coverage: PogCoverage): string {
   if (!synced) return "Wykaz Rejestru Urbanistycznego nie został jeszcze zsynchronizowany — stan gmin jest nieustalony.";
   return coverage.catalog_fresh
     ? `Wykaz RU zsynchronizowany ${synced}.`
-    : `Wykaz RU jest nieaktualny (ostatnia synchronizacja ${synced}) — stan „brak aktu w RU” nie jest ustalany.`;
+    : `Wykaz RU jest nieaktualny albo niepełny (ostatnia synchronizacja ${synced}) — stan „brak aktu w RU” nie jest ustalany.`;
 }

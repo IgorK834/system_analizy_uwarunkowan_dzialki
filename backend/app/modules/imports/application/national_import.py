@@ -340,6 +340,9 @@ def run_national_import(
             "incomplete_reason": listing.incomplete_reason,
         }
     )
+    if recorder is not None and run_id is not None:
+        # Kompletność wykazu jest potrzebna od razu (pokrycie POG), a nie dopiero po zakończeniu przebiegu.
+        recorder.save(run_id, {"catalog": catalog_info})
     tokens = registry.registry_tokens()
     plan: SyncPlan = plan_sync(
         listing, tokens, full=options.full, terc_filter=options.terc or None, limit=options.limit

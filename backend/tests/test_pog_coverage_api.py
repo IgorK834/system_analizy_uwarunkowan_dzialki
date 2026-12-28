@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.db.session import SessionLocal, get_db
@@ -102,7 +103,20 @@ def test_commune_lookup_separates_the_three_states_and_unknown(
     assert client.get("/api/v1/coverage/pog/commune/2412031").json()["status"] == "imported"
     assert client.get("/api/v1/coverage/pog/commune/246101").json()["status"] == "in_ru_not_imported"
     absent = client.get("/api/v1/coverage/pog/commune/146501").json()  # Warszawa: brak aktu POG w wykazie RU
-    assert absent["status"] == "no_act_in_ru" and "nie dowodzi" in absent["detail"]
+    assert absent["status"] == "no_act_in_ru" and "Nie dowodzi" in absent["detail"]
+    assert "z dnia " in absent["detail"]
+    assert session.execute(
+        text("SELECT bool_and(checkpoint -> 'catalog' ->> 'complete' = 'true') FROM import_runs")
+    ).scalar_one() is True
+    # Przebieg sprzed zapisu kompletności w ``checkpoint`` ma ją tylko w ``stats``.
+    session.execute(text("UPDATE import_runs SET checkpoint = checkpoint - 'catalog'"))
+    assert client.get("/api/v1/coverage/pog/commune/146501").json()["status"] == "no_act_in_ru"
+    # Niekompletna synchronizacja przesuwa czas wykazu, ale nie pozwala twierdzić o braku aktu.
+    session.execute(text(
+        "UPDATE import_runs SET checkpoint = jsonb_set(checkpoint, '{catalog}', '{\"complete\": false}')"
+    ))
+    assert client.get("/api/v1/coverage/pog/commune/146501").json()["status"] == "unknown"
+    assert client.get("/api/v1/coverage/pog").json()["catalog_fresh"] is False
     assert client.get("/api/v1/coverage/pog/commune/12").json()["status"] == "unknown"
 
 

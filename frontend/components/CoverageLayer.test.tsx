@@ -38,6 +38,19 @@ describe("CoverageLayer", () => {
     await user.click(screen.getByLabelText("Pokrycie"));
     expect(map.removeLayer).toHaveBeenCalledTimes(2); expect(map.removeSource).toHaveBeenCalledOnce();
   });
+  it("legenda braku aktu podaje datę tylko świeżego i kompletnego wykazu", async () => {
+    const withCatalog = (catalog_fresh: boolean) =>
+      ({ ...fixture(), pog: { catalog_fresh, catalog_synced_at: "2026-12-27T23:30:00Z" } as CoverageResponse["pog"] });
+    vi.mocked(getCoverage).mockResolvedValueOnce(withCatalog(true)).mockResolvedValueOnce(withCatalog(false));
+    const user = userEvent.setup();
+    render(<CoverageLayer map={null} />);
+    await user.click(screen.getByLabelText("Pokrycie"));
+    expect(await screen.findByText("Brak aktu w wykazie RU z dnia 28.12.2026 (≠ brak planu)")).toBeInTheDocument();
+    await user.click(screen.getByLabelText("Pokrycie"));
+    await user.click(screen.getByLabelText("Pokrycie"));
+    await screen.findByText(/PRG — geometria/);
+    expect(screen.getByText("Brak aktu w wykazie RU (≠ brak planu)")).toBeInTheDocument();
+  });
   it("czeka na styl i wyświetla wydania powiatów z datami lub jawnym brakiem daty", async () => {
     vi.mocked(getCoverage).mockResolvedValue(fixture([
       { teryt_powiat: "1418", name: "piaseczyński", version_label: "v1", data_as_of: "2026-01-01", imported_at: "2026-10-16T10:00:00Z" },

@@ -5,12 +5,12 @@ import { type FormEvent, useCallback, useEffect, useId, useMemo, useState } from
 import { ImportRequestButton } from "@/components/CoverageLayer";
 import { getPogCommuneState, getPogCoverage } from "@/lib/api";
 import {
-  COMMUNE_STATUS_EXPLANATIONS,
   COMMUNE_STATUS_LABELS,
   COVERAGE_FILTER_LABELS,
   type CoverageFilter,
   catalogFreshnessText,
   communeDetail,
+  communeExplanation,
   coverageSummaryText,
   filterCommunes,
 } from "@/lib/pogCoverage";
@@ -198,7 +198,7 @@ export function PogCoveragePanel() {
             "Podaj sześciocyfrowy kod TERC gminy albo spróbuj ponownie — stan gminy jest nieustalony."}
           {lookup.status === "ready" && (
             <>
-              <strong>{COMMUNE_STATUS_LABELS[lookup.lookup.status]}.</strong> {COMMUNE_STATUS_EXPLANATIONS[lookup.lookup.status]}
+              <strong>{COMMUNE_STATUS_LABELS[lookup.lookup.status]}.</strong> {communeExplanation(lookup.lookup.status, lookup.lookup.catalog_synced_at)}
             </>
           )}
         </p>
