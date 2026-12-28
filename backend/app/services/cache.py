@@ -9,13 +9,15 @@ import re
 from datetime import datetime, timedelta, timezone
 from typing import Final
 
-from sqlalchemy import and_, or_, select, text
+from sqlalchemy import and_, func, or_, select, text
+from sqlalchemy.dialects.postgresql import array
 from sqlalchemy.orm import Session
 
 from app.core.settings import Settings, settings
 from app.models.analysis import Analysis
 from app.models.parcel import Parcel
 from app.models.versioned import DataRelease, DataSource
+from app.modules.planning.domain.kimpzp_discovery import KIMPZP_OUTAGE_REASON_CODES
 from app.schemas.analyze import (
     GEOMETRY_RESULT_SCHEMA_VERSION,
     MPZP_RESULT_SCHEMA_VERSION,
@@ -182,7 +184,8 @@ def get_cached_analysis(
     ``Parcel.created_at`` i historyczne ``cache_valid_until`` nie wpływają na
     decyzję. Wynik ``complete`` ma dłuższy TTL, natomiast ``partial`` jest
     cache'owany tylko krótko: jego braki często wynikają z przejściowej awarii
-    źródła i nie mogą blokować ponownej próby przez cały TTL wyniku ``complete``. Analiza nieudana
+    źródła i nie mogą blokować ponownej próby przez cały TTL wyniku ``complete``. Ten sam krótki TTL ma wynik
+    ``complete``, którego dotknęła awaria KIMPZP (ADR-078): MPZP bywa wtedy ustalony innym kanałem. Analiza nieudana
     albo oczekująca na symbol nie może wyglądać jak gotowy, aktualny wynik.
 
     Informacja ``cache_hit``/``cache_miss`` trafia do logu. Kontrakt
@@ -193,6 +196,10 @@ def get_cached_analysis(
     complete_cutoff = now - timedelta(days=max_age_days)
     partial_cutoff = now - timedelta(minutes=partial_max_age_minutes)
     signature, _release_ids = current_cache_signature(db, parcel_identifier)
+    # Kody powodów z zapisanej sekcji KIMPZP; ``coalesce``, bo brak sekcji albo kodów nie jest awarią.
+    kimpzp_outage = func.coalesce(
+        Analysis.mpzp_discovery["reason_codes"].has_any(array(KIMPZP_OUTAGE_REASON_CODES)), False
+    )
     statement = (
         select(Analysis)
         .join(Parcel, Analysis.parcel_id == Parcel.id)
@@ -204,9 +211,10 @@ def get_cached_analysis(
                 and_(
                     Analysis.status == "complete",
                     Analysis.analyzed_at >= complete_cutoff,
+                    ~kimpzp_outage,
                 ),
                 and_(
-                    Analysis.status == "partial",
+                    or_(Analysis.status == "partial", kimpzp_outage),
                     Analysis.analyzed_at >= partial_cutoff,
                 ),
             ),

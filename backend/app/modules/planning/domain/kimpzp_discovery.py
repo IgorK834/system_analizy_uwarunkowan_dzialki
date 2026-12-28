@@ -44,6 +44,14 @@ KIMPZP_UNRECOGNIZED_RESPONSE: Final[str] = "KIMPZP_UNRECOGNIZED_RESPONSE"
 KIMPZP_EMPTY_RESPONSE: Final[str] = "KIMPZP_EMPTY_RESPONSE"
 KIMPZP_PARTIAL_SERVICE_ERROR: Final[str] = "KIMPZP_PARTIAL_SERVICE_ERROR"
 MPZP_MULTIPLE_ACTS_AT_POINT: Final[str] = "MPZP_MULTIPLE_ACTS_AT_POINT"
+# Kody oznaczające, że błąd usługi (krajowej, gminnej albo nierozstrzygniętej) dotknął wyniku; taki wynik żyje w pamięci
+# podręcznej tylko krótko (ADR-078). Pierwszy występuje, gdy nie ustalono aktów, drugi — gdy lista aktów jest częściowa.
+KIMPZP_OUTAGE_REASON_CODES: Final[tuple[str, ...]] = (
+    KIMPZP_SERVICE_ERROR,
+    KIMPZP_PARTIAL_SERVICE_ERROR,
+    KIMPZP_NATIONAL_SERVICE_ERROR,
+    KIMPZP_MUNICIPAL_SERVICE_ERROR,
+)
 
 # Usługi gminne, których „brak wyniku” w KIMPZP nie jest dowodem braku planu (klucze po ``fold_text``, tak jak
 # prefiks komunikatu „<gmina>: brak wyniku…”). Warszawa: od 2026-12-16 zbiorcza usługa zamiast ``<oms_error>``

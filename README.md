@@ -48,6 +48,7 @@ zaimportowanych danych**. Aplikacja działa, ale w stanie ograniczonym. Pomiar n
 | **Czas analizy** | Pierwsza analiza działki: p50 ≈ 16 s, p95 ≈ 42 s (30 działek, równoległość 3, żywe usługi); powtórzenie z cache jest natychmiastowe. | Odpytywane są żywe usługi (ULDK, KIMPZP, KIUT, ISOK, GDOŚ, NMT). |
 
 Wynik `partial` jest zapisywany w cache na **15 minut**, a `complete` na `ANALYSIS_CACHE_MAX_AGE_DAYS` dni (domyślnie 7);
+`complete` z awarią KIMPZP żyje 15 minut ([ADR-078](docs/adr/ADR-078-czas-zycia-wyniku-przy-awarii-kimpzp.md)).
 `force_refresh=true` omija cache (limit 5/min).
 
 #### Kroki wymagane do pełnego obrazu
@@ -856,7 +857,7 @@ docker compose run --rm --user root --entrypoint chown backend \
   UI pokazuje pasek kompletności, PDF — to samo na stronie 1. `partial` jest normą tam, gdzie POG nie ma pokrycia `available`.
 
 Cache analiz obejmuje oba statusy: `complete` jest serwowany przez `ANALYSIS_CACHE_MAX_AGE_DAYS` dni (domyślnie 7), a
-`partial` przez **15 minut**; `waiting_for_user_input` nie jest cache'owany. Podpis cache obejmuje wersje danych z katalogu, ale
+`partial` (oraz `complete` z awarią KIMPZP, ADR-078) przez **15 minut**; `waiting_for_user_input` nie jest cache'owany. Podpis cache obejmuje wersje danych z katalogu, ale
 nie dane z usług na żywo (ISOK, GDOŚ, NMT), więc dłuższy TTL oznacza starsze dane o ryzyku.
 
 ### Reset bazy danych

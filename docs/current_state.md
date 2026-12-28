@@ -2115,3 +2115,13 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   od razu po synchronizacji; dla starszych przebiegów `stats.catalog.complete`). Kompletność nieznana to `unknown`.
 - Bez zmian: kontrakt API, wersje schematów, migracje, `completeness/1.8`. Wynik analizy działki nie zawiera stanu „brak aktu w
   wykazie RU”, więc PDF i zapisane analizy się nie zmieniają.
+
+## 2026-12-28 — krótki czas pamięci wyniku przy awarii KIMPZP (t432, ADR-078)
+
+- Wynik `complete` z kodem błędu KIMPZP (krajowego, gminnego, także częściowego) w `mpzp_discovery.reason_codes` jest
+  w pamięci podręcznej 15 minut zamiast 7 dni. Status, `completeness/1.8`, parser i kontrakt API bez zmian; bez nowych ustawień.
+- Zapisane analizy: reguła działa przy odczycie, więc starsze zapisy z tymi kodami i tą samą sygnaturą przestają być
+  trafieniem 15 minut po `analyzed_at`. Danych nie migrowano; zapis nadal jest dostępny po identyfikatorze analizy.
+- Nadal 7 dni przy `complete`: awaria Rejestru Urbanistycznego, usługi planów miasta (ADR-076), szukania uchwały albo
+  pobrania dokumentu (gdy strefy są z innego źródła) oraz sekcji poza macierzą kompletności (zabytki, linie
+  energetyczne, KIUT, konteksty opcjonalne). Do decyzji właściciela.

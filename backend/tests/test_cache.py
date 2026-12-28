@@ -2,7 +2,10 @@ import logging
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 
+import httpx
 import pytest
+import respx
+from shapely.geometry import box
 from sqlalchemy import delete, select
 
 from app.core.settings import settings
@@ -18,6 +21,7 @@ from app.services.cache import (
     get_cached_analysis,
     should_refresh_analysis,
 )
+from app.services.mpzp import discover_mpzp, discovery_section
 
 pytestmark = pytest.mark.integration
 
@@ -60,6 +64,7 @@ def _create_analysis(
     analyzed_at: datetime,
     status: str = "complete",
     parcel_created_at: datetime | None = None,
+    mpzp_discovery: dict | None = None,
 ) -> int:
     with SessionLocal() as db:
         parcel = Parcel(
@@ -79,6 +84,7 @@ def _create_analysis(
             cache_signature=signature,
             data_release_ids=release_ids,
             result_contract_version=RESULT_CONTRACT_VERSION,
+            mpzp_discovery=mpzp_discovery,
         )
         db.add(analysis)
         db.commit()
@@ -262,3 +268,86 @@ def test_land_cover_settings_invalidate_cached_results(monkeypatch):
         monkeypatch.setattr(settings, "forest_search_radius_m", 1234)
         changed_radius, _ = current_cache_signature(db)
         assert changed_radius != after
+
+
+# --- awaria KIMPZP przy wyniku ``complete`` (ADR-078) ----------------------------------------------------------
+
+_SMALL = box(0, 0, 20, 20)
+_LARGE = box(0, 0, 100, 100)
+_ACT = (
+    "<hr/><html><body><table><tr><th>numer</th><th>symbol</th></tr>"
+    "<tr><td>XII/1/20</td><td>MN</td></tr></table></body></html>"
+)
+_NO_RESULT = "<hr/>Testowo: brak wyniku dla wskazanego obszaru"
+_MUNICIPAL_ERROR = "<hr/><ServerException>blad</ServerException>"
+_BARE_ERROR = "<ServiceExceptionReport><ServiceException>blad</ServiceException></ServiceExceptionReport>"
+
+
+def _replies(*bodies: str | None):
+    """Kolejne odpowiedzi punktów próbki (``None`` = przekroczony czas); ostatnia powtarza się."""
+    queue = list(bodies)
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        body = queue.pop(0) if len(queue) > 1 else queue[0]
+        if body is None:
+            raise httpx.ReadTimeout("timeout", request=request)
+        return httpx.Response(200, text=body, request=request)
+
+    return reply
+
+
+async def _discovery_snapshot(geometry, *bodies: str | None) -> dict:
+    """Sekcja ``mpzp_discovery`` tak, jak powstaje w analizie (parser i agregacja, syntetyczne odpowiedzi)."""
+    with respx.mock:
+        respx.get(settings.kimpzp_wms_base_url).mock(side_effect=_replies(*bodies))
+        result = await discover_mpzp(geometry)
+    return discovery_section(result).model_dump(mode="json")
+
+
+_OUTAGES = {
+    "national": (_SMALL, (None,)),
+    "national_one_point": (_LARGE, (None, _ACT)),
+    "municipal": (_SMALL, (_MUNICIPAL_ERROR,)),
+    "municipal_one_of_several": (_SMALL, (_ACT + _MUNICIPAL_ERROR,)),
+    "undetermined_side": (_SMALL, (_BARE_ERROR,)),
+}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name", list(_OUTAGES))
+async def test_complete_result_with_kimpzp_outage_lives_only_the_short_ttl(name: str) -> None:
+    geometry, bodies = _OUTAGES[name]
+    snapshot = await _discovery_snapshot(geometry, *bodies)
+    short = timedelta(minutes=DEFAULT_PARTIAL_CACHE_MAX_AGE_MINUTES)
+    fresh, stale = f"{_PREFIX}{name}_FRESH", f"{_PREFIX}{name}_STALE"
+    fresh_id = _create_analysis(fresh, analyzed_at=_NOW - short + timedelta(minutes=1), mpzp_discovery=snapshot)
+    _create_analysis(stale, analyzed_at=_NOW - short - timedelta(minutes=1), mpzp_discovery=snapshot)
+
+    with SessionLocal() as db:
+        assert get_cached_analysis(fresh, db).id == fresh_id
+        assert get_cached_analysis(stale, db) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("name", "body"), [("act_found", _ACT), ("no_plan", _NO_RESULT), ("empty_answer", "")]
+)
+async def test_complete_result_without_kimpzp_outage_keeps_the_long_ttl(name: str, body: str) -> None:
+    identifier = f"{_PREFIX}{name}"
+    analysis_id = _create_analysis(
+        identifier,
+        analyzed_at=_NOW - timedelta(days=1),
+        mpzp_discovery=await _discovery_snapshot(_SMALL, body),
+    )
+
+    with SessionLocal() as db:
+        assert get_cached_analysis(identifier, db).id == analysis_id
+
+
+@pytest.mark.parametrize("snapshot", [{}, {"status": "available"}, {"reason_codes": []}])
+def test_snapshot_without_reason_codes_keeps_the_long_ttl(snapshot: dict) -> None:
+    identifier = f"{_PREFIX}NO_CODES"
+    analysis_id = _create_analysis(identifier, analyzed_at=_NOW - timedelta(days=1), mpzp_discovery=snapshot)
+
+    with SessionLocal() as db:
+        assert get_cached_analysis(identifier, db).id == analysis_id
