@@ -9,7 +9,9 @@ zachowanie pojedynczego adaptera:
 * pozostałe źródła nadal oddają dane (odcisk niezależnych sekcji = odcisk analizy zdrowej);
 * zapisany snapshot i macierz jakości sekcji zgadzają się z odpowiedzią, a trafienie w cache nie „leczy” awarii;
 * awaria nie jest utrwalona jako poprawny pusty wynik: po powrocie usługi ``force_refresh`` daje dane;
-* PDF z ``GET /report/{id}`` nie twierdzi „brak ograniczeń”/„sprawdzono” dla sekcji, której nie sprawdzono.
+* raport z ``GET /report/{id}`` nie twierdzi „brak ograniczeń”/„sprawdzono” dla sekcji, której nie sprawdzono.
+  Prawdziwy PDF powstaje dla jednej komórki na źródło (``PDF_CELLS``) i dla raportu odniesienia; pozostałe komórki
+  sprawdzają HTML, który zasila ten PDF (ten sam endpoint, podmieniony tylko ostatni krok ``_html_to_pdf``).
 
 Przypadki kontrolne (poprawna, pusta odpowiedź usługi) mają dawać ``no_match`` — to odróżnia awarię od braku obiektów.
 Komórki N/A są częścią macierzy z uzasadnieniem. Gdy ustawiono ``FAILURE_INJECTION_OUT``, po przebiegu powstają
@@ -35,6 +37,7 @@ import httpx
 import pymupdf
 import pytest
 import respx
+from bs4 import BeautifulSoup
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, select, update
 from sqlalchemy import text as sql_text
@@ -56,6 +59,7 @@ from app.modules.analysis import composition as analysis_composition
 from app.modules.imports.infrastructure.ogc_client import OgcClient
 from app.modules.planning import composition as planning_composition
 from app.services import mpzp_fetch, uldk
+from app.services import report as report_service
 from app.modules.planning.composition import clear_ru_pog_query_cache
 from app.services.kiut_coverage import clear_kiut_coverage_cache
 from app.services.persistence import build_analyze_response_from_analysis
@@ -65,6 +69,33 @@ pytestmark = pytest.mark.integration
 
 client = TestClient(app)
 RESULTS: list[fm.CellResult] = []
+
+#: Komórki, których raport jest renderowany do prawdziwego PDF — po jednej na źródło z raportem (ULDK nie ma raportu);
+#: ``kiut_preview`` ma dwie, bo ``_check_report`` ma dla niego dwie różne reguły.
+PDF_CELLS: frozenset[tuple[str, str]] = frozenset(
+    {
+        ("kimpzp", "timeout"),
+        ("ru_mpzp", "timeout"),
+        ("ru_pog", "timeout"),
+        ("isok", "timeout"),
+        ("gdos", "timeout"),
+        ("nmt_rest", "timeout"),
+        ("nmt_wcs", "timeout"),
+        ("mpzp_document", "timeout"),
+        ("kiut_preview", "timeout"),
+        ("kiut_preview", "empty_body"),
+        ("kiut_vector", "no_local_data"),
+        ("egib", "no_local_data"),
+        ("pog_local", "db_connection_lost"),
+        ("bdot_road", "db_connection_lost"),
+        ("bdot_buildings", "db_connection_lost"),
+        ("land_cover", "db_connection_lost"),
+        ("bdot_release", "db_connection_lost"),
+        ("accessibility", "db_connection_lost"),
+        ("permits", "db_connection_lost"),
+        ("mpzp_vector", "db_connection_lost"),
+    }
+)
 
 
 # --- infrastruktura ---------------------------------------------------------------------------------------------
@@ -136,10 +167,24 @@ class Harness:
             body = {"_raw": response.text[:200]}
         return Exchange(response.status_code, body, response.headers.get("x-request-id"))
 
-    def report_text(self, analysis_id: int) -> str:
-        response = client.get(f"/report/{analysis_id}?access_token={make_analysis_token(analysis_id)}")
+    def report_text(self, analysis_id: int, *, render_pdf: bool) -> str:
+        """Tekst raportu z ``GET /report/{id}``: z prawdziwego PDF albo z HTML, który WeasyPrint dostałby na wejściu."""
+        url = f"/report/{analysis_id}?access_token={make_analysis_token(analysis_id)}"
+        rendered_html: list[str] = []
+
+        def skip_pdf(html: str) -> bytes:
+            rendered_html.append(html)
+            return b"%PDF-skipped"
+
+        with pytest.MonkeyPatch.context() as patch:
+            if not render_pdf:
+                patch.setattr(report_service, "_html_to_pdf", skip_pdf)
+            response = client.get(url)
         assert response.status_code == 200, response.text[:300]
         assert response.headers["content-type"] == "application/pdf"
+        if not render_pdf:
+            assert len(rendered_html) == 1, "endpoint raportu nie przeszedł przez podmieniony krok renderowania PDF"
+            return fm.squash(_html_text(rendered_html[0]))
         with pymupdf.open(stream=response.content, filetype="pdf") as doc:
             return fm.squash(" ".join(page.get_text() for page in doc))
 
@@ -167,6 +212,14 @@ class Harness:
                     )
                 ).all()
             )
+
+
+def _html_text(html: str) -> str:
+    """Tekst treści raportu: bez nagłówka dokumentu, stylów i podpowiedzi SVG (nie trafiają na strony PDF)."""
+    soup = BeautifulSoup(html, "html.parser")
+    for tag in soup(["head", "style", "script", "title"]):
+        tag.decompose()
+    return soup.get_text(" ")
 
 
 def _fake_addrinfo(host: str, _port: Any = None, *_a: Any, **_k: Any) -> list[tuple[Any, ...]]:
@@ -243,13 +296,14 @@ def baseline(harness: Harness, profile: str | None = None) -> dict[str, Any]:
         assert exchange.status_code == 200, exchange.body
         body = exchange.body
         suffix = f"-{profile}" if profile else ""
-        _dump("pdf", f"baseline{suffix}.txt", harness.report_text(body["analysis_id"]))
+        report = harness.report_text(body["analysis_id"], render_pdf=True)
+        _dump("pdf", f"baseline{suffix}.txt", report)
         _dump("json", f"baseline{suffix}.json", json.dumps(body, ensure_ascii=False, indent=1))
         _BASELINES[profile] = {
             "body": body,
             "fingerprint": fm.fingerprint(body),
             "warnings": fm.warning_codes(body),
-            "pdf": harness.report_text(body["analysis_id"]),
+            "pdf": report,
         }
         _cleanup()
         harness.upstream.faults.update(saved)
@@ -392,10 +446,12 @@ def _observe(
         "hit:same_status" if same and unchanged and _sections_calls(harness) == calls_before
         else f"differs:{second.status_code}"
     )
-    text = harness.report_text(analysis_id)
+    render_pdf = (source, scenario) in PDF_CELLS
+    kind = "pdf" if render_pdf else "html"
+    text = harness.report_text(analysis_id, render_pdf=render_pdf)
     result.report_checked = True
-    _dump("pdf", f"{source}-{scenario}.txt", text)
-    result.notes = (result.notes + f" pdf_len={len(text)}").strip()
+    _dump(kind, f"{source}-{scenario}.txt", text)
+    result.notes = (result.notes + f" {kind}_len={len(text)}").strip()
     result.failures += _check_report(source, scenario, text, base["pdf"])
     harness.upstream.faults.clear()
     injector.remove()
@@ -531,7 +587,7 @@ def _risk_block(text: str, heading: str) -> str:
 
 
 def _check_report(source: str, scenario: str, text: str, base_text: str) -> list[str]:
-    """Raport PDF z zapisanego snapshotu nie może twierdzić „brak ograniczeń/obiektów” dla niesprawdzonej sekcji."""
+    """Raport (PDF albo zasilający go HTML) z zapisanego snapshotu nie może twierdzić „brak ograniczeń/obiektów” dla niesprawdzonej sekcji."""
     failures: list[str] = []
     flat = _nospace(text)
     if source in {"isok", "gdos"}:
@@ -693,6 +749,15 @@ def test_failure_matrix_cell(source: str, scenario: str, make_env, tmp_path: Pat
     result = observe(source, scenario, make_env, tmp_path)
     RESULTS.append(result)
     assert not result.failures, result.failures
+
+
+def test_every_source_with_a_report_keeps_one_cell_rendered_to_pdf(tmp_path: Path) -> None:
+    """``PDF_CELLS`` wskazuje istniejące, stosowalne komórki i pokrywa każde źródło poza ULDK (błąd zamiast raportu)."""
+    assert {source for source, _ in PDF_CELLS} == set(fm.SOURCES) - {"uldk"}
+    for source, scenario in sorted(PDF_CELLS):
+        assert scenario in fm.SCENARIOS, (source, scenario)
+        fault = fm.fault_for(source, scenario, tmp_path=tmp_path)
+        assert not isinstance(fault, fm.NotApplicable), (source, scenario)
 
 
 # --- kontrole: poprawna, pusta odpowiedź musi dać „brak wyniku”, nie „awarię” ------------------------------------

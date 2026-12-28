@@ -15,6 +15,10 @@ markers = [
 
 [tool.coverage.run]
 source = ["app"]
+# Pomiar przez `sys.monitoring` (Python 3.12+) zamiast domyślnego tracera C: te same pominięte linie przy mniejszym
+# narzucie. Obsługiwane tylko pomiar linii i wątki; pomiar gałęzi wymaga Pythona 3.14+, a konteksty dynamiczne nie są
+# obsługiwane — przed ich włączeniem trzeba usunąć to ustawienie (coverage wróci do tracera C z ostrzeżeniem).
+core = "sysmon"
 
 [tool.mypy]
 python_version = "3.13"

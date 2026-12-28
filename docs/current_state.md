@@ -1931,3 +1931,14 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   odsunięcia 1,5 m; wszystkie wartości z oznaczeniem weryfikacji.
 * **Nie zrobione:** wskaźniki z rozdziału o ładzie przestrzennym tej uchwały (np. intensywność 1,0) nadal nie są czytane (tryb `legacy` bierze
   tylko strony z symbolem strefy). Pełny zestaw backendu i E2E do wykonania po scaleniu.
+
+## 2026-12-28 — szybsze testy backendu i krok odtwarzalności w CI
+
+- Pokrycie: `[tool.coverage.run] core = "sysmon"` (Python 3.13, coverage 7.16.2). Pomiar linii bez gałęzi i kontekstów;
+  na próbie 8 plików (169 testów) zbiór pominiętych linii jest taki sam jak z tracerem C (różnica jednej zależnej od
+  wątków linii w pierwszym przebiegu, zero w drugim). Próg 80% bez zmian.
+- Macierz wstrzykiwania awarii: prawdziwy PDF powstaje dla jednej komórki na źródło (`kiut_preview` ma dwie) i dla
+  raportów odniesienia; pozostałe komórki sprawdzają te same reguły na HTML, który zasila PDF (ten sam endpoint,
+  podmieniony tylko `_html_to_pdf`). Pomiar lokalny całego pliku: 4037 s / 3233 s CPU -> 1211 s / 1074 s CPU
+  (maszyna mocno obciążona). Zamrożonych `results.json`/`results.csv` nie regenerowano.
+- CI: krok eksperymentu odtwarzalności ma `set -o pipefail` — wcześniej kod wyjścia potoku pochodził z `tee`.

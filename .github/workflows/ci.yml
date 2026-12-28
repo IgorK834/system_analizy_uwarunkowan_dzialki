@@ -73,6 +73,8 @@ jobs:
       # opisane w docs/evaluation/results/reproducibility/README.md); błędem jest tylko niespełniona kontrola wewnątrz środowiska.
       - name: Eksperyment odtwarzalności (hashe raportu, załącznika i pakietu audytowego)
         run: |
+          # Bez `pipefail` kod wyjścia potoku to kod `tee`, więc nieudany eksperyment nie zatrzymywał kroku.
+          set -o pipefail
           mkdir -p repro-out
           chmod 777 repro-out
           docker compose --profile test run --rm \

@@ -1141,7 +1141,7 @@ def render_readme(results: list[CellResult]) -> str:
         "",
         "Kryteria komórki: HTTP 200 (dla ULDK — kontrolowany błąd `ErrorResponse` z `request_id`, bez zapisu analizy), sekcja nie jest `no_match`/`available`,",
         "analiza nie jest `complete`, kod przyczyny/ostrzeżenie obecne, niezależne źródła nietknięte, snapshot z bazy równy odpowiedzi, drugie żądanie z cache",
-        "(awaria nie jest ważnym pustym wynikiem), po powrocie usługi i `force_refresh` wynik wraca do zdrowego, a PDF z `/report/{id}` nie twierdzi „brak ograniczeń”.",
+        "(awaria nie jest ważnym pustym wynikiem), po powrocie usługi i `force_refresh` wynik wraca do zdrowego, a raport z `/report/{id}` nie twierdzi „brak ograniczeń” (prawdziwy PDF dla jednej komórki na źródło, w pozostałych HTML, który zasila PDF).",
         "",
         "## Awarie bazy dla źródeł lokalnych (#387, D-17)",
         "",

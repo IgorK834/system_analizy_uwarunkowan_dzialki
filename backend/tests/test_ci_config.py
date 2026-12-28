@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -125,3 +126,15 @@ def test_ci_does_not_contain_hardcoded_password() -> None:
 def test_ci_does_not_require_secrets() -> None:
     content = _workflow_text(find_repo_root())
     assert "secrets." not in content
+
+
+def test_ci_pipelines_cannot_hide_a_failure() -> None:
+    """Krok z potokiem musi włączyć ``pipefail``, inaczej o wyniku decyduje ostatnie polecenie (np. ``tee``)."""
+    workflows = sorted((find_repo_root() / ".github/workflows").glob("*.yml"))
+    assert workflows
+    for path in workflows:
+        for job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].values():
+            for step in job["steps"]:
+                script = str(step.get("run", ""))
+                if re.search(r"\| *tee\b", script):
+                    assert "set -o pipefail" in script, f"{path.name}: {step.get('name')}"
