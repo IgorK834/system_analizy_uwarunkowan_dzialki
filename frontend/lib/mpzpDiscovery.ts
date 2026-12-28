@@ -17,7 +17,7 @@ const STATUS_LABELS: Record<MpzpDiscoveryStatus, string> = {
   available: "KIMPZP wskazało akty planu",
   no_match: "Nie znaleziono planu w punktach działki",
   no_coverage: "Brak usługi gminnej w KIMPZP",
-  unavailable: "Usługa MPZP gminy niedostępna",
+  unavailable: "Błąd usługi MPZP",
   unknown: "Nie ustalono",
 };
 
@@ -28,7 +28,7 @@ const STATUS_NOTES: Record<MpzpDiscoveryStatus, string | null> = {
   no_coverage:
     "KIMPZP nie ma usługi gminnej dla tego obszaru („brak serwisu dla wskazanego obszaru”). To brak danych, a nie potwierdzenie braku planu.",
   unavailable:
-    "Usługa MPZP gminy zwróciła błąd. Nie ustalono, czy obowiązuje plan — błąd źródła nie oznacza braku ograniczeń.",
+    "Usługa MPZP zwróciła błąd albo nie odpowiedziała; nie wiadomo, po której stronie. Nie ustalono, czy obowiązuje plan — błąd źródła nie oznacza braku ograniczeń.",
   unknown: "Odpowiedź KIMPZP nie została rozpoznana albo rozpoznania nie wykonano. Wymagana ręczna weryfikacja.",
 };
 
@@ -58,7 +58,48 @@ export function discoveryStatusLabel(status: MpzpDiscoveryStatus): string {
   return STATUS_LABELS[status] ?? STATUS_LABELS.unknown;
 }
 
-export function discoveryStatusNote(status: MpzpDiscoveryStatus): string | null {
+const RETRY_ADVICE =
+  "Ponów analizę później; jeśli błąd się powtarza, sprawdź MPZP na stronie internetowej lub w BIP gminy.";
+const COMMUNE_ADVICE = "Sprawdź MPZP na stronie internetowej lub w BIP gminy.";
+const NOT_DETERMINED = "Nie ustalono, czy obowiązuje plan — błąd źródła nie oznacza braku ograniczeń.";
+
+/** Która strona zawiodła; null, gdy kody tego nie mówią (także zapisy sprzed rozróżnienia). */
+function failedSides(codes: readonly string[]): string | null {
+  const sides = [
+    codes.includes("KIMPZP_NATIONAL_SERVICE_ERROR") && "Krajowa usługa KIMPZP (GUGiK) nie odpowiedziała poprawnie.",
+    codes.includes("KIMPZP_MUNICIPAL_SERVICE_ERROR") && "KIMPZP odpowiedział, ale usługa gminna za nim zwróciła błąd.",
+  ].filter(Boolean);
+  return sides.length > 0 ? sides.join(" ") : null;
+}
+
+/** Komunikat pod statusem; przyczyna i zalecenie wynikają z kodów powodów. */
+export function discoveryStatusNote(status: MpzpDiscoveryStatus, reasonCodes: readonly string[] = []): string | null {
+  const sides = failedSides(reasonCodes);
+  if (status === "unavailable" && sides) return `${sides} ${NOT_DETERMINED} ${RETRY_ADVICE}`;
+  if (status === "unknown") {
+    if (reasonCodes.includes("KIMPZP_NO_RESULT_UNVERIFIED")) {
+      return `Usługa gminna odpowiada „brak wyniku” dla całego obszaru, więc to nie jest dowód braku planu. Ponowienie analizy nie pomoże. ${COMMUNE_ADVICE}`;
+    }
+    if (reasonCodes.includes("KIMPZP_UNRECOGNIZED_RESPONSE")) {
+      return `Odpowiedź KIMPZP ma nierozpoznany format — nie ustalono, czy obowiązuje plan. ${RETRY_ADVICE}`;
+    }
+    if (reasonCodes.includes("KIMPZP_EMPTY_RESPONSE")) {
+      return `KIMPZP zwrócił pustą odpowiedź — nie ustalono, czy obowiązuje plan. ${RETRY_ADVICE}`;
+    }
+    if (reasonCodes.includes("MPZP_DISCOVERY_ERROR")) {
+      return `Rozpoznanie KIMPZP nie wykonało się — nie ustalono, czy obowiązuje plan. ${RETRY_ADVICE}`;
+    }
+  }
+  if (status === "available") {
+    const incomplete = [
+      "KIMPZP_PARTIAL_SERVICE_ERROR",
+      "KIMPZP_UNRECOGNIZED_RESPONSE",
+      "KIMPZP_EMPTY_RESPONSE",
+    ].some((code) => reasonCodes.includes(code));
+    if (!incomplete) return null;
+    const cause = sides ?? "Część odpowiedzi KIMPZP nie dała się odczytać.";
+    return `${cause} Dotyczy części odpowiedzi, więc lista aktów może być niepełna. ${COMMUNE_ADVICE}`;
+  }
   return status in STATUS_NOTES ? STATUS_NOTES[status] : STATUS_NOTES.unknown;
 }
 

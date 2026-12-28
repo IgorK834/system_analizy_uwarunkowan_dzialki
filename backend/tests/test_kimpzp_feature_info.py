@@ -119,7 +119,7 @@ def test_old_oms_error_response_stays_unavailable_never_no_match() -> None:
     result = parse_kimpzp_feature_info((REGRESSION / OMS_ERROR).read_text("utf-8"))
 
     assert result.status == "unavailable"
-    assert result.reason_codes == ("KIMPZP_SERVICE_ERROR",)
+    assert result.reason_codes == ("KIMPZP_SERVICE_ERROR", "KIMPZP_MUNICIPAL_SERVICE_ERROR")
     assert not result.acts
 
 
@@ -140,7 +140,8 @@ def test_server_exception_is_a_service_error(text: str) -> None:
     result = parse_kimpzp_feature_info(text)
 
     assert result.status == "unavailable"
-    assert result.reason_codes == ("KIMPZP_SERVICE_ERROR",)
+    side = ("KIMPZP_MUNICIPAL_SERVICE_ERROR",) if text.startswith("<hr/>") else ()
+    assert result.reason_codes == ("KIMPZP_SERVICE_ERROR", *side)
     assert not result.acts and not result.zone_symbols
 
 
@@ -164,12 +165,12 @@ def test_server_exception_next_to_other_services_follows_the_partial_error_rule(
     with_act = parse_kimpzp_feature_info(SERVER_EXCEPTION + _read("krakow_126105_9.0001.580_4.html"))
     assert with_act.status == "available"
     assert _numbers(with_act) == ["XII/131/11"]
-    assert with_act.reason_codes == ("KIMPZP_PARTIAL_SERVICE_ERROR",)
+    assert with_act.reason_codes == ("KIMPZP_PARTIAL_SERVICE_ERROR", "KIMPZP_MUNICIPAL_SERVICE_ERROR")
 
     # „Brak wyniku” innej usługi nie unieważnia błędu: nigdy „brak planu”.
     without_act = parse_kimpzp_feature_info(SERVER_EXCEPTION + _read("ruciane_nida_281604_5.0011.107.html"))
     assert without_act.status == "unavailable"
-    assert without_act.reason_codes == ("KIMPZP_SERVICE_ERROR",)
+    assert without_act.reason_codes == ("KIMPZP_SERVICE_ERROR", "KIMPZP_MUNICIPAL_SERVICE_ERROR")
 
 
 def test_empty_geoserver_output_page_stays_unknown() -> None:
@@ -588,7 +589,7 @@ def test_summarize_points_flags_and_partial_errors() -> None:
     assert summary.multiple_acts_at_point is True
     assert summary.single_act is None
     assert summary.failed_points == 1 and summary.queried_points == 3
-    assert summary.reason_codes == ("MPZP_MULTIPLE_ACTS_AT_POINT", "KIMPZP_PARTIAL_SERVICE_ERROR")
+    assert summary.reason_codes == ("MPZP_MULTIPLE_ACTS_AT_POINT", "KIMPZP_PARTIAL_SERVICE_ERROR", "KIMPZP_NATIONAL_SERVICE_ERROR")
 
 
 def test_not_binding_act_does_not_count_as_a_second_act() -> None:

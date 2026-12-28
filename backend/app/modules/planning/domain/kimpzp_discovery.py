@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Final, Literal
@@ -34,6 +35,11 @@ KIMPZP_NO_SERVICE_FOR_AREA: Final[str] = "KIMPZP_NO_SERVICE_FOR_AREA"
 KIMPZP_NO_RESULT_FOR_AREA: Final[str] = "KIMPZP_NO_RESULT_FOR_AREA"
 KIMPZP_NO_RESULT_UNVERIFIED: Final[str] = "KIMPZP_NO_RESULT_UNVERIFIED"
 KIMPZP_SERVICE_ERROR: Final[str] = "KIMPZP_SERVICE_ERROR"
+# Która strona zawiodła (dodawane obok ``KIMPZP_SERVICE_ERROR``/``KIMPZP_PARTIAL_SERVICE_ERROR``): usługa krajowa nie
+# odpowiedziała (sieć, czas, HTTP, limit rozmiaru) albo odpowiedziała, a błąd zwróciła usługa gminna za nią. Gdy z
+# odpowiedzi tego nie wynika (błąd bez separatora ``<hr/>``), żaden z tych kodów nie jest dodawany.
+KIMPZP_NATIONAL_SERVICE_ERROR: Final[str] = "KIMPZP_NATIONAL_SERVICE_ERROR"
+KIMPZP_MUNICIPAL_SERVICE_ERROR: Final[str] = "KIMPZP_MUNICIPAL_SERVICE_ERROR"
 KIMPZP_UNRECOGNIZED_RESPONSE: Final[str] = "KIMPZP_UNRECOGNIZED_RESPONSE"
 KIMPZP_EMPTY_RESPONSE: Final[str] = "KIMPZP_EMPTY_RESPONSE"
 KIMPZP_PARTIAL_SERVICE_ERROR: Final[str] = "KIMPZP_PARTIAL_SERVICE_ERROR"
@@ -248,6 +254,8 @@ class KimpzpPointResult:
     unassigned_zone_symbols: tuple[str, ...] = ()
     vector_available: bool = True
     messages: tuple[str, ...] = ()
+    # Oczyszczone nazwy usług gminnych, które zawiodły (serwer z odpowiedzi błędu albo gmina z „brak wyniku”).
+    failed_services: tuple[str, ...] = ()
 
     @property
     def found(self) -> bool:
@@ -374,6 +382,25 @@ def combine_statuses(statuses: list[KimpzpSourceStatus]) -> KimpzpSourceStatus:
     return "unknown"
 
 
+# Braki obok znalezionego aktu: błąd usługi i nierozpoznana albo pusta odpowiedź znaczą, że lista aktów może być
+# niepełna. „Brak wyniku” (także niezweryfikowany) i „brak serwisu” jednej usługi nie są tu powtarzane.
+_PARTIAL_CARRIED_CODES: Final[tuple[str, ...]] = (
+    KIMPZP_PARTIAL_SERVICE_ERROR,
+    KIMPZP_NATIONAL_SERVICE_ERROR,
+    KIMPZP_MUNICIPAL_SERVICE_ERROR,
+    KIMPZP_UNRECOGNIZED_RESPONSE,
+    KIMPZP_EMPTY_RESPONSE,
+)
+
+
+def partial_reason_codes(parts: Sequence[tuple[KimpzpSourceStatus, tuple[str, ...]]]) -> list[str]:
+    """Kody braków z części odpowiedzi (segmentów albo punktów), gdy wynik końcowy to ``available``."""
+    codes = [code for _, part_codes in parts for code in part_codes if code in _PARTIAL_CARRIED_CODES]
+    if any(status == "unavailable" for status, _ in parts):
+        codes.insert(0, KIMPZP_PARTIAL_SERVICE_ERROR)
+    return list(dict.fromkeys(codes))
+
+
 @dataclass(frozen=True)
 class KimpzpDiscoverySummary:
     """Agregat wszystkich punktów próbki działki."""
@@ -387,6 +414,9 @@ class KimpzpDiscoverySummary:
     failed_points: int
     queried_points: int
     saw_vector_unavailable: bool
+    failed_services: tuple[str, ...] = ()
+    # Punkty zakończone błędem usługi (krajowej albo gminnej); ``failed_points`` liczy tylko brak odpowiedzi.
+    error_points: int = 0
 
     @property
     def single_act(self) -> KimpzpAct | None:
@@ -410,16 +440,18 @@ def summarize_points(
     multiple_at_point = False
     failed = 0
     saw_vector_unavailable = False
+    failed_services: list[str] = []
     for result in results:
         if result is None:
             failed += 1
             statuses.append("unavailable")
-            reasons_by_status.append(("unavailable", (KIMPZP_SERVICE_ERROR,)))
+            reasons_by_status.append(("unavailable", (KIMPZP_SERVICE_ERROR, KIMPZP_NATIONAL_SERVICE_ERROR)))
             continue
         statuses.append(result.status)
         acts.extend(result.acts)
         reasons_by_status.append((result.status, result.reason_codes))
         symbols.extend(result.zone_symbols)
+        failed_services.extend(result.failed_services)
         multiple_at_point = multiple_at_point or result.multiple_acts
         if not result.vector_available:
             saw_vector_unavailable = True
@@ -437,8 +469,8 @@ def summarize_points(
     ]
     if multiple_at_point:
         reasons.append(MPZP_MULTIPLE_ACTS_AT_POINT)
-    if status == "available" and "unavailable" in statuses:
-        reasons.append(KIMPZP_PARTIAL_SERVICE_ERROR)
+    if status == "available":
+        reasons.extend(partial_reason_codes(reasons_by_status))
     return KimpzpDiscoverySummary(
         status=status,
         acts=merged,
@@ -449,4 +481,6 @@ def summarize_points(
         failed_points=failed,
         queried_points=len(results),
         saw_vector_unavailable=saw_vector_unavailable,
+        failed_services=tuple(dict.fromkeys(failed_services)),
+        error_points=statuses.count("unavailable"),
     )

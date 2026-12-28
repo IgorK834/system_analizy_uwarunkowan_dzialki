@@ -61,6 +61,11 @@ KIMPZP → `no_coverage`) i „<gmina>: brak wyniku…” (`no_match`). Błędy 
 gminnych (`<oms_error>`, `ServiceExceptionReport`, `<ServerException>`) mają
 HTTP 200 i są `unavailable`, nie „brakiem planu”. Wynik to lista aktów w punkcie z ich
 zmianami; przy kilku aktach system nie wybiera dokumentu (ADR-016, AU-004).
+
+Przyczyna braku odpowiedzi ma osobne kody obok `KIMPZP_SERVICE_ERROR`/`KIMPZP_PARTIAL_SERVICE_ERROR`:
+`KIMPZP_NATIONAL_SERVICE_ERROR` (usługa krajowa: czas, sieć, HTTP, limit rozmiaru) i `KIMPZP_MUNICIPAL_SERVICE_ERROR`
+(błąd usługi gminnej w segmencie za separatorem `<hr/>`). Błąd bez separatora nie dostaje żadnego z nich. Nazwą usługi
+gminnej jest co najwyżej nazwa serwera z adresu DTD błędu albo gmina z prefiksu „brak wyniku” (oczyszczone, do 60 znaków).
 Zamrożone odpowiedzi 10 gmin: `backend/tests/fixtures/source_contracts/kimpzp/`.
 
 Obserwacja 2026-12-24 (działki korpusu w Piszu, Rucianem-Nidzie i Czarnym Borze, 9 punktów): KIMPZP odpowiada

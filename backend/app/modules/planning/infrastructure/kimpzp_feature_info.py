@@ -28,15 +28,16 @@ import json
 import re
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal
+from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup, Tag
 
 from app.modules.planning.domain.kimpzp_discovery import (
     KIMPZP_EMPTY_RESPONSE,
+    KIMPZP_MUNICIPAL_SERVICE_ERROR,
     KIMPZP_NO_RESULT_FOR_AREA,
     KIMPZP_NO_RESULT_UNVERIFIED,
     KIMPZP_NO_SERVICE_FOR_AREA,
-    KIMPZP_PARTIAL_SERVICE_ERROR,
     KIMPZP_SERVICE_ERROR,
     KIMPZP_UNRECOGNIZED_RESPONSE,
     KIMPZP_UNVERIFIED_NO_RESULT_SERVICES,
@@ -52,6 +53,7 @@ from app.modules.planning.domain.kimpzp_discovery import (
     merge_acts,
     normalize_resolution_number,
     parse_source_date,
+    partial_reason_codes,
     resolution_number_from_text,
 )
 
@@ -67,6 +69,15 @@ _ERROR_MARKERS: Final[tuple[str, ...]] = (
 # „Layer(s) not valid” usług gminnych: tylko znacznik ``<ServerException>`` (z atrybutami lub bez), nigdy same słowa
 # „server exception” w treści ani nazwa zaczynająca się tak samo.
 _SERVER_EXCEPTION_TAG = re.compile(r"<serverexception(?=[\s/>])")
+# Nazwa usługi gminnej z niezaufanej odpowiedzi: tylko nazwa serwera z adresu schematu błędu (bez ścieżki, parametrów
+# i danych logowania) albo gmina z prefiksu „brak wyniku”; obie z ograniczoną długością i zestawem znaków.
+_EXCEPTION_DOCTYPE = re.compile(
+    r"<!DOCTYPE\s+ServiceExceptionReport\s+SYSTEM\s+[\"']([^\"'\s]{1,500})[\"']", re.IGNORECASE
+)
+_HOST_NAME = re.compile(r"^(?=.{4,60}$)[a-z0-9-]+(\.[a-z0-9-]+)+$")
+_COMMUNE_NAME = re.compile(r"^[\w .\-()]{1,60}$")
+# Serwery standardów i usługa krajowa nie nazywają usługi gminnej.
+_NOT_A_SERVICE_HOSTS: Final[tuple[str, ...]] = ("opengis.net", "w3.org", "geoportal.gov.pl")
 _NO_SERVICE = "brak serwisu dla wskazanego obszaru"
 _NO_RESULT = "brak wyniku dla wskazanego obszaru"
 _AMENDMENT_LABEL = re.compile(r"\bzmian\w*")
@@ -163,6 +174,27 @@ class _Segment:
     acts: list[KimpzpAct] = field(default_factory=list)
     symbols: list[str] = field(default_factory=list)
     message: str | None = None
+    service: str | None = None
+
+
+def _service_host(segment: str) -> str | None:
+    match = _EXCEPTION_DOCTYPE.search(segment)
+    if match is None:
+        return None
+    try:
+        host = urlsplit(match.group(1)).hostname or ""
+    except ValueError:
+        return None
+    if not _HOST_NAME.match(host):
+        return None
+    if any(host == known or host.endswith("." + known) for known in _NOT_A_SERVICE_HOSTS):
+        return None
+    return host
+
+
+def _commune_name(text: str) -> str | None:
+    name = " ".join(text.split(":", 1)[0].split())
+    return name if _COMMUNE_NAME.match(name) else None
 
 
 def parse_kimpzp_feature_info(text: str) -> KimpzpPointResult:
@@ -175,11 +207,8 @@ def parse_kimpzp_feature_info(text: str) -> KimpzpPointResult:
         return _parse_json(stripped)
     if not stripped:
         return KimpzpPointResult(status="unknown", reason_codes=(KIMPZP_EMPTY_RESPONSE,))
-    segments = [
-        _parse_segment(segment)
-        for segment in _SEGMENT_SEPARATOR.split(stripped)
-        if segment.strip()
-    ]
+    parts = _SEGMENT_SEPARATOR.split(stripped)
+    segments = [_parse_segment(segment) for segment in parts if segment.strip()]
     if not segments:
         return KimpzpPointResult(status="unknown", reason_codes=(KIMPZP_EMPTY_RESPONSE,))
     acts = merge_acts([act for segment in segments for act in segment.acts])
@@ -194,8 +223,18 @@ def parse_kimpzp_feature_info(text: str) -> KimpzpPointResult:
     # Powody statusu końcowego; „brak wyniku” jednej usługi przy znalezionym
     # akcie innej nie jest powodem, a błąd innej usługi — jest (wynik częściowy).
     reasons = [segment.reason for segment in segments if segment.status == status and segment.reason]
-    if status == "available" and any(segment.status == "unavailable" for segment in segments):
-        reasons.append(KIMPZP_PARTIAL_SERVICE_ERROR)
+    # Separator ``<hr/>`` pochodzi od usługi zbiorczej: błąd za nim zwróciła usługa gminna. Błąd bez separatora może
+    # pochodzić z obu stron, więc strony nie przypisujemy.
+    municipal = len(parts) > 1 and any(segment.status == "unavailable" for segment in segments)
+    if status == "unavailable" and municipal:
+        reasons.append(KIMPZP_MUNICIPAL_SERVICE_ERROR)
+    elif status == "available":
+        parts_codes: list[tuple[KimpzpSourceStatus, tuple[str, ...]]] = [
+            (segment.status, (segment.reason,) if segment.reason else ()) for segment in segments
+        ]
+        if municipal:
+            parts_codes.append(("unavailable", (KIMPZP_MUNICIPAL_SERVICE_ERROR,)))
+        reasons.extend(partial_reason_codes(parts_codes))
     return KimpzpPointResult(
         status=status,
         acts=acts,
@@ -203,6 +242,13 @@ def parse_kimpzp_feature_info(text: str) -> KimpzpPointResult:
         unassigned_zone_symbols=tuple(dict.fromkeys(unassigned)),
         vector_available=not any(act.informatization == "raster" for act in acts),
         messages=tuple(segment.message for segment in segments if segment.message),
+        failed_services=tuple(
+            dict.fromkeys(
+                segment.service
+                for segment in segments
+                if segment.service and segment.status in ("unavailable", "unknown")
+            )
+        ),
     )
 
 
@@ -229,6 +275,7 @@ def _parse_segment(segment: str) -> _Segment:
             status="unavailable",
             reason=KIMPZP_SERVICE_ERROR,
             message=_short_text(segment),
+            service=_service_host(segment),
         )
     if lowered.count("<table") != lowered.count("</table>"):
         # Ucięta odpowiedź (niedomknięta tabela) nie może dać aktu ani „braku planu”.
@@ -245,7 +292,10 @@ def _parse_segment(segment: str) -> _Segment:
             if plain.split(":", 1)[0].strip() in KIMPZP_UNVERIFIED_NO_RESULT_SERVICES:
                 # „Brak wyniku” usługi, która nie zwraca żadnych aktów w całym obszarze, nie jest „brakiem planu”.
                 return _Segment(
-                    status="unknown", reason=KIMPZP_NO_RESULT_UNVERIFIED, message=_short_text(segment)
+                    status="unknown",
+                    reason=KIMPZP_NO_RESULT_UNVERIFIED,
+                    message=_short_text(segment),
+                    service=_commune_name(soup.get_text(" ")),
                 )
             return _Segment(status="no_match", reason=KIMPZP_NO_RESULT_FOR_AREA)
         if soup.find(["html", "body", "head"]) is not None and not soup.get_text(" ").strip():

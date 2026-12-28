@@ -515,7 +515,7 @@ async def test_server_exception_with_http_200_is_unavailable_in_discovery() -> N
     result = await discover_mpzp(SMALL_SQUARE)
 
     assert result.status == "unavailable"
-    assert result.reason_codes == ["KIMPZP_SERVICE_ERROR"]
+    assert result.reason_codes == ["KIMPZP_SERVICE_ERROR", "KIMPZP_MUNICIPAL_SERVICE_ERROR"]
     assert [issue.code for issue in result.issues] == ["MPZP_DISCOVERY_UNAVAILABLE"]
     assert not any("Nie znaleziono miejscowego planu" in warning for warning in result.warnings)
     quality = _mpzp_section_quality(discovery_section(result))

@@ -25,6 +25,30 @@ describe("mpzpDiscovery", () => {
     expect(discoveryStatusNote("nowy" as MpzpDiscoveryStatus)).toContain("Wymagana ręczna weryfikacja");
   });
 
+  it("mówi, która strona zawiodła i co można zrobić", () => {
+    const national = discoveryStatusNote("unavailable", ["KIMPZP_SERVICE_ERROR", "KIMPZP_NATIONAL_SERVICE_ERROR"]);
+    expect(national).toContain("Krajowa usługa KIMPZP (GUGiK) nie odpowiedziała poprawnie");
+    expect(national).toContain("Ponów analizę później");
+    expect(national).not.toContain("gminna za nim");
+    const municipal = discoveryStatusNote("unavailable", ["KIMPZP_SERVICE_ERROR", "KIMPZP_MUNICIPAL_SERVICE_ERROR"]);
+    expect(municipal).toContain("usługa gminna za nim zwróciła błąd");
+    expect(municipal).toContain("w BIP gminy");
+    // Zapis sprzed rozróżnienia stron nie obwinia gminy.
+    expect(discoveryStatusNote("unavailable", ["KIMPZP_SERVICE_ERROR"])).toContain("nie wiadomo, po której stronie");
+    expect(discoveryStatusNote("unknown", ["KIMPZP_NO_RESULT_UNVERIFIED"])).toContain("Ponowienie analizy nie pomoże");
+    expect(discoveryStatusNote("unknown", ["KIMPZP_UNRECOGNIZED_RESPONSE"])).toContain("nierozpoznany format");
+    expect(discoveryStatusNote("unknown", ["KIMPZP_EMPTY_RESPONSE"])).toContain("pustą odpowiedź");
+    expect(discoveryStatusNote("unknown", ["MPZP_DISCOVERY_ERROR"])).toContain("nie wykonało się");
+  });
+
+  it("przy znalezionym akcie ostrzega o niepełnej liście", () => {
+    const partial = discoveryStatusNote("available", ["KIMPZP_PARTIAL_SERVICE_ERROR", "KIMPZP_MUNICIPAL_SERVICE_ERROR"]);
+    expect(partial).toContain("lista aktów może być niepełna");
+    expect(partial).toContain("usługa gminna za nim zwróciła błąd");
+    expect(discoveryStatusNote("available", ["KIMPZP_UNRECOGNIZED_RESPONSE"])).toContain("może być niepełna");
+    expect(discoveryStatusNote("available", ["MPZP_MULTIPLE_ACTS_AT_POINT"])).toBeNull();
+  });
+
   it("opisuje wiele aktów w punkcie i na działce bez wskazywania aktu", () => {
     expect(multipleActsNote(GORA_KALWARIA_DISCOVERY)).toContain("nie wybiera aktu automatycznie");
     expect(

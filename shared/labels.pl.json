@@ -260,6 +260,8 @@
    "MPZP_ACT_OLDER_VERSION_DROPPED": "pominięto starsze wersje tego samego aktu",
    "MPZP_ACT_BOUNDARY_OMITTED": "granicę aktu pominięto (nie dało się jej pokazać na mapie)",
    "KIMPZP_SERVICE_ERROR": "KIMPZP zgłosił błąd lub nie odpowiedział — nie ustalono, czy obowiązuje plan (błąd ≠ brak planu)",
+   "KIMPZP_NATIONAL_SERVICE_ERROR": "krajowa usługa KIMPZP nie odpowiedziała poprawnie (czas, sieć albo błąd HTTP)",
+   "KIMPZP_MUNICIPAL_SERVICE_ERROR": "usługa gminna za KIMPZP zwróciła błąd",
    "KIMPZP_PARTIAL_SERVICE_ERROR": "część zapytań do KIMPZP zakończyła się błędem — wynik jest niepełny",
    "KIMPZP_EMPTY_RESPONSE": "KIMPZP zwrócił pustą odpowiedź — nie dowodzi braku planu",
    "KIMPZP_UNRECOGNIZED_RESPONSE": "nie rozpoznano odpowiedzi KIMPZP",

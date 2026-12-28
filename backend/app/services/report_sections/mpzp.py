@@ -598,7 +598,7 @@ _DISCOVERY_STATUS_LABELS: Final[dict[str, str]] = {
     "available": "KIMPZP wskazało akty w punktach działki",
     "no_match": "usługa gminna nie zwróciła planu w punktach działki (nie dowodzi braku planu)",
     "no_coverage": "KIMPZP nie ma usługi gminnej dla obszaru — brak danych, nie brak planu",
-    "unavailable": "usługa MPZP gminy zwróciła błąd — nie ustalono, czy obowiązuje plan",
+    "unavailable": "błąd usługi MPZP — nie ustalono, czy obowiązuje plan (przyczyna niżej)",
     "unknown": "nie ustalono (nierozpoznana odpowiedź albo discovery nie zostało wykonane)",
 }
 _ACT_LEGAL_STATUS_LABELS: Final[dict[str, str]] = {

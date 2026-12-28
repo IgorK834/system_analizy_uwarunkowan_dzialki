@@ -2031,3 +2031,21 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   nie wchodzi w fragmenty wybrane przez ten tryb; wcześniej wartości pochodziły z punktów innych stref. Tryb `v3` je zachowuje.
 - **Nie sprawdzone:** uchwała z Poznania z 35MN (nie ma jej w repozytorium); testy używają własnych zdań. Zapis „dach: a) płaski” (bez słowa
   „dach” przy rodzaju) nadal nie jest rozpoznawany.
+
+## 2026-12-28 — przyczyna braku odpowiedzi KIMPZP (t430)
+
+- Nowe kody obok dotychczasowych: `KIMPZP_NATIONAL_SERVICE_ERROR` (usługa krajowa nie odpowiedziała: czas, sieć, HTTP, limit
+  rozmiaru) i `KIMPZP_MUNICIPAL_SERVICE_ERROR` (błąd usługi gminnej w segmencie za `<hr/>`). Błąd bez separatora zostaje przy samym
+  `KIMPZP_SERVICE_ERROR` i komunikacie, że strony nie da się ustalić.
+- Komunikaty ostrzeżeń, karta aktów KIMPZP w interfejsie i Tabela 3.5 raportu mówią, która strona zawiodła i co zrobić. Nazwa usługi
+  gminnej w ostrzeżeniu to tylko nazwa serwera z adresu DTD błędu albo gmina z „brak wyniku” usługi zbiorczej (oczyszczone, do 60 znaków).
+- Ostrzeżenie o nieudanym zapytaniu nie zawiera już treści wyjątku, w której był pełny adres zapytania ze współrzędnymi działki.
+- Częściowy błąd bez wskazanego aktu nie twierdzi już, że nie odpowiedział żaden punkt. Nierozpoznana albo pusta odpowiedź obok
+  znalezionego aktu dostaje teraz kod i ostrzeżenie o możliwie niepełnej liście (wcześniej żadnego śladu).
+- Stany MPZP, ich komunikaty, kontrakt API i `completeness/1.8` bez zmian; `MPZP_RESULT_SCHEMA_VERSION` 3.9. Zapisane analizy nie są
+  przeliczane i zachowują dawne komunikaty (także te z adresem zapytania).
+- **Do decyzji:** analiza z awarią KIMPZP zwykle ma status `partial` (pamięć 15 min), ale gdy MPZP ustalono z aktu z Rejestru
+  Urbanistycznego, może wyjść `complete` i zostać w pamięci 7 dni. Propozycja: krótki czas dla wyników z kanałem KIMPZP
+  `unavailable` albo z kodem częściowego błędu; czasów nie zmieniono.
+- **Ograniczenie:** rejestr awarii (`kimpzp_outage_register.py`) nadal przypisuje gminie także awarię usługi krajowej; nowe kody
+  pozwalają ją odfiltrować. Sprawdzone wyłącznie na syntetycznych i zamrożonych odpowiedziach, bez zapytań na żywo.

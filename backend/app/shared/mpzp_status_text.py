@@ -100,3 +100,15 @@ MPZP_CHANNEL_STATUS_LABELS: Final[dict[str, str]] = {
     "unavailable": "błąd lub brak odpowiedzi",
     "unknown": "odpowiedź nierozpoznana",
 }
+
+# --- przyczyna braku odpowiedzi KIMPZP (komunikaty ostrzeżeń i raportu) ------------------------------------------
+
+KIMPZP_NATIONAL_CAUSE: Final[str] = "Krajowa usługa KIMPZP (GUGiK) nie odpowiedziała poprawnie"
+KIMPZP_MUNICIPAL_CAUSE: Final[str] = "KIMPZP odpowiedział, ale usługa gminna za nim zwróciła błąd"
+KIMPZP_UNDETERMINED_CAUSE: Final[str] = (
+    "KIMPZP zwrócił błąd usługi, a z odpowiedzi nie wynika, czy zawiodła usługa krajowa, czy gminna"
+)
+KIMPZP_RETRY_ADVICE: Final[str] = (
+    "Ponów analizę później; jeśli błąd się powtarza, sprawdź MPZP na stronie internetowej lub w BIP gminy."
+)
+KIMPZP_COMMUNE_ADVICE: Final[str] = "Sprawdź MPZP na stronie internetowej lub w BIP gminy."

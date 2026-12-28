@@ -26,7 +26,7 @@ export function MpzpDiscoveryCard({
   /** Rejestr Urbanistyczny nie odpowiedział w całości: akt z KIMPZP nie jest potwierdzony jako obowiązujący. */
   unconfirmed?: boolean;
 }) {
-  const note = discoveryStatusNote(discovery.status);
+  const note = discoveryStatusNote(discovery.status, discovery.reason_codes);
   const multiple = multipleActsNote(discovery);
 
   return (

@@ -29,15 +29,26 @@ from app.core.settings import settings
 from app.services.dataset_dates import aggregate_dataset_dates, dataset_date
 from app.modules.planning.composition import kimpzp_feature_info_parser
 from app.modules.planning.domain.kimpzp_discovery import (
+    KIMPZP_EMPTY_RESPONSE,
+    KIMPZP_MUNICIPAL_SERVICE_ERROR,
+    KIMPZP_NATIONAL_SERVICE_ERROR,
     KIMPZP_NO_RESULT_UNVERIFIED,
     KIMPZP_NO_SERVICE_FOR_AREA,
     KIMPZP_PARTIAL_SERVICE_ERROR,
+    KIMPZP_UNRECOGNIZED_RESPONSE,
     MPZP_MULTIPLE_ACTS_AT_POINT,
     KimpzpAct,
     KimpzpDiscoverySummary,
     KimpzpPointResult,
     KimpzpSourceStatus,
     summarize_points,
+)
+from app.shared.mpzp_status_text import (
+    KIMPZP_COMMUNE_ADVICE,
+    KIMPZP_MUNICIPAL_CAUSE,
+    KIMPZP_NATIONAL_CAUSE,
+    KIMPZP_RETRY_ADVICE,
+    KIMPZP_UNDETERMINED_CAUSE,
 )
 from app.schemas.analyze import (
     MpzpDiscoveryAct,
@@ -60,6 +71,26 @@ _LARGE_PARCEL_AREA_THRESHOLD_SQM: Final[float] = 2000.0
 MPZP_MULTIPLE_ACTS_ON_PARCEL: Final[str] = "MPZP_MULTIPLE_ACTS_ON_PARCEL"
 MPZP_DISCOVERY_UNAVAILABLE: Final[str] = "MPZP_DISCOVERY_UNAVAILABLE"
 MPZP_DISCOVERY_UNKNOWN: Final[str] = "MPZP_DISCOVERY_UNKNOWN"
+
+
+class _ResponseTooLarge(httpx.HTTPError):
+    """Odpowiedź ponad limit rozmiaru — traktowana jak brak poprawnej odpowiedzi usługi krajowej."""
+
+    def __init__(self) -> None:
+        super().__init__(f"Odpowiedź KIMPZP przekracza limit {KIMPZP_MAX_RESPONSE_BYTES} bajtów.")
+
+
+def _transport_detail(error: Exception) -> str:
+    """Rodzaj błędu bez treści wyjątku: ta zawiera adres zapytania ze współrzędnymi działki."""
+    if isinstance(error, httpx.TimeoutException):
+        return "przekroczony czas odpowiedzi"
+    if isinstance(error, httpx.HTTPStatusError):
+        return f"błąd HTTP {error.response.status_code}"
+    if isinstance(error, _ResponseTooLarge):
+        return "odpowiedź przekracza limit rozmiaru"
+    if isinstance(error, httpx.TransportError):
+        return "błąd połączenia"
+    return "błąd zapytania"
 
 
 @dataclass(frozen=True)
@@ -128,7 +159,10 @@ async def discover_mpzp(parcel_geometry: BaseGeometry) -> MpzpDiscoveryResult:
     # Kontrakt JSON części usług: brak obiektów z ``vector_available=false`` oznacza
     # gminę bez wektora stref — to tryb ręcznego symbolu, a nie „brak planu”.
     brak_wektorow = summary.saw_vector_unavailable and status != "available"
-    issues = _discovery_issues(summary)
+    issues = _discovery_issues(
+        summary,
+        tuple(dict.fromkeys(_transport_detail(item) for item in point_results if isinstance(item, Exception))),
+    )
 
     if status == "no_match" and not brak_wektorow:
         warnings.append(
@@ -259,13 +293,13 @@ async def _query_point_safe(
             response.raise_for_status()
             declared = response.headers.get("content-length", "")
             if declared.isdigit() and int(declared) > KIMPZP_MAX_RESPONSE_BYTES:
-                return httpx.HTTPError(f"Odpowiedź KIMPZP przekracza limit {KIMPZP_MAX_RESPONSE_BYTES} bajtów.")
+                return _ResponseTooLarge()
             chunks: list[bytes] = []
             size = 0
             async for chunk in response.aiter_bytes():
                 size += len(chunk)
                 if size > KIMPZP_MAX_RESPONSE_BYTES:
-                    return httpx.HTTPError(f"Odpowiedź KIMPZP przekracza limit {KIMPZP_MAX_RESPONSE_BYTES} bajtów.")
+                    return _ResponseTooLarge()
                 chunks.append(chunk)
             encoding = response.encoding or "utf-8"
         try:
@@ -301,7 +335,7 @@ def _aggregate_point_results(
         if isinstance(result, Exception):
             warnings.append(
                 "Zapytanie GetFeatureInfo do KIMPZP nie powiodło się dla jednego "
-                f"z punktów próbki: {result}"
+                f"z punktów próbki: {_transport_detail(result)}."
             )
             results.append(None)
             continue
@@ -316,7 +350,35 @@ def _act_label(act: KimpzpAct) -> str:
     return number
 
 
-def _discovery_issues(summary: KimpzpDiscoverySummary) -> list[DiscoveryIssue]:
+def _cause_sentences(summary: KimpzpDiscoverySummary, details: tuple[str, ...]) -> str:
+    """Która strona zawiodła; ``details`` to rodzaje błędów połączenia z usługą krajową."""
+    causes: list[str] = []
+    if KIMPZP_NATIONAL_SERVICE_ERROR in summary.reason_codes:
+        suffix = f": {', '.join(details)}" if details else ""
+        causes.append(f"{KIMPZP_NATIONAL_CAUSE}{suffix}.")
+    if KIMPZP_MUNICIPAL_SERVICE_ERROR in summary.reason_codes:
+        suffix = f" (serwer usługi: {', '.join(summary.failed_services[:3])})" if summary.failed_services else ""
+        causes.append(f"{KIMPZP_MUNICIPAL_CAUSE}{suffix}.")
+    return " ".join(causes) or f"{KIMPZP_UNDETERMINED_CAUSE}."
+
+
+def _unknown_message(summary: KimpzpDiscoverySummary) -> str:
+    if KIMPZP_NO_RESULT_UNVERIFIED in summary.reason_codes:
+        name = f" „{', '.join(summary.failed_services[:3])}”" if summary.failed_services else ""
+        return (
+            f"Usługa gminna{name} w KIMPZP odpowiada „brak wyniku” dla całego obszaru, więc to nie jest "
+            "dowód braku planu — nie ustalono, czy obowiązuje plan. Ponowienie analizy nie pomoże. "
+            f"{KIMPZP_COMMUNE_ADVICE}"
+        )
+    what = (
+        "KIMPZP zwrócił pustą odpowiedź"
+        if set(summary.reason_codes) == {KIMPZP_EMPTY_RESPONSE}
+        else "Odpowiedź KIMPZP ma nierozpoznany format"
+    )
+    return f"{what} — nie ustalono, czy obowiązuje plan. Wymagana ręczna weryfikacja. {KIMPZP_RETRY_ADVICE}"
+
+
+def _discovery_issues(summary: KimpzpDiscoverySummary, details: tuple[str, ...] = ()) -> list[DiscoveryIssue]:
     """Kodowane ostrzeżenia statusu źródła i wielu aktów."""
     issues: list[DiscoveryIssue] = []
     if summary.status == "no_coverage":
@@ -331,37 +393,42 @@ def _discovery_issues(summary: KimpzpDiscoverySummary) -> list[DiscoveryIssue]:
             )
         )
     elif summary.status == "unavailable":
+        scope = (
+            f" Błąd wystąpił dla {summary.error_points} z {summary.queried_points} punktów działki; "
+            "pozostałe nie wskazały aktu."
+            if summary.error_points < summary.queried_points
+            else ""
+        )
         issues.append(
             DiscoveryIssue(
                 code=MPZP_DISCOVERY_UNAVAILABLE,
                 message=(
-                    "Usługa MPZP gminy w KIMPZP zwróciła błąd albo nie odpowiedziała dla "
-                    "żadnego punktu działki. Nie ustalono, czy obowiązuje plan — błąd "
-                    "źródła nie oznacza braku ograniczeń."
+                    f"{_cause_sentences(summary, details)}{scope} Nie ustalono, czy obowiązuje plan — błąd "
+                    f"źródła nie oznacza braku ograniczeń. {KIMPZP_RETRY_ADVICE}"
                 ),
                 severity="error",
             )
         )
     elif summary.status == "unknown":
-        issues.append(
-            DiscoveryIssue(
-                code=MPZP_DISCOVERY_UNKNOWN,
-                message=(
-                    "Usługa gminna w KIMPZP odpowiada „brak wyniku” dla całego obszaru, więc to nie jest "
-                    "dowód braku planu — nie ustalono, czy obowiązuje plan. Wymagana ręczna weryfikacja."
-                    if KIMPZP_NO_RESULT_UNVERIFIED in summary.reason_codes
-                    else "Odpowiedź KIMPZP ma nierozpoznany format — nie ustalono, czy "
-                    "obowiązuje plan. Wymagana ręczna weryfikacja."
-                ),
-            )
-        )
+        issues.append(DiscoveryIssue(code=MPZP_DISCOVERY_UNKNOWN, message=_unknown_message(summary)))
     if KIMPZP_PARTIAL_SERVICE_ERROR in summary.reason_codes:
         issues.append(
             DiscoveryIssue(
                 code=KIMPZP_PARTIAL_SERVICE_ERROR,
                 message=(
-                    "Część punktów lub usług gminnych KIMPZP zwróciła błąd — lista "
-                    "aktów może być niepełna."
+                    f"{_cause_sentences(summary, details)} Dotyczy części punktów lub usług gminnych, więc lista "
+                    f"aktów może być niepełna. {KIMPZP_RETRY_ADVICE}"
+                ),
+            )
+        )
+    unread = {KIMPZP_UNRECOGNIZED_RESPONSE, KIMPZP_EMPTY_RESPONSE} & set(summary.reason_codes)
+    if summary.status == "available" and unread:
+        issues.append(
+            DiscoveryIssue(
+                code=sorted(unread, reverse=True)[0],
+                message=(
+                    "Część odpowiedzi KIMPZP jest pusta albo ma nierozpoznany format, więc lista aktów może być "
+                    f"niepełna. {KIMPZP_COMMUNE_ADVICE}"
                 ),
             )
         )

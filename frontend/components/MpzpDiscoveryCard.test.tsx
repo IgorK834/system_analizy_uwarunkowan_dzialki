@@ -43,6 +43,22 @@ describe("MpzpDiscoveryCard", () => {
     expect(screen.queryAllByTestId("mpzp-discovery-act")).toHaveLength(0);
   });
 
+  it("przy błędzie pokazuje stronę, która zawiodła, i zalecenie", () => {
+    render(
+      <MpzpDiscoveryCard
+        discovery={buildDiscovery({
+          status: "unavailable",
+          acts: [],
+          reason_codes: ["KIMPZP_SERVICE_ERROR", "KIMPZP_NATIONAL_SERVICE_ERROR"],
+        })}
+      />,
+    );
+
+    expect(screen.getByTestId("mpzp-discovery-note")).toHaveTextContent("Krajowa usługa KIMPZP (GUGiK)");
+    expect(screen.getByTestId("mpzp-discovery-note")).toHaveTextContent("Ponów analizę później");
+    expect(screen.getByTestId("mpzp-discovery-status")).toHaveTextContent("Błąd usługi MPZP");
+  });
+
   it("oznacza jedyny akt użyty w analizie oraz nieudane punkty i plan rastrowy", () => {
     const [act] = GORA_KALWARIA_DISCOVERY.acts;
     render(
