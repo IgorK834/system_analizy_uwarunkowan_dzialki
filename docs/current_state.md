@@ -2170,3 +2170,26 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   `high` 0,93376 → 0,93265 i próbę 242 → 240 (błędy 16 → 14). Progu i artefaktu nie zmieniono, poprawki nie włączono.
 - Poza tym `legacy` nadal daje strefie wartości z paragrafów, w których jest ona tylko punktem odniesienia („od drogi
   1KDW”, „od strony terenu Uk.1”), m.in. drogi w Legnicy, Warszawie i Łodzi.
+
+## 2026-12-29 — rodzaj dachu w podpunktach pod nagłówkiem (`descriptive/7`)
+
+- Przyczyna: rodzaj dachu był czytany tylko tuż po słowie „dach” (`ROOF_GEOMETRY_PATTERN`), więc „dach: a) płaski, b) …”,
+  „forma dachu: - płaski”, „geometria dachów: płaskie” i dalsze przymiotniki („dachy płaskie, jednospadowe”) nie dawały wartości.
+- Reguła (`domain/roof_lists`, oba tryby): nagłówek mówi o dachu albo jego kształcie (nie o kolorze, pokryciu, lukarnach,
+  elewacji); pozycja zaczyna się od rodzaju dachu (po ewentualnym adresacie i słowie „dach”); lista kończy się na pozycji innej
+  treści, przy innym znaczniku albo przerwanej kolejności; pozycja z przeczeniem nic nie daje; strefy przypisuje ten sam kod
+  co dotąd. W `legacy` fragment, który wymienia strefę wyłącznie jako dojazd albo drogę obsługi, nie daje jej wartości z listy.
+- `descriptive/7`; wersja parsera i kalibracja bez zmian, zamrożony zapis trybów bez zmian.
+- Przegląd stref wszystkich tekstów w repozytorium: zmieniły się tylko `roof_geometry` (wyłącznie dodane) w Górze Kalwarii,
+  Piszu, Raszkowie i Warszawie Falenicy; w Piszu to „wielospadowe” z zapisu „dachy dwuspadowe i wielospadowe”.
+- Zbiory: `legacy` precision 1,000, recall 0,932, realne uchwały 0,9182; `v3` 1,000 / 1,000, 0,9727 (przed i po).
+- Przeczenie przy zapisie „dach + przymiotnik” (wcześniej „zakaz dachów płaskich” dawał `roof_geometry` „płaski”): rodzaj
+  dachu jest pomijany, gdy zakaz albo wyłączenie dotyczy go w tym samym członie zdania, stoi za nim („… są zakazane”) albo
+  w pozycji nadrzędnej zakończonej dwukropkiem. Zostaje, gdy zakaz dotyczy czegoś innego (reklam, blachy, lukarn; „na
+  dachach płaskich”) albo innego członu; zakaz z wyjątkiem daje wartość do ręcznej weryfikacji. W razie wątpliwości wartości
+  nie ma. Ustalenie `prohibition` bez zmian.
+- Na tekstach w repozytorium żadna zwracana wartość nie zniknęła: jedyny zakazany zapis (Kraków Morelowa, „zakaz stosowania:
+  dachów mansardowych”) nie trafiał do żadnej strefy.
+- **Nie obsłużone:** kąt z zapisu o zakazanym dachu („zakaz dachów płaskich o kącie do 12°”) nadal jest zwracany jako kąt;
+  „geometrię dachów: dopuszcza się dachy płaskie …, dwuspadowe” (dalsze przymiotniki po czasowniku) i „dachy łukowe” (spoza
+  słownika).

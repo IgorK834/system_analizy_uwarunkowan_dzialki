@@ -15,11 +15,13 @@ słownika dachów). Brak ustalenia to pusta lista, nigdy wartość domyślna.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import Final, Literal
 
 from app.modules.planning.domain.quantity_engine import attribute_to_zone
 from app.modules.planning.domain.quantity_lexicon import find_roof_geometry
+from app.modules.planning.domain.roof_lists import find_listed_roofs, roof_polarity
 from app.shared.zone_symbol import find_zone_symbol_mentions, find_zone_symbol_range_mentions
 
 DESCRIPTIVE_ENGINE_VERSION: Final[str] = "descriptive/7"
@@ -160,6 +162,8 @@ class DescriptiveFinding:
     end: int
     structured: bool = True
     zone_review: bool = False
+    # Początek cytatu, gdy sięga dalej w lewo niż sama wartość (rodzaj dachu pod nagłówkiem listy).
+    quote_start: int | None = None
 
 
 def _for_zone(
@@ -373,15 +377,67 @@ def find_parking_requirements(text: str, zone_symbol: str | None = None) -> list
     return _for_zone(text, findings, zone_symbol)
 
 
-def find_roof_geometries(text: str, zone_symbol: str | None = None) -> list[DescriptiveFinding]:
-    """Rodzaje dachu w formie kanonicznej słownika leksykonu; ta sama kategoria — raz."""
+def find_roof_geometries(
+    text: str, zone_symbol: str | None = None, *, foreign_list: Callable[[int], bool] | None = None
+) -> list[DescriptiveFinding]:
+    """Rodzaje dachu w formie kanonicznej słownika leksykonu; ta sama kategoria — raz.
+
+    ``foreign_list`` — wywołujący zna miejsca w tekście, gdzie lista pod nagłówkiem nie może być tej strefy
+    (fragment dokumentu wybrany tylko dlatego, że wymienia ją jako dojazd).
+    """
     found = [
         DescriptiveFinding("roof_geometry", roof.canonical, _squash(roof.raw), roof.start, roof.end)
         for roof in find_roof_geometry(text)
     ]
     # Strefy przed usuwaniem powtórzeń: pierwsze wystąpienie rodzaju dachu może dotyczyć innego terenu niż drugie.
     unique: dict[str, DescriptiveFinding] = {}
-    for finding in _for_zone(text, found, zone_symbol, statements=False):
+    listed = _listed_roof_findings(text, found, zone_symbol)
+    if foreign_list is not None:
+        listed = [finding for finding in listed if not foreign_list(finding.start)]
+    # Przeczenie po przypisaniu stref: zakazany zapis nadal rozdziela listy stref sąsiednich zapisów.
+    attributed = _allowed_roofs(text, _for_zone(text, found, zone_symbol, statements=False)) + listed
+    for finding in sorted(attributed, key=lambda f: f.start):
         if finding.value not in unique or (unique[finding.value].zone_review and not finding.zone_review):
             unique[finding.value] = finding
     return sorted(unique.values(), key=lambda f: f.start)
+
+
+def _allowed_roofs(text: str, findings: list[DescriptiveFinding]) -> list[DescriptiveFinding]:
+    """Bez rodzajów dachu, których zapis zakazuje; zakaz z wyjątkiem zostaje do weryfikacji."""
+    allowed: list[DescriptiveFinding] = []
+    for finding in findings:
+        polarity = roof_polarity(text, finding.start, finding.end)
+        if polarity == "allowed":
+            allowed.append(finding)
+        elif polarity == "exception":
+            allowed.append(replace(finding, zone_review=True))
+    return allowed
+
+
+def _listed_roof_findings(
+    text: str, adjacent: list[DescriptiveFinding], zone_symbol: str | None
+) -> list[DescriptiveFinding]:
+    """Rodzaje dachu spod nagłówka listy, których nie dał zapis „dach + przymiotnik” (``roof_lists``).
+
+    Strefa jest przypisywana całej pozycji (ciągowi jej przymiotników), osobno od zapisów sąsiadujących
+    ze słowem „dach”, więc ich przypisanie się nie zmienia.
+    """
+    roofs = [
+        roof for roof in find_listed_roofs(text)
+        if not any(other.start < roof.end and roof.start < other.end for other in adjacent)
+    ]
+    items: dict[tuple[int, int], list[DescriptiveFinding]] = {}
+    for roof in roofs:
+        quote = _squash(text[roof.quote_start : roof.value_end])
+        items.setdefault((roof.value_start, roof.value_end), []).append(
+            DescriptiveFinding("roof_geometry", roof.canonical, quote, roof.start, roof.end, quote_start=roof.quote_start)
+        )
+    if zone_symbol is None or not items:
+        return [finding for group in items.values() for finding in group]
+    verdicts = attribute_to_zone(text, list(items), zone_symbol, statements=False)
+    return [
+        replace(finding, zone_review=verdict == "review")
+        for group, verdict in zip(items.values(), verdicts)
+        if verdict != "other_zone"
+        for finding in group
+    ]

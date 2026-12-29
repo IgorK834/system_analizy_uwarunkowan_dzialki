@@ -21,6 +21,8 @@ handlowych) ``quantity_engine`` (PV3-07). Tu zostaje opakowanie ustaleń w ``Mpz
 from __future__ import annotations
 
 import logging
+import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Final
 
@@ -36,6 +38,7 @@ from app.modules.planning.domain.descriptive_engine import (
 from app.modules.planning.domain.quantity_engine import find_quantities
 from app.modules.planning.domain.quantity_lexicon import FAMILY_RETAIL
 from app.schemas.mpzp import MpzpParameter
+from app.shared.zone_symbol import find_zone_symbol_mentions
 from app.services.mpzp_parser_segment import DocumentSegment, ZoneSectionResult, segment_at
 
 logger = logging.getLogger(__name__)
@@ -85,7 +88,24 @@ def _large_retail_restrictions(text: str, zone_symbol: str) -> list[DescribedPar
     return parameters
 
 
-def describe_text(text: str, zone_symbol: str) -> list[DescribedParameter]:
+# Teren wymieniony jako dojazd albo droga obsługi (``obsługa terenu z dróg 1KDD``) nie jest adresatem fragmentu.
+_ACCESS_CONTEXT: Final[re.Pattern[str]] = re.compile(
+    r"dojazd|dojści|dostęp|zjazd|wjazd|obsług|od\s+strony|z\s+dr[oó]g", re.IGNORECASE
+)
+_ACCESS_WINDOW: Final[int] = 80
+
+
+def _named_only_as_access(text: str, zone_symbol: str) -> bool:
+    """Czy tekst wymienia strefę, ale wyłącznie jako dojazd albo drogę obsługi innego terenu."""
+    mentions = find_zone_symbol_mentions(text, zone_symbol)
+    return bool(mentions) and all(
+        _ACCESS_CONTEXT.search(text, max(0, start - _ACCESS_WINDOW), start) for start, _end in mentions
+    )
+
+
+def describe_text(
+    text: str, zone_symbol: str, *, foreign_list: Callable[[int], bool] | None = None
+) -> list[DescribedParameter]:
     """Opisowe (nieliczbowe) ustalenia MPZP w podanym tekście, z pozycją każdego w tym tekście.
 
     Wspólny rdzeń trybu dotychczasowego (tekst skleja kandydackie segmenty) i blokowego (tekst jednego
@@ -123,10 +143,12 @@ def describe_text(text: str, zone_symbol: str) -> list[DescribedParameter]:
     parameters.extend(_from_findings("parking_requirement_descriptive", find_parking_requirements(text, zone_symbol)))
     parameters.extend(
         DescribedParameter(
-            "roof_geometry", roof.value, _context_excerpt(text, roof.start, roof.end), roof.start, roof.end,
+            "roof_geometry", roof.value,
+            _context_excerpt(text, roof.start if roof.quote_start is None else roof.quote_start, roof.end),
+            roof.start, roof.end,
             manual_review_required=roof.zone_review,
         )
-        for roof in find_roof_geometries(text, zone_symbol)
+        for roof in find_roof_geometries(text, zone_symbol, foreign_list=foreign_list)
     )
     return parameters
 
@@ -167,7 +189,12 @@ def extract_descriptive_parameters(
     combined_text = "\n".join(segment.text for segment in relevant_segments)
     page_number = relevant_segments[0].page_number
     parameters: list[MpzpParameter] = []
-    for described in describe_text(combined_text, zone_symbol):
+
+    def foreign_list(position: int) -> bool:
+        segment = segment_at(relevant_segments, position)
+        return segment is not None and _named_only_as_access(segment.text, zone_symbol)
+
+    for described in describe_text(combined_text, zone_symbol, foreign_list=foreign_list):
         # Segment i strona z miejsca ustalenia, nie z wyszukiwania cytatu w tekście dokumentu.
         segment = segment_at(relevant_segments, described.start)
         parameter = _parameter(described, (segment.page_number if segment is not None else None) or page_number)
