@@ -93,7 +93,10 @@ logger = logging.getLogger(__name__)
 # dowodu bierze z położenia dopasowania, nie z wyszukiwania cytatu w tekście.
 # ``3.9-det``: gdy akt ma symbole różniące się tylko wielkością liter (``MNu`` i ``MNU``), każde dopasowanie tych
 # rodzin uwzględnia wielkość liter, więc strefa nie dostaje wartości z przepisów drugiej grupy.
-MPZP_PARSER_VERSION = "mpzp-parser/3.9-det"
+# ``3.10-det`` (``quantity-engine/1.4``, ``descriptive/7``): tiret ``᠆`` jest znacznikiem pozycji listy, przedział
+# przełamany po łączniku (``1PU-`` / ``6PU``) jest przedziałem, a człon ``, dla terenu X`` należy do listy stref
+# zaczętej tym samym przyimkiem, gdy lista jest domknięta i nie stoi przed nią wartość.
+MPZP_PARSER_VERSION = "mpzp-parser/3.10-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.

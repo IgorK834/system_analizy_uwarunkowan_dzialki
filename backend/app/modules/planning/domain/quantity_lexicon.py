@@ -365,7 +365,7 @@ MARKER_PATTERN: Final[re.Pattern[str]] = re.compile(
     r"|(?P<paragraph>\d{1,2}\.)(?=\s)"
     r"|(?P<point>\d{1,2}\))"
     r"|(?P<letter>[a-ząćęłńóśźż]\))"
-    r"|(?P<bullet>[-–—−•·]{1,3})(?=\s|$)"
+    r"|(?P<bullet>[-–—−•·᠆]{1,3})(?=\s|$)"
     r")[ \t]*",
     re.MULTILINE,
 )

@@ -2145,3 +2145,28 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - **Nie naprawione (błędy wcześniejsze, niezależne od wielkości liter, tryb `legacy`, Pisz):** 30MNu dostaje także 70 %,
   0,75 i 20 % z punktu 13MNu–29MNu, 3MWU 50 % z sąsiedniego punktu, a strefy z list ogólnych (§ o działkach) wszystkie
   trzy minimalne powierzchnie (400, 1000 i 15 m²). `v3` ich nie zwraca.
+
+## 2026-12-29 — cudze wartości w trybie `legacy` i listy z powtórzonym przyimkiem (parser MPZP 3.10)
+
+- Parser `mpzp-parser/3.10-det` (bloki `3.10-det+scope.6`), `quantity-engine/1.4`, `descriptive/7`; leksykon
+  `quantity-lexicon/1.1` i `MPZP_RESULT_SCHEMA_VERSION` (3.9) bez zmian. W artefakcie kalibracji i zamrożonym zapisie
+  trybów zmieniły się tylko wersje; progi, wagi, liczności i skrót danych są takie jak dla 3.9.
+- Tiret `᠆` jest znacznikiem pozycji listy, a przedział przełamany po łączniku (`1PU-` / `6PU`) jest przedziałem. Pisz,
+  § o działkach: każda strefa dostaje tylko swoją minimalną powierzchnię (15, 400 albo 1000 m²), nie wszystkie trzy.
+  Kraków Kleparz w `legacy` odzyskuje zapisy z list przełamanych po łączniku (m.in. 15 m dla `KDD.*`).
+- „dla terenu 22MN, dla terenu 35MN:” (także „na terenie X, na terenie Y”) to jedna lista, gdy przyimek się powtarza,
+  po ostatnim członie jest dwukropek, myślnik, średnik, kropka, „ustala się” albo koniec pozycji, a przed pierwszym
+  członem nie stoi wartość. Na zbiorach nie zmienia to żadnej wartości.
+- Zbiory: `legacy` precision 1,000, recall 0,932, `source_consistent` 0,791, realne uchwały 0,9182; `v3` 1,000 / 1,000,
+  0,9727 (wszystko bez zmian). `v3` zyskuje w Piszu 6 m dla 7MW i 8MW („dla pozostałych obiektów budowlanych”).
+
+### Nie wprowadzono — wymaga decyzji właściciela (kalibracja)
+
+- Przyczyna cudzych wartości 30MNu (70 %, 0,75, 20 %), 3MWU (50 %) i 7MWu (4 kondygnacje) w `legacy`: tekst
+  kandydackich segmentów jest sklejany w kolejności rankingu i bez segmentów pośrednich, więc punkty z następnej strony
+  tracą nagłówek z listą stref. **Te wartości nadal są zwracane.**
+- Poprawka (czytanie w kolejności dokumentu od początku „§”, wartości tylko z wybranych segmentów) jest gotowa, ale usuwa
+  też z danych kalibracji dwie błędne wartości (Kraków, MN.11: intensywność 0,9 i 0,01). Przeliczenie dałoby próg
+  `high` 0,93376 → 0,93265 i próbę 242 → 240 (błędy 16 → 14). Progu i artefaktu nie zmieniono, poprawki nie włączono.
+- Poza tym `legacy` nadal daje strefie wartości z paragrafów, w których jest ona tylko punktem odniesienia („od drogi
+  1KDW”, „od strony terenu Uk.1”), m.in. drogi w Legnicy, Warszawie i Łodzi.

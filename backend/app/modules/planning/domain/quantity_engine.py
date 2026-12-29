@@ -95,7 +95,7 @@ from app.shared.numbers import (
 )
 from app.shared.zone_symbol import case_matters, split_symbol_range_token
 
-ENGINE_VERSION: Final[str] = f"quantity-engine/1.3+{LEXICON_VERSION}"
+ENGINE_VERSION: Final[str] = f"quantity-engine/1.4+{LEXICON_VERSION}"
 
 STRATEGY_ADJECTIVE: Final[str] = "adjective"
 STRATEGY_MAX_MIN_NOUN: Final[str] = "max_min_noun"
@@ -385,7 +385,7 @@ def _previous_line_closes_item(text: str, position: int) -> bool:
         return True
     if _PRIOR_ITEM_END.search(line):
         return True
-    return MARKER_PATTERN.fullmatch(line.strip() + " ") is not None or bool(re.fullmatch(r"[-–—−•·]", line.strip()))
+    return MARKER_PATTERN.fullmatch(line.strip() + " ") is not None or bool(re.fullmatch(r"[-–—−•·᠆]", line.strip()))
 
 
 def split_clauses(text: str) -> list[Clause]:
@@ -465,9 +465,15 @@ def _parse_symbol_list(
         if token_match is None:
             break
         token = token_match.group("tok").rstrip(".")
+        token_end = token_match.end()
+        if token.endswith("-") and (broken := _SYMBOL_TOKEN.match(rest, token_end)) is not None:
+            # Przedział przełamany na łączniku (``1PU-`` / ``6PU`` w następnym wierszu) to jeden zapis.
+            joined = token + broken.group("tok").rstrip(".")
+            if "\n" in rest[token_end : broken.start("tok")] and split_symbol_range_token(joined) is not None:
+                token, token_end = joined, broken.end()
         if not accepts(token):
             break
-        cursor = token_match.end()
+        cursor = token_end
         separator = _SYMBOL_SEPARATOR.match(rest, cursor)
         following = _SYMBOL_TOKEN.match(rest, separator.end()) if separator is not None else None
         follower = following.group("tok").rstrip(".") if following is not None else ""
@@ -516,6 +522,45 @@ _LIST_CONTINUATION: Final[re.Pattern[str]] = re.compile(
 _RESPECTIVELY: Final[re.Pattern[str]] = re.compile(r"\bodpowiednio\b", re.IGNORECASE)
 
 
+# ``dla terenu 22MN, dla terenu 35MN:`` — człon po przecinku z powtórzonym przyimkiem. Sam przecinek oddziela też
+# osobne zapisy, więc lista powstaje tylko, gdy po ostatnim członie jest wyraźne domknięcie, a przed pierwszym nie stoi
+# wartość (w ``9 m dla terenu 22MN, dla terenu 35MN: 12 m`` drugi człon otwiera własny zapis).
+_REPEATED_JOINT: Final[re.Pattern[str]] = re.compile(r"\s*,\s*(?:(?:i|oraz|a\s+także)\s+)?", re.IGNORECASE)
+_LEAD_WORD: Final[re.Pattern[str]] = re.compile(r"(?P<word>dla|w|na)\s+teren\w*", re.IGNORECASE)
+_REPEATED_LIST_CLOSER: Final[re.Pattern[str]] = re.compile(
+    r"[ \t]*(?:\n\s*)?(?::|[–—]|-(?=\s)|;|\.(?!\d)|ustala\s+się\b|$)|[ \t]*\n\s*(?:\d{1,2}[.)]|[a-z]\)|[•᠆])\s",
+    re.IGNORECASE,
+)
+_QUANTITY_BEFORE: Final[re.Pattern[str]] = re.compile(r"\d\s*(?:%|°|º|m2\b|m²|m\b|ha\b)")
+
+
+def _join_repeated(text: str, scope: ClauseScope, limit: int) -> ClauseScope:
+    """Dopina człony ``, dla terenu X`` do listy, która zaczyna się tym samym przyimkiem; inaczej lista bez zmian."""
+    first = _LEAD_WORD.match(text, scope.start)
+    if first is None:
+        return scope
+    # Początek pozycji, w której stoi lista: ostatni znacznik listy, średnik albo koniec zdania (w oknie przed listą).
+    before = text[max(0, scope.start - 300) : scope.start]
+    cuts = [m.end() for pattern in (MARKER_PATTERN, _SENTENCE_END) for m in pattern.finditer(before)]
+    if _QUANTITY_BEFORE.search(before, max(0, before.rfind(";"), *cuts)):
+        return scope
+    joined = scope
+    while True:
+        joint = _REPEATED_JOINT.match(text, joined.end, limit) or _LIST_CONJUNCTION.match(text, joined.end, limit)
+        if joint is None:
+            break
+        lead = _LEAD_WORD.match(text, joint.end(), limit)
+        if lead is None or lead["word"].lower() != first["word"].lower():
+            break
+        other = _detect_list(text, joint.end(), limit)
+        if other is None or other.start != joint.end() or other.kind != "restrict":
+            break
+        joined = replace(
+            joined, symbols=joined.symbols + other.symbols, ranges=joined.ranges + other.ranges, end=other.end
+        )
+    return joined if joined is not scope and _REPEATED_LIST_CLOSER.match(text, joined.end) else scope
+
+
 def _join_list(text: str, scope: ClauseScope, limit: int) -> ClauseScope:
     """Dopina do listy stref jej dalsze człony łączone spójnikiem albo przecinkiem, najdalej do ``limit``."""
     while scope.kind == "restrict":
@@ -529,6 +574,9 @@ def _join_list(text: str, scope: ClauseScope, limit: int) -> ClauseScope:
             and other.kind == "restrict"
         ):
             symbols, ranges, cursor = list(other.symbols), list(other.ranges), other.end
+        elif (repeated := _join_repeated(text, scope, limit)) is not scope:
+            scope = repeated
+            continue
         else:
             break
         if not symbols and not ranges:

@@ -39,6 +39,9 @@ migawki nie mają tabel macierzowych.
 2026-12-28, ``mpzp-parser/3.9-det`` — symbole różniące się tylko wielkością liter to różne strefy. Przegląd różnic:
 tylko wersja parsera — dokumenty migawki nie mają takich symboli.
 
+2026-12-29, ``mpzp-parser/3.10-det`` — tiret ``᠆``, przedział przełamany po łączniku i listy z powtórzonym przyimkiem.
+Przegląd różnic: tylko wersja parsera — dokumenty migawki nie mają takich zapisów.
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """
