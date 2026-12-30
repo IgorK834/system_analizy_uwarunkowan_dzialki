@@ -2,7 +2,8 @@
 
 Słownik leksykonu czyta rodzaj dachu tylko tuż po słowie „dach” (``dachy płaskie``). Tu czytany jest zapis
 ``geometria dachu: a) płaski, b) dwuspadowy …``, ``forma dachu: - płaski`` albo ``geometria dachów: płaskie``
-oraz dalsze przymiotniki pozycji takiej listy (``dachy płaskie, jednospadowe``).
+oraz dalsze przymiotniki pozycji takiej listy (``dachy płaskie, jednospadowe``). Tak samo czytane są dalsze
+przymiotniki po czasowniku dopuszczającym (``dopuszcza się dachy płaskie, jednospadowe``), także bez nagłówka.
 
 Reguła jest celowo wąska — brak wartości jest lepszy niż cudza:
 
@@ -96,6 +97,12 @@ _ITEM_STARTS: Final[dict[str, str]] = {
     "number": r"\d{1,2}[).]",
     "dash": r"[-–—•᠆\xad]",
 }
+# Czasownik dopuszczający tuż przed „dach”: dalsze przymiotniki należą do tego samego dopuszczenia.
+_PERMITTED_NOUN: Final[re.Pattern[str]] = re.compile(
+    r"(?<!nie )(?<!nie\n)\b(?:dopuszcza(?:ją)?|nakazuje|ustala|obowiązuj(?:e|ą)|zezwala)(?:\s+się)?"
+    r"(?:\s+(?:również|także))?(?:\s+(?:stosowani\w+|realizacj\w+))?\s*:?\s*(?=dach)",
+    re.IGNORECASE,
+)
 _GAP_MAX: Final[int] = 300
 _QUOTE_MAX: Final[int] = 220
 
@@ -258,7 +265,34 @@ def find_listed_roofs(text: str) -> list[ListedRoof]:
             if following is None:
                 break
             marker, item_start = following, following.start()
+    for roof in _permitted_runs(text):
+        found.setdefault((roof.start, roof.end), roof)
     return sorted(found.values(), key=lambda roof: roof.start)
+
+
+def _permitted_runs(text: str) -> list[ListedRoof]:
+    """Przymiotniki po ``dopuszcza się dachy …``; każde przeczenie przy takim zapisie pomija cały ciąg."""
+    roofs: list[ListedRoof] = []
+    for verb in _PERMITTED_NOUN.finditer(text):
+        noun = _ROOF_NOUN.match(text, verb.end())
+        read = _members(text, noun.end()) if noun is not None else None
+        if noun is None or read is None:
+            continue
+        groups, end = read
+        if (
+            _AFTER_VALUE.match(text, end) is None
+            or _PREDICATE.match(text, end) is not None
+            or _negated_context(text, verb.start(), noun.start())
+            or roof_polarity(text, noun.start(), groups[0][2]) != "allowed"
+        ):
+            continue
+        value_start, value_end = groups[0][1], groups[-1][2]
+        quote_start = verb.start() if value_end - verb.start() <= _QUOTE_MAX else noun.start()
+        roofs.extend(
+            ListedRoof(canonical, start, stop, value_start, value_end, quote_start)
+            for canonical, start, stop in groups
+        )
+    return roofs
 
 
 # --- przeczenie przy zapisie „dach + przymiotnik” ---------------------------------------

@@ -2273,6 +2273,42 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   gdzie dla stref z tekstów w repozytorium nic poza skanem Pisz–Wiartel się nie zmieniło.
 - W i C w Piszu nie dostają już też zapisów wyglądających na ogólne dla planu (parkingi, 1,5 m od granicy), bo te
   paragrafy ich nie wymieniają; tak samo jest z większością pozostałych stref tego planu.
-- **Nie naprawione:** Kleparz — strefa „U” nadal dostaje ze śródtytułu „Dla terenów U” wartości paragrafu nad nim
-  (MW/U.76; do ręcznej weryfikacji). Oznaczenia kolorów („żółtego – Y”) są zapisem niepewnym. Przedziały liter („A–C”)
+- Wartości strefy „U” ze śródtytułu „Dla terenów U” (Kleparz) naprawiono w 3.15. Oznaczenia kolorów („żółtego – Y”) są zapisem niepewnym. Przedziały liter („A–C”)
   nie są rozpoznawane.
+
+## 2026-12-30 — kilka stref z własnymi wartościami w jednym zdaniu (parser MPZP 3.15)
+
+- Parser `mpzp-parser/3.15-det` (bloki `3.15-det+scope.6`), `quantity-engine/1.6`, `quantity-lexicon/1.2`, `descriptive/8`.
+- Przyczyna: w „dla terenu 22MN 9 m, dla terenu 35MN 12 m” zakres klauzuli brał pierwszą listę, więc strefa 22MN dostawała
+  9 i 12 m, a 35MN żadnej; w zapisie z wartością przed adresem obie strefy dostawały obie wartości.
+- Reguła (`quantity_engine._paired_values`): w zdaniu z co najmniej dwoma adresami i dwiema wartościami, ułożonymi w jednej
+  kolejności (adres → wartości albo wartość tuż przed adresem), każda strefa dostaje tylko swoje. Układ mieszany
+  („9 m dla terenu 22MN, dla terenu 35MN: 12 m”) zostawia wartości obu strefom z `manual_review_required`; wartość przed
+  pierwszym adresem, oddzielona średnikiem, i lista „dla terenu 22MN, dla terenu 35MN:” działają jak dotąd.
+- Kleparz, 60 % ze „stref zieleni” (§ 8 ust. 3 pkt 1, strona 12): parser już zwraca tę wartość jako warunkową
+  (`subzone`, „strefa zieleni”, `legacy`), a `blocks` jej nie zwraca; 60 % w terenach ZPb.12, ZPb.13 i ZPb.15 (strona 91)
+  jest bezwarunkowe i takie zostaje. Kodu warunków nie zmieniono, dodano tylko test.
+- Porównanie stref wszystkich tekstów w repozytorium (przed i po, `legacy` i `blocks`, symbole żądane i odkryte): bez
+  żadnej różnicy.
+- Ograniczenia: reguła działa w obrębie jednego zdania (dwa zdania z osobnymi adresami w jednym punkcie czytane są jak
+  dotąd); zdania z „odpowiednio” i z adresem po „od”, „jak”, „wzdłuż”, „poza” nie są parowane; zapisy opisowe (dach, zakazy)
+  nie korzystają z tej reguły.
+
+## 2026-12-30 — śródtytuł na końcu paragrafu i przymiotniki dachu po czasowniku (parser MPZP 3.15)
+
+- **Śródtytuł „Dla terenów X” na końcu „§”** (`domain/reference_mentions`, tryb `legacy`): wzmianka strefy w takim
+  śródtytule nie adresuje tekstu nad nim, także dla symboli dłuższych niż jedna litera. Warunek: osobny wiersz po
+  zdaniu zakończonym kropką albo średnikiem (albo sam w jednostce), po nim tylko następny „§”. Strefa wymieniona w tym
+  „§” także jako adres zachowuje wartości; tekst po śródtytule jest przypisywany jak dotąd.
+- **Dalsze przymiotniki dachu** (`domain/roof_lists`, oba tryby): po „dopuszcza się / nakazuje / ustala się / zezwala
+  dachy …” czytany jest cały ciąg przymiotników. Przeczenie, zakaz (także w pozycji nadrzędnej albo za wartością) oraz
+  inny rzeczownik po przymiotnikach pomijają cały ciąg.
+- **Dach łukowy** dodany do słownika (`łukowy`). Kontrakt się nie zmienia: `roof_geometry` to dowolny napis, a UI nie
+  ma osobnych etykiet rodzajów dachu.
+- Porównanie stref wszystkich tekstów w repozytorium: usunięte 27 wartości w `legacy` (Kraków Kleparz, symbole
+  rodzin MW, MW/U, U, US, ZP, KP, KD), wszystkie z paragrafu nad śródtytułem. Dodane: US w Raszkowie
+  (dwuspadowy, wielospadowy), U.7 i Uk.1 w Bieńczycach (dwuspadowy lub wielospadowy), 7U w Piszu (łukowy).
+- Zbiory i kalibracja bez zmian (artefakt identyczny).
+- **Ograniczenie:** wśród usuniętych jest ogólne dopuszczenie usług w kondygnacjach podziemnych budynków
+  wielorodzinnych (Kleparz, „§ 15”), przypisane strefie „MW” wyłącznie przez śródtytuł. Śródtytuł po wierszu bez
+  kropki, średnika albo przedzielony stopką strony jest czytany jak dotąd.

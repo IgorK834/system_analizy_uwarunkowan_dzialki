@@ -23,7 +23,7 @@ from app.shared.numbers import NUMBER_WORD_PATTERN
 
 # Zmiana jakiejkolwiek stałej w tym module zmienia wynik parsera; wchodzi do wersji
 # parsera i do sygnatury kalibracji pewności (PV3-09).
-LEXICON_VERSION: Final[str] = "quantity-lexicon/1.1"
+LEXICON_VERSION: Final[str] = "quantity-lexicon/1.2"
 
 # --- rodzaje jednostek ----------------------------------------------------------------
 
@@ -436,6 +436,7 @@ ROOF_TYPES: Final[tuple[tuple[str, str], ...]] = (
     ("symetryczn", "symetryczny"),
     ("mansardow", "mansardowy"),
     ("kopułow", "kopułowy"),
+    ("łukow", "łukowy"),
 )
 ROOF_TYPE_LABELS: Final[Mapping[str, str]] = MappingProxyType(
     {
@@ -448,6 +449,7 @@ ROOF_TYPE_LABELS: Final[Mapping[str, str]] = MappingProxyType(
         "symetryczny": "dach symetryczny",
         "mansardowy": "dach mansardowy",
         "kopułowy": "dach kopułowy",
+        "łukowy": "dach łukowy",
     }
 )
 

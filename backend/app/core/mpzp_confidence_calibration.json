@@ -29,13 +29,13 @@
   "engine": {
     "conditions": "value-conditions/1.0",
     "language_model": null,
-    "lexicon": "quantity-lexicon/1.1",
+    "lexicon": "quantity-lexicon/1.2",
     "note": "Silnik deterministyczny (legacy i bloki). Brak ścieżki modelu językowego: wartość z modelu nie ma tu kalibracji, więc dostaje pewność ograniczoną od góry i zawsze ręczną weryfikację.",
     "prompt": null,
-    "quantity_engine": "quantity-engine/1.5+quantity-lexicon/1.1",
+    "quantity_engine": "quantity-engine/1.6+quantity-lexicon/1.2",
     "versions": [
-      "mpzp-parser/3.14-det",
-      "mpzp-parser/3.14-det+scope.6"
+      "mpzp-parser/3.15-det",
+      "mpzp-parser/3.15-det+scope.6"
     ]
   },
   "manual_review": {

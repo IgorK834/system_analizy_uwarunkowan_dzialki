@@ -101,7 +101,7 @@ from app.shared.zone_symbol import (
     split_symbol_range_token,
 )
 
-ENGINE_VERSION: Final[str] = f"quantity-engine/1.5+{LEXICON_VERSION}"
+ENGINE_VERSION: Final[str] = f"quantity-engine/1.6+{LEXICON_VERSION}"
 
 STRATEGY_ADJECTIVE: Final[str] = "adjective"
 STRATEGY_MAX_MIN_NOUN: Final[str] = "max_min_noun"
@@ -1942,8 +1942,28 @@ def _apply_zone_scope(
                 return
         kept.append(replace(match, flags=(*match.flags, ZONE_ROW_UNVERIFIED_FLAG)))
 
+    spans_by_clause: dict[int, set[tuple[int, int]]] = {}
+    for match, clause in matches:
+        spans_by_clause.setdefault(clause.index, set()).add((match.start, match.end))
+    pairs = {
+        index: _paired_values(text, clauses[index], spans, target_symbol) for index, spans in spans_by_clause.items()
+    }
+
     kept: list[QuantityMatch] = []
     for match, clause in matches:
+        if (paired := pairs[clause.index].get((match.start, match.end))) is not None:
+            paired_address, mentions = paired
+            if paired_address is None:
+                kept.append(replace(match, flags=(*match.flags, ZONE_ROW_UNVERIFIED_FLAG)))
+                continue
+            verdict = _zone_verdict(paired_address, [*sibling_mentions.get(clause.parent, []), *mentions], target_symbol)
+            if verdict in ("other_zone", "residual_unresolved"):
+                result.dropped.append(DroppedQuantity(match.start, match.end, verdict, match.raw_value))
+            elif verdict == "unverified":
+                kept.append(replace(match, flags=(*match.flags, ZONE_ROW_UNVERIFIED_FLAG)))
+            else:
+                kept.append(match)
+            continue
         address: ClauseScope | None
         owner: Clause | None
         address, owner, clean = _row_address(text, clauses, clause, match, rows, atoms)
@@ -1969,6 +1989,89 @@ def _apply_zone_scope(
         else:
             keep_unverified(match, clause)
     return kept
+
+
+# --- kilka stref z własnymi wartościami w jednym zdaniu ------------------------------------
+# ``dla terenu 22MN 9 m, dla terenu 35MN 12 m`` i ``9 m dla terenu 22MN, 12 m dla terenu 35MN``: każda strefa dostaje
+# tylko swoją wartość. Układ musi być czysty (same pary w jednej kolejności); zapis mieszany zostaje do weryfikacji.
+
+_PAIR_BREAK: Final[str] = r"(?:[,;]|\b(?:a|i|oraz|natomiast|zaś)\b)"
+_PAIR_BEFORE_ADDRESS: Final[re.Pattern[str]] = re.compile(rf"{_PAIR_BREAK}\s*(?:(?:a|i|oraz|natomiast|zaś)\s+)?$")
+_PAIR_BETWEEN: Final[re.Pattern[str]] = re.compile(_PAIR_BREAK)
+_PAIR_ADJACENT: Final[re.Pattern[str]] = re.compile(r"\s*(?:[–—-]\s*)?")
+_PAIR_NOT_ADDRESSEE: Final[re.Pattern[str]] = re.compile(r"(?:\bjak|analogiczn\w*|wzdłuż|\bod|wyjątkiem|\bpoza)\s*$", re.IGNORECASE)
+_PAIR_OTHER: Final[re.Pattern[str]] = re.compile(r"pozostał|\breszt|\binn(?:e|y|a|ej|ych|ym)\b", re.IGNORECASE)
+
+
+def _sentence_spans(text: str, clause: Clause) -> list[tuple[int, int]]:
+    cuts = [clause.start]
+    for match in _SENTENCE_END.finditer(text, clause.start, clause.end):
+        word = re.search(r"([^\W\d_]+)$", text[clause.start : match.start()])
+        if word is None or word.group(1).lower() not in _ABBREVIATIONS:
+            cuts.append(match.end())
+    return list(zip(cuts, [*cuts[1:], clause.end]))
+
+
+def _paired_values(
+    text: str, clause: Clause, spans: Collection[tuple[int, int]], target: str
+) -> dict[tuple[int, int], tuple[ClauseScope | None, list[bool | None]]]:
+    """Adres każdej wartości w zdaniu z kilkoma adresami: ``zakres wartości → (adres, porównania adresów zdania)``.
+
+    Adres ``None`` = przypisanie niejasne (tylko gdy któryś adres zdania wymienia strefę). Wartości spoza słownika
+    zostają przy dotychczasowym przypisaniu.
+    """
+    found: dict[tuple[int, int], tuple[ClauseScope | None, list[bool | None]]] = {}
+    if len(spans) < 2:
+        return found
+    addresses = _zone_lists(text, clause.start, clause.end, target)
+    for low, high in _sentence_spans(text, clause):
+        own = [a for a in addresses if low <= a.start < high]
+        values = sorted(
+            (s, e) for s, e in spans if low <= s < high and not any(a.start <= s < a.end for a in own)
+        )
+        if (
+            len(own) < 2
+            or len(values) < 2
+            or _RESPECTIVELY.search(text, low, high)
+            or any(_PAIR_NOT_ADDRESSEE.search(text, low, a.start) for a in own)
+        ):
+            continue
+        mentions = [_scope_mentions(a, target) for a in own if a.kind == "restrict"]
+        leading = [v for v in values if v[0] < own[0].start]
+        trailing = values[len(leading) :]
+        adjacent = [
+            any(v[1] <= a.start and _PAIR_ADJACENT.fullmatch(text, v[1], a.start) for v in values) for a in own
+        ]
+        owners: dict[tuple[int, int], ClauseScope] = {}
+        if (
+            len(values) == len(own)
+            and all(v[1] <= a.start and _PAIR_ADJACENT.fullmatch(text, v[1], a.start) for v, a in zip(values, own))
+            and all(_PAIR_BETWEEN.search(text, a.end, v[0]) for a, v in zip(own, values[1:]))
+        ):
+            owners = dict(zip(values, own))
+        elif not any(_PAIR_ADJACENT.fullmatch(text, v[1], own[0].start) for v in leading):
+            owners = {v: [a for a in own if a.end <= v[0]][-1] for v in trailing}
+            separated = all(
+                _PAIR_BEFORE_ADDRESS.search(text, previous[1], a.start)
+                for a in own[1:]
+                for previous in [max((v for v in trailing if v[1] <= a.start), default=None)]
+                if previous is not None
+            )
+            if separated and len({a.start for a in owners.values()}) < 2:
+                continue  # wartości ma tylko jeden adres: dotychczasowe przypisanie
+            if not separated:
+                owners = {}
+        if not owners:
+            if any(adjacent) and any(verdict is not False for verdict in mentions):
+                found.update({v: (None, mentions) for v in values})
+            continue
+        for value, address in owners.items():
+            if address.end <= value[0] and _PAIR_OTHER.search(text, address.end, value[0]):
+                if any(verdict is not False for verdict in mentions):
+                    found[value] = (None, mentions)
+                    continue
+            found[value] = (address, mentions)
+    return found
 
 
 def _row_address(

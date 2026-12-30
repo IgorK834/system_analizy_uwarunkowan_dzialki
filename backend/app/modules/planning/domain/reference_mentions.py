@@ -3,7 +3,7 @@
 ``linia zabudowy 6 m od drogi 1KDW``, ``od strony terenu Uk.1``, ``obsługa terenu z dróg 1KDD``: przepis dotyczy
 innego terenu, więc jego wartości nie są wartościami wymienionej strefy. Każda wzmianka, której tu nie rozpoznano,
 uchodzi za adres (dotychczasowe zachowanie). Zapis niepewny (``od 1KDW`` bez rzeczownika, ``wzdłuż drogi 1KDW``)
-zostawia wartość do ręcznej weryfikacji.
+zostawia wartość do ręcznej weryfikacji. Śródtytuł ``Dla terenów X`` na końcu § też nie adresuje tekstu nad sobą.
 """
 
 from __future__ import annotations
@@ -59,6 +59,12 @@ _DOUBT: Final[re.Pattern[str]] = re.compile(
 )
 # ``symbolami: od 1.1U do 1.7U`` to adres przedziałem, a nie odległość.
 _ADDRESS_RANGE: Final[re.Pattern[str]] = re.compile(rf"(?i:symbol\w*\s*:?\s*od\s+){_LIST}$")
+# Śródtytuł ``Dla terenów U`` kończący § zapowiada następny przepis, więc nie adresuje tekstu nad sobą. Tylko osobny
+# wiersz po zakończonym zdaniu (albo sam w jednostce); zdanie złamane w wierszu uchodzi za adres.
+_TRAILING_SUBHEADING: Final[re.Pattern[str]] = re.compile(
+    rf"(?:\A\s*|(?<=[.;])[ \t]*\n\s*)Dla\s+teren(?:u|ów)\s+"
+    rf"(?P<symbols>{_SYMBOL}(?:\s*(?:,|i\b|oraz\b|[-–—])\s*{_SYMBOL})*)(?<!\.)\s*\Z"
+)
 _WINDOW: Final[int] = 200
 
 
@@ -79,9 +85,10 @@ def mention_role(text: str, zone_symbol: str) -> MentionRole:
     odniesienia; ``doubt`` — bez pewnego adresu i z co najmniej jednym zapisem niepewnym."""
     spans = find_zone_symbol_mentions(text, zone_symbol) + find_zone_symbol_range_mentions(text, zone_symbol)
     one_letter = is_one_letter_symbol(zone_symbol)
+    subheading = _TRAILING_SUBHEADING.search(text)
     roles: set[MentionRole] = set()
     for start, end in spans:
-        role = _role(text, start)
+        role = "reference" if subheading and start >= subheading.start("symbols") else _role(text, start)
         # Litera o niepewnym adresie (``one_letter_role``) nie daje pewnego przypisania.
         roles.add("doubt" if role == "own" and one_letter and one_letter_role(text, start, end) == "doubt" else role)
     if not roles or "own" in roles:

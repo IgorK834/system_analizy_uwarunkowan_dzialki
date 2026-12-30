@@ -104,7 +104,9 @@ logger = logging.getLogger(__name__)
 # jej wartości.
 # ``3.14-det``: symbol jednoliterowy (``W``, ``C``) jest wzmianką strefy tylko w zapisie adresującym teren, a nie jako
 # przyimek „w” albo znacznik listy „c)”.
-MPZP_PARSER_VERSION = "mpzp-parser/3.14-det"
+# ``3.15-det`` (``quantity-engine/1.6``, ``quantity-lexicon/1.2``, ``descriptive/8``): kilka stref z własnymi wartościami
+# w jednym zdaniu, śródtytuł „Dla terenów X” kończący §, przymiotniki dachu po czasowniku i dach łukowy.
+MPZP_PARSER_VERSION = "mpzp-parser/3.15-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.

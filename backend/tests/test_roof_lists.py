@@ -30,7 +30,7 @@ def _roofs(text: str, symbol: str | None = None) -> list[str]:
         ("geometria dachów:\na) dla budynków o funkcji podstawowej – płaskie lub dwu - wielospadowe;",
          ["płaski", "dwuspadowy_lub_wielospadowy"]),
         ("f) geometria dachu:\n᠆ dachy łukowe,\n᠆ dachy dwuspadowe i wielospadowe o kącie nachylenia do 45;",
-         ["dwuspadowy", "wielospadowy"]),
+         ["łukowy", "dwuspadowy", "wielospadowy"]),
         ("dach dla garaży:\na) płaski;", ["płaski"]),
         ("geometria dachu:\nDziennik Urzędowy Województwa – 9 – Poz. 1\n- płaski,\n12\n- jednospadowy;",
          ["płaski", "jednospadowy"]),

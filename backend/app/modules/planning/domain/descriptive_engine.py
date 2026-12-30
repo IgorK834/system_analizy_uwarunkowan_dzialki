@@ -24,7 +24,7 @@ from app.modules.planning.domain.quantity_lexicon import find_roof_geometry
 from app.modules.planning.domain.roof_lists import find_listed_roofs, roof_polarity
 from app.shared.zone_symbol import find_zone_symbol_mentions, find_zone_symbol_range_mentions
 
-DESCRIPTIVE_ENGINE_VERSION: Final[str] = "descriptive/7"
+DESCRIPTIVE_ENGINE_VERSION: Final[str] = "descriptive/8"
 
 FindingCode = Literal[
     "primary_use",

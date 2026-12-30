@@ -63,9 +63,9 @@ def test_unclear_capital_letter_is_doubt() -> None:
 
 
 @pytest.mark.parametrize("tail", ["", "\n§ 8. 1. Wyznacza się teren K.1."])
-def test_subheading_at_the_end_of_a_paragraph_is_doubt(tail: str) -> None:
+def test_subheading_at_the_end_of_a_paragraph_does_not_address_it(tail: str) -> None:
     text = "§ 7. 1) maksymalna wysokość zabudowy: 21 m.\nDla terenów K" + tail
-    assert mention_role(text.split("\n§ 8")[0], "K") == "doubt"
+    assert mention_role(text.split("\n§ 8")[0], "K") == "reference"
 
 
 def test_longer_symbol_is_not_filtered() -> None:
