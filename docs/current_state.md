@@ -2312,3 +2312,29 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - **Ograniczenie:** wśród usuniętych jest ogólne dopuszczenie usług w kondygnacjach podziemnych budynków
   wielorodzinnych (Kleparz, „§ 15”), przypisane strefie „MW” wyłącznie przez śródtytuł. Śródtytuł po wierszu bez
   kropki, średnika albo przedzielony stopką strony jest czytany jak dotąd.
+
+## 2026-12-30 — wiersze „wartość → lista stref” w przepisach ogólnych w `v3` (parser MPZP 3.16)
+
+- Parser `mpzp-parser/3.16-det` (bloki `3.16-det+scope.7`).
+- **Przyczyna:** lista stref była czytana tylko w układzie „lista → wartość” („w terenie X – …”). Układ odwrotny
+  („15 m2 dla terenów oznaczonych symbolami …”, „1) 15 m w terenach …;”) nie dawał w `blocks` wartości żadnej strefie,
+  choć `legacy` ją zwracał (Pisz, „§ 12”: minimalna powierzchnia działki; Kraków Kleparz, „§ 179 ust. 8”: wysokość
+  w terenach komunikacji).
+- **Reguła** (`domain/zone_scope.value_row_clauses`): wiersz z własnym znacznikiem (myślnik, „a)”, „1)”), złożony
+  wyłącznie z wartości, adresu „dla/w terenów” i listy symboli, pod zdaniem zakończonym dwukropkiem, trafia jako
+  klauzula ogólna (strategia 5, ręczna weryfikacja) tylko do stref, które wymienia. Dopisek po liście, własna liczba
+  w zdaniu wprowadzającym albo mowa w nim o strefach wyłączają odczyt. Sekcja strefy i `legacy` bez zmian.
+- **Porównanie stref wszystkich tekstów** (`legacy` i `blocks`, symbole żądane i odkryte): `legacy` bez zmian; `v3`
+  tylko dodaje wartości: przy żądanych symbolach 189 (Pisz 142, Kleparz 47), przy odkrywaniu 187 (Pisz 140, Kleparz 47).
+  Nic nie zniknęło i nic się nie zmieniło.
+- **Zbiory i kalibracja:** `legacy` 1,000 / 0,932 / realne uchwały 0,9182, `v3` 1,000 / 1,000 / 0,9727 (bez zmian).
+  Artefakt kalibracji przeliczony do pliku roboczego jest identyczny. Nowe wartości mają pasmo `high` i w indeksie
+  aktów status `auto` (nie trafiają do kolejki przeglądu).
+- **Test realnych uchwał:** `v3` ma teraz 6 parametrów spoza sekcji strefy (Pisz, strona 6, strefy wymienione w liście);
+  asercja „zero” została zastąpiona jawną listą tych stref.
+- **Nie obsłużone:** wiersze z opisem terenu przed symbolami i dopiskiem po wartości (Morelowa, „§ 6 ust. 5”),
+  symbol zapisany w liście bez kropki (Łódź, `6.8MW/U`), ustalenie § dla terenów komunikacji przy strefie z własnym
+  ustępem (Morelowa, `KDZ.1`), przepisy całego planu bez listy stref (parkingi, handel, odległość od granicy).
+  Warunek zapisany wyżej niż bezpośrednie zdanie wprowadzające listę nie jest przenoszony na wartość.
+- 60 % ze „stref zieleni” (Kleparz, „§ 8 ust. 3”) `v3` nadal pomija: przepis nie wymienia terenów, a strefy są tylko na
+  rysunku planu.

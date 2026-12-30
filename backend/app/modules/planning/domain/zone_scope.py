@@ -17,6 +17,9 @@ Strategie (numeracja z Task 20.6):
 5. klauzula ogólna: lista poza sekcją strefy, w której symbol jest wymieniony (wartość
    ``general_clause``, nigdy mieszana z sekcją strefy);
 6. tabela: sekcja wprowadzająca symbol zawiera wiersze tabeli (``table_row``);
+Do strategii 5 należą też wiersze „wartość → lista stref” (``150 m2 dla terenów oznaczonych symbolami 1U-3U, C,``)
+pod zdaniem zakończonym dwukropkiem: wiersz musi składać się wyłącznie z wartości, adresu i symboli, a strefa dostaje
+tylko wiersz, który ją wymienia.
 0. zapas: cały paragraf, gdy nic z powyższego nie rozpoznano — z niską pewnością,
    ostrzeżeniem ``ZONE_SCOPE_AMBIGUOUS`` i ręczną weryfikacją.
 
@@ -61,6 +64,7 @@ from app.shared.zone_symbol import (
     is_zone_symbol_token,
     zone_symbol_loose_key,
     zone_symbol_ocr_key,
+    split_symbol_range_token,
     same_case_if_required,
     zone_symbol_text_pattern,
 )
@@ -126,6 +130,21 @@ _KEY_RANGE: Final[re.Pattern[str]] = re.compile(
     r"^(?:od\s+)?(?P<a>\S+)\s+(?:do|[–—-])\s+(?P<b>\S+)$", re.IGNORECASE
 )
 _KEY_SPLIT: Final[re.Pattern[str]] = re.compile(r"\s*(?:,\s+|;|\si\s|\soraz\s)\s*")
+# Wiersz listy z wartością PRZED adresem („᠆ 15 m2 dla terenów oznaczonych symbolami 1T-2T, W,”). Znacznik wiersza
+# (myślnik, „a)”, „1)”) stoi na początku wiersza tekstu; „᠆” nie jest znacznikiem drzewa struktury, stąd własny wzorzec.
+_ROW_MARKER_TEXT: Final[str] = r"(?:[᠆•–—-]|[a-ząćęłńóśźż]\)|\d+[a-z]?\))"
+_ROW_MARKER: Final[re.Pattern[str]] = re.compile(rf"^[ \t]*{_ROW_MARKER_TEXT}\s+", re.MULTILINE)
+_ROW_VALUE: Final[str] = r"\d+(?:[ \xa0]\d{3})*(?:,\d+)?\s*(?:m\s?2|m²|m|%)(?![\w²])"
+_ROW_VALUE_RE: Final[re.Pattern[str]] = re.compile(_ROW_VALUE)
+_VALUE_ROW: Final[re.Pattern[str]] = re.compile(
+    rf"{_ROW_VALUE}\s+(?:dla|w|na)\s+teren(?:ów|ach|ie|u)"
+    r"(?:\s+oznaczon\w*(?:\s+na\s+rysunku(?:\s+planu)?)?)?(?:\s+symbol(?:ami|em))?\s*:?\s+"
+    r"(?P<list>[^;:]{1,600}?)"
+    rf"(?:[;.](?=\s|$)|,?(?=\s*\n\s*(?:{_ROW_MARKER_TEXT}|§|\d+\.\s))|,?(?=\s*$))"
+)
+_ROW_LIST_SPLIT: Final[re.Pattern[str]] = re.compile(r"\s*(?:,|\si\s|\soraz\s)\s*")
+_ROW_SPACED_RANGE: Final[re.Pattern[str]] = re.compile(r"^(?P<a>\S+)\s+[–—-]\s+(?P<b>\S+)$")
+_ROW_HEAD_LIMIT: Final[int] = 300
 # Początek zdania wprowadzającego w tekście ciągłym: po końcu zdania, wierszu albo znaczniku § (OCR czyta go także jako „$”).
 _CLAUSE_START: Final[re.Pattern[str]] = re.compile(r"(?:[.;:]\s+|\n+|[§$]\s*\d+\w*\.\s*)")
 
@@ -176,12 +195,32 @@ class _Key:
     tokens: tuple[str, ...] = ()
 
 
+def _row_symbols(listed: str) -> tuple[str, ...] | None:
+    """Symbole z wiersza „wartość dla terenów …” po rozwinięciu zakresów; ``None``, gdy lista ma coś poza symbolami."""
+    symbols: list[str] = []
+    # Zakres przełamany na końcu wiersza („1PU-\n6PU”) to jeden token.
+    for part in _ROW_LIST_SPLIT.split(re.sub(r"(?<=\S[-–—])\s*\n\s*", "", listed.strip())):
+        part = " ".join(part.split())
+        spaced = _ROW_SPACED_RANGE.match(part)
+        pair = (spaced["a"], spaced["b"]) if spaced else split_symbol_range_token(part)
+        tokens = list(pair) if pair else [part]
+        # Symbol jednoliterowy („W”, „C”) przyjmujemy tylko wielką literą; inny token musi mieć wielką literę.
+        if not all(t.isalpha() and t.isupper() if len(t) == 1 else is_zone_symbol_token(t) and any(ch.isupper() for ch in t) for t in tokens):
+            return None
+        expanded = expand_symbol_range(*pair) if pair else None
+        if spaced and expanded is None:
+            return None
+        symbols.extend(expanded or [part])
+    return tuple(symbols)
+
+
 class _Resolver:
     def __init__(self, view: DocumentStructureView, *, ocr_confusions: bool = True) -> None:
         self.view = view
         self.ocr_confusions = ocr_confusions
         self._dictionary: ZoneSymbolDictionary | None = None
         self._flat_headings: tuple[int, ...] | None = None
+        self._value_rows: tuple[tuple[StructureNodeView, int, int, tuple[str, ...]], ...] | None = None
 
     # --- węzły ----------------------------------------------------------------------------
 
@@ -575,6 +614,8 @@ class _Resolver:
                        (ZONE_SCOPE_AMBIGUOUS,), (container.node_id,))
             )
             warnings.append(ZONE_SCOPE_AMBIGUOUS)
+        # Po zapasie: wiersz z listą stref niczego nie odbiera, tylko dodaje wartość podaną strefie wprost.
+        pieces.extend(self.value_row_clauses(symbol, zone_nodes, factor))
         zone_sections = [p for p in pieces if p.scope_kind == "zone_section"]
         if len(zone_sections) > 1 and sum(1 for p in zone_sections if p.strategy in (1, 3)) > 1:
             warnings.append(ZONE_SCOPE_MULTIPLE_SECTIONS)
@@ -747,6 +788,60 @@ class _Resolver:
                                 "klauzula ogólna: lista poza sekcją strefy wymienia symbol", 0.7 * factor)
             )
         return pieces
+
+    # --- wiersze „wartość → lista stref” w przepisach ogólnych -------------------------------------
+
+    def value_rows(self) -> tuple[tuple[StructureNodeView, int, int, tuple[str, ...]], ...]:
+        """``(węzeł nagłówka, początek, koniec, symbole)`` wierszy z wartością przed listą stref.
+
+        Wiersze czytane są grupami (jeden bezpośrednio po drugim) pod wspólnym zdaniem zakończonym dwukropkiem.
+        Nagłówek z własną liczbą albo dotyczący stref („w strefie …”) odrzuca całą grupę.
+        """
+        if self._value_rows is None:
+            text = self.view.text
+            rows: list[tuple[StructureNodeView, int, int, tuple[str, ...]]] = []
+            previous_end = -1
+            holder: StructureNodeView | None = None
+            for marker in _ROW_MARKER.finditer(text):
+                match = _VALUE_ROW.match(text, marker.end())
+                symbols = _row_symbols(match["list"]) if match else None
+                if match is None or symbols is None:
+                    continue
+                if previous_end < 0 or text[previous_end : marker.start()].strip():
+                    holder = self.row_holder(marker.start())
+                previous_end = match.end()
+                if holder is not None:
+                    rows.append((holder, marker.start(), match.end(), symbols))
+            self._value_rows = tuple(rows)
+        return self._value_rows
+
+    def row_holder(self, start: int) -> StructureNodeView | None:
+        """Najgłębszy węzeł, którego tekst przed ``start`` jest samym zdaniem wprowadzającym listę."""
+        enclosing = (n for n in self.view.nodes if n.start < start < n.end and n.node_type not in {"document", "fragment"})
+        for node in sorted(enclosing, key=lambda n: (-n.start, -n.depth)):
+            head = self.view.text[node.start : start].rstrip()
+            if len(head) > _ROW_HEAD_LIMIT:
+                return None
+            if head.endswith(":"):
+                return None if _ROW_VALUE_RE.search(head) or re.search(r"\bstref", head, re.IGNORECASE) else node
+        return None
+
+    def value_row_clauses(self, symbol: str, zone_nodes: list[StructureNodeView], factor: float) -> list[_Piece]:
+        """Klauzula ogólna: zdanie wprowadzające i tylko te wiersze listy, które wymieniają strefę."""
+        grouped: dict[str, tuple[StructureNodeView, list[tuple[int, int]]]] = {}
+        heads: dict[str, int] = {}
+        for holder, start, end, symbols in self.value_rows():
+            heads.setdefault(holder.node_id, start)
+            if any(zone.start <= start < zone.end for zone in zone_nodes):
+                continue
+            if self.names(_Key("symbols", symbols), symbol):
+                grouped.setdefault(holder.node_id, (holder, []))[1].append((start, end))
+        return [
+            _Piece(holder, self.merge([(holder.start, heads[node_id]), *rows]), "general_clause", 5,
+                   "klauzula ogólna: wiersz listy „wartość dla terenów …” wymienia symbol", 0.7 * factor,
+                   node_ids=(holder.node_id,))
+            for node_id, (holder, rows) in grouped.items()
+        ]
 
     # --- zakresy ---------------------------------------------------------------------------------
 

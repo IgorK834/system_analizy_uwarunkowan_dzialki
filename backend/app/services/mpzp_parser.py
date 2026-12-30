@@ -106,7 +106,8 @@ logger = logging.getLogger(__name__)
 # przyimek „w” albo znacznik listy „c)”.
 # ``3.15-det`` (``quantity-engine/1.6``, ``quantity-lexicon/1.2``, ``descriptive/8``): kilka stref z własnymi wartościami
 # w jednym zdaniu, śródtytuł „Dla terenów X” kończący §, przymiotniki dachu po czasowniku i dach łukowy.
-MPZP_PARSER_VERSION = "mpzp-parser/3.15-det"
+# ``3.16-det``: tryb ``blocks`` (``scope.7``) czyta wiersze „wartość → lista stref” z przepisów ogólnych.
+MPZP_PARSER_VERSION = "mpzp-parser/3.16-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.

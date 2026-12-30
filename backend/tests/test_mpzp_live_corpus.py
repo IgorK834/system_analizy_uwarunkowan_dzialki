@@ -165,7 +165,12 @@ async def test_a_parameter_counts_only_when_it_comes_from_the_zones_own_section(
 
 async def test_v3_reads_values_from_the_zone_section_and_not_from_other_places(summaries: dict[str, dict[str, Any]]) -> None:
     v3 = summaries["v3"]
-    assert v3["parameters_outside_section"] == 0
+    # Jedyne wartości spoza sekcji strefy: minimalna powierzchnia działki z listy „wartość dla terenów …” w „§ 12” uchwały
+    # z Pisza (strona 6), która wymienia te strefy. Zmiana tej listy wymaga sprawdzenia tekstu.
+    assert {z["zone_symbol"]: z["outside_pages"] for z in v3["zones"] if z["outside_section"]} == {
+        symbol: [6] for symbol in ("12MNU", "5MNu", "3MW", "7U", "2PU", "3E")
+    }
+    assert v3["parameters_outside_section"] == 6
     assert v3["expected_recall"] >= 0.85
     # tryb legacy skleja segmenty z wielu miejsc: znany, zmierzony kompromis (patrz au-102-zone-section-causes.md)
     assert summaries["legacy"]["parameters_outside_section"] > 0
