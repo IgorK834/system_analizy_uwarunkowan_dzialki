@@ -383,3 +383,87 @@ def roof_polarity(text: str, start: int, end: int) -> RoofPolarity:
     if verdict == "excluded" and _LATER_EXCEPTION.match(text, end):
         return "exception"
     return verdict
+
+
+# --- przeczenie przy kącie dachu ----------------------------------------------------------
+# ``zakaz dachów płaskich o kącie do 12°`` nie dopuszcza kąta 12°. Zakaz z kąta nie tworzy przeciwnej granicy
+# (``poniżej 30°`` nie daje minimum) — wartość po prostu nie powstaje.
+
+# ``nie może / nie mogą / nie należy`` z porównaniem to zwykła granica (``nie może przekraczać 45°``), nie zakaz.
+_ANGLE_LIMIT: Final[re.Pattern[str]] = re.compile(r"przekr\w+|przewyższ\w+|większ\w+|mniejsz\w+|wyższ\w+|niższ\w+", re.IGNORECASE)
+_SOFT_NEGATION: Final[re.Pattern[str]] = re.compile(r"nie\s+(?:może|mogą|należy)", re.IGNORECASE)
+_ANGLE_PERMITTING: Final[re.Pattern[str]] = re.compile(r"(?<!nie )\b(?:należy|wymaga\w*|dopuszczaln\w*)", re.IGNORECASE)
+_ROOF_WORD: Final[re.Pattern[str]] = re.compile(r"\b(?:dach|połac)\w*", re.IGNORECASE)
+_ANGLE_BREAK: Final[re.Pattern[str]] = re.compile(
+    r";|§|(?<!\bmin)(?<!\bmax)(?<!\bmaks)(?<!\bok)(?<!\bust)(?<!\bpkt)(?<!\blit)(?<!\bnr)(?<!\btj)(?<!\bnp)\.(?=\s)"
+    r"|\n\s*(?=[-–—•᠆\xad]\s|[a-z]\)|\d+[).])"
+    # Przecinek nie przerywa dopowiedzenia o kącie (``, o kącie do 12°``) ani wyliczenia dachów w dopełniaczu.
+    rf"|,(?!\d)(?!\s*(?:(?:o|których)\s+(?:\w+\s+){{0,2}}?(?:kąt|kąc|nachyleni|pochyleni|spad)"
+    rf"|(?:(?:i|oraz|lub|albo)\s+)?(?:dachów\b|(?:{_STEMS})\w*(?:ych|ich)\b)))",
+    re.IGNORECASE,
+)
+_ANGLE_PREDICATE: Final[re.Pattern[str]] = re.compile(r"\s*\)?" + _PREDICATE.pattern, re.IGNORECASE)
+
+
+def _angle_governed(before: str) -> RoofPolarity:
+    """Czy tekst przed wartością kąta (w obrębie zdania) zakazuje dachu o tym kącie."""
+    breaks = list(_ANGLE_BREAK.finditer(before))
+    clause = before[breaks[-1].end() :] if breaks else before
+    negation = None
+    for negation in _PROHIBITING_RE.finditer(clause):
+        pass
+    if negation is None or _NOT_INTRODUCED.search(clause[: negation.start()]):
+        return "allowed"
+    bridge = clause[negation.end() :]
+    if _PERMITTING.search(bridge) or _ANGLE_PERMITTING.search(bridge) or _LIFTED.search(bridge):
+        return "allowed"
+    if _SOFT_NEGATION.match(negation.group(0)) and _ANGLE_LIMIT.search(bridge):
+        return "allowed"
+    roof = None
+    for roof in _ROOF_WORD.finditer(bridge):
+        pass
+    # ``zakaz lukarn w dachach o kącie …``: dach jest miejscem, nie przedmiotem zakazu.
+    if roof is not None and _PLACE.search(bridge[: roof.start()]):
+        return "allowed"
+    subject = bridge[: roof.start()] if roof is not None else bridge
+    if _OTHER_OBJECT.search(subject) and not (roof is not None and _JOINED_OBJECT.search(subject)):
+        return "allowed"
+    return "exception" if _EXCEPTION_RE.search(clause) else "excluded"
+
+
+def roof_angle_polarity(text: str, start: int, end: int) -> RoofPolarity:
+    """Czy zapis kąta dachu w ``[start, end)`` opisuje dach dopuszczony.
+
+    ``exception`` — zakaz z wyjątkiem (wartość do weryfikacji); ``excluded`` — kąt dachu zakazanego.
+    """
+    verdict = _angle_governed(text[max(0, start - 300) : start])
+    if verdict == "allowed":
+        if _ANGLE_PREDICATE.match(text, end):
+            # ``reklamy na dachach o kącie do 12° są zakazane`` — orzeczenie nie dotyczy dachu.
+            before = text[max(0, start - 300) : start]
+            breaks = list(_ANGLE_BREAK.finditer(before))
+            own = before[breaks[-1].end() :] if breaks else before
+            roof = _ROOF_WORD.search(own)
+            if not _OTHER_OBJECT.search(own) and not (roof is not None and _PLACE.search(own[: roof.start()])):
+                verdict = "excluded"
+        else:
+            clauses = split_clauses(text)
+            clause = next((c for c in reversed(clauses) if c.marker_start <= start), clauses[0])
+            own = text[clause.start : start]
+            heads = []
+            parent = clause.parent
+            while parent is not None:
+                heads.append(clauses[parent])
+                parent = clauses[parent].parent
+            if not heads and clauses[0].rank == -1 and clause.rank >= 0:
+                heads.append(clauses[0])
+            for ancestor in heads:
+                head = text[ancestor.start : ancestor.end].rstrip()
+                if not head.endswith(":"):
+                    continue
+                verdict = _angle_governed(f"{head} {own.lstrip()}".replace("\n", " "))
+                if verdict != "allowed":
+                    break
+    if verdict == "excluded" and _LATER_EXCEPTION.match(text, end):
+        return "exception"
+    return verdict

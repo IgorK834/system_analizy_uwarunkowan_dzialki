@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Collection, Sequence
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from typing import Final, Literal
 
@@ -95,7 +96,7 @@ from app.shared.numbers import (
 )
 from app.shared.zone_symbol import case_matters, split_symbol_range_token
 
-ENGINE_VERSION: Final[str] = f"quantity-engine/1.4+{LEXICON_VERSION}"
+ENGINE_VERSION: Final[str] = f"quantity-engine/1.5+{LEXICON_VERSION}"
 
 STRATEGY_ADJECTIVE: Final[str] = "adjective"
 STRATEGY_MAX_MIN_NOUN: Final[str] = "max_min_noun"
@@ -192,6 +193,8 @@ _PARKING_COUNT: Final[re.Pattern[str]] = re.compile(
 PARKING_BASE_FLAG: Final[str] = "parking_base_unverified"
 # Adres wiersza gołym symbolem jest wątpliwy: wartość zostaje, ale wymaga weryfikacji.
 ZONE_ROW_UNVERIFIED_FLAG: Final[str] = "zone_row_unverified"
+# Kąt dachu z zakazu z wyjątkiem (``roof_lists.roof_angle_polarity``): wartość zostaje, ale wymaga weryfikacji.
+ROOF_EXCEPTION_FLAG: Final[str] = "roof_prohibition_exception"
 
 
 def _parking_unit(per: str) -> tuple[str, bool]:
@@ -448,6 +451,28 @@ def _is_symbol_token(token: str) -> bool:
     return uppercase >= 2 or (uppercase >= 1 and any(char.isdigit() for char in token))
 
 
+# Symbol jednoliterowy (``W``, ``C``) wygląda jak przyimek albo znacznik listy, więc jest członem listy tylko, gdy to
+# żądana strefa, stoi wielką literą po „symbol…” albo po innym członie listy (przecinek, „i”, „oraz”) i sam domyka
+# człon. Ustalenie należy do jednego wywołania ``extract_quantities``.
+_ONE_LETTER_TARGET: ContextVar[str | None] = ContextVar("quantity_one_letter_target", default=None)
+_ONE_LETTER_AFTER_WORD: Final[re.Pattern[str]] = re.compile(r"\bsymbol\w*\s*:?\s*$", re.IGNORECASE)
+_ONE_LETTER_AFTER_MEMBER: Final[re.Pattern[str]] = re.compile(r"(?:,|\boraz\b|\blub\b|\bi\b)\s*$", re.IGNORECASE)
+_ONE_LETTER_CLOSES: Final[re.Pattern[str]] = re.compile(
+    r"[ \t]*(?:[,;:]|\.(?!\w)|[–—]|-(?=\s)|\n\s*(?=[-–—•᠆\xad§]|[a-z]\)|\d+[).])|$|(?:i|oraz|lub)\s+(?=\d*[A-ZĄĆĘŁŃÓŚŹŻ]))"
+)
+
+
+def _is_one_letter_member(rest: str, start: int, end: int, listed: bool) -> bool:
+    """Czy litera w ``rest[start:end]`` (kropkę końcową pomija wołający) jest żądaną strefą w liście stref."""
+    target = _ONE_LETTER_TARGET.get()
+    token = rest[start:end].rstrip(".")
+    if target is None or len(token) != 1 or not token.isupper() or token.casefold() != target:
+        return False
+    before = rest[:start]
+    introduced = _ONE_LETTER_AFTER_MEMBER.search(before) if listed else _ONE_LETTER_AFTER_WORD.search(before)
+    return introduced is not None and _ONE_LETTER_CLOSES.match(rest, start + 1) is not None
+
+
 _SYMBOL_SEPARATOR: Final[re.Pattern[str]] = re.compile(
     r"\s*(?P<sep>,|\boraz\b|\blub\b|\bi\b|[–—−-]|\bdo\b)\s*(?=\S)", re.IGNORECASE
 )
@@ -471,7 +496,10 @@ def _parse_symbol_list(
             joined = token + broken.group("tok").rstrip(".")
             if "\n" in rest[token_end : broken.start("tok")] and split_symbol_range_token(joined) is not None:
                 token, token_end = joined, broken.end()
-        if not accepts(token):
+        one_letter = accepts is _is_symbol_token and _is_one_letter_member(
+            rest, token_match.start("tok"), token_end, bool(symbols or ranges)
+        )
+        if not accepts(token) and not one_letter:
             break
         cursor = token_end
         separator = _SYMBOL_SEPARATOR.match(rest, cursor)
@@ -480,7 +508,10 @@ def _parse_symbol_list(
         hyphen_range = split_symbol_range_token(token)
         if hyphen_range is not None:  # ``1MNU-20MNU`` bez odstępów: jeden token, ale przedział stref
             ranges.append(hyphen_range)
-            if separator is None or following is None or not accepts(follower):
+            if separator is None or following is None or not (
+                accepts(follower)
+                or (accepts is _is_symbol_token and _is_one_letter_member(rest, following.start("tok"), following.end(), True))
+            ):
                 break
             cursor = separator.end()
             continue
@@ -494,12 +525,18 @@ def _parse_symbol_list(
             cursor = following.end()
             separator = _SYMBOL_SEPARATOR.match(rest, cursor)
             following = _SYMBOL_TOKEN.match(rest, separator.end()) if separator is not None else None
-            if separator is None or following is None or not accepts(following.group("tok").rstrip(".")):
+            if separator is None or following is None or not (
+                accepts(following.group("tok").rstrip("."))
+                or (accepts is _is_symbol_token and _is_one_letter_member(rest, following.start("tok"), following.end(), True))
+            ):
                 break
             cursor = separator.end()
             continue
         symbols.append(token)
-        if separator is None or following is None or not accepts(follower):
+        if separator is None or following is None or not (
+            accepts(follower)
+            or (accepts is _is_symbol_token and _is_one_letter_member(rest, following.start("tok"), following.end(), True))
+        ):
             break
         cursor = separator.end()
     return symbols, ranges, cursor
@@ -1412,6 +1449,15 @@ def extract_quantities(
     z zapisanym ``scope_symbols``; z nim — wartości przypisane do INNYCH stref trafiają do
     ``dropped`` (``other_zone``). ``families`` zawęża wynik do wybranych rodzin parametrów.
     """
+    target = "".join((target_symbol or "").split())
+    token = _ONE_LETTER_TARGET.set(target.casefold() if len(target) == 1 and target.isalpha() else None)
+    try:
+        return _extract(text, target_symbol, families)
+    finally:
+        _ONE_LETTER_TARGET.reset(token)
+
+
+def _extract(text: str, target_symbol: str | None, families: Collection[str] | None) -> QuantityExtraction:
     masked = mask_text(text)
     clauses = split_clauses(text)
     result = QuantityExtraction()
@@ -1441,12 +1487,33 @@ def extract_quantities(
             all_matches.append((match, clause))
 
     kept = _apply_zone_scope(text, clauses, all_matches, target_symbol, result, per_clause_atoms)
+    kept = _allowed_roof_angles(text, kept, result)
     for match in kept:
         if wanted is None or match.family in wanted:
             result.matches.append(match)
     order = {name: index for index, name in enumerate(PARAMETER_ORDER)}
     result.matches.sort(key=lambda m: (order.get(m.parameter, len(order)), m.start, m.end))
     return result
+
+
+def _allowed_roof_angles(text: str, matches: list[QuantityMatch], result: QuantityExtraction) -> list[QuantityMatch]:
+    """Bez kątów dachów zakazanych; zakaz z wyjątkiem zostaje do weryfikacji."""
+    # Import w funkcji: ``roof_lists`` korzysta z ``split_clauses`` tego modułu.
+    from app.modules.planning.domain.roof_lists import roof_angle_polarity
+
+    kept: list[QuantityMatch] = []
+    for match in matches:
+        if match.family != FAMILY_ROOF:
+            kept.append(match)
+            continue
+        polarity = roof_angle_polarity(text, match.start, match.end)
+        if polarity == "excluded":
+            result.dropped.append(DroppedQuantity(match.start, match.end, "prohibited_roof", match.raw_value))
+        elif polarity == "exception":
+            kept.append(replace(match, flags=(*match.flags, ROOF_EXCEPTION_FLAG)))
+        else:
+            kept.append(match)
+    return kept
 
 
 def _inherited_noun(
@@ -2195,6 +2262,7 @@ def find_quantities(
 __all__ = [
     "BASE_CONFIDENCE",
     "ENGINE_VERSION",
+    "ROOF_EXCEPTION_FLAG",
     "ZONE_ROW_UNVERIFIED_FLAG",
     "is_bare_symbol",
     "range_contains",

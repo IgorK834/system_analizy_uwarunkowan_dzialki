@@ -2202,3 +2202,27 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - Zbiory: `legacy` precision 1,000, recall 0,932 (bez zmian), `source_consistent` 0,791 → 0,797.
 - **Koszt:** kąt dachu w 11 strefach (Bielsko-Biała, Krzemieniewo, Ostrów, Warszawa, Kraków Kleparz) ma pasmo `high` zamiast
   `low`, bo jego pewność (0,924 → 0,939) przekracza nowy próg. Te wartości nadal są oznaczone do ręcznej weryfikacji.
+
+## 2026-12-30 — kąt z zakazu o dachu i strefy o symbolu jednoliterowym (parser MPZP 3.12)
+
+- Parser `mpzp-parser/3.12-det` (bloki `3.12-det+scope.6`), `quantity-engine/1.5`.
+- **Kąt dachu zakazanego** (`roof_lists.roof_angle_polarity`, filtr w `quantity_engine`, oba tryby): „zakaz dachów płaskich
+  o kącie do 12°” nie daje `roof_angle_*`. Zakaz musi dotyczyć dachu albo jego kąta w tym samym członie zdania, stać za
+  wartością („… są zakazane”) albo w pozycji nadrzędnej zakończonej dwukropkiem. Wartość zostaje, gdy zakaz dotyczy czegoś
+  innego (reklam, blachy, lukarn, „na dachach”) albo innego członu; „nie może przekraczać …” to zwykła granica; zakaz
+  z wyjątkiem daje wartość do ręcznej weryfikacji (flaga `roof_prohibition_exception`). Przeciwnej granicy z zakazu
+  („poniżej 30°” → minimum) się nie tworzy.
+- **Symbol jednoliterowy** (`quantity_engine._is_one_letter_member`): litera jest członem listy stref tylko, gdy to żądana
+  strefa, stoi wielką literą po „symbol…” albo po innym członie (przecinek, „i”, „oraz”, „lub”) i sama domyka człon.
+- Porównanie wszystkich stref tekstów w repozytorium (przed i po): w `legacy` Pisz W dostaje minimalną powierzchnię
+  działki 15 m², a C 400 m² (zgodnie z § o działkach; do ręcznej weryfikacji); żadna inna wartość się nie zmieniła.
+  Tryb `blocks`/`v3` tych list w Piszu strefom nie przypisuje (bez zmian, także dla innych stref). Kątów dachu z zakazu
+  na tekstach w repozytorium nie ma.
+- Zbiory: `legacy` precision 1,000, recall 0,932, realne uchwały 0,9182; `v3` 1,000 / 1,000, 0,9727 (bez zmian).
+  Kalibracja przeliczona do pliku roboczego jest identyczna z artefaktem; zamrożony zapis trybów bez zmian.
+- **Nie naprawione:** strefy W i C w Piszu mają w `legacy` także wartości wielu innych stref (błąd wcześniejszy; wszystkie
+  do ręcznej weryfikacji).
+- Ograniczenia: inna litera niż żądana nadal ucina listę (w liście „W, C” strefa C nie jest czytana); przedziały
+  liter („A–C”) nie są rozpoznawane; lista złożona z samej cudzej litery nie ogranicza wartości dla innych stref (jak dotąd);
+  kandydaci modelu (`hybrid`) nie przechodzą przez filtr kąta. Dopowiedzenie po przecinku („zakaz dachów mansardowych,
+  o kącie 30–45°”) jest czytane jako część zakazu, więc taki kąt nie powstanie.

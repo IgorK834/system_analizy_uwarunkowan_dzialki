@@ -98,7 +98,9 @@ logger = logging.getLogger(__name__)
 # zaczętej tym samym przyimkiem, gdy lista jest domknięta i nie stoi przed nią wartość.
 # ``3.11-det``: ``legacy`` czyta segmenty strefy w kolejności dokumentu od początku §, a wartości bierze tylko
 # z segmentów wybranych, więc punkty z następnej strony nie tracą nagłówka z listą stref.
-MPZP_PARSER_VERSION = "mpzp-parser/3.11-det"
+# ``3.12-det`` (``quantity-engine/1.5``): kąt zakazanego dachu nie jest wartością, a żądany symbol jednoliterowy
+# (``W``, ``C``) bywa członem listy stref.
+MPZP_PARSER_VERSION = "mpzp-parser/3.12-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.
