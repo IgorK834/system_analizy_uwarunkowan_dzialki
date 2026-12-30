@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field, replace
 from typing import Final, Literal
 
+from app.modules.planning.domain.reference_mentions import mention_role
 from app.services.mpzp_parser_extract import TextExtractionResult
 from app.shared.zone_symbol import (
     ZoneSymbolDictionary,
@@ -116,6 +117,10 @@ def segment_at(segments: list[DocumentSegment], position: int | None) -> Documen
 
 
 _STARTS_PARAGRAPH: Final[re.Pattern[str]] = re.compile(r"§\s*\d")
+# Nagłówek § w środku segmentu (``§ 7 1. Dla terenu …``), a nie przełamane w wierszu odwołanie (``§ 15 pkt 5``).
+_SECTION_HEADING: Final[re.Pattern[str]] = re.compile(
+    r"^[ \t]*§\s*\d+\w*\.?(?=\s+(?:\d+\.\s|[A-ZĄĆĘŁŃÓŚŹŻ]))", re.MULTILINE
+)
 
 
 def reading_segments(segments: list[DocumentSegment], selected: set[str]) -> list[DocumentSegment]:
@@ -138,6 +143,53 @@ def reading_segments(segments: list[DocumentSegment], selected: set[str]) -> lis
             read.extend(context)
             context = []
     return read
+
+
+def without_reference_sections(
+    segments: list[DocumentSegment], zone_symbol: str
+) -> tuple[list[DocumentSegment], set[str]]:
+    """``(segmenty bez §, które wymieniają strefę tylko jako punkt odniesienia, segmenty z § niepewnym)``.
+
+    Rozstrzyga cały § (``domain/reference_mentions``), także ciągnący się przez kilka stron: następna strona
+    paragrafu z adresem strefy zostaje jej przepisem, a dwa paragrafy z jednej strony są oceniane osobno.
+    """
+    offsets: dict[str, int] = {}
+    parts: list[str] = []
+    boundaries: set[int] = {0}
+    cursor = 0
+    for segment in segments:
+        if segment.source != "paragraph":
+            continue
+        offsets[segment.segment_id] = cursor
+        if _STARTS_PARAGRAPH.match(segment.text):
+            boundaries.add(cursor)
+        boundaries.update(cursor + match.start() for match in _SECTION_HEADING.finditer(segment.text))
+        parts.append(segment.text)
+        cursor += len(segment.text) + 1
+    text = "\n".join(parts)
+    edges = sorted(boundaries) + [len(text)]
+    units = [(low, high, mention_role(text[low:high], zone_symbol)) for low, high in zip(edges, edges[1:])]
+
+    kept: list[DocumentSegment] = []
+    doubtful: set[str] = set()
+    for segment in segments:
+        if segment.segment_id not in offsets:
+            role = mention_role(segment.text, zone_symbol)
+            pieces = [segment.text] if role != "reference" else []
+            roles = {role}
+        else:
+            start = offsets[segment.segment_id]
+            end = start + len(segment.text)
+            inside = [(max(low, start), min(high, end), role) for low, high, role in units if low < end and high > start]
+            pieces = [text[low:high].strip() for low, high, role in inside if role != "reference"]
+            roles = {role for _low, _high, role in inside}
+        if "doubt" in roles:
+            doubtful.add(segment.segment_id)
+        if "reference" not in roles:
+            kept.append(segment)
+        elif joined := "\n".join(piece for piece in pieces if piece):
+            kept.append(replace(segment, text=joined))
+    return kept, doubtful
 
 
 def segment_document(text_result: TextExtractionResult) -> list[DocumentSegment]:

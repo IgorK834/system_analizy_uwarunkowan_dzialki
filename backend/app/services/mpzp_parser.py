@@ -100,7 +100,9 @@ logger = logging.getLogger(__name__)
 # z segmentów wybranych, więc punkty z następnej strony nie tracą nagłówka z listą stref.
 # ``3.12-det`` (``quantity-engine/1.5``): kąt zakazanego dachu nie jest wartością, a żądany symbol jednoliterowy
 # (``W``, ``C``) bywa członem listy stref.
-MPZP_PARSER_VERSION = "mpzp-parser/3.12-det"
+# ``3.13-det``: w trybie ``legacy`` § wymieniający strefę tylko jako punkt odniesienia (``od drogi 1KDW``) nie daje
+# jej wartości.
+MPZP_PARSER_VERSION = "mpzp-parser/3.13-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.

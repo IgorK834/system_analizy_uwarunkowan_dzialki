@@ -51,7 +51,8 @@ def test_blocks_mode_does_not_take_mn11_heights_from_the_neighbouring_zone_pages
     blocks, _ = _parse("krakow_morelowa", ["MN.11"], "blocks")
     legacy_pages = {p.page_number for p in _zone(legacy, "MN.11").parameters if p.name == "max_building_height_m"}
     block_pages = {p.page_number for p in _zone(blocks, "MN.11").parameters if p.name == "max_building_height_m"}
-    assert block_pages == {19} and block_pages != legacy_pages  # tryb dotychczasowy sięga po strony innych stref
+    # Tryb dotychczasowy brał też 5 m z § innej strefy (MN.11 tylko jako obsługiwana); od reguły punktu odniesienia nie.
+    assert block_pages == legacy_pages == {19}
     assert all(p.page_number == 19 for p in _zone(blocks, "MN.11").parameters if p.scope_kind == "zone_section" and p.char_start is not None)
 
 

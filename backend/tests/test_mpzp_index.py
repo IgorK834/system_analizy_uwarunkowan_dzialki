@@ -128,9 +128,9 @@ def test_contested_values_land_in_the_review_queue_with_their_reasons(db: Sessio
     run_index(db, source, spec)
     repo = PostgresMpzpIndexRepository(db)
     queue = [item for item in repo.review_queue(limit=200) if item.act_key == spec.act_key]
-    # Dwie sprzeczne wartości maksimum i jedno minimum tuż pod progiem pewności 0,93376 (kara za symbole odkryte w dokumencie).
-    assert sorted(item.parameter_name for item in queue) == ["roof_angle_max_deg", "roof_angle_max_deg", "roof_angle_min_deg"]
-    assert all(("conflict" in item.review_flags) == (item.parameter_name == "roof_angle_max_deg") for item in queue)
+    # Dwie sprzeczne wartości maksimum; minimum 35° ma pewność nad progiem, więc nie trafia do kolejki.
+    assert [item.parameter_name for item in queue] == ["roof_angle_max_deg", "roof_angle_max_deg"]
+    assert all("conflict" in item.review_flags for item in queue)
     assert all(item.quote and item.page_number == 8 for item in queue)
 
 
@@ -279,7 +279,7 @@ def band_differences(request_zones: list[Any], index_zones: list[Any]) -> list[t
 # Jedyna wartość, którą kara za symbol odkryty w dokumencie przenosi pod próg pasma „high”: indeks jest tu ostrożniejszy niż żądanie.
 KNOWN_BAND_DIFFERENCES: dict[str, list[tuple[Any, ...]]] = {
     LEGNICA: [],
-    CZARNY_BOR: [("1MN", "roof_angle_min_deg", 35.0, "high", "low")],
+    CZARNY_BOR: [("1MN", "roof_angle_max_deg", 45.0, "high", "low")],
 }
 
 
@@ -432,12 +432,12 @@ def test_publication_policy_can_hide_values_that_still_need_review(db: Session, 
     source.register(spec.document_url, CZARNY_BOR)
     run_index(db, source, spec)
     shown = mpzp_index.read_indexed_act(db, spec.act_key)
-    assert shown is not None and shown.info.needs_review_served == 3 and shown.source.manual_review_required
+    assert shown is not None and shown.info.needs_review_served == 2 and shown.source.manual_review_required
     monkeypatch.setattr(settings, "mpzp_index_show_needs_review", False)
     hidden = mpzp_index.read_indexed_act(db, spec.act_key)
-    assert hidden is not None and hidden.info.hidden_values == 3 and hidden.info.needs_review_served == 0
+    assert hidden is not None and hidden.info.hidden_values == 2 and hidden.info.needs_review_served == 0
     assert zone_values(hidden.parsed.zones, "1MN", "roof_angle_max_deg") == []
-    assert zone_values(hidden.parsed.zones, "1MN", "roof_angle_min_deg") == []
+    assert zone_values(hidden.parsed.zones, "1MN", "roof_angle_min_deg") == zone_values(shown.parsed.zones, "1MN", "roof_angle_min_deg")
     assert zone_values(hidden.parsed.zones, "1MN", "min_plot_area_m2") == [1200.0]
 
 
@@ -469,7 +469,7 @@ def test_cli_indexes_lists_and_reviews(db: Session, capsys: pytest.CaptureFixtur
     assert code == 0 and payload["results"][0]["action"] == "new_act" and payload["failed"] == 0
     code, listing = mpzp_index_cli.run(["review-list", "--teryt-prefix", "1261059", "--limit", "200"], session_factory=SessionLocal)
     entries = [item for item in listing["entries"] if item["act_key"] == spec.act_key]
-    assert code == 0 and len(entries) == 3
+    assert code == 0 and len(entries) == 2
     code, decision = mpzp_index_cli.run(
         ["review", "approve", str(entries[0]["value_id"]), "--actor", "anna", "--reason", "zgodne z cytatem"], session_factory=SessionLocal
     )

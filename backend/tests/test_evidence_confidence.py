@@ -65,8 +65,10 @@ def test_there_is_no_field_for_the_self_assessment_of_a_language_model() -> None
 
 
 def test_probability_is_bounded_and_every_risk_feature_lowers_it() -> None:
-    base = ec.probability(ec.ConfidenceFeatures(scope_kind="zone_section", extraction_method="pdf_text"), ARTIFACT)
-    assert ec.PROBABILITY_FLOOR <= base <= ec.PROBABILITY_CEILING
+    # Najpewniejszy zapis dochodzi do górnego ograniczenia, więc wpływ ryzyka mierzymy na zapisie tuż pod nim (``bare``).
+    common = {"scope_kind": "zone_section", "extraction_method": "pdf_text", "strategy": "bare"}
+    base = ec.probability(ec.ConfidenceFeatures(**common), ARTIFACT)  # type: ignore[arg-type]
+    assert ec.PROBABILITY_FLOOR <= base < ec.PROBABILITY_CEILING
     for risk, kwargs in {
         "ocr": {"extraction_method": "ocr"},
         "quote": {"quote_verified": False},
@@ -75,7 +77,7 @@ def test_probability_is_bounded_and_every_risk_feature_lowers_it() -> None:
         "inferred": {"symbols_inferred": True},
         "fallback": {"scope_kind": "fallback", "scope_strategy": 0},
     }.items():
-        features = ec.ConfidenceFeatures(**{"scope_kind": "zone_section", "extraction_method": "pdf_text", **kwargs})  # type: ignore[arg-type]
+        features = ec.ConfidenceFeatures(**{**common, **kwargs})  # type: ignore[arg-type]
         assert ec.probability(features, ARTIFACT) < base, risk
 
 

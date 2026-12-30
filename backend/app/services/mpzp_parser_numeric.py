@@ -50,6 +50,7 @@ from app.services.mpzp_parser_segment import (
     ZoneSectionResult,
     reading_segments,
     segment_at,
+    without_reference_sections,
 )
 
 logger = logging.getLogger(__name__)
@@ -257,6 +258,8 @@ def extract_numeric_parameters(
     # Kolejność kandydatów (ranking) decyduje, które z powtórzeń wartości daje dowód; tekst czytany jest jednak
     # w kolejności dokumentu, bo nagłówek z listą stref musi stać przed swoimi punktami.
     ranks = {candidate.segment_id: rank for rank, candidate in enumerate(zone_section.candidates)}
+    # § wymieniający strefę tylko jako punkt odniesienia nie daje wartości.
+    segments, doubtful = without_reference_sections(segments, zone_symbol)
     reading = reading_segments(segments, set(ranks))
     if not reading:
         return []
@@ -288,4 +291,7 @@ def extract_numeric_parameters(
         own = [(rank, match) for match in matches if (rank := rank_of(match)) is not None]
         ordered = [match for _rank, match in sorted(own, key=lambda item: item[0])]
         parameters.extend(_make_parameters(name, unit, ordered, page_number, place))
-    return parameters
+    return [
+        parameter.model_copy(update={"manual_review_required": True}) if parameter.segment_id in doubtful else parameter
+        for parameter in parameters
+    ]

@@ -47,6 +47,9 @@ Przegląd różnic: wersja parsera, pewność i skrót kalibracji; pasmo kątów
 
 2026-12-30, ``mpzp-parser/3.12-det`` — kąt zakazanego dachu i symbole jednoliterowe. Przegląd różnic: tylko wersja parsera.
 
+``mpzp-parser/3.13-det`` — strefa tylko jako punkt odniesienia i nowa kalibracja. Przegląd różnic: wersja parsera,
+pewność i skrót kalibracji; dwie wartości ``blocks`` z Łodzi ``low`` → ``high``.
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """

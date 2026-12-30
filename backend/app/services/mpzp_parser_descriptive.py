@@ -39,7 +39,12 @@ from app.modules.planning.domain.quantity_engine import find_quantities
 from app.modules.planning.domain.quantity_lexicon import FAMILY_RETAIL
 from app.schemas.mpzp import MpzpParameter
 from app.shared.zone_symbol import find_zone_symbol_mentions
-from app.services.mpzp_parser_segment import DocumentSegment, ZoneSectionResult, segment_at
+from app.services.mpzp_parser_segment import (
+    DocumentSegment,
+    ZoneSectionResult,
+    segment_at,
+    without_reference_sections,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -178,6 +183,8 @@ def extract_descriptive_parameters(
     wspólny silnik opisowy (``describe_text``). Stronę i segment parametru wyznacza
     położenie dopasowania w sklejonym tekście (``segment_at``).
     """
+    # § wymieniający strefę tylko jako punkt odniesienia wypada przed odczytem (silnik łączy powtórzenia).
+    segments, doubtful = without_reference_sections(segments, zone_symbol)
     segment_by_id = {segment.segment_id: segment for segment in segments}
     relevant_segments = [
         segment_by_id[candidate.segment_id]
@@ -198,6 +205,8 @@ def extract_descriptive_parameters(
         # Segment i strona z miejsca ustalenia, nie z wyszukiwania cytatu w tekście dokumentu.
         segment = segment_at(relevant_segments, described.start)
         parameter = _parameter(described, (segment.page_number if segment is not None else None) or page_number)
+        if segment is not None and segment.segment_id in doubtful:
+            parameter = parameter.model_copy(update={"manual_review_required": True})
         parameters.append(
             parameter.model_copy(update={"segment_id": segment.segment_id}) if segment is not None else parameter
         )

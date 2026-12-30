@@ -396,7 +396,9 @@ def test_symbols_discovered_in_the_text_are_a_feature_not_a_fixed_multiplier() -
     warning = MpzpParserWarning(stage="segment_document", code="ZONE_SYMBOLS_INFERRED", message="m", severity="warning")
     inferred = _validated(_parameter(), warnings=[warning])
     assert inferred.confidence < _validated(_parameter()).confidence
-    assert inferred.confidence_features["symbols_inferred"] is True and inferred.manual_review_required is True
+    assert inferred.confidence_features["symbols_inferred"] is True
+    # O ręcznej weryfikacji rozstrzyga próg artefaktu, a nie sama cecha.
+    assert inferred.manual_review_required == (inferred.confidence < evidence_confidence.current_artifact().review_threshold)
 
 
 def test_missing_page_number_is_no_longer_a_separate_penalty() -> None:
@@ -407,7 +409,9 @@ def test_missing_page_number_is_no_longer_a_separate_penalty() -> None:
 def test_conflict_candidates_always_need_review_and_conditional_values_do_not_by_themselves() -> None:
     zone = MpzpZoneResult(zone_symbol="MN", parameters=[_parameter(normalized_value=9.0), _parameter(normalized_value=12.0)])
     candidates = validate_mpzp_result(MpzpParseResult(status="complete", zones=[zone])).zones[0].parameters
-    assert all(p.manual_review_required and p.confidence_band == "low" and p.value_kind == "conflict" for p in candidates)
+    assert all(p.manual_review_required and p.value_kind == "conflict" for p in candidates)
+    # Sprzeczność obniża pewność, ale pasmo wynika z progu; ręczna weryfikacja jest zawsze.
+    assert all(p.confidence < _validated(_parameter()).confidence for p in candidates)
     block_scoped = _parameter(
         value_kind="conditional", scope_kind="zone_section", scope_strategy=3, scope_confidence=0.9,
         extraction_strategy="adjective",

@@ -2163,8 +2163,7 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 ### Pozostałe ograniczenie
 
 - Cudze wartości 30MNu, 3MWU i 7MWu w Piszu naprawiono w 3.11 (sekcja niżej).
-- `legacy` nadal daje strefie wartości z paragrafów, w których jest ona tylko punktem odniesienia („od drogi
-  1KDW”, „od strony terenu Uk.1”), m.in. drogi w Legnicy, Warszawie i Łodzi.
+- Wartości stref będących tylko punktem odniesienia naprawiono w 3.13 (sekcja niżej).
 
 ## 2026-12-29 — rodzaj dachu w podpunktach pod nagłówkiem (`descriptive/7`)
 
@@ -2226,3 +2225,30 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   liter („A–C”) nie są rozpoznawane; lista złożona z samej cudzej litery nie ogranicza wartości dla innych stref (jak dotąd);
   kandydaci modelu (`hybrid`) nie przechodzą przez filtr kąta. Dopowiedzenie po przecinku („zakaz dachów mansardowych,
   o kącie 30–45°”) jest czytane jako część zakazu, więc taki kąt nie powstanie.
+
+## 2026-12-30 — strefa wymieniona tylko jako punkt odniesienia (parser MPZP 3.13)
+
+- Parser `mpzp-parser/3.13-det` (bloki `3.13-det+scope.6`).
+- Przyczyna: `legacy` czytał dla strefy każdy segment, który ją wymienia, także jako punkt odniesienia („6 m od drogi
+  1KDW”, „od strony terenu Uk.1”, „obsługa terenu z dróg 1KDD”, „do obsługi działek w terenach MN.3”).
+- Reguła (`domain/reference_mentions`, `without_reference_sections`): „§”, w którym każda wzmianka strefy jest punktem
+  odniesienia, nie daje jej wartości. Strefa wymieniona w tym „§” także jako adres zachowuje wartości jak dotąd;
+  nierozpoznany zapis uchodzi za adres, a niepewny („od 1KDW”, „wzdłuż drogi”, „poprzez drogi”) zostawia wartość
+  z `manual_review_required`. Jednostką jest „§” (także przez kilka stron, dwa „§” na stronie osobno). `v3` bez zmian.
+- Przegląd stref wszystkich tekstów w repozytorium: 476 usuniętych wartości w 45 strefach `legacy` (Kraków Bieńczyce
+  i Morelowa, Łódź, Warszawa Falenica, Legnica, Góra Kalwaria, Libertów, Kleparz), nic nie dodano ani nie zmieniono.
+  Test trybu blokowego dla MN.11 oczekuje teraz tej samej strony w obu trybach.
+- Zbiory: `legacy` precision 1,000, recall 0,932, realne uchwały 0,9182 (parametry poza sekcją strefy 152 → 119);
+  `v3` 1,000 / 1,000, 0,9727.
+- Kalibracja przeliczona, zatwierdzona przez właściciela 2026-12-30: próg `high` 0,93265 → 0,94713, próba 240 → 232 (błędy
+  14 → 6), nowe wagi; zbiór `final` ECE 0,0387 → 0,0244, Brier 0,0083 → 0,0088.
+- Skutek progu na tekstach w repozytorium: w `legacy` 73 wartości `low` → `high`, oznaczenie do ręcznej weryfikacji zostaje;
+  w `v3` 73 `low` → `high` i 28 kątów dachu `high` → `low`, z czego 20 (Pisz) dopiero teraz wymaga ręcznej weryfikacji.
+- Gdy symbole stref są odkryte w tekście (bez mapy), żadna wartość z tekstów w repozytorium nie traci oznaczenia. W indeksie
+  aktów (`v3`) do kolejki przeglądu trafia 58 wartości więcej, a jedna mniej (Czarny Bór, 1MN, minimum 35°).
+- **Uwaga o kalibracji:** z danych zniknęły przykłady błędnych wartości sprzecznych, więc wagi sprzeczności i wielu kandydatów
+  wróciły do wartości wstępnych; 6 błędów to mała próba. Ręczna weryfikacja wartości sprzecznych jest stała i od progu nie zależy.
+  Najpewniejsze zapisy dochodzą do ograniczenia 0,99, więc niejednoznaczna strefa nie obniża ich pewności; ręczna
+  weryfikacja takich wartości też jest stała (`mpzp_parser_validate`).
+- **Nie obsłużone:** wartości z „§”, który strefy nie wymienia albo wymienia ją też jako adres (Libertów: droga KDW
+  nadal dostaje 7 m i dach zabudowy gospodarczej z „§ 6”); zwroty spoza listy.
