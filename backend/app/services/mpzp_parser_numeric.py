@@ -44,7 +44,12 @@ from app.modules.planning.domain.value_conditions import (
 )
 from app.schemas.mpzp import MpzpParameter
 from app.schemas.mpzp import ValueCondition as ValueConditionModel
-from app.services.mpzp_parser_segment import DocumentSegment, ZoneSectionResult, segment_at
+from app.services.mpzp_parser_segment import (
+    DocumentSegment,
+    ZoneSectionResult,
+    reading_segments,
+    segment_at,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -246,31 +251,38 @@ def extract_numeric_parameters(
     stronę pierwszego z nich. Tryb blokowy (``mpzp_parser_blocks``) przypisuje stronę i
     zakres znaków z miejsca każdego dopasowania.
     """
-    segment_by_id = {segment.segment_id: segment for segment in segments}
-    relevant_segments = [
-        segment_by_id[candidate.segment_id]
-        for candidate in zone_section.candidates
-        if candidate.segment_id in segment_by_id
-    ]
-    if not relevant_segments:
+    # Kolejność kandydatów (ranking) decyduje, które z powtórzeń wartości daje dowód; tekst czytany jest jednak
+    # w kolejności dokumentu, bo nagłówek z listą stref musi stać przed swoimi punktami.
+    ranks = {candidate.segment_id: rank for rank, candidate in enumerate(zone_section.candidates)}
+    reading = reading_segments(segments, set(ranks))
+    if not reading:
         return []
+    by_id = {segment.segment_id: segment for segment in reading}
+    page_number = next(
+        (by_id[c.segment_id].page_number for c in zone_section.candidates if c.segment_id in by_id), None
+    )
 
-    combined_text = "\n".join(segment.text for segment in relevant_segments)
-    page_number = relevant_segments[0].page_number
+    combined_text = "\n".join(segment.text for segment in reading)
     spans: list[tuple[int, int]] = []
     cursor = 0
-    for segment in relevant_segments:
+    for segment in reading:
         spans.append((cursor, cursor + len(segment.text)))
         cursor += len(segment.text) + 1  # separator „\n” między segmentami
 
     def place(match: _RawMatch) -> tuple[str | None, int | None]:
         # Segment i strona z miejsca dopasowania, nie z wyszukiwania cytatu w tekście dokumentu.
-        segment = segment_at(relevant_segments, match.start)
+        segment = segment_at(reading, match.start)
         if segment is None:
             return None, page_number
         return segment.segment_id, segment.page_number or page_number
 
+    def rank_of(match: _RawMatch) -> int | None:
+        segment = segment_at(reading, match.start)
+        return ranks.get(segment.segment_id) if segment is not None else None
+
     parameters: list[MpzpParameter] = []
     for name, unit, matches in extract_numeric_matches(combined_text, zone_symbol, tuple(spans)):
-        parameters.extend(_make_parameters(name, unit, matches, page_number, place))
+        own = [(rank, match) for match in matches if (rank := rank_of(match)) is not None]
+        ordered = [match for _rank, match in sorted(own, key=lambda item: item[0])]
+        parameters.extend(_make_parameters(name, unit, ordered, page_number, place))
     return parameters

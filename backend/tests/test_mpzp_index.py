@@ -276,7 +276,7 @@ def band_differences(request_zones: list[Any], index_zones: list[Any]) -> list[t
     ]
 
 
-# Jedyna wartość, którą kara za symbol odkryty w dokumencie przenosi pod próg 0,93376: indeks jest tu ostrożniejszy niż żądanie.
+# Jedyna wartość, którą kara za symbol odkryty w dokumencie przenosi pod próg pasma „high”: indeks jest tu ostrożniejszy niż żądanie.
 KNOWN_BAND_DIFFERENCES: dict[str, list[tuple[Any, ...]]] = {
     LEGNICA: [],
     CZARNY_BOR: [("1MN", "roof_angle_min_deg", 35.0, "high", "low")],

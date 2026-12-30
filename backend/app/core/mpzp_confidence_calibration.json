@@ -1,13 +1,13 @@
 {
   "bands": {
     "high": {
-      "lower": 0.9337632089
+      "lower": 0.9326543968
     },
     "low": {
       "lower": 0.0
     },
     "medium": {
-      "lower": 0.9337632089
+      "lower": 0.9326543968
     }
   },
   "calibration_version": "mpzp-confidence/1.0",
@@ -20,10 +20,10 @@
       "legacy",
       "v3"
     ],
-    "errors": 16,
-    "n": 242,
+    "errors": 14,
+    "n": 240,
     "note": "Wiersze: wartości zwrócone przez silniki na podziale kalibracyjnym (cechy dowodu + etykieta: wartość należy do adnotacji strefy). Skrót to SHA-256 kanonicznego zapisu wierszy.",
-    "sha256": "7e193c17bbdffb628bcfac708d7ad504b81b7664b63f4d2d65228f5d1e65c8dd",
+    "sha256": "261bacab480245b076f0183d642fbf6c61d3eaaeceed007bdc0e41bc88996f1a",
     "test_split": "final"
   },
   "engine": {
@@ -34,13 +34,13 @@
     "prompt": null,
     "quantity_engine": "quantity-engine/1.4+quantity-lexicon/1.1",
     "versions": [
-      "mpzp-parser/3.10-det",
-      "mpzp-parser/3.10-det+scope.6"
+      "mpzp-parser/3.11-det",
+      "mpzp-parser/3.11-det+scope.6"
     ]
   },
   "manual_review": {
     "rule": "manual_review_required = (pewność < threshold) lub konflikt lub naruszenie zakresu domenowego",
-    "threshold": 0.9337632089
+    "threshold": 0.9326543968
   },
   "measurements": {
     "calibration": {
@@ -48,12 +48,12 @@
         "high": {
           "error_rate": 0.0,
           "errors": 0,
-          "n": 189
+          "n": 195
         },
         "low": {
-          "error_rate": 0.3018867925,
-          "errors": 16,
-          "n": 53
+          "error_rate": 0.3111111111,
+          "errors": 14,
+          "n": 45
         },
         "medium": {
           "error_rate": null,
@@ -62,10 +62,10 @@
         }
       },
       "bands_monotone": true,
-      "brier_score": 0.0409561432,
-      "errors": 16,
-      "expected_calibration_error": 0.0358915989,
-      "n": 242,
+      "brier_score": 0.0369495794,
+      "errors": 14,
+      "expected_calibration_error": 0.034658712,
+      "n": 240,
       "reliability_curve": [
         {
           "accuracy": null,
@@ -117,17 +117,17 @@
         },
         {
           "accuracy": 0.5,
-          "errors": 10,
+          "errors": 8,
           "lower": 0.6,
-          "mean_confidence": 0.6183488081,
-          "n": 20,
+          "mean_confidence": 0.6358070263,
+          "n": 16,
           "upper": 0.7
         },
         {
           "accuracy": 0.25,
           "errors": 3,
           "lower": 0.7,
-          "mean_confidence": 0.7384839998,
+          "mean_confidence": 0.7365186823,
           "n": 4,
           "upper": 0.8
         },
@@ -135,16 +135,16 @@
           "accuracy": 1.0,
           "errors": 0,
           "lower": 0.8,
-          "mean_confidence": 0.8801915002,
+          "mean_confidence": 0.8796535023,
           "n": 16,
           "upper": 0.9
         },
         {
-          "accuracy": 0.9851485149,
+          "accuracy": 0.9852941176,
           "errors": 3,
           "lower": 0.9,
-          "mean_confidence": 0.973030105,
-          "n": 202,
+          "mean_confidence": 0.9741492168,
+          "n": 204,
           "upper": 1.0
         }
       ],
@@ -152,7 +152,7 @@
       "without_manual_review": {
         "error_rate": 0.0,
         "errors": 0,
-        "n": 189
+        "n": 195
       }
     },
     "held_out": {
@@ -160,12 +160,12 @@
         "high": {
           "error_rate": 0.0,
           "errors": 0,
-          "n": 368
+          "n": 380
         },
         "low": {
-          "error_rate": 0.0373831776,
+          "error_rate": 0.0421052632,
           "errors": 4,
-          "n": 107
+          "n": 95
         },
         "medium": {
           "error_rate": null,
@@ -174,9 +174,9 @@
         }
       },
       "bands_monotone": true,
-      "brier_score": 0.0086504285,
+      "brier_score": 0.0083487692,
       "errors": 4,
-      "expected_calibration_error": 0.0406262098,
+      "expected_calibration_error": 0.038681705,
       "n": 475,
       "reliability_curve": [
         {
@@ -223,40 +223,40 @@
           "accuracy": 0.5,
           "errors": 2,
           "lower": 0.5,
-          "mean_confidence": 0.5552159204,
+          "mean_confidence": 0.5864943214,
           "n": 4,
           "upper": 0.6
         },
         {
-          "accuracy": 1.0,
+          "accuracy": null,
           "errors": 0,
           "lower": 0.6,
-          "mean_confidence": 0.6845287011,
-          "n": 2,
+          "mean_confidence": null,
+          "n": 0,
           "upper": 0.7
         },
         {
           "accuracy": 1.0,
           "errors": 0,
           "lower": 0.7,
-          "mean_confidence": 0.7836213137,
-          "n": 3,
+          "mean_confidence": 0.7522553292,
+          "n": 5,
           "upper": 0.8
         },
         {
-          "accuracy": 0.9473684211,
+          "accuracy": 0.9444444444,
           "errors": 2,
           "lower": 0.8,
-          "mean_confidence": 0.8856863508,
-          "n": 38,
+          "mean_confidence": 0.8877625468,
+          "n": 36,
           "upper": 0.9
         },
         {
           "accuracy": 1.0,
           "errors": 0,
           "lower": 0.9,
-          "mean_confidence": 0.963895821,
-          "n": 428,
+          "mean_confidence": 0.9657010211,
+          "n": 430,
           "upper": 1.0
         }
       ],
@@ -264,7 +264,7 @@
       "without_manual_review": {
         "error_rate": 0.0,
         "errors": 0,
-        "n": 368
+        "n": 380
       }
     },
     "independence_note": "Podział testowy NIE jest niezależny od projektu leksykonu: sformułowania z całego korpusu BK-603 były znane przy jego budowie, a anotacje zrobił asystent AI. Niezależną ocenę da dopiero nowy zbiór końcowy z drugim anotatorem (PV3-02)."
@@ -294,15 +294,15 @@
       "zone_ambiguous",
       "symbols_inferred"
     ],
-    "intercept": 4.4038364183,
+    "intercept": 4.3825000016,
     "l2": 2.0,
     "l2_cross_validation_log_loss": {
-      "0.5": 0.1988048632,
-      "1.0": 0.1891038098,
-      "10.0": 0.1869586702,
-      "2.0": 0.1829100989,
-      "20.0": 0.1913782611,
-      "5.0": 0.1829410433
+      "0.5": 0.1810790792,
+      "1.0": 0.1737765744,
+      "10.0": 0.1738301565,
+      "2.0": 0.1694667746,
+      "20.0": 0.1772525311,
+      "5.0": 0.1703301266
     },
     "non_positive_features": [
       "conditional",
@@ -353,27 +353,27 @@
     "probability_floor": 0.01,
     "type": "logistic_regression_l2",
     "weights": [
-      -0.4472759232,
-      -1.4849274422,
+      -0.4483207553,
+      -1.4849897564,
       -0.2,
-      -1.3289272593,
-      -0.5906672573,
-      -1.0800574901,
-      -0.8751024792,
+      -1.3223789766,
+      -0.5939939549,
+      -1.0786777928,
+      -0.8584784762,
       -2.0,
-      0.338383239,
-      -0.1722921904,
-      -0.069983268,
-      -0.1504251604,
-      -0.5693311837,
+      0.5795104267,
+      -0.1676890627,
+      -0.0704887212,
+      -0.150813726,
+      -0.5691471001,
       -0.5,
       -0.2,
-      1.0238725371,
+      1.0322250146,
       -0.7,
-      -1.0917440404,
-      -2.1834880808,
-      -0.9874553295,
-      -0.3820905836,
+      -1.0432281051,
+      -2.0864562102,
+      -1.0121382496,
+      -0.3587400379,
       -1.0
     ]
   },

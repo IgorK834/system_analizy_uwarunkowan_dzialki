@@ -96,7 +96,9 @@ logger = logging.getLogger(__name__)
 # ``3.10-det`` (``quantity-engine/1.4``, ``descriptive/7``): tiret ``᠆`` jest znacznikiem pozycji listy, przedział
 # przełamany po łączniku (``1PU-`` / ``6PU``) jest przedziałem, a człon ``, dla terenu X`` należy do listy stref
 # zaczętej tym samym przyimkiem, gdy lista jest domknięta i nie stoi przed nią wartość.
-MPZP_PARSER_VERSION = "mpzp-parser/3.10-det"
+# ``3.11-det``: ``legacy`` czyta segmenty strefy w kolejności dokumentu od początku §, a wartości bierze tylko
+# z segmentów wybranych, więc punkty z następnej strony nie tracą nagłówka z listą stref.
+MPZP_PARSER_VERSION = "mpzp-parser/3.11-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.

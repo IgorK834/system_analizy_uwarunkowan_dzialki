@@ -2160,15 +2160,10 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - Zbiory: `legacy` precision 1,000, recall 0,932, `source_consistent` 0,791, realne uchwały 0,9182; `v3` 1,000 / 1,000,
   0,9727 (wszystko bez zmian). `v3` zyskuje w Piszu 6 m dla 7MW i 8MW („dla pozostałych obiektów budowlanych”).
 
-### Nie wprowadzono — wymaga decyzji właściciela (kalibracja)
+### Pozostałe ograniczenie
 
-- Przyczyna cudzych wartości 30MNu (70 %, 0,75, 20 %), 3MWU (50 %) i 7MWu (4 kondygnacje) w `legacy`: tekst
-  kandydackich segmentów jest sklejany w kolejności rankingu i bez segmentów pośrednich, więc punkty z następnej strony
-  tracą nagłówek z listą stref. **Te wartości nadal są zwracane.**
-- Poprawka (czytanie w kolejności dokumentu od początku „§”, wartości tylko z wybranych segmentów) jest gotowa, ale usuwa
-  też z danych kalibracji dwie błędne wartości (Kraków, MN.11: intensywność 0,9 i 0,01). Przeliczenie dałoby próg
-  `high` 0,93376 → 0,93265 i próbę 242 → 240 (błędy 16 → 14). Progu i artefaktu nie zmieniono, poprawki nie włączono.
-- Poza tym `legacy` nadal daje strefie wartości z paragrafów, w których jest ona tylko punktem odniesienia („od drogi
+- Cudze wartości 30MNu, 3MWU i 7MWu w Piszu naprawiono w 3.11 (sekcja niżej).
+- `legacy` nadal daje strefie wartości z paragrafów, w których jest ona tylko punktem odniesienia („od drogi
   1KDW”, „od strony terenu Uk.1”), m.in. drogi w Legnicy, Warszawie i Łodzi.
 
 ## 2026-12-29 — rodzaj dachu w podpunktach pod nagłówkiem (`descriptive/7`)
@@ -2193,3 +2188,17 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - **Nie obsłużone:** kąt z zapisu o zakazanym dachu („zakaz dachów płaskich o kącie do 12°”) nadal jest zwracany jako kąt;
   „geometrię dachów: dopuszcza się dachy płaskie …, dwuspadowe” (dalsze przymiotniki po czasowniku) i „dachy łukowe” (spoza
   słownika).
+
+## 2026-12-30 — czytanie sekcji strefy w kolejności dokumentu (parser MPZP 3.11)
+
+- Parser `mpzp-parser/3.11-det` (bloki `3.11-det+scope.6`). Przyczyna: `legacy` sklejał tekst wybranych segmentów w kolejności
+  rankingu i bez segmentów pośrednich, więc punkty z następnej strony traciły nagłówek z listą stref.
+- Reguła: tekst jest czytany w kolejności dokumentu od początku „§”, a wartości pochodzą tylko z segmentów wybranych; ranking
+  decyduje już tylko o tym, które z powtórzeń wartości jest dowodem.
+- Naprawione w Piszu: 30MNu nie dostaje 70 %, 0,75 i 20 %, 3MWU 50 %, 7MWu 4 kondygnacji; poprawione też 22U–24U oraz
+  2KR w Górze Kalwarii. W Krakowie MN.11 traci błędne intensywności 0,9 i 0,01.
+- Kalibracja przeliczona, zatwierdzona przez właściciela 2026-12-30: próg `high` 0,93376 → 0,93265, próba 242 → 240 (błędy
+  16 → 14); zbiór `final` ECE 0,0406 → 0,0387, Brier 0,0087 → 0,0083.
+- Zbiory: `legacy` precision 1,000, recall 0,932 (bez zmian), `source_consistent` 0,791 → 0,797.
+- **Koszt:** kąt dachu w 11 strefach (Bielsko-Biała, Krzemieniewo, Ostrów, Warszawa, Kraków Kleparz) ma pasmo `high` zamiast
+  `low`, bo jego pewność (0,924 → 0,939) przekracza nowy próg. Te wartości nadal są oznaczone do ręcznej weryfikacji.

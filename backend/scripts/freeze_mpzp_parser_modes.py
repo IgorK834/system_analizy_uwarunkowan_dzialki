@@ -42,6 +42,9 @@ tylko wersja parsera — dokumenty migawki nie mają takich symboli.
 2026-12-29, ``mpzp-parser/3.10-det`` — tiret ``᠆``, przedział przełamany po łączniku i listy z powtórzonym przyimkiem.
 Przegląd różnic: tylko wersja parsera — dokumenty migawki nie mają takich zapisów.
 
+2026-12-30, ``mpzp-parser/3.11-det`` — ``legacy`` czyta segmenty w kolejności dokumentu od początku § i nowa kalibracja.
+Przegląd różnic: wersja parsera, pewność i skrót kalibracji; pasmo kątów dachu 230_U (Bielsko-Biała) ``low`` → ``high``.
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """

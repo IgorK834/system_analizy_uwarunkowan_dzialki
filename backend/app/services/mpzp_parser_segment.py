@@ -115,6 +115,31 @@ def segment_at(segments: list[DocumentSegment], position: int | None) -> Documen
     return None
 
 
+_STARTS_PARAGRAPH: Final[re.Pattern[str]] = re.compile(r"§\s*\d")
+
+
+def reading_segments(segments: list[DocumentSegment], selected: set[str]) -> list[DocumentSegment]:
+    """Segmenty do odczytu wartości strefy, w kolejności dokumentu: wybrane i poprzedzające je części tego samego §.
+
+    Części niewybrane są tylko kontekstem: bez nich punkty listy z następnej strony trafiałyby pod nagłówek innej
+    strefy (albo pod żaden). Wartości bierze się wyłącznie z segmentów wybranych.
+    """
+    read: list[DocumentSegment] = []
+    context: list[DocumentSegment] = []
+    for segment in segments:
+        if segment.source != "paragraph":
+            if segment.segment_id in selected:
+                read.append(segment)
+            continue
+        if _STARTS_PARAGRAPH.match(segment.text):
+            context = []
+        context.append(segment)
+        if segment.segment_id in selected:
+            read.extend(context)
+            context = []
+    return read
+
+
 def segment_document(text_result: TextExtractionResult) -> list[DocumentSegment]:
     """Dzieli strony na paragrafy i wiersze tabel, zachowując nagłówki i strony.
 
