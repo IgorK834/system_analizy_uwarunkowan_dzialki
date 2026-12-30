@@ -169,6 +169,106 @@ def colliding_case_families(text: str, requested: Iterable[str]) -> frozenset[st
     )
 
 
+# --- symbol jednoliterowy -------------------------------------------------------------
+# ``W``, ``C``, ``U``, ``Z`` to w tekście także przyimki (``w``, ``z``), spójniki, znaczniki list (``c)``) i początki zdań.
+# Taka litera jest wzmianką strefy tylko przy zapisie, który adresuje teren; sam token nie wystarcza.
+
+OneLetterRole = Literal["own", "doubt"]
+
+ONE_LETTER_AFTER_MEMBER_RE: Final[re.Pattern[str]] = re.compile(r"(?:,|\boraz\b|\blub\b|\bi\b)\s*$", re.IGNORECASE)
+# Po literze domykającej człon listy stoi interpunkcja, koniec pozycji albo następny człon.
+ONE_LETTER_CLOSES_RE: Final[re.Pattern[str]] = re.compile(
+    r"[ \t]*(?:[,;:]|\.(?!\w)|[–—]|-(?=\s)|\n\s*(?=[-–—•᠆\xad§]|[a-z]\)|\d+[).])|$|(?:i|oraz|lub)\s+(?=\d*[A-ZĄĆĘŁŃÓŚŹŻ]))"
+)
+_QUOTE: Final[str] = r"[„”“\"'(\[]*"
+# ``symbolem W``, ``oznaczonego literą W``: słowo zapowiada symbol, więc dopuszczamy także małą literę (domykającą).
+_OL_SYMBOL_WORD_RE: Final[re.Pattern[str]] = re.compile(rf"(?i:\b(?:symbol\w*|literą|literami))\s*:?\s*{_QUOTE}$")
+# ``dla terenu W``, ``obszar oznaczony W``, ``dla W``: przed tym stoi wyłącznie wielka litera (``teren w granicach``).
+_OL_TERRAIN_WORD_RE: Final[re.Pattern[str]] = re.compile(
+    rf"(?i:\b(?:teren\w*|obszar\w*|jednost\w+(?:\s+planistyczn\w+)?|dla)(?:\s+oznaczon\w*)?)\s*:?\s*{_QUOTE}$"
+)
+# ``w W ustala się``: sam przyimek wystarcza tylko, gdy po literze stoi czasownik przepisu albo dwukropek.
+_OL_PREPOSITION_RE: Final[re.Pattern[str]] = re.compile(rf"(?i:\b(?:w|na))\s+{_QUOTE}$")
+_OL_VERB: Final[str] = r"(?:ustala(?:ją)?|obowiązuj(?:e|ą)|dopuszcza(?:ją)?|zakazuje|nakazuje|przeznacza)\b"
+_OL_VERB_FOLLOWS_RE: Final[re.Pattern[str]] = re.compile(rf"[ \t\n]*(?::|[ \t\n]{_OL_VERB})")
+# Wiersz legendy, tabeli albo nagłówek pozycji: ``W – tereny wód``, ``c) W: …``.
+_OL_LINE_LEAD_RE: Final[re.Pattern[str]] = re.compile(r"(?:^|\n)[ \t]*(?:(?:\d+[.)]|[a-z]\)|[•᠆–—-])[ \t]*)?$")
+_OL_DASH_FOLLOWS_RE: Final[re.Pattern[str]] = re.compile(r"[ \t]*(?:[–—:|]|-(?=\s))")
+# Wcześniejszy człon listy stref (``1KS-5KS, 1E-8E, 1T-2T, W``): symbol z cyfrą albo dwiema wielkimi literami.
+_OL_PREVIOUS_MEMBER_RE: Final[re.Pattern[str]] = re.compile(
+    r"(?P<member>[^\s,;:()„”\"]+)\)?\s*(?:,|\boraz\b|\blub\b|\bi\b)\s*$", re.IGNORECASE
+)
+_ROMAN_RE: Final[re.Pattern[str]] = re.compile(r"[IVXL]+")
+# Litera będąca czymś innym niż strefa: skrót (``Dz. U. z``), inicjał, klasa drogi, numer załącznika, zabytek (``A-86``),
+# wielkość (``L = 65 dB``).
+_OL_LABEL_BEFORE_RE: Final[re.Pattern[str]] = re.compile(
+    r"(?:(?i:\b(?:klas\w*|kategori\w*|stref\w*|litery|załącznik\w*|zał|etap\w*|rozdział\w*|dział\w*|poz|pkt|lit|ust|rys|tab)\b\.?)"
+    r"|\b[A-Za-z]{1,4}\.|[°§/])[ \t\n]*[„\"]?$"
+)
+_OL_NOT_ZONE_FOLLOWS_RE: Final[re.Pattern[str]] = re.compile(r"[ \t]*(?:=|\.[ \t\n]*[a-z0-9]|\.[ \t]*[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]|[-–—]?[ \t]*\d)")
+# Po literze biegnie zwykły tekst (``W przypadku``, ``W Studium``, ``W §6``), a nie następny człon zapisu.
+_OL_PROSE_FOLLOWS_RE: Final[re.Pattern[str]] = re.compile(
+    rf"[ \t\n]+(?!(?:i|oraz|lub|{_OL_VERB})\b)(?:[^\W\d_]|[§(„\"])"
+)
+# Śródtytuł ``Dla terenów U`` stojący samotnie na końcu paragrafu (przed następnym ``§``) zapowiada dalszy tekst,
+# a nie adresuje przepisów nad sobą, które należą do innego terenu.
+_OL_TRAILING_LEAD_RE: Final[re.Pattern[str]] = re.compile(r"(?:^|\n)[ \t]*(?i:dla\s+teren\w*)[ \t]*$")
+_OL_TRAILING_FOLLOWS_RE: Final[re.Pattern[str]] = re.compile(r"\s*(?:§|$)")
+_OL_WINDOW: Final[int] = 200
+
+
+def is_one_letter_symbol(symbol: str) -> bool:
+    canonical = canonicalize_zone_symbol(symbol)
+    return len(canonical) == 1 and canonical.isalpha()
+
+
+def _follows_symbol_list(lead: str) -> bool:
+    """Czy przed literą stoi lista stref: symbol (ew. po nim inne pojedyncze litery) i spójnik albo przecinek."""
+    while (previous := _OL_PREVIOUS_MEMBER_RE.search(lead)) is not None:
+        member = previous.group("member").rstrip(".")
+        before = lead[: previous.start()]
+        if len(member) == 1 and member.isupper():
+            if _OL_SYMBOL_WORD_RE.search(before) or _OL_TERRAIN_WORD_RE.search(before):
+                return True
+            lead = before
+            continue
+        upper = sum(char.isupper() for char in member)
+        return _ROMAN_RE.fullmatch(member) is None and (upper >= 2 or (upper == 1 and any(c.isdigit() for c in member)))
+    return False
+
+
+def one_letter_role(text: str, start: int, end: int) -> OneLetterRole | None:
+    """Czy litera w ``text[start:end]`` adresuje strefę: ``own`` — tak, ``doubt`` — niepewne, ``None`` — nie.
+
+    Mała litera liczy się tylko po „symbolem/literą” i tylko, gdy domyka zapis. Wielka litera o nierozpoznanym
+    otoczeniu, po której nie biegnie zwykłe zdanie i która nie jest skrótem ani oznaczeniem czegoś innego, zostaje
+    jako ``doubt`` (wartości do ręcznej weryfikacji).
+    """
+    lead = text[max(0, start - _OL_WINDOW) : start]
+    closes = ONE_LETTER_CLOSES_RE.match(text, end) is not None
+    if not text[start:end].isupper():
+        return "own" if _OL_SYMBOL_WORD_RE.search(lead) and (closes or _OL_VERB_FOLLOWS_RE.match(text, end)) else None
+    if _OL_SYMBOL_WORD_RE.search(lead):
+        return "own"
+    if _OL_TRAILING_LEAD_RE.search(lead) and _OL_TRAILING_FOLLOWS_RE.match(text, end):
+        return "doubt"
+    prose = _OL_PROSE_FOLLOWS_RE.match(text, end) is not None
+    # ``TERENÓW W PLANIE``: w nagłówku wielkimi literami to przyimek.
+    if _OL_TERRAIN_WORD_RE.search(lead) and not re.match(r"[ \t\n]+[A-ZĄĆĘŁŃÓŚŹŻ]{2,}\b", text[end : end + 40]):
+        return "own"
+    if _OL_PREPOSITION_RE.search(lead) and _OL_VERB_FOLLOWS_RE.match(text, end):
+        return "own"
+    if _OL_LINE_LEAD_RE.search(lead) and _OL_DASH_FOLLOWS_RE.match(text, end):
+        return "own"
+    if lead.endswith("(") and text.startswith(")", end):
+        return "own"
+    if _OL_LABEL_BEFORE_RE.search(lead) or _OL_NOT_ZONE_FOLLOWS_RE.match(text, end) or prose:
+        return None
+    if closes and _follows_symbol_list(lead):
+        return "own"
+    return "doubt"
+
+
 # --- dopasowanie w tekście ------------------------------------------------------------
 
 # Symbol jest całym tokenem: kropka, ukośnik, podkreślnik i łącznik należą do
@@ -265,10 +365,12 @@ def find_zone_symbol_mentions(
 ) -> list[tuple[int, int]]:
     """Spans wszystkich wystąpień symbolu w tekście (cały token, tolerancyjnie na odstępy)."""
     pattern = re.compile(zone_symbol_text_pattern(symbol, ocr_tolerant=ocr_tolerant), re.IGNORECASE)
+    one_letter = is_one_letter_symbol(symbol)
     return [
         (match.start(), match.end())
         for match in pattern.finditer(text)
         if not is_tail_of_spaced_symbol(text, match.start()) and same_case_if_required(match.group(0), symbol)
+        and not (one_letter and one_letter_role(text, match.start(), match.end()) is None)
     ]
 
 

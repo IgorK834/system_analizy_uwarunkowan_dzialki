@@ -2219,8 +2219,7 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   na tekstach w repozytorium nie ma.
 - Zbiory: `legacy` precision 1,000, recall 0,932, realne uchwały 0,9182; `v3` 1,000 / 1,000, 0,9727 (bez zmian).
   Kalibracja przeliczona do pliku roboczego jest identyczna z artefaktem; zamrożony zapis trybów bez zmian.
-- **Nie naprawione:** strefy W i C w Piszu mają w `legacy` także wartości wielu innych stref (błąd wcześniejszy; wszystkie
-  do ręcznej weryfikacji).
+- Strefy W i C w Piszu miały w `legacy` także wartości wielu innych stref (błąd wcześniejszy); naprawione w 3.14.
 - Ograniczenia: inna litera niż żądana nadal ucina listę (w liście „W, C” strefa C nie jest czytana); przedziały
   liter („A–C”) nie są rozpoznawane; lista złożona z samej cudzej litery nie ogranicza wartości dla innych stref (jak dotąd);
   kandydaci modelu (`hybrid`) nie przechodzą przez filtr kąta. Dopowiedzenie po przecinku („zakaz dachów mansardowych,
@@ -2252,3 +2251,28 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   weryfikacja takich wartości też jest stała (`mpzp_parser_validate`).
 - **Nie obsłużone:** wartości z „§”, który strefy nie wymienia albo wymienia ją też jako adres (Libertów: droga KDW
   nadal dostaje 7 m i dach zabudowy gospodarczej z „§ 6”); zwroty spoza listy.
+
+## 2026-12-30 — symbol jednoliterowy w tekście: tylko zapis adresujący teren (parser MPZP 3.14)
+
+- Parser `mpzp-parser/3.14-det` (bloki `3.14-det+scope.6`).
+- Przyczyna: dopasowanie symbolu nie rozróżnia wielkości liter, a token `W` albo `C` to także przyimek „w” i znacznik listy
+  „c)”. Pisz: prawie każda strona była „sekcją” stref W i C, więc dostawały wysokości i wskaźniki innych terenów.
+- Reguła (`shared/zone_symbol.one_letter_role`, tylko symbole z jednej litery): wzmianką jest zapis adresujący teren
+  („symbolem W”, „dla terenu W”, lista stref, wiersz legendy lub tabeli „W – …”, „(W)”), a mała litera tylko po
+  „symbolem/literą”. Wielka litera w nierozpoznanym otoczeniu, po której nie biegnie zdanie (oraz samotny śródtytuł
+  „Dla terenów U” na końcu paragrafu), zostawia wartość z `manual_review_required`. Symbol z mapy pisany małą literą
+  nadal znajduje strefę zapisaną wielką. Symbole z dwóch i więcej znaków bez zmian.
+- Porównanie stref wszystkich tekstów (przed i po, `legacy` i `blocks`): przy żądanych strefach zmieniły się tylko
+  Pisz (W, C, E, U tracą cudze wartości; W i C zachowują własne § 33/34 i minimalne działki 400 i 15 m²), skan
+  Pisz–Wiartel (W bez sekcji) i Kraków Kleparz (U traci 9 wartości z parkingów i innej strefy). Przy odkrywaniu symboli
+  w tekście bez zmian (symbole jednoliterowe nie są odkrywane).
+- Zbiory: `legacy` precision 1,000, recall 0,932, realne uchwały 0,9182; `v3` 1,000 / 1,000, 0,9727 (bez zmian).
+  Kalibracja przeliczona do pliku roboczego jest identyczna z artefaktem.
+- **Skutek uboczny:** bez fałszywych sprzeczności część wartości W i C w Piszu oraz U w Kleparzu ma w `legacy` pasmo
+  `high` i status `auto` zamiast `low`/`needs_review`; oznaczenie do ręcznej weryfikacji zostaje. Indeks aktów używa `v3`,
+  gdzie dla stref z tekstów w repozytorium nic poza skanem Pisz–Wiartel się nie zmieniło.
+- W i C w Piszu nie dostają już też zapisów wyglądających na ogólne dla planu (parkingi, 1,5 m od granicy), bo te
+  paragrafy ich nie wymieniają; tak samo jest z większością pozostałych stref tego planu.
+- **Nie naprawione:** Kleparz — strefa „U” nadal dostaje ze śródtytułu „Dla terenów U” wartości paragrafu nad nim
+  (MW/U.76; do ręcznej weryfikacji). Oznaczenia kolorów („żółtego – Y”) są zapisem niepewnym. Przedziały liter („A–C”)
+  nie są rozpoznawane.

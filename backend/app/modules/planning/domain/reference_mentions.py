@@ -11,7 +11,12 @@ from __future__ import annotations
 import re
 from typing import Final, Literal
 
-from app.shared.zone_symbol import find_zone_symbol_mentions, find_zone_symbol_range_mentions
+from app.shared.zone_symbol import (
+    find_zone_symbol_mentions,
+    find_zone_symbol_range_mentions,
+    is_one_letter_symbol,
+    one_letter_role,
+)
 
 MentionRole = Literal["own", "doubt", "reference"]
 
@@ -73,7 +78,12 @@ def mention_role(text: str, zone_symbol: str) -> MentionRole:
     """Jak tekst wymienia strefę: ``own`` — gdzieś jako adres (albo wcale); ``reference`` — wyłącznie jako punkt
     odniesienia; ``doubt`` — bez pewnego adresu i z co najmniej jednym zapisem niepewnym."""
     spans = find_zone_symbol_mentions(text, zone_symbol) + find_zone_symbol_range_mentions(text, zone_symbol)
-    roles = {_role(text, start) for start, _end in spans}
+    one_letter = is_one_letter_symbol(zone_symbol)
+    roles: set[MentionRole] = set()
+    for start, end in spans:
+        role = _role(text, start)
+        # Litera o niepewnym adresie (``one_letter_role``) nie daje pewnego przypisania.
+        roles.add("doubt" if role == "own" and one_letter and one_letter_role(text, start, end) == "doubt" else role)
     if not roles or "own" in roles:
         return "own"
     return "doubt" if "doubt" in roles else "reference"

@@ -50,6 +50,8 @@ Przegląd różnic: wersja parsera, pewność i skrót kalibracji; pasmo kątów
 ``mpzp-parser/3.13-det`` — strefa tylko jako punkt odniesienia i nowa kalibracja. Przegląd różnic: wersja parsera,
 pewność i skrót kalibracji; dwie wartości ``blocks`` z Łodzi ``low`` → ``high``.
 
+``mpzp-parser/3.14-det`` — symbole jednoliterowe tylko w zapisie adresującym teren. Przegląd różnic: tylko wersja parsera.
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """

@@ -94,7 +94,12 @@ from app.shared.numbers import (
     parse_number_word,
     parse_polish_number,
 )
-from app.shared.zone_symbol import case_matters, split_symbol_range_token
+from app.shared.zone_symbol import (
+    ONE_LETTER_AFTER_MEMBER_RE,
+    ONE_LETTER_CLOSES_RE,
+    case_matters,
+    split_symbol_range_token,
+)
 
 ENGINE_VERSION: Final[str] = f"quantity-engine/1.5+{LEXICON_VERSION}"
 
@@ -456,10 +461,6 @@ def _is_symbol_token(token: str) -> bool:
 # człon. Ustalenie należy do jednego wywołania ``extract_quantities``.
 _ONE_LETTER_TARGET: ContextVar[str | None] = ContextVar("quantity_one_letter_target", default=None)
 _ONE_LETTER_AFTER_WORD: Final[re.Pattern[str]] = re.compile(r"\bsymbol\w*\s*:?\s*$", re.IGNORECASE)
-_ONE_LETTER_AFTER_MEMBER: Final[re.Pattern[str]] = re.compile(r"(?:,|\boraz\b|\blub\b|\bi\b)\s*$", re.IGNORECASE)
-_ONE_LETTER_CLOSES: Final[re.Pattern[str]] = re.compile(
-    r"[ \t]*(?:[,;:]|\.(?!\w)|[–—]|-(?=\s)|\n\s*(?=[-–—•᠆\xad§]|[a-z]\)|\d+[).])|$|(?:i|oraz|lub)\s+(?=\d*[A-ZĄĆĘŁŃÓŚŹŻ]))"
-)
 
 
 def _is_one_letter_member(rest: str, start: int, end: int, listed: bool) -> bool:
@@ -469,8 +470,8 @@ def _is_one_letter_member(rest: str, start: int, end: int, listed: bool) -> bool
     if target is None or len(token) != 1 or not token.isupper() or token.casefold() != target:
         return False
     before = rest[:start]
-    introduced = _ONE_LETTER_AFTER_MEMBER.search(before) if listed else _ONE_LETTER_AFTER_WORD.search(before)
-    return introduced is not None and _ONE_LETTER_CLOSES.match(rest, start + 1) is not None
+    introduced = ONE_LETTER_AFTER_MEMBER_RE.search(before) if listed else _ONE_LETTER_AFTER_WORD.search(before)
+    return introduced is not None and ONE_LETTER_CLOSES_RE.match(rest, start + 1) is not None
 
 
 _SYMBOL_SEPARATOR: Final[re.Pattern[str]] = re.compile(

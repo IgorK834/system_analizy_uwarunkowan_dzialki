@@ -22,7 +22,9 @@ from app.shared.zone_symbol import (
     ZoneSymbolDictionary,
     find_zone_symbol_range_mentions,
     case_matters,
+    is_one_letter_symbol,
     is_tail_of_spaced_symbol,
+    one_letter_role,
     same_case_if_required,
     zone_symbol_text_pattern,
 )
@@ -373,7 +375,7 @@ def _find_candidates_for_symbol(
     for segment in segments:
         for pattern_template, confidence in _ZONE_REFERENCE_PATTERNS:
             pattern = pattern_template.replace("{symbol}", symbol_pattern)
-            match = _search_reference(pattern, segment.text, zone_symbol)
+            match = _search_reference(pattern, segment.text, zone_symbol, table_row=segment.source == "table")
             if match is None:
                 continue
             candidates.append(
@@ -411,11 +413,15 @@ def _find_candidates_for_symbol(
     return candidates
 
 
-def _search_reference(pattern: str, text: str, zone_symbol: str) -> re.Match[str] | None:
+def _search_reference(pattern: str, text: str, zone_symbol: str, *, table_row: bool = False) -> re.Match[str] | None:
     """Pierwsze dopasowanie, w którym symbol nie jest ogonem symbolu ze spacją."""
     for match in re.finditer(pattern, text, flags=re.IGNORECASE):
-        if not is_tail_of_spaced_symbol(text, match.start("zone_symbol")) and same_case_if_required(
-            match.group("zone_symbol"), zone_symbol
+        start, end = match.span("zone_symbol")
+        if (
+            not is_tail_of_spaced_symbol(text, start)
+            and same_case_if_required(match.group("zone_symbol"), zone_symbol)
+            # Litera musi adresować teren; w wierszu tabeli pierwsza komórka jest kluczem wiersza.
+            and (not is_one_letter_symbol(zone_symbol) or (table_row and start == 0) or one_letter_role(text, start, end))
         ):
             return match
     return None
