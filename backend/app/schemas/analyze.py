@@ -527,7 +527,8 @@ MpzpAssignmentMethod = Literal["vector_intersection", "document_candidate", "man
 # odczytów, listy stref za wartością, weryfikacja przy niepewnej sekcji strefy. Zapis 3.8 nie jest trafieniem cache.
 # 3.10 (parser 3.17-det): ``mpzp_general_provisions`` — przepisy ogólne planu per akt, osobno od parametrów stref (tryb
 # blokowy; w ``legacy`` pusta lista). Zapis 3.9 nie ma tego pola i nie jest trafieniem cache.
-MPZP_RESULT_SCHEMA_VERSION = "3.10"
+# 3.11 (parser 3.18-det): ``mpzp_general_provisions[].provisions[].parking_for``. Zapis 3.10 nie jest trafieniem cache.
+MPZP_RESULT_SCHEMA_VERSION = "3.11"
 MPZP_DISCOVERY_SCHEMA_VERSION = "1.0"
 MPZP_ACTS_SCHEMA_VERSION = "1.0"
 MPZP_STATUS_SCHEMA_VERSION = "1.1"

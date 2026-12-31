@@ -233,7 +233,20 @@ GENERAL_PROVISION_KIND_LABELS: Final[dict[str, str]] = {
     "retail_sales_area": "Powierzchnia sprzedaży obiektów handlowych",
     "boundary_distance": "Odległość od granicy lub linii",
 }
+PARKING_FOR_LABELS: Final[dict[str, str]] = {
+    "car": "samochody",
+    "bicycle": "rowery",
+    "parking_card": "pojazdy z kartą parkingową (osoby z niepełnosprawnościami)",
+    "not_stated": "rodzaj pojazdu nie podany w przepisie",
+}
 GENERAL_PROVISION_BOUNDARY_NOTE: Final[str] = "Zapis może być dopuszczeniem, a nie wymogiem — rozstrzyga cytat."
+
+
+def general_provision_label(provision: Any) -> str:
+    """Rodzaj zapisu; przy normie parkingowej także to, czego dotyczy (brak pola w zapisie sprzed 3.18 — sam rodzaj)."""
+    label = GENERAL_PROVISION_KIND_LABELS[provision.kind]
+    vehicle = PARKING_FOR_LABELS.get(provision.parking_for or "")
+    return f"{label} — {vehicle}" if vehicle else label
 
 
 def _general_number(value: float) -> str:

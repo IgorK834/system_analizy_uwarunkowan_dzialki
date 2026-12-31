@@ -22,6 +22,9 @@ from app.modules.documents.domain.document_tree import DocumentTree
 from app.modules.planning.domain.general_provisions import extract_general_provisions
 from app.modules.planning.domain.zone_blocks import DocumentStructureView, ZoneBlock
 from app.modules.planning.domain.zone_scope import (
+    GROUP_PARAGRAPH_REASON,
+    VALUE_ROW_REASON,
+    NEAR_CONFIDENCE_FACTOR,
     ZONE_LIST_ROW_UNRESOLVED,
     ZONE_SCOPE_MULTIPLE_SECTIONS,
     ZONE_SECTION_NOT_FOUND,
@@ -35,6 +38,8 @@ from app.modules.planning.domain.value_conditions import (
     VALUE_KIND_CONDITIONAL,
     VALUE_KIND_CONFLICT,
     VALUE_KIND_UNCONDITIONAL,
+    KIND_BUILDING_TYPE,
+    ValueCondition,
     condition_key,
 )
 from app.schemas.mpzp import (
@@ -49,7 +54,7 @@ from app.modules.planning.domain.quantity_engine import ROOF_EXCEPTION_FLAG, ZON
 from app.services.mpzp_parser_numeric import _condition_models, extract_numeric_matches
 from app.services.mpzp_parser_references import Annotation, ZoneReferences, has_zone_section
 
-MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.17-det+scope.8"
+MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.18-det+scope.9"
 _BASE_CONFIDENCE: Final[float] = 0.85
 _DEDICATED_SCOPE_CONFIDENCE: Final[float] = 0.9
 _CONFLICT_PENALTY: Final[float] = 0.6
@@ -96,6 +101,7 @@ def general_provision_results(tree: DocumentTree, view: DocumentStructureView) -
                 kind=item.kind, value=item.value, upper_value=item.upper_value, bound=item.bound, unit=item.unit,
                 applies_to=item.applies_to, basis=item.basis, context=list(item.context), quote=item.quote,
                 section_ref=item.section_ref, page_number=page, char_start=raw_start, char_end=raw_end,
+                parking_for=item.parking_for,
             )
         )
     return results
@@ -163,6 +169,7 @@ def extract_block_parameters(
     view: DocumentStructureView,
     zone_symbol: str | None = None,
     annotate: Callable[[int, int], Annotation | None] | None = None,
+    row_remarks: tuple[tuple[int, int, int, int], ...] = (),
 ) -> list[MpzpParameter]:
     """Parametry liczbowe jednego bloku; strona i zakres z miejsca dopasowania.
 
@@ -184,6 +191,18 @@ def extract_block_parameters(
             page, raw_start, raw_end = raw_spans[0] if raw_spans else (view.page_at(doc_start), None, None)
             conditions = _condition_models(match.conditions)
             note = annotate(doc_start, doc_end) if annotate is not None else None
+            source_text = _evidence_text(view, block, match, doc_start, doc_end)
+            # Tylko w bloku wiersza: te same znaki w bloku zapasowym albo w sekcji zostają czytane jak dotąd.
+            for row_start, row_end, remark_start, remark_end in row_remarks if block.strategy_reason == VALUE_ROW_REASON else ():
+                if not row_start <= doc_start < row_end:
+                    continue
+                # Dopisek po wartości („- dla zabudowy …”) zawęża ją, więc jest warunkiem i częścią cytatu.
+                quote = " ".join(view.text[remark_start:remark_end].split())
+                label = quote.removeprefix("dla ").lower()
+                conditions = conditions + _condition_models(
+                    (ValueCondition(KIND_BUILDING_TYPE, label, quote, remark_start, remark_end, "row"),)
+                )
+                source_text = " ".join(view.text[row_start:row_end].split())[:_EVIDENCE_MAX]
             if note is not None:
                 conditions = conditions + [
                     c for c in note.conditions if all((c.kind, c.label) != (e.kind, e.label) for e in conditions)
@@ -194,7 +213,7 @@ def extract_block_parameters(
                     normalized_value=match.normalized_value,
                     unit=unit,
                     raw_value=match.raw_value,
-                    source_text=_evidence_text(view, block, match, doc_start, doc_end),
+                    source_text=source_text,
                     page_number=page,
                     confidence=round(_BASE_CONFIDENCE * factor, 4),
                     manual_review_required=manual or bool({ZONE_ROW_UNVERIFIED_FLAG, ROOF_EXCEPTION_FLAG} & set(match.flags)),
@@ -263,14 +282,50 @@ def _descriptive(
 def extract_zone_from_blocks(
     symbol: str, resolution: ScopeResolution, tree: DocumentTree, view: DocumentStructureView
 ) -> MpzpZoneResult:
-    """Wynik jednej strefy: parametry z jej bloków, bez mieszania zakresów i bez duplikatów."""
+    """Wynik jednej strefy: parametry z jej bloków, bez mieszania zakresów i bez duplikatów.
+
+    Symbol będący literówką strefy dokumentu (``resolution.aliases``) dostaje dodatkowo jej wartości, do weryfikacji.
+    """
+    result = _extract_zone(symbol, resolution, tree, view)
+    for written, target, target_resolution in resolution.aliases:
+        if written != symbol:
+            continue
+        other = _extract_zone(target, target_resolution, tree, view)
+        known = {(p.name, p.normalized_value, condition_key(p.conditions)) for p in result.parameters}
+        added = [
+            p.model_copy(
+                update={
+                    "manual_review_required": True,
+                    "confidence": round(p.confidence * NEAR_CONFIDENCE_FACTOR, 4),
+                    "scope_confidence": p.scope_confidence and round(p.scope_confidence * NEAR_CONFIDENCE_FACTOR, 4),
+                }
+            )
+            for p in other.parameters
+            if (p.name, p.normalized_value, condition_key(p.conditions)) not in known
+        ]
+        result = result.model_copy(
+            update={
+                "parameters": [*result.parameters, *added],
+                "reference_check": result.reference_check or other.reference_check,
+            }
+        )
+    return result
+
+
+def _extract_zone(
+    symbol: str, resolution: ScopeResolution, tree: DocumentTree, view: DocumentStructureView
+) -> MpzpZoneResult:
     blocks = list(resolution.blocks_for(symbol))
     references = ZoneReferences(symbol, blocks, tree, view) if has_zone_section(blocks) else None
     parameters: list[MpzpParameter] = []
     seen: set[tuple[str, str | None, object, frozenset]] = set()
-    for block in blocks:
+    # Wartość dla całego „§” nie konkuruje z zapisem, który strefa ma skądinąd: czytana na końcu i tylko w jego braku.
+    for block in sorted(blocks, key=lambda b: b.strategy_reason == GROUP_PARAGRAPH_REASON):
         annotate = references.annotation_for if references is not None and block.scope_kind == "zone_section" else None
-        for parameter in extract_block_parameters(block, tree, view, symbol, annotate):
+        named = {p.name for p in parameters} if block.strategy_reason == GROUP_PARAGRAPH_REASON else set()
+        for parameter in extract_block_parameters(block, tree, view, symbol, annotate, resolution.row_remarks):
+            if parameter.name in named:
+                continue
             key: tuple[str, str | None, object, frozenset] = (
                 parameter.name, block.scope_kind, parameter.normalized_value, condition_key(parameter.conditions)
             )

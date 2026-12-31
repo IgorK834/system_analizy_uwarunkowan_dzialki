@@ -108,6 +108,7 @@ def test_general_provision_texts_match_the_interface() -> None:
             mt.GENERAL_PROVISIONS_INCOMPLETE,
             mt.GENERAL_PROVISION_BOUNDARY_NOTE,
             *mt.GENERAL_PROVISION_KIND_LABELS.values(),
+            *mt.PARKING_FOR_LABELS.values(),
         ],
         source,
     )

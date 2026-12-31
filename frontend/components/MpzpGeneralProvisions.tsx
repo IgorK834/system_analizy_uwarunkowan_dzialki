@@ -3,7 +3,6 @@ import {
   GENERAL_PROVISIONS_INCOMPLETE,
   GENERAL_PROVISIONS_NOTE,
   GENERAL_PROVISION_BOUNDARY_NOTE,
-  GENERAL_PROVISION_KIND_LABELS,
   generalProvisionScope,
   generalProvisionSections,
   generalProvisionValue,
@@ -47,7 +46,7 @@ export function MpzpGeneralProvisions({ acts }: { acts: MpzpActGeneralProvisions
             {generalProvisionSections(act.provisions).map((section) => (
               <details key={section.key} open={act.provisions.length <= OPEN_UP_TO}>
                 <summary>
-                  {GENERAL_PROVISION_KIND_LABELS[section.kind]} ({section.provisions.length})
+                  {section.label} ({section.provisions.length})
                   {section.context && <span className="field-hint"> — {section.context}</span>}
                 </summary>
                 {section.kind === "boundary_distance" && <p className="field-hint">{GENERAL_PROVISION_BOUNDARY_NOTE}</p>}

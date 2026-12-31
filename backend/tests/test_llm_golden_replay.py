@@ -95,7 +95,8 @@ def test_the_cases_cover_layouts_1_to_6_and_the_not_found_scan(cases: dict[str, 
 
 async def test_every_golden_block_is_replayed_without_network(cases: dict[str, list[ZoneBlock]], no_network: None) -> None:
     outcomes = await extract_all(cases)
-    assert len(outcomes) == 14  # MP-09: L4 ma dodatkowy blok fallback (lista stref z rysunku)
+    # MP-09: L4 ma dodatkowy blok fallback (lista stref z rysunku); parser 3.18: L3 dostaje wiersz z powierzchnią działki.
+    assert len(outcomes) == 15
     for (case_id, _), outcome in outcomes.items():
         assert outcome.status == "ok", (case_id, outcome.failures)
         assert outcome.failures == () and len(outcome.provenance.chunks) == 1
@@ -186,6 +187,6 @@ def test_the_fixtures_are_labelled_as_golden_not_recorded_from_a_model() -> None
     import json
 
     records: list[dict[str, Any]] = [json.loads(path.read_text("utf-8")) for path in sorted(REPLAY_DIR.glob("*.json"))]
-    assert len(records) == 14 and {r["origin"] for r in records} == {"golden_fixture"}
+    assert len(records) == 15 and {r["origin"] for r in records} == {"golden_fixture"}
     assert {r["case"] for r in records} == {case.case_id for case in golden.CASES}
     assert (REPLAY_DIR / "README.md").is_file()

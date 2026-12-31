@@ -421,9 +421,9 @@ def _mpzp_general_provisions_context(response: AnalyzeResponse) -> dict[str, Any
         return None
     acts = []
     for group in response.mpzp_general_provisions:
-        sections: dict[tuple[str, tuple[str, ...]], list[dict[str, Any]]] = {}
+        sections: dict[tuple[str, str, tuple[str, ...]], list[dict[str, Any]]] = {}
         for item in group.provisions:
-            sections.setdefault((item.kind, tuple(item.context)), []).append(
+            sections.setdefault((item.kind, mt.general_provision_label(item), tuple(item.context)), []).append(
                 {
                     "value": mt.general_provision_value(item),
                     "scope": mt.general_provision_scope(item),
@@ -438,12 +438,12 @@ def _mpzp_general_provisions_context(response: AnalyzeResponse) -> dict[str, Any
                 "document_url": group.document_url,
                 "sections": [
                     {
-                        "label": mt.GENERAL_PROVISION_KIND_LABELS[kind],
+                        "label": label,
                         "context": " › ".join(context),
                         "note": mt.GENERAL_PROVISION_BOUNDARY_NOTE if kind == "boundary_distance" else None,
                         "rows": rows,
                     }
-                    for (kind, context), rows in sections.items()
+                    for (kind, label, context), rows in sections.items()
                 ],
             }
         )

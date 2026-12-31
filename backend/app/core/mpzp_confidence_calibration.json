@@ -34,8 +34,8 @@
     "prompt": null,
     "quantity_engine": "quantity-engine/1.6+quantity-lexicon/1.2",
     "versions": [
-      "mpzp-parser/3.17-det",
-      "mpzp-parser/3.17-det+scope.8"
+      "mpzp-parser/3.18-det",
+      "mpzp-parser/3.18-det+scope.9"
     ]
   },
   "manual_review": {

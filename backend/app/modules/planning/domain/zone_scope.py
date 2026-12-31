@@ -19,7 +19,10 @@ Strategie (numeracja z Task 20.6):
 6. tabela: sekcja wprowadzająca symbol zawiera wiersze tabeli (``table_row``);
 Do strategii 5 należą też wiersze „wartość → lista stref” (``150 m2 dla terenów oznaczonych symbolami 1U-3U, C,``)
 pod zdaniem zakończonym dwukropkiem: wiersz musi składać się wyłącznie z wartości, adresu i symboli, a strefa dostaje
-tylko wiersz, który ją wymienia.
+tylko wiersz, który ją wymienia. Układ z opisem terenów przed symbolami („w Terenach zabudowy … - 2QE - 5QE: 650 m² -
+dla zabudowy …;”) przyjmuje po wartości wyłącznie dopisek o rodzaju zabudowy; dopisek staje się warunkiem wartości.
+Strategia 5 obejmuje też ustęp z jedną wartością w „§”, który wyznacza kilka rodzajów terenów („Wyznacza się Tereny …,
+z podziałem na:”): dotyczy każdej strefy wyznaczonej w tym „§”, o ile strefa nie ma tego parametru skądinąd.
 0. zapas: cały paragraf, gdy nic z powyższego nie rozpoznano — z niską pewnością,
    ostrzeżeniem ``ZONE_SCOPE_AMBIGUOUS`` i ręczną weryfikacją.
 
@@ -32,6 +35,9 @@ DOKŁADNIE JEDEN symbol dokumentu — z różnicą w kropkach (``ZONE_SYMBOL_NEA
 OCR z klas I/1/l, O/0, S/5, B/8 (``ZONE_SYMBOL_OCR_MATCH``, tylko dla tekstu z OCR, z karą pewności).
 Gdy pasuje kilka symboli dokumentu, symbol jest nierozstrzygnięty (``ZONE_SYMBOL_AMBIGUOUS``): bez bloków,
 bez wartości. Bez rozmytego dopasowania poza tymi klasami (ADR-021).
+
+Symbol zapisany bez jednej kropki na styku cyfry i litery (``6.8MW/U`` przy strefie ``6.8.MW/U``), który sam nie jest
+wprowadzany jako strefa i występuje wyłącznie w sekcji tej jednej strefy, jest jej literówką (``ScopeResolution.aliases``).
 
 Strategia tekstu ciągłego: gdy struktura dokumentu nie rozpoznała żadnego ustępu wprowadzającego
 strefę (typowo skan, w którym OCR zamienił „§” na „$”), sekcją strefy jest tekst od zdania
@@ -67,6 +73,8 @@ from app.shared.zone_symbol import (
     split_symbol_range_token,
     same_case_if_required,
     zone_symbol_text_pattern,
+    fold_symbol_case,
+    zone_symbol_exact_key,
 )
 
 ZONE_SECTION_NOT_FOUND: Final[str] = "ZONE_SECTION_NOT_FOUND"
@@ -142,6 +150,33 @@ _VALUE_ROW: Final[re.Pattern[str]] = re.compile(
     r"(?P<list>[^;:]{1,600}?)"
     rf"(?:[;.](?=\s|$)|,?(?=\s*\n\s*(?:{_ROW_MARKER_TEXT}|§|\d+\.\s))|,?(?=\s*$))"
 )
+# Wiersz z opisem terenów przed symbolami: „w Terenach zabudowy … - 1QE - 3QE: 650 m² - dla zabudowy …;”. Po wartości
+# wolno stać tylko dopisek o rodzaju zabudowy (staje się warunkiem); inny dopisek, wyjątek albo liczba odrzucają wiersz.
+_ROW_BUILDING_KIND: Final[str] = (
+    r"(?:jednorodzinn\w*|wielorodzinn\w*|wolnostoją\w*|bliźniacz\w*|szeregow\w*|mieszkaniow\w*|usługow\w*|"
+    r"zagrodow\w*|letniskow\w*)"
+)
+_ROW_REMARK: Final[str] = (
+    rf"dla\s+(?:zabudowy|budynków)(?:(?:\s*,\s*|\s+)(?:(?:i|oraz|lub)\s+)?{_ROW_BUILDING_KIND})+"
+)
+_TERRAIN_ROW: Final[re.Pattern[str]] = re.compile(
+    r"(?i:w\s+teren(?:ie|ach))\s+(?P<desc>[a-ząćęłńóśźż]+(?:\s+[a-ząćęłńóśźż]+){0,9})\s+[–—-]\s+"
+    rf"(?P<list>[^;:]{{1,300}}?)\s*:\s+{_ROW_VALUE}(?:\s+[–—-]\s+(?P<remark>{_ROW_REMARK}))?[;.](?=\s|$)"
+)
+# Opis terenów zawężony położeniem, wyjątkiem albo resztą nie jest samym nazwaniem przeznaczenia.
+_TERRAIN_ROW_LIMITS: Final[re.Pattern[str]] = re.compile(
+    r"\b(?:stref\w*|pozostał\w*|poza|bez|nie\w*|wyjątk\w*|oprócz|sąsied\w*|przyleg\w*|przy|od|do|wzdłuż|położon\w*)\b"
+)
+# „§” wyznaczający kilka rodzajów terenów i jego ustęp złożony z jednej wartości dla całego „§”.
+_GROUP_DESIGNATION: Final[re.Pattern[str]] = re.compile(r"^wyznacza\s+się\s+tereny\b[^:.]{0,200}?,\s+z\s+podziałem\s+na\s*:", re.IGNORECASE)
+_GROUP_SYMBOLS: Final[re.Pattern[str]] = re.compile(r"\boznaczon\w*\s+symbol(?:em|ami)\s+", re.IGNORECASE)
+_GROUP_VALUE: Final[re.Pattern[str]] = re.compile(
+    r"w\s+zakresie\s+kształtowania\s+zabudowy\s+i\s+zagospodarowania\s+terenu,?\s+ustala\s+się\s+"
+    rf"(?:maksymaln|minimaln)\w+\s+[a-ząćęłńóśźż]+(?:\s+[a-ząćęłńóśźż]+){{0,4}}\s*:\s*{_ROW_VALUE}\s*\.",
+    re.IGNORECASE,
+)
+VALUE_ROW_REASON: Final[str] = "klauzula ogólna: wiersz listy „wartość dla terenów …” wymienia symbol"
+GROUP_PARAGRAPH_REASON: Final[str] = "ustęp z jedną wartością w „§” wyznaczającym kilka rodzajów terenów, w tym tę strefę"
 _ROW_LIST_SPLIT: Final[re.Pattern[str]] = re.compile(r"\s*(?:,|\si\s|\soraz\s)\s*")
 _ROW_SPACED_RANGE: Final[re.Pattern[str]] = re.compile(r"^(?P<a>\S+)\s+[–—-]\s+(?P<b>\S+)$")
 _ROW_HEAD_LIMIT: Final[int] = 300
@@ -156,6 +191,10 @@ class ScopeResolution:
     blocks: tuple[ZoneBlock, ...]
     symbol_blocks: tuple[tuple[str, tuple[str, ...]], ...]
     warnings: tuple[tuple[str, tuple[str, ...]], ...]
+    # (żądany symbol, strefa dokumentu, której jest literówką, jej bloki)
+    aliases: tuple[tuple[str, str, "ScopeResolution"], ...] = ()
+    # (początek wiersza, koniec wiersza, początek dopisku, koniec dopisku) w tekście dokumentu
+    row_remarks: tuple[tuple[int, int, int, int], ...] = ()
 
     def blocks_for(self, symbol: str) -> tuple[ZoneBlock, ...]:
         ids = dict(self.symbol_blocks).get(symbol, ())
@@ -221,6 +260,8 @@ class _Resolver:
         self._dictionary: ZoneSymbolDictionary | None = None
         self._flat_headings: tuple[int, ...] | None = None
         self._value_rows: tuple[tuple[StructureNodeView, int, int, tuple[str, ...]], ...] | None = None
+        self.row_remarks: list[tuple[int, int, int, int]] = []
+        self._group_values: tuple[tuple[StructureNodeView, tuple[str, ...]], ...] | None = None
 
     # --- węzły ----------------------------------------------------------------------------
 
@@ -616,6 +657,7 @@ class _Resolver:
             warnings.append(ZONE_SCOPE_AMBIGUOUS)
         # Po zapasie: wiersz z listą stref niczego nie odbiera, tylko dodaje wartość podaną strefie wprost.
         pieces.extend(self.value_row_clauses(symbol, zone_nodes, factor))
+        pieces.extend(self.group_value_clauses(symbol, factor))
         zone_sections = [p for p in pieces if p.scope_kind == "zone_section"]
         if len(zone_sections) > 1 and sum(1 for p in zone_sections if p.strategy in (1, 3)) > 1:
             warnings.append(ZONE_SCOPE_MULTIPLE_SECTIONS)
@@ -803,7 +845,7 @@ class _Resolver:
             previous_end = -1
             holder: StructureNodeView | None = None
             for marker in _ROW_MARKER.finditer(text):
-                match = _VALUE_ROW.match(text, marker.end())
+                match = _VALUE_ROW.match(text, marker.end()) or self.terrain_row(marker.end())
                 symbols = _row_symbols(match["list"]) if match else None
                 if match is None or symbols is None:
                     continue
@@ -812,8 +854,89 @@ class _Resolver:
                 previous_end = match.end()
                 if holder is not None:
                     rows.append((holder, marker.start(), match.end(), symbols))
+                    if match.re is _TERRAIN_ROW and match["remark"]:
+                        self.row_remarks.append((marker.start(), match.end(), *match.span("remark")))
             self._value_rows = tuple(rows)
         return self._value_rows
+
+    def terrain_row(self, start: int) -> re.Match[str] | None:
+        """Wiersz z opisem terenów przed symbolami, o ile opis niczego nie zawęża."""
+        match = _TERRAIN_ROW.match(self.view.text, start)
+        return None if match is None or _TERRAIN_ROW_LIMITS.search(match["desc"]) else match
+
+    # --- ustęp z jedną wartością w „§” dla kilku rodzajów terenów ------------------------------------
+
+    def group_values(self) -> tuple[tuple[StructureNodeView, tuple[str, ...]], ...]:
+        """``(ustęp z wartością, symbole wyznaczone w tym „§”)``."""
+        if self._group_values is None:
+            found: list[tuple[StructureNodeView, tuple[str, ...]]] = []
+            for paragraph in self.view.nodes:
+                if paragraph.node_type != "paragraph":
+                    continue
+                sections = [k for k in self.view.children(paragraph) if k.node_type == "section"]
+                if not sections or not _GROUP_DESIGNATION.match(self.lead(sections[0])[1]):
+                    continue
+                designation = self.view.text_of(sections[0])
+                symbols = tuple(
+                    symbol
+                    for keyword in _GROUP_SYMBOLS.finditer(designation)
+                    for symbol in expand_symbol_list(designation[keyword.end() :])
+                )
+                for section in sections[1:]:
+                    _, lead = self.lead(section)
+                    if not section.children and _GROUP_VALUE.fullmatch(lead.strip()):
+                        found.append((section, symbols))
+            self._group_values = tuple(found)
+        return self._group_values
+
+    def group_value_clauses(self, symbol: str, factor: float) -> list[_Piece]:
+        return [
+            _Piece(section, ((section.start, section.end),), "general_clause", 5, GROUP_PARAGRAPH_REASON, 0.65 * factor,
+                   node_ids=(section.node_id,))
+            for section, symbols in self.group_values()
+            if symbols and self.names(_Key("symbols", symbols), symbol)
+        ]
+
+    # --- symbol bez jednej kropki --------------------------------------------------------------------
+
+    def dot_variant_target(self, symbol: str) -> str | None:
+        """Strefa dokumentu, której ``symbol`` jest zapisem bez jednej kropki; ``None``, gdy to nie jest pewne.
+
+        Warunki łącznie: słownik aktu ma dokładnie jeden inny symbol o tej samej formie bez kropek i różni się on od
+        ``symbol`` jedną kropką na styku cyfry i litery; ``symbol`` nigdzie nie jest wprowadzany jako strefa; każde
+        jego wystąpienie leży w sekcji tamtej strefy.
+        """
+        text = self.view.text
+        mentions = find_zone_symbol_mentions(text, symbol)
+        if not mentions or self.range_mentions(symbol, mentions):
+            return None
+        written = fold_symbol_case(zone_symbol_exact_key(symbol))
+        others = {
+            fold_symbol_case(zone_symbol_exact_key(known)): known
+            for known in self.dictionary.zone_symbols
+            if zone_symbol_loose_key(known) == zone_symbol_loose_key(symbol)
+        }
+        others.pop(written, None)
+        if len(others) != 1:
+            return None
+        key, target = next(iter(others.items()))
+        if not any(
+            char == "." and 0 < i < len(key) - 1 and {key[i - 1].isdigit(), key[i + 1].isdigit()} == {True, False}
+            and key[i - 1].isalnum() and key[i + 1].isalnum() and key[:i] + key[i + 1 :] == written
+            for i, char in enumerate(key)
+        ):
+            return None
+        for mention in mentions:
+            owner = self.owner(mention[0])
+            start = self.clause_start(mention[0])
+            if (owner.node_type != "document" and self.is_intro(owner, mention)[0]) or (
+                start is not None and self.intro_in_lead(start, text[start : start + _LEAD_LIMIT], mention)[0]
+            ):
+                return None
+        sections = [s for piece in self.resolve(target)[0] if piece.scope_kind == "zone_section" for s in piece.segments]
+        if not all(any(low <= a and b <= high for low, high in sections) for a, b in mentions):
+            return None
+        return target
 
     def row_holder(self, start: int) -> StructureNodeView | None:
         """Najgłębszy węzeł, którego tekst przed ``start`` jest samym zdaniem wprowadzającym listę."""
@@ -838,7 +961,7 @@ class _Resolver:
                 grouped.setdefault(holder.node_id, (holder, []))[1].append((start, end))
         return [
             _Piece(holder, self.merge([(holder.start, heads[node_id]), *rows]), "general_clause", 5,
-                   "klauzula ogólna: wiersz listy „wartość dla terenów …” wymienia symbol", 0.7 * factor,
+                   VALUE_ROW_REASON, 0.7 * factor,
                    node_ids=(holder.node_id,))
             for node_id, (holder, rows) in grouped.items()
         ]
@@ -900,8 +1023,15 @@ def resolve_zone_scope(
     grouped: dict[tuple[tuple[tuple[int, int], ...], str], tuple[_Piece, list[str]]] = {}
     per_symbol: dict[str, list[tuple[tuple[tuple[int, int], ...], str]]] = {}
     warnings: dict[str, tuple[str, ...]] = {}
+    aliases: list[tuple[str, str, ScopeResolution]] = []
     for symbol in dict.fromkeys(symbols):
         pieces, symbol_warnings = resolver.resolve(symbol)
+        target = resolver.dot_variant_target(symbol)
+        if target is not None:
+            other = resolve_zone_scope(view, [target], ocr_confusions=ocr_confusions)
+            aliases.append((symbol, target, other))
+            # Tylko różnica zapisu: zastrzeżenia zakresu strefy ``target`` zmieniłyby pewność własnych wartości symbolu.
+            symbol_warnings = list(dict.fromkeys([*symbol_warnings, ZONE_SYMBOL_NEAR_MATCH]))
         warnings[symbol] = tuple(symbol_warnings)
         per_symbol[symbol] = []
         for piece in pieces:
@@ -916,7 +1046,9 @@ def resolve_zone_scope(
     for block_key in ordered:
         piece, block_symbols = grouped[block_key]
         start, end = block_key[0][0][0], block_key[0][-1][1]
-        shared_warnings = tuple(dict.fromkeys(w for s in block_symbols for w in warnings[s] if w in (ZONE_SCOPE_AMBIGUOUS, ZONE_SYMBOL_OCR_MATCH, ZONE_SYMBOL_NEAR_MATCH)))
+        # Ustęp dla całego „§” jest wspólny z definicji; kłopot z zakresem jednej ze stref nie dotyczy pozostałych.
+        warned = [] if piece.reason == GROUP_PARAGRAPH_REASON else block_symbols
+        shared_warnings = tuple(dict.fromkeys(w for s in warned for w in warnings[s] if w in (ZONE_SCOPE_AMBIGUOUS, ZONE_SYMBOL_OCR_MATCH, ZONE_SYMBOL_NEAR_MATCH)))
         blocks[block_key] = block_from_span(
             view, start, end, symbols=sorted(block_symbols), scope_kind=piece.scope_kind,
             scope_confidence=round(min(1.0, piece.confidence), 4), path=piece.node.path, strategy=piece.strategy,
@@ -930,11 +1062,13 @@ def resolve_zone_scope(
         blocks=tuple(blocks[key] for key in ordered),
         symbol_blocks=symbol_blocks,
         warnings=tuple(warnings.items()),
+        aliases=tuple(aliases),
+        row_remarks=tuple(resolver.row_remarks),
     )
 
 
 __all__ = [
-    "OCR_CONFIDENCE_FACTOR", "ScopeResolution", "ZONE_SCOPE_AMBIGUOUS", "ZONE_SCOPE_MULTIPLE_SECTIONS",
+    "GROUP_PARAGRAPH_REASON", "VALUE_ROW_REASON", "OCR_CONFIDENCE_FACTOR", "ScopeResolution", "ZONE_SCOPE_AMBIGUOUS", "ZONE_SCOPE_MULTIPLE_SECTIONS",
     "ZONE_SECTION_NOT_FOUND", "ZONE_SYMBOL_AMBIGUOUS", "ZONE_SYMBOL_NEAR_MATCH", "ZONE_SYMBOL_OCR_MATCH",
     "resolve_zone_scope",
 ]

@@ -427,6 +427,12 @@ class MpzpGeneralProvision(BaseModel):
         description="parking — miejsca parkingowe; retail_sales_area — powierzchnia sprzedaży; "
         "boundary_distance — odległość od granicy lub linii (także dopuszczenie, patrz quote)."
     )
+    parking_for: Literal["car", "bicycle", "parking_card", "not_stated"] | None = Field(
+        default=None,
+        description="Czego dotyczy norma parkingowa, czytane z pozycji i zdań nadrzędnych: car — samochody, bicycle — rowery, "
+        "parking_card — pojazdy z kartą parkingową, not_stated — tekst tego nie mówi. null — inny rodzaj zapisu albo "
+        "analiza sprzed odczytu tego pola.",
+    )
     value: float = Field(description="Wartość z tekstu; dla zakresu — dolna granica.")
     upper_value: float | None = Field(default=None, description="Górna granica zakresu; null poza zakresem.")
     bound: Literal["min", "max", "range", "unspecified"] = Field(

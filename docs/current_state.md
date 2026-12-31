@@ -2367,3 +2367,66 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   zapisów nie są czytane). Czarny Bór „§ 12 pkt 4” („w obrębie zainwestowanych terenów”) pomijany jako ograniczony do
   obszaru, choć można go uznać za ogólny. Zapis o odległości bywa dopuszczeniem, nie wymogiem — rozstrzyga cytat.
   Pozycje nie mają skalibrowanej pewności i wymagają weryfikacji. Analizy zapisane wcześniej nie są uzupełniane.
+
+## 2026-12-31 — czego dotyczy norma parkingowa i dalsze zapisy norm (parser MPZP 3.18)
+
+- Parser `mpzp-parser/3.18-det` (bloki `3.18-det+scope.9`), kontrakt wyniku `3.11` (zapis 3.10 nie jest trafieniem cache).
+- **Przyczyna:** normy dla samochodów, rowerów i pojazdów z kartą parkingową były wszystkie podpisane „Miejsca
+  parkingowe”, a część zapisów bez postaci „N miejsc na …” nie była czytana.
+- **Kontrakt:** `mpzp_general_provisions[].provisions[].parking_for` = `car` / `bicycle` / `parking_card` /
+  `not_stated`; `null` dla innych rodzajów i dla analiz zapisanych przed 3.18 (UI i PDF pokazują wtedy sam rodzaj).
+  Bez migracji (JSONB). UI i Tabela 3.10 grupują i podpisują pozycje według tego pola.
+- **Reguła:** rodzaj czytany jest z pozycji, a gdy milczy — z najbliższego zdania nadrzędnego, które go nazywa. Liczy
+  się zwrot przy miejscu postojowym („stanowisk dla rowerów”) albo na początku pozycji. „w tym … z kartą parkingową”
+  nie zmienia rodzaju. Dwa rodzaje naraz, autobusy, motocykle i pojazdy ciężarowe dają `not_stated`; nigdy nie
+  przyjmuje się samochodów domyślnie.
+- **Nowe zapisy** (tylko w `domain/general_provisions`, silnik ilości bez zmian): „dla każdego mieszkania / lokalu /
+  budynku”, „/1 mieszkanie”, „/50 m2”, „– na każde 200 m²”, dopisek w nawiasie przed albo po podstawie, „dla rowerów /
+  pojazdów z kartą na …”, „przypadające na …”, „na100”, „w liczbie nie mniejszej niż 1 na każde 5 miejsc”; „po 2
+  miejsca” nie daje już przeznaczenia „po”.
+- **Porównanie z 3.17** (35 tekstów w repozytorium, `legacy` i `v3`, symbole żądane, wszystkie i odkryte): strefy,
+  ostrzeżenia i status bez różnic. Pozycje: 135 → 156, żadna nie zniknęła ani się nie zmieniła (dodane: 21, wszystkie
+  parkingowe — Kraków Morelowa 6, Bieńczyce 6, Kleparz 6, Legnica 2, Warszawa 1). Wśród 146 pozycji parkingowych:
+  samochody 52, rowery 47, karta parkingowa 1, nie podano 46.
+- **Zbiory i kalibracja:** `legacy` 1,000 / 0,932 / realne uchwały 0,9182, `v3` 1,000 / 1,000 / 0,9727 (bez zmian).
+  Artefakt kalibracji różni się tylko ciągami wersji. Zamrożone wyniki: wersja parsera, `parking_for` i nowe pozycje.
+- **Nie czytane:** udziały i proporcje („4 % liczby miejsc”, „1 stanowisko na 5 stanowisk” w Czarnym Borze jest w
+  części ograniczonej do obszaru), normy w tabelach, „10 m. p.”, liczba miejsc bez podstawy („nie mniej niż 5 miejsc”),
+  nowe zapisy jako druga norma tego samego zdania, „dla każdego obiektu”, „dla działki budowlanej”.
+- **Ograniczenia:** `not_stated` bywa oczywiste dla czytelnika (Kleparz pkt 1, Pisz — „z uwzględnieniem miejsc w
+  garażach”), ale tekst nie nazywa pojazdu. Normy Czarnego Boru („w obrębie zainwestowanych terenów”) pozostają
+  pominięte jako ograniczone do obszaru. Pozycje wymagają weryfikacji; analizy zapisane wcześniej nie są uzupełniane.
+
+## 2026-12-31 — 13 wartości z `legacy` pominiętych przez `v3` (parser MPZP 3.18)
+
+- Parser `mpzp-parser/3.18-det` (bloki `3.18-det+scope.9`). `legacy`, progi i kalibracja bez zmian, domyślny tryb bez zmian.
+- **Symbol bez jednej kropki** (Łódź, `6.8MW/U` przy strefie `6.8.MW/U`; 7 wartości): żądany symbol dostaje wartości
+  strefy dokumentu tylko, gdy w słowniku aktu jest dokładnie jeden inny symbol o tej samej formie bez kropek, różni się
+  jedną kropką na styku cyfry i litery, zapis nigdzie nie jest wprowadzany jako strefa i występuje wyłącznie w sekcji tamtej
+  strefy. Dołożone wartości mają ręczną weryfikację, pewność × 0,9 i ostrzeżenie `ZONE_SYMBOL_NEAR_MATCH`; to, co
+  symbol miał dotąd (10 % powierzchni biologicznie czynnej z listy), zostaje bez zmian. Dostaje też wartości warunkowe
+  strefy (SWZ, 60 % ze strefy zieleni) i opisy przeznaczenia.
+- **Wiersze z opisem terenów przed symbolami** (Morelowa „§ 6 ust. 5”; 800 m² dla MN.1 i 700 m² dla MN.2, MN.11, MN/U.1,
+  MN/U.3 oraz pozostałych symboli z tych zakresów): po wartości przyjmowany jest tylko dopisek o rodzaju zabudowy („- dla
+  zabudowy jednorodzinnej wolnostojącej i bliźniaczej”), który staje się warunkiem wartości i częścią cytatu. Każdy inny
+  dopisek, wyjątek albo opis zawężający teren wyłącza wiersz.
+- **Jedna wartość dla całego „§”** (Morelowa `KDZ.1`, 5 m): tylko gdy „§” zaczyna się od „Wyznacza się Tereny …,
+  z podziałem na:”, a ustęp to dokładnie „W zakresie kształtowania zabudowy i zagospodarowania terenu ustala się …:
+  wartość.”. Dotyczy wszystkich stref wyznaczonych w tym „§” i tylko tych, które nie mają tego parametru skądinąd.
+  5 m dostają więc też `KDZ.2`, `KDL.1–3`, `KDD.1–6`, `KDW.1–8` i `KDX.1` (razem z `KDZ.1` 20 stref; `legacy` daje je
+  tylko `KDZ.1`). Ustęp stoi po ustępie o ciągu pieszym i mówi o „terenie” w liczbie pojedynczej; przyjęto, że to zwrot
+  szablonowy dotyczący całego „§” (tak samo pisane są „§” dla wielu stref MN).
+- **Porównanie stref wszystkich tekstów w repozytorium** (35 tekstów, `legacy` i `blocks`, symbole żądane i odkryte):
+  `legacy` bez różnic; `v3` wyłącznie dodane wartości: 34 w Krakowie Morelowej (14 powierzchni działki, 20 wysokości)
+  i 16 dla `6.8MW/U` w Łodzi (11 liczbowych, 5 opisów); żadna istniejąca pozycja nie zniknęła ani się nie zmieniła.
+  Nowe są też ostrzeżenie `ZONE_SYMBOL_NEAR_MATCH` i `reference_check` dla `6.8MW/U`. Przepisy ogólne planu bez zmian.
+- **Zbiory i kalibracja:** `legacy` 1,000 / 0,932 / realne uchwały 0,9182, `v3` 1,000 / 1,000 / 0,9727 (bez zmian).
+  Artefakt przeliczony do pliku roboczego różni się tylko ciągami wersji.
+- **Ograniczenia:** w indeksie aktów nowe wartości o wysokiej pewności mają status `auto`, mimo ręcznej weryfikacji
+  w analizie (jak wiersze z 3.16). Symbol ze środka zakresu poprzedzonego myślnikiem po opisie („… - QE.2 - QE.6”) może
+  nie zostać rozpoznany, jeśli nie występuje nigdzie indziej (rozpoznawanie zakresów bez zmian). Wiersze z dopiskiem
+  zakończone przecinkiem („§ 12 ust. 2”, scalanie i podział) nie są czytane. Tryb `hybrid` nie pokazuje modelowi bloków
+  strefy, której symbol jest literówką. Reguła dla „§” zna jeden szablon zdania.
+- **Zmienione oczekiwania testów:** w regresji Morelowej strefa MN.1 wymaga w `v3` ręcznej weryfikacji (nowa wartość z
+  klauzuli ogólnej; usunięto wyjątek dla trybu) i ma oczekiwaną powierzchnię działki 800 m². Złote odpowiedzi ekstrakcji
+  modelem dostały jeden rekord dla nowego bloku przypadku L3 (14 → 15; tak samo zestaw kontrolny dryfu). Zamrożone wyniki: wersja parsera i ta wartość.

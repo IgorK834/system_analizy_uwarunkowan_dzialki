@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { MpzpGeneralProvisions } from "@/components/MpzpGeneralProvisions";
-import { generalProvisionValue } from "@/lib/mpzpGeneralProvisions";
+import { generalProvisionLabel, generalProvisionValue } from "@/lib/mpzpGeneralProvisions";
 import type { MpzpActGeneralProvisions, MpzpGeneralProvision } from "@/lib/types";
 
 function provision(overrides: Partial<MpzpGeneralProvision> = {}): MpzpGeneralProvision {
@@ -24,7 +24,7 @@ function provision(overrides: Partial<MpzpGeneralProvision> = {}): MpzpGeneralPr
     document_version_id: null,
     legal_unit_id: null,
     extraction_method: "text_layer",
-    parser_version: "mpzp-parser/3.17-det",
+    parser_version: "mpzp-parser/3.18-det",
     manual_review_required: true,
     ...overrides,
   };
@@ -76,6 +76,35 @@ describe("MpzpGeneralProvisions", () => {
     expect(groups[0]).not.toHaveAttribute("open");
     expect(groups[0].querySelector("summary")).toHaveTextContent("Miejsca parkingowe (7)");
     expect(groups[1]).toHaveTextContent("Zapis może być dopuszczeniem");
+  });
+
+  it("nazywa, czego dotyczy norma parkingowa, i nie łączy samochodów z rowerami", () => {
+    render(
+      <MpzpGeneralProvisions
+        acts={[
+          act([
+            provision({ parking_for: "car" }),
+            provision({ parking_for: "bicycle", char_start: 11 }),
+            provision({ parking_for: "parking_card", char_start: 12 }),
+            provision({ parking_for: "not_stated", char_start: 13 }),
+          ]),
+        ]}
+      />,
+    );
+    const summaries = [...screen.getByTestId("mpzp-general-act").querySelectorAll("summary")].map((node) => node.textContent);
+    expect(summaries.map((text) => text?.split(" (1)")[0])).toEqual([
+      "Miejsca parkingowe — samochody",
+      "Miejsca parkingowe — rowery",
+      "Miejsca parkingowe — pojazdy z kartą parkingową (osoby z niepełnosprawnościami)",
+      "Miejsca parkingowe — rodzaj pojazdu nie podany w przepisie",
+    ]);
+  });
+
+  it("dla analizy sprzed pola parking_for i dla innych rodzajów pokazuje sam rodzaj", () => {
+    expect(generalProvisionLabel(provision())).toBe("Miejsca parkingowe");
+    expect(generalProvisionLabel(provision({ parking_for: null, kind: "boundary_distance" }))).toBe(
+      "Odległość od granicy lub linii",
+    );
   });
 
   it("zapisuje zakres i wartość bez nazwanej granicy", () => {

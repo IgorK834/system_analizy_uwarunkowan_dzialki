@@ -60,6 +60,13 @@ wersja parsera.
 ``mpzp-parser/3.17-det`` (``scope.8``) — przepisy ogólne planu jako osobne pole ``general_provisions`` wyniku. Przegląd
 różnic: wersja parsera i nowe pole (w ``legacy`` zawsze puste); strefy bez zmian.
 
+``mpzp-parser/3.18-det`` (``scope.9``) — pole ``parking_for`` i dalsze zapisy norm parkingowych w przepisach ogólnych.
+Przegląd różnic: wersja parsera oraz ``parking_for`` i nowe pozycje w ``general_provisions``; strefy bez zmian.
+
+``mpzp-parser/3.18-det`` (``scope.9``) — symbol bez jednej kropki, wiersze z opisem terenów, ustęp dla całego „§”
+w ``blocks``. Przegląd różnic: wersja parsera oraz jedna dodana wartość w ``blocks`` — Kraków Morelowa, MN.1,
+minimalna powierzchnia działki 800 m² z warunkiem (przez nią strefa w API ma ``manual_review_required``).
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """

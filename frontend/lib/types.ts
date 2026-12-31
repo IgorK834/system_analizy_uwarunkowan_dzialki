@@ -2090,9 +2090,13 @@ export type MpzpActLinkField = "document_url" | "legend_url" | "drawing_url";
 
 export type MpzpGeneralProvisionKind = "parking" | "retail_sales_area" | "boundary_distance";
 
+export type MpzpParkingFor = "car" | "bicycle" | "parking_card" | "not_stated";
+
 /** Przepis ogólny planu (parser 3.17): dla całego planu, nieprzypisany do żadnej strefy. */
 export type MpzpGeneralProvision = {
   kind: MpzpGeneralProvisionKind;
+  /** Czego dotyczy norma parkingowa (parser 3.18); `null` — inny rodzaj zapisu, brak pola — analiza sprzed 3.18. */
+  parking_for?: MpzpParkingFor | null;
   value: number;
   upper_value: number | null;
   bound: "min" | "max" | "range" | "unspecified";
