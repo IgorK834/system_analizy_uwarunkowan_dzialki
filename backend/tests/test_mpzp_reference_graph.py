@@ -50,7 +50,7 @@ STARE_MIASTO = "krakow_stare_miasto_xii_131_11"
 
 
 def test_blocks_parser_version_marks_the_reference_graph() -> None:
-    assert MPZP_PARSER_VERSION_BLOCKS == "mpzp-parser/3.20-det+scope.11"
+    assert MPZP_PARSER_VERSION_BLOCKS == "mpzp-parser/3.21-det+scope.12"
 
 
 # --- adresy: rozpoznawanie ---------------------------------------------------------------------------------------------------

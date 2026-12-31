@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { MpzpGeneralProvisions } from "@/components/MpzpGeneralProvisions";
-import { generalProvisionLabel, generalProvisionValue } from "@/lib/mpzpGeneralProvisions";
+import { generalProvisionLabel, generalProvisionScope, generalProvisionValue } from "@/lib/mpzpGeneralProvisions";
 import type { MpzpActGeneralProvisions, MpzpGeneralProvision } from "@/lib/types";
 
 function provision(overrides: Partial<MpzpGeneralProvision> = {}): MpzpGeneralProvision {
@@ -105,6 +105,17 @@ describe("MpzpGeneralProvisions", () => {
     expect(generalProvisionLabel(provision({ parking_for: null, kind: "boundary_distance" }))).toBe(
       "Odległość od granicy lub linii",
     );
+  });
+
+  it("pokazuje udział i proporcję bez liczby miejsc i oznacza warianty „lub”", () => {
+    const share = provision({ unit: "%", value: 3, upper_value: 5, bound: "range", share_of: "ogólnej liczby miejsc", applies_to: null, basis: null });
+    const ratio = provision({ unit: "miejsca/5 stanowisk", value: 1, share_of: "stanowisk", applies_to: null, basis: "na 5 stanowisk" });
+    expect(generalProvisionValue(share)).toBe("od 3 do 5 %");
+    expect(generalProvisionScope(share)).toBe("udział liczony od: ogólnej liczby miejsc");
+    expect(generalProvisionValue(ratio)).toBe("co najmniej 1 na 5 stanowisk");
+    expect(generalProvisionScope(ratio)).toBe("na 5 stanowisk");
+    render(<MpzpGeneralProvisions acts={[act([provision({ alternative_group: 1 }), provision({ alternative_group: 1, char_start: 11 })])]} />);
+    expect(screen.getAllByText(/wariant „lub” nr 1: nie sumuje się/)).toHaveLength(2);
   });
 
   it("zapisuje zakres i wartość bez nazwanej granicy", () => {

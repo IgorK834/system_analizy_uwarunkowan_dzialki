@@ -9,6 +9,11 @@ parkingowych, których silnik nie czyta („2 miejsca dla każdego mieszkania”
 Norma parkingowa ma też ``parking_for`` — czego dotyczy (samochody, rowery, pojazdy z kartą parkingową) — czytane
 wyłącznie z pozycji i zdań nadrzędnych; gdy tekst tego nie mówi, ``not_stated``, nigdy domyślnie samochody.
 
+Kilka norm w jednym zdaniu („… na 10 łóżek lub 10 miejsc na 1000 m2”) daje osobne pozycje z tym samym cytatem; warianty
+połączone „lub”/„albo” mają wspólne ``alternative_group`` i się nie sumują. Udział („4 % liczby miejsc”, tylko dla miejsc
+na kartę parkingową) i proporcja („1 na 5 stanowisk”) mają ``share_of``. Z tabel czytany jest wyłącznie układ, w którym
+każdy wiersz tekstu to „numer, kategoria, liczba, jednostka odniesienia” pod nagłówkiem z jedną kolumną liczby miejsc.
+
 Zapis jest przyjęty tylko wtedy, gdy pozycja i wszystkie zdania nadrzędne („§”, ust., pkt, lit.) nie nazywają strefy,
 nie mówią o wybranych terenach, obszarach, strefach ani rysunku planu, a pozycja nie leży w sekcji wprowadzającej
 strefę, w ustaleniach szczegółowych, definicjach, uzasadnieniu ani załączniku. Przy wątpliwości zapis jest pomijany
@@ -18,7 +23,7 @@ i zliczany z powodem (``SKIP_*``).
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Final, Literal
 
 from app.modules.planning.domain.quantity_engine import Clause, QuantityMatch, extract_quantities, split_clauses
@@ -170,6 +175,60 @@ _BASIS_VEHICLE: Final[re.Pattern[str]] = re.compile(
     r"\bdla\s+(?:pojazd\w+\s+)?(?:rower\w+|samochod\w+|autobus\w+|autokar\w+|motocykl\w+|osób\s+niepełnospraw\w+)[^,;]*", re.IGNORECASE
 )
 
+# Kolejna norma tego samego zdania: spójnik albo przecinek, ewentualnie przeznaczenie, i liczba miejsc.
+_NEXT_NORM: Final[re.Pattern[str]] = re.compile(
+    r"(?:\s*[,;]\s*(?:(?P<after_comma>lub|albo|oraz|a\s+także|a|i)\s+)?|\s+(?P<conn>lub|albo|oraz|a\s+także|i)\s+)"
+    r"(?:(?:dodatkowo|także|też)\s+)?"
+    r"(?P<lead>(?:dla\s+[^\d,;:.()]{1,60}?\s*[-–—:]?\s*)?"
+    r"(?:(?:co\s+najmniej|nie\s+mniej(?:sz\w+)?\s+niż|minimum|min\.?|maksimum|max\.?|maksymalnie)\s+)?)"
+    rf"(?=(?:od\s+{_NUM}\s+do\s+)?(?:{_NUM}(?:\s*[-–—]\s*{_NUM})?|(?:{NUMBER_WORD_PATTERN})\b)\s+{_PLACE}|{_NUM}\s*%\s+(?:\w+\s+)?(?:liczby|miejsc|stanowisk))",
+    re.IGNORECASE,
+)
+_ALTERNATIVE: Final[frozenset[str]] = frozenset({"lub", "albo"})
+# Liczba (albo zakres) przed rzeczownikiem na początku kolejnej normy.
+_SEGMENT_NUMBER: Final[re.Pattern[str]] = re.compile(
+    rf"(?:od\s+{_NUM}\s+do\s+|{_NUM}\s*[-–—]\s*)?(?P<num>{_NUM}|(?:{NUMBER_WORD_PATTERN})\b)\s+{_PLACE}", re.IGNORECASE
+)
+
+# Udział w liczbie miejsc; „50% nasadzeń” czy „100% potrzeb” nie pasują, bo nie nazywają liczby miejsc.
+_SHARE: Final[re.Pattern[str]] = re.compile(
+    rf"(?<![\d,.])(?P<low>{_NUM})(?:\s*%?\s*[-–—]\s*(?P<high>{_NUM}))?\s*%\s+"
+    r"(?P<of>(?:(?:ogólnej|łącznej|całkowitej)\s+liczby|liczby(?:\s+wszystkich)?|wszystkich)\s+(?:miejsc|stanowisk)\w*"
+    r"(?:\s+(?:postojow\w+|parkingow\w+|do\s+parkowania|przeznaczon\w+\s+dla\s+danego\s+obiektu))*"
+    r"(?:,\s*o\s+których\s+mowa\s+w\s+(?:lit|pkt|ust)\.\s*\w+)?)",
+    re.IGNORECASE,
+)
+# Udział w miejscach w garażu, pod ładowarki albo w zieleni to nie norma miejsc dla pojazdów z kartą.
+_SHARE_OTHER_SUBJECT: Final[re.Pattern[str]] = re.compile(r"garaż|podziemn|nawierzchni|zieleni|drzew|nasadze|ładowa|elektrycz", re.IGNORECASE)
+_SHARE_CONDITIONS: Final[tuple[re.Pattern[str], ...]] = (
+    re.compile(r"\bna\s+parkingach\b[^.;]*?\bliczących\b[^.;]*?\d+\s+miejsc\w*(?:\s+do\s+parkowania)?", re.IGNORECASE),
+    re.compile(r"\bje(?:żeli|śli)\b[^.;]*", re.IGNORECASE),
+    re.compile(rf"\bnie\s+mniej\s+niż\s+\d+\s+{_PLACE}", re.IGNORECASE),
+)
+# Kategorie dróg z przepisów o ruchu drogowym, a nie strefy planu (wyjątek dla miejsc na kartę parkingową).
+_TRAFFIC_AREAS: Final[re.Pattern[str]] = re.compile(
+    r"dróg\s+publicznych,\s*stref\w*\s+zamieszk\w+\s+(?:i|oraz)\s+stref\w*\s+ruchu", re.IGNORECASE
+)
+# Proporcja miejsc do miejsc: „1 na 5 stanowisk”, ale nie „na 100 miejsc konsumpcyjnych”.
+_PLACE_RATIO: Final[re.Pattern[str]] = re.compile(r"^miejsca/\d[\d ]*\s+(?:miejsc|stanowisk)\w*$")
+_PLACE_RATIO_OTHER: Final[re.Pattern[str]] = re.compile(r"konsumpc|noclegow|zakwaterow|siedz|pracy|hotel", re.IGNORECASE)
+
+# Tabela w tekście: tytuł, nagłówek z jedną kolumną liczby miejsc i kolumną jednostki odniesienia, potem wiersze.
+# Wyszukiwanie zaczyna się od „tabela:”, a wiersz tytułu jest dobierany osobno (czas liniowy także dla bardzo długich linii).
+_TABLE: Final[re.Pattern[str]] = re.compile(
+    r"\btabel\w{0,4}[ \t]*:[ \t]*\n"
+    r"(?P<header>\s{0,20}Lp\.[^§]{0,200}?Jednostka\s+odniesienia[ \t]*(?:\n[^\d\n§]{0,60}){0,3}?)\n(?=[ \t]*1\.[ \t])",
+    re.IGNORECASE,
+)
+_TABLE_SUBJECT: Final[re.Pattern[str]] = re.compile(r"miejsc\w*\s+(?:postojow|parkingow)\w+|parkowani\w+", re.IGNORECASE)
+_TABLE_ROW: Final[re.Pattern[str]] = re.compile(
+    rf"[ \t]*(?P<no>\d{{1,2}})\.[ \t]+(?P<use>[^\d\n]{{2,80}}?)[ \t]+(?P<num>{_NUM})[ \t]+"
+    r"(?P<basis>(?:1[ \u00a0]000|\d{1,4})[ \t]*(?:m[ \t]?[2²]|[a-ząćęłńóśźż]{3,})(?:[ \t]+[a-ząćęłńóśźż]+){0,4})[ \t]*(?:\n|$)",
+    re.IGNORECASE,
+)
+# Po ostatnim wierszu musi zaczynać się nowa jednostka redakcyjna; inaczej wiersz mógł się zawinąć.
+_TABLE_END: Final[re.Pattern[str]] = re.compile(r"\s*(?:$|§|Rozdział|\d{1,2}[.)]\s|[a-z]\)\s)")
+
 _ITEM_MARKER: Final[re.Pattern[str]] = re.compile(r"^\s*(?:(?:§\s*\d+[a-z]?\.?|\d{1,2}[.)]|[a-ząćęłńóśźż]\)|[-–—−•·᠆]{1,3})\s*)+")
 _USE_TRIM: Final[re.Pattern[str]] = re.compile(
     r"(?:\s*[-–—:]\s*)?(?:(?:(?<!\w)po(?!\w)|w\s+ilości|co\s+najmniej|nie\s+mniej(?:sz\w+)?\s+niż|minimum|min\.?|maksimum|max\.?|maksymalnie)\s*)*$",
@@ -192,6 +251,8 @@ class GeneralProvision:
     start: int
     end: int
     parking_for: ParkingFor | None = None
+    share_of: str | None = None
+    alternative_group: int | None = None
 
 
 @dataclass(frozen=True)
@@ -409,14 +470,145 @@ def _count_only_facts(item: str, match: _OtherParkingMatch) -> tuple | None:
     return match.value, None, bound, match.unit, match.applies_to, basis
 
 
+def _next_norms(item: str) -> list[tuple[int, int, str]]:
+    """Kolejne normy zdania: (koniec poprzedniej, początek kolejnej, spójnik); przed nimi musi stać norma z podstawą."""
+    found: list[tuple[int, int, str]] = []
+    for match in _NEXT_NORM.finditer(item):
+        # „min. 2 miejsca i max. 4 miejsca na lokal” to jedna norma: bez podstawy po lewej nie ma czego rozdzielać.
+        if _PARKING_OTHER.search(item[: match.start()]) or _PARKING_VALUE.search(item[: match.start()]):
+            found.append((match.start(), match.start("lead"), (match["conn"] or match["after_comma"] or "").lower()))
+    return found
+
+
+def _segment_facts(segment: str, leads: str) -> tuple | None:
+    """Fakty kolejnej normy zdania, czytane wyłącznie z jej członu; ``None`` bez własnej policzalnej podstawy."""
+    number = _SEGMENT_NUMBER.search(segment)
+    form = _PARKING_OTHER.search(segment)
+    if number is None or form is None or form.start() > number.start("num"):
+        return None
+    raw = number["num"]
+    value = parse_polish_number(raw) if raw[:1].isdigit() else parse_number_word(raw)
+    tail = _squash(form["basis"])
+    per = re.split(r"[,.;:]\s|[;:(]|[.,]$", re.sub(r"^(?:na|/|dla)\s*", "", tail))[0].strip()
+    per = re.sub(r"\bbudynku\b", "budynek", per)
+    unit = next((m.unit for m in extract_quantities(f"{raw} miejsc na {per}", families=(FAMILY_PARKING,)).matches), None)
+    if value is None or unit is None:
+        return None
+    return _parking_facts(segment, leads, float(value), unit, other=True)
+
+
+def _ratio_of(parking_for: ParkingFor | None, unit: str, basis: str | None) -> str | None:
+    """Czego częścią są miejsca na kartę podane proporcją („1 na 5 stanowisk”); inne normy nie są proporcją."""
+    if parking_for != "parking_card" or basis is None or not _PLACE_RATIO.match(unit) or _PLACE_RATIO_OTHER.search(basis):
+        return None
+    return re.sub(r"^(?:na|/|dla)\s*(?:(?:każd\w+|rozpoczęt\w+)\s+)*\d[\d ]*\s*", "", basis) or None
+
+
+def _share_facts(item: str, leads: list[str], match: _OtherParkingMatch) -> tuple | None:
+    """(wartość, górna granica, granica, udział w czym, warunki) udziału miejsc na kartę albo ``None``."""
+    found = next((m for m in _SHARE.finditer(item) if parse_polish_number(m["low"]) == match.value), None)
+    if found is None or _SHARE_OTHER_SUBJECT.search(item):
+        return None
+    # Rodzaj pojazdu z członu zdania z udziałem (inna norma obok może dotyczyć rowerów), dalej ze zdania i nadrzędnych.
+    edges = [0, *(begin for _end, begin, _connector in _next_norms(item)), len(item)]
+    part = next((item[low:high] for low, high in zip(edges, edges[1:]) if low <= found.start() < high), item)
+    vehicles = {kind for kind, pattern in _VEHICLE_WORDS if pattern.search(part)}
+    if not vehicles:
+        vehicles = {kind for kind, pattern in _VEHICLE_WORDS if pattern.search(item)}
+    if not vehicles:
+        vehicles = {kind for kind, pattern in _VEHICLE_WORDS if leads and pattern.search(leads[-1])}
+    if vehicles != {"parking_card"}:
+        return None
+    upper = float(parse_polish_number(found["high"])) if found["high"] else None
+    # Granicę nazywa słowo tuż przed udziałem: wcześniejsze „nie więcej niż 5 miejsc” dotyczy wielkości parkingu.
+    head = item[max(0, found.start() - 30) : found.start()]
+    head = re.split(r"\bmiejsc\w*", head)[-1]
+    if upper is not None:
+        if upper <= match.value:
+            return None
+        bound = "range"
+    elif _MAXIMUM.search(head):
+        bound = "max"
+    elif _MINIMUM.search(head) or (leads and _MINIMUM.search(leads[-1])):
+        bound = "min"
+    else:
+        bound = "unspecified"
+    conditions = [_squash(m.group(0)).rstrip(" ,") for pattern in _SHARE_CONDITIONS for m in pattern.finditer(item)]
+    return match.value, upper, bound, _squash(found["of"]), "; ".join(conditions) or None
+
+
+def _shares(text: str) -> list[_OtherParkingMatch]:
+    return [
+        _OtherParkingMatch(float(parse_polish_number(m["low"])), "%", m.start("low"), m.end())
+        for m in _SHARE.finditer(text)
+    ]
+
+
+def _table_rows(text: str) -> list[tuple[int, str, str, list[re.Match[str]]]]:
+    """Tabele, w których każdy wiersz da się jednoznacznie odczytać; inaczej cała tabela odpada."""
+    tables = []
+    for table in _TABLE.finditer(text):
+        title_start = text.rfind("\n", 0, table.start()) + 1
+        title = text[title_start : table.start("header")].rstrip()
+        if len(title) > _CONTEXT_LIMIT or not _TABLE_SUBJECT.search(title):
+            continue
+        header = _squash(table["header"])
+        if len(re.findall(r"liczba", header, re.IGNORECASE)) != 1 or not re.search(r"liczba\s+(?:miejsc|stanowisk)", header, re.IGNORECASE):
+            continue
+        rows: list[re.Match[str]] = []
+        position = table.end()
+        while (row := _TABLE_ROW.match(text, position)) and int(row["no"]) == len(rows) + 1:
+            rows.append(row)
+            position = row.end()
+        # Następny numer po ostatnim wierszu to prawdopodobnie nieodczytany wiersz: wtedy odpada cała tabela.
+        unread = re.compile(rf"\s*{len(rows) + 1}\.").match(text, position)
+        if rows and _TABLE_END.match(text, position) and not unread:
+            tables.append((title_start, title, header, rows))
+    return tables
+
+
+def _table_provisions(
+    raw: str, text: str, clauses: list[Clause], limits: _Limits, zone_spans: tuple[tuple[int, int], ...],
+    headings: list[int], appendices: list[int],
+) -> list[GeneralProvision]:
+    results: list[GeneralProvision] = []
+    for title_start, line, header, rows in _table_rows(text):
+        title = line.strip()
+        # Te same warunki co dla zdania: sprawdzane są tytuł tabeli i zdania nadrzędne.
+        marker = _ITEM_MARKER.match(line)
+        first = title_start + (marker.end() if marker else len(line) - len(line.lstrip()))
+        probe = _OtherParkingMatch(0.0, None, first, title_start + len(line))
+        scope = _scope(text, clauses, limits, zone_spans, headings, appendices, probe)
+        if isinstance(scope, SkippedProvision):
+            continue
+        leads = [*scope.leads, _squash(_ITEM_MARKER.sub("", title))]
+        context = tuple(_shorten(lead) for lead in [*leads, header] if lead)
+        for row in rows:
+            basis = _squash(row["basis"])
+            value = float(parse_polish_number(row["num"]))
+            unit = next((m.unit for m in extract_quantities(f"{row['num']} miejsc na {basis}", families=(FAMILY_PARKING,)).matches), None)
+            if unit is None:
+                continue
+            if unit.removeprefix("miejsca/").startswith("0"):
+                unit = "miejsca/1" + unit.removeprefix("miejsca/")
+            kind, decided = _vehicle(f"{title} {header}")
+            start = row.start("no")
+            end = row.start() + len(row.group(0).rstrip())
+            results.append(GeneralProvision(
+                kind="parking", value=value, upper_value=None, bound="min" if _MINIMUM.search(header) else "unspecified",
+                unit=unit, applies_to=_squash(row["use"]), basis=basis, context=context, quote=_squash(text[start:end]),
+                section_ref=_section_ref(raw, scope.chain), start=start, end=end,
+                parking_for=(kind if decided else "not_stated") or "not_stated",
+            ))
+    return results
+
+
 def extract_general_provisions(view: DocumentStructureView) -> tuple[list[GeneralProvision], list[SkippedProvision]]:
     """Zapisy całego planu oraz pominięte jako niepewne; wynik nie zależy od żądanych symboli stref."""
     text = _clean(view.text)
     engine = list(extract_quantities(text, families=tuple(_KINDS)).matches)
-    matches: list[QuantityMatch | _OtherParkingMatch] = [*engine, *_other_parking(text, engine)]
+    matches: list[QuantityMatch | _OtherParkingMatch] = [*engine, *_other_parking(text, engine), *_shares(text)]
     matches.sort(key=lambda m: (m.start, m.end))
-    if not matches:
-        return [], []
     clauses = split_clauses(text)
     limits = _Limits(tuple(ZoneSymbolDictionary.from_text(view.text).symbols))
     zone_spans = zone_introducing_spans(view)
@@ -426,21 +618,53 @@ def extract_general_provisions(view: DocumentStructureView) -> tuple[list[Genera
     accepted: list[GeneralProvision] = []
     skipped: list[SkippedProvision] = []
     seen: set[tuple[object, ...]] = set()
+    groups = 0
+
+    def add(results: list[GeneralProvision]) -> None:
+        nonlocal groups
+        numbers: dict[int, int] = {}
+        for result in results:
+            key: tuple[object, ...] = (result.kind, result.value, result.upper_value, result.bound, result.unit, result.quote.casefold().rstrip(" ;,."))
+            key += (result.parking_for, result.basis, *(part.casefold() for part in result.context[-1:]))
+            if key in seen:
+                continue
+            seen.add(key)
+            if result.alternative_group is not None:
+                if result.alternative_group not in numbers:
+                    groups += 1
+                    numbers[result.alternative_group] = groups
+                result = replace(result, alternative_group=numbers[result.alternative_group])
+            accepted.append(result)
+
     for match in matches:
         result = _judge(view.text, text, clauses, limits, zone_spans, headings, appendices, match)
         if isinstance(result, SkippedProvision):
             skipped.append(result)
-            continue
-        key: tuple[object, ...] = (result.kind, result.value, result.upper_value, result.bound, result.unit, result.quote.casefold().rstrip(" ;,."))
-        key += (result.parking_for, *(part.casefold() for part in result.context[-1:]))
-        if key not in seen:
-            seen.add(key)
-            accepted.append(result)
+        else:
+            add(result)
+    add(_table_provisions(view.text, text, clauses, limits, zone_spans, headings, appendices))
+    accepted.sort(key=lambda p: p.start)
     return accepted, skipped
 
 
-def _judge(
-    raw: str,
+@dataclass(frozen=True)
+class _Scope:
+    """Zdanie z wartością i jego zdania nadrzędne, gdy zapis dotyczy całego planu."""
+
+    low: int
+    high: int
+    item: str
+    quote: str
+    before: str
+    leads: list[str]
+    chain: list[Clause]
+
+
+def _shorten(lead: str) -> str:
+    return lead if len(lead) <= _CONTEXT_LIMIT else "…" + lead[-_CONTEXT_LIMIT:]
+
+
+def _scope(
     text: str,
     clauses: list[Clause],
     limits: _Limits,
@@ -448,7 +672,7 @@ def _judge(
     headings: list[int],
     appendices: list[int],
     match: QuantityMatch | _OtherParkingMatch,
-) -> GeneralProvision | SkippedProvision:
+) -> _Scope | SkippedProvision:
     kind = _KINDS[match.family]
     clause = _clause_of(clauses, match.start)
     if clause is None:  # wartość przed pierwszą jednostką redakcyjną: pozycja odpada, reszta odczytu działa dalej
@@ -481,6 +705,8 @@ def _judge(
         return skip(SKIP_NOT_GENERAL_PART)
     if match.scope_symbols:
         return skip(SKIP_ZONE_NAMED)
+    if match.unit == "%":
+        scope_text = _TRAFFIC_AREAS.sub("dróg publicznych", scope_text)
     if reason := limits.reason(scope_text):
         return skip(reason)
     if any(a <= match.start < b for a, b in zone_spans):
@@ -488,36 +714,107 @@ def _judge(
     heading = next((position for position in reversed(headings) if position < match.start), None)
     if heading is not None and _DETAILED_HEADING.search(text[heading : heading + 200]):
         return skip(SKIP_ZONE_SECTION)
+    return _Scope(low, high, item, quote, before, leads, chain)
 
-    value, upper, unit, applies_to, basis = match.value, None, match.unit or "m", None, None
-    bound: ProvisionBound = "unspecified"
-    parking_for: ParkingFor | None = None
-    if kind == "parking":
-        offset = max(0, match.start - low - (len(text[low:high]) - len(text[low:high].lstrip())))
-        other = isinstance(match, _OtherParkingMatch)
-        # Nowe zapisy czytane są tylko jako pierwsza norma zdania: dla dalszych nie da się wskazać ich podstawy.
-        if other and _STATED_VALUE.search(item[:offset]):
-            return skip(SKIP_BASIS_UNREADABLE)
-        if isinstance(match, _OtherParkingMatch) and _PARKING_OTHER.search(_ITEM_MARKER.sub("", item)) is None:
-            facts = _count_only_facts(item, match)
-        else:
-            facts = _parking_facts(item, " ".join(leads), match.value, match.unit, other=other)
-        if facts is None:
-            return skip(SKIP_BASIS_UNREADABLE)
-        value, upper, bound, unit, applies_to, basis = facts
-        parking_for = _parking_for(item, offset, before, leads)
-    elif kind == "retail_sales_area":
+
+def _judge(
+    raw: str,
+    text: str,
+    clauses: list[Clause],
+    limits: _Limits,
+    zone_spans: tuple[tuple[int, int], ...],
+    headings: list[int],
+    appendices: list[int],
+    match: QuantityMatch | _OtherParkingMatch,
+) -> list[GeneralProvision] | SkippedProvision:
+    """Pozycje z jednego dopasowania; przy normie parkingowej także dalsze normy tego samego zdania."""
+    scope = _scope(text, clauses, limits, zone_spans, headings, appendices, match)
+    if isinstance(scope, SkippedProvision):
+        return scope
+    kind = _KINDS[match.family]
+    low, high, item, quote, before, leads, chain = (
+        scope.low, scope.high, scope.item, scope.quote, scope.before, scope.leads, scope.chain
+    )
+
+    def skip(reason: str) -> SkippedProvision:
+        return SkippedProvision(reason, kind, match.value, quote[:_CONTEXT_LIMIT], match.start)
+
+    start = low + len(text[low:high]) - len(text[low:high].lstrip())
+
+    def provision(value: float, upper: float | None, bound: ProvisionBound, unit: str, applies_to: str | None,
+                  basis: str | None, parking_for: ParkingFor | None = None, share_of: str | None = None,
+                  alternative_group: int | None = None) -> GeneralProvision:
+        return GeneralProvision(
+            kind=kind, value=value, upper_value=upper, bound=bound, unit=unit, applies_to=applies_to, basis=basis,
+            context=tuple(_shorten(lead) for lead in leads if lead), quote=quote, section_ref=_section_ref(raw, chain),
+            start=start, end=start + len(item), parking_for=parking_for, share_of=share_of,
+            alternative_group=alternative_group,
+        )
+
+    if kind == "retail_sales_area":
         if "sprzeda" not in quote.casefold():
             return skip(SKIP_BASIS_UNREADABLE)
-        bound, unit = "max", "m2"
-    else:
+        return [provision(match.value, None, "max", "m2", None, None)]
+    if kind == "boundary_distance":
         if not re.search(r"odległoś|linia\s+zabudowy|linii\s+zabudowy", " ".join([*leads, quote]), re.IGNORECASE):
             return skip(SKIP_BASIS_UNREADABLE)
-        unit = "m"
-    context = tuple(lead if len(lead) <= _CONTEXT_LIMIT else "…" + lead[-_CONTEXT_LIMIT:] for lead in leads if lead)
-    start = low + len(text[low:high]) - len(text[low:high].lstrip())
-    return GeneralProvision(
-        kind=kind, value=value, upper_value=upper, bound=bound, unit=unit, applies_to=applies_to, basis=basis,
-        context=context, quote=quote, section_ref=_section_ref(raw, chain), start=start, end=start + len(item),
-        parking_for=parking_for,
-    )
+        return [provision(match.value, None, "unspecified", "m", None, None)]
+
+    if match.unit == "%":
+        share = _share_facts(item, leads, match)  # type: ignore[arg-type]
+        if share is None:
+            return skip(SKIP_BASIS_UNREADABLE)
+        value, upper, bound, share_of, condition = share
+        return [provision(value, upper, bound, "%", None, condition, "parking_card", share_of)]
+
+    offset = max(0, match.start - low - (len(text[low:high]) - len(text[low:high].lstrip())))
+    other = isinstance(match, _OtherParkingMatch)
+    # Kolejną normą jest tylko człon z własną podstawą; „nie mniej niż 2 stanowiska” zostaje przy poprzedniej.
+    breaks = _next_norms(item)
+    segments = [
+        item[begin : breaks[index + 1][0] if index + 1 < len(breaks) else len(item)].strip().rstrip(";,.")
+        for index, (_end, begin, _connector) in enumerate(breaks)
+    ]
+    facts_of = [_segment_facts(segment, " ".join(leads)) for segment in segments]
+    # Udział kończy poprzednią normę, ale jako pozycję czyta go osobne dopasowanie.
+    norms = [norm for norm, segment, facts in zip(breaks, segments, facts_of) if facts is not None or _SHARE.match(segment)]
+    later = [norm for norm in norms if norm[1] <= offset]
+    # Dalszą normę czyta pętla niżej przy pierwszej; samo dopasowanie do niej nic nie dodaje.
+    if later:
+        return []
+    # Nowe zapisy czytane są tylko jako pierwsza norma zdania: dla dalszych nie da się wskazać ich podstawy.
+    if other and _STATED_VALUE.search(item[:offset]):
+        return skip(SKIP_BASIS_UNREADABLE)
+    first = item[: norms[0][0]] if norms else item
+    if isinstance(match, _OtherParkingMatch) and _PARKING_OTHER.search(_ITEM_MARKER.sub("", first)) is None:
+        facts = _count_only_facts(first, match)
+    else:
+        facts = _parking_facts(first, " ".join(leads), match.value, match.unit, other=other)
+    if facts is None:
+        return skip(SKIP_BASIS_UNREADABLE)
+    value, upper, bound, unit, applies_to, basis = facts
+    parking_for = _parking_for(item, offset, before, leads)
+    results = [provision(value, upper, bound, unit, applies_to, basis, parking_for, _ratio_of(parking_for, unit, basis))]
+
+    first_vehicle_named = _vehicle(first)[1]
+    previous: int | None = 0  # indeks poprzedniego członu w ``results``; ``None``, gdy nie dał pozycji
+    for (_end, _begin, connector), segment, more in zip(breaks, segments, facts_of):
+        group = None
+        if connector in _ALTERNATIVE and previous is not None:
+            # Wariant, którego nie da się odczytać, też nie pozwala pokazać poprzedniego jako wymogu łącznego.
+            group = results[previous].alternative_group or previous + 1
+            results[previous] = replace(results[previous], alternative_group=group)
+        if more is None:
+            previous = None
+            continue
+        value, upper, bound, unit, use, basis = more
+        kind_for, decided = _vehicle(segment[: segment.find(basis)] if basis in segment else segment)
+        if decided:
+            vehicle: ParkingFor = kind_for or "not_stated"
+        else:
+            vehicle = "not_stated" if first_vehicle_named else _parking_for(segment, 0, before, leads)
+        if use is None and not (decided and results[0].applies_to and _vehicle(results[0].applies_to)[1]):
+            use = results[0].applies_to
+        results.append(provision(value, upper, bound, unit, use, basis, vehicle, _ratio_of(vehicle, unit, basis), group))
+        previous = len(results) - 1
+    return results

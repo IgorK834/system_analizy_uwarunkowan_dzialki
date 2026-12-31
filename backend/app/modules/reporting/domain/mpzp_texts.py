@@ -242,6 +242,9 @@ PARKING_FOR_LABELS: Final[dict[str, str]] = {
 GENERAL_PROVISION_BOUNDARY_NOTE: Final[str] = "Zapis może być dopuszczeniem, a nie wymogiem — rozstrzyga cytat."
 
 
+GENERAL_PROVISION_ALTERNATIVE_NOTE: Final[str] = "wariant „lub” nr {group}: nie sumuje się z drugim wariantem"
+
+
 def general_provision_label(provision: Any) -> str:
     """Rodzaj zapisu; przy normie parkingowej także to, czego dotyczy (brak pola w zapisie sprzed 3.18 — sam rodzaj)."""
     label = GENERAL_PROVISION_KIND_LABELS[provision.kind]
@@ -257,6 +260,9 @@ def general_provision_value(provision: Any) -> str:
     """Wartość z rodzajem granicy i jednostką: „co najmniej 1,2 miejsca/lokal”, „od 5 do 10 miejsca/1000 m²”."""
     unit = provision.unit.replace("m2", "m²")
     number = _general_number(provision.value)
+    # Proporcja („1 na 5 stanowisk”) nie jest liczbą miejsc; udział ma już jednostkę „%”.
+    if provision.share_of and unit.startswith("miejsca/"):
+        unit = "na " + unit.removeprefix("miejsca/")
     if provision.bound == "range" and provision.upper_value is not None:
         return f"od {number} do {_general_number(provision.upper_value)} {unit}"
     prefix = {"min": "co najmniej ", "max": "najwyżej "}.get(provision.bound, "")
@@ -264,5 +270,10 @@ def general_provision_value(provision: Any) -> str:
 
 
 def general_provision_scope(provision: Any) -> str | None:
-    """Przeznaczenie i podstawa wskaźnika z tekstu; ``None``, gdy całość mówi sam cytat."""
-    return ", ".join(part for part in (provision.applies_to, provision.basis) if part) or None
+    """Przeznaczenie, podstawa albo warunek, całość udziału i oznaczenie wariantu; ``None``, gdy całość mówi sam cytat."""
+    share = f"udział liczony od: {provision.share_of}" if provision.share_of and provision.unit == "%" else None
+    scope = ", ".join(part for part in (provision.applies_to, share, provision.basis) if part)
+    if provision.alternative_group is not None:
+        note = GENERAL_PROVISION_ALTERNATIVE_NOTE.format(group=provision.alternative_group)
+        scope = f"{scope} — {note}" if scope else note
+    return scope or None

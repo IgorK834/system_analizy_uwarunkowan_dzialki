@@ -55,7 +55,7 @@ from app.services.mpzp_parser_numeric import _condition_models, extract_numeric_
 from app.services.mpzp_parser_references import Annotation, ZoneReferences, has_zone_section
 from app.modules.planning.domain.value_context import roof_scope_condition, value_context
 
-MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.20-det+scope.11"
+MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.21-det+scope.12"
 _BASE_CONFIDENCE: Final[float] = 0.85
 _DEDICATED_SCOPE_CONFIDENCE: Final[float] = 0.9
 _CONFLICT_PENALTY: Final[float] = 0.6
@@ -102,7 +102,7 @@ def general_provision_results(tree: DocumentTree, view: DocumentStructureView) -
                 kind=item.kind, value=item.value, upper_value=item.upper_value, bound=item.bound, unit=item.unit,
                 applies_to=item.applies_to, basis=item.basis, context=list(item.context), quote=item.quote,
                 section_ref=item.section_ref, page_number=page, char_start=raw_start, char_end=raw_end,
-                parking_for=item.parking_for,
+                parking_for=item.parking_for, share_of=item.share_of, alternative_group=item.alternative_group,
             )
         )
     return results

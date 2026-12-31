@@ -2463,3 +2463,41 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   wymienionych tylko w sąsiednim zdaniu (Stare Miasto MW/U.21). Nowe brzmienia z uchwał zmieniających w indeksie aktów
   nadal gubią jednostkę parkingu, a warstwa walidacji nadal uznaje różne podstawy tej samej normy za sprzeczne.
   Analizy zapisane wcześniej nie są uzupełniane.
+
+## 2026-12-31 — dalsze normy zdania, udziały i tabela w przepisach ogólnych planu (parser MPZP 3.21)
+
+- Parser `mpzp-parser/3.21-det` (bloki `3.21-det+scope.12`), kontrakt wyniku `3.12` (zapis 3.11 nie jest trafieniem
+  cache). `legacy`, wartości stref, progi, kalibracja i domyślny tryb bez zmian. Bez migracji (JSONB).
+- **Kontrakt:** `mpzp_general_provisions[].provisions[]` ma dodatkowo `share_of` (czego częścią jest udział albo
+  proporcja) i `alternative_group` (warianty „lub”/„albo” o tym samym numerze się nie sumują); oba domyślnie `null`,
+  więc analizy zapisane wcześniej wczytują się bez zmian.
+- **Kolejne normy zdania:** każda ma własną wartość, podstawę, przeznaczenie i `parking_for`, a cytatem jest całe
+  zdanie. Rozdzielane są tylko człony z własną podstawą („nie mniej niż 2 stanowiska” zostaje przy poprzedniej normie).
+  Gdy drugiego wariantu nie da się odczytać, numer wariantu i tak oznacza pierwszy. Rodzaj pojazdu nie przechodzi
+  z poprzedniej normy.
+- **Udziały i proporcje:** udział („min. 4 % liczby miejsc”, „3-5 % ogólnej liczby miejsc”) ma jednostkę `%` i jest
+  czytany tylko dla miejsc na kartę parkingową; minimum liczbowe i warunek („jeżeli…”, „na parkingach liczących…”)
+  trafiają do `basis`. Proporcja miejsc na kartę („1 na 20 miejsc”) zachowuje jednostkę, ale ma `share_of` i nie jest
+  pokazywana jako liczba miejsc. Dla udziałów „stref zamieszkania i stref ruchu” po „dróg publicznych” (kategorie
+  z przepisów o ruchu drogowym) nie jest ograniczeniem do obszaru planu.
+- **Tabele:** czytany jest tylko układ „tytuł zakończony «tabela:», nagłówek z «Lp.», jedną kolumną liczby miejsc
+  i «Jednostką odniesienia», wiersz = numer, kategoria, liczba, jednostka”. Wiersz zawinięty, dwie liczby albo dalszy
+  numer po ostatnim odczytanym wierszu odrzucają całą tabelę.
+- **Występowanie w tekstach z repozytorium (35):** dalsza norma w przepisach całego planu — 1 (Białystok; w Ostrowie
+  Wielkopolskim są trzy w sekcjach stref, pomijane); udziały — 5 (Kraków Morelowa i Kleparz, Łódź w dwóch tekstach,
+  Bielsko-Biała); proporcje — 2 (Pisz, czytana już wcześniej; Czarny Bór, ograniczona do obszaru, pomijana); tabele
+  z normami — 2, obie w Legnicy (rowerowa dla planu, 2 wiersze; karta terenów 1UZ i 2UZ pomijana).
+- **Porównanie z 3.18** (zmiana mierzona osobno, przed połączeniem z 3.20; 35 tekstów, `legacy` i `blocks`, symbole żądane, wszystkie i odkryte): strefy, ostrzeżenia
+  i status bez różnic. Pozycje 156 → 164 (dodane 8, sprawdzone ręcznie z tekstem, błędów 0), żadna nie zniknęła.
+  Zmienione 2: Białystok — `basis` pierwszej normy to teraz „na 10 łóżek” (zawierał drugą normę) i ma numer wariantu;
+  Pisz — proporcja dla kart parkingowych dostała `share_of`.
+- **Zbiory i kalibracja:** `legacy` 1,000 / 0,932 / realne uchwały 0,9182, `v3` 1,000 / 1,000 / 0,9727 (bez zmian).
+  Artefakt kalibracji różni się tylko ciągami wersji. Zamrożone wyniki: wersja parsera, nowe pola i pozycje.
+- **Nie czytane:** udziały dla innych celów niż miejsca na kartę, liczby miejsc bez podstawy (Bielsko „1-3 miejsca —
+  jeżeli liczba miejsc wynosi od 10 do 100”, więc widać tylko próg powyżej 100), tabele spłaszczone albo o innym
+  nagłówku, warianty rozdzielone na osobne punkty listy.
+- **Ograniczenia:** „nie mniej niż N” po normie nie jest osobnym polem (widać je w cytacie, przy udziałach także
+  w `basis`). Zapisy „min. 2 miejsca i max. 4 miejsca na lokal” i „2 miejsca lub 3 miejsca na lokal” są czytane jak
+  w 3.18, czyli niepełnie (jedna wartość, przeznaczenie z początku zapisu). Test `test_a_later_norm_…` i test dalszych
+  zapisów w tym samym zdaniu oczekują teraz dwóch pozycji; udział z kartą parkingową usunięto z listy zapisów
+  pomijanych.

@@ -434,6 +434,17 @@ class MpzpGeneralProvision(BaseModel):
         "analiza sprzed odczytu tego pola.",
     )
     value: float = Field(description="Wartość z tekstu; dla zakresu — dolna granica.")
+    share_of: str | None = Field(
+        default=None,
+        description="Czego częścią jest wartość, dosłownie z tekstu. Ustawione dla udziału (unit = %) i dla proporcji miejsc "
+        "do miejsc (unit = miejsca/N miejsc: „1 na N”) — takiej wartości nie pokazuje się jako liczby miejsc.",
+    )
+    alternative_group: int | None = Field(
+        default=None,
+        ge=1,
+        description="Numer wariantu: pozycje aktu o tym samym numerze przepis łączy spójnikiem „lub”/„albo” i nie sumują "
+        "się. Numer przy jednej pozycji — drugiego wariantu nie dało się odczytać (patrz quote). null — brak alternatywy.",
+    )
     upper_value: float | None = Field(default=None, description="Górna granica zakresu; null poza zakresem.")
     bound: Literal["min", "max", "range", "unspecified"] = Field(
         description="Rodzaj granicy nazwany w tekście; unspecified — tekst jej nie nazywa."

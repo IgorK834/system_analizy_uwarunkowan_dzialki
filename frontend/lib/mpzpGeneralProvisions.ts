@@ -31,7 +31,9 @@ function formatPlNumber(value: number): string {
 
 /** Wartość z rodzajem granicy i jednostką: „co najmniej 1,2 miejsca/lokal”, „od 5 do 10 miejsca/1000 m²”. */
 export function generalProvisionValue(provision: MpzpGeneralProvision): string {
-  const unit = provision.unit.replace("m2", "m²");
+  let unit = provision.unit.replace("m2", "m²");
+  // Proporcja („1 na 5 stanowisk”) nie jest liczbą miejsc; udział ma już jednostkę „%”.
+  if (provision.share_of && unit.startsWith("miejsca/")) unit = `na ${unit.slice("miejsca/".length)}`;
   const number = formatPlNumber(provision.value);
   if (provision.bound === "range" && provision.upper_value != null) {
     return `od ${number} do ${formatPlNumber(provision.upper_value)} ${unit}`;
@@ -40,9 +42,17 @@ export function generalProvisionValue(provision: MpzpGeneralProvision): string {
   return `${prefix}${number} ${unit}`;
 }
 
-/** Przeznaczenie i podstawa wskaźnika z tekstu; `null`, gdy całość mówi sam cytat. */
+export function generalProvisionAlternativeNote(group: number): string {
+  return `wariant „lub” nr ${group}: nie sumuje się z drugim wariantem`;
+}
+
+/** Przeznaczenie, podstawa albo warunek, całość udziału i oznaczenie wariantu; `null`, gdy całość mówi sam cytat. */
 export function generalProvisionScope(provision: MpzpGeneralProvision): string | null {
-  return [provision.applies_to, provision.basis].filter(Boolean).join(", ") || null;
+  const share = provision.share_of && provision.unit === "%" ? `udział liczony od: ${provision.share_of}` : null;
+  const scope = [provision.applies_to, share, provision.basis].filter(Boolean).join(", ");
+  if (provision.alternative_group == null) return scope || null;
+  const note = generalProvisionAlternativeNote(provision.alternative_group);
+  return scope ? `${scope} — ${note}` : note;
 }
 
 export type GeneralProvisionSection = {

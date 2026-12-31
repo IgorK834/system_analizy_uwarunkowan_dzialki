@@ -528,7 +528,9 @@ MpzpAssignmentMethod = Literal["vector_intersection", "document_candidate", "man
 # 3.10 (parser 3.17-det): ``mpzp_general_provisions`` — przepisy ogólne planu per akt, osobno od parametrów stref (tryb
 # blokowy; w ``legacy`` pusta lista). Zapis 3.9 nie ma tego pola i nie jest trafieniem cache.
 # 3.11 (parser 3.18-det): ``mpzp_general_provisions[].provisions[].parking_for``. Zapis 3.10 nie jest trafieniem cache.
-MPZP_RESULT_SCHEMA_VERSION = "3.11"
+# 3.12 (parser 3.21-det): ``mpzp_general_provisions[].provisions[].share_of`` i ``alternative_group``; dalsze normy zdania,
+# udziały i wiersze tabeli. Zapis 3.11 nie jest trafieniem cache.
+MPZP_RESULT_SCHEMA_VERSION = "3.12"
 MPZP_DISCOVERY_SCHEMA_VERSION = "1.0"
 MPZP_ACTS_SCHEMA_VERSION = "1.0"
 MPZP_STATUS_SCHEMA_VERSION = "1.1"

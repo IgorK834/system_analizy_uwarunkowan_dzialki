@@ -52,7 +52,7 @@ def _values(zone: MpzpZoneResult, name: str, kind: str | None = None) -> list[fl
 
 
 def test_blocks_parser_version_marks_the_mp10_mp09_rules() -> None:
-    assert MPZP_PARSER_VERSION_BLOCKS == "mpzp-parser/3.20-det+scope.11"
+    assert MPZP_PARSER_VERSION_BLOCKS == "mpzp-parser/3.21-det+scope.12"
 
 
 # --- MP-10: dowód z własnego bloku (Szczytno F13, PDF tekstowy) ---------------------------------------------------------------

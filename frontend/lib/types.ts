@@ -2097,6 +2097,10 @@ export type MpzpGeneralProvision = {
   kind: MpzpGeneralProvisionKind;
   /** Czego dotyczy norma parkingowa (parser 3.18); `null` — inny rodzaj zapisu, brak pola — analiza sprzed 3.18. */
   parking_for?: MpzpParkingFor | null;
+  /** Udział (`unit` = `%`) albo proporcja miejsc: czego częścią jest wartość (parser 3.19). */
+  share_of?: string | null;
+  /** Warianty „lub” tego samego przepisu mają wspólny numer i się nie sumują (parser 3.19). */
+  alternative_group?: number | null;
   value: number;
   upper_value: number | null;
   bound: "min" | "max" | "range" | "unspecified";

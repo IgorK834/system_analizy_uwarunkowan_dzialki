@@ -59,7 +59,7 @@ def test_plan_wide_parking_norms_keep_their_use_quote_and_place() -> None:
     assert first.page_number == 1 and first.section_ref and first.section_ref.startswith("§ 2")
     assert "2 miejsca parkingowe na 1 lokal mieszkalny" in first.quote
     assert PLAN_WIDE[first.char_start : first.char_end].strip().endswith(first.quote.split()[-1])
-    assert first.document_sha256 == hashlib.sha256(b"%PDF").hexdigest() and first.parser_version == "mpzp-parser/3.20-det+scope.11"
+    assert first.document_sha256 == hashlib.sha256(b"%PDF").hexdigest() and first.parser_version == "mpzp-parser/3.21-det+scope.12"
     assert first.manual_review_required is True
 
 
@@ -180,7 +180,7 @@ def test_norms_for_different_vehicles_are_not_merged() -> None:
 def test_a_later_norm_of_the_same_sentence_does_not_lend_its_vehicle() -> None:
     text = "§ 2. Ustala się 2 miejsca na 1 lokal mieszkalny oraz 1 miejsce dla rowerów na 5 mieszkań.\n"
 
-    assert [(value, vehicle) for value, vehicle, _ in _kinds(text)] == [(2.0, "not_stated")]
+    assert [(value, vehicle) for value, vehicle, _ in _kinds(text)] == [(2.0, "not_stated"), (1.0, "bicycle")]
 
 
 @pytest.mark.parametrize(
@@ -217,12 +217,15 @@ def test_norms_with_a_remark_in_brackets_are_read() -> None:
     assert [entry[2] for entry in _kinds(lines)] == ["miejsca/4 widzów", "miejsca/5 odwiedzających", "miejsca/2 pokoje"]
 
 
-def test_new_wording_is_read_only_as_the_first_norm_of_a_sentence() -> None:
+def test_new_wording_is_read_for_each_norm_of_a_sentence() -> None:
     result = _parse(
         "§ 2. Ustala się 2 miejsca dla każdego mieszkania i 3 miejsca dla każdego budynku usług.\n"
     ).general_provisions
 
-    assert [(item.value, item.unit) for item in result] == [(2.0, "miejsca/lokal")]
+    assert [(item.value, item.unit, item.basis, item.alternative_group) for item in result] == [
+        (2.0, "miejsca/lokal", "dla każdego mieszkania", None),
+        (3.0, "miejsca/budynek", "dla każdego budynku usług", None),
+    ]
 
 
 def test_count_written_without_the_place_noun_is_read() -> None:
@@ -243,7 +246,6 @@ def test_count_written_without_the_place_noun_is_read() -> None:
         "2 miejsca dla każdego obiektu",  # nie jest to lokal ani budynek
         "2 miejsca dla pojazdów na terenie",  # brak policzalnej podstawy
         "łącznie nie mniej niż 4 miejsca postojowe",
-        "4 % liczby miejsc dla pojazdów z kartą parkingową",  # udział nie jest liczbą miejsc
     ],
 )
 def test_wordings_without_a_countable_basis_stay_out(item: str) -> None:
@@ -290,3 +292,186 @@ def test_report_table_splits_sections_by_vehicle() -> None:
         "Miejsca parkingowe — samochody",
         "Miejsca parkingowe — rowery",
     ]
+
+
+def _items(item: str, lead: str = "Ustala się następujące zasady parkowania") -> list:
+    return _parse(f"§ 2. {lead}:\n1) {item};\n").general_provisions
+
+
+def test_alternative_norms_are_separate_items_marked_as_variants() -> None:
+    result = _items("opieka zdrowotna – 8 miejsc na 10 łóżek lub 10 miejsc na 1000 m2 powierzchni użytkowej")
+
+    assert [(i.value, i.unit, i.basis, i.applies_to, i.alternative_group) for i in result] == [
+        (8.0, "miejsca/10 łóżek", "na 10 łóżek", "opieka zdrowotna", 1),
+        (10.0, "miejsca/1000 m2", "na 1000 m2 powierzchni użytkowej", "opieka zdrowotna", 1),
+    ]
+    assert result[0].quote == result[1].quote and " lub " in result[0].quote
+
+
+def test_each_sentence_has_its_own_variant_number() -> None:
+    text = (
+        "§ 2. Ustala się następujące zasady parkowania:\n"
+        "1) hotele – 1 miejsce na 2 pokoje albo 1 miejsce na 4 łóżka;\n"
+        "2) biura – 1 miejsce na 50 m2 albo 1 miejsce na 5 zatrudnionych;\n"
+    )
+
+    assert [item.alternative_group for item in _parse(text).general_provisions] == [1, 1, 2, 2]
+
+
+def test_car_and_bicycle_norms_of_one_sentence_are_cumulative() -> None:
+    result = _items("2 miejsca na lokal oraz 1 stanowisko dla rowerów na lokal")
+
+    assert [(i.value, i.unit, i.basis, i.parking_for, i.alternative_group) for i in result] == [
+        (2.0, "miejsca/lokal", "na lokal", "not_stated", None),
+        (1.0, "miejsca/lokal", "na lokal", "bicycle", None),
+    ]
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        "10 miejsc na 1000 m2, nie mniej niż 2 stanowiska",  # dolna granica bez własnej podstawy
+        "10 miejsc na 1000 m2 i nie mniej niż 2 stanowiska",
+    ],
+)
+def test_a_floor_without_a_basis_is_not_a_second_norm(item: str) -> None:
+    result = _items(item)
+
+    assert [(i.value, i.alternative_group) for i in result] == [(10.0, None)]
+    assert result[0].basis.endswith("nie mniej niż 2 stanowiska")
+
+
+@pytest.mark.parametrize("item", ["min. 2 miejsca i max. 4 miejsca na 1 lokal", "2 miejsca lub 3 miejsca na 1 lokal"])
+def test_a_shared_basis_is_not_split_into_two_norms(item: str) -> None:
+    assert [(i.basis, i.alternative_group) for i in _items(item)] == [("na 1 lokal", None)]
+
+
+def test_an_unreadable_variant_still_marks_the_norm_as_alternative() -> None:
+    result = _items("1 miejsce na 1 lokal lub 10 miejsc")
+
+    assert [(i.value, i.alternative_group) for i in result] == [(1.0, 1)]
+    assert "lub 10 miejsc" in result[0].quote
+
+
+@pytest.mark.parametrize(
+    ("item", "value", "upper", "bound", "share_of", "basis"),
+    [
+        ("stanowiska na kartę parkingową – min. 4% liczby miejsc postojowych przeznaczonych dla danego obiektu i nie "
+         "mniej niż 1 stanowisko", 4.0, None, "min", "liczby miejsc postojowych przeznaczonych dla danego obiektu",
+         "nie mniej niż 1 stanowisko"),
+        ("dla pojazdów z kartą parkingową – 3-5% ogólnej liczby miejsc do parkowania, jeżeli jest ich więcej niż 100",
+         3.0, 5.0, "range", "ogólnej liczby miejsc do parkowania", "jeżeli jest ich więcej niż 100"),
+        ("Na parkingach liczących nie więcej niż 5 miejsc minimum 4% ogólnej liczby miejsc należy przeznaczyć dla "
+         "pojazdów z kartą parkingową, z zastrzeżeniem dróg publicznych, stref zamieszkania i stref ruchu", 4.0, None, "min",
+         "ogólnej liczby miejsc", "Na parkingach liczących nie więcej niż 5 miejsc"),
+    ],
+)
+def test_share_of_places_for_parking_card_holders(item, value, upper, bound, share_of, basis) -> None:
+    result = _items(item)
+
+    assert [(i.value, i.upper_value, i.bound, i.unit, i.share_of, i.basis, i.parking_for) for i in result] == [
+        (value, upper, bound, "%", share_of, basis, "parking_card")
+    ]
+    assert "miejsc" not in mt.general_provision_value(result[0])
+
+
+@pytest.mark.parametrize(
+    "item",
+    [
+        "co najmniej 4 % dla pojazdów z kartą parkingową",  # nie wiadomo, czego to udział
+        "co najmniej 4 % liczby miejsc",  # nie wiadomo, dla kogo
+        "dla rowerów co najmniej 4 % liczby miejsc",
+        "co najmniej 50% liczby miejsc dla pojazdów z kartą parkingową w garażu",
+        "zapewnienie 100% potrzeb parkingowych pojazdów z kartą parkingową",
+    ],
+)
+def test_unclear_shares_stay_out(item: str) -> None:
+    assert _items(item) == []
+
+
+def test_a_share_in_the_same_sentence_as_other_norms_is_read_separately() -> None:
+    result = _items(
+        "2 miejsca na 100 m2, 1 stanowisko rowerowe na 10 zatrudnionych oraz 4% liczby miejsc dla pojazdów z kartą parkingową"
+    )
+
+    assert [(i.value, i.unit, i.basis, i.parking_for) for i in result] == [
+        (2.0, "miejsca/100 m2", "na 100 m2", "not_stated"),
+        (1.0, "miejsca/10 zatrudnionych", "na 10 zatrudnionych", "bicycle"),
+        (4.0, "%", None, "parking_card"),
+    ]
+
+
+def test_ratio_of_places_for_parking_card_holders_is_not_shown_as_a_number_of_places() -> None:
+    result = _items("dla pojazdów z kartą parkingową – 1 stanowisko na 5 stanowisk ogólnej liczby stanowisk")
+
+    assert [(i.value, i.unit, i.share_of) for i in result] == [(1.0, "miejsca/5 stanowisk", "stanowisk ogólnej liczby stanowisk")]
+    assert mt.general_provision_value(result[0]) == "1 na 5 stanowisk"
+
+
+def test_seats_are_not_a_ratio_of_places() -> None:
+    result = _items("dla pojazdów z kartą parkingową – 1 miejsce na 10 miejsc konsumpcyjnych")
+
+    assert result[0].share_of is None
+
+
+TABLE = """§ 6. Wskaźniki miejsc postojowych dla rowerów określa poniższa tabela:
+Lp. Kategorie obiektów Minimalna liczba miejsc Jednostka odniesienia
+postojowych
+dla rowerów
+1. Biura 1,6 100 m2 powierzchni użytkowej
+2. Szpitale 5 1 000 łóżek
+§ 7. Ustala się stawkę.
+"""
+
+
+def test_table_rows_with_one_value_column_are_read() -> None:
+    result = _parse(TABLE).general_provisions
+
+    assert [(i.value, i.unit, i.applies_to, i.basis, i.bound, i.parking_for, i.quote) for i in result] == [
+        (1.6, "miejsca/100 m2", "Biura", "100 m2 powierzchni użytkowej", "min", "bicycle",
+         "1. Biura 1,6 100 m2 powierzchni użytkowej"),
+        (5.0, "miejsca/1000 łóżek", "Szpitale", "1 000 łóżek", "min", "bicycle", "2. Szpitale 5 1 000 łóżek"),
+    ]
+    assert any("Lp. Kategorie obiektów" in line for line in result[0].context)
+    assert TABLE[result[0].char_start : result[0].char_end] == result[0].quote
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        # dwie kolumny liczby miejsc: nie wiadomo, która wartość jest której
+        TABLE.replace("Minimalna liczba miejsc", "Liczba miejsc dla samochodów, liczba miejsc"),
+        # zawinięty wiersz
+        TABLE.replace("2. Szpitale 5 1 000 łóżek", "2. Szpitale i przychodnie\nspecjalistyczne 5 1 000 łóżek"),
+        TABLE.replace("2. Szpitale 5 1 000 łóżek\n", "2. Szpitale 5 1 000 łóżek\nw tym kliniki\n"),
+        # dwie liczby w wierszu
+        TABLE.replace("Biura 1,6", "Biura 1,6 2"),
+        # dalszy wiersz, którego nie da się odczytać
+        TABLE.replace("§ 7. Ustala się stawkę.", "3. Kina 1 na 10 widzów"),
+        # tabela dla wybranych stref
+        TABLE.replace("§ 6. Wskaźniki", "§ 6. Dla terenu 1MN ustala się:\n1) wskaźniki"),
+        TABLE.replace("określa poniższa tabela", "w obszarze śródmiejskim określa poniższa tabela"),
+    ],
+)
+def test_ambiguous_or_zone_specific_tables_are_left_out(text: str) -> None:
+    assert _parse(text).general_provisions == []
+
+
+def test_snapshot_stored_by_3_18_loads_without_the_new_fields() -> None:
+    stored = [{"act_identifier": "akt", "provisions": [{
+        "kind": "parking", "value": 2.0, "bound": "min", "unit": "miejsca/lokal", "quote": "2 miejsca na 1 lokal",
+        "parking_for": "car", "parser_version": "mpzp-parser/3.18-det+scope.9",
+    }]}]
+
+    item = mpzp_general_provisions_from_snapshot(stored)[0].provisions[0]
+
+    assert (item.share_of, item.alternative_group) == (None, None)
+
+
+def test_report_texts_name_variants_and_shares() -> None:
+    variants = _items("8 miejsc na 10 łóżek lub 10 miejsc na 1000 m2")
+    share = _items("dla pojazdów z kartą parkingową co najmniej 4 % liczby miejsc")
+
+    assert mt.general_provision_scope(variants[1]) == "na 1000 m2 — wariant „lub” nr 1: nie sumuje się z drugim wariantem"
+    assert mt.general_provision_value(share[0]) == "co najmniej 4 %"
+    assert mt.general_provision_scope(share[0]) == "udział liczony od: liczby miejsc"

@@ -71,6 +71,9 @@ minimalna powierzchnia działki 800 m² z warunkiem (przez nią strefa w API ma 
 Przegląd różnic: wersja parsera i jednostka normy parkingowej w ``blocks`` dla dokumentu z Torunia
 (``miejsca/lokal`` → ``miejsca/100 m2``, „3 miejsca na 100 m² powierzchni użytkowej”).
 
+``mpzp-parser/3.21-det`` (``scope.12``) — pola ``share_of`` i ``alternative_group`` oraz nowe pozycje w
+``general_provisions``. Przegląd różnic: wersja parsera i nowe pola; strefy bez zmian.
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """
