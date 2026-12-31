@@ -34,8 +34,8 @@
     "prompt": null,
     "quantity_engine": "quantity-engine/1.6+quantity-lexicon/1.2",
     "versions": [
-      "mpzp-parser/3.18-det",
-      "mpzp-parser/3.18-det+scope.9"
+      "mpzp-parser/3.20-det",
+      "mpzp-parser/3.20-det+scope.11"
     ]
   },
   "manual_review": {
@@ -160,12 +160,12 @@
         "high": {
           "error_rate": 0.0,
           "errors": 0,
-          "n": 373
+          "n": 372
         },
         "low": {
-          "error_rate": 0.0392156863,
+          "error_rate": 0.0388349515,
           "errors": 4,
-          "n": 102
+          "n": 103
         },
         "medium": {
           "error_rate": null,
@@ -174,9 +174,9 @@
         }
       },
       "bands_monotone": true,
-      "brier_score": 0.0087942717,
+      "brier_score": 0.0088126551,
       "errors": 4,
-      "expected_calibration_error": 0.0243580336,
+      "expected_calibration_error": 0.0245593597,
       "n": 475,
       "reliability_curve": [
         {
@@ -255,7 +255,7 @@
           "accuracy": 0.9933628319,
           "errors": 3,
           "lower": 0.9,
-          "mean_confidence": 0.971328292,
+          "mean_confidence": 0.9711167214,
           "n": 452,
           "upper": 1.0
         }
@@ -264,7 +264,7 @@
       "without_manual_review": {
         "error_rate": 0.0,
         "errors": 0,
-        "n": 373
+        "n": 372
       }
     },
     "independence_note": "Podział testowy NIE jest niezależny od projektu leksykonu: sformułowania z całego korpusu BK-603 były znane przy jego budowie, a anotacje zrobił asystent AI. Niezależną ocenę da dopiero nowy zbiór końcowy z drugim anotatorem (PV3-02)."

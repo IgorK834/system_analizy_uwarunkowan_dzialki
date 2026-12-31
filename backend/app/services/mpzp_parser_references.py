@@ -302,12 +302,12 @@ class ZoneReferences:
         ``extract`` to ``extract_block_parameters`` (wstrzyknięte, bo moduł blokowy importuje ten moduł).
         """
         own_unconditional = {
-            parameter.name: parameter.normalized_value
+            parameter.name: (parameter.normalized_value, parameter.unit)
             for parameter in own_parameters
             if not parameter.conditions and parameter.scope_kind == "zone_section"
         }
         found: list[MpzpParameter] = []
-        seen: set[tuple[str, object, frozenset, int | None]] = set()
+        seen: set[tuple[str, object, str | None, frozenset, int | None]] = set()
         done_targets: set[str] = set()
         for edge in self.graph.edges:
             if edge.outcome != OUTCOME_FOLLOWED or not edge.targets or edge.kind == "drawing":
@@ -344,7 +344,7 @@ class ZoneReferences:
                     if all((condition.kind, condition.label) != (c.kind, c.label) for c in conditions):
                         conditions.append(condition)
                 if not conditions and parameter.name in own_unconditional:
-                    if own_unconditional[parameter.name] == parameter.normalized_value:
+                    if own_unconditional[parameter.name] == (parameter.normalized_value, parameter.unit):
                         continue  # odwołanie potwierdza wartość sekcji; duplikat nie wnosi informacji
                     conditions.append(
                         ValueCondition(
@@ -353,7 +353,7 @@ class ZoneReferences:
                             quote=hops[0].from_quote,
                         )
                     )
-                key = (parameter.name, parameter.normalized_value, condition_key(conditions), parameter.char_start)
+                key = (parameter.name, parameter.normalized_value, parameter.unit, condition_key(conditions), parameter.char_start)
                 if key in seen:
                     continue
                 seen.add(key)

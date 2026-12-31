@@ -69,7 +69,7 @@ def table_parameters(
                         MpzpParameter(
                             name=name,
                             normalized_value=match.normalized_value,
-                            unit=unit,
+                            unit=match.unit or unit,
                             raw_value=cell.cell,
                             source_text=f"{cell.header} | {cell.zone_label} | {cell.cell}",
                             page_number=cell.page_number,

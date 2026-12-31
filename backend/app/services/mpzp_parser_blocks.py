@@ -50,11 +50,12 @@ from app.schemas.mpzp import (
     MpzpZoneResult,
 )
 from app.services.mpzp_parser_descriptive import describe_text
-from app.modules.planning.domain.quantity_engine import ROOF_EXCEPTION_FLAG, ZONE_ROW_UNVERIFIED_FLAG
+from app.modules.planning.domain.quantity_engine import PARKING_BASE_FLAG, ROOF_EXCEPTION_FLAG, ZONE_ROW_UNVERIFIED_FLAG
 from app.services.mpzp_parser_numeric import _condition_models, extract_numeric_matches
 from app.services.mpzp_parser_references import Annotation, ZoneReferences, has_zone_section
+from app.modules.planning.domain.value_context import roof_scope_condition, value_context
 
-MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.18-det+scope.9"
+MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.20-det+scope.11"
 _BASE_CONFIDENCE: Final[float] = 0.85
 _DEDICATED_SCOPE_CONFIDENCE: Final[float] = 0.9
 _CONFLICT_PENALTY: Final[float] = 0.6
@@ -163,6 +164,21 @@ def _evidence_text(view: DocumentStructureView, block: ZoneBlock, match, doc_sta
     return _excerpt(view, block, doc_start, doc_end)
 
 
+def _with_context_quote(
+    block: ZoneBlock, view: DocumentStructureView, added: tuple[ValueCondition, ...], start: int, end: int
+) -> str | None:
+    """Cytat obejmujący wartość i warunek z kontekstu, gdy leżą w jednym segmencie i mieszczą się w limicie dowodu."""
+    if not added:
+        return None
+    left = min([start, *(c.start for c in added)])
+    right = max([end, *(c.end for c in added)])
+    located = block.locate(left, right)
+    if len(located) != 1 or located[0][1] - located[0][0] > _EVIDENCE_MAX:
+        return None
+    low, high = _segment_bounds(block, located[0][0])
+    return " ".join(view.text[max(low, located[0][0] - _CONDITION_PAD) : min(high, located[0][1] + _CONDITION_PAD)].split())
+
+
 def extract_block_parameters(
     block: ZoneBlock,
     tree: DocumentTree,
@@ -186,12 +202,18 @@ def extract_block_parameters(
             spans = block.locate(match.start, match.end)
             if not spans:
                 continue
+            context = value_context(block.text, name, match.start, match.end, match.raw_value)
+            if context.drop:
+                continue
             doc_start, doc_end = spans[0]
             raw_spans = tree.document.raw_spans(doc_start, doc_end)
             page, raw_start, raw_end = raw_spans[0] if raw_spans else (view.page_at(doc_start), None, None)
             conditions = _condition_models(match.conditions)
             note = annotate(doc_start, doc_end) if annotate is not None else None
             source_text = _evidence_text(view, block, match, doc_start, doc_end)
+            added = tuple(c for c in context.conditions if all(c.key != (e.kind, e.label) for e in conditions))
+            source_text = _with_context_quote(block, view, added, match.start, match.end) or source_text
+            conditions = conditions + _condition_models(added)
             # Tylko w bloku wiersza: te same znaki w bloku zapasowym albo w sekcji zostają czytane jak dotąd.
             for row_start, row_end, remark_start, remark_end in row_remarks if block.strategy_reason == VALUE_ROW_REASON else ():
                 if not row_start <= doc_start < row_end:
@@ -211,12 +233,14 @@ def extract_block_parameters(
                 MpzpParameter(
                     name=name,
                     normalized_value=match.normalized_value,
-                    unit=unit,
+                    unit=match.unit or unit,
                     raw_value=match.raw_value,
                     source_text=source_text,
                     page_number=page,
                     confidence=round(_BASE_CONFIDENCE * factor, 4),
-                    manual_review_required=manual or bool({ZONE_ROW_UNVERIFIED_FLAG, ROOF_EXCEPTION_FLAG} & set(match.flags)),
+                    manual_review_required=manual
+                    or context.manual_review
+                    or bool({PARKING_BASE_FLAG, ZONE_ROW_UNVERIFIED_FLAG, ROOF_EXCEPTION_FLAG} & set(match.flags)),
                     segment_id=block.block_id,
                     char_start=raw_start,
                     char_end=raw_end,
@@ -244,11 +268,15 @@ def _descriptive(
     zabudowy``) bywa powtórzone w innej strefie i dawało stronę cudzej sekcji (AU-102).
     """
     found: list[MpzpParameter] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, frozenset]] = set()
     for block in (b for b in blocks if b.scope_kind == "zone_section"):
         for described in describe_text(block.text, symbol):
-            key = (described.name, described.value)
-            if key in seen or described.start is None or described.end is None:
+            if described.start is None or described.end is None:
+                continue
+            scoped = roof_scope_condition(block.text, described.start) if described.name == "roof_geometry" else ()
+            conditions = _condition_models(tuple(scoped))
+            key = (described.name, described.value, condition_key(conditions))
+            if key in seen:
                 continue
             spans = block.locate(described.start, described.end)
             if not spans:
@@ -266,7 +294,9 @@ def _descriptive(
                     source_text=described.quote,
                     page_number=page,
                     confidence=described.confidence,
-                    manual_review_required=described.manual_review_required,
+                    manual_review_required=described.manual_review_required or bool(conditions),
+                    conditions=conditions,
+                    value_kind=VALUE_KIND_CONDITIONAL if conditions else VALUE_KIND_UNCONDITIONAL,  # type: ignore[arg-type]
                     segment_id=block.block_id,
                     char_start=raw_start,
                     char_end=raw_end,
@@ -291,7 +321,7 @@ def extract_zone_from_blocks(
         if written != symbol:
             continue
         other = _extract_zone(target, target_resolution, tree, view)
-        known = {(p.name, p.normalized_value, condition_key(p.conditions)) for p in result.parameters}
+        known = {(p.name, p.normalized_value, p.unit, condition_key(p.conditions)) for p in result.parameters}
         added = [
             p.model_copy(
                 update={
@@ -301,7 +331,7 @@ def extract_zone_from_blocks(
                 }
             )
             for p in other.parameters
-            if (p.name, p.normalized_value, condition_key(p.conditions)) not in known
+            if (p.name, p.normalized_value, p.unit, condition_key(p.conditions)) not in known
         ]
         result = result.model_copy(
             update={
@@ -312,13 +342,17 @@ def extract_zone_from_blocks(
     return result
 
 
+def _premise(parameter: MpzpParameter) -> tuple[str, str | None, str | None, frozenset]:
+    return (parameter.name, parameter.scope_kind, parameter.unit, condition_key(parameter.conditions))
+
+
 def _extract_zone(
     symbol: str, resolution: ScopeResolution, tree: DocumentTree, view: DocumentStructureView
 ) -> MpzpZoneResult:
     blocks = list(resolution.blocks_for(symbol))
     references = ZoneReferences(symbol, blocks, tree, view) if has_zone_section(blocks) else None
     parameters: list[MpzpParameter] = []
-    seen: set[tuple[str, str | None, object, frozenset]] = set()
+    seen: set[tuple[str, str | None, object, str | None, frozenset]] = set()
     # Wartość dla całego „§” nie konkuruje z zapisem, który strefa ma skądinąd: czytana na końcu i tylko w jego braku.
     for block in sorted(blocks, key=lambda b: b.strategy_reason == GROUP_PARAGRAPH_REASON):
         annotate = references.annotation_for if references is not None and block.scope_kind == "zone_section" else None
@@ -326,25 +360,27 @@ def _extract_zone(
         for parameter in extract_block_parameters(block, tree, view, symbol, annotate, resolution.row_remarks):
             if parameter.name in named:
                 continue
-            key: tuple[str, str | None, object, frozenset] = (
-                parameter.name, block.scope_kind, parameter.normalized_value, condition_key(parameter.conditions)
+            key: tuple[str, str | None, object, str | None, frozenset] = (
+                parameter.name, block.scope_kind, parameter.normalized_value, parameter.unit,
+                condition_key(parameter.conditions),
             )
             if key not in seen:
                 seen.add(key)
                 parameters.append(parameter)
     if references is not None:
         for parameter in references.target_parameters(parameters, extract_block_parameters):
-            key = (parameter.name, parameter.scope_kind, parameter.normalized_value, condition_key(parameter.conditions))
+            key = (
+                parameter.name, parameter.scope_kind, parameter.normalized_value, parameter.unit,
+                condition_key(parameter.conditions),
+            )
             if key not in seen:
                 seen.add(key)
                 parameters.append(parameter)
     # Konflikt (kara pewności i ręczna weryfikacja) tylko dla wartości o tej samej przesłance:
-    # ta sama nazwa, ten sam zakres bloku i ten sam zestaw warunków (PV3-08).
-    values: dict[tuple[str, str | None, frozenset], set[object]] = {}
+    # ta sama nazwa, ten sam zakres bloku, ta sama podstawa (jednostka) i ten sam zestaw warunków (PV3-08).
+    values: dict[tuple[str, str | None, str | None, frozenset], set[object]] = {}
     for parameter in parameters:
-        values.setdefault((parameter.name, parameter.scope_kind, condition_key(parameter.conditions)), set()).add(
-            parameter.normalized_value
-        )
+        values.setdefault(_premise(parameter), set()).add(parameter.normalized_value)
     parameters = [
         parameter.model_copy(
             update={
@@ -353,7 +389,7 @@ def _extract_zone(
                 "value_kind": VALUE_KIND_CONFLICT,
             }
         )
-        if len(values[(parameter.name, parameter.scope_kind, condition_key(parameter.conditions))]) > 1
+        if len(values[_premise(parameter)]) > 1
         else parameter
         for parameter in parameters
     ]

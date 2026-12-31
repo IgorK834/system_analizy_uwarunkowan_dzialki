@@ -112,7 +112,10 @@ logger = logging.getLogger(__name__)
 # ``3.18-det``: przepisy ogólne (``scope.9``) mówią, czego dotyczy norma parkingowa, i czytają dalsze jej zapisy.
 # ``3.18-det``: tryb ``blocks`` (``scope.9``) czyta symbol bez jednej kropki, wiersze z opisem terenów przed symbolami
 # i ustęp z jedną wartością dla całego „§”; ``legacy`` bez zmian.
-MPZP_PARSER_VERSION = "mpzp-parser/3.18-det"
+# ``3.20-det``: tryb ``blocks`` (``scope.11``) zachowuje jednostkę normy parkingowej i dodaje warunek albo odrzuca wartości
+# z kontekstu (dach mansardowy, istniejące garaże, przyrost wysokości, kondygnacje podziemne, obiekt lub działka,
+# dopuszczenie przy granicy); ``legacy`` bez zmian.
+MPZP_PARSER_VERSION = "mpzp-parser/3.20-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.

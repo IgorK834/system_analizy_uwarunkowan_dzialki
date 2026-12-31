@@ -232,7 +232,8 @@ def test_release_b_does_not_change_report_of_snapshot_a(
     text_again = _pdf_text(report_a_again)
     assert snapshot_a["semantic_sha256"] in _squash(_pdf_text(_annex(analysis_id)))
     assert "33 m" not in text_again
-    assert f"#{release_b}" not in text_again
+    # Numer analizy pochodzi z innej sekwencji i bywa równy numerowi wydania B, więc nagłówek analizy odpada.
+    assert f"#{release_b}" not in _squash(text_again).replace(f"analizy#{analysis_id}", "")
     assert attempts == []
     digest = lambda pdf: sorted(  # noqa: E731
         hashlib.sha256(pymupdf.Pixmap(doc, image[0]).samples).hexdigest()

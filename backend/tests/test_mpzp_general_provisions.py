@@ -59,7 +59,7 @@ def test_plan_wide_parking_norms_keep_their_use_quote_and_place() -> None:
     assert first.page_number == 1 and first.section_ref and first.section_ref.startswith("§ 2")
     assert "2 miejsca parkingowe na 1 lokal mieszkalny" in first.quote
     assert PLAN_WIDE[first.char_start : first.char_end].strip().endswith(first.quote.split()[-1])
-    assert first.document_sha256 == hashlib.sha256(b"%PDF").hexdigest() and first.parser_version == "mpzp-parser/3.18-det+scope.9"
+    assert first.document_sha256 == hashlib.sha256(b"%PDF").hexdigest() and first.parser_version == "mpzp-parser/3.20-det+scope.11"
     assert first.manual_review_required is True
 
 

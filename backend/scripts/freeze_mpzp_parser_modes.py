@@ -67,6 +67,10 @@ Przegląd różnic: wersja parsera oraz ``parking_for`` i nowe pozycje w ``gener
 w ``blocks``. Przegląd różnic: wersja parsera oraz jedna dodana wartość w ``blocks`` — Kraków Morelowa, MN.1,
 minimalna powierzchnia działki 800 m² z warunkiem (przez nią strefa w API ma ``manual_review_required``).
 
+``mpzp-parser/3.20-det`` (``scope.11``) — jednostka normy parkingowej i warunki z kontekstu wartości w ``blocks``.
+Przegląd różnic: wersja parsera i jednostka normy parkingowej w ``blocks`` dla dokumentu z Torunia
+(``miejsca/lokal`` → ``miejsca/100 m2``, „3 miejsca na 100 m² powierzchni użytkowej”).
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """

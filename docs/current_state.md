@@ -2430,3 +2430,36 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
 - **Zmienione oczekiwania testów:** w regresji Morelowej strefa MN.1 wymaga w `v3` ręcznej weryfikacji (nowa wartość z
   klauzuli ogólnej; usunięto wyjątek dla trybu) i ma oczekiwaną powierzchnię działki 800 m². Złote odpowiedzi ekstrakcji
   modelem dostały jeden rekord dla nowego bloku przypadku L3 (14 → 15; tak samo zestaw kontrolny dryfu). Zamrożone wyniki: wersja parsera i ta wartość.
+
+## 2026-12-31 — jednostka parkingu i warunki z kontekstu wartości (parser MPZP 3.20)
+
+- Parser `mpzp-parser/3.20-det` (bloki `3.20-det+scope.11`; numer 3.19 nie został użyty).
+  Kontrakt wyniku bez zmian (`3.11`), `legacy` i domyślny tryb bez zmian, przepisy ogólne planu bez zmian.
+- Reguły działają tylko w trybie blokowym (`modules/planning/domain/value_context.py`, użyte w `mpzp_parser_blocks.py`), silnik ilości bez zmian.
+- **Jednostka parkingu** (Białystok, Falenica, Szczytno, Toruń): `v3` zwraca podstawę z tekstu (np. `miejsca/1000 m2`)
+  zamiast `miejsca/lokal`, a niepewna podstawa wymaga weryfikacji. Jednostka wchodzi do kluczy deduplikacji i konfliktu,
+  więc 12 norm Białegostoku o tej samej liczbie, a innej podstawie, nie jest już sklejanych (dodane pozycje).
+- **Dach mansardowy** (Pisz): „w przypadku dachu mansardowego do 60” — warunek „dach mansardowy”.
+- **Kondygnacje:** jednokondygnacyjne garaże na liście istniejących obiektów (Bieńczyce) nie są limitem strefy i nie są
+  zwracane; pozycja pod nagłówkiem „c) obiekty …:” (Krzemieniewo) dostaje warunek z nagłówka.
+- **Łódź VI:** przyrost „nadbudowy o maksimum 1,0 m” nie jest zwracany jako wysokość; intensywność kondygnacji
+  podziemnych ma warunek „kondygnacje podziemne”.
+- **Wyjątki dla obiektu** (Kraków Kleparz, Stare Miasto): „z tym, że dla istniejącego budynku …, … wynosi”, „9 m dla
+  budowli …”, „na działce nr 480/1, dla której ustala się”, dach przy nadbudowie narożnika — wartość z warunkiem
+  nazywającym obiekt. Ogólna wartość strefy przestaje być przez to sprzeczna z wyjątkiem (Kleparz: ostrzeżenia
+  `PARAMETER_CONFLICT` znikają tam, gdzie nie ma innej sprzeczności, i te wartości nie wymagają już weryfikacji).
+- **Dopuszczenie przy granicy** (Ostrów): „1,5 m od granicy lub bezpośrednio przy granicy” — warunek dopuszczenia i ręczna
+  weryfikacja; wartość zostaje.
+- **Porównanie z 3.18** (teksty w repozytorium; symbole żądane, odkryte i razem): `legacy` bez różnic. `v3` (wartości
+  liczone raz dla dokumentu i strefy): jednostka parkingu 92, dodane normy 12, mansarda 36, warunek obiektu 72, warunek
+  działki 3, podziemie 19, granica 21, kondygnacje z warunkiem 2, usunięte przyrosty 19, usunięte kondygnacje 34.
+- **Zbiory:** `legacy` 1,000 / 0,932 / realne uchwały 0,9182, `v3` 1,000 / 1,000 / 0,9727 (bez zmian).
+- **Kalibracja przeliczona i przyjęta (decyzja właściciela).** Próg 0,947134511, n=232 i 6 błędów bez zmian; na zbiorze
+  oceny jedna wartość przechodzi poniżej progu (372/103 zamiast 373/102), ECE 0,02436 → 0,02456, Brier 0,008794 →
+  0,008813. Na wszystkich tekstach pasmo `high` → `low` zmienia 37 wartości (36 mansard Pisza, 1 Krzemieniewo).
+- **Ograniczenia:** reguły znają tylko zapisy występujące w sprawdzonych tekstach. Ogólne normy parkingowe nadal są
+  przypinane do stref bez dopasowania funkcji (Falenica: oświata dostaje też normę „pozostałych usług”). Nie zmieniono
+  wysokości krawędzi elewacji czytanych jako wysokość zabudowy, „35° do 45°” bez „od” ani wartości dla działek
+  wymienionych tylko w sąsiednim zdaniu (Stare Miasto MW/U.21). Nowe brzmienia z uchwał zmieniających w indeksie aktów
+  nadal gubią jednostkę parkingu, a warstwa walidacji nadal uznaje różne podstawy tej samej normy za sprzeczne.
+  Analizy zapisane wcześniej nie są uzupełniane.
