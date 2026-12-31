@@ -57,6 +57,7 @@ from app.services.mpzp_zones import (
     MANUAL_ZONE_SYMBOL_CONFIDENCE,
     DocumentEvidenceContext,
     cap_fallback_zone,
+    general_provisions_group,
     legal_unit_evidence_from_snapshot,
     map_parser_zone_to_analyze_response,
     unassigned_share_zone,
@@ -329,6 +330,20 @@ def _apply_resume(
         # Ręczna identyfikacja strefy nigdy nie daje ``complete`` (BK-204).
         analysis.status = "partial"
         analysis.mpzp_status = _status_after_manual_zone(analysis.mpzp_status)
+        group = (
+            general_provisions_group(
+                parse_result,
+                DocumentEvidenceContext(
+                    document_version_id=selection.document_version_id,
+                    legal_units=legal_unit_evidence_from_snapshot(snapshot),
+                ),
+                act_identifier=selection.plan_id,
+                document_url=selection.document_url,
+            )
+            if parse_result is not None
+            else None
+        )
+        analysis.mpzp_general_provisions = [group.model_dump(mode="json")] if group is not None else None
         analysis.analyzed_at = datetime.now(timezone.utc)
         analysis.resolved_zone_symbol = zone_symbol
         analysis.pending_uchwala_url = None

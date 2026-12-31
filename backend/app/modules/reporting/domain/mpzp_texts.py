@@ -215,3 +215,41 @@ def reason_hint(reason_code: str | None, status: str, references_followed: bool)
     if status == "not_stated_in_text" and not references_followed:
         return REFERENCES_NOT_FOLLOWED_HINT
     return None
+
+
+# --- przepisy ogólne planu (parser 3.17) ----------------------------------------------------
+# Te same teksty co w ``frontend/lib/mpzpGeneralProvisions.ts``.
+
+GENERAL_PROVISIONS_HEADING: Final[str] = "Przepisy ogólne planu"
+GENERAL_PROVISIONS_NOTE: Final[str] = (
+    "Te zasady dotyczą całego planu i nie są przypisane do strefy działki. Ustalenia szczegółowe dla terenu mogą "
+    "stanowić inaczej."
+)
+GENERAL_PROVISIONS_INCOMPLETE: Final[str] = (
+    "Lista odczytana automatycznie może być niepełna — sprawdź każdy przepis w tekście uchwały."
+)
+GENERAL_PROVISION_KIND_LABELS: Final[dict[str, str]] = {
+    "parking": "Miejsca parkingowe",
+    "retail_sales_area": "Powierzchnia sprzedaży obiektów handlowych",
+    "boundary_distance": "Odległość od granicy lub linii",
+}
+GENERAL_PROVISION_BOUNDARY_NOTE: Final[str] = "Zapis może być dopuszczeniem, a nie wymogiem — rozstrzyga cytat."
+
+
+def _general_number(value: float) -> str:
+    return f"{value:.3f}".rstrip("0").rstrip(".").replace(".", ",")
+
+
+def general_provision_value(provision: Any) -> str:
+    """Wartość z rodzajem granicy i jednostką: „co najmniej 1,2 miejsca/lokal”, „od 5 do 10 miejsca/1000 m²”."""
+    unit = provision.unit.replace("m2", "m²")
+    number = _general_number(provision.value)
+    if provision.bound == "range" and provision.upper_value is not None:
+        return f"od {number} do {_general_number(provision.upper_value)} {unit}"
+    prefix = {"min": "co najmniej ", "max": "najwyżej "}.get(provision.bound, "")
+    return f"{prefix}{number} {unit}"
+
+
+def general_provision_scope(provision: Any) -> str | None:
+    """Przeznaczenie i podstawa wskaźnika z tekstu; ``None``, gdy całość mówi sam cytat."""
+    return ", ".join(part for part in (provision.applies_to, provision.basis) if part) or None

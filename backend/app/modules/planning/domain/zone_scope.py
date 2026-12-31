@@ -872,6 +872,22 @@ class _Resolver:
         return tuple(seg for seg in merged if self.view.text[seg[0] : seg[1]].strip())
 
 
+def zone_introducing_spans(view: DocumentStructureView) -> tuple[tuple[int, int], ...]:
+    """Zakresy tekstu należące do sekcji wprowadzających jakąkolwiek strefę (niezależnie od żądanych symboli).
+
+    Nie wpływa na bloki stref; służy przepisom ogólnym planu, które nie mogą pochodzić z takiej sekcji.
+    """
+    resolver = _Resolver(view, ocr_confusions=False)
+    spans: list[tuple[int, int]] = []
+    for node in view.nodes:
+        if node.node_type in {"document", "fragment"} or not resolver.introduces_zone(node):
+            continue
+        section = resolver.climb(node)
+        end, _ids = resolver.extend_run(section)
+        spans.append((section.start, end))
+    return tuple(spans)
+
+
 def resolve_zone_scope(
     view: DocumentStructureView, symbols: Sequence[str], *, ocr_confusions: bool = True
 ) -> ScopeResolution:

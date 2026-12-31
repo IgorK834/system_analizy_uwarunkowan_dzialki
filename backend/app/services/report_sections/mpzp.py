@@ -305,6 +305,7 @@ def _mpzp_section_context(response: AnalyzeResponse) -> dict[str, Any]:
         "acts": _mpzp_acts_context(response),
         "document_selection": _mpzp_document_selection_context(response),
         "municipal_symbols": _mpzp_municipal_context(response),
+        "general_provisions": _mpzp_general_provisions_context(response),
     }
 
 
@@ -411,6 +412,46 @@ def _mpzp_status_context(response: AnalyzeResponse) -> dict[str, Any]:
             }
             for item in state.rejected_acts
         ],
+    }
+
+
+def _mpzp_general_provisions_context(response: AnalyzeResponse) -> dict[str, Any] | None:
+    """Tabela 3.10 — przepisy ogólne planu per akt; ``None``, gdy nie ma żadnych (to nie znaczy, że plan ich nie ma)."""
+    if not response.mpzp_general_provisions:
+        return None
+    acts = []
+    for group in response.mpzp_general_provisions:
+        sections: dict[tuple[str, tuple[str, ...]], list[dict[str, Any]]] = {}
+        for item in group.provisions:
+            sections.setdefault((item.kind, tuple(item.context)), []).append(
+                {
+                    "value": mt.general_provision_value(item),
+                    "scope": mt.general_provision_scope(item),
+                    "quote": item.quote,
+                    "page": item.page_number,
+                    "section_ref": item.section_ref,
+                }
+            )
+        acts.append(
+            {
+                "act": group.resolution_number or group.act_identifier or NOT_SPECIFIED,
+                "document_url": group.document_url,
+                "sections": [
+                    {
+                        "label": mt.GENERAL_PROVISION_KIND_LABELS[kind],
+                        "context": " › ".join(context),
+                        "note": mt.GENERAL_PROVISION_BOUNDARY_NOTE if kind == "boundary_distance" else None,
+                        "rows": rows,
+                    }
+                    for (kind, context), rows in sections.items()
+                ],
+            }
+        )
+    return {
+        "heading": mt.GENERAL_PROVISIONS_HEADING,
+        "note": mt.GENERAL_PROVISIONS_NOTE,
+        "incomplete": mt.GENERAL_PROVISIONS_INCOMPLETE,
+        "acts": acts,
     }
 
 

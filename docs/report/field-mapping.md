@@ -134,6 +134,8 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `mpzp_status.municipal_symbols.*` | 3 | Tabela 3.9 — symbole stref z usługi planów miasta (ADR-076): wynik i zastrzeżenie (ten sam tekst co w interfejsie), źródło z datami, numery uchwał i udziały symboli | fakt źródłowy |
 | `mpzp_status.document_selection.*` | 3 | Tabela 3.8 — wybór dokumentu uchwały: wynik i komunikat (ten sam tekst co w interfejsie), akt z tekstem właściwym, stan na dzień, reguła i kody powodu, łańcuch aktów (plan, zmiany, uchylenia) ze stanem na dzień analizy i uwagą „MPZP_ACT_TEXT_MAY_BE_AMENDED” | wynik obliczenia |
 | `mpzp_status.*` | 3 | Ramka „Stan ustalenia MPZP” na początku sekcji 3 (stan, etykieta, komunikat, kod powodu) i Tabela 3.7 (zgodność kanałów, wersja reguły pierwszeństwa) | metadane |
+| `mpzp_general_provisions[].document_url_verified` | 3 | Tabela 3.10 — adres dokumentu aktu | metadane |
+| `mpzp_general_provisions[].*` | 3 | Tabela 3.10 — przepisy ogólne planu per akt: wartość, przeznaczenie i podstawa, kontekst, cytat, strona i przepis | fakt źródłowy |
 | `mpzp_discovery.schema_version` | 9 | Tabela 9.3 — wersje kontraktów snapshotu | metadane |
 | `mpzp_discovery.source.*` | 9 | Tabela 3.5 — wiersz „Źródło”; Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `mpzp_discovery.acts[].amendments[].*` | 3 | Tabela 3.5 — kolumna „Dokumenty i zmiany” (rodzaj, numer, daty, nazwa, opis, linki zmiany) | fakt źródłowy |
@@ -376,4 +378,4 @@ Pierwszy pasujący wzorzec wygrywa. Ten sam wykaz jest załącznikiem A każdego
 | `sources[].*` | 9 | Tabela 9.1 — rejestr źródeł (nazwa, ID, wersja, URL, data, HTTP, SHA-256, wydanie) | fakt źródłowy |
 | `access_token` | 9 | *pominięte:* sekret dostępu do API — nigdy nie jest umieszczany w dokumencie PDF | metadane |
 
-Liczba ścieżek liści kontraktu objętych mapowaniem: 2175.
+Liczba ścieżek liści kontraktu objętych mapowaniem: 2199.

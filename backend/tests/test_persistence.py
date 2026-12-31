@@ -21,6 +21,7 @@ from app.schemas.analyze import (
     AnalyzeResponse,
     GeometryMetrics,
     InfrastructureResult,
+    MpzpActGeneralProvisions,
     MpzpZoneResult,
     ParcelGeometryResponse,
     PogActResult,
@@ -32,6 +33,7 @@ from app.schemas.analyze import (
     UtilitiesPreviewResult,
     WarningMessage,
 )
+from app.schemas.mpzp import MpzpGeneralProvision
 from app.schemas.source import SourceMetadata
 from app.services.context import ContextResult, ContextSectionResult
 from app.services.persistence import (
@@ -588,6 +590,30 @@ def test_persistence_preserves_ouz_threshold_decision_for_tiny_sliver() -> None:
         assert saved is not None
         assert saved.ouz_intersection_area_sqm == pytest.approx(0.5)
         assert saved.in_ouz is False
+
+
+def test_general_provisions_survive_the_database_and_an_empty_list_is_stored_as_null() -> None:
+    group = MpzpActGeneralProvisions(
+        act_identifier="akt",
+        document_url="https://example.test/uchwala.pdf",
+        provisions=[
+            MpzpGeneralProvision(
+                kind="parking", value=2, bound="min", unit="miejsca/lokal", basis="na 1 lokal mieszkalny",
+                context=["§ 2. Ustala się:"], quote="2 miejsca na 1 lokal mieszkalny", page_number=1,
+            )
+        ],
+    )
+    geometry = box(500000, 200000, 500010, 200010)
+    identifier = f"{_PARCEL_PREFIX}GENERAL"
+    with SessionLocal() as db:
+        with_group = save_analysis(
+            _minimal_response().model_copy(update={"mpzp_general_provisions": [group]}), identifier, geometry, db
+        ).id
+        without = save_analysis(_minimal_response(), identifier, geometry, db).id
+
+    with SessionLocal() as db:
+        assert build_analyze_response_from_analysis(db.get(Analysis, with_group), db).mpzp_general_provisions == [group]
+        assert db.get(Analysis, without).mpzp_general_provisions is None
 
 
 def test_save_analysis_reuses_parcel_but_keeps_analysis_history() -> None:

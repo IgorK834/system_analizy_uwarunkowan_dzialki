@@ -83,6 +83,7 @@ export function ResultPanel({ result, map }: ResultPanelProps) {
         discovery={result.mpzp_discovery ?? null}
         acts={result.mpzp_acts ?? []}
         status={result.mpzp_status ?? null}
+        generalProvisions={result.mpzp_general_provisions ?? []}
       />
       <PogSection result={result} />
       {result.pog && (

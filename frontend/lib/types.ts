@@ -2088,6 +2088,40 @@ export type MpzpActAmendment = {
 
 export type MpzpActLinkField = "document_url" | "legend_url" | "drawing_url";
 
+export type MpzpGeneralProvisionKind = "parking" | "retail_sales_area" | "boundary_distance";
+
+/** Przepis ogólny planu (parser 3.17): dla całego planu, nieprzypisany do żadnej strefy. */
+export type MpzpGeneralProvision = {
+  kind: MpzpGeneralProvisionKind;
+  value: number;
+  upper_value: number | null;
+  bound: "min" | "max" | "range" | "unspecified";
+  unit: string;
+  applies_to: string | null;
+  basis: string | null;
+  context: string[];
+  quote: string;
+  section_ref: string | null;
+  page_number: number | null;
+  char_start: number | null;
+  char_end: number | null;
+  document_sha256: string | null;
+  document_version_id: number | null;
+  legal_unit_id: number | null;
+  extraction_method: string | null;
+  parser_version: string | null;
+  manual_review_required: boolean;
+};
+
+export type MpzpActGeneralProvisions = {
+  act_identifier: string | null;
+  act_version: string | null;
+  resolution_number: string | null;
+  document_url: string | null;
+  document_url_verified: boolean;
+  provisions: MpzpGeneralProvision[];
+};
+
 /** Akt MPZP przecinający działkę (AU-101). To granica i dokument, nie strefa przeznaczenia. */
 export type MpzpActResult = {
   act_identifier: string | null;
@@ -2300,6 +2334,8 @@ export type AnalyzeResponse = {
   mpzp_acts?: MpzpActResult[];
   /** Rozłączny stan ustalenia MPZP; brak pola = odpowiedź sprzed AU-103 (osobny komunikat). */
   mpzp_status?: MpzpStatus | null;
+  /** Przepisy ogólne planu per akt; pusta lista nie oznacza, że plan ich nie ma. */
+  mpzp_general_provisions?: MpzpActGeneralProvisions[];
   pog: PogResult | null;
   infrastructure: InfrastructureResult[];
   utilities_preview: UtilitiesPreviewResult | null;

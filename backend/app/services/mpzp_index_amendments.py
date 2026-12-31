@@ -207,7 +207,8 @@ def apply_amendments(
         warnings.append(_warning(AMENDMENTS_READ, "info",
                                  f"Przeczytano wszystkie uchwały zmieniające ({len(report.reads)}); strefy objęte zmianą: "
                                  + (", ".join(amended) if amended else "brak") + "."))
-    return result.model_copy(update={"zones": zones, "warnings": warnings}), records
+    # Przepisy ogólne pochodzą z tekstu bazowego, a zmian nie da się na nie nanieść — przy zmienianym planie ich nie ma.
+    return result.model_copy(update={"zones": zones, "warnings": warnings, "general_provisions": []}), records
 
 
 def _warning(code: str, severity: str, message: str) -> mpzp_schemas.MpzpParserWarning:

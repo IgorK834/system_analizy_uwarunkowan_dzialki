@@ -2338,3 +2338,32 @@ Decyzje i uzasadnienie: [ADR-039](adr/ADR-039-raport-pdf-v3-zalacznik-techniczny
   Warunek zapisany wyżej niż bezpośrednie zdanie wprowadzające listę nie jest przenoszony na wartość.
 - 60 % ze „stref zieleni” (Kleparz, „§ 8 ust. 3”) `v3` nadal pomija: przepis nie wymienia terenów, a strefy są tylko na
   rysunku planu.
+
+## 2026-12-31 — przepisy ogólne planu jako osobna grupa (parser MPZP 3.17)
+
+- Parser `mpzp-parser/3.17-det` (bloki `3.17-det+scope.8`), kontrakt wyniku `3.10` (zapis 3.9 nie jest trafieniem cache).
+- **Przyczyna:** zapisy dla całego planu (głównie normy parkingowe) nie były w `v3` zwracane wcale, a `legacy` przypisuje
+  je strefie z tej samej strony, często niewłaściwej (np. drogom).
+- **Reguła** (`domain/general_provisions`): trzy rodzaje zapisów — miejsca parkingowe, powierzchnia sprzedaży
+  (dopuszczalne maksimum), odległość od granicy lub linii. Zapis wchodzi tylko spod „§”, bez wymienionych stref, poza
+  sekcją strefy, poza załącznikami i definicjami i bez zdania nadrzędnego ograniczającego go do obszaru. Norma
+  parkingowa wymaga czytelnej podstawy („na 1 lokal…”, „na 1000 m2…”). W razie wątpliwości zapis jest pomijany.
+  Powtórzenia są scalane.
+- **Kontrakt:** `AnalyzeResponse.mpzp_general_provisions[]` — grupa per akt z pozycjami (wartość, rodzaj granicy,
+  jednostka, przeznaczenie, podstawa, zdania nadrzędne, cytat, strona, zakres znaków, przepis). Domyślnie pusta lista;
+  `legacy` zawsze zwraca pustą. Zapis w `analyses.mpzp_general_provisions` (migracja `062_mpzp_general_provisions`).
+  Pozycje nie zasilają parametrów stref, kompletności, sprzeczności, obliczeń, indeksu parametrów ani kolejki przeglądu.
+  Przy akcie ze zmianami (uchwały zmieniające w indeksie) lista jest czyszczona, bo zmian nie da się na nią nanieść.
+- **UI i PDF:** osobny blok „Przepisy ogólne planu” w sekcji MPZP i Tabela 3.10, tylko gdy lista niepusta.
+- **Porównanie z 3.16** (35 tekstów w repozytorium, `legacy` i `v3`, symbole żądane i odkryte): strefy, ostrzeżenia i
+  status bez żadnej różnicy.
+- **Na tekstach z repozytorium (`v3`):** 135 pozycji (parkingi 125, odległość 6, handel 4); pominięto 29 kandydatów
+  (19 z nazwaną strefą, 4 ograniczone do obszaru, 2 bez „§”, 2 w sekcji strefy, po 1: niejasny cytat, definicja).
+  Ręczny przegląd wykrył 3 błędne zakresy („w pkt 2 – 20 miejsc”, „2 000 m 2 – 25 miejsc”) — poprawione.
+- **Zbiory i kalibracja:** `legacy` 1,000 / 0,932 / realne uchwały 0,9182, `v3` 1,000 / 1,000 / 0,9727 (bez zmian).
+  Artefakt kalibracji przeliczony do pliku roboczego różni się od poprzedniego tylko ciągami wersji. Zamrożone wyniki:
+  nowe pole i wersja parsera.
+- **Ograniczenia:** lista może być niepełna (np. „2 miejsca dla każdego mieszkania” nie jest rozpoznawane, inne rodzaje
+  zapisów nie są czytane). Czarny Bór „§ 12 pkt 4” („w obrębie zainwestowanych terenów”) pomijany jako ograniczony do
+  obszaru, choć można go uznać za ogólny. Zapis o odległości bywa dopuszczeniem, nie wymogiem — rozstrzyga cytat.
+  Pozycje nie mają skalibrowanej pewności i wymagają weryfikacji. Analizy zapisane wcześniej nie są uzupełniane.

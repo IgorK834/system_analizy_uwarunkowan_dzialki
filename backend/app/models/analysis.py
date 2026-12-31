@@ -57,6 +57,8 @@ class Analysis(Base):
     mpzp_acts: Mapped[list | None] = mapped_column(JSONB, nullable=True)
     # Rozłączny stan ustalenia MPZP (AU-103, migracja 034). NULL = zapis sprzed AU-103 — brak stanu, nie „brak planu”.
     mpzp_status: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
+    # Przepisy ogólne planu per akt (migracja 062); ``NULL`` = brak (także zapis starszy i tryb legacy).
+    mpzp_general_provisions: Mapped[list | None] = mapped_column(JSONB, nullable=True)
     # Zamrożona specyfikacja map raportu (BK-503, ADR-010): geometrie EPSG:2180,
     # kadr, tryb, kolejność warstw, style, font, wydania i hash semantyczny.
     # NULL = zapis sprzed migracji 025; raport odtwarza wtedy mapy z danych

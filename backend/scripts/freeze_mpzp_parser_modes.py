@@ -57,6 +57,9 @@ wersja parsera.
 
 ``mpzp-parser/3.16-det`` (``scope.7``) — wiersze „wartość → lista stref” w ``blocks``. Przegląd różnic: tylko wersja parsera.
 
+``mpzp-parser/3.17-det`` (``scope.8``) — przepisy ogólne planu jako osobne pole ``general_provisions`` wyniku. Przegląd
+różnic: wersja parsera i nowe pole (w ``legacy`` zawsze puste); strefy bez zmian.
+
     python3 scripts/freeze_mpzp_parser_modes.py          # zapis
     python3 scripts/freeze_mpzp_parser_modes.py --check  # porównanie (kod 1 przy różnicy)
 """

@@ -1,23 +1,26 @@
 import { MpzpActsList } from "@/components/MpzpActsList";
 import { MpzpDiscoveryCard } from "@/components/MpzpDiscoveryCard";
 import { MpzpDocumentSelectionCard } from "@/components/MpzpDocumentSelectionCard";
+import { MpzpGeneralProvisions } from "@/components/MpzpGeneralProvisions";
 import { MpzpMunicipalSymbolsCard } from "@/components/MpzpMunicipalSymbolsCard";
 import { MpzpStatusBanner } from "@/components/MpzpStatusBanner";
 import { MpzpZoneCard } from "@/components/MpzpZoneCard";
 import { dominantNote } from "@/lib/mpzpChain";
 import { isInForceUnconfirmed } from "@/lib/mpzpUnconfirmed";
-import type { MpzpActResult, MpzpDiscoverySection, MpzpStatus, MpzpZoneResult } from "@/lib/types";
+import type { MpzpActGeneralProvisions, MpzpActResult, MpzpDiscoverySection, MpzpStatus, MpzpZoneResult } from "@/lib/types";
 
 export function MpzpSection({
   zones,
   discovery,
   acts,
   status,
+  generalProvisions = [],
 }: {
   zones: MpzpZoneResult[];
   discovery: MpzpDiscoverySection | null;
   acts: MpzpActResult[];
   status: MpzpStatus | null;
+  generalProvisions?: MpzpActGeneralProvisions[];
 }) {
   const hasActs = acts.length > 0 || (discovery?.acts.length ?? 0) > 0;
   const unconfirmed = isInForceUnconfirmed(status?.reason_codes);
@@ -50,6 +53,7 @@ export function MpzpSection({
           ))}
         </ul>
       )}
+      <MpzpGeneralProvisions acts={generalProvisions} />
       <MpzpActsList acts={acts} rejected={status?.rejected_acts ?? []} />
       {discovery && <MpzpDiscoveryCard discovery={discovery} unconfirmed={unconfirmed} />}
     </section>

@@ -35,6 +35,7 @@ from app.schemas.analyze import (
     AnalyzeInputRequest,
     AnalyzeResponse,
     InfrastructureResult,
+    MpzpActGeneralProvisions,
     MpzpActResult,
     MpzpMunicipalSymbols,
     MpzpStatus,
@@ -157,6 +158,7 @@ from app.services.mpzp_zones import (
     apply_parser_zone,
     assess_vector_zones,
     cap_fallback_zone,
+    general_provisions_group,
     legal_unit_evidence_from_snapshot,
     map_parser_zone_to_analyze_response,
 )
@@ -688,11 +690,14 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
 
     # Jeden budżet modelu na analizę (PV3-14), wspólny dla wszystkich dokumentów aktów.
     llm_budget = new_analysis_llm_budget(started=started)  # termin liczony od startu analizy
+    general_provisions: list[MpzpActGeneralProvisions] = []
     if has_vector_zones:
         assert vector is not None
         mpzp_zones, mpzp_warnings, mpzp_sources, parser_status = await _timed(
             "mpzp_zones_total",
-            _analyze_mpzp_vector_zones(vector, discovery, parcel_identifier, db, llm_budget=llm_budget),
+            _analyze_mpzp_vector_zones(
+                vector, discovery, parcel_identifier, db, llm_budget=llm_budget, general=general_provisions
+            ),
         )
     else:
         mpzp_zones, mpzp_warnings, mpzp_sources, parser_status = await _timed(
@@ -704,6 +709,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
                 db,
                 llm_budget=llm_budget,
                 candidate=candidate,
+                general=general_provisions,
             ),
         )
         if mpzp_zones:
@@ -739,6 +745,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         lambda: {
             "mpzp_zones": [zone.model_dump(mode="json") for zone in mpzp_zones],
             "mpzp_acts": [act.model_dump(mode="json") for act in mpzp_acts],
+            "mpzp_general_provisions": [group.model_dump(mode="json") for group in general_provisions],
         },
     )
     sources.extend(mpzp_sources)
@@ -757,6 +764,7 @@ async def _analyze_uncached(lookup: ParcelLookupResult, db: Session, started: fl
         area_composition=_area_composition(lookup, mpzp_zones, pog),
         mpzp_discovery=mpzp_discovery,
         mpzp_acts=mpzp_acts,
+        mpzp_general_provisions=general_provisions,
         mpzp_status=_mpzp_status_safely(
             resolution,
             has_zones=any(zone.assignment_method == "vector_intersection" for zone in mpzp_zones),
@@ -1340,6 +1348,7 @@ async def _analyze_mpzp_vector_zones(
     parcel_identifier: str,
     db: Session,
     llm_budget: BudgetTracker | None = None,
+    general: list[MpzpActGeneralProvisions] | None = None,
 ) -> tuple[list[MpzpZoneResult], list[WarningMessage], list[SourceMetadata], str | None]:
     """Parametry uchwały dla stref wyznaczonych geometrią (BK-202 → BK-203).
 
@@ -1392,6 +1401,10 @@ async def _analyze_mpzp_vector_zones(
             _attach_absent_contract(zones, indexes, REASON_DOCUMENT_UNAVAILABLE)
             continue
         statuses.append(parsed.status)
+        if general is not None and (group := general_provisions_group(
+            parsed, evidence, act_identifier=act_identifier or None, act_version=act_version, document_url=document_url
+        )):
+            general.append(group)
         if document_source is not None:
             sources.append(
                 document_source.model_copy(update={"manual_review_required": True})
@@ -1482,6 +1495,7 @@ async def _analyze_mpzp_best_effort(
     db: Session,
     llm_budget: BudgetTracker | None = None,
     candidate: DocumentCandidate | None = None,
+    general: list[MpzpActGeneralProvisions] | None = None,
 ) -> tuple[
     list[MpzpZoneResult],
     list[WarningMessage],
@@ -1522,6 +1536,14 @@ async def _analyze_mpzp_best_effort(
     warnings = _without_amendment_warning_when_applied([*_candidate_warnings(candidate), *warnings])
     if parsed is None or document_source is None:
         return [], warnings, [], None
+    if general is not None and (group := general_provisions_group(
+        parsed,
+        evidence,
+        act_identifier=candidate.plan_id,
+        resolution_number=candidate.act.resolution_number if candidate.act else None,
+        document_url=candidate.url,
+    )):
+        general.append(group)
 
     # Sam dokument może być wiarygodny, ale przypisanie kandydata strefy nadal
     # pochodzi z odkrycia kanałów (symbol z KIMPZP), nie z lokalnego przecięcia wektorowego.

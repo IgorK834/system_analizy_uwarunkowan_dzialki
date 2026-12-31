@@ -44,6 +44,7 @@ from app.services.mpzp_parser_tables import merge_table_values
 from app.services.mpzp_parser_blocks import (
     MPZP_PARSER_VERSION_BLOCKS,
     extract_zone_from_blocks,
+    general_provision_results,
     scope_warnings,
 )
 from app.services.mpzp_parser_numeric import extract_numeric_parameters
@@ -107,7 +108,8 @@ logger = logging.getLogger(__name__)
 # ``3.15-det`` (``quantity-engine/1.6``, ``quantity-lexicon/1.2``, ``descriptive/8``): kilka stref z własnymi wartościami
 # w jednym zdaniu, śródtytuł „Dla terenów X” kończący §, przymiotniki dachu po czasowniku i dach łukowy.
 # ``3.16-det``: tryb ``blocks`` (``scope.7``) czyta wiersze „wartość → lista stref” z przepisów ogólnych.
-MPZP_PARSER_VERSION = "mpzp-parser/3.16-det"
+# ``3.17-det``: tryb ``blocks`` (``scope.8``) zwraca osobno przepisy ogólne planu; wartości stref bez zmian.
+MPZP_PARSER_VERSION = "mpzp-parser/3.17-det"
 # Tryb zakresu strefy (PV3-06): ``legacy`` skleja tekst kandydackich segmentów (domyślny do
 # czasu Task 20.14), ``blocks`` przypisuje parametry na poziomie bloku strefy z prawdziwym
 # źródłem (strona i zakres znaków) każdej wartości.
@@ -241,6 +243,13 @@ async def _run_parse_pipeline(
     extraction = _without_decision_annexes(extraction)
     segments = segment_document(extraction)
     inferred_symbols = False
+    general_provisions = []
+    # Przepisy ogólne nie zależą od symboli stref; tryb ``legacy`` ich nie czyta.
+    tree = view = None
+    if scope_mode == "blocks":
+        tree = build_tree_from_extraction(extraction)
+        view = structure_view(tree)
+        general_provisions = general_provision_results(tree, view)
     active_zone_symbols = zone_symbols
     if not active_zone_symbols:
         active_zone_symbols = discover_zone_symbols(segments)
@@ -274,8 +283,7 @@ async def _run_parse_pipeline(
         families = colliding_case_families("\n".join(segment.text for segment in segments), active_zone_symbols)
         with case_sensitive_families(families):
             if scope_mode == "blocks":
-                tree = build_tree_from_extraction(extraction)
-                view = structure_view(tree)
+                assert tree is not None and view is not None
                 resolution = resolve_zone_scope(
                     view, active_zone_symbols, ocr_confusions=extraction.extraction_method == "ocr" or extraction.ocr_used
                 )
@@ -376,6 +384,7 @@ async def _run_parse_pipeline(
     result = MpzpParseResult(
         plan_id=None,
         zones=zones,
+        general_provisions=general_provisions,
         status=status,
         warnings=warnings,
         document_audit=_build_document_audit(
@@ -418,7 +427,8 @@ def _attach_evidence_metadata(
         zone.model_copy(update={"parameters": [p.model_copy(update=metadata) for p in zone.parameters]})
         for zone in result.zones
     ]
-    return result.model_copy(update={"zones": zones})
+    provisions = [item.model_copy(update=metadata) for item in result.general_provisions]
+    return result.model_copy(update={"zones": zones, "general_provisions": provisions})
 
 
 def _extraction_warning_to_parser_warning(message: str) -> MpzpParserWarning:

@@ -19,6 +19,7 @@ from collections.abc import Callable
 from typing import Final
 
 from app.modules.documents.domain.document_tree import DocumentTree
+from app.modules.planning.domain.general_provisions import extract_general_provisions
 from app.modules.planning.domain.zone_blocks import DocumentStructureView, ZoneBlock
 from app.modules.planning.domain.zone_scope import (
     ZONE_LIST_ROW_UNRESOLVED,
@@ -36,13 +37,19 @@ from app.modules.planning.domain.value_conditions import (
     VALUE_KIND_UNCONDITIONAL,
     condition_key,
 )
-from app.schemas.mpzp import ExtractedEvidence, MpzpParameter, MpzpParserWarning, MpzpZoneResult
+from app.schemas.mpzp import (
+    ExtractedEvidence,
+    MpzpGeneralProvision,
+    MpzpParameter,
+    MpzpParserWarning,
+    MpzpZoneResult,
+)
 from app.services.mpzp_parser_descriptive import describe_text
 from app.modules.planning.domain.quantity_engine import ROOF_EXCEPTION_FLAG, ZONE_ROW_UNVERIFIED_FLAG
 from app.services.mpzp_parser_numeric import _condition_models, extract_numeric_matches
 from app.services.mpzp_parser_references import Annotation, ZoneReferences, has_zone_section
 
-MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.16-det+scope.7"
+MPZP_PARSER_VERSION_BLOCKS: Final[str] = "mpzp-parser/3.17-det+scope.8"
 _BASE_CONFIDENCE: Final[float] = 0.85
 _DEDICATED_SCOPE_CONFIDENCE: Final[float] = 0.9
 _CONFLICT_PENALTY: Final[float] = 0.6
@@ -75,6 +82,23 @@ _WARNING_MESSAGES: Final[dict[str, str]] = {
         "pozycję listy dołączono, ale wymaga ręcznej weryfikacji."
     ),
 }
+
+
+def general_provision_results(tree: DocumentTree, view: DocumentStructureView) -> list[MpzpGeneralProvision]:
+    """Przepisy ogólne planu ze stroną i zakresem w surowym tekście strony (jak wartości stref)."""
+    provisions, _skipped = extract_general_provisions(view)
+    results: list[MpzpGeneralProvision] = []
+    for item in provisions:
+        spans = tree.document.raw_spans(item.start, item.end)
+        page, raw_start, raw_end = spans[0] if spans else (view.page_at(item.start), None, None)
+        results.append(
+            MpzpGeneralProvision(
+                kind=item.kind, value=item.value, upper_value=item.upper_value, bound=item.bound, unit=item.unit,
+                applies_to=item.applies_to, basis=item.basis, context=list(item.context), quote=item.quote,
+                section_ref=item.section_ref, page_number=page, char_start=raw_start, char_end=raw_end,
+            )
+        )
+    return results
 
 
 def scope_warnings(resolution: ScopeResolution, symbols: list[str]) -> list[MpzpParserWarning]:

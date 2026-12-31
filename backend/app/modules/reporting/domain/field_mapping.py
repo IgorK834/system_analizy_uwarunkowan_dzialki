@@ -256,6 +256,10 @@ FIELD_MAPPINGS: Final[tuple[FieldMapping, ...]] = (
        "Ramka „Stan ustalenia MPZP” na początku sekcji 3 (stan, etykieta, komunikat, kod powodu) i Tabela 3.7 "
        "(zgodność kanałów, wersja reguły pierwszeństwa)",
        "metadata"),
+    _m("mpzp_general_provisions[].document_url_verified", "mpzp", "Tabela 3.10 — adres dokumentu aktu", "metadata"),
+    _m("mpzp_general_provisions[].*", "mpzp",
+       "Tabela 3.10 — przepisy ogólne planu per akt: wartość, przeznaczenie i podstawa, kontekst, cytat, strona i przepis",
+       "source_fact"),
     _m("mpzp_discovery.schema_version", "sources", "Tabela 9.3 — wersje kontraktów snapshotu", "metadata"),
     _m("mpzp_discovery.source.*", "sources", f"Tabela 3.5 — wiersz „Źródło”; {_SOURCES_TABLE}", "source_fact"),
     _m("mpzp_discovery.acts[].amendments[].*", "mpzp",

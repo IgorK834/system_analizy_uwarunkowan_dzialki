@@ -36,7 +36,14 @@ from app.schemas.geology import GeologyResult
 from app.schemas.soils import SoilsResult
 from app.schemas.special_zones import SpecialZonesResult
 from app.schemas.nuisances import NuisancesResult
-from app.schemas.mpzp import EVIDENCE_REGION_FIELD, LLM_PROVENANCE_FIELDS, REFERENCE_TRACE_FIELD, EvidenceRegion, ReferenceTrace
+from app.schemas.mpzp import (
+    EVIDENCE_REGION_FIELD,
+    LLM_PROVENANCE_FIELDS,
+    REFERENCE_TRACE_FIELD,
+    EvidenceRegion,
+    MpzpGeneralProvision,
+    ReferenceTrace,
+)
 
 from app.core.access_control import make_analysis_token
 from app.core.request_id import get_request_id
@@ -518,7 +525,9 @@ MpzpAssignmentMethod = Literal["vector_intersection", "document_candidate", "man
 # symboli ``municipal_wfs``; status 1.1. Zapis 3.8 nie jest trafieniem cache.
 # 3.9 (parser 3.4-det): jednostka parkingowa z podstawy wskaźnika, odsunięcie i przeznaczenie bez znanych fałszywych
 # odczytów, listy stref za wartością, weryfikacja przy niepewnej sekcji strefy. Zapis 3.8 nie jest trafieniem cache.
-MPZP_RESULT_SCHEMA_VERSION = "3.9"
+# 3.10 (parser 3.17-det): ``mpzp_general_provisions`` — przepisy ogólne planu per akt, osobno od parametrów stref (tryb
+# blokowy; w ``legacy`` pusta lista). Zapis 3.9 nie ma tego pola i nie jest trafieniem cache.
+MPZP_RESULT_SCHEMA_VERSION = "3.10"
 MPZP_DISCOVERY_SCHEMA_VERSION = "1.0"
 MPZP_ACTS_SCHEMA_VERSION = "1.0"
 MPZP_STATUS_SCHEMA_VERSION = "1.1"
@@ -746,6 +755,21 @@ class MpzpActResult(BaseModel):
         return [
             name for name in ("document_url", "legend_url", "drawing_url") if is_verified_https_url(getattr(self, name))
         ]
+
+
+class MpzpActGeneralProvisions(BaseModel):
+    """Przepisy ogólne jednego aktu (dokumentu), osobno od parametrów stref."""
+
+    act_identifier: str | None = None
+    act_version: str | None = None
+    resolution_number: str | None = None
+    document_url: str | None = None
+    provisions: list[MpzpGeneralProvision] = Field(default_factory=list)
+
+    @computed_field(description="Czy document_url może być klikalnym linkiem HTTPS.")  # type: ignore[prop-decorator]
+    @property
+    def document_url_verified(self) -> bool:
+        return is_verified_https_url(self.document_url)
 
 
 class MpzpRejectedAct(BaseModel):
@@ -3077,6 +3101,13 @@ class AnalyzeResponse(BaseModel):
             "status prawny, dokument, udział działki objęty aktem (EPSG:2180) i pierwszeństwo informacyjne. "
             "Akt nie jest strefą. Pusta lista bez mpzp_status oznacza zapis sprzed AU-101; ze stanem — brak aktu "
             "(patrz mpzp_status.status)."
+        ),
+    )
+    mpzp_general_provisions: list[MpzpActGeneralProvisions] = Field(
+        default_factory=list,
+        description=(
+            "Przepisy ogólne planu per akt: dotyczą całego planu i nie są przypisane do strefy działki. Pusta lista nie "
+            "oznacza, że plan ich nie ma (tryb legacy ich nie czyta)."
         ),
     )
     mpzp_status: MpzpStatus | None = Field(

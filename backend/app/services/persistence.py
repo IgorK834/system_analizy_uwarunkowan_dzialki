@@ -44,6 +44,7 @@ from app.schemas.analyze import (
     InfrastructureResult,
     ManualZoneContext,
     ManualZoneSourceDocument,
+    MpzpActGeneralProvisions,
     MpzpActResult,
     MpzpDiscoverySection,
     MpzpStatus,
@@ -414,6 +415,9 @@ def save_analysis(
                 [act.model_dump(mode="json") for act in result.mpzp_acts] if result.mpzp_status is not None else None
             ),
             mpzp_status=(result.mpzp_status.model_dump(mode="json") if result.mpzp_status is not None else None),
+            mpzp_general_provisions=(
+                [group.model_dump(mode="json") for group in result.mpzp_general_provisions] or None
+            ),
             pending_uchwala_url=pending_uchwala_url,
             pending_plan_id=pending_plan_id,
             pending_zone_symbol_candidates=pending_zone_symbol_candidates,
@@ -904,6 +908,7 @@ def build_analyze_response_from_analysis(
         mpzp_discovery=mpzp_discovery_from_snapshot(loaded.mpzp_discovery),
         mpzp_acts=mpzp_acts_from_snapshot(loaded.mpzp_acts),
         mpzp_status=mpzp_status_from_snapshot(loaded.mpzp_status),
+        mpzp_general_provisions=mpzp_general_provisions_from_snapshot(loaded.mpzp_general_provisions),
         pog=pog,
         infrastructure=infrastructure,
         utilities_preview=(
@@ -963,6 +968,11 @@ def mpzp_status_from_snapshot(snapshot: dict | None) -> MpzpStatus | None:
     if snapshot is None:
         return None
     return MpzpStatus.model_validate(snapshot)
+
+
+def mpzp_general_provisions_from_snapshot(snapshot: list | None) -> list[MpzpActGeneralProvisions]:
+    """Przepisy ogólne z zapisu; ``NULL`` (zapis starszy, tryb legacy albo brak) → pusta lista."""
+    return [MpzpActGeneralProvisions.model_validate(item) for item in snapshot or []]
 
 
 def _source_record_data(

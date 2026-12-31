@@ -417,11 +417,50 @@ class ParserDocumentAudit(BaseModel):
     segments: list[ParserDocumentSegment] = Field(default_factory=list)
 
 
+class MpzpGeneralProvision(BaseModel):
+    """Przepis ogólny planu: ustalenie liczbowe dla całego planu, nieprzypisane do żadnej strefy.
+
+    Nie jest parametrem strefy: nie wchodzi do wartości, kompletności, sprzeczności, obliczeń ani kolejki przeglądu.
+    """
+
+    kind: Literal["parking", "retail_sales_area", "boundary_distance"] = Field(
+        description="parking — miejsca parkingowe; retail_sales_area — powierzchnia sprzedaży; "
+        "boundary_distance — odległość od granicy lub linii (także dopuszczenie, patrz quote)."
+    )
+    value: float = Field(description="Wartość z tekstu; dla zakresu — dolna granica.")
+    upper_value: float | None = Field(default=None, description="Górna granica zakresu; null poza zakresem.")
+    bound: Literal["min", "max", "range", "unspecified"] = Field(
+        description="Rodzaj granicy nazwany w tekście; unspecified — tekst jej nie nazywa."
+    )
+    unit: str = Field(description="Jednostka w zapisie jak w parametrach stref (np. miejsca/lokal, m2, m).")
+    applies_to: str | None = Field(default=None, description="Przeznaczenie albo rodzaj zabudowy, dosłownie z tekstu.")
+    basis: str | None = Field(default=None, description="Podstawa wskaźnika, dosłownie z tekstu (np. „na 1 lokal mieszkalny”).")
+    context: list[str] = Field(default_factory=list, description="Zdania nadrzędne (§, ust., pkt) — od najszerszego.")
+    quote: str = Field(description="Cytat pozycji, z której pochodzi wartość.")
+    section_ref: str | None = Field(default=None, description="Odniesienie redakcyjne, np. „§ 14 ust. 8 pkt 1 lit. a”.")
+    page_number: int | None = None
+    char_start: int | None = Field(default=None, ge=0, description="Początek pozycji w surowym tekście strony.")
+    char_end: int | None = Field(default=None, ge=0)
+    document_sha256: str | None = None
+    document_version_id: int | None = None
+    legal_unit_id: int | None = None
+    extraction_method: str | None = None
+    parser_version: str | None = None
+    manual_review_required: bool = True
+
+
 class MpzpParseResult(BaseModel):
     """Zagregowany, pełny, częściowy albo nieudany wynik parsowania dokumentu."""
 
     plan_id: str | None = Field(default=None)
     zones: list[MpzpZoneResult] = Field(default_factory=list)
+    general_provisions: list[MpzpGeneralProvision] = Field(
+        default_factory=list,
+        description=(
+            "Przepisy ogólne planu (tryb blokowy). Pusta lista w trybie legacy i gdy nic nie rozpoznano — nie oznacza, "
+            "że plan nie ma przepisów ogólnych."
+        ),
+    )
     status: Literal["complete", "partial", "failed"] = Field(
         description=(
             "Complete oznacza strefę z parametrem, partial strefy bez parametrów, "

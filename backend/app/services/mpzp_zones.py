@@ -271,7 +271,7 @@ def _parameter_evidence(
         evidence_text=parameter.source_text,
         page_number=parameter.page_number,
         segment_id=parameter.segment_id,
-        legal_unit_id=_legal_unit_for(parameter, evidence.legal_units),
+        legal_unit_id=_legal_unit_for(parameter.source_text, parameter.page_number, evidence.legal_units),
         document_sha256=parameter.document_sha256,
         document_version_id=evidence.document_version_id,
         parser_version=parameter.parser_version,
@@ -298,23 +298,54 @@ def _parameter_evidence(
 
 
 def _legal_unit_for(
-    parameter: mpzp_schemas.MpzpParameter,
+    source_text: str | None,
+    page_number: int | None,
     units: tuple[LegalUnitEvidence, ...],
 ) -> int | None:
     """Najmniejsza jednostka redakcyjna zawierająca fragment dowodowy."""
-    if not parameter.source_text or not units:
+    if not source_text or not units:
         return None
-    needle = " ".join(parameter.source_text.split())
+    needle = " ".join(source_text.split())
     matches = [unit for unit in units if needle in unit.text]
     if not matches:
         return None
-    if parameter.page_number is not None:
+    if page_number is not None:
         on_page = [
             unit for unit in matches
-            if (unit.page_from or 0) <= parameter.page_number <= (unit.page_to or unit.page_from or 10**6)
+            if (unit.page_from or 0) <= page_number <= (unit.page_to or unit.page_from or 10**6)
         ]
         matches = on_page or matches
     return min(matches, key=lambda unit: (len(unit.text), unit.legal_unit_id)).legal_unit_id
+
+
+def general_provisions_group(
+    parsed: mpzp_schemas.MpzpParseResult,
+    evidence: DocumentEvidenceContext,
+    *,
+    act_identifier: str | None,
+    act_version: str | None = None,
+    resolution_number: str | None = None,
+    document_url: str | None = None,
+) -> analyze_schemas.MpzpActGeneralProvisions | None:
+    """Przepisy ogólne dokumentu jako grupa aktu (z wersją dokumentu i jednostką redakcyjną); ``None``, gdy ich nie ma."""
+    if not parsed.general_provisions:
+        return None
+    provisions = [
+        item.model_copy(
+            update={
+                "document_version_id": evidence.document_version_id,
+                "legal_unit_id": _legal_unit_for(item.quote, item.page_number, evidence.legal_units),
+            }
+        )
+        for item in parsed.general_provisions
+    ]
+    return analyze_schemas.MpzpActGeneralProvisions(
+        act_identifier=act_identifier,
+        act_version=act_version,
+        resolution_number=resolution_number,
+        document_url=document_url,
+        provisions=provisions,
+    )
 
 
 def legal_unit_evidence_from_snapshot(snapshot) -> tuple[LegalUnitEvidence, ...]:  # noqa: ANN001

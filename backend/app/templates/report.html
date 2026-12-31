@@ -458,6 +458,25 @@
   {% endif %}
   <p class="note" data-note="mpzp-municipal">Plan ustalony dla działki: {{ city.act }}. {{ city.notice }}<br><small class="mono">{{ city.source_url }}</small></p>
   {% endif %}
+  {% if mpzp.general_provisions %}
+  {% set general = mpzp.general_provisions %}
+  <h3>Tabela 3.10. {{ general.heading }}</h3>
+  <p class="note" data-note="mpzp-general">{{ general.note }} {{ general.incomplete }}</p>
+  {% for act in general.acts %}
+  <p class="note" data-note="mpzp-general-act">Akt: {{ act.act }}{% if act.document_url %}<br><small class="mono">{{ act.document_url }}</small>{% endif %}</p>
+  <table data-table="mpzp-general-provisions">
+    <thead><tr><th>Wartość</th><th>Dla czego</th><th>Cytat z uchwały</th><th>Miejsce</th></tr></thead>
+    <tbody>
+    {% for block in act.sections %}
+      <tr data-row="mpzp-general-section"><td colspan="4"><strong>{{ block.label }}</strong>{% if block.context %}<br><small>{{ block.context }}</small>{% endif %}{% if block.note %}<br><small>{{ block.note }}</small>{% endif %}</td></tr>
+      {% for row in block.rows %}
+      <tr data-row="mpzp-general-provision"><td>{{ row.value }}</td><td>{{ row.scope or "patrz cytat" }}</td><td>„{{ row.quote }}”</td><td>{% if row.page %}str. {{ row.page }}{% else %}strona nieustalona{% endif %}{% if row.section_ref %}<br><small>{{ row.section_ref }}</small>{% endif %}</td></tr>
+      {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+  {% endif %}
   {% if mpzp.discovery %}
   <h3>Tabela 3.5. Akty MPZP wskazane przez KIMPZP w punktach działki (discovery)</h3>
   {% if mpzp.unconfirmed_note %}<p class="note" data-note="mpzp-discovery-unconfirmed"><span class="tag tag-review">{{ mpzp.unconfirmed_note }}</span></p>{% endif %}

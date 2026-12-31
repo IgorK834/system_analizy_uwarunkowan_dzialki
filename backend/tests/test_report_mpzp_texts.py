@@ -97,3 +97,17 @@ def test_reference_mark_and_review_label_rules() -> None:
     assert mt.review_label("needs_review", "  ") == "wymaga przeglądu"
     assert mt.review_label("auto", "etykieta z API") == "etykieta z API"
     assert mt.step_state_label("repeal", "in_force") == "obowiązuje na dzień analizy"
+
+
+def test_general_provision_texts_match_the_interface() -> None:
+    source = _source("lib/mpzpGeneralProvisions.ts")
+    _assert_all_in(
+        [
+            mt.GENERAL_PROVISIONS_HEADING,
+            mt.GENERAL_PROVISIONS_NOTE,
+            mt.GENERAL_PROVISIONS_INCOMPLETE,
+            mt.GENERAL_PROVISION_BOUNDARY_NOTE,
+            *mt.GENERAL_PROVISION_KIND_LABELS.values(),
+        ],
+        source,
+    )
